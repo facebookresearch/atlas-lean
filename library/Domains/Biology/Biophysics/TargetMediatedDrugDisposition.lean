@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Order.Monotone.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 import MathlibExt.Analysis.ODE.InvariantRegions
@@ -38,6 +38,8 @@ a set `I` is a map `x : ℝ → Fin 3 → ℝ` with `HasDerivAt x (field p (x t)
 * `Rates`: the seven constants `k_f`, `k_on`, `k_off`, `k_e(L)`, `k_in`, `k_out`, `k_e(RL)`.
 * `field`: the right-hand side of the system.
 * `baseline`: the state `(0, k_in / k_out, 0)`.
+* `IsDosedSolution`: the model with rate signs, pre-dose history and either a bolus or a constant
+  infusion at time zero. Here the derivative at zero is from the right, allowing a bolus jump.
 * `totalLigand` and `totalTarget`: `L + RL` and `R + RL`.
 
 ## Main results
@@ -123,6 +125,30 @@ of L. A. Peletier and J. Gabrielsson, Journal of Pharmacokinetics and Pharmacody
 429–451 (PMC3446204, the version read), which is stated there for system (1) with `k_f = 0`
 (Introduction). -/
 def baseline (p : Rates) : Fin 3 → ℝ := ![0, p.kin / p.kout, 0]
+
+/-- **Basic TMDD model with dosing.** Write `x t = (L, R, RL)` for the concentrations of free
+ligand, free target and complex at time `t`. The six rates `kon`, `koff`, `keL`, `kin`, `kout`
+and `keRL` are strictly positive. At negative times `x` equals the baseline `(0, kin / kout, 0)`.
+Starting at time zero it satisfies
+`L' = kf - kon L R + koff RL - keL L`, `R' = kin - kout R - kon L R + koff RL` and
+`RL' = kon L R - koff RL - keRL RL`. Derivatives are taken within `[0, ∞)`, so only the right
+derivative is prescribed at zero. The input determines the infusion rate and initial state:
+
+* `Sum.inl D` (bolus): `kf = 0` and `x 0 = (D / Vc, kin / kout, 0)`.
+* `Sum.inr InL` (constant infusion): `kf = InL / Vc > 0` and `x 0` is the baseline.
+
+The bolus amount `D`, infusion input `InL` and central volume `Vc` are real, with division by
+zero read as zero. The concentration interpretation uses positive volume and nonnegative dose.
+
+Source: the ATLAS roadmap page *Basic TMDD model and its conservation laws* (Model), citing
+Peletier and Gabrielsson (2012), (1)–(2) (not read; unverified). -/
+def IsDosedSolution (p : Rates) (Vc : ℝ) (input : ℝ ⊕ ℝ) (x : ℝ → Fin 3 → ℝ) : Prop :=
+  IsIntegralCurveOn x (fun _ => field p) (Ici 0) ∧
+    (0 < p.kon ∧ 0 < p.koff ∧ 0 < p.keL ∧ 0 < p.kin ∧ 0 < p.kout ∧ 0 < p.keRL) ∧
+    (∀ t < 0, x t = baseline p) ∧
+    match input with
+    | .inl D => p.kf = 0 ∧ x 0 = Function.update (baseline p) 0 (D / Vc)
+    | .inr InL => p.kf = InL / Vc ∧ 0 < p.kf ∧ x 0 = baseline p
 
 /-- **Basic TMDD model: total ligand.** For a state `x : Fin 3 → ℝ`, `totalLigand x = x 0 + x 2`.
 

@@ -29,6 +29,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetLineGraphPlanarCubicBipartiteFeedbackVertexSetLineGraphPlanarCubicBipartiteMemNP
 
 @[expose] public section
 
@@ -71,37 +72,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP membership is proved and re-exported by the module header above; only the
+polynomial-time many-one reduction remains wanted here.
 -/
-
-open Classical in
-/-- `G` is the line graph of a planar cubic bipartite graph: some planar, bipartite, 3-regular
-graph `H` on `Fin m` has a line graph isomorphic to `G`. -/
-def IsLineGraphOfPlanarCubicBipartite {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ (m : ℕ) (H : SimpleGraph (Fin m)),
-    H.IsPlanar ∧ H.IsBipartite ∧ H.IsRegularOfDegree 3 ∧ Nonempty (G ≃g H.lineGraph)
-
-/-- Well-formedness of an instance: a well-formed FEEDBACK VERTEX SET instance whose graph is the
-line graph of a planar cubic bipartite graph. -/
-def WellFormed (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSet.WellFormed i ∧ IsLineGraphOfPlanarCubicBipartite (Graph i)
-
-open Classical in
-/-- FEEDBACK VERTEX SET on line graphs of planar cubic bipartite graphs as a decision problem
-over bitstrings. -/
-noncomputable def feedbackVertexSetLineGraphPlanarCubicBipartiteDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
-  | none => false
-
-/-- **FEEDBACK VERTEX SET on line graphs of planar cubic bipartite graphs belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted feedbackVertexSetLineGraphPlanarCubicBipartite_mem_NP :
-    feedbackVertexSetLineGraphPlanarCubicBipartiteDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to FEEDBACK VERTEX SET on line graphs of planar cubic bipartite graphs.** The
 reduction is polynomial-time and preserves the decision on every bit string.

@@ -492,19 +492,6 @@ private def dhjUsesColors {α κ : Type*} :
       (∀ u, u.idxFun 0 = none → C u = c 0) ∧
         ∀ a, dhjUsesColors M (fun u => C (dhjConsLine a u)) (fun i => c i.succ)
 
-private theorem dhjUsesColors.eq_of_eq {M : ℕ} {α κ : Type*}
-    {C : Combinatorics.Line α (Fin M) → κ} {c : Fin M → κ}
-    (hC : dhjUsesColors M C c) (z : κ) (hc : ∀ i, c i = z)
-    (u : Combinatorics.Line α (Fin M)) : C u = z := by
-  induction M with
-  | zero => exact Fin.elim0 u.proper.choose
-  | succ M ih =>
-      cases h : u.idxFun 0 with
-      | none => exact (hC.1 u h).trans (hc 0)
-      | some a =>
-          rw [← dhjConsLine_tail u a h]
-          exact ih (hC.2 a) (fun i : Fin M => hc i.succ) (dhjLineTail u (by simp [h]))
-
 private theorem dhjUsesColors.eq_of_none {M : ℕ} {α κ : Type*}
     {C : Combinatorics.Line α (Fin M) → κ} {c : Fin M → κ}
     (hC : dhjUsesColors M C c) (z : κ) (u : Combinatorics.Line α (Fin M))
@@ -562,32 +549,6 @@ private theorem dhjPointLine_succ {r s : ℕ} {α : Type*} (p : Fin (r + 1) → 
   apply Combinatorics.Line.ext
   rfl
 
-private theorem dhjLinePoint_of_some {r s : ℕ} {α : Type*}
-    (l : Combinatorics.Line α (Fin (r + 1))) (x : Fin s → α) (a : α)
-    (h : l.idxFun 0 = some a) :
-    dhjLinePoint l x = dhjConsLine a (dhjLinePoint (dhjLineTail l (by simp [h])) x) := by
-  apply Combinatorics.Line.ext
-  funext i
-  cases i using Fin.cases with
-  | zero => exact h
-  | succ i => rfl
-
-private theorem dhjSamePrefix_linePoint {r s : ℕ} {α : Type*}
-    (l : Combinatorics.Line α (Fin r)) (x y : Fin s → α) :
-    dhjSamePrefix (s + r) (dhjLinePoint l x) (dhjLinePoint l y) := by
-  induction r generalizing s with
-  | zero => exact Fin.elim0 l.proper.choose
-  | succ r ih =>
-      cases h : l.idxFun 0 with
-      | none =>
-          exact Or.inl ⟨by simpa [dhjLinePoint, dhjPrependWord] using h,
-            by simpa [dhjLinePoint, dhjPrependWord] using h⟩
-      | some a =>
-          let t := dhjLineTail l (by simp [h])
-          refine Or.inr ⟨a, dhjLinePoint t x, dhjLinePoint t y, ?_, ?_, ih t x y⟩
-          · exact dhjLinePoint_of_some l x a h
-          · exact dhjLinePoint_of_some l y a h
-
 private theorem dhjLineHJFin (α κ : Type) [Finite α] [Finite κ] :
     ∃ n : ℕ, ∀ C : (Fin n → α) → κ,
       ∃ l : Combinatorics.Line α (Fin n), ∃ c : κ, ∀ a, C (l a) = c := by
@@ -631,21 +592,6 @@ private theorem dhjPrependSubspace_compLine_of_none {n : ℕ} {α ι : Type*}
       cases hi : W.idxFun i <;>
         simp [dhjPrependSubspace, Combinatorics.Subspace.compLine,
           dhjDistinguishedLine, dhjTailWord, hi]
-
-private theorem dhjPrependSubspace_compLine_of_some {n : ℕ} {α ι : Type*}
-    (W : Combinatorics.Subspace (Fin n) α ι)
-    (l : Combinatorics.Line α (Fin (n + 1))) (a : α) (h : l.idxFun 0 = some a) :
-    (dhjPrependSubspace W).compLine l =
-      dhjPrependLine a (W.compLine (dhjLineTail l (by simp [h]))) := by
-  apply Combinatorics.Line.ext
-  funext i
-  cases i with
-  | none => simpa [dhjPrependSubspace, Combinatorics.Subspace.compLine,
-      dhjPrependLine] using h
-  | some i =>
-      cases hi : W.idxFun i <;>
-        simp [dhjPrependSubspace, Combinatorics.Subspace.compLine,
-          dhjPrependLine, dhjLineTail, hi]
 
 private theorem dhjPrependSubspace_compLine_cons {n : ℕ} {α ι : Type*}
     (W : Combinatorics.Subspace (Fin n) α ι) (a : α)
@@ -837,73 +783,26 @@ private noncomputable def dhjSection {α ι κ : Type*}
   classical
   exact Finset.univ.filter fun y => dhjConcat x y ∈ A
 
-private theorem dhj_card_eq_sum_sections {α ι κ : Type*}
-    [Fintype α] [Fintype ι] [Fintype κ] [Fintype (ι → α)]
-    (A : Finset (ι ⊕ κ → α)) :
-    A.card = ∑ x : ι → α, (dhjSection A x).card := by
+private theorem dhj_density_eq_expect_fibers {X B Y : Type*}
+    [Fintype X] [Fintype B] [Fintype Y] (e : Y ≃ B × X) (A : Finset Y) (S : B → Finset X)
+    (hS : ∀ b x, x ∈ S b ↔ e.symm (b, x) ∈ A) :
+    dhjDensity A = Finset.expect Finset.univ fun b => dhjDensity (S b) := by
   classical
-  let e := Equiv.sumArrowEquivProdArrow ι κ α
-  let B := A.map e.toEmbedding
-  calc
-    A.card = B.card := by simp [B]
-    _ = ∑ x ∈ Finset.univ, ({p ∈ B | p.1 = x}).card := by
-      apply Finset.card_eq_sum_card_fiberwise
-      intro p hp
-      simp
-    _ = ∑ x : ι → α, (dhjSection A x).card := by
-      apply Finset.sum_congr rfl
-      intro x hx
-      symm
-      apply Finset.card_bij (fun y _ => (x, y))
-      · intro y hy
-        simp only [dhjSection, Finset.mem_filter, Finset.mem_univ, true_and] at hy
-        rw [Finset.mem_filter]
-        refine ⟨?_, rfl⟩
-        dsimp only [B]
-        rw [Finset.mem_map]
-        exact ⟨dhjConcat x y, hy, rfl⟩
-      · intro y₁ hy₁ y₂ hy₂ h
-        exact congrArg Prod.snd h
-      · intro p hp
-        simp only [Finset.mem_filter] at hp
-        obtain ⟨hpB, hpx⟩ := hp
-        refine ⟨p.2, ?_, ?_⟩
-        · simp only [dhjSection, Finset.mem_filter, Finset.mem_univ, true_and]
-          obtain ⟨w, hw, hew⟩ := Finset.mem_map.mp hpB
-          subst p
-          rw [← hpx]
-          have hrecombine : dhjConcat (e w).1 (e w).2 = w := by
-            ext j
-            cases j <;> rfl
-          change dhjConcat (e w).1 (e w).2 ∈ A
-          rw [hrecombine]
-          exact hw
-        · exact Prod.ext hpx.symm rfl
-
-private theorem dhj_density_eq_average_sections {α ι κ : Type*}
-    [Fintype α] [Fintype ι] [Fintype κ]
-    [Fintype (ι → α)] [Fintype (κ → α)] [Fintype (ι ⊕ κ → α)]
-    (A : Finset (ι ⊕ κ → α)) :
-    dhjDensity A =
-      (∑ x : ι → α, dhjDensity (dhjSection A x)) / Fintype.card (ι → α) := by
-  classical
-  let e := Equiv.sumArrowEquivProdArrow ι κ α
-  have hcard : Fintype.card (ι ⊕ κ → α) =
-      Fintype.card (ι → α) * Fintype.card (κ → α) := by
-    exact (Fintype.card_congr e).trans (Fintype.card_prod _ _)
-  simp only [dhjDensity, dhj_card_eq_sum_sections A, Nat.cast_sum, hcard, Nat.cast_mul]
-  rw [← Finset.sum_div]
-  rw [div_div]
-  congr 1
-  exact mul_comm _ _
+  have hA : (A.card : ℝ) = ∑ y, if y ∈ A then 1 else 0 := by simp
+  have hSb (b : B) : ((S b).card : ℝ) = ∑ x, if e.symm (b, x) ∈ A then 1 else 0 := by
+    simp [← hS]
+  simp only [Fintype.expect_eq_sum_div_card, dhjDensity, ← Finset.sum_div, hSb]
+  rw [hA, ← e.symm.sum_comp, Fintype.sum_prod_type, div_div, Fintype.card_congr e,
+    Fintype.card_prod, mul_comm (Fintype.card X : ℝ), Nat.cast_mul]
 
 private theorem dhj_density_eq_expect_sections {α ι κ : Type*}
     [Fintype α] [Fintype ι] [Fintype κ]
     [Fintype (ι → α)] [Fintype (κ → α)] [Fintype (ι ⊕ κ → α)]
     (A : Finset (ι ⊕ κ → α)) :
-    dhjDensity A = Finset.expect Finset.univ fun x : ι → α => dhjDensity (dhjSection A x) := by
-  rw [Fintype.expect_eq_sum_div_card]
-  exact dhj_density_eq_average_sections A
+    dhjDensity A = Finset.expect Finset.univ fun x : ι → α => dhjDensity (dhjSection A x) :=
+  dhj_density_eq_expect_fibers (Equiv.sumArrowEquivProdArrow ι κ α) A _ fun x y => by
+    simp only [dhjSection, Finset.mem_filter, Finset.mem_univ, true_and]
+    rfl
 
 private theorem dhjDensity_map_equiv {X Y : Type*} [Fintype X] [Fintype Y]
     (e : X ≃ Y) (A : Finset X) :
@@ -1413,6 +1312,45 @@ private theorem dhjThreshold_two {δ : ℝ} (hδ : 0 < δ) : dhjThreshold 2 δ :
   have hupper := dhj_lineFree_density_le_central r A hfree
   linarith
 
+private noncomputable def dhjSuperlevel {Y : Type*} [Fintype Y]
+    (f : Y → ℝ) (c : ℝ) : Finset Y := by
+  classical
+  exact Finset.univ.filter fun y => c ≤ f y
+
+private theorem dhj_sum_le_superlevel {Y : Type*} [Fintype Y] (f : Y → ℝ) {a : ℝ} (c : ℝ)
+    (hf : ∀ y, f y ≤ a) :
+    ∑ y, f y ≤ (dhjSuperlevel f c).card * a +
+      (Fintype.card Y - (dhjSuperlevel f c).card) * c := by
+  classical
+  let T := dhjSuperlevel f c
+  calc
+    ∑ y, f y ≤ ∑ y, if y ∈ T then a else c := by
+      refine Finset.sum_le_sum fun y _ => ?_
+      split_ifs with hyT
+      · exact hf y
+      · exact (lt_of_not_ge (by simpa [T, dhjSuperlevel] using hyT)).le
+    _ = T.card * a + (Fintype.card Y - T.card) * c := by
+      rw [Finset.sum_ite, Finset.filter_mem_eq_inter, Finset.univ_inter,
+        Finset.filter_notMem_eq_sdiff]
+      simp only [Finset.sum_const, nsmul_eq_mul]
+      rw [Finset.card_sdiff_of_subset T.subset_univ, Finset.card_univ,
+        Nat.cast_sub T.card_le_univ]
+
+private theorem dhj_superlevel_density_of_double_le_average {Y : Type*}
+    [Fintype Y] [Nonempty Y] (f : Y → ℝ) {β : ℝ}
+    (hβ : 0 ≤ β) (hf : ∀ y, f y ≤ 1)
+    (havg : 2 * β ≤ Finset.expect Finset.univ f) :
+    β ≤ dhjDensity (dhjSuperlevel f β) := by
+  let T := dhjSuperlevel f β
+  have hsumUpper := dhj_sum_le_superlevel f β hf
+  have hsumLower : 2 * β * Fintype.card Y ≤ ∑ y : Y, f y := by
+    rw [Fintype.expect_eq_sum_div_card, le_div_iff₀ (by positivity)] at havg
+    nlinarith
+  change β ≤ (T.card : ℝ) / Fintype.card Y
+  rw [le_div_iff₀ (by positivity)]
+  have hcard : (T.card : ℝ) ≤ Fintype.card Y := by exact_mod_cast T.card_le_univ
+  nlinarith
+
 private noncomputable def dhjDensePrefixes {α ι κ : Type*}
     [Fintype α] [Fintype ι] [Fintype κ]
     [Fintype (ι → α)] [Fintype (κ → α)]
@@ -1424,38 +1362,10 @@ private theorem dhjDensity_densePrefixes {α ι κ : Type*}
     [Fintype α] [Nonempty α] [Fintype ι] [Fintype κ]
     [Fintype (ι → α)] [Fintype (κ → α)] [Fintype (ι ⊕ κ → α)]
     (A : Finset (ι ⊕ κ → α)) {δ : ℝ} (hδ : 0 < δ) (hA : δ ≤ dhjDensity A) :
-    δ / 2 ≤ dhjDensity (dhjDensePrefixes A δ) := by
-  classical
-  let B := dhjDensePrefixes A δ
-  let f : (ι → α) → ℝ := fun x => dhjDensity (dhjSection A x)
-  have hpoint : ∀ x ∈ (Finset.univ : Finset (ι → α)),
-      f x ≤ δ / 2 + if x ∈ B then 1 else 0 := by
-    intro x hx
-    by_cases hxB : x ∈ B
-    · simp only [hxB, ↓reduceIte]
-      have hf := dhjDensity_le_one (dhjSection A x)
-      linarith
-    · simp only [hxB, ↓reduceIte, add_zero]
-      have : ¬δ / 2 ≤ f x := by
-        simpa [B, dhjDensePrefixes, f] using hxB
-      exact le_of_lt (lt_of_not_ge this)
-  have hsumUpper :
-      (∑ x : ι → α, f x) ≤
-        Fintype.card (ι → α) * (δ / 2) + B.card := by
-    calc
-      (∑ x : ι → α, f x) ≤
-          ∑ x : ι → α, (δ / 2 + if x ∈ B then (1 : ℝ) else 0) :=
-        Finset.sum_le_sum hpoint
-      _ = Fintype.card (ι → α) * (δ / 2) + B.card := by
-        rw [Finset.sum_add_distrib]
-        simp
-  have hsumLower : δ * Fintype.card (ι → α) ≤ ∑ x : ι → α, f x := by
-    rw [dhj_density_eq_average_sections] at hA
-    rw [le_div_iff₀ (by positivity)] at hA
-    simpa [f, mul_comm] using hA
-  change δ / 2 ≤ (B.card : ℝ) / Fintype.card (ι → α)
-  rw [le_div_iff₀ (by positivity)]
-  nlinarith
+    δ / 2 ≤ dhjDensity (dhjDensePrefixes A δ) :=
+  dhj_superlevel_density_of_double_le_average (fun x => dhjDensity (dhjSection A x))
+    (half_pos hδ).le (fun _ => dhjDensity_le_one _)
+    (by rwa [← dhj_density_eq_expect_sections, mul_div_cancel₀ δ two_ne_zero])
 
 private theorem dhj_exists_dense_fiber {X Y : Type*} [Fintype X] [Fintype Y] [DecidableEq Y]
     [Nonempty Y] (B : Finset X) (f : X → Y) :
@@ -1475,6 +1385,20 @@ private theorem dhj_exists_dense_fiber {X Y : Type*} [Fintype X] [Fintype Y] [De
   obtain ⟨y, hy, hfy⟩ := Finset.exists_le_of_le_expect
     (s := (Finset.univ : Finset Y)) Finset.univ_nonempty (le_of_eq havg)
   exact ⟨y, hfy⟩
+
+private theorem dhj_exists_dense_choice {X Y : Type*} [Fintype X] [Finite Y] [Nonempty Y]
+    (B : Finset X) {P : X → Y → Prop} (hP : ∀ x ∈ B, ∃ y, P x y) {ε : ℝ}
+    (hB : ε ≤ dhjDensity B) :
+    ∃ (y : Y) (D : Finset X), ε / Nat.card Y ≤ dhjDensity D ∧ ∀ x ∈ D, P x y := by
+  classical
+  let _ := Fintype.ofFinite Y
+  choose! f hf using hP
+  obtain ⟨y, hy⟩ := dhj_exists_dense_fiber B f
+  refine ⟨y, B.filter fun x => f x = y, ?_, fun x hx => ?_⟩
+  · rw [Nat.card_eq_fintype_card]
+    exact le_trans (by gcongr) hy
+  · obtain ⟨hxB, rfl⟩ := Finset.mem_filter.mp hx
+    exact hf x hxB
 
 private def dhjExtendSubspace {η α ι κ : Type*}
     (U : Combinatorics.Subspace η α ι) (l : Combinatorics.Line α κ) :
@@ -1539,7 +1463,6 @@ private theorem dhjMultiAt_succ {k m P M : ℕ} {δ : ℝ}
   classical
   let _ : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
   let _ : Nonempty (Fin M) := ⟨⟨0, hMpos⟩⟩
-  let _ : Fintype (Combinatorics.Line (Fin k) (Fin M)) := Fintype.ofFinite _
   intro A hA
   let e : Fin P ⊕ Fin M ≃ Fin (P + M) := finSumFinEquiv
   let we : (Fin (P + M) → Fin k) ≃ (Fin P ⊕ Fin M → Fin k) :=
@@ -1550,29 +1473,9 @@ private theorem dhjMultiAt_succ {k m P M : ℕ} {δ : ℝ}
   have hB : δ / 2 ≤ dhjDensity B := by
     apply dhjDensity_densePrefixes A' hδ
     simpa [hA'dens] using hA
-  have hLineAt (x : Fin P → Fin k) (hx : x ∈ B) :
-      ∃ l : Combinatorics.Line (Fin k) (Fin M), dhjLineIn (dhjSection A' x) l := by
-    apply hLine
-    exact (Finset.mem_filter.mp hx).2
-  let chosen : (Fin P → Fin k) → Combinatorics.Line (Fin k) (Fin M) := fun x =>
-    if hx : x ∈ B then Classical.choose (hLineAt x hx) else default
-  have hchosen (x : Fin P → Fin k) (hx : x ∈ B) :
-      dhjLineIn (dhjSection A' x) (chosen x) := by
-    simpa only [chosen, dite_eq_left hx] using Classical.choose_spec (hLineAt x hx)
-  obtain ⟨l, hl⟩ := dhj_exists_dense_fiber B chosen
-  let D := B.filter fun x => chosen x = l
-  have hcount : Fintype.card (Combinatorics.Line (Fin k) (Fin M)) =
-      dhjLineCount k M := by
-    simp [dhjLineCount, Nat.card_eq_fintype_card]
-  have hD : δ / (2 * dhjLineCount k M) ≤ dhjDensity D := by
-    calc
-      δ / (2 * dhjLineCount k M) =
-          (δ / 2) / Fintype.card (Combinatorics.Line (Fin k) (Fin M)) := by
-        rw [hcount]
-        field_simp
-      _ ≤ dhjDensity B / Fintype.card (Combinatorics.Line (Fin k) (Fin M)) := by
-        gcongr
-      _ ≤ dhjDensity D := by simpa [D] using hl
+  obtain ⟨l, D, hD, hDl⟩ := dhj_exists_dense_choice B
+    (fun x hx => hLine (dhjSection A' x) (Finset.mem_filter.mp hx).2) hB
+  rw [div_div] at hD
   obtain ⟨U, hU⟩ := hMulti D hD
   let W := dhjExtendSubspace U l
   let eη : Fin m ⊕ Unit ≃ Fin (m + 1) :=
@@ -1583,14 +1486,8 @@ private theorem dhjMultiAt_succ {k m P M : ℕ} {δ : ℝ}
   intro z
   let x : Fin m → Fin k := fun i => z (eη (Sum.inl i))
   let a : Fin k := z (eη (Sum.inr ()))
-  have hUD : U x ∈ D := hU x
-  have hUB : U x ∈ B := (Finset.mem_filter.mp hUD).1
-  have hUl : chosen (U x) = l := (Finset.mem_filter.mp hUD).2
-  have hsec := hchosen (U x) hUB a
   have hconcat : dhjConcat (U x) (l a) ∈ A' := by
-    have : dhjConcat (U x) (chosen (U x) a) ∈ A' := by
-      simpa [dhjSection] using hsec
-    rwa [hUl] at this
+    simpa [dhjSection] using hDl (U x) (hU x) a
   obtain ⟨w, hw, hwe⟩ := Finset.mem_map.mp hconcat
   have hzvar : (fun q => z (eη q)) = Sum.elim x (fun _ => a) := by
     funext q
@@ -1953,41 +1850,14 @@ private theorem dhjDensity_denseColumns {X Ω : Type*}
     (E : X → Finset Ω) {α : ℝ} (hα : 0 < α)
     (hE : ∀ x, α ≤ dhjDensity (E x)) :
     α / 2 ≤ dhjDensity (dhjDenseColumns E α) := by
-  classical
-  let B := dhjDenseColumns E α
-  let f : Ω → ℝ := fun ω => dhjDensity (dhjColumn E ω)
   have hrows : α ≤ (∑ x : X, dhjDensity (E x)) / Fintype.card X := by
     rw [le_div_iff₀ (by positivity)]
     have hs := Finset.sum_le_sum fun x (_ : x ∈ (Finset.univ : Finset X)) => hE x
     simpa [mul_comm] using hs
-  have havg : α ≤ (∑ ω : Ω, f ω) / Fintype.card Ω := by
-    rw [← dhj_average_density_rows_eq_columns E]
-    exact hrows
-  have hpoint : ∀ ω ∈ (Finset.univ : Finset Ω),
-      f ω ≤ α / 2 + if ω ∈ B then 1 else 0 := by
-    intro ω hω
-    by_cases hωB : ω ∈ B
-    · simp only [hωB, ↓reduceIte]
-      have hf := dhjDensity_le_one (dhjColumn E ω)
-      linarith
-    · simp only [hωB, ↓reduceIte, add_zero]
-      have : ¬α / 2 ≤ f ω := by
-        simpa [B, dhjDenseColumns, f] using hωB
-      exact le_of_lt (lt_of_not_ge this)
-  have hsumUpper : (∑ ω : Ω, f ω) ≤
-      Fintype.card Ω * (α / 2) + B.card := by
-    calc
-      (∑ ω : Ω, f ω) ≤ ∑ ω : Ω, (α / 2 + if ω ∈ B then (1 : ℝ) else 0) :=
-        Finset.sum_le_sum hpoint
-      _ = Fintype.card Ω * (α / 2) + B.card := by
-        rw [Finset.sum_add_distrib]
-        simp
-  have hsumLower : α * Fintype.card Ω ≤ ∑ ω : Ω, f ω := by
-    rw [le_div_iff₀ (by positivity)] at havg
-    simpa [mul_comm] using havg
-  change α / 2 ≤ (B.card : ℝ) / Fintype.card Ω
-  rw [le_div_iff₀ (by positivity)]
-  nlinarith
+  refine dhj_superlevel_density_of_double_le_average (fun ω => dhjDensity (dhjColumn E ω))
+    (half_pos hα).le (fun _ => dhjDensity_le_one _) ?_
+  rwa [Fintype.expect_eq_sum_div_card, ← dhj_average_density_rows_eq_columns,
+    mul_div_cancel₀ α two_ne_zero]
 
 private noncomputable def dhjInitialSubspace {α : Type*} [Nonempty α] {d m : ℕ}
     (h : d ≤ m) : Combinatorics.Subspace (Fin d) α (Fin m) where
@@ -2023,7 +1893,6 @@ private theorem dhj_exists_correlated_events {k m₀ m : ℕ}
   classical
   let _ : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
   let _ : Nonempty (Fin m₀) := ⟨⟨0, hm₀⟩⟩
-  let _ : Fintype (Combinatorics.Line (Fin k) (Fin m₀)) := Fintype.ofFinite _
   obtain ⟨G, hGR⟩ :=
     Combinatorics.Subspace.exists_lines_mono_in_high_dimension_fin (Fin k) Bool m
   have hmpos : 0 < m := lt_of_lt_of_le hm₀ hm
@@ -2042,40 +1911,13 @@ private theorem dhj_exists_correlated_events {k m₀ m : ℕ}
   have hE' : ∀ x, α ≤ dhjDensity (E' x) := fun x => hE (Z x)
   let B := dhjDenseColumns E' α
   have hB : α / 2 ≤ dhjDensity B := dhjDensity_denseColumns E' hα hE'
-  have hLineAt (ω : Ω) (hω : ω ∈ B) :
-      ∃ l : Combinatorics.Line (Fin k) (Fin m₀),
-        ∀ a, ω ∈ E' (l a) := by
-    have hcol : α / 2 ≤ dhjDensity (dhjColumn E' ω) :=
-      (Finset.mem_filter.mp hω).2
-    obtain ⟨l, hl⟩ := hDHJ (dhjColumn E' ω) hcol
-    refine ⟨l, fun a => ?_⟩
-    simpa [dhjColumn] using hl a
-  let chosen : Ω → Combinatorics.Line (Fin k) (Fin m₀) := fun ω =>
-    if hω : ω ∈ B then Classical.choose (hLineAt ω hω) else default
-  have hchosen (ω : Ω) (hω : ω ∈ B) : ∀ a, ω ∈ E' (chosen ω a) := by
-    simpa [chosen, hω] using Classical.choose_spec (hLineAt ω hω)
-  obtain ⟨l₀, hl₀⟩ := dhj_exists_dense_fiber B chosen
-  let C := B.filter fun ω => chosen ω = l₀
-  have hcount : Fintype.card (Combinatorics.Line (Fin k) (Fin m₀)) =
-      dhjLineCount k m₀ := by
-    simp [dhjLineCount, Nat.card_eq_fintype_card]
-  have hC : α / (2 * dhjLineCount k m₀) ≤ dhjDensity C := by
-    calc
-      α / (2 * dhjLineCount k m₀) =
-          (α / 2) / Fintype.card (Combinatorics.Line (Fin k) (Fin m₀)) := by
-        rw [hcount]
-        field_simp
-      _ ≤ dhjDensity B / Fintype.card (Combinatorics.Line (Fin k) (Fin m₀)) := by
-        gcongr
-      _ ≤ dhjDensity C := by simpa [C] using hl₀
+  obtain ⟨l₀, C, hC, hCl⟩ := dhj_exists_dense_choice B
+    (fun ω hω => hDHJ (dhjColumn E' ω) (Finset.mem_filter.mp hω).2) hB
+  rw [div_div] at hC
   have hCsub : C ⊆ dhjLineEvent E (Z.compLine l₀) := by
     apply dhjLineEvent_mono
     intro ω hω a
-    have hωB : ω ∈ B := (Finset.mem_filter.mp hω).1
-    have hωline := hchosen ω hωB a
-    have hωeq : chosen ω = l₀ := (Finset.mem_filter.mp hω).2
-    rw [hωeq] at hωline
-    simpa [E', Z, Combinatorics.Subspace.comp_compLine] using hωline
+    simpa [dhjColumn, E', Z, Combinatorics.Subspace.comp_compLine] using hCl ω hω a
   have hgood : good (Z.compLine l₀) := by
     dsimp only [good]
     exact hC.trans (dhjDensity_mono hCsub)
@@ -2215,11 +2057,6 @@ private theorem dhj_lemma7_blocks {k m₀ m : ℕ}
     rw [heq] at hl
     convert hl using 1; ring
 
-private noncomputable def dhjSuperlevel {Y : Type*} [Fintype Y]
-    (f : Y → ℝ) (c : ℝ) : Finset Y := by
-  classical
-  exact Finset.univ.filter fun y => c ≤ f y
-
 private theorem dhj_concentration_from_narrow_average {Y : Type*}
     [Fintype Y] [Nonempty Y] (f : Y → ℝ) {δ η : ℝ} (hη : 0 < η)
     (havg : δ - η ^ 2 / 2 ≤ Finset.expect Finset.univ f)
@@ -2227,31 +2064,7 @@ private theorem dhj_concentration_from_narrow_average {Y : Type*}
     1 - η ≤ dhjDensity (dhjSuperlevel f (δ - 2 * η)) := by
   classical
   let H := dhjSuperlevel f (δ - 2 * η)
-  have hpoint : ∀ y ∈ (Finset.univ : Finset Y),
-      f y ≤ if y ∈ H then δ + η ^ 2 / 2 else δ - 2 * η := by
-    intro y hy
-    by_cases hyH : y ∈ H
-    · simp only [hyH, ↓reduceIte]
-      exact (hupper y).le
-    · simp only [hyH, ↓reduceIte]
-      have : ¬δ - 2 * η ≤ f y := by
-        simpa [H, dhjSuperlevel] using hyH
-      exact le_of_lt (lt_of_not_ge this)
-  have hsumUpper : (∑ y : Y, f y) ≤
-      H.card * (δ + η ^ 2 / 2) +
-        (Fintype.card Y - H.card) * (δ - 2 * η) := by
-    calc
-      (∑ y : Y, f y) ≤
-          ∑ y : Y, (if y ∈ H then δ + η ^ 2 / 2 else δ - 2 * η) :=
-        Finset.sum_le_sum hpoint
-      _ = H.card * (δ + η ^ 2 / 2) +
-          (Fintype.card Y - H.card) * (δ - 2 * η) := by
-        rw [Finset.sum_ite]
-        rw [Finset.filter_mem_eq_inter, Finset.univ_inter]
-        rw [Finset.filter_notMem_eq_sdiff]
-        simp only [Finset.sum_const, nsmul_eq_mul]
-        rw [Finset.card_sdiff_of_subset H.subset_univ, Finset.card_univ,
-          Nat.cast_sub H.card_le_univ]
+  have hsumUpper := dhj_sum_le_superlevel f (δ - 2 * η) fun y => (hupper y).le
   have hsumLower : (δ - η ^ 2 / 2) * Fintype.card Y ≤ ∑ y : Y, f y := by
     rw [Fintype.expect_eq_sum_div_card, le_div_iff₀ (by positivity)] at havg
     simpa [mul_comm] using havg
@@ -3098,22 +2911,23 @@ private theorem dhj_corollary11_blocks {k m₀ m : ℕ} {δ : ℝ}
   refine ⟨G, R, hG, ?_⟩
   intro A hA hlineFree
   obtain ⟨t, ht, p, V, hsections, hlines⟩ := hregular A hA
+  let W (y : Fin (R + 1 - (t + 1)) → Fin G → Fin (k + 1)) :=
+    dhjBlockFullSubspace p (dhjSubspaceMapConstants Fin.castSucc V) y
+      (by omega : t + 1 ≤ R + 1)
+  let B := dhjColumn
+    (fun x : Fin m → Fin (k + 1) => dhjBlockSection A
+      (dhjAppend p (dhjSubspaceMapConstants Fin.castSucc V x)) (by omega))
+  have hpull (y) : dhjPullback (W y)
+      (A.map (dhjFlattenEquiv (L := R + 1) (G := G)
+        (α := Fin (k + 1))).toEmbedding) = B y :=
+    dhjPullback_blockFullSubspace A p
+      (dhjSubspaceMapConstants Fin.castSucc V) y (by omega)
   obtain hhigh | hlow := dhj_lemma8_blocks (by omega) (hm₀.trans_le hm₀m)
     hηpos hθpos hηlt ht A p V hsections hlines
   · obtain ⟨y, hy⟩ := hhigh
-    let W := dhjBlockFullSubspace p (dhjSubspaceMapConstants Fin.castSucc V) y
-      (by omega : t + 1 ≤ R + 1)
-    let B := dhjColumn
-      (fun x : Fin m → Fin (k + 1) => dhjBlockSection A
-        (dhjAppend p (dhjSubspaceMapConstants Fin.castSucc V x)) (by omega)) y
     let D : Fin k → Finset (Fin m → Fin (k + 1)) := fun _ => Finset.univ
-    have hpull : dhjPullback W
-        (A.map (dhjFlattenEquiv (L := R + 1) (G := G)
-          (α := Fin (k + 1))).toEmbedding) = B := by
-      exact dhjPullback_blockFullSubspace A p
-        (dhjSubspaceMapConstants Fin.castSucc V) y (by omega)
     have hmeet : dhjFamilyMeet D = Finset.univ := dhj_familyMeet_univ
-    refine ⟨W, D, ?_, ?_, ?_⟩
+    refine ⟨W y, D, ?_, ?_, ?_⟩
     · intro i
       exact dhjInsensitive_univ i
     · rw [hmeet, dhjDensity_univ]
@@ -3122,28 +2936,18 @@ private theorem dhj_corollary11_blocks {k m₀ m : ℕ} {δ : ℝ}
       calc
         δ + dhjGamma k m₀ δ ≤ δ + dhjEta k m₀ δ ^ 2 / 2 :=
           by linarith
-        _ ≤ dhjDensity B := by simpa [B] using hy
+        _ ≤ dhjDensity (B y) := by simpa [B] using hy
   · obtain ⟨y, hyden, hygood⟩ := hlow
-    let W := dhjBlockFullSubspace p (dhjSubspaceMapConstants Fin.castSucc V) y
-      (by omega : t + 1 ≤ R + 1)
-    let B := dhjColumn
-      (fun x : Fin m → Fin (k + 1) => dhjBlockSection A
-        (dhjAppend p (dhjSubspaceMapConstants Fin.castSucc V x)) (by omega)) y
-    have hpull : dhjPullback W
-        (A.map (dhjFlattenEquiv (L := R + 1) (G := G)
-          (α := Fin (k + 1))).toEmbedding) = B := by
-      exact dhjPullback_blockFullSubspace A p
-        (dhjSubspaceMapConstants Fin.castSucc V) y (by omega)
-    have hBlineFree : dhjLineFree B := by
+    have hBlineFree : dhjLineFree (B y) := by
       rw [← hpull]
-      exact dhjLineFree_pullback _ W hlineFree
-    have hgood : dhjTheta k m₀ δ / 2 ≤ dhjDensity (dhjGoodRestrictedLines B) := by
+      exact dhjLineFree_pullback _ (W y) hlineFree
+    have hgood : dhjTheta k m₀ δ / 2 ≤ dhjDensity (dhjGoodRestrictedLines (B y)) := by
       rw [← dhj_column_lineEvents_eq_goodLines A p V y ht]
       exact hygood
     obtain ⟨D, hDi, hDmass, hDcorr⟩ :=
-      dhj_corollary11_cube (by omega) hkm hδ hδle hθpos hθle rfl rfl hratio B
+      dhj_corollary11_cube (by omega) hkm hδ hδle hθpos hθle rfl rfl hratio (B y)
         hBlineFree hyden hgood
-    refine ⟨W, D, hDi, hDmass, ?_⟩
+    refine ⟨W y, D, hDi, hDmass, ?_⟩
     rwa [hpull]
 
 private theorem dhj_exists_restricted_subspace_type {k d : ℕ} {β : ℝ}
@@ -3225,12 +3029,6 @@ private def dhjBlockInsensitive {k : ℕ} {J : Type*} (i : Fin k) {L : ℕ}
     (D : Finset (Fin L → J → Fin (k + 1))) : Prop :=
   ∀ w, w ∈ D ↔ dhjBlockCore i w ∈ D
 
-private theorem dhjBlockCore_idem {k : ℕ} {J : Type*} (i : Fin k) {L : ℕ}
-    (w : Fin L → J → Fin (k + 1)) :
-    dhjBlockCore i (dhjBlockCore i w) = dhjBlockCore i w := by
-  funext b j
-  exact congrFun (dhjReplaceLast_idem i (w b)) j
-
 private theorem dhjBlockInsensitive.congr_core {k : ℕ} {J : Type*} {i : Fin k} {L : ℕ}
     {D : Finset (Fin L → J → Fin (k + 1))} (hD : dhjBlockInsensitive i D)
     {x y : Fin L → J → Fin (k + 1)} (hxy : dhjBlockCore i x = dhjBlockCore i y) :
@@ -3239,21 +3037,6 @@ private theorem dhjBlockInsensitive.congr_core {k : ℕ} {J : Type*} {i : Fin k}
     x ∈ D ↔ dhjBlockCore i x ∈ D := hD x
     _ ↔ dhjBlockCore i y ∈ D := by rw [hxy]
     _ ↔ y ∈ D := (hD y).symm
-
-private theorem dhjBlockInsensitive_sdiff {k : ℕ} {J : Type*}
-    {i : Fin k} {L : ℕ} [DecidableEq (Fin L → J → Fin (k + 1))]
-    {A B : Finset (Fin L → J → Fin (k + 1))}
-    (hA : dhjBlockInsensitive i A) (hB : dhjBlockInsensitive i B) :
-    dhjBlockInsensitive i (A \ B) := by
-  intro w
-  simp only [Finset.mem_sdiff]
-  rw [hA w, hB w]
-
-private theorem dhjFlattenBlocks_blockCore {k L : ℕ} {J : Type*} (i : Fin k)
-    (w : Fin L → J → Fin (k + 1)) :
-    (fun q : Fin L × J => dhjBlockCore i w q.1 q.2) =
-      dhjReplaceLast i (fun q : Fin L × J => w q.1 q.2) := by
-  rfl
 
 private def dhjCurryEquiv {L : ℕ} {J α : Type*} :
     (Fin L → J → α) ≃ (Fin L × J → α) where
@@ -3336,122 +3119,13 @@ private theorem dhj_mem_middleSection {X : Type*} [Fintype X] {Q t : ℕ}
   classical
   simp [dhjMiddleSection]
 
-private noncomputable def dhjProdSection {B X : Type*} [Fintype X]
-    (A : Finset (B × X)) (b : B) : Finset X := by
-  classical
-  exact Finset.univ.filter fun x => (b, x) ∈ A
-
-private theorem dhj_card_eq_sum_prodSections {B X : Type*}
-    [Fintype B] [Fintype X] (A : Finset (B × X)) :
-    A.card = ∑ b : B, (dhjProdSection A b).card := by
-  classical
-  calc
-    A.card = ∑ b ∈ (Finset.univ : Finset B),
-        (A.filter fun q => q.1 = b).card := by
-      apply Finset.card_eq_sum_card_fiberwise
-      intro q hq
-      simp
-    _ = ∑ b : B, (dhjProdSection A b).card := by
-      apply Finset.sum_congr rfl
-      intro b hb
-      symm
-      apply Finset.card_bij (fun x _ => (b, x))
-      · intro x hx
-        simp only [dhjProdSection, Finset.mem_filter, Finset.mem_univ, true_and] at hx
-        simp [hx]
-      · intro x₁ hx₁ x₂ hx₂ h
-        exact congrArg Prod.snd h
-      · intro q hq
-        have hqb : q.1 = b := (Finset.mem_filter.mp hq).2
-        refine ⟨q.2, ?_, ?_⟩
-        · simp only [dhjProdSection, Finset.mem_filter, Finset.mem_univ, true_and]
-          rw [← hqb]
-          simpa using (Finset.mem_filter.mp hq).1
-        · exact Prod.ext hqb.symm rfl
-
-private theorem dhj_density_eq_expect_prodSections {B X : Type*}
-    [Fintype B] [Fintype X]
-    (A : Finset (B × X)) :
-    dhjDensity A = Finset.expect Finset.univ fun b : B =>
-      dhjDensity (dhjProdSection A b) := by
-  rw [Fintype.expect_eq_sum_div_card]
-  simp only [dhjDensity, dhj_card_eq_sum_prodSections, Nat.cast_sum,
-    Fintype.card_prod, Nat.cast_mul]
-  rw [← Finset.sum_div, div_div]
-  congr 1
-  ring
-
-private theorem dhj_middleSection_map {X : Type*} [Fintype X] {Q t : ℕ}
-    (R : Finset (Fin Q → X)) (h : t + 1 ≤ Q)
-    (b : (Fin t → X) × (Fin (Q - (t + 1)) → X)) :
-    dhjProdSection (R.map (dhjMiddleEquiv h).toEmbedding) b =
-      dhjMiddleSection R h b := by
-  classical
-  ext z
-  simp only [dhjProdSection, Finset.mem_filter, Finset.mem_univ, true_and,
-    Finset.mem_map, dhj_mem_middleSection]
-  constructor
-  · rintro ⟨w, hw, heq⟩
-    have hwEq : w = dhjMiddleWord h b.1 z b.2 := by
-      let e := dhjMiddleEquiv (X := X) h
-      calc
-        w = e.symm (e w) := (e.symm_apply_apply w).symm
-        _ = e.symm (b, z) := congrArg e.symm heq
-        _ = dhjMiddleWord h b.1 z b.2 := rfl
-    rwa [hwEq] at hw
-  · intro hw
-    refine ⟨dhjMiddleWord h b.1 z b.2, hw, ?_⟩
-    let e := dhjMiddleEquiv (X := X) h
-    change e (e.symm (b, z)) = (b, z)
-    exact e.apply_symm_apply (b, z)
-
 private theorem dhj_density_eq_expect_middleSections {X : Type*}
     [Fintype X] {Q t : ℕ} (h : t + 1 ≤ Q)
     (R : Finset (Fin Q → X)) :
     dhjDensity R = Finset.expect Finset.univ fun
       b : (Fin t → X) × (Fin (Q - (t + 1)) → X) =>
-        dhjDensity (dhjMiddleSection R h b) := by
-  let e := dhjMiddleEquiv (X := X) h
-  have hmap : dhjDensity (R.map e.toEmbedding) = dhjDensity R :=
-    dhjDensity_map_equiv e R
-  rw [← hmap, dhj_density_eq_expect_prodSections]
-  apply Finset.expect_congr rfl
-  intro b hb
-  rw [dhj_middleSection_map]
-
-private theorem dhj_superlevel_density_of_double_le_average {Y : Type*}
-    [Fintype Y] [Nonempty Y] (f : Y → ℝ) {β : ℝ}
-    (hβ : 0 ≤ β) (hf : ∀ y, f y ≤ 1)
-    (havg : 2 * β ≤ Finset.expect Finset.univ f) :
-    β ≤ dhjDensity (dhjSuperlevel f β) := by
-  classical
-  let T := dhjSuperlevel f β
-  have hpoint : ∀ y ∈ (Finset.univ : Finset Y),
-      f y ≤ if y ∈ T then 1 else β := by
-    intro y hy
-    by_cases hyT : y ∈ T
-    · simp [hyT, hf y]
-    · simp only [hyT, ↓reduceIte]
-      exact (lt_of_not_ge (by simpa [T, dhjSuperlevel] using hyT)).le
-  have hsumUpper : (∑ y : Y, f y) ≤
-      T.card + (Fintype.card Y - T.card) * β := by
-    calc
-      (∑ y : Y, f y) ≤ ∑ y : Y, (if y ∈ T then (1 : ℝ) else β) :=
-        Finset.sum_le_sum hpoint
-      _ = T.card + (Fintype.card Y - T.card) * β := by
-        rw [Finset.sum_ite]
-        rw [Finset.filter_mem_eq_inter, Finset.univ_inter]
-        rw [Finset.filter_notMem_eq_sdiff]
-        simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
-        rw [Finset.card_sdiff_of_subset T.subset_univ, Finset.card_univ,
-          Nat.cast_sub T.card_le_univ]
-  have hsumLower : 2 * β * Fintype.card Y ≤ ∑ y : Y, f y := by
-    rw [Fintype.expect_eq_sum_div_card, le_div_iff₀ (by positivity)] at havg
-    nlinarith
-  change β ≤ (T.card : ℝ) / Fintype.card Y
-  rw [le_div_iff₀ (by positivity)]
-  have hcard : (T.card : ℝ) ≤ Fintype.card Y := by exact_mod_cast T.card_le_univ
-  nlinarith
+        dhjDensity (dhjMiddleSection R h b) :=
+  dhj_density_eq_expect_fibers (dhjMiddleEquiv h) R _ (dhj_mem_middleSection R h)
 
 private def dhjJoinAt {X : Type*} {Q t : ℕ} (h : t ≤ Q)
     (p : Fin t → X) (y : Fin (Q - t) → X) : Fin Q → X :=
@@ -3546,6 +3220,21 @@ private theorem dhjStageInsensitive.middleSection {k Q t : ℕ} {J : Type*}
     (dhjTailCons h (dhjReplaceLast i z) b.2) hcore
   exact hs
 
+private theorem dhjStageInsensitive.middleWord_iff {k Q t : ℕ} {J : Type*} (i : Fin k)
+    (R : Finset (Fin Q → J → Fin (k + 1))) (h : t + 1 ≤ Q)
+    (hR : dhjStageInsensitive (t := t) i R (by omega))
+    (p : Fin t → J → Fin (k + 1)) (z : J → Fin (k + 1))
+    {y y' : Fin (Q - (t + 1)) → J → Fin (k + 1)}
+    (hyy' : dhjBlockCore i y = dhjBlockCore i y') :
+    dhjMiddleWord h p z y ∈ R ↔ dhjMiddleWord h p z y' ∈ R := by
+  rw [← dhjJoinAt_tailCons, ← dhjJoinAt_tailCons]
+  apply hR
+  funext q j
+  by_cases hq : q.val = 0
+  · simp [dhjBlockCore, dhjTailCons, hq]
+  · have := congrFun (congrFun hyy' ⟨q.val - 1, by omega⟩) j
+    simpa [dhjBlockCore, dhjTailCons, hq] using this
+
 private theorem dhjSubspace_replaceLast {k d : ℕ} {J : Type*} (i : Fin k)
     (V : Combinatorics.Subspace (Fin d) (Fin (k + 1)) J)
     (z : Fin d → Fin (k + 1)) :
@@ -3615,66 +3304,21 @@ private theorem dhj_tiling_step_data {k d Q t : ℕ} {J : Type*}
     obtain ⟨V, hV⟩ := hRestr _ hbden
     refine ⟨V, (hRins.middleSection i R h b).subspaceIn i _ V hV⟩
   obtain ⟨b₀, hb₀⟩ := hTne
-  obtain ⟨V₀, hV₀⟩ := hVAt b₀ hb₀
-  let chosen : B → Combinatorics.Subspace (Fin d) (Fin (k + 1)) J := fun b =>
-    if hb : b ∈ T then Classical.choose (hVAt b hb) else V₀
-  have hchosen (b : B) (hb : b ∈ T) :
-      ∀ z, chosen b z ∈ dhjMiddleSection R h b := by
-    simpa [chosen, hb] using Classical.choose_spec (hVAt b hb)
-  let _ : Nonempty (Combinatorics.Subspace (Fin d) (Fin (k + 1)) J) := ⟨V₀⟩
-  obtain ⟨V, hVfiber⟩ := dhj_exists_dense_fiber T chosen
-  let F := T.filter fun b => chosen b = V
+  let _ : Nonempty (Combinatorics.Subspace (Fin d) (Fin (k + 1)) J) := ⟨(hVAt b₀ hb₀).choose⟩
+  obtain ⟨V, F, hF, hFV⟩ := dhj_exists_dense_choice T hVAt hTmass
   let S : Finset B := Finset.univ.filter fun b =>
     ∀ z, V z ∈ dhjMiddleSection R h b
-  have hFS : F ⊆ S := by
-    intro b hb
-    have hbT : b ∈ T := (Finset.mem_filter.mp hb).1
-    have hbV : chosen b = V := (Finset.mem_filter.mp hb).2
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_⟩
-    intro z
-    rw [← hbV]
-    exact hchosen b hbT z
   have hSmass :
       β / Fintype.card (Combinatorics.Subspace (Fin d) (Fin (k + 1)) J) ≤
         dhjDensity S := by
-    calc
-      β / Fintype.card (Combinatorics.Subspace (Fin d) (Fin (k + 1)) J) ≤
-          dhjDensity T /
-            Fintype.card (Combinatorics.Subspace (Fin d) (Fin (k + 1)) J) := by
-        gcongr
-      _ ≤ dhjDensity F := by simpa [F] using hVfiber
-      _ ≤ dhjDensity S := dhjDensity_mono hFS
+    rw [← Nat.card_eq_fintype_card]
+    exact hF.trans (dhjDensity_mono fun b hb => by simpa [S] using hFV b hb)
   refine ⟨V, S, hSmass, ?_, ?_⟩
   · intro b hb z
     exact (Finset.mem_filter.mp hb).2 z
   · intro p y y' hyy'
-    simp only [S, Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor <;> intro hmem z
-    · have hz := hmem z
-      rw [dhj_mem_middleSection] at hz ⊢
-      change dhjMiddleWord h p (V z) y ∈ R at hz
-      change dhjMiddleWord h p (V z) y' ∈ R
-      rw [← dhjJoinAt_tailCons h p (V z) y] at hz
-      rw [← dhjJoinAt_tailCons h p (V z) y']
-      apply (hRins p _ _ ?_).mp hz
-      funext q j
-      by_cases hq : q.val = 0
-      · simp [dhjBlockCore, dhjTailCons, hq]
-      · have := congrFun (congrFun hyy' ⟨q.val - 1, by omega⟩) j
-        simpa [dhjBlockCore, dhjTailCons, hq] using this
-    · have hz := hmem z
-      rw [dhj_mem_middleSection] at hz ⊢
-      change dhjMiddleWord h p (V z) y' ∈ R at hz
-      change dhjMiddleWord h p (V z) y ∈ R
-      rw [← dhjJoinAt_tailCons h p (V z) y'] at hz
-      rw [← dhjJoinAt_tailCons h p (V z) y]
-      apply (hRins p _ _ ?_).mp hz
-      funext q j
-      by_cases hq : q.val = 0
-      · simp [dhjBlockCore, dhjTailCons, hq]
-      · have := congrFun (congrFun hyy'.symm ⟨q.val - 1, by omega⟩) j
-        simpa [dhjBlockCore, dhjTailCons, hq] using this
+    simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, dhj_mem_middleSection]
+    exact forall_congr' fun z => hRins.middleWord_iff i R h p (V z) hyy'
 
 private theorem dhjDensity_product {X Y : Type*} [Fintype X] [Fintype Y]
     (A : Finset X) (B : Finset Y) :
@@ -3919,16 +3563,6 @@ private theorem dhjBatch_subset {k d Q t : ℕ} {J : Type*}
   have hmem := hS b hb z
   rwa [dhj_mem_middleSection] at hmem
 
-private theorem dhjDensity_flatBatch {k d Q t : ℕ} {J : Type*}
-    [Fintype (J → Fin (k + 1))]
-    [Fintype (Fin Q × J → Fin (k + 1))] (h : t + 1 ≤ Q)
-    (S : Finset ((Fin t → J → Fin (k + 1)) ×
-      (Fin (Q - (t + 1)) → J → Fin (k + 1))))
-    (V : Combinatorics.Subspace (Fin d) (Fin (k + 1)) J) :
-    dhjDensity (dhjFlatBatch h S V) =
-      dhjDensity S * dhjDensity (dhjSubspacePoints V) := by
-  rw [dhjFlatBatch, dhjDensity_map_equiv, dhjDensity_batch]
-
 private theorem dhjStageInsensitive_sdiff_batch {k d Q t : ℕ} {J : Type*}
     [Fintype (J → Fin (k + 1))]
     [DecidableEq (Fin Q → J → Fin (k + 1))]
@@ -3949,24 +3583,6 @@ private theorem dhjStageInsensitive_sdiff_batch {k d Q t : ℕ} {J : Type*}
     · exact Fin.lastCases_last
     · exact Fin.lastCases_castSucc r
   rw [← hp, dhjJoinAt_append h p z y, dhjJoinAt_append h p z y']
-  have htail :
-      dhjBlockCore i (dhjTailCons h z y) =
-        dhjBlockCore i (dhjTailCons h z y') := by
-    funext q j
-    by_cases hq : q.val = 0
-    · simp [dhjBlockCore, dhjTailCons, hq]
-    · have heq := congrFun (congrFun hyy' ⟨q.val - 1, by omega⟩) j
-      simpa [dhjBlockCore, dhjTailCons, hq] using heq
-  have hRmem :
-      dhjMiddleWord h p z y ∈ R ↔ dhjMiddleWord h p z y' ∈ R := by
-    calc
-      dhjMiddleWord h p z y ∈ R ↔
-          dhjJoinAt (by omega) p (dhjTailCons h z y) ∈ R := by
-        rw [dhjJoinAt_tailCons]
-      _ ↔ dhjJoinAt (by omega) p (dhjTailCons h z y') ∈ R :=
-        hR p _ _ htail
-      _ ↔ dhjMiddleWord h p z y' ∈ R := by
-        rw [dhjJoinAt_tailCons]
   have hBmem (u : Fin (Q - (t + 1)) → J → Fin (k + 1)) :
       dhjMiddleWord h p z u ∈ dhjBatch h S V ↔
         (p, u) ∈ S ∧ z ∈ dhjSubspacePoints V := by
@@ -3977,7 +3593,7 @@ private theorem dhjStageInsensitive_sdiff_batch {k d Q t : ℕ} {J : Type*}
             dhjSubspacePoints V ↔ _
     simp
   simp only [Finset.mem_sdiff]
-  rw [hRmem, hBmem y, hBmem y', hS p y y' hyy']
+  rw [hR.middleWord_iff i R h p z hyy', hBmem y, hBmem y', hS p y y' hyy']
 
 private noncomputable def dhjFlatSet {k Q : ℕ} {J : Type*}
     (C : Finset (Fin Q → J → Fin (k + 1))) :
@@ -4210,12 +3826,6 @@ private theorem dhj_tiling_insensitive {k d : ℕ} {J : Type*}
 private def dhjWordEquiv {I I' α : Type*} (e : I ≃ I') :
     (I → α) ≃ (I' → α) :=
   Equiv.arrowCongr e (Equiv.refl α)
-
-private theorem dhjWordEquiv_replaceLast {k : ℕ} {I I' : Type*}
-    (i : Fin k) (e : I ≃ I') (w : I → Fin (k + 1)) :
-    dhjWordEquiv e (dhjReplaceLast i w) =
-      dhjReplaceLast i (dhjWordEquiv e w) := by
-  rfl
 
 private theorem dhjInsensitive.map_wordEquiv {k : ℕ} {I I' : Type*}
     (i : Fin k) (e : I ≃ I') (D : Finset (I → Fin (k + 1)))

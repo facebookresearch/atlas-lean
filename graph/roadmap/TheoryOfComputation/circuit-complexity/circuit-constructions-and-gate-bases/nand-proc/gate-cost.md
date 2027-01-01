@@ -7,4 +7,4 @@ occurrences rather than distinct callees. An input returned by an empty body nee
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The recursively expanded cost charged to an operation is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The recursively expanded cost charged to an operation is defined here.

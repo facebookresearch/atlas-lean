@@ -9,6 +9,9 @@ For a pair $(A,I)$, consider the category $\mathcal N(A,I)$ of the following ét
 - [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Category](../../../CategoryTheory/categories-and-functors/category.md)
 - [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md)
+- [Étale ring homomorphism](../../algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/a-ring-map-is-tale-exactly-when-smooth-and-forma/etale-ring-homomorphism.md), for the structure map $A\to B$.
+- [Étale algebra over a commutative ring](../../algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/etale-algebra.md), for the $A$-algebra structure on $B$.
+- [Extension and contraction of ideals along a ring homomorphism](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md), for the ideal $IB$.
 
 ## Proof depends on
 

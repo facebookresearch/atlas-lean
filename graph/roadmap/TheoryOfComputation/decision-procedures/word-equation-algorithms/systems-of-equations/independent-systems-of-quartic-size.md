@@ -16,14 +16,6 @@ $$
 
 The bound is positive for $m \ge 3$ and is asymptotically $n^4 / 1536$; it is a lower bound only.
 
-## Depends on
-
-- [Independent systems of constant-free word equations](independent-systems-of-word-equations.md)
-
-## Proof depends on
-
-- [Commuting words are powers of a common word](../../word-equations-with-length/commuting-words-are-powers-of-a-common-word.md)
-
 ## Expansion
 
 Sending every $t_l$ to the empty word, $x_1 \mapsto a$, $y_1 \mapsto b$, and every other unknown to the empty word gives a nonperiodic solution of every equation. For independence fix $(i, j, k, l)$ and let $h$ send $x_r \mapsto ab$, $y_r \mapsto a$, $z_r \mapsto ba$ for $r \in \{i, j, k\}$, $t_l \mapsto ababa$, and every other unknown to the empty word. For an equation $E(i', j', k', l')$ with $l' \neq l$ both sides have the same image. If $l' = l$ and $s$ of the indices $i', j', k'$ lie in $\{i, j, k\}$, the equation asks that $W_s = (ab)^s a^s (ba)^s$ commute with $ababa$. For $s < 3$, $W_s = (ababa)^s$, so the equation holds. For $s = 3$, which happens only for $E(i, j, k, l)$ itself, $W_3$ and $(ababa)^3$ have the same length $15$ but differ; since $ababa$ is primitive (its length $5$ is prime and it is not a power of a letter), a word commuting with it is a power of it, and a power of length $15$ would be $(ababa)^3$; so $h$ does not solve $E(i, j, k, l)$. The construction modifies one of J. Karhumäki and W. Plandowski, which gives $\mathrm{IS}(n) = \Omega(n^4)$ with $n = 10m$ unknowns.

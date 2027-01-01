@@ -84,12 +84,19 @@ open Set Filter Topology
 -- bargaining powers `β ≥ 0` of the buyer and `σ > 0` of the seller, `β + σ = 1`, with
 -- `v - c - ρ a > 0`.
 structure Params where
+  /-- The buyer's utility from the appropriate design. -/
   v : ℝ
+  /-- The seller's cost. -/
   c : ℝ
+  /-- The buyer's loss from the design `A` when `A′` is appropriate. -/
   Δ : ℝ
+  /-- The adjustment cost. -/
   a : ℝ
+  /-- The probability that `A′` is appropriate. -/
   ρ : ℝ
+  /-- The buyer's bargaining power. -/
   β : ℝ
+  /-- The seller's bargaining power. -/
   σ : ℝ
   Δ_pos : 0 < Δ
   a_nonneg : 0 ≤ a

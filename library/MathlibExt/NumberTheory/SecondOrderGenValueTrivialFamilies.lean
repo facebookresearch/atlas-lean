@@ -188,9 +188,11 @@ private theorem integer_of_coefficients {a b p r s : ℤ} (hs : s ≠ 0)
     field_simp
     ring
 
+end secondOrderGenValue_trivial_families_integer
+
 -- The products p Uᵢ Uᵢ₊₁ increase by (p Uᵢ₊₁)². Their signs on either side of zero
 -- rule out any other vanishing term of the sequence starting at (0, 1).
-private theorem next_ne_zero {p n : ℤ} (hp : p ≠ 0) (hn : n ≠ -1) :
+theorem secondOrderTrivialFamily_next_ne_zero {p n : ℤ} (hp : p ≠ 0) (hn : n ≠ -1) :
     secondOrderBiSeq p 0 1 (n + 1) ≠ 0 := by
   let U := secondOrderBiSeq p 0 1
   let f (i : ℤ) := p * U i * U (i + 1)
@@ -211,8 +213,6 @@ private theorem next_ne_zero {p n : ℤ} (hp : p ≠ 0) (hn : n ≠ -1) :
     simp [secondOrderBwd] at hle
     nlinarith only [hle, sq_pos_of_ne_zero hp]
 
-end secondOrderGenValue_trivial_families_integer
-
 open secondOrderGenValue_trivial_families_integer in
 /-- **Two families of integer values.** Let $a, b, p$ be integers with $p \ne 0$, let
 $A(x) = \frac{a(1 - px) + bx}{1 - px - x^2}$ for rational $x$, and for integers $r, s$ let
@@ -232,7 +232,7 @@ theorem secondOrderGenValue_trivial_families_integer (a b p : ℤ) (hp : p ≠ 0
       ((secondOrderBiSeq p (-b) a n : ℚ) / secondOrderBiSeq p (-b) a (n + 1)) = z := by
   constructor
   · intro n hn
-    apply integer_of_coefficients (next_ne_zero hp hn)
+    apply integer_of_coefficients (secondOrderTrivialFamily_next_ne_zero hp hn)
     exact coefficients_at ⟨a, -b, by ring, by ring⟩ n
   · intro n hn
     apply integer_of_coefficients hn

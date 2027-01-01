@@ -4,9 +4,13 @@ Assume $|\mathbb R|=\aleph_1$. This is the statement that, for each of the scala
 
 Ferrando, Kąkol, López-Pellicer and Śliwa (2018) write that "the classic separable quotient problem remains open". Its independence of ZFC, relative to the consistency of ZFC with a measurable cardinal, and in particular the negative statement here under the continuum hypothesis, has been claimed in an OpenAI preprint, "Relative independence of the separable quotient problem" (23 September 2026).
 
+## Depends on
+
+- [CH and the cardinality of the continuum](../../../SetTheory/cardinal-arithmetic/continuum-hypothesis/equivalent-forms-of-the-continuum-hypoth.md)
+
 ## Expansion
 
-- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
+The page on [separable quotients from failure of weak-star sequential compactness](banach-alaoglu-theorem/separable-quotients-from-failure-of-weak-star-sequential-compactness.md) gives a necessary condition on any counterexample: its dual unit ball must be weak-star sequentially compact. Add pages for the remaining definitions and for the intermediate results in the cited preprint’s counterexample construction, with exact locators in the preprint and the formal development.
 
 ## Sources
 
@@ -14,3 +18,4 @@ Ferrando, Kąkol, López-Pellicer and Śliwa (2018) write that "the classic sepa
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/323.md)
 - J. C. Ferrando, J. Kąkol, M. López-Pellicer and W. Śliwa, *On the separable quotient problem for Banach spaces*, Funct. Approx. Comment. Math. 59 (2018), 153–173, <https://doi.org/10.7169/facm/1704>: abstract; read in [arXiv:1709.09646](https://arxiv.org/abs/1709.09646).
 - OpenAI, *Relative independence of the separable quotient problem* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Relative-independence-of-the-separable-quotient-problem-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

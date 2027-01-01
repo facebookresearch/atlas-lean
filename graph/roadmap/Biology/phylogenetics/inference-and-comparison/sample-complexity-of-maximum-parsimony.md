@@ -14,6 +14,13 @@ Steel lists this as question PC2 in the July 2018 update of his problem list.
 
 This page records the cited research question and asserts no theorem or present-status certification.
 
+## Depends on
+
+- [Binary phylogenetic trees](../distance-methods/neighbor-joining/is-binary-phylogenetic-tree.md)
+- [Parsimony score of a single site](../likelihood-and-parsimony/models-estimators-and-characters-on-trees/no-common-mechanism-parsimony/char-length.md)
+- [Equal-rate transition probabilities, including the two-state case](../../../Probability/markov-chains/finite-continuous-time-markov-chains/equal-jump-rates-on-a-finite-state-space/equal-rates-prob.md)
+- [Jukes–Cantor transition probabilities](../substitution-models/jukes-cantor-model/jc-prob.md)
+
 ## Sources
 
 - M. Steel, *Phylogenetics: challenges and conjectures*, problem list, update of July 2018, PC2. <https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf>

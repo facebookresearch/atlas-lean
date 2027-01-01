@@ -34,3 +34,18 @@ example (k : ℕ) : IsSylverPPosition {4, 8*k+7, 8*k+9, 10} ∧
   constructor
   · exact (isSylverPPosition_four_odd_pair_even (x := 8*k+7) (by omega)).2.1 (by omega)
   · exact (isSylverPPosition_four_odd_pair_even (x := 8*k+5) (by omega)).2.2.1 (by omega)
+
+-- Adding first `2` and then `3` to the empty set generates everything but `1`.
+example (n : ℕ) : n ∈ AddSubmonoid.closure (insert 3 (insert 2 ∅) : Set ℕ) ↔ n ≠ 1 := by
+  have h2 := SylverCoinage.mem_closure_insert_iff_of_forall_iff (M := ∅) (q := 2)
+    (P := fun n => n % 2 = 0) (by decide) fun n => by
+      simp only [AddSubmonoid.closure_empty, AddSubmonoid.mem_bot]
+      omega
+  exact SylverCoinage.mem_closure_insert_iff_of_forall_iff (P := fun n => n ≠ 1) (by decide)
+    (fun n => by rw [h2]; omega) n
+
+-- Once `2` and `3` are named, further elements other than `1` change nothing, `0` included.
+example : IsSylverPPosition {2, 5, 3} ∧ IsSylverPPosition {2, 0, 3} := by
+  constructor <;>
+    exact isSylverPPosition_of_two_three_mem_closure (by simp)
+      (AddSubmonoid.subset_closure (by simp)) (AddSubmonoid.subset_closure (by simp))

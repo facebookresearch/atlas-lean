@@ -31,6 +31,8 @@ affine-gap, linear-space and wavefront alignment and profile hidden Markov model
 reversible mass-action network of deficiency zero exactly one equilibrium in each positive stoichiometric
 compatibility class.
 
+- [Unsorted yet](not-yet-classified/README.md)
+
 ## Computational foundations
 
 - [Bioinformatics](bioinformatics/README.md)

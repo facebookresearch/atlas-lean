@@ -53,98 +53,17 @@ theorem upCross_hstep_gen (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) =
       = 2 * (Finset.univ.filter (fun k : Fin n =>
           ¬ ((pos d k).1 = a + 1 ∧ b + 1 ≤ (pos d k).2) ∧
             ((pos d (k + 1)).1 = a + 1 ∧ b + 1 ≤ (pos d (k + 1)).2))).card := by
-  classical
-  set Pin : Fin n → Prop := fun k => (pos d k).1 = a + 1 ∧ b + 1 ≤ (pos d k).2 with hPin
-  set g : Fin n → ℤ := fun k => if Pin k then (1 : ℤ) else 0 with hg
-  have hshift : (∑ k : Fin n, g (k + 1)) = ∑ k, g k :=
-    Equiv.sum_comp (Equiv.addRight (1 : Fin n)) g
-  have htel : (∑ k : Fin n, (g (k + 1) - g k)) = 0 := by
-    rw [Finset.sum_sub_distrib, hshift, sub_self]
-  have hper : ∀ k : Fin n, g (k + 1) - g k
-      = (if (¬ Pin k ∧ Pin (k + 1)) then (1 : ℤ) else 0)
-        - (if (Pin k ∧ ¬ Pin (k + 1)) then (1 : ℤ) else 0) := by
-    intro k
-    simp only [hg]
-    by_cases h1 : Pin k <;> by_cases h2 : Pin (k + 1) <;> simp [h1, h2]
-  have hentexit :
-      (Finset.univ.filter (fun k : Fin n => ¬ Pin k ∧ Pin (k + 1))).card
-        = (Finset.univ.filter (fun k : Fin n => Pin k ∧ ¬ Pin (k + 1))).card := by
-    have hcong : (∑ k : Fin n,
-          ((if (¬ Pin k ∧ Pin (k + 1)) then (1 : ℤ) else 0)
-            - (if (Pin k ∧ ¬ Pin (k + 1)) then (1 : ℤ) else 0)))
-        = ∑ k : Fin n, (g (k + 1) - g k) :=
-      Finset.sum_congr rfl (fun k _ => (hper k).symm)
-    have hsum : (∑ k : Fin n,
-          ((if (¬ Pin k ∧ Pin (k + 1)) then (1 : ℤ) else 0)
-            - (if (Pin k ∧ ¬ Pin (k + 1)) then (1 : ℤ) else 0))) = 0 := by
-      rw [hcong]; exact htel
-    rw [Finset.sum_sub_distrib, Finset.sum_boole, Finset.sum_boole, sub_eq_zero] at hsum
-    exact_mod_cast hsum
-  set L := Finset.univ.filter (fun k : Fin n => isHorizEdge (d k) ∧
-    min ((pos d k).1) ((pos d (k + 1)).1) = a ∧ b < (pos d k).2) with hL
-  set R := Finset.univ.filter (fun k : Fin n => isHorizEdge (d k) ∧
-    min ((pos d k).1) ((pos d (k + 1)).1) = a + 1 ∧ b < (pos d k).2) with hR
-  have hdisjLR : Disjoint L R := by
-    rw [hL, hR, Finset.disjoint_filter]
-    intro k _ hl hr; obtain ⟨_, hla, _⟩ := hl; obtain ⟨_, hra, _⟩ := hr; omega
-  have hdisjLS : Disjoint L (straddleSet d a b) := by
-    rw [hL, straddleSet, Finset.disjoint_filter]
-    intro k _ hl hs
-    exact absurd hs.1 (by have := hl.1; rcases this with h | h <;> rw [h] <;> decide)
-  have hdisjRS : Disjoint R (straddleSet d a b) := by
-    rw [hR, straddleSet, Finset.disjoint_filter]
-    intro k _ hr hs
-    exact absurd hs.1 (by have := hr.1; rcases this with h | h <;> rw [h] <;> decide)
-  have hdisjEE : Disjoint
-      (Finset.univ.filter (fun k : Fin n => ¬ Pin k ∧ Pin (k + 1)))
-      (Finset.univ.filter (fun k : Fin n => Pin k ∧ ¬ Pin (k + 1))) := by
-    rw [Finset.disjoint_filter]
-    intro k _ he hx; exact absurd hx.1 he.1
-  have hunion : (L ∪ R) ∪ straddleSet d a b
-      = Finset.univ.filter (fun k : Fin n =>
-          (¬ Pin k ∧ Pin (k + 1)) ∨ (Pin k ∧ ¬ Pin (k + 1))) := by
-    ext k
-    simp only [hL, hR, straddleSet, Finset.mem_union, Finset.mem_filter, Finset.mem_univ,
-      true_and, hPin]
-    have hx := fst_step d hclosed k
-    have hy := snd_step d hclosed k
-    rcases stepOf_coords (d k) with ⟨hd, hs⟩ | ⟨hd, hs⟩ | ⟨hd, hs⟩ | ⟨hd, hs⟩
-    · have hsx : (stepOf (d k)).1 = 1 := by rw [hs]
-      have hsy : (stepOf (d k)).2 = 0 := by rw [hs]
-      have hH : isHorizEdge (d k) := Or.inl hd
-      have hnV : ¬ isVertEdge (d k) := by rw [hd]; decide
-      simp only [hH, hnV, true_and, false_and, or_false]
-      omega
-    · have hsx : (stepOf (d k)).1 = 0 := by rw [hs]
-      have hsy : (stepOf (d k)).2 = 1 := by rw [hs]
-      have hnH : ¬ isHorizEdge (d k) := by rw [hd]; decide
-      have hV : isVertEdge (d k) := Or.inl hd
-      simp only [hnH, hV, false_and, false_or, true_and]
-      omega
-    · have hsx : (stepOf (d k)).1 = -1 := by rw [hs]
-      have hsy : (stepOf (d k)).2 = 0 := by rw [hs]
-      have hH : isHorizEdge (d k) := Or.inr hd
-      have hnV : ¬ isVertEdge (d k) := by rw [hd]; decide
-      simp only [hH, hnV, true_and, false_and, or_false]
-      omega
-    · have hsx : (stepOf (d k)).1 = 0 := by rw [hs]
-      have hsy : (stepOf (d k)).2 = -1 := by rw [hs]
-      have hnH : ¬ isHorizEdge (d k) := by rw [hd]; decide
-      have hV : isVertEdge (d k) := Or.inr hd
-      simp only [hnH, hV, false_and, false_or, true_and]
-      omega
-  have hcardU : ((L ∪ R) ∪ straddleSet d a b).card
-      = L.card + R.card + (straddleSet d a b).card := by
-    rw [Finset.card_union_of_disjoint (by
-      rw [Finset.disjoint_union_left]; exact ⟨hdisjLS, hdisjRS⟩),
-      Finset.card_union_of_disjoint hdisjLR]
-  have hcardE : (Finset.univ.filter (fun k : Fin n =>
-        (¬ Pin k ∧ Pin (k + 1)) ∨ (Pin k ∧ ¬ Pin (k + 1)))).card
-      = 2 * (Finset.univ.filter (fun k : Fin n => ¬ Pin k ∧ Pin (k + 1))).card := by
-    rw [Finset.filter_or, Finset.card_union_of_disjoint hdisjEE, ← hentexit]; ring
-  have hLc : upCross d a b = L.card := rfl
-  have hRc : upCross d (a + 1) b = R.card := rfl
-  rw [hLc, hRc, ← hcardU, hunion, hcardE]
+  -- As many steps end as start on the half-line `{a + 1} × [b + 1, ∞)`.
+  have hshift := Equiv.sum_comp (Equiv.addRight (1 : Fin n))
+    fun k => if (pos d k).1 = a + 1 ∧ b + 1 ≤ (pos d k).2 then 1 else 0
+  refine Nat.add_right_cancel ((congrArg _ hshift.symm).trans ?_)
+  simp only [upCross, straddleSet, Finset.card_filter, Finset.mul_sum, ← Finset.sum_add_distrib,
+    Equiv.coe_addRight]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have hx := fst_step d hclosed k
+  have hy := snd_step d hclosed k
+  rcases stepOf_coords (d k) with ⟨hd, hs⟩ | ⟨hd, hs⟩ | ⟨hd, hs⟩ | ⟨hd, hs⟩ <;>
+    grind [isHorizEdge, isVertEdge]
 
 /-- The ray parities of cells `(a, b)` and `(a + 1, b)` add up to the number of separating vertical
   steps mod `2`. -/

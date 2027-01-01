@@ -1,28 +1,29 @@
 # Multiplicative subexponential logic with two linear subexponentials is undecidable
 
-Classical propositional multiplicative linear logic extended with one unrestricted subexponential and two incomparable linear subexponentials below it can encode two-register Minsky machines, so its derivability problem is undecidable.
+Fix the [three-label signature](msel-three-label-signature.md) $\Xi$ with incomparable linear labels $a,b$ below the sole unbounded label $\infty$.
 
-**Subexponential logic.** A *subexponential signature* $\Sigma=\langle I,U,\le\rangle$ consists of a countable set $I$ of labels, a set $U\subseteq I$ of *unbounded* labels, and a preorder $\le$ on $I$ that is upward closed with respect to $U$ (if $u\in U$ and $u\le v$ then $v\in U$). *Multiplicative subexponential logic* $\mathrm{MSEL}_\Sigma$ is classical propositional multiplicative linear logic, with the connectives $\otimes$, $\mathbf 1$, par (⅋), $\bot$ and linear negation, extended by subexponential modalities $!^u$ and $?^u$ for each label $u\in I$, in a one-sided sequent calculus: the promotion rule for $!^u$ requires every other formula of the sequent to be of the form $?^v A$ with $u\le v$, dereliction is available for every label, and weakening and contraction are allowed exactly for $?^u$ with $u\in U$. With $I=U=\{\infty\}$ this is multiplicative exponential linear logic (MELL), whose decidability is a long-standing open problem.
-
-Let $\Xi$ be the signature with labels $\{\infty,a,b\}$, unbounded labels $\{\infty\}$, and $\le$ the reflexive-transitive closure of $a\le\infty$ and $b\le\infty$; so $a$ and $b$ are incomparable linear labels below one unrestricted label.
-
-**Theorem (Chaudhuri).** Derivability of $\mathrm{MSEL}_\Xi$ sequents is recursively unsolvable (Corollary 12 of the source).
-
-Additives are not needed: the undecidability of multiplicative-additive exponential linear logic uses the additives, while here the two linear subexponentials take their place. Multiplicative linear logic without exponentials is decidable.
+**Theorem (Chaudhuri, Corollary 12).** Derivability in classical propositional multiplicative subexponential logic $\mathrm{MSEL}_\Xi$ is undecidable. There is no algorithm that, on every input consisting of a nonempty finite multiset $\Gamma$ of [multiplicative subexponential formulas](sel-formulas.md) over $\Xi$, decides whether $\vdash_{\Xi}\Gamma$ has a [one-sided derivation](sel-sequent-calculus.md).
 
 ## Depends on
 
+- [The three-label signature for the Minsky machine encoding](msel-three-label-signature.md)
+- [Formulas of propositional subexponential logic and its multiplicative fragment](sel-formulas.md)
+- [One-sided sequent calculus for SEL and MSEL](sel-sequent-calculus.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-- [Halting is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Undecidability of halting for the two-register machines encoded in MSEL](msel-two-register-halting.md)
+- [From a halting trace to an MSEL derivation](msel-halting-implies-derivability.md)
+- [From an MSEL derivation to a halting trace](msel-derivability-implies-halting.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
-## Expansion
+## Remarks
 
-A configuration of a two-register Minsky machine with state $q$ and register values $v_a,v_b$ is encoded as a context with one atom for $q$ and $v_a$ copies of $?^a\bar a$ and $v_b$ copies of $?^b\bar b$, the registers being kept as linear resources under the incomparable labels $a$ and $b$, while the machine's instructions are stored as formulas under the unbounded label $\infty$ and can be used any number of times. Increment and decrement instructions add or consume one copy, and a zero test is implemented with a promotion of $!^a$ or $!^b$: promotion is possible only when the rest of the context consists of $?$-formulas with labels above the promoted one, so it succeeds exactly when the other register's resources are absent. Using a focused proof system for $\mathrm{MSEL}$, a sequent built from the encoding is derivable exactly when the machine halts from the encoded configuration. A good expansion links a page for the soundness and completeness of the focused calculus for subexponential logic (Theorem 10 of the source, proved in Nigam's 2009 thesis, Chapter 5), which the proof of Theorem 11 uses to read a halting computation off a focused proof.
+The source's claims beyond the statement above. In the [encoding](msel-machine-encoding.md), the instruction formulas can be reused, but the register formulas are linear resources. A zero test on one register uses promotion at the other register's label, without an additive connective (§3, pp. 4–5; §5, p. 7). The reverse direction uses [soundness and completeness of focusing](sel-focusing.md) to recover a halting trace from a proof (§4, Theorems 10–11).
+
+Chaudhuri contrasts this result with decidability for purely multiplicative linear logic and undecidability with both exponentials and additives (§1, p. 1). The paper leaves the [decision problem for multiplicative-exponential linear logic](../../../proof-theory/cut-elimination-for-classical-linear-logic/decidability-of-multiplicative-exponential-linear-logic.md) open (§5, p. 7).
 
 ## Sources
 
-- K. Chaudhuri, "Undecidability of multiplicative subexponential logic", in *Proceedings of the Third International Workshop on Linearity (LINEARITY 2014)*, Electronic Proceedings in Theoretical Computer Science 176, pp. 1–8, 2015, doi:[10.4204/EPTCS.176.1](https://doi.org/10.4204/EPTCS.176.1); read in arXiv:1502.04769v1 ([arXiv](https://arxiv.org/abs/1502.04769v1)): Definition 1 (subexponential signatures) and the definition of $\mathrm{MSEL}$, Definition 3 (two-register machines), Definition 5 (the signature $\Xi$), Definitions 6 to 8 (the encoding), and Corollary 12.
+- K. Chaudhuri, “Undecidability of Multiplicative Subexponential Logic”, LINEARITY 2014, *EPTCS* 176 (2015), pp. 1–8, [arXiv:1502.04769v1](https://arxiv.org/abs/1502.04769v1), §1, p. 1; §2, Figure 1 and Theorem 4, pp. 2–3; §3, Definitions 5–8 and Theorem 9, pp. 4–5; §4, Theorems 10–11 and Corollary 12 with its proof, pp. 6–7; §5, p. 7.

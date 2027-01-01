@@ -6,7 +6,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 - [Clone sizes and mutation counts in growing tumours](clone-sizes-and-mutation-counts-in-growing-tumours/README.md)
 - [Clonal evolution and mutation accumulation](clonal-evolution-and-mutation-accumulation/README.md)
 - [Clone growth rate from coalescence times](clone-growth-rate-from-coalescence-times/README.md)
-- [Sequential mutations in growing populations](sequential-mutations-in-growing-populations/README.md)
 - [Single-cell mutational burden in cell lineage trees](single-cell-mutational-burden-in-cell-lineage-trees/README.md)
 - [Pareto–Beta mixtures for neutral subclonal tails](pareto-beta-mixtures-for-neutral-subclonal-tails/README.md)
 - [Sequential mutations in exponentially growing populations](sequential-mutations-in-exponentially-growing-populations/README.md)
@@ -97,7 +96,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 - [Clone state after `j` divisions](clone-law.md)
 - [Progenitor counts indexed by clone size](progenitor-prob.md)
 - [Ballot difference](ballot-diff.md)
-- [Clone-size-indexed progenitor counts (Theorem 2.1 of Roshan, Jones and Greenman)](progenitor-prob-eq-sum.md)
 - [Fully differentiated clones (Corollary 2.1 of Roshan, Jones and Greenman)](progenitor-prob-zero-eq-sum.md)
 - [Generating function of fully differentiated clones (Corollary 2.2 of Roshan, Jones and Greenman)](has-sum-absorption-gen-fun.md)
 - [Bivariate generating function (Theorem 2.2 of Roshan, Jones and Greenman)](has-sum-bivariate-gen-fun.md)
@@ -564,7 +562,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 ## Shape theorem and weak-selection speed of the biased voter model on stacked lattices
 
 - [Survival probability and shape theorem of the biased voter model on stacked lattices](survival-and-shape.md)
-- [Weak-selection speed of the biased voter model on stacked lattices](radius-asymptotics.md)
 
 ## Almost-sure limits of the site frequency spectrum of an exponentially growing population
 
@@ -588,10 +585,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 - [Poisson point-process limit of the first generation (Theorem 3)](first-generation-poisson-limit.md)
 - [Asymptotics of the `k`-th generation mean integral (Theorem 4)](mean-from-asymptotics.md)
 
-## Limit theorems at the recurrence of a resistant tumour
-
-- [Clone number and Simpson index at tumour recurrence](clone-number-simpson-at-recurrence.md)
-
 ## Almost sure and small-mutation limits of sequential mutant populations
 
 - [Almost sure limits of sequential mutant populations](exists-ae-tendsto-cell-count.md)
@@ -602,7 +595,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 
 ## Site-wise Luria–Delbrück limits of mutant cell counts
 
-- [Site-wise Luria–Delbrück limit of mutant cell counts](tendsto-integral-mutant-count.md)
 - [Law of large numbers for the site frequency spectrum](tendsto-site-frequency-spectrum.md)
 
 ## Limit theorems for the spatial mutation model with increasing rates
@@ -615,7 +607,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 
 ## Critical scaling limit of spatial mutation waiting times
 
-- [Critical scaling limit of the waiting time for `k` mutations](tendsto-in-distribution-waiting-time-cri.md)
 - [Critical scaling limit of the waiting time for two mutations](tendsto-in-distribution-waiting-time-two.md)
 - [Stochastic bounds on the unit-torus waiting time](waiting-time-stochastic-bounds.md)
 - [Small-time asymptotics of the unit-torus waiting time](tendsto-waiting-time-cdf-div-pow.md)

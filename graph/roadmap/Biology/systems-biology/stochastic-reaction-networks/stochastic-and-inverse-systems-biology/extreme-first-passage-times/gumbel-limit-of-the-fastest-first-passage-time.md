@@ -36,14 +36,12 @@ $$\mathbb{E}[T_N] = b_N - \gamma a_N + o(a_N), \qquad \operatorname{Var}(T_N) = 
 
 where $\gamma$ is the Euler–Mascheroni constant. Hence $\mathbb{E}[T_N] \sim C / \ln N$.
 
-## Depends on
+## Expansion
+
+The two real branches in the first normalisation are specified by:
 
 - [Principal-branch preimages of the Lambert map](../../../../../Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/exists-unique-lambert-map-preimage.md)
 - [Lower-branch preimages of the Lambert map](../../../../../Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/exists-unique-lambert-map-lower-preimage.md)
-
-## Expansion
-
-Because the $\tau_n$ are independent, $\mathbb{P}(T_N > t) = S(t)^N$. Since $1 - S(t) = e^{-C/t + \ln(A t^p) + o(1)}$ as $t \to 0^+$, the minimum is governed by the extreme left tail of $\tau_1$. The tail lies in the Gumbel domain of attraction for minima, and the location $b_N$ solves $N(1 - S(b_N)) \approx 1$, i.e. $A b_N^{p} e^{-C/b_N} = 1/N$; solving this equation in closed form gives the Lambert $W$ expressions, and expanding it for large $N$ gives the iterated-logarithm rescalings of Theorem 2. Moment convergence follows from Pickands' theorem on moments of extremes once one moment of $T_N$ is finite.
 
 ## Sources
 

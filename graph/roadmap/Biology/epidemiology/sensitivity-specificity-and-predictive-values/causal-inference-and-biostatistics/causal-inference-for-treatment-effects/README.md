@@ -4,7 +4,8 @@ Identification and semiparametric estimation of average, conditional and distrib
 
 - [Robinson decomposition and the R-loss for the conditional average treatment effect](robinson-decomposition-and-the-r-loss.md)
 - [Quasi-oracle regret bound for the kernel R-learner](r-learner-quasi-oracle-regret-bound.md)
-- [Doubly robust average treatment effect from posterior draws of the nuisance models](bayesian-doubly-robust-ate-estimator.md)
+- [Double robustness of the Bayesian AIPW estimator](double-robustness-of-the-bayesian-aipw-estimator.md)
+- [Variance estimator consistency for Bayesian AIPW](variance-estimator-consistency-for-bayesian-aipw.md)
 - [Counterfactual density and its projection onto a model by a moment condition](counterfactual-density-projection-moment-condition.md)
 - [Efficient influence functions for counterfactual density functionals](efficient-influence-function-counterfactual-density-functionals.md)
 - [Calibration weighting to generalize a randomized trial to a target population](calibration-weighting-for-trial-generalizability.md)

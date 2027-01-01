@@ -158,9 +158,11 @@ structure MergeAtCall (κ : Type u) (ν : Type v) where
   trimB : GallopResult
 
 /-- The observable continuation selected after `merge_at` has updated the
-pending stack and completed both trimming gallops.  Keeping the two merge
-continuations explicit makes the exact state and request at the subsequent
-`merge_getmem` call available to assembly proofs. -/
+pending stack and run its trimming gallops: `finished` if it returns early
+(possibly after the first gallop alone), `mergeLo` or `mergeHi` once both
+gallops have completed.  Keeping the two merge continuations explicit makes
+the exact state and request at the subsequent `merge_getmem` call available
+to assembly proofs. -/
 inductive MergeAtPreparation (κ : Type u) (ν : Type v) where
   | finished (result : MergeAtResult κ ν)
   | mergeLo (call : MergeAtCall κ ν)
@@ -274,19 +276,6 @@ top two legal merge positions.  Once those checks pass, the stack is updated
 before trimming, as in the source. -/
 def mergeAt? (state : MergeState κ ν) (i : Nat) : Option (MergeAtResult κ ν) :=
   bindOptionAcross (prepareMergeAt? state i) finishMergeAtPreparation?
-
-private theorem combinePendingAt_layoutFrame (state : MergeState κ ν) (i : Nat)
-    (left right : PendingRun) :
-    let combined := { left with len := left.len + right.len }
-    let combinedState := combinePendingAt state i left right
-    combinedState.listlen = state.listlen ∧
-      combinedState.basekeys = state.basekeys ∧
-      combinedState.data.entries.size = state.data.entries.size ∧
-      combinedState.a.hasValues = state.a.hasValues ∧
-      combinedState.alloced = state.alloced ∧
-      combinedState.pending =
-        (state.pending.setIfInBounds i combined).eraseIdxIfInBounds (i + 1) := by
-  simp [combinePendingAt]
 
 attribute [aesop safe forward] mergeLo_layout_frame_of_eq_some
   mergeHi_layoutFrame_of_eq_some

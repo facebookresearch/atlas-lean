@@ -10,14 +10,7 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.AnonymousPostedPrice
 public import MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
-import MathlibExt.GameTheory.MechanismDesign.RevenueCurveTransform
-import MathlibExt.GameTheory.MechanismDesign.SellQuantileLimit
-import Mathlib.Topology.MetricSpace.Sequences
-import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.Lemma8
 import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.OneStep
-
-open MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing (apCurve eventually_apCurve_lt
-  eventually_raise_feasible eventually_tail)
 
 @[expose] public section
 
@@ -45,11 +38,11 @@ The values `rᵢ(0)` are endpoint revenues, `rᵢ(0) = lim_{p → ∞} p Pr[vᵢ
 masses; they enter only through `∑ᵢ rᵢ(0) < 1`. Nothing is assumed or claimed about attainment of a
 supremum.
 
-The proofs rewrite each receipt as `p (1 - ∏ᵢ (1 - sellQuantile rᵢ p))`
-(`expectedAnonymousRevenue_eq` and `valueLaw_real_Iio`) and argue on that scalar form, which is
-kept as a private intermediate: the uniform bounds on the selling quantiles and the union bound
-that carry the limits are statements about it, so the rewriting identifies the receipt with it but
-does not remove that work.
+The proofs rewrite each receipt as `apCurve r p = p (1 - ∏ᵢ (1 - sellQuantile rᵢ p))`
+(`expectedAnonymousRevenue_eq` and `valueLaw_real_Iio`) and argue on that scalar form with the
+lemmas of `SharpAnonymousPricing.OneStep`, whose uniform bounds on the selling quantiles and union
+bound carry the limits; the rewriting identifies the receipt with `apCurve` but does not remove
+that work.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, "Tight approximation ratio of anonymous
 pricing", STOC 2019, arXiv:1811.00763v1, §4.3 (Case I.1, the one-step argument).
@@ -57,16 +50,10 @@ pricing", STOC 2019, arXiv:1811.00763v1, §4.3 (Case I.1, the one-step argument)
 
 open MeasureTheory Set Filter Topology
 open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
+open MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
+  (apCurve apCurve_mono eventually_apCurve_lt eventually_tail eventually_raise_feasible)
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
-
-/-! ## Small raises stay feasible away from `β` -/
-
-section Raise
-
-variable {N : ℕ} {rr : Fin N → ℝ → ℝ} {R : ℝ → Fin N → ℝ → ℝ}
-
-end Raise
 
 private lemma integral_eq_apCurve {N : ℕ} (rr : Fin N → ℝ → ℝ)
     (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (rr i)) (hc : ∀ i, ContinuousOn (rr i) (Icc 0 1))
@@ -183,19 +170,6 @@ theorem eventually_integral_anonymousReceipt_le_one {N : ℕ} {rr : Fin N → �
   rw [integral_eq_apCurve _ (hRr Δ) (hRc Δ) (hR0 Δ)]
   exact hΔ p hp
 
-/-- Anonymous revenue is monotone in the curves. -/
-private theorem apCurve_mono {N : ℕ} {rr ss : Fin N → ℝ → ℝ} (h0 : ∀ i, 0 ≤ rr i 0)
-    (hle : ∀ i, ∀ q ∈ Icc (0 : ℝ) 1, rr i q ≤ ss i q) {p : ℝ} (hp : 0 ≤ p) :
-    apCurve rr p ≤ apCurve ss p := by
-  have hs0 : ∀ i, 0 ≤ ss i 0 := fun i => (h0 i).trans (hle i 0 ⟨le_rfl, zero_le_one⟩)
-  have hle1 : ∀ i, sellQuantile (ss i) p ≤ 1 := fun i =>
-    csSup_le ⟨0, zero_mem_sellSet (hs0 i) p⟩ fun q hq => hq.1.2
-  have hmono : ∀ i, sellQuantile (rr i) p ≤ sellQuantile (ss i) p := fun i =>
-    sellQuantile_mono (h0 i) (hle i) p
-  unfold apCurve
-  refine mul_le_mul_of_nonneg_left (sub_le_sub_left ?_ 1) hp
-  exact Finset.prod_le_prod₀ (fun i _ => by linarith [hle1 i]) fun i _ => by linarith [hmono i]
-
 /-- **Monotonicity of the expected receipt in the curves.** For curves `rᵢ ≤ sᵢ` on `[0, 1]`,
 all continuous and concave there with `rᵢ(0) ≥ 0`, and a price `p ≥ 0`, the expected receipt of
 `p` for the laws `valueLaw rᵢ` is at most that for the laws `valueLaw sᵢ`.
@@ -212,6 +186,6 @@ theorem integral_anonymousReceipt_mono {N : ℕ} {rr ss : Fin N → ℝ → ℝ}
       ∫ v, anonymousReceipt p v ∂Measure.pi (fun i => valueLaw (ss i)) := by
   have hs0 : ∀ i, 0 ≤ ss i 0 := fun i => (h0 i).trans (hle i 0 ⟨le_rfl, zero_le_one⟩)
   rw [integral_eq_apCurve _ hr hc h0, integral_eq_apCurve _ hs hsc hs0]
-  exact apCurve_mono h0 hle hp
+  exact SharpAnonymousPricing.apCurve_mono h0 hle hp
 
 end MathlibExt.GameTheory.MechanismDesign.SingleItemPricing

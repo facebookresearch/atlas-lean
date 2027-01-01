@@ -307,7 +307,8 @@ def FilteredPresheafComparison.generator {D : ReducedYonedaSource V} {F : Filter
 structure FilteredComparisonFamily (D : ReducedYonedaSource V) where
   comparisons : ∀ F : FilteredPerfectPresentation A k, FilteredPresheafComparison D F
 
-/-- This is the final localizing localization, including the BGT Section 8.3 filtered relation. -/
+/-- This is the final set of generating maps for the localizing localization, including the BGT
+Section 8.3 filtered relation. -/
 def localizingGenerators (D : ReducedYonedaSource V) (L : LocalizingGeneratorFamily D)
     (F : FilteredComparisonFamily D) : letI := T.enrichment; letI := V.colimits
     Set (RawMotiveGenerator (C := T.index)) :=

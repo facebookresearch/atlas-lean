@@ -2,6 +2,8 @@
 
 Convex sets and convex hulls in real vector and affine spaces: convex combinations and barycentres, Carathéodory, Radon and Helly, segments, sides and star-convex sets, relative interiors, strict convexity, faces of hulls, separation, the standard simplex and finite weight distributions.
 
+- [Exposed subsets](exposed-subsets/README.md)
+- [Total boundedness of convex hulls](total-boundedness-of-convex-hulls/README.md)
 - [Convex sets and convex hulls](convex-sets-and-convex-hulls/README.md)
 - [Segments and betweenness in affine spaces](segments-and-betweenness-in-affine-spaces/README.md)
 - [Strict convexity of a set](strict-convexity-of-a-set/README.md)

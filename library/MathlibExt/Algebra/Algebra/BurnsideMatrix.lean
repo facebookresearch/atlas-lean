@@ -24,7 +24,7 @@ closed field is the whole matrix algebra.
 -/
 
 /-- Irreducibility as matrices gives simplicity as a module (for `n ≠ 0`). -/
-private theorem burnsideSimple {k : Type*} [Field k] {n : ℕ}
+private theorem burnsideSimple {k : Type*} [CommRing k] [Nontrivial k] {n : ℕ}
     (A : Subalgebra k (Matrix (Fin n) (Fin n) k))
     (h : ∀ W : Submodule k (Fin n → k),
       (∀ M ∈ A, ∀ v ∈ W, M.mulVec v ∈ W) → W = ⊥ ∨ W = ⊤)

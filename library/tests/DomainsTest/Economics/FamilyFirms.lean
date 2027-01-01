@@ -40,8 +40,7 @@ example : (1 / 8 : ℝ) * 2 + (1 - 1 / 8) * 2 = 2 ∧
     familyPayoff (1 / 2) 1 (1 / 8) = 9 / 16 ∧
     familyWelfare (1 / 2) 1 3 (1 / 8) = 4 := by
   have h := founderManagement_payoffs_and_monitoring (1 / 2) 1 2 3 (1 / 2) 4
-    (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num)
+    (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num)
   have hfamily := h.2.2.1 (1 / 8) (by norm_num)
   have hpayoff := hfamily.1
   have hwelfare := hfamily.2.2
@@ -59,16 +58,14 @@ example : managerPayoff 2 (1 / 2) (1 / 2) (1 / 4) = 3 / 2 ∧
     cappedMonitoringPayoff (1 / 2) 2 4 (1 / 2) (1 / 2) (3 / 4) = -5 / 8 ∧
     ¬ managerParticipates 2 (1 / 2) (-1) (1 / 2) (1 / 4) := by
   have h := founderManagement_payoffs_and_monitoring (1 / 2) 1 2 3 (1 / 2) 4
-    (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num)
+    (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num)
   have hm := h.2.2.2.1 (1 / 2) (by norm_num) (1 / 4) (by norm_num) (by norm_num) (by norm_num)
   have hp := h.2.2.2.2.1 (1 / 4) (by norm_num)
   have haccept := (hp.1 (by norm_num)).mpr (by norm_num)
   have hwelfare := hp.2.1 haccept
   have habove := h.2.2.2.2.2.1 (3 / 4) (by norm_num)
   have hnegative := founderManagement_payoffs_and_monitoring (1 / 2) 1 2 3 (1 / 2) 4
-    (-1) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num)
+    (-1) (1 / 2) (by norm_num) (by norm_num) (by norm_num)
   have hreject := (hnegative.2.2.2.2.1 (1 / 4) (by norm_num)).1 (by norm_num)
   norm_num at hm hwelfare habove
   refine ⟨hm, haccept, hwelfare, hp.2.2, ?_, ?_⟩
@@ -89,8 +86,7 @@ example : ConcaveOn ℝ Set.univ (monitoringPayoff (1 / 2) 2 4 (1 / 2) (1 / 2)) 
     cappedMonitoringPayoff (1 / 2) 2 4 (1 / 2) (1 / 2) (3 / 4) <
       cappedMonitoringPayoff (1 / 2) 2 4 (1 / 2) (1 / 2) (1 / 4) := by
   have h := founderManagement_payoffs_and_monitoring (1 / 2) 1 2 3 (1 / 2) 4
-    (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num)
+    (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num)
   have hopt := h.2.2.2.2.2.2.2 (by norm_num)
   have ht : (1 / 2 : ℝ) * 2 / 4 = 1 / 4 := by norm_num
   rw [ht, min_eq_right (by norm_num : (1 / 4 : ℝ) ≤ 1 / 2)] at hopt
@@ -109,8 +105,7 @@ example : (1 / 8 : ℝ) ∈ Set.Icc 0 (1 / 8) ∧
     cappedMonitoringPayoff (1 / 2) 2 4 (1 / 2) (1 / 8) (1 / 4) <
       cappedMonitoringPayoff (1 / 2) 2 4 (1 / 2) (1 / 8) (1 / 8) := by
   have h := founderManagement_payoffs_and_monitoring (1 / 2) 1 2 3 (1 / 2) 4
-    (1 / 2) (1 / 8) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num)
+    (1 / 2) (1 / 8) (by norm_num) (by norm_num) (by norm_num)
   have hopt := h.2.2.2.2.2.2.2 (by norm_num)
   have ht : (1 / 2 : ℝ) * 2 / 4 = 1 / 4 := by norm_num
   rw [ht, min_eq_left (by norm_num : (1 / 8 : ℝ) ≤ 1 / 4)] at hopt
@@ -119,8 +114,7 @@ example : (1 / 8 : ℝ) ∈ Set.Icc 0 (1 / 8) ∧
 
 example : ConcaveOn ℝ Set.univ (monitoringPayoff (1 / 2) (-2) 4 (1 / 2) (1 / 2)) := by
   have h := founderManagement_payoffs_and_monitoring (1 / 2) (-3) (-2) 3 0 4
-    (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num)
+    (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num)
   exact h.2.2.2.2.2.2.1
 
 end DomainsTest.Economics.FamilyFirms

@@ -20,7 +20,31 @@ probabilities unchanged. This separates the effects of mutation supply and
 success probability within this model; it does not identify the first
 successful origin with the first physical fixation in an arbitrary population.
 
+## Depends on
+
+- [Poisson processes of nonnegative rate](../../Probability/point-processes/poisson-processes/is-poisson-process.md)
+- [Bernoulli law of a success mark](../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/bernoulli-and-two-point-distributions/bernoulli-measure.md)
+- [Mutual independence of arrival processes and marks](../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Counting process of origins with a successful mark](../../Probability/point-processes/poisson-processes/thinning.md)
+- [Level-one hitting time of a positive-rate process](../../Probability/point-processes/poisson-processes/hitting-time.md)
+
+## Proof depends on
+
+- [Poisson process law under independent thinning](../../Probability/point-processes/poisson-processes/thinning-2.md)
+- [Binomial thinning of a Poisson count](../../Probability/distributions/discrete/poisson-laws-and-binomial-thinning/binomial-thinning-poisson-measure.md)
+- [Probability generating function of a Poisson count](../population-genetics/haldane-s-survival-probability-of-a-beneficial-m/pgf-poisson-measure.md)
+- [Independence of disjoint blocks of independent σ-algebras](../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-bi-sup-of-pairwise-disjoint.md)
+- [Preservation of independence under coordinatewise measurable maps](../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-comp.md)
+- [Poisson law of mean zero](../../Probability/distributions/discrete/poisson-laws-and-binomial-thinning/moments-kernels-and-identifiability-of-the-poiss/poisson-measure-zero.md)
+- [Exponential interarrival law at positive rate](../../Probability/point-processes/poisson-processes/has-law-interarrival.md)
+- [Almost sure uniqueness of the winner and winning probabilities for independent positive-rate exponential clocks](../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/competing-exponential-clocks.md)
+
 ## Expansion
+
+- Mutual independence of the successful-origin processes across types.
+- Joint law of the first successful times: independent exponential times of
+  rates $\lambda_i$ for $\lambda_i>0$ and almost surely infinite times for
+  $\lambda_i=0$.
 
 For a time interval of length $t$, conditional binomial marking of a
 Poisson($N\mu_i t$) count gives probability-generating function

@@ -17,10 +17,7 @@ The interval retained for this lower bound runs from $t_n e^{-2\pi/3}$ to $t_n$.
 ## Proof depends on
 
 - [Monotonicity of the integral of integrable functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
-
-## Expansion
-
-Attach the bound $\sin(\log s)\le-1/2$ throughout the retained interval and integrate the resulting constant lower bound for $e^{-h(s)}$, as in the Perron example on p. 102.
+- [Sine is strictly increasing on its principal half-period](../../../../special-functions/elementary-transcendental-functions/principal-real-arcsine/sine-is-strictly-increasing-on-its-principal-half-period.md)
 
 ## Sources
 

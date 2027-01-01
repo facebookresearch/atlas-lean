@@ -1,10 +1,12 @@
 # Telescoped mirror-prox bound
 
-In the setting of the [ergodic rate](mirror-prox-average-le.md), without assuming monotonicity: if $0 < \gamma$, $\gamma L \le \alpha$ and $F$ is $L$-Lipschitz on $Z$, then the leading points satisfy, for every $u \in Z$ and every $N$,
+In the setting of the [ergodic rate](mirror-prox-average-le.md), without assuming monotonicity: if $0 \le \gamma$, $\gamma L \le \alpha$ and $F$ is $L$-Lipschitz on $Z$, then the leading points satisfy, for every $u \in Z$ and every $N$,
 
 $$
 \gamma \sum_{t<N} F(w_t)(w_t - u) \le V_{z_0}(u) .
 $$
+
+No sign condition on the modulus $\alpha$ is needed: the argument of the one-step inequality only uses $\alpha \ge 0$, and if $\alpha < 0$ then $\gamma L \le \alpha$ forces $L < 0$, so $Z$ is at most a point and both sides vanish. The source's setting $\alpha > 0$, $\gamma > 0$ is a special case.
 
 It is the sum of the [one-step inequality](mirror-prox-step-le.md). Monotonicity turns it into the variational-inequality bound; convexity-concavity turns it into the [saddle-point bound](mirror-prox-saddle-le.md).
 

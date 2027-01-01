@@ -41,7 +41,7 @@ open Finset
 
 /-! ### Schedules and the work before a separator -/
 
-private theorem work_le_start {n : ℕ} {l σ : Fin n → ℕ} (h : IsOneProcessorSchedule l σ)
+public theorem work_le_start {n : ℕ} {l σ : Fin n → ℕ} (h : IsOneProcessorSchedule l σ)
     (S : Finset (Fin n)) (z : Fin n) (hs : ∀ j ∈ S, σ j < σ z) :
     ∑ j ∈ S, l j ≤ σ z := by
   induction S using Finset.strongInductionOn generalizing z with
@@ -57,10 +57,10 @@ private theorem work_le_start {n : ℕ} {l σ : Fin n → ℕ} (h : IsOneProcess
     exact lt_of_le_of_ne (hmax j hj) (h.1.ne hne)
 
 -- Schedule jobs back to back in order of rank.
-private def packed {n : ℕ} (l r : Fin n → ℕ) (j : Fin n) : ℕ :=
+@[expose] public def packed {n : ℕ} (l r : Fin n → ℕ) (j : Fin n) : ℕ :=
   ∑ k with r k < r j, l k
 
-private theorem packed_finish {n : ℕ} (l r : Fin n → ℕ) (j : Fin n) (S : Finset (Fin n))
+public theorem packed_finish {n : ℕ} (l r : Fin n → ℕ) (j : Fin n) (S : Finset (Fin n))
     (hj : j ∈ S) (hs : ∀ k, r k < r j → k ∈ S) :
     packed l r j + l j ≤ ∑ k ∈ S, l k := by
   rw [← sum_erase_add _ _ hj]
@@ -70,7 +70,7 @@ private theorem packed_finish {n : ℕ} (l r : Fin n → ℕ) (j : Fin n) (S : F
   have h := (mem_filter.mp hk).2
   exact mem_erase.mpr ⟨fun e => (ne_of_lt h) (congrArg r e), hs k h⟩
 
-private theorem packed_schedule {n : ℕ} {l r : Fin n → ℕ} (hl : ∀ j, 0 < l j)
+public theorem packed_schedule {n : ℕ} {l r : Fin n → ℕ} (hl : ∀ j, 0 < l j)
     (hr : Function.Injective r) : IsOneProcessorSchedule l (packed l r) := by
   have h {a b : Fin n} (hab : r a < r b) : packed l r a + l a ≤ packed l r b :=
     packed_finish l r a _ (mem_filter.mpr ⟨mem_univ _, hab⟩)

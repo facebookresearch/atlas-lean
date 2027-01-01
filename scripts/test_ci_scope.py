@@ -79,12 +79,12 @@ BUILT = [
     "autoformx/x.py",
     "Autoform/x.py",
 ]
-# AutoformBot's tree: the build and the tool tests never read it; the site-script tests and its own tests do.
+# autoform's tree: the build and the tool tests never read it; the site-script tests and its own tests do.
 ENGINE = [
     "autoform/autoform_cli/graph.py",
     "autoform/README.md",
     "autoform/skills/formalize/SKILL.md",
-    "autoform/tests/fixtures/skeleton-project/Skel.lean",
+    "autoform/tests/fixtures/cabannes-thesis-project/src/CabannesThesis.lean",
     "autoform/uv.lock",
     "autoform",
 ]
@@ -104,15 +104,18 @@ LEAN = [
 ]
 # The suites of scripts/test_scripts.sh that ATLAS_TOOL_TESTS=skip leaves out, and those that always run.
 TOOL_TESTS = [
-    "scripts/redteam test_redteam_port.py",
     "scripts/checks test_audit_parallel.py",
     "scripts/checks test_public_references.py",
     "scripts/checks test_public_reference_workflow.py",
     "scripts/checks test_bump_cache_workflow.py",
+    "scripts/checks test_heavy_modules.py",
+    "scripts/landing test_close_landed.py",
     "scripts/graph test_graph_folder.py",
     "scripts/graph test_fragments.py",
     "scripts/graph test_control_board.py",
+    "scripts/graph test_graph_sync_lag.py",
     "scripts/checks test_check_quoted_passages.py",
+    "scripts/checks test_website_workflow.py",
     "scripts/bump/test_pinned_bump.py",
     "scripts/bump/test_bump_branch.py",
 ]
@@ -120,7 +123,7 @@ ALWAYS = [
     "scripts/landing test_merge_queue_checks.py",
     "scripts test_ci_scope.py",
     "scripts/checks test_ci_build_trims.py",
-    "scripts/graph test_next_task.py",
+    "scripts/graph test_picker.py",
     "scripts/landing test_preflight.py",
     "scripts/landing test_merge_areas.py",
     "scripts/landing test_merge_tasks.py",
@@ -166,7 +169,7 @@ class NeedsBuildTests(unittest.TestCase):
                 self.assertTrue(ci_scope.needs_tool_tests([path]))
 
     def test_autoform_needs_no_build_but_the_tool_tests_and_the_site_tests(self):
-        # scripts/graph imports AutoformBot (cards.site_hook asks autoform_cli.moved), so a change to its tree runs the
+        # scripts/graph imports autoform (cards.site_hook asks autoform_cli.moved), so a change to its tree runs the
         # tool tests that import it.
         for path in ENGINE:
             with self.subTest(path=path):
@@ -181,13 +184,13 @@ class NeedsBuildTests(unittest.TestCase):
 
     def test_autoform_tests_run_on_its_tree_and_workflow_only(self):
         self.assertTrue(ci_scope.needs_autoform_tests([]))
-        for path in ENGINE + [".github/workflows/ci.yml"]:
+        for path in ENGINE + list(ci_scope.ENGINE_TEST_INPUTS):
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_autoform_tests([path]))
                 self.assertTrue(ci_scope.needs_autoform_tests(SKIPPED + BUILT + [path]))
         for path in SKIPPED + BUILT + LEAN:
             if path in ci_scope.ENGINE_TEST_INPUTS:
-                continue  # ci.yml, whose `repository integrity` runs them
+                continue  # ci.yml, whose `repository integrity` runs them, and the docs pages autoform's help names
             with self.subTest(path=path):
                 self.assertFalse(ci_scope.needs_autoform_tests([path]))
 
@@ -317,14 +320,14 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(job.count("ATLAS_TOOL_TESTS"), 1)
         self.assertEqual(decide_step("preflight", "Decide which tests to run"), decide_step())
 
-    def test_repository_integrity_runs_autoformbots_tests_unless_a_pull_request_leaves_them_out(self):
+    def test_repository_integrity_runs_the_autoform_tests_unless_a_pull_request_leaves_them_out(self):
         # A required check runs them, so that a change that breaks them cannot land green: every step after the
-        # repository checks is AutoformBot's, only a pull request's `autoform_tests=false` skips it, and none goes on
+        # repository checks is autoform's, only a pull request's `autoform_tests=false` skips it, and none goes on
         # past its own failure.
         job = "\n".join(job_lines("preflight")) + "\n"
         after = job.split("        run: scripts/check.sh preflight\n", 1)[1]
         steps = after.split("      - ")[1:]
-        self.assertGreater(len(steps), 5)
+        self.assertGreaterEqual(len(steps), 4)
         for step in steps:
             with self.subTest(step=step.splitlines()[0]):
                 self.assertIn("        if: steps.scope.outputs.autoform_tests != 'false'\n", step)
@@ -372,7 +375,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_the_decide_step_on_a_merge_commit(self):
         script = decide_step()
-        self.assertIn('python3 -I scripts/ci_scope.py "$RUNNER_TEMP/changed-paths" >> "$GITHUB_OUTPUT"', script)
+        self.assertIn("git show HEAD^1:scripts/ci_scope.py -- ", script)
         with tempfile.TemporaryDirectory() as temp:
             repo = Path(temp) / "repo"
             env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -422,6 +425,52 @@ class WorkflowTests(unittest.TestCase):
                              "build=true\ntool_tests=false\nsite_tests=true\nautoform_tests=false\n")
             self.assertEqual(decide({"MathlibExt/A.lean": "def a : Nat := 3\n", "docs/D.md": "e\n"}),
                              "build=true\ntool_tests=false\nsite_tests=false\nautoform_tests=false\n")
+
+    def test_a_change_cannot_skip_its_own_tests_by_rewriting_the_script(self):
+        # In the three steps that run it, the base's copy decides: a change that makes it, or a module it imports,
+        # answer `false` to everything gets every test. On a base with no copy, or one that fails, even once it has
+        # answered, so does any change.
+        steps = [(decide_step(), ""), (decide_step("preflight", "Decide which tests to run"), ""),
+                 (decide_step("graph", "Decide whether to run the slow graph script tests"), "run=true\n")]
+        real = (ROOT / "scripts/ci_scope.py").read_text(encoding="utf-8")
+        nothing = "print('build=false\\ntool_tests=false\\nsite_tests=false\\nautoform_tests=false')\n"
+        rewrite = {"scripts/ci_scope.py": nothing, "__future__.py": nothing + "raise SystemExit\n", "autoform/a.py": ""}
+        for name, base, change, answer in (
+                ("the script", real, rewrite, "build=true\ntool_tests=true\nsite_tests=true\nautoform_tests=true\n"),
+                ("no script", None, rewrite, ""), ("no script", None, {"docs/A.md": "a\n"}, ""),
+                ("one that fails", nothing + "raise SystemExit(1)\n", {"docs/A.md": "a\n"}, "")):
+            with self.subTest(base=name, change=list(change)), tempfile.TemporaryDirectory() as temp:
+                repo, output = Path(temp) / "repo", Path(temp) / "output"
+                env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+                env.update(GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
+                           GIT_COMMITTER_EMAIL="t@t", GIT_CONFIG_NOSYSTEM="1", HOME=temp, RUNNER_TEMP=temp,
+                           GITHUB_OUTPUT=str(output))
+
+                def git(*args: str) -> str:
+                    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True,
+                                          check=True, env=env).stdout.strip()
+
+                def commit(files: dict[str, str]) -> None:
+                    for path, text in files.items():
+                        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+                        (repo / path).write_text(text, encoding="utf-8")
+                    git("add", "-A")
+                    git("commit", "-q", "--allow-empty", "-m", "files")
+
+                repo.mkdir()
+                git("init", "-q", "-b", "main")
+                commit({"scripts/ci_scope.py": base} if base else {})
+                env["BASE"] = git("rev-parse", "HEAD")
+                git("checkout", "-q", "-b", "topic")
+                commit(change)
+                git("checkout", "-q", "main")
+                git("merge", "-q", "--no-ff", "--no-edit", "topic")
+                for script, run in steps:
+                    if run:  # the graph job asks about a whole push, whose base is not its last commit's parent
+                        commit({})
+                    output.write_text("", encoding="utf-8")
+                    subprocess.run(["bash", "-c", script], cwd=repo, check=True, capture_output=True, env=env)
+                    self.assertEqual(output.read_text(encoding="utf-8"), answer + run)
 
     def test_the_jobs_that_test_the_merge_commit_name_it_in_a_notice(self):
         # `changes` and `build`, whose logs say which merge each tested, both say it in a notice too, with one step

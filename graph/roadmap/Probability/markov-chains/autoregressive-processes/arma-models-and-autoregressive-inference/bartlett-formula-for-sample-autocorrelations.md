@@ -18,7 +18,12 @@ In particular, for i.i.d. observations ($\psi_0 \ne 0$ and $\psi_j = 0$ for $j \
 
 ## Expansion
 
-The node needs: asymptotic normality of the vector $\sqrt n(\hat\gamma(0) - \gamma(0), \dots, \hat\gamma(h) - \gamma(h))$, proved first for $m$-dependent truncations of the linear process by an $m$-dependent central limit theorem and then by an approximation argument letting $m \to \infty$; the fourth-cumulant term, which cancels when passing to autocorrelations; consistency $\hat\gamma(0) \to \gamma(0) > 0$, so the fallback event $\hat\gamma(0) = 0$ has vanishing probability; and the delta method for $(\gamma(0), \dots, \gamma(h)) \mapsto (\gamma(1)/\gamma(0), \dots, \gamma(h)/\gamma(0))$, whose Jacobian produces Bartlett's covariance.
+It remains to establish joint asymptotic normality of $\sqrt n(\hat\gamma(j)-\gamma(j))_{j=0}^h$:
+control the error from estimating the mean, identify the limiting covariances for finite
+truncations (including projections with zero limiting variance), and bound the truncation
+error as the cutoff tends to infinity. The covariance calculation must isolate the
+fourth-cumulant term and verify its cancellation under the Jacobian of the autocorrelation
+map, leaving the stated matrix $W$.
 
 ## Depends on
 
@@ -27,6 +32,15 @@ The node needs: asymptotic normality of the vector $\sqrt n(\hat\gamma(0) - \gam
 ## Proof depends on
 
 - [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
+- [Independence of disjoint blocks of independent σ-fields](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-bi-sup-of-pairwise-disjoint.md)
+- [Central limit theorem for stationary $m$-dependent sequences](stationary-m-dependent-clt.md)
+- [Long-run variance of a stationary sample mean](stationary-sample-mean-variance-limit.md)
+- [Chebyshev consistency](../../../convergence-of-measures/tendsto-in-measure-of-integral-eq-of-eva.md)
+- [Weak convergence by successive approximation](weak-convergence-by-successive-approximation.md)
+- [Scalar projections of a multivariate Gaussian](../../../central-limit-theorems/multivariate-central-limit-theorem/has-law-inner-multivariate-gaussian.md)
+- [Cramér–Wold device](../../../convergence-of-measures/cramer-wold-theorem/cramer-wold-device.md)
+- [Converging together in a pseudo-emetric space](../../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/tendsto-in-distribution-of-eventually-ed.md)
+- [Consistency from a scaled limit in distribution](../../../statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/tendsto-in-measure-of-smul-sub.md)
 - [Delta method](../../../convergence-of-measures/slutsky-s-theorem-and-the-delta-method/delta-method.md)
 
 ## Sources

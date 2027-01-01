@@ -25,12 +25,10 @@ example : coprimalityDensity ({((0 : Fin 3), (1 : Fin 3)), ((1 : Fin 3), (2 : Fi
     Finset (Fin 3 × Fin 3)) =
     ∏' p : Nat.Primes, ((1 - 1 / ((p : ℕ) : ℝ)) +
       (1 / ((p : ℕ) : ℝ)) * (1 - 1 / ((p : ℕ) : ℝ)) ^ 2) := by
-  have hE : ∀ e ∈ ({((0 : Fin 3), (1 : Fin 3)), ((1 : Fin 3), (2 : Fin 3))} :
-      Finset (Fin 3 × Fin 3)), e.1 < e.2 := by decide
   have hJ : ∀ e ∈ ({((0 : Fin 3), (1 : Fin 3)), ((1 : Fin 3), (2 : Fin 3))} :
       Finset (Fin 3 × Fin 3)), e.1 ∈ ({(1 : Fin 3)} : Finset (Fin 3)) ∨
       e.2 ∈ ({(1 : Fin 3)} : Finset (Fin 3)) := by decide
-  have hmain := coprimalityDensity_eq_vertex_cover_product (k := 3) (by decide) _ hE _ hJ
+  have hmain := coprimalityDensity_eq_vertex_cover_product (k := 3) _ _ hJ
   rw [hmain]
   apply tprod_congr
   intro p
@@ -60,12 +58,10 @@ example : coprimalityDensity ({((0 : Fin 3), (1 : Fin 3)), ((1 : Fin 3), (2 : Fi
 -- Single edge with the full vertex cover: the non-independent `{0, 1}` drops out.
 example : coprimalityDensity ({((0 : Fin 2), (1 : Fin 2))} : Finset (Fin 2 × Fin 2)) =
     ∏' p : Nat.Primes, (1 - (1 / ((p : ℕ) : ℝ)) ^ 2) := by
-  have hE : ∀ e ∈ ({((0 : Fin 2), (1 : Fin 2))} : Finset (Fin 2 × Fin 2)),
-      e.1 < e.2 := by decide
   have hJ : ∀ e ∈ ({((0 : Fin 2), (1 : Fin 2))} : Finset (Fin 2 × Fin 2)),
       e.1 ∈ ({(0 : Fin 2), (1 : Fin 2)} : Finset (Fin 2)) ∨
       e.2 ∈ ({(0 : Fin 2), (1 : Fin 2)} : Finset (Fin 2)) := by decide
-  have hmain := coprimalityDensity_eq_vertex_cover_product (k := 2) (by decide) _ hE _ hJ
+  have hmain := coprimalityDensity_eq_vertex_cover_product (k := 2) _ _ hJ
   rw [hmain]
   apply tprod_congr
   intro p
@@ -142,12 +138,20 @@ example : Summable fun p : Nat.Primes => ‖(-(((p : ℕ) : ℂ) ^ (-1 : ℂ)) ^
   norm_num
 
 example : Summable fun p : Nat.Primes => ‖(-(((p : ℕ) : ℂ) ^ (-1 : ℂ)) ^ 2 : ℂ)‖ := by
-  have h := coprimality_euler_factor_summable (k := 3) (by decide) singleEdge (by decide)
+  have h := coprimality_euler_factor_summable (k := 3) singleEdge (by decide)
     coverWithIsolatedVertex (by decide) (fun _ => 1) (by
       intro T _ hT
       simp only [sum_const, nsmul_eq_mul, mul_one, Complex.natCast_re]
       exact_mod_cast (show 1 < T.card by omega))
   simp only [single_edge_factor, sub_sub_cancel_left, pow_two] at h ⊢
   exact h
+
+-- With no edges the empty set is a vertex cover, and all weights sum to `1`.
+example (z : Fin 2 → ℤ) :
+    ∑ S ∈ univ.filter (fun S : Finset (Fin 2) =>
+        ∀ e ∈ (∅ : Finset (Fin 2 × Fin 2)), ¬ (e.1 ∈ S ∧ e.2 ∈ S)),
+      (∏ i ∈ S, z i) * ∏ i ∈ univ \ S, (1 - z i) = 1 := by
+  rw [sum_independent_weight_eq_sum_vertex_cover ∅ ∅ (by simp)]
+  simp
 
 end MathlibExtTest.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesCoprimalityDensityEqVertexCoverProduct

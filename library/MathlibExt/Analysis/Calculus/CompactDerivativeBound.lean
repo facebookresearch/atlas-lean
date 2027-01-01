@@ -27,12 +27,13 @@ namespace CompactDerivativeBound
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] {K U : Set E} {f : E → F} {M r : ℝ}
 
-private theorem bound_near (hr : 0 < r) (ht : cthickening r K ⊆ U)
+private theorem bound_near (ht : cthickening r K ⊆ U)
     (hf : ∀ z ∈ U, DifferentiableAt ℝ f z) (hM : ∀ z ∈ U, ‖fderiv ℝ f z‖ ≤ M)
     {x y : E} (hx : x ∈ K) (hd : dist y x ≤ r) : dist (f y) (f x) ≤ M * dist y x := by
   have hs : closedBall x r ⊆ U := fun z hz => ht (mem_cthickening_of_dist_le z x r K hx hz)
   simpa only [dist_eq_norm] using (convex_closedBall x r).norm_image_sub_le_of_norm_fderiv_le
-    (fun z hz => hf z (hs hz)) (fun z hz => hM z (hs hz)) (mem_closedBall_self hr.le) hd
+    (fun z hz => hf z (hs hz)) (fun z hz => hM z (hs hz))
+    (mem_closedBall_self (dist_nonneg.trans hd)) hd
 
 /-- **Uniform radius for the original mean value bound near a compact set.**
 Let $K$ be a compact subset of an open set $U$ in a real normed space. Let $f$ map into a real
@@ -48,7 +49,7 @@ theorem exists_uniform_radius (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U)
     (hf : ∀ z ∈ U, DifferentiableAt ℝ f z) (hM : ∀ z ∈ U, ‖fderiv ℝ f z‖ ≤ M) :
     ∃ r > 0, ∀ x ∈ K, ∀ y, dist y x ≤ r → dist (f y) (f x) ≤ M * dist y x := by
   obtain ⟨r, hr, hsub⟩ := hK.exists_cthickening_subset_open hU hKU
-  exact ⟨r, hr, fun _ hx _ hxy => bound_near hr hsub hf hM hx hxy⟩
+  exact ⟨r, hr, fun _ hx _ hxy => bound_near hsub hf hM hx hxy⟩
 
 /-- **An explicit Lipschitz bound on a set with a uniform neighbourhood.**
 Suppose $K$ lies in a real normed space and its closed $r$-neighbourhood is contained in $U$
@@ -65,7 +66,7 @@ theorem dist_le_max_derivative_or_diameter (hr : 0 < r) (ht : cthickening r K �
     (hb : IsBounded (f '' K)) {x y : E} (hx : x ∈ K) (hy : y ∈ K) :
     dist (f y) (f x) ≤ max M (diam (f '' K) / r) * dist y x := by
   rcases le_or_gt (dist y x) r with hd | hd
-  · exact (bound_near hr ht hf hM hx hd).trans
+  · exact (bound_near ht hf hM hx hd).trans
       (mul_le_mul_of_nonneg_right (le_max_left ..) dist_nonneg)
   · calc
       _ ≤ diam (f '' K) := dist_le_diam_of_mem hb (mem_image_of_mem f hy) (mem_image_of_mem f hx)

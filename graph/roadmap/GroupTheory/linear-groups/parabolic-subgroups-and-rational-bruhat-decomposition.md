@@ -41,12 +41,15 @@ Use the field-independent definitions of parabolic subgroups, Levi decomposition
 - [Parabolic subgroups over a field](parabolic-k-subgroup.md)
 - [Levi decompositions of parabolic subgroups](parabolic-levi-decomposition.md)
 - [Standard parabolic subgroups](standard-parabolic-k-subgroup.md)
+- [The set of two-sided translates of an element](../group-basics/coset-spaces-and-quotient-groups/double-cosets/the-set-of-two-sided-translates-of-an-element.md)
 
 ## Proof depends on
 
 
 - [Relative roots, root space decompositions and root subgroups of reductive groups](relative-root-systems-and-root-subgroups.md), for the conjugacy of minimal parabolic subgroups and of maximal split tori, on which the Tits system rests
 - [Tits systems (BN-pairs) and the Bruhat decomposition](../../Geometry/geometric-group-theory/cat-0-groups/coxeter-groups-and-buildings/tits-system-bn-pair-and-bruhat-decomposition.md)
+- [Double cosets indexed by the quotient cover the group](../group-basics/coset-spaces-and-quotient-groups/double-cosets/double-cosets-cover-the-group.md)
+- [Distinct quotient classes give disjoint double cosets](../group-basics/coset-spaces-and-quotient-groups/double-cosets/disjoint-double-cosets-of-distinct-classes.md)
 
 ## Sources
 

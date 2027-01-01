@@ -412,52 +412,6 @@ private theorem piece_integrable {n : ℕ} {t : Fin (n + 2) → ℝ} {f s : ℝ 
   · exact ((hEcont.pow 2).intervalIntegrable_of_Icc hαβ.le).congr_uIoo
       (fun x hx => by rw [huIoo] at hx; exact (hG2 hx).symm)
 
-/-- Telescoping over the pieces via `Finset.sum_range_sub`. -/
-private theorem telescope_range {m : ℕ} (R L : Fin (m + 1) → ℝ)
-    (hmatch : ∀ j : Fin m, R j.castSucc = L j.succ) :
-    ∑ j : Fin (m + 1), (R j - L j) = R (Fin.last m) - L 0 := by
-  set F : ℕ → ℝ := fun k => if h : k < m + 1 then L ⟨k, h⟩ else R (Fin.last m) with hF
-  have hF_at : ∀ k (hk : k < m + 1), F k = L ⟨k, hk⟩ := by
-    intro k hk
-    simp only [hF]
-    rw [dite_eq_left hk]
-  have hF0 : F 0 = L 0 := by
-    rw [hF_at 0 (Nat.zero_lt_succ m)]
-    congr 1
-  have hFN : F (m + 1) = R (Fin.last m) := by
-    simp only [hF]
-    rw [dite_eq_right (lt_irrefl (m + 1))]
-  have hper : ∀ i : Fin (m + 1), R i - L i = F (↑i + 1) - F ↑i := by
-    intro i
-    by_cases hi : ↑i < m
-    · have hlt : ↑i + 1 < m + 1 := Nat.succ_lt_succ hi
-      have hFi : F ↑i = L i := by
-        rw [hF_at ↑i i.isLt]
-      have hFi1 : F (↑i + 1) = L (⟨↑i, hi⟩ : Fin m).succ := by
-        rw [hF_at (↑i + 1) hlt]
-        congr 1
-      have ecast : (⟨↑i, hi⟩ : Fin m).castSucc = i := by
-        rw [Fin.castSucc_mk]
-      have hR : R i = L (⟨↑i, hi⟩ : Fin m).succ := by
-        have h := hmatch ⟨↑i, hi⟩
-        rwa [ecast] at h
-      rw [hFi1, hFi, hR]
-    · have hlast : i = Fin.last m := Fin.eq_last_of_not_lt hi
-      have hval : ↑i = m := by
-        have hlt := i.isLt
-        omega
-      have hFi : F ↑i = L i := by
-        rw [hF_at ↑i i.isLt]
-      have hFi1 : F (↑i + 1) = R i := by
-        have e : ↑i + 1 = m + 1 := by omega
-        rw [e, hFN, hlast]
-      rw [hFi1, hFi]
-  have hcongr : (∑ j : Fin (m + 1), (R j - L j))
-      = ∑ j : Fin (m + 1), (F (↑j + 1) - F ↑j) :=
-    Finset.sum_congr rfl (fun j _ => hper j)
-  rw [hcongr, Fin.sum_univ_eq_sum_range (fun k => F (k + 1) - F k) _,
-    Finset.sum_range_sub, hFN, hF0]
-
 /-- Splitting the integral over the pieces via adjacent-interval lemmas. -/
 private theorem split_integral_range {n : ℕ} {t : Fin (n + 2) → ℝ} {g : ℝ → ℝ}
     (h : ∀ j : Fin (n + 1), IntervalIntegrable g volume (t j.castSucc) (t j.succ)) :
@@ -683,7 +637,6 @@ public theorem integral_sq_iteratedDerivWithin_le_of_isNaturalCubicSpline
     fun i => piece_integral_eq_boundary ht hf hd hps hy' i
   have hmatch : ∀ j : Fin n, R j.castSucc = L j.succ :=
     fun j => boundary_match ht hf hps hj' j
-  have htele := telescope_range R L hmatch
   have hL0 : L 0 = 0 := by
     have h0c : (0 : Fin (n + 1)).castSucc = 0 := Fin.castSucc_zero
     change (p 0).derivative.derivative.eval (t (0 : Fin (n + 1)).castSucc) * _ = 0
@@ -699,7 +652,9 @@ public theorem integral_sq_iteratedDerivWithin_le_of_isNaturalCubicSpline
     rw [show (∑ i : Fin (n + 1), ∫ x in (t i.castSucc)..(t i.succ), U x)
       = ∑ i : Fin (n + 1), (R i - L i) from
       Finset.sum_congr rfl (fun i _ => hpiece i)]
-    rw [htele, hRn, hL0, sub_zero]
+    rw [Finset.sum_sub_distrib, Fin.sum_univ_castSucc R, Fin.sum_univ_succ L,
+      hRn, hL0, add_zero, zero_add]
+    simp only [hmatch, sub_self]
   have hS2_int : IntervalIntegrable (fun x => (S x) ^ 2) volume (t 0)
       (t (Fin.last (n + 1))) :=
     (split_integral_range

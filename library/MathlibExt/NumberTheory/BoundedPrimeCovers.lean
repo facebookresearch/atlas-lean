@@ -47,14 +47,18 @@ private theorem transfer_mod_prime {a b p n m : ℕ} (hp : p.Prime) (hab : a.Cop
               rw [he]; linear_combination -((b : ZMod p) * a ^ m) * hs₂
         _ = _ := by rw [mul_comm (_ ^ n) _, hmn, mul_one]
 
-/-- **A bounded prime cover for two exponential sequences.** Let $a,b>1$ be coprime integers
-and choose $s\in\{1,-1\}$. Every $ba^n-s$, $n\ge1$, has an odd prime divisor below $b$ if
+/-- **A bounded prime cover for two exponential sequences.** Let $a \in \mathbb{N}$ and $b > 1$
+be coprime natural numbers, and choose $s \in \{1, -1\}$. Every $ba^n-s$, $n\ge1$, has an odd
+prime divisor below $b$ if
 and only if every $a^n-sb$, $n\ge1$, has an odd prime divisor below $b$. Divisibility is over
 the integers, including when a term is negative.
 
+Conrad's Theorem 4.6 assumes $a > 1$; the statement for all natural numbers $a$ coprime to $b$
+is proved here.
+
 Source: Keith Conrad, [*Patterns in primes*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/prime-patterns-1.pdf#page=9),
 §4, Theorem 4.6, pp. 9–10. -/
-public theorem Nat.bounded_prime_cover_mul_pow_iff {a b : ℕ} (_ha : 1 < a) (hb : 1 < b)
+public theorem Nat.bounded_prime_cover_mul_pow_iff {a b : ℕ} (hb : 1 < b)
     (hab : a.Coprime b) (s : ℤ) (hs : s = 1 ∨ s = -1) :
     (∀ n : ℕ, 0 < n → ∃ p : ℕ, p.Prime ∧ Odd p ∧ p < b ∧ (p : ℤ) ∣ b * (a : ℤ) ^ n - s) ↔
     (∀ n : ℕ, 0 < n → ∃ p : ℕ, p.Prime ∧ Odd p ∧ p < b ∧ (p : ℤ) ∣ (a : ℤ) ^ n - s * b) := by

@@ -22,3 +22,8 @@
 - [Recombination and the speed of adaptation](recombination-and-the-speed-of-adaptation/README.md)
 - [Airy profile of the fitness wave in the moderate-selection regime](airy-profile-of-the-fitness-wave-in-the-moderate-selection-regime.md)
 - [Traveling-wave self-consistency for fixation probabilities](traveling-wave-self-consistency-for-fixation-probabilities.md)
+- [Additive gametic sampling rule of Hill and Robertson](hill-robertson-additive-gamete-update.md)
+- [Generator of the additive two-locus diffusion](hill-robertson-diffusion-generator.md)
+- [Parameter scaling of the additive two-locus diffusion](hill-robertson-diffusion-scaling.md)
+- [Haplotype support can only shrink at zero recombination](persistent-absence-at-zero-recombination.md)
+- [Speed of adaptation outside Schweinsberg's condition](fitness-wave-speed-beyond-schweinsberg-condition.md)

@@ -2,7 +2,7 @@
 
 **Theorem.** Let $N$ be even. Every quantum network that computes the parity of $N$ bits with error probability at most $1/3$ makes at least $N/2$ queries; that is, $Q_2(\mathrm{PARITY}) \ge N/2$.
 
-Here a network with $T$ queries to a black box $X \in \{0,1\}^N$ and its bounded-error output are as in the [polynomial method](polynomial-method-for-quantum-query-complexity.md), and $\mathrm{PARITY}$ is $1$ exactly when the Hamming weight $|X|$ is odd.
+Here a network with $T$ queries to a black box $X \in \{0,1\}^N$ and its bounded-error output are as in the [polynomial method](polynomial-method-bounds-on-quantum-query-complexity.md), and $\mathrm{PARITY}$ is $1$ exactly when the Hamming weight $|X|$ is odd.
 
 ## Depends on
 
@@ -10,7 +10,7 @@ Here a network with $T$ queries to a black box $X \in \{0,1\}^N$ and its bounded
 
 ## Proof depends on
 
-- [Polynomial method for quantum query complexity](polynomial-method-for-quantum-query-complexity.md)
+- [Polynomial method for quantum query complexity](polynomial-method-bounds-on-quantum-query-complexity.md)
 - [Approximate degree of parity](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/symmetrization-and-the-approximate-degree-of-par/le-total-degree-of-approx-parity-functio.md)
 
 ## Sources

@@ -8,14 +8,21 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.KLSBoundsKlsLeThinShellVarianceLogSquared
 import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Geometry.KLSLowerBound
 public import MathlibExt.Probability.Geometry.KLSPoincareCheeger
 public import MathlibExt.Probability.Geometry.StdGaussianInverseCheeger
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import MathlibExt.Probability.KLSBoundsKannanLovaszSimonovits1995Bound
+public import MathlibExt.Probability.KLSBoundsLeeVempala2024Bound
+public import MathlibExt.Probability.KLSBoundsKlartag2023Bound
 
 /-!
 # KLS source bounds and comparison requests
+
+Proved and moved to `MathlibExt.Probability.KLSBoundsKannanLovaszSimonovits1995Bound`:
+`kannanLovaszSimonovits1995_bound`.
 -/
 
 @[expose] public section
@@ -25,47 +32,6 @@ open scoped ENNReal
 open MathlibExt.Probability.ThinShell
 
 namespace MathlibExt.Probability.KLS
-
-/-- **Kannan–Lovász–Simonovits bound on the KLS constant.** There are a real $C > 0$ and an
-integer $N \ge 3$ such that for every $n \ge N$ the dimensional KLS constant
-$\psi_n \in [0, \infty]$ satisfies $\psi_n \le C \sqrt{n}$.
-
-Source: Kannan, Lovasz and Simonovits, DCG 13 (1995), 541--560;
-optimizationproblems `constants/20c.md`, KLS1995 row. -/
-public theorem_wanted kannanLovaszSimonovits1995_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      dimensionalKlsConstant n ≤ ENNReal.ofReal (C * Real.sqrt n)
-
-/-- **Lee–Vempala bound on the KLS constant.** There are a real $C > 0$ and an integer $N \ge 3$
-such that for every $n \ge N$ the dimensional KLS constant $\psi_n \in [0, \infty]$ satisfies
-$\psi_n \le C n^{1/4}$.
-
-Source: Lee and Vempala, Ann. of Math. 199 (2024), 1--104;
-optimizationproblems `constants/20c.md`, LV2024 row. -/
-public theorem_wanted leeVempala2024_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      dimensionalKlsConstant n ≤ ENNReal.ofReal (C * Real.rpow (n : ℝ) (1 / 4))
-
-/-- **Chen's subpolynomial bound on the KLS constant, weaker form.** There are a real $C > 0$ and
-an integer $N \ge 3$ such that for every $n \ge N$ the dimensional KLS constant
-$\psi_n \in [0, \infty]$ satisfies $\psi_n \le \exp\bigl(C \sqrt{\log n} \, \log \log n\bigr)$.
-
-Source: Chen, GAFA 31 (2021), 34--61; optimizationproblems `constants/20c.md`.
-Jambulapati--Lee--Vempala v1 quotes the stronger exponent `sqrt(log n * log(log n))`. -/
-public theorem_wanted chen2021_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      dimensionalKlsConstant n ≤
-        ENNReal.ofReal (Real.exp (C * Real.sqrt (Real.log n) * Real.log (Real.log n)))
-
-/-- **Klartag–Lehec polylogarithmic bound on the KLS constant.** There are a real $C > 0$ and an
-integer $N \ge 3$ such that for every $n \ge N$ the dimensional KLS constant
-$\psi_n \in [0, \infty]$ satisfies $\psi_n \le C (\log n)^5$.
-
-Source: Klartag and Lehec, GAFA 32 (2022), 1134--1159;
-optimizationproblems `constants/20c.md`, KL2022 row. -/
-public theorem_wanted klartagLehec2022_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      dimensionalKlsConstant n ≤ ENNReal.ofReal (C * Real.rpow (Real.log n) 5)
 
 /-- **Jambulapati–Lee–Vempala polylogarithmic bound on the KLS constant.** Let
 $\alpha = 1 + \bigl(1 + 7\sqrt{2} + \sqrt{53 - 4\sqrt{2}}\bigr)/8$. There are a real $C > 0$ and an
@@ -93,15 +59,6 @@ public theorem_wanted lehec_reported_bound_weaker_specialization :
     ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
       dimensionalKlsConstant n ≤ ENNReal.ofReal (C * Real.rpow (Real.log n) (3083 / 1000))
 
-/-- **Klartag's square-root-logarithmic bound on the KLS constant.** There is a real $C > 0$ such
-that for every integer $n \ge 2$ the dimensional KLS constant $\psi_n \in [0, \infty]$ satisfies
-$\psi_n \le C \sqrt{\log n}$.
-
-Source: Klartag, arXiv:2303.14938v1, Theorem 1.2. -/
-public theorem_wanted klartag2023_bound :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n →
-      dimensionalKlsConstant n ≤ ENNReal.ofReal (C * Real.sqrt (Real.log n))
-
 /-- **Lower Poincaré–Cheeger comparison with coefficient 1/π.** Let $n \ge 1$ and let $\mu$ be an
 isotropic log-concave probability measure on $\mathbb{R}^n$, with inverse Cheeger constant
 $\psi(\mu) \in [0, \infty]$ and smooth Poincaré constant $C_P(\mu) \in [0, \infty]$. Then
@@ -113,30 +70,5 @@ public theorem_wanted catalogue_poincare_lower_bound {n : ℕ} (hn : 0 < n)
     {μ : Measure (EuclideanSpace ℝ (Fin n))} (hμ : IsIsotropicLogConcave μ) :
     ENNReal.ofReal (1 / Real.pi) * inverseCheegerConstant μ ^ 2 ≤
       smoothPoincareConstant μ
-
-/-- **Lower Poincaré–Cheeger comparison with coefficient 1/9.** Let $n \ge 1$ and let $\mu$ be an
-isotropic log-concave probability measure on $\mathbb{R}^n$, with inverse Cheeger constant
-$\psi(\mu) \in [0, \infty]$ and smooth Poincaré constant $C_P(\mu) \in [0, \infty]$. Then
-$\frac{1}{9} \psi(\mu)^2 \le C_P(\mu)$.
-
-Source: Klartag, arXiv:2303.14938v1, equation comparing `psi` and `C_P`.
-The locally Lipschitz-to-smooth approximation remains part of the requested proof. -/
-public theorem_wanted klartag2023_poincare_lower_bound {n : ℕ} (hn : 0 < n)
-    {μ : Measure (EuclideanSpace ℝ (Fin n))} (hμ : IsIsotropicLogConcave μ) :
-    ENNReal.ofReal (1 / 9) * inverseCheegerConstant μ ^ 2 ≤
-      smoothPoincareConstant μ
-
-/-- **Dimensional KLS constant versus thin-shell variance, up to a squared logarithm.** Let
-$\Sigma \in [0, \infty]$ be the thin-shell variance constant: the supremum, over all dimensions
-$m \ge 1$ and all isotropic log-concave probability measures $\mu$ on $\mathbb{R}^m$, of
-$\frac{1}{m} \int (\lVert x \rVert^2 - m)^2 \, d\mu(x)$. There is a real $C > 0$ such that for
-every integer $n \ge 3$ the dimensional KLS constant $\psi_n \in [0, \infty]$ satisfies
-$\psi_n^2 \le C (\log n)^2 \, \Sigma$.
-
-Source: Jambulapati--Lee--Vempala, arXiv:2208.11644v1, KLS/thin-shell comparison. -/
-public theorem_wanted kls_le_thinShell_variance_log_squared :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 3 ≤ n →
-      dimensionalKlsConstant n ^ 2 ≤
-        ENNReal.ofReal (C * Real.log n ^ 2) * thinShellVarianceConstant
 
 end MathlibExt.Probability.KLS

@@ -31,61 +31,79 @@ open scoped RealInnerProductSpace
 namespace MetaMathlibExt
 
 /-- **Convergence of the subgradient method.** Let `f : E → ℝ` on a real inner product space,
-and let `X k` be iterates of the subgradient method with the step `γₖ = D / (B √(k + 1))`:
-`X (k + 1) = X k - γₖ gₖ`, where each `gₖ` is a subgradient of `f` at `X k`
-(`f y ≥ f (X k) + ⟪gₖ, y - X k⟫` for all `y`) with `‖gₖ‖ ≤ B`. If `‖X 0 - x⋆‖ ≤ D`, then for every
-`t ≥ 1` some iterate among the first `t` satisfies
-`f (X k) - f x⋆ ≤ D B (2 + log t) / (2 √t)`.
+let `B D : ℝ` and `t ≥ 1`, and let `X k` be iterates of the subgradient method with the step
+`γₖ = D / (B √(k + 1))`: `X (k + 1) = X k - γₖ gₖ` for `k < t`, where for each `k < t` the vector
+`gₖ` satisfies `‖gₖ‖ ≤ B` and the subgradient inequality against `x⋆`,
+`f (X k) + ⟪gₖ, x⋆ - X k⟫ ≤ f x⋆`. If `‖X 0 - x⋆‖ ≤ D`, then some iterate among the first `t`
+satisfies `f (X k) - f x⋆ ≤ D B (2 + log t) / (2 √t)`. No positivity of `B` or `D` is assumed:
+both are nonnegative by the bounds, and if either vanishes then `X 0` already satisfies the bound.
 
-For a convex `B`-Lipschitz function with a minimizer `x⋆` every subgradient has norm at most `B`,
-which is the source's setting.
+The usual statement, in which `B, D > 0` and every `gₖ` is a subgradient of `f` at `X k`
+(`f y ≥ f (X k) + ⟪gₖ, y - X k⟫` for all `y`) with `‖gₖ‖ ≤ B`, is the special case. For a convex
+`B`-Lipschitz function with a minimizer `x⋆` every subgradient has norm at most `B`, which is the
+source's setting.
 Source: F. Bach, *Learning Theory from First Principles*, MIT Press (2024), Section 5.3,
 Proposition 5.6 (stated for convex `B`-Lipschitz functions on `ℝ^d` with a minimizer at distance
-at most `D` from the initial point; only the subgradient inequality at the iterates, the bound on
-the subgradients and the distance bound are used).
+at most `D` from the initial point; it is a special case of the statement above, which keeps only
+the subgradient inequality at the first `t` iterates against `x⋆`, the bound on those subgradients
+and the distance bound).
 Proof: as in the source, `‖X (k+1) - x⋆‖² ≤ ‖X k - x⋆‖² - 2 γₖ (f (X k) - f x⋆) + γₖ² B²`;
 summing, `∑ γₖ (f (X k) - f x⋆) ≤ D² / 2 + B² ∑ γₖ² / 2` with `∑ₖ<t γₖ² ≤ (D / B)² (1 + log t)`
 (harmonic numbers) and `∑ₖ<t γₖ ≥ D √t / B`, so the smallest gap is at most the weighted average. -/
 theorem subgradient_method_rate
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {f : E → ℝ} {B D : ℝ} (hB : 0 < B) (hD : 0 < D)
-    {X g : ℕ → E} (hsub : ∀ k y, f (X k) + ⟪g k, y - X k⟫ ≤ f y) (hg : ∀ k, ‖g k‖ ≤ B)
-    {xstar : E} (hdist : ‖X 0 - xstar‖ ≤ D)
-    (hX : ∀ k, X (k + 1) = X k - (D / (B * √((k : ℝ) + 1))) • g k) {t : ℕ} (ht : 0 < t) :
+    {f : E → ℝ} {B D : ℝ} {xstar : E} {t : ℕ}
+    {X g : ℕ → E} (hsub : ∀ k < t, f (X k) + ⟪g k, xstar - X k⟫ ≤ f xstar)
+    (hg : ∀ k < t, ‖g k‖ ≤ B) (hdist : ‖X 0 - xstar‖ ≤ D)
+    (hX : ∀ k < t, X (k + 1) = X k - (D / (B * √((k : ℝ) + 1))) • g k) (ht : 0 < t) :
     ∃ k < t, f (X k) - f xstar ≤ D * B * (2 + log t) / (2 * √t) := by
+  rcases ((norm_nonneg _).trans (hg 0 ht)).eq_or_lt with hB | hB
+  · -- `B = 0`: `g 0` vanishes, so `X 0` already satisfies the bound.
+    refine ⟨0, ht, ?_⟩
+    have hg0 : ‖g 0‖ ≤ 0 := hB ▸ hg 0 ht
+    have h := hsub 0 ht
+    rw [norm_le_zero_iff.mp hg0, inner_zero_left, add_zero] at h
+    rw [← hB]; simp only [mul_zero, zero_mul, zero_div]; linarith
+  rcases ((norm_nonneg _).trans hdist).eq_or_lt with hD | hD
+  · -- `D = 0`: `X 0 = xstar`.
+    refine ⟨0, ht, ?_⟩
+    have h0 : ‖X 0 - xstar‖ ≤ 0 := hD ▸ hdist
+    rw [sub_eq_zero.mp (norm_le_zero_iff.mp h0), ← hD]; simp
   set γ : ℕ → ℝ := fun k => D / (B * √((k : ℝ) + 1)) with hγ
   have hγpos : ∀ k, 0 < γ k := fun k => by positivity
   -- One step of the distance recursion.
-  have hstep : ∀ k, 2 * γ k * (f (X k) - f xstar) ≤
+  have hstep : ∀ k < t, 2 * γ k * (f (X k) - f xstar) ≤
       ‖X k - xstar‖ ^ 2 - ‖X (k + 1) - xstar‖ ^ 2 + γ k ^ 2 * B ^ 2 := by
-    intro k
+    intro k hk
     have hlin : f (X k) - f xstar ≤ ⟪g k, X k - xstar⟫ := by
-      have := hsub k xstar
+      have := hsub k hk
       have h2 : ⟪g k, xstar - X k⟫ = -⟪g k, X k - xstar⟫ := by
         rw [← inner_neg_right, neg_sub]
       linarith
     have hnorm : ‖X (k + 1) - xstar‖ ^ 2 =
         ‖X k - xstar‖ ^ 2 - 2 * γ k * ⟪g k, X k - xstar⟫ + γ k ^ 2 * ‖g k‖ ^ 2 := by
-      rw [hX k, show X k - γ k • g k - xstar = (X k - xstar) - γ k • g k by abel,
+      rw [hX k hk, show X k - γ k • g k - xstar = (X k - xstar) - γ k • g k by abel,
         norm_sub_sq_real, real_inner_smul_right, norm_smul, Real.norm_eq_abs,
         abs_of_pos (hγpos k), real_inner_comm]
       ring
-    have hg2 : ‖g k‖ ^ 2 ≤ B ^ 2 := pow_le_pow_left₀ (norm_nonneg _) (hg k) 2
+    have hg2 : ‖g k‖ ^ 2 ≤ B ^ 2 := pow_le_pow_left₀ (norm_nonneg _) (hg k hk) 2
     have := hγpos k
     nlinarith [mul_le_mul_of_nonneg_left hg2 (sq_nonneg (γ k))]
   -- Summing the recursion.
   have hsum : 2 * ∑ k ∈ Finset.range t, γ k * (f (X k) - f xstar) ≤
       D ^ 2 + B ^ 2 * ∑ k ∈ Finset.range t, γ k ^ 2 := by
-    have htel : ∀ n, 2 * ∑ k ∈ Finset.range n, γ k * (f (X k) - f xstar) ≤
+    have htel : ∀ n ≤ t, 2 * ∑ k ∈ Finset.range n, γ k * (f (X k) - f xstar) ≤
         ‖X 0 - xstar‖ ^ 2 - ‖X n - xstar‖ ^ 2 + B ^ 2 * ∑ k ∈ Finset.range n, γ k ^ 2 := by
       intro n
       induction n with
-      | zero => simp
+      | zero => intro _; simp
       | succ n ih =>
+        intro hn
+        have ih' := ih (Nat.le_of_succ_le hn)
         rw [Finset.sum_range_succ, Finset.sum_range_succ]
-        nlinarith [hstep n]
+        nlinarith [hstep n hn]
     have hD2 : ‖X 0 - xstar‖ ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hdist 2
-    nlinarith [htel t, sq_nonneg ‖X t - xstar‖]
+    nlinarith [htel t le_rfl, sq_nonneg ‖X t - xstar‖]
   -- `∑ γ_k² ≤ (D / B)² (1 + log t)`.
   have hsq : ∑ k ∈ Finset.range t, γ k ^ 2 ≤ D ^ 2 / B ^ 2 * (1 + log t) := by
     have hh : ∑ k ∈ Finset.range t, γ k ^ 2 = D ^ 2 / B ^ 2 * (harmonic t : ℝ) := by

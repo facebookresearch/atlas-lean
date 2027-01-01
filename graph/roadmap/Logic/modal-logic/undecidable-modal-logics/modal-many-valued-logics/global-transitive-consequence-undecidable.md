@@ -6,6 +6,8 @@ Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no
 
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Classes with no uniform contraction bound](unbounded-noncontractivity.md)
+- [Many-valued modal formula](modal-formula.md) — the syntax of the three-variable inputs.
+- [Safe many-valued Kripke model](safe-kripke-model.md) — the modal evaluation clauses and the safety condition.
 - [Global consequence in many-valued Kripke models](global-consequence.md)
 - [Kripke model](../../kripke-semantics/kripke-model.md)
 
@@ -13,10 +15,13 @@ Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no
 
 - [Local consequence in transitive modal many-valued logics is undecidable](../local-transitive-modal-many-valued-logics.md)
 - [Local consequence in many-valued Kripke models](local-consequence.md)
+- [The Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md) — undecidability over some finite alphabet with a primitive recursive coding.
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md) — closure of machine decidability under computable preimages.
+- [Decidability is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md) — closure under negation for predicates on primitive recursively encodable types.
 
 ## Expansion
 
-Track the reduction over a frame class between finite strict natural-number orders and all transitive frames. Link the finite strict-order witnesses from the proof of Vidal’s transitive-modal reduction and check which generated models are needed for the boxed-premise translation.
+What remains is a computable translation of Post correspondence instances into three-variable sequents with finite premises, including the local-to-global correspondence for boxed premises on the relevant generated models. For a solvable instance the sequent must have a global countermodel on some $(\{0,1,\ldots,k\},<)$; for an unsolvable instance it must have none on any transitive frame.
 
 ## Sources
 

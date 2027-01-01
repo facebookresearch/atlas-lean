@@ -17,7 +17,8 @@ public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 /-!
 # Pointed maps of degree `n`
 
-Let $A$ and $B$ be commutative groups, written additively, and $f \colon A \to B$ a map. For
+Let $A$ be a commutative monoid and $B$ a commutative group, both written additively, and
+$f \colon A \to B$ a map. For
 $n \ge 0$, Moret-Bailly's operator $\mathcal{D}_n$ gives the map
 $\mathcal{D}_n(f) \colon A^n \to B$,
 
@@ -55,24 +56,27 @@ the subgroup $\operatorname{Hom}^{(n)}(A, G)$ of maps $A \to G$.
 ## References
 
 * L. Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129 (1985), Chapter I,
-  Definition 1.1, p. 12, the properties 1.2.1–1.2.4, pp. 12–13, and 1.3, p. 13.
+  Definition 1.1, p. 12, the properties 1.2.1–1.2.4, pp. 12–13, and 1.3, p. 13. Moret-Bailly
+  takes $A$ to be a commutative group as well; his setting is the special case of a group $A$.
+  Only the target $B$ (or $G$) needs to be a group here.
 -/
 
 @[expose] public section
 
 open Finset
 
-variable {A A' B B' : Type*} [AddCommGroup A] [AddCommGroup A'] [AddCommGroup B]
+variable {A A' B B' : Type*} [AddCommMonoid A] [AddCommMonoid A'] [AddCommGroup B]
   [AddCommGroup B']
 
-/-- **Moret-Bailly's operator $\mathcal{D}_n$.** For commutative groups $A$, $B$, a map
-$f \colon A \to B$ and $x = (x_1, \dots, x_n) \in A^n$,
+/-- **Moret-Bailly's operator $\mathcal{D}_n$.** For a commutative monoid $A$, a commutative
+group $B$, a map $f \colon A \to B$ and $x = (x_1, \dots, x_n) \in A^n$,
 
 $$\mathcal{D}_n(f)(x) = \sum_{\emptyset \ne I \subseteq \{1, \dots, n\}}
 (-1)^{n + \# I} f\Bigl(\sum_{i \in I} x_i\Bigr).$$
 
 The empty set is left out of the sum, so `crossEffect 0 f = 0`; for $f(0) = 0$ this is the sum
-over all $I$ (`crossEffect_eq_sum_sub`). -/
+over all $I$ (`crossEffect_eq_sum_sub`). Moret-Bailly's definition, for a commutative group $A$,
+is the special case of a group $A$. -/
 def crossEffect (n : ℕ) (f : A → B) (x : Fin n → A) : B :=
   ∑ I : Finset (Fin n) with I.Nonempty, ((-1 : ℤ) ^ (n + #I)) • f (∑ i ∈ I, x i)
 
@@ -221,8 +225,8 @@ theorem map_crossEffect (n : ℕ) (f : A → B) (ψ : B →+ B') (x : Fin n → 
     ψ (crossEffect n f x) = crossEffect n (ψ ∘ f) x := by
   simp [crossEffect, map_sum, map_zsmul]
 
-/-- **Pointed maps of degree $n$.** A map $f \colon A \to B$ between commutative groups is pointed
-of degree $n$ if $\mathcal{D}_{n+1}(f) = 0$. -/
+/-- **Pointed maps of degree $n$.** A map $f \colon A \to B$ from a commutative monoid to a
+commutative group is pointed of degree $n$ if $\mathcal{D}_{n+1}(f) = 0$. -/
 def IsPointedOfDegree (n : ℕ) (f : A → B) : Prop :=
   crossEffect (n + 1) f = 0
 
@@ -299,9 +303,10 @@ theorem QuadraticMap.isPointedOfDegree_two {R : Type*} [CommSemiring R] [Module 
   simp only [hβ, map_add]
   abel
 
-/-- **The group $\operatorname{Hom}^{(n)}(A, B)$** of the pointed maps of degree $n$ from $A$ to
-$B$, a subgroup of the group of all maps $A \to B$. -/
-def pointedMapsOfDegree (n : ℕ) (A B : Type*) [AddCommGroup A] [AddCommGroup B] :
+/-- **The group $\operatorname{Hom}^{(n)}(A, B)$** of the pointed maps of degree $n$ from a
+commutative monoid $A$ to a commutative group $B$, a subgroup of the group of all maps
+$A \to B$. -/
+def pointedMapsOfDegree (n : ℕ) (A B : Type*) [AddCommMonoid A] [AddCommGroup B] :
     AddSubgroup (A → B) where
   carrier := {f | IsPointedOfDegree n f}
   add_mem' := IsPointedOfDegree.add
@@ -371,10 +376,10 @@ theorem IsMulPointedOfDegree.mono {m : ℕ} (h : IsMulPointedOfDegree m f) (hmn 
     IsMulPointedOfDegree n f :=
   isMulPointedOfDegree_iff.2 ((isMulPointedOfDegree_iff.1 h).mono hmn)
 
-/-- **The group $\operatorname{Hom}^{(n)}(A, G)$** of the pointed maps of degree $n$ from $A$ to
-a commutative group $G$ written multiplicatively, a subgroup of the group of all maps
-$A \to G$. -/
-def mulPointedMapsOfDegree (n : ℕ) (A G : Type*) [AddCommGroup A] [CommGroup G] :
+/-- **The group $\operatorname{Hom}^{(n)}(A, G)$** of the pointed maps of degree $n$ from a
+commutative monoid $A$ to a commutative group $G$ written multiplicatively, a subgroup of the
+group of all maps $A \to G$. -/
+def mulPointedMapsOfDegree (n : ℕ) (A G : Type*) [AddCommMonoid A] [CommGroup G] :
     Subgroup (A → G) where
   carrier := {f | IsMulPointedOfDegree n f}
   mul_mem' {f g} hf hg := funext fun x => by

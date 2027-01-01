@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/speculative-noninterference/spec-step.md"}], "id": "af_dc4c0943044e4cce31387d3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.Security.MuASM.Program.SpecStep"}}]}

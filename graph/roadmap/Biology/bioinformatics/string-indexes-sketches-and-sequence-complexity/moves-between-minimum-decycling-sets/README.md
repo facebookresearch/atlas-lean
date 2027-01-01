@@ -54,6 +54,7 @@
 ## Window guarantee and remaining path length
 
 - [Walks that avoid a decycling set repeat no vertex](injective-of-forall-not-mem.md)
+- [A path that avoids a decycling set contains at most one right companion of a word](one-right-companion-on-a-path-avoiding-a-decycling-set.md)
 - [Window guarantee if and only if decycling](is-decycling-set-iff-exists-hits-walks.md)
 - [The remaining path length is the exact window](hits-walks-iff-remaining-path-length-lt.md)
 

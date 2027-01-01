@@ -106,7 +106,7 @@ public theorem nathSaikiaSarma_conjecture (p t n j : ℕ) [Fact (Nat.Prime p)]
     have hi₃ : 3 * (i / 3) + 1 = i := by omega
     rw [tripleRegularPartitionCount, ← hi₃]
     simpa using kTupleRegularPartition_primePower_congruent 3 1 2 1 1 1 (i / 3)
-      Nat.prime_three (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      Nat.prime_three (by decide) (by decide) (by decide)
   exact (Nat.modEq_and_modEq_iff_modEq_mul (by decide : Nat.Coprime 2 3)).mp ⟨h₂, h₃⟩
 
 end MetaMathlibExt

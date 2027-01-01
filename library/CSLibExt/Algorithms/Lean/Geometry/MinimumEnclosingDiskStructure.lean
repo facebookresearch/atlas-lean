@@ -243,11 +243,13 @@ the complex number with the coordinates of the vector `v`. The arcs that these p
 circle into run from each of them, `p`, to the next one, `q ≠ p`: no point of `S` on the circle
 other than `p` has a smaller angle from `p`.
 
+Mount's Lecture 21 assumes general position (no four points on a common circle); the boundary
+structure statement without that general-position assumption is proved here.
+
 Source: D. M. Mount, *CMSC 754: Computational Geometry*, lecture notes, University of Maryland,
 Spring 2020, Lecture 21, p. 136, the claim on the points of `S` on the boundary of the minimum
 enclosing disk. -/
-theorem IsMinimum.boundary_structure (hS : 2 ≤ S.card)
-    (_hS4 : ∀ s ⊆ S, s.card = 4 → ¬ Concyclic (s : Set Plane)) (hB : B.IsMinimum S ∅) :
+theorem IsMinimum.boundary_structure (hS : 2 ≤ S.card) (hB : B.IsMinimum S ∅) :
     let T := {x ∈ S | dist x B.center = B.radius}
     let arc (p q : Plane) : ℝ := toIcoMod two_pi_pos 0
       (Complex.arg ⟨(q - B.center) 0, (q - B.center) 1⟩ -
@@ -278,7 +280,7 @@ theorem IsMinimum.card_boundary_eq_two_or_three (hS : 2 ≤ S.card)
     (hS4 : ∀ s ⊆ S, s.card = 4 → ¬ Concyclic (s : Set Plane)) (hB : B.IsMinimum S ∅) :
     #{x ∈ S | dist x B.center = B.radius} = 2 ∨ #{x ∈ S | dist x B.center = B.radius} = 3 := by
   have h3 := card_filter_dist_eq_le_three hS4 B.center B.radius
-  rcases hB.boundary_structure hS hS4 with ⟨p, q, hpq, hT, -⟩ | ⟨h, -⟩
+  rcases hB.boundary_structure hS with ⟨p, q, hpq, hT, -⟩ | ⟨h, -⟩
   · exact Or.inl (hT ▸ card_pair hpq)
   · exact Or.inr (by omega)
 

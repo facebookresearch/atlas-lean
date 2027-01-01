@@ -12,13 +12,14 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.Finset.Card
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Complexity.NPComplete.InternalMacroDataCompressionFixedPointerCost
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.List.Infix
 
 /-!
@@ -74,9 +75,9 @@ noncomputable def minimumStringAttractorDec :
   | none => false
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_sublist)
+open DecodedInputTests
 
 /-! ### Dictionary certificates -/
 
@@ -241,238 +242,83 @@ private theorem certificate_length {x : List Bool} {T : List ℕ} {p : ℕ} {Γ 
     have := decoded_list_nat_encode_length_le hq
     rw [List.length_append, length_delimit]
     omega
-  have hd : (bitEncode (dictionary T)).length ≤ (x.length + 1) ^ 2 * (6 * x.length + 1) := by
-    change (((dictionary T).map bitEncode).map delimit).flatten.length ≤ _
-    rw [List.length_flatten]
-    refine (List.sum_le_length_nsmul _ (6 * x.length + 1) ?_).trans ?_
-    · intro n hn'
-      obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hn'
-      obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hv
-      obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hw
-      have hs := (mem_dictionary.mp hu).sublist
-      have : (bitEncode u).length ≤ (bitEncode T).length :=
-        ((hs.map bitEncode).map delimit).flatten.length_le
-      rw [length_delimit]
-      omega
-    · simp only [List.length_map, smul_eq_mul]
-      exact Nat.mul_le_mul_right _ ((dictionary_length T).trans
-        (Nat.pow_le_pow_left (Nat.add_le_add_right hn 1) 2))
-  change (delimit (bitEncode Γ.toList) ++ bitEncode (dictionary T)).length ≤ _
+  have hd := Decoded.list_bound ((dictionary_length T).trans
+    (Nat.pow_le_pow_left (Nat.add_le_add_right hn 1) 2)) fun _ hu =>
+      (length_bitEncode_sublist (mem_dictionary.mp hu).sublist).trans ht
+  refine (Decoded.pair_bound hm hd).trans ?_
   simp only [bound, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-    Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_pow, List.length_append, length_delimit]
-  omega
+    Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_pow, Decoded.listSize, Decoded.pairSize]
+  exact le_of_eq (by ring)
 
-/-! ### Framed words -/
+/-! ### Polynomial-time checks on decoded words -/
 
-private abbrev Bits := List Bool
+variable {α : Type} [BitstringEncoding α] {u v : α → List ℕ}
 
-private theorem decode_concat {a b : Bits} {u v : List ℕ}
-    (ha : bitDecode a = some u) (hb : bitDecode b = some v) :
-    bitDecode (a ++ b) = some (u ++ v) := by
-  obtain ⟨as, has, hau⟩ := Option.bind_eq_some_iff.mp ha
-  obtain ⟨bs, hbs, hbv⟩ := Option.bind_eq_some_iff.mp hb
-  have h : a ++ b = ((as ++ bs).map delimit).flatten := by
-    rw [blocks_decode_sound has, blocks_decode_sound hbs, List.map_append, List.flatten_append]
-  change (undelimitBlocks (a ++ b)).bind (List.mapM bitDecode) = _
-  rw [h, undelimitBlocks_flatten_delimit, Option.bind_some]
-  exact List.mapM_eq_some_iff_forall₂.mpr (List.rel_append
-    (List.mapM_eq_some_iff_forall₂.mp hau) (List.mapM_eq_some_iff_forall₂.mp hbv))
+private theorem readAppend (hu : Reads u) (hv : Reads v) : Reads (fun a => u a ++ v a) := by
+  obtain ⟨_, hU, h₁⟩ := hu
+  obtain ⟨_, hV, h₂⟩ := hv
+  exact ⟨_, StreamScan.polyAppend hU hV, fun h =>
+    InternalMacroDataCompressionFixedPointerCost.decoded_append (h₁ h) (h₂ h)⟩
 
-/-- Compare letters by value, not by equality of their possibly padded payloads. -/
-private def wordEq (u v : Bits) : Bool :=
-  all2 (fun _ x y => decide (decodeNat x = decodeNat y)) [] u v
+-- Equality of the decoded letters, including when the two encodings use different padding.
+private theorem checkWordEq (hu : Reads u) (hv : Reads v) : Checks (fun a => u a = v a) := by
+  simp only [← List.forall₂_eq_eq_eq]
+  exact BusRouting.Reads.zip (p := fun _ => Eq) hu hv
+    (Checks.eq Reads.self.snd.fst Reads.self.snd.snd)
 
-private theorem wordEq_decode {a b : Bits} {u v : List ℕ}
-    (ha : bitDecode a = some u) (hb : bitDecode b = some v) :
-    wordEq a b = decide (u = v) := by
-  unfold wordEq
-  rw [all2_decode (Q := fun x y => decide (x = y)) ha hb (fun _ _ _ _ hx hy => by
-    simp only [Option.some.inj hx, Option.some.inj hy])]
-  rw [Bool.eq_iff_iff, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq]
-  simpa only [List.all_eq_true, Prod.forall, decide_eq_true_eq, List.forall₂_eq_eq_eq] using
-    (List.forall₂_iff_zip (R := Eq) (l₁ := u) (l₂ := v)).symm
-
-private theorem polyWordEq {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => wordEq (a s) (b s) := by
-  unfold wordEq
-  exact polyAll2 (polyNatEq (polyAfterFrame.comp polyFirstFrame)
-    (polyAfterFrame.comp polyAfterFrame)) (polyConst []) ha hb
-
-/-! ### The raw verifier -/
-
-private def pack (a b : Bits) : Bits := delimit a ++ b
-
-/-- On context `(u, v)` and letter `x`, test `u = x :: v` or `u = v ++ [x]`, respectively. -/
-private def extension (front : Bool) (c x : Bits) : Bool :=
-  wordEq (firstFrame c) (if front then delimit x ++ afterFrame c else afterFrame c ++ delimit x)
-
-private def deletion (front : Bool) (u v : Bits) : Bool :=
-  anyF (extension front) (pack u v) u
-
-/-- The context contains the prefix before the occurrence and the prefix up to its end. -/
-private def inside (c x : Bits) : Bool := !frameLt x (firstFrame c) && frameLt x (afterFrame c)
-
-private def finish (c b : Bits) : Bool := wordEq (firstFrame c) (afterFrame c ++ b)
-
-/-- Context `(u, T, L, D)` and candidate prefix `a`. -/
-private def occurrence (c a : Bits) : Bool :=
-  let au := a ++ firstFrame c
-  let rest := afterFrame c
-  anyF inside (pack a au) (firstFrame (afterFrame rest)) &&
-    anyF finish (pack (firstFrame rest) au) (afterFrame (afterFrame rest))
-
-/-- Context `(T, L, D)` and dictionary entry `u`. -/
-private def rowRaw (c u : Bits) : Bool :=
-  let D := afterFrame (afterFrame c)
-  wordEq u [] || (anyF (deletion true) u D && anyF (deletion false) u D &&
-    anyF occurrence (pack u c) D)
-
-private def checkRaw (T p L D : Bits) : Bool :=
-  !frameLt p L && allF (fun t x => frameLt x t) T L && anyF wordEq T D &&
-    allF rowRaw (pack T (pack L D)) D
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := MinimumStringAttractorInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome &&
-    checkRaw (firstFrame q.1) (afterFrame q.1) (firstFrame q.2) (afterFrame q.2)
-
-/-! ### Decoding the verifier -/
-
-private theorem deletion_decode (front : Bool) {u v : Bits} {U V : List ℕ}
-    (hu : bitDecode u = some U) (hv : bitDecode v = some V) :
-    deletion front u v = U.any fun x => decide (U = if front then x :: V else V ++ [x]) := by
-  refine anyF_decode hu fun x n hx => ?_
-  have hs : bitDecode (delimit x) = some [n] := by
-    rw [← List.append_nil (delimit x), decode_list_delimit, hx]
-    rfl
-  simp only [extension, pack, firstFrame_delimit, afterFrame_delimit]
-  cases front
-  · exact wordEq_decode hu (decode_concat hv hs)
-  · exact wordEq_decode hu (decode_concat hs hv)
-
-private theorem occurrence_decode {u t l d a : Bits} {U T L A : List ℕ} {D : List (List ℕ)}
-    (hu : bitDecode u = some U) (ht : bitDecode t = some T) (hl : bitDecode l = some L)
-    (hd : bitDecode d = some D) (ha : bitDecode a = some A) :
-    occurrence (pack u (pack t (pack l d))) a =
-      (marked L A U && D.any fun B => decide (T = A ++ U ++ B)) := by
-  simp only [occurrence, pack, firstFrame_delimit, afterFrame_delimit, marked]
-  have hau := decode_concat ha hu
-  congr 1
-  · refine anyF_decode hl fun x n hx => ?_
-    simp only [inside, firstFrame_delimit, afterFrame_delimit, frameLt_decode ha,
-      frameLt_decode hau, Option.some.inj hx]
-  · refine anyF_decode hd fun b B hb => ?_
-    simp only [finish, firstFrame_delimit, afterFrame_delimit]
-    exact wordEq_decode ht (decode_concat hau hb)
-
-private theorem rowRaw_decode {t l d u : Bits} {T L U : List ℕ} {D : List (List ℕ)}
-    (ht : bitDecode t = some T) (hl : bitDecode l = some L) (hd : bitDecode d = some D)
-    (hu : bitDecode u = some U) : rowRaw (pack t (pack l d)) u = row T L D U := by
-  have hempty : wordEq u [] = U.isEmpty := by
-    rw [wordEq_decode hu (show bitDecode [] = some ([] : List ℕ) from rfl)]
-    cases U <;> rfl
-  have hdel (f : Bool) := anyF_decode (P := deletion f) (c := u) hd
-    (fun _ _ hv => deletion_decode f hu hv)
-  have hocc : anyF occurrence (pack u (pack t (pack l d))) d = covered T L D U :=
-    anyF_decode hd fun _ _ ha => occurrence_decode hu ht hl hd ha
-  unfold pack at hocc
-  simp only [rowRaw, row, pack, afterFrame_delimit, hempty, hdel, Bool.false_eq_true,
-    ↓reduceIte, hocc]
-
-private theorem verify_decode {x w : Bits} {T L : List ℕ} {p : ℕ} {D : List (List ℕ)}
-    (hx : bitDecode x = some (T, p)) (hw : bitDecode w = some (L, D)) :
-    verify (x, w) = check T p L D := by
-  obtain ⟨ht, hp⟩ := decode_pair_fields hx
-  obtain ⟨hl, hd⟩ := decode_pair_fields hw
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, checkRaw, check,
-    frameLt_decode hl, Option.some.inj hp]
-  have hm : allF (fun t x => frameLt x t) (firstFrame x) (firstFrame w) =
-      L.all fun i => decide (i < T.length) := by
-    refine allF_decode hl fun i n hi => ?_
-    rw [frameLt_decode ht, Option.some.inj hi]
-  rw [hm, anyF_decode hd (fun _ _ hu => wordEq_decode ht hu),
-    allF_decode hd (fun _ _ hu => rowRaw_decode ht hl hd hu)]
-
-/-! ### Polynomial time -/
-
-private theorem polyDeletion (front : Bool) :
-    IsPolyTime fun s => deletion front (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have he : IsPolyTime fun s => extension front (firstFrame s) (afterFrame s) := by
-    cases front
-    · exact polyWordEq (hF.comp hF) (polyAppend (hF.comp hA) (hA.comp polyDelimit))
-    · exact polyWordEq (hF.comp hF) (polyPack hA (hF.comp hA))
-  exact polyAnyF he (polyPack hF hA) hF
-
-private theorem polyOccurrence :
-    IsPolyTime fun s => occurrence (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hi : IsPolyTime fun s => inside (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNotB (polyFrameLt hA (hF.comp hF))) (polyFrameLt hA (hF.comp hA))
-  have hf : IsPolyTime fun s => finish (firstFrame s) (afterFrame s) :=
-    polyWordEq (hF.comp hF) (polyAppend (hF.comp hA) hA)
-  have hau := polyAppend hA (hF.comp hF)
-  have hr := hF.comp hA
-  exact combine Bool.and (polyAnyF hi (polyPack hA hau) ((hr.comp hA).comp hF))
-    (polyAnyF hf (polyPack (hr.comp hF) hau) ((hr.comp hA).comp hA))
-
-private theorem polyRow : IsPolyTime fun s => rowRaw (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hD := (hF.comp hA).comp hA
-  exact combine Bool.or (polyWordEq hA (polyConst []))
-    (combine Bool.and (combine Bool.and (polyAnyF (polyDeletion true) hA hD)
-      (polyAnyF (polyDeletion false) hA hD)) (polyAnyF polyOccurrence (polyPack hA hF) hD))
-
-private theorem polyCheckRaw {t p l d : Bits → Bits} (ht : IsPolyTime t) (hp : IsPolyTime p)
-    (hl : IsPolyTime l) (hd : IsPolyTime d) :
-    IsPolyTime fun s => checkRaw (t s) (p s) (l s) (d s) := by
-  have hmarks := polyAllF (P := fun t x => frameLt x t)
-    (polyFrameLt polyAfterFrame polyFirstFrame) ht hl
-  have hmem := polyAnyF (P := wordEq) (polyWordEq polyFirstFrame polyAfterFrame) ht hd
-  exact combine Bool.and (combine Bool.and
-    (combine Bool.and (polyNotB (polyFrameLt hp hl)) hmarks) hmem)
-    (polyAllF polyRow (polyPack ht (polyPack hl hd)) hd)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hword := polyDecodable_list polyDecodable_nat
-  have hi := polyDecodable_prod hword polyDecodable_nat
-  have hc := polyDecodable_prod hword (polyDecodable_list hword)
-  have h := combine Bool.and (combine Bool.and (hi _ hx) (hc _ hw))
-    (polyCheckRaw (hx.comp polyFirstFrame) (hx.comp polyAfterFrame)
-      (hw.comp polyFirstFrame) (hw.comp polyAfterFrame))
-  refine polyFromRaw h fun ⟨x, w⟩ => ?_
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
+private theorem checkPoly : Checks (fun z : MinimumStringAttractorInstance × Certificate =>
+    check z.1.1 z.1.2 z.2.1 z.2.2 = true) := by
+  have h : Reads (fun z : MinimumStringAttractorInstance × Certificate => z) := Reads.self
+  have ht := h.fst.fst
+  have hl := h.snd.fst
+  have hd := h.snd.snd
+  simp only [check, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_lt,
+    List.all_eq_true, List.any_eq_true, decide_eq_true_eq, row_iff]
+  apply Checks.and
+  · apply Checks.and
+    · apply Checks.and (Checks.lengthLe hl h.fst.snd)
+      apply Checks.all hl
+      exact Checks.lt Reads.self.snd (Decoded.Readable.len ht.lift)
+    · apply Checks.any hd
+      exact checkWordEq ht.lift Reads.self.snd
+  apply Checks.all hd
+  apply Checks.or (checkWordEq Reads.self.snd (Reads.const []))
+  apply Checks.and
+  · apply Checks.and
+    · apply Checks.any hd.lift
+      apply Checks.any Reads.self.fst.snd
+      exact checkWordEq Reads.self.fst.fst.snd
+        (BusRouting.Reads.cons Reads.self.snd Reads.self.fst.snd)
+    · apply Checks.any hd.lift
+      apply Checks.any Reads.self.fst.snd
+      exact checkWordEq Reads.self.fst.fst.snd
+        (BusRouting.Reads.snoc Reads.self.fst.snd Reads.self.snd)
+  · apply Checks.any hd.lift
+    apply Checks.and
+    · apply Checks.any hl.lift.lift
+      apply Checks.and
+      · exact Decoded.Test.le (Decoded.Readable.len Reads.self.fst.snd) Reads.self.snd
+      · exact Checks.lt Reads.self.snd (Decoded.Readable.add
+          (Decoded.Readable.len Reads.self.fst.snd) (Decoded.Readable.len Reads.self.fst.fst.snd))
+    · apply Checks.any hd.lift.lift
+      exact checkWordEq ht.lift.lift.lift
+        (readAppend (readAppend Reads.self.fst.snd Reads.self.fst.fst.snd) Reads.self.snd)
 
 /-- **MINIMUM STRING ATTRACTOR belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem minimumStringAttractor_mem_NP :
     minimumStringAttractorDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨bound, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := MinimumStringAttractorInstance) x with
-  | none => simp [minimumStringAttractorDec, hx, verify]
-  | some i =>
-    obtain ⟨T, p⟩ := i
-    simp only [minimumStringAttractorDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨Γ, hΓ, hp⟩
-      refine ⟨bitEncode (Γ.toList, dictionary T), certificate_length hx hΓ, ?_⟩
-      rw [verify_decode hx (bitDecode_bitEncode _)]
-      exact check_complete hΓ hp
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        obtain ⟨L, D⟩ := c
-        rw [verify_decode hx hw] at hv
-        exact check_sound hv
+  have hword := polyDecodable_list polyDecodable_nat
+  refine mem_NP_of_checks (good := MinimumStringAttractorFeasible)
+    (check := fun i c => check i.1 i.2 c.1 c.2 = true)
+    (polyDecodable_prod hword polyDecodable_nat)
+    (polyDecodable_prod hword (polyDecodable_list hword)) bound
+    (fun x => ?_) checkPoly (fun _ _ h => check_sound h) (fun x i hx hi => ?_)
+  · cases hx : bitDecode (α := MinimumStringAttractorInstance) x <;>
+      simp [minimumStringAttractorDec, hx]
+  · obtain ⟨T, p⟩ := i
+    obtain ⟨Γ, hΓ, hp⟩ := hi
+    exact ⟨(Γ.toList, dictionary T), check_complete hΓ hp, certificate_length hx hΓ⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumStringAttractor

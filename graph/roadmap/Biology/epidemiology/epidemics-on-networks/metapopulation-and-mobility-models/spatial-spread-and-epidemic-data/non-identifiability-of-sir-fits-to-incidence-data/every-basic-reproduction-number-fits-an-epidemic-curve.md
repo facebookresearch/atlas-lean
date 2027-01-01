@@ -6,7 +6,7 @@ $$
 S' = -\frac{\rho S I}{\tau}, \qquad I' = \frac{\rho S I - I}{\tau}, \qquad S(-\infty) = 1,
 $$
 
-on the whole time line; the incidence is $-S'$ and the final size depends only on $\rho$. A *target triple* $(A_f, \mu_f, \sigma_f)$ prescribes the total number of cases, the mean time and the standard deviation of an observed incidence curve. A function $A\cdot(-S'(t))$ is a *good fit* to the triple if its total mass, mean time and standard deviation equal $A_f$, $\mu_f$ and $\sigma_f$.
+on the whole time line; the incidence is $-S'$ and the final size depends only on $\rho$. A *target triple* $(A_f, \mu_f, \sigma_f)$ prescribes the total number of cases, the mean time and the standard deviation of an observed incidence curve. We exclude $I\equiv 0$ and require $\sigma_f>0$. A function $A\cdot(-S'(t))$ is a *good fit* to the triple if its total mass, mean time and standard deviation equal $A_f$, $\mu_f$ and $\sigma_f$.
 
 **Results.**
 1. *(Symmetries.)* If $(S, I)$ solves the model with $\tau = 1$ and $-S'$ has mean time $0$, then for every $a > 0$ and $\mu \in \mathbb{R}$, $(S, I)\bigl(\tfrac{t - \mu}{a}\bigr)$ solves the model with $\tau = a$; the incidence keeps its total mass, has mean time $\mu$, and has standard deviation multiplied by $a$.
@@ -15,6 +15,15 @@ on the whole time line; the incidence is $-S'$ and the final size depends only o
 
 ## Depends on
 
+- [Nontrivial SIR epidemic on the whole time line](is-whole-line-epidemic.md)
+- [Mass and mean time of an incidence curve](has-incidence-mean.md)
+- [Good fit to an incidence target triple](good-fit.md)
+- [Whole-line SIR epidemic with several groups](is-group-epidemic.md)
+
+## Proof depends on
+
+- [Fitting an SIR incidence curve from a centred epidemic](fit-of-centered-epidemic.md)
+- [Time symmetries of SIR incidence](incidence-symmetries.md)
 - [Final-size equation (Kermack–McKendrick 1927)](../../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/final-size-eq.md)
 
 ## Proof sketch

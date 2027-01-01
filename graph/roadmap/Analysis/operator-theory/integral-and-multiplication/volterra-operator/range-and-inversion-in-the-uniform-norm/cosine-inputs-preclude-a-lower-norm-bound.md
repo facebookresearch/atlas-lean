@@ -16,11 +16,14 @@ Consequently no $c>0$ satisfies $\|Vf\|_\infty\ge c\|f\|_\infty$ for every conti
 ## Proof depends on
 
 - [Evaluation formula for the Volterra operator](../volterra-operator-apply.md)
+- [The clamped extension agrees with the original function on the unit interval](../volterra-extend-apply-of-mem.md)
 - [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Definite integral of the real cosine](../../../../real-functions/integration/evaluations-of-definite-and-improper-integrals/definite-integrals-of-elementary-functions/definite-integral-of-the-real-cosine.md), for the sine endpoint difference in the formula for $(Vf_n)(x)$.
 
 ## Expansion
 
-Attach the sine antiderivative and uniform trigonometric bounds used to evaluate and bound the images of the cosines in Example 5.31, p. 105.
+- The uniform bound $|\cos t|\le 1$ for real $t$ and equality at $t=0$.
+- The uniform bound $|\sin t|\le 1$ for real $t$.
 
 ## Sources
 

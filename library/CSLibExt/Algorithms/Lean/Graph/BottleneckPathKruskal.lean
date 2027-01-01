@@ -429,11 +429,6 @@ private theorem makeSet_replay (n : Nat) :
 private def rankedKruskalTrace {n : Nat} (g : Graph n) : List UnionByRank.Op :=
   List.replicate n .makeSet ++ rankedScanOps (initialRanked n) (orderedEdges g)
 
-private theorem rankedKruskalTrace_replay {n : Nat} (g : Graph n) :
-    (UnionByRank.run (rankedKruskalTrace g) Batteries.UnionFind.empty).1 =
-      ((orderedEdges g).foldl rankedStep (initialRanked n)).forest := by
-  rw [rankedKruskalTrace, run_append_forest, makeSet_replay, rankedScan_replay]
-
 private theorem makeSet_prefix_counts (n : Nat) (ops : List UnionByRank.Op) :
     UnionByRank.numMakeSet (List.replicate n .makeSet ++ ops) = n + UnionByRank.numMakeSet ops ∧
     UnionByRank.numFinds (List.replicate n .makeSet ++ ops) = UnionByRank.numFinds ops := by

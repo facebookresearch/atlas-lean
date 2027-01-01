@@ -16,12 +16,12 @@ By contrast, it is decidable whether the trace set (the set of all firing sequen
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The survey also cites Jantzen for the undecidability of regularity of labeled net languages, and gives no proof. The two problems differ in both the labeling and the use of a final marking, so the decidable case for unlabeled trace sets does not bear on the labeled language case. A good expansion follows a source that proves the result (Valk and Vidal-Naquet, or Jantzen) and links the results its proof uses.
+- [Regularity of the languages of history-deterministic 2-VASS is undecidable, in the reachability semantics](../../../../../../TheoryOfComputation/undecidable-problems/counter-and-vector-addition-systems/history-deterministic-vector-addition-systems/regularity-of-hd-two-vass-languages.md)
+- [Simulating a VASS by an ordinary Petri net with one final marking](vass-languages-in-ordinary-petri-nets/one-final-marking.md)
+- [Kleene's theorem](../../../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/is-regular-iff-exists-regex.md)
+- [Decidability transfers along mapping reductions](../../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 
 - Javier Esparza and Mogens Nielsen, "Decidability issues for Petri nets: a survey", *Journal of Information Processing and Cybernetics (EIK)* 30(3):143–160, 1994; read as arXiv:2411.01592v1, <https://arxiv.org/abs/2411.01592v1>: Section 2 (languages of labeled nets) and Section 3, paragraph "Regularity and context-freeness", of arXiv:2411.01592v1, which states the result.
+- Sougata Bose, David Purser and Patrick Totzke, [*History-Deterministic Vector Addition Systems*](https://drops.dagstuhl.de/storage/00lipics/lipics-vol279-concur2023/LIPIcs.CONCUR.2023.18/LIPIcs.CONCUR.2023.18.pdf), CONCUR 2023, LIPIcs 279, article 18, §2, pp. 18:3–18:4, Definition 12 and Lemma 13, p. 18:10, and §5.3, proof of Theorem 20, pp. 18:14–18:15. The authors reduce finiteness of the set of configurations visited by a two-counter machine to regularity for history-deterministic two-dimensional VASS. The last paragraph treats acceptance in a final state with both counters zero. The separate conversion to a unit-weight net with one final marking is derived here.

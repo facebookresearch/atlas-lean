@@ -6,11 +6,14 @@ Allocation of indivisible goods without money in which agents are matched by cle
 - [Multi-hospital kidney exchange](multi-hospital-kidney-exchange/README.md)
 - [Dual-donor organ exchange](dual-donor-organ-exchange/README.md)
 - [Respecting improvement in housing markets](respecting-improvement-in-housing-markets/README.md)
+- [Assignment games and kidney exchange](assignment-games-and-kidney-exchange/README.md)
 
 ## Related topics
 
 - [Housing markets](../housing-markets/README.md): top trading cycles with endowments.
 - [Justified envy in priority-based matching](../school-choice-and-priority-design/justified-envy-in-priority-based-matching/README.md): top trading cycles with object priorities.
+- [Top trading cycles gives the unique strict-core allocation](ttc-unique-strict-core.md)
+- [Ma’s characterization of the Core mechanism](ma-core-mechanism-characterization.md)
 
 ## Sources
 

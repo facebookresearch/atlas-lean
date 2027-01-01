@@ -20,7 +20,6 @@ open MetaMathlibExt Polynomial
 -- At degree one the sum over the lower coefficients is empty.
 example : Irreducible (X + C (2 : ℤ)) := by
   apply perron_irreducible (monic_X_add_C 2)
-  · rw [natDegree_X_add_C]
   · rw [coeff_add, coeff_X_zero, coeff_C_zero, zero_add]
     decide
   · rw [natDegree_X_add_C, Nat.sub_self, Finset.sum_range_zero, add_zero,
@@ -37,8 +36,6 @@ example : Irreducible (X ^ 3 + (C (-5 : ℤ) * X ^ 2 + (X + C 2))) := by
     rw [natDegree_add_eq_left_of_degree_lt (by simpa only [degree_X_pow] using htail),
       natDegree_X_pow]
   apply perron_irreducible (monic_X_pow_add htail)
-  · rw [hdeg]
-    decide
   · norm_num [coeff_add, coeff_X_pow, coeff_C_mul, coeff_C, coeff_X]
   · rw [hdeg]
     norm_num [Finset.sum_range_succ, coeff_add, coeff_X_pow, coeff_C_mul, coeff_C, coeff_X]

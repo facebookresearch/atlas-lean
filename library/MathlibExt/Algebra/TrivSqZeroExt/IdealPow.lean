@@ -31,8 +31,10 @@ open TrivSqZeroExt
 namespace TrivSqZeroExt
 
 /-- An element `x` of the trivial square-zero extension lies in `(I.map (inlHom R M)) ^ n` if and
-only if `fst x ∈ I ^ n` and `snd x ∈ (I ^ n) • ⊤`. -/
-theorem mem_map_inlHom_pow_iff {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
+only if `fst x ∈ I ^ n` and `snd x ∈ (I ^ n) • ⊤`. Here `R` is any commutative semiring and `M`
+any `R`-module whose left and right `R`-actions agree; neither needs additive inverses. -/
+theorem mem_map_inlHom_pow_iff {R : Type*} [CommSemiring R] {M : Type*} [AddCommMonoid M]
+    [Module R M]
     [Module Rᵐᵒᵖ M] [IsCentralScalar R M]
     (I : Ideal R) (n : ℕ) (x : TrivSqZeroExt R M) :
     x ∈ (Ideal.map (inlHom R M) I) ^ n ↔

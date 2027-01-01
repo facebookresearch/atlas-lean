@@ -30,8 +30,6 @@ public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFir
 import Mathlib.GroupTheory.Perm.ViaEmbedding
 import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.RingTheory.PowerSeries.Log
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
@@ -106,38 +104,22 @@ private theorem prefix_mem {n s j : ℕ} (t : Choice n s j) (i : Fin (n + s + 1)
 private theorem prefix_iff {n s j : ℕ} (t : Choice n s j) (i : Fin (n - j + s)) :
     ((block t)ᶜ.orderEmbOfFin (restCard t) i).val < s ↔ i.val < s := by
   let e := (block t)ᶜ.orderEmbOfFin (restCard t)
-  have hcard : ((Finset.Iio i).map e.toEmbedding).card = i.val := by
-    rw [Finset.card_map, Fin.card_Iio]
+  change e i < pivot n s ↔ i.val < (pivot n s).val
   constructor
   · intro h
-    have hsub : (Finset.Iio i).map e.toEmbedding ⊆ Finset.Iio (e i) := by
-      intro a ha
-      obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp ha
-      exact Finset.mem_Iio.mpr (e.strictMono (Finset.mem_Iio.mp hu))
-    have H := Finset.card_le_card hsub
-    rw [hcard, Fin.card_Iio] at H
-    exact lt_of_le_of_lt H h
-  · intro hi
-    change (e i).val < s
-    by_contra! h
-    have hsub : Finset.Iio (pivot n s) ⊆ (Finset.Iio i).map e.toEmbedding := by
-      intro a ha
-      have ha' : a.val < s := show a < pivot n s from Finset.mem_Iio.mp ha
-      obtain ⟨u, rfl⟩ : a ∈ Set.range e := by
-        simpa only [e, Finset.range_orderEmbOfFin, Finset.mem_coe] using prefix_mem t a ha'
-      exact Finset.mem_map.mpr ⟨u, Finset.mem_Iio.mpr (e.lt_iff_lt.mp
-        (show (e u).val < (e i).val from ha'.trans_le h)), rfl⟩
-    have H := Finset.card_le_card hsub
-    rw [hcard, Fin.card_Iio] at H
-    exact hi.not_ge H
-
-private theorem fixed_orbit {N : ℕ} (σ : Equiv.Perm (Fin N)) {i a : Fin N}
-    (hi : σ i = i) (h : σ.SameCycle i a) : i = a := by
-  obtain ⟨m, rfl⟩ := h.exists_nat_pow_eq
-  clear h
-  induction m with
-  | zero => simp
-  | succ m ih => rw [pow_succ', Equiv.Perm.mul_apply, ← ih, hi]
+    refine lt_of_le_of_lt ?_ (show (e i).val < (pivot n s).val from h)
+    rw [← Fin.card_Iio i, ← Fin.card_Iio (e i)]
+    exact Finset.card_le_card_of_injOn e (fun _ hu =>
+      Finset.mem_Iio.mpr (e.strictMono (Finset.mem_Iio.mp hu))) e.injective.injOn
+  · contrapose!
+    intro h
+    rw [← Fin.card_Iio (pivot n s), ← Fin.card_Iio i]
+    apply Finset.card_le_card_of_surjOn e
+    intro a ha
+    have ha' : a < pivot n s := Finset.mem_Iio.mp ha
+    obtain ⟨u, rfl⟩ : a ∈ Set.range e := by
+      simpa only [e, Finset.range_orderEmbOfFin, Finset.mem_coe] using prefix_mem t a ha'
+    exact ⟨u, Finset.mem_Iio.mpr (e.lt_iff_lt.mp (ha'.trans_le h)), rfl⟩
 
 private noncomputable abbrev joinBlock {n s j : ℕ} (t : Choice n s j)
     (p : Equiv.Perm (Fin (j + 1))) (q : Equiv.Perm (Fin (n - j + s))) :=
@@ -196,14 +178,14 @@ private theorem join_iff {n s j d k : ℕ} (hd : d = s + 1 ∨ (s = 0 ∧ d = 0)
     · intro i hi
       by_cases hm : i ∈ block t
       · rw [← horb, mem_orbitFinset] at hm
-        have he := fixed_orbit σ hi hm.symm
+        have he := hm.symm.eq_of_left hi
         subst i
         have ht : t.val = ∅ := by
           apply Finset.eq_empty_of_forall_notMem
           intro a ha
           have ha' : a ∈ orbitFinset σ (pivot n s) := by
             rw [horb]; exact Finset.mem_insert_of_mem ha
-          have h := fixed_orbit σ hi (mem_orbitFinset.mp ha')
+          have h := (mem_orbitFinset.mp ha').eq_of_left hi
           exact (above t ha).ne (congrArg Fin.val h)
         have h := (Finset.mem_powersetCard.mp t.property).2
         rw [ht, Finset.card_empty] at h
@@ -346,12 +328,7 @@ private theorem coeff_shift (x : R) (P : ∀ m, Equiv.Perm (Fin m) → Prop)
       (fun σ => x ^ excedanceCount n σ)]
   | succ s ih =>
     rw [Function.iterate_succ_apply', PowerSeries.coeff_derivative, ih,
-      show n + 1 + s = n + (s + 1) by omega, Algebra.smul_def, Algebra.smul_def]
-    have he : ((n + 1).factorial : ℚ)⁻¹ * ((n : ℚ) + 1) = (n.factorial : ℚ)⁻¹ := by
-      rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ, mul_inv_rev, mul_assoc,
-        inv_mul_cancel₀ (by positivity), mul_one]
-    rw [← he, map_mul, map_add, map_natCast, map_one]
-    ring
+      inv_factorial_succ_smul_mul_succ, Nat.add_right_comm n 1 s, Nat.add_assoc]
 
 -- Differentiation removes the factorials for distinguished labels. The binomial
 -- choice of the other labels in the marked cycle then gives a Cauchy product.
@@ -369,22 +346,8 @@ private theorem split_series (x : R) (s d k : ℕ) (hd : d = s + 1 ∨ (s = 0 �
   refine Finset.sum_congr rfl fun j hj => ?_
   rw [show PowerSeries.coeff j (PowerSeries.derivative
     (permExcedanceCycleEGF (circ s d) x 1)) = _ from coeff_shift x (circ s d) 1 j,
-    coeff_shift]
-  have hchoose : (n.choose j : ℚ) * (j.factorial : ℚ) * ((n - j).factorial : ℚ) =
-      (n.factorial : ℚ) := by
-    exact_mod_cast Nat.choose_mul_factorial_mul_factorial
-      (Nat.le_of_lt_succ (Finset.mem_range.mp hj))
-  have he : (n.factorial : ℚ)⁻¹ * (n.choose j : ℚ) =
-      (j.factorial : ℚ)⁻¹ * ((n - j).factorial : ℚ)⁻¹ := by
-    have hn := Nat.cast_ne_zero (R := ℚ) |>.mpr (Nat.factorial_ne_zero n)
-    have hj' := Nat.cast_ne_zero (R := ℚ) |>.mpr (Nat.factorial_ne_zero j)
-    have hm := Nat.cast_ne_zero (R := ℚ) |>.mpr (Nat.factorial_ne_zero (n - j))
-    field_simp
-    linear_combination hchoose
-  simp only [Algebra.smul_def]
-  have h := congrArg (algebraMap ℚ R) he
-  simp only [map_mul, map_natCast] at h
-  linear_combination (weight x (circ s d (j + 1)) * weight x (good s k (n - j + s))) * h
+    coeff_shift, inv_factorial_smul_mul_inv_factorial_sub_smul n j
+      (Nat.le_of_lt_succ (Finset.mem_range.mp hj)), mul_assoc]
 
 private noncomputable abbrev cycles (x : R) :=
   permExcedanceCycleEGF (fun n σ => 0 < n ∧ ∀ i j, σ.SameCycle i j) x 1
@@ -430,22 +393,9 @@ private theorem zero_cycles (x : R) : permExcedanceCycleEGF (good 0 0) x 1 = 1 :
   cases n with
   | zero => rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, empty_count]; simp
   | succ n =>
-    rw [coeff_permExcedanceCycleEGF]
-    have hcard : (Finset.univ.filter
-        (fun σ : Equiv.Perm (Fin (n + 1)) => cycleQuotientCount σ = 0)).card = 0 := by
-      rw [← Fintype.card_subtype]
-      simpa only [cycleQuotientCount_eq, Nat.stirlingFirst_succ_zero] using
-        card_perm_cycleCount_eq_stirlingFirst (n + 1) 0
-    have h : Finset.univ.filter (good 0 0 (n + 1)) = ∅ := by
-      apply Finset.eq_empty_of_forall_notMem
-      intro σ hσ
-      have hm : σ ∈ Finset.univ.filter (fun τ : Equiv.Perm (Fin (n + 1)) =>
-          cycleQuotientCount τ = 0) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ σ, (Finset.mem_filter.mp hσ).2.2⟩
-      rw [Finset.card_eq_zero.mp hcard] at hm
-      exact Finset.notMem_empty _ hm
-    rw [h]
-    simp
+    have h (σ : Equiv.Perm (Fin (n + 1))) : ¬ good 0 0 (n + 1) σ :=
+      fun hσ => (show 0 < cycleQuotientCount σ from Nat.card_pos).ne' hσ.2
+    simp [coeff_permExcedanceCycleEGF, h]
 
 private theorem derangements (x : R) (k : ℕ) :
     permExcedanceCycleEGF (good 0 k) x 1 =
@@ -458,23 +408,9 @@ private theorem derangements (x : R) (k : ℕ) :
     · have hd := split_series x 0 0 k (.inr ⟨rfl, rfl⟩)
       rw [Function.iterate_one, Function.iterate_zero_apply, cycles_unmarked] at hd
       rw [hd, ih, map_rat_smul (PowerSeries.derivative (R := R)),
-        PowerSeries.derivative_pow, Nat.add_sub_cancel]
-      have hkp1 : (((k + 1 : ℕ)) : ℚ) ≠ 0 :=
-        Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)
-      have hfact : (((k + 1).factorial : ℕ) : ℚ) =
-          (((k + 1 : ℕ)) : ℚ) * (((k.factorial : ℕ)) : ℚ) := by
-        exact_mod_cast Nat.factorial_succ k
-      have hscal : ((((k.factorial : ℕ))) : ℚ)⁻¹ =
-          ((((k + 1).factorial : ℕ)) : ℚ)⁻¹ * (((k + 1 : ℕ)) : ℚ) := by
-        rw [hfact, mul_inv_rev, mul_assoc, inv_mul_cancel₀ hkp1, mul_one]
-      have hcast : ((k + 1 : ℕ) : PowerSeries R) =
-          algebraMap ℚ (PowerSeries R) (((k + 1 : ℕ)) : ℚ) :=
-        (map_natCast _ _).symm
-      rw [Algebra.smul_def, Algebra.smul_def, hcast]
-      have hsR := congrArg (algebraMap ℚ (PowerSeries R)) hscal
-      simp only [map_mul] at hsR
-      linear_combination
-        (PowerSeries.derivative (cycles x - PowerSeries.X) * (cycles x - PowerSeries.X) ^ k) * hsR
+        PowerSeries.derivative_pow, Nat.add_sub_cancel, Nat.cast_succ,
+        mul_comm (k + 1 : PowerSeries R), ← smul_mul_assoc, ← smul_mul_assoc,
+        inv_factorial_succ_smul_mul_succ, mul_comm]
     · rw [empty_count, PowerSeries.constantCoeff_smul, map_pow, map_sub, cycles_zero]
       simp
 
@@ -495,28 +431,6 @@ private theorem primitive_exists (A : PowerSeries R) :
     have he := congrArg (algebraMap ℚ R) (inv_mul_cancel₀ h)
     rw [map_mul, map_one, map_natCast _ (n + 1), Nat.cast_succ (R := R)] at he
     rw [he, one_mul]
-
-private theorem same_solution (F A B : PowerSeries R) (hF : PowerSeries.constantCoeff F = 0)
-    (hA : PowerSeries.derivative A = A * PowerSeries.derivative F)
-    (hB : PowerSeries.derivative B = B * PowerSeries.derivative F)
-    (h0 : PowerSeries.constantCoeff A = PowerSeries.constantCoeff B) : A = B := by
-  let := HasUniqueDiv.of_module_rat R
-  let E := PowerSeries.subst (-F) (PowerSeries.exp R)
-  have hn : PowerSeries.constantCoeff (-F) = 0 := by simp [hF]
-  have he : PowerSeries.constantCoeff E = 1 := by
-    rw [PowerSeries.constantCoeff_eq, PowerSeries.constantCoeff_subst_of_constantCoeff_zero hn,
-      PowerSeries.constantCoeff_exp, map_one]
-  have hu : IsUnit E := PowerSeries.isUnit_iff_constantCoeff.mpr (he ▸ isUnit_one)
-  have hd : PowerSeries.derivative E = -(E * PowerSeries.derivative F) := by
-    unfold E
-    rw [PowerSeries.derivative_subst (PowerSeries.HasSubst.of_constantCoeff_zero' hn),
-      PowerSeries.derivative_exp, map_neg, mul_neg]
-  apply hu.mul_left_cancel
-  apply PowerSeries.derivative.ext
-  · rw [Derivation.leibniz, Derivation.leibniz, hA, hB, hd]
-    simp only [smul_eq_mul]
-    ring
-  · simp [h0]
 
 -- The primitive identity gives L' = x A - (x - 1). Hence L' and A exp((x - 1)u)
 -- solve the same first-order equation with constant coefficient one.
@@ -547,7 +461,7 @@ private theorem cycle_derivative (x : R) :
     simp [T, Derivation.leibniz, smul_eq_mul, hd]
   let E := PowerSeries.subst T (PowerSeries.exp R)
   change PowerSeries.derivative (cycles x) = A * E
-  apply same_solution (cycles x + T) _ _ (by simp [cycles_zero, ht])
+  apply powerSeries_eq_of_derivative_eq_mul (PowerSeries.derivative (cycles x + T))
   · rw [hc', map_sub, Derivation.leibniz, ha, map_add, hc']
     simp [T, Derivation.leibniz, smul_eq_mul]
     ring

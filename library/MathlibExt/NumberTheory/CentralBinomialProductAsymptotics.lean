@@ -295,10 +295,6 @@ private theorem centralConstant_pos : 0 < centralConstant := by
   unfold centralConstant glaisherKinkelinConstant
   positivity
 
-private theorem log_four : Real.log 4 = 2 * Real.log 2 := by
-  rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.log_pow]
-  norm_num
-
 private theorem central_log_error (n : ℕ) (hn : 0 < n) :
     Real.log (centralProduct n) - Real.log (centralScale n) - Real.log centralConstant =
       (2 * n : ℝ) * factorialError (2 * n) / 2 + factorialError (2 * n) / 2 -
@@ -310,7 +306,7 @@ private theorem central_log_error (n : ℕ) (hn : 0 < n) :
   unfold centralScale centralConstant factorialError weightedError factorialMain weightedMain
   push_cast
   simp (disch := positivity) only [Real.log_div, Real.log_mul, Real.log_rpow, Real.log_exp,
-    log_four]
+    Real.log_four_eq]
   field_simp
   ring
 

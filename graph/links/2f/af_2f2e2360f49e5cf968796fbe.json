@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-entropy-influence-conjecture/bool-spectral-sample.md"}], "id": "af_2f2e2360f49e5cf968796fbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.boolSpectralSample"}}]}

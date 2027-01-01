@@ -2,7 +2,7 @@
 
 This node is still to be broken down. It covers weak convergence and the Milstein correction for a scalar equation $dX_t = a(t, X_t)\,dt + b(t, X_t)\,dB_t$ on $[0, T]$ with step $\Delta$. Coefficient assumptions and the test-function class are part of each convergence theorem, not consequences of the scheme's formula alone.
 
-- **Weak order of Euler–Maruyama.** The [Euler–Maruyama scheme](euler-maruyama-strong-convergence.md) attains [weak order](strong-and-weak-order-of-convergence.md) $1$ under additional smoothness and growth conditions on the coefficients and test functions. Kloeden and Platen, §14.1, identify four continuous derivatives of the coefficients among the assumptions of their Theorem 14.5.1; this is not a claim that four derivatives alone suffice. Larsson's Theorem 7 proves a version with exact deterministic initial values and coefficients and test function sufficiently smooth and decaying sufficiently fast at infinity. An expansion must state the complete hypotheses of the version it proves.
+- **Weak order of Euler–Maruyama.** The [Euler–Maruyama scheme](euler-maruyama-scheme.md) attains [weak order](strong-and-weak-order-of-convergence.md) $1$ under additional smoothness and growth conditions on the coefficients and test functions. Kloeden and Platen, §14.1, identify four continuous derivatives of the coefficients among the assumptions of their Theorem 14.5.1; this is not a claim that four derivatives alone suffice. Larsson's Theorem 7 proves a version with exact deterministic initial values and coefficients and test function sufficiently smooth and decaying sufficiently fast at infinity. An expansion must state the complete hypotheses of the version it proves.
 - **Two-point increments.** For weak approximation, independent increments taking the values $\pm\sqrt{\Delta}$ with equal probabilities can replace the Gaussian increments while maintaining weak order $1$ under the corresponding coefficient and test-function conditions (Higham, §5; Kloeden and Platen, §14.1). This approximates expectations rather than a prescribed Brownian path.
 - **Milstein scheme.** For an autonomous equation and $\widehat X_0 = X_0$, the scheme is
 
@@ -13,17 +13,24 @@ This node is still to be broken down. It covers weak convergence and the Milstei
 
 ## Expansion
 
-A good expansion separates the weak-order theorem for Euler–Maruyama, its two-point-increment variant, the Milstein definition and Itô–Taylor derivation, and the strong-order theorem for Milstein. Each convergence page supplies complete coefficient, initial-value and test-function assumptions, and distinguishes $L^1$ from mean-square error. Larsson's §2.2 gives a proof route for weak order through the Kolmogorov backward equation and Itô's formula; §2.4 derives the Milstein correction. For more general convergence hypotheses, Giles identifies Kloeden and Platen's Theorem 10.3.5, and the publisher's §14.1 identifies Theorem 14.5.1; those complete theorems must be checked before an expansion adopts their hypotheses.
+The scalar Milstein definition is separate from both its Itô–Taylor derivation and its convergence analysis. The derivation in Larsson §2.4 and a Milstein strong-order-one theorem with complete coefficient and initial-value hypotheses remain separate proof obligations. The strong convergence theorem must distinguish an $L^1$ error bound from an $L^2$ error bound: the multilevel variance lemma assumes the latter and does not prove it. The existing multilevel complexity theorem gives the cost bound when the requisite bias, variance, and sampling-cost rates hold.
+
+State and prove weak order one for Gaussian-increment Euler–Maruyama and for the variant with independent equiprobable increments $\pm\sqrt{\Delta}$. Each weak theorem must specify its full coefficient regularity and growth conditions, initial-value hypotheses, and test-function class. For the Gaussian case, Larsson §2.2 gives the proof route through the Kolmogorov backward equation and Itô's formula, with exact deterministic initial data and smoothness and decay conditions that must be stated precisely. The two-point case requires its own justification for approximation of expectations, not a pathwise error bound. Before adopting the more general hypotheses of Kloeden and Platen, check the full statements of Theorem 10.3.5 for Milstein strong convergence and Theorem 14.5.1 for weak Euler convergence.
 
 ## Depends on
 
+
 - [Strong and weak order of convergence](strong-and-weak-order-of-convergence.md)
-- [Strong convergence of the Euler–Maruyama scheme](euler-maruyama-strong-convergence.md)
+- [Euler–Maruyama scheme and its continuous interpolation](euler-maruyama-scheme.md)
+- [Strong error bound for the Euler–Maruyama scheme](euler-maruyama-strong-error-bound.md)
 - [Complexity of multilevel Monte Carlo](multilevel-monte-carlo-complexity.md), for the multilevel variance exponent and cost bound.
+- [Scalar Milstein scheme](scalar-milstein-scheme.md)
 
 ## Proof depends on
 
-- [Strong convergence of the Euler–Maruyama scheme](euler-maruyama-strong-convergence.md)
+
+- [Strong error bound for the Euler–Maruyama scheme](euler-maruyama-strong-error-bound.md)
+- [Fine–coarse variance for Milstein with a Lipschitz terminal payoff](milstein-lipschitz-payoff-variance.md)
 
 ## Sources
 

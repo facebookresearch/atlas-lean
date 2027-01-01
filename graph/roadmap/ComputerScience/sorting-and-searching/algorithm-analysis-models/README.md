@@ -15,3 +15,4 @@
 - [Gaussian Expected Cost eq of Real integral](gaussian-expected-cost-eq-of-real-integr.md)
 - [Abs gaussian Expected Cost sub le](abs-gaussian-expected-cost-sub-le.md)
 - [Gaussian Smoothed Cost bounds](gaussian-smoothed-cost-bounds.md)
+- [Kahn–Kim: sorting under partial information with $O(\log e(P))$ comparisons](kahn-kim-entropy-sorting.md)

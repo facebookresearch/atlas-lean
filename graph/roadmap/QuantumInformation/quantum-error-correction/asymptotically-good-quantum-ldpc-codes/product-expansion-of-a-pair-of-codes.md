@@ -10,7 +10,14 @@ where, viewing words as $n_1 \times n_2$ matrices, $|a|_{\mathrm{col}}$ is the n
 
 ## Depends on
 
-- [Tensor codes and dual tensor codes](tensor-codes-and-dual-tensor-codes.md)
+- [Tensor code](tensor-code.md)
+- [Dual tensor code](dual-tensor-code.md)
+- [Dual tensor code as a sum of tensor codes](dual-tensor-code-as-a-sum-of-tensor-codes.md)
+- [Dual code](../../../InformationTheory/error-correcting-codes/linear-codes/dual.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

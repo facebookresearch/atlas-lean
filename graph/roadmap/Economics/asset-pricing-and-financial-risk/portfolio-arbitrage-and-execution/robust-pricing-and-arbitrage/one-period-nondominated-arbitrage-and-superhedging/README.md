@@ -14,6 +14,7 @@ With a possibly nondominated family of models, "almost surely" is replaced by "q
 - [One-period nondominated market](one-period-nondominated-market.md)
 - [Fundamental theorem in one-period nondominated markets](one-period-fundamental-theorem.md)
 - [A probability with bounded density integrating countably many random variables](bounded-density-integrating-countably-many-variables.md)
+- [One probability density makes each weighted random variable bounded](common-density-bounding-weighted-variables.md)
 - [Fundamental lemma: expected price increments fill a neighbourhood of the origin](fundamental-lemma-relative-interior.md)
 - [Approximate martingale measures attaining the superhedging price](approximate-martingale-measures.md)
 - [Perturbing an approximate martingale measure into a martingale measure](martingale-measure-perturbation.md)

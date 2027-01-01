@@ -11,12 +11,11 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.DerivedStackFibreModels
 
 /-!
-# Wanted native stack path, product and fibre construction
+# Wanted stack laws for the native path pullback
 
-Assemble the actual path factorization and the stack laws of the
-publicly computed product/pullback functors. The outputs contain no
-Artin geometricity, local finite presentation, shifted form, orientation
-or nondegeneracy theorem.
+Fix a commutative ring `k`, an algebra replacement functor `Q` over `k`, and a cospan
+`F ⟶ H ⟵ G` of derived stacks for `Q`. Given a natural path model of `H`, the remaining
+request asks for the stack laws of the fixed path pullback of this cospan.
 
 Reference: Toën--Vezzosi, HAG II, Part 2; PTVV conventions.
 -/
@@ -26,14 +25,6 @@ open MathlibExt.AlgebraicGeometry.DerivedEtaleStackModels
 open MathlibExt.AlgebraicGeometry.DerivedStackFibreModels
 
 universe u
-
-/-- Construct a genuine natural path factorization of an actual stack. -/
-def_wanted derived_stack_natural_path (k : Type u) [CommRing k]
-    (Q : AlgebraReplacementFunctor k) (G : DerivedStack Q) : NaturalPathModel G
-
-/-- Establish the stack laws of the literal native product. -/
-def_wanted derived_stack_product (k : Type u) [CommRing k]
-    (Q : AlgebraReplacementFunctor k) (F G : DerivedStack Q) : ProductStackModel F G
 
 /-- Establish the stack laws of the fixed native path pullback. -/
 def_wanted derived_stack_homotopy_pullback (k : Type u) [CommRing k]

@@ -788,27 +788,14 @@ private def RealCoeffs (p : ℂ[X]) : Prop := ∀ n, (p.coeff n).im = 0
 private lemma realCoeffs_iff (p : ℂ[X]) :
     RealCoeffs p ↔ ∃ P : ℝ[X], P.map Complex.ofRealHom = p := by
   rw [← Polynomial.mem_lifts, Polynomial.lifts_iff_coeff_lifts]
-  constructor
-  · intro h n
-    exact ⟨(p.coeff n).re, Complex.ext (by simp) (by simpa using (h n).symm)⟩
-  · rintro h n
-    obtain ⟨r, hr⟩ := h n
-    rw [← hr]
-    rfl
+  simp only [RealCoeffs, ← Complex.conj_eq_iff_im, Complex.conj_eq_iff_real]
+  exact forall_congr' fun _ => exists_congr fun _ => eq_comm
 
 private def conjugate (p : ℂ[X]) : ℂ[X] := p.map (starRingEnd ℂ)
 
 private lemma conjugate_eq_iff (p : ℂ[X]) : conjugate p = p ↔ RealCoeffs p := by
-  constructor
-  · intro h n
-    have hh := congrArg (fun q : ℂ[X] => (q.coeff n).im) h
-    simp [conjugate] at hh
-    linarith
-  · intro h
-    ext n
-    apply Complex.ext
-    · simp [conjugate]
-    · simp [conjugate, h n]
+  rw [AddMonoidAlgebra.ext_iff, Finsupp.ext_iff]
+  simp only [conjugate, coeff_map, Complex.conj_eq_iff_im, RealCoeffs]
 
 private lemma conjugate_eval_real (p : ℂ[X]) (x : ℝ) :
     (conjugate p).eval (x : ℂ) = star (p.eval (x : ℂ)) := by
@@ -833,24 +820,14 @@ private lemma realCoeffs_of_eval_real (p : ℂ[X]) (b : ℂ[X]) (hb : b ≠ 0)
   by_contra hn
   have hp : (conjugate p - p) * b ≠ 0 := mul_ne_zero (sub_ne_zero.mpr hn) hb
   obtain ⟨x, hx⟩ := exists_real_eval_ne_zero _ hp
-  have hbx : b.eval (x : ℂ) ≠ 0 := by
-    intro h0
-    apply hx
-    simp [h0]
-  apply hx
-  simp only [eval_mul, eval_sub, conjugate_eval_real]
-  have hr : star (p.eval (x : ℂ)) = p.eval (x : ℂ) := by
-    apply Complex.ext
-    · rfl
-    · simp [h x hbx]
-  rw [hr, sub_self, zero_mul]
+  rw [eval_mul, eval_sub, conjugate_eval_real] at hx
+  obtain ⟨hne, hbx⟩ := mul_ne_zero_iff.mp hx
+  exact hne (sub_eq_zero.mpr (Complex.conj_eq_iff_im.mpr (h x hbx)))
 
 private lemma realCoeffs_eval {p : ℂ[X]} (hp : RealCoeffs p) (x : ℝ) : (p.eval (x : ℂ)).im = 0 := by
-  obtain ⟨P, rfl⟩ := (realCoeffs_iff p).mp hp
-  rw [eval_map]
-  change (eval₂ Complex.ofRealHom (Complex.ofRealHom x) P).im = 0
-  rw [eval₂_at_apply]
-  rfl
+  apply Complex.conj_eq_iff_im.mp
+  change star (p.eval (x : ℂ)) = p.eval (x : ℂ)
+  rw [← conjugate_eval_real, (conjugate_eq_iff p).mpr hp]
 
 private lemma wronskian_differential (p q : ℂ[X]) :
     wronskian q p * q.derivative.derivative - (wronskian q p).derivative * q.derivative +
@@ -913,54 +890,37 @@ private lemma ode_unique_zero (W U V y : ℂ[X]) (hw : W.coeff 0 ≠ 0)
   ext n
   simpa using hh n
 
-private lemma ode_unique (W U V y : ℂ[X]) (a : ℂ) (hw : W.eval a ≠ 0)
-    (he : W * y.derivative.derivative + U * y.derivative + V * y = 0)
-    (h0 : y.eval a = 0) (h1 : y.derivative.eval a = 0) : y = 0 := by
-  have hey := congrArg (taylor a) he
-  have hd : (taylor a W) * (taylor a y).derivative.derivative +
-      (taylor a U) * (taylor a y).derivative + (taylor a V) * taylor a y = 0 := by
-    simpa only [← taylor_derivative, map_add, taylor_mul, map_zero] using hey
-  have hc0 : (taylor a y).coeff 0 = 0 := by rw [taylor_coeff_zero]; exact h0
-  have hc1 : (taylor a y).coeff 1 = 0 := by rw [taylor_coeff_one]; exact h1
-  have hw₀ : (taylor a W).coeff 0 ≠ 0 := by simpa only [taylor_coeff_zero] using hw
-  have hy : taylor a y = 0 := ode_unique_zero _ _ _ _ hw₀ hd hc0 hc1
-  exact (taylor_eq_zero a y).mp hy
+/-- For complex polynomials $W,U,V$, two complex polynomial solutions of
+$Wf'' + Uf' + Vf = 0$ coincide if their values and first derivatives agree at a complex
+point $a$ with $W(a) \ne 0$. -/
+private lemma ode_unique (W U V y z : ℂ[X]) (a : ℂ) (hw : W.eval a ≠ 0)
+    (hy : W * y.derivative.derivative + U * y.derivative + V * y = 0)
+    (hz : W * z.derivative.derivative + U * z.derivative + V * z = 0)
+    (h0 : y.eval a = z.eval a) (h1 : y.derivative.eval a = z.derivative.eval a) : y = z := by
+  have he : W * (y - z).derivative.derivative + U * (y - z).derivative + V * (y - z) = 0 := by
+    simp only [derivative_sub]
+    linear_combination hy - hz
+  apply sub_eq_zero.mp
+  apply (taylor_eq_zero a _).mp
+  refine ode_unique_zero (taylor a W) (taylor a U) (taylor a V) _ ?_ ?_ ?_ ?_
+  · rwa [taylor_coeff_zero]
+  · simpa only [← taylor_derivative, map_add, taylor_mul, map_zero] using congrArg (taylor a) he
+  · rw [taylor_coeff_zero, eval_sub, h0, sub_self]
+  · rw [taylor_coeff_one, derivative_sub, eval_sub, h1, sub_self]
 
 private lemma real_solution (W U V y : ℂ[X]) (hW : RealCoeffs W) (hU : RealCoeffs U)
     (hV : RealCoeffs V) (a : ℝ) (hw : W.eval (a : ℂ) ≠ 0)
     (he : W * y.derivative.derivative + U * y.derivative + V * y = 0)
     (h0 : (y.eval (a : ℂ)).im = 0) (h1 : (y.derivative.eval (a : ℂ)).im = 0) : RealCoeffs y := by
-  have hc := congrArg conjugate he
-  have hW' := (conjugate_eq_iff W).mpr hW
-  have hU' := (conjugate_eq_iff U).mpr hU
-  have hV' := (conjugate_eq_iff V).mpr hV
-  have hce : W * (conjugate y).derivative.derivative + U * (conjugate y).derivative +
-      V * conjugate y = 0 := by
-    change (W * y.derivative.derivative + U * y.derivative + V * y).map (starRingEnd ℂ) =
-      (0 : ℂ[X]).map (starRingEnd ℂ) at hc
-    simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_zero,
-      ← Polynomial.derivative_map] at hc
-    change W.map (starRingEnd ℂ) = W at hW'
-    change U.map (starRingEnd ℂ) = U at hU'
-    change V.map (starRingEnd ℂ) = V at hV'
-    simpa only [hW', hU', hV', conjugate] using hc
-  have hd : W * (conjugate y - y).derivative.derivative + U * (conjugate y - y).derivative +
-      V * (conjugate y - y) = 0 := by
-    simp only [derivative_sub]
-    linear_combination hce - he
-  have hy0 : (conjugate y - y).eval (a : ℂ) = 0 := by
-    simp only [eval_sub, conjugate_eval_real]
-    apply sub_eq_zero.mpr
-    apply Complex.ext
-    · rfl
-    · simp [h0]
-  have hy1 : (conjugate y - y).derivative.eval (a : ℂ) = 0 := by
-    rw [derivative_sub, eval_sub, ← conjugate_derivative, conjugate_eval_real]
-    apply sub_eq_zero.mpr
-    apply Complex.ext
-    · rfl
-    · simp [h1]
-  exact (conjugate_eq_iff y).mp (sub_eq_zero.mp (ode_unique W U V _ a hw hd hy0 hy1))
+  apply (conjugate_eq_iff y).mp
+  refine ode_unique W U V _ _ a hw ?_ he ?_ ?_
+  · rw [← conjugate_eq_iff, conjugate] at hW hU hV
+    simpa only [conjugate, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_zero,
+      ← Polynomial.derivative_map, hW, hU, hV] using congrArg conjugate he
+  · rw [conjugate_eval_real]
+    exact Complex.conj_eq_iff_im.mpr h0
+  · rw [← conjugate_derivative, conjugate_eval_real]
+    exact Complex.conj_eq_iff_im.mpr h1
 
 private lemma realCoeffs_derivative {p : ℂ[X]} (hp : RealCoeffs p) : RealCoeffs p.derivative := by
   apply (conjugate_eq_iff _).mp
@@ -986,10 +946,9 @@ private lemma real_basis_of_ode (p q W U V : ℂ[X]) (hW : RealCoeffs W) (hU : R
       p = C a * P.map Complex.ofRealHom + C b * Q.map Complex.ofRealHom ∧
       q = C c * P.map Complex.ofRealHom + C d * Q.map Complex.ofRealHom := by
   obtain ⟨r, hr⟩ := exists_real_eval_ne_zero (W * wronskian q p) (mul_ne_zero hw hwr)
-  have hrW : W.eval (r : ℂ) ≠ 0 := fun h => hr (by simp [h])
-  have hrw : (wronskian q p).eval (r : ℂ) ≠ 0 := fun h => hr (by simp [h])
   let Δ := (wronskian q p).eval (r : ℂ)
-  have hΔ : Δ ≠ 0 := hrw
+  rw [eval_mul] at hr
+  obtain ⟨hrW, hΔ⟩ : W.eval (r : ℂ) ≠ 0 ∧ Δ ≠ 0 := mul_ne_zero_iff.mp hr
   have hΔeq : Δ = q.eval (r : ℂ) * p.derivative.eval (r : ℂ) -
       q.derivative.eval (r : ℂ) * p.eval (r : ℂ) := by simp [Δ, wronskian]
   let u := C (-q.derivative.eval (r : ℂ) / Δ) * p + C (p.derivative.eval (r : ℂ) / Δ) * q
@@ -1019,8 +978,15 @@ private lemma real_basis_of_ode (p q W U V : ℂ[X]) (hW : RealCoeffs W) (hU : R
     (by rw [hv0]; rfl) (by rw [hv1]; rfl)
   obtain ⟨P, hP⟩ := (realCoeffs_iff u).mp hur
   obtain ⟨Q, hQ⟩ := (realCoeffs_iff v).mp hvr
+  have reconstruct (y : ℂ[X]) (hy : W * y.derivative.derivative + U * y.derivative + V * y = 0) :
+      y = C (y.eval (r : ℂ)) * P.map Complex.ofRealHom +
+        C (y.derivative.eval (r : ℂ)) * Q.map Complex.ofRealHom := by
+    rw [hP, hQ]
+    refine ode_unique W U V _ _ r hrW hy (ode_linear_combination W U V u v _ _ hue hve) ?_ ?_
+    · simp [hu0, hv0]
+    · simp [derivative_add, hu1, hv1]
   refine ⟨P, Q, p.eval (r : ℂ), p.derivative.eval (r : ℂ), q.eval (r : ℂ),
-    q.derivative.eval (r : ℂ), ?_, ?_, ?_, ?_⟩
+    q.derivative.eval (r : ℂ), ?_, ?_, reconstruct p hp, reconstruct q hq⟩
   · intro hQ0
     have hvz : v = 0 := by rw [← hQ, hQ0, Polynomial.map_zero]
     simp [hvz] at hv1
@@ -1028,39 +994,6 @@ private lemma real_basis_of_ode (p q W U V : ℂ[X]) (hW : RealCoeffs W) (hU : R
     apply hΔ
     rw [hΔeq]
     linear_combination -hz
-  · rw [hP, hQ]
-    apply Eq.symm
-    have : C (p.eval (r : ℂ)) * u + C (p.derivative.eval (r : ℂ)) * v = p := by
-      dsimp [u, v]
-      have hdC : C Δ ≠ (0 : ℂ[X]) := C_ne_zero.mpr hΔ
-      apply mul_left_cancel₀ hdC
-      have hCd : C Δ * C (-q.derivative.eval (r : ℂ) / Δ) = C (-q.derivative.eval (r : ℂ)) := by
-        rw [← C_mul]; congr 1; field_simp
-      have hCp : C Δ * C (p.derivative.eval (r : ℂ) / Δ) = C (p.derivative.eval (r : ℂ)) := by
-        rw [← C_mul]; congr 1; field_simp
-      have hCq : C Δ * C (q.eval (r : ℂ) / Δ) = C (q.eval (r : ℂ)) := by
-        rw [← C_mul]; congr 1; field_simp
-      have hCpn : C Δ * C (-p.eval (r : ℂ) / Δ) = C (-p.eval (r : ℂ)) := by
-        rw [← C_mul]; congr 1; field_simp
-      calc
-        _ = (C (p.eval (r : ℂ)) * (C Δ * C (-q.derivative.eval (r : ℂ) / Δ)) +
-              C (p.derivative.eval (r : ℂ)) * (C Δ * C (q.eval (r : ℂ) / Δ))) * p +
-            (C (p.eval (r : ℂ)) * (C Δ * C (p.derivative.eval (r : ℂ) / Δ)) +
-              C (p.derivative.eval (r : ℂ)) * (C Δ * C (-p.eval (r : ℂ) / Δ))) * q := by ring
-        _ = _ := by rw [hCd, hCp, hCq, hCpn, hΔeq]; simp only [C_sub, C_mul, C_neg]; ring
-    exact this
-  · rw [hP, hQ]
-    have heq : C (q.eval (r : ℂ)) * u + C (q.derivative.eval (r : ℂ)) * v = q := by
-      have hd := ode_linear_combination W U V u v (q.eval (r : ℂ)) (q.derivative.eval (r : ℂ)) hue hve
-      have hz := ode_unique W U V
-        (C (q.eval (r : ℂ)) * u + C (q.derivative.eval (r : ℂ)) * v - q) (r : ℂ) hrW
-      apply sub_eq_zero.mp
-      apply hz
-      · simp only [derivative_sub]
-        linear_combination hd - hq
-      · simp [hu0, hv0]
-      · simp [derivative_sub, derivative_add, hu1, hv1]
-    exact heq.symm
 
 private def rootPoly {κ : Type*} (s : Finset κ) (t : κ → ℂ) : ℂ[X] := ∏ a ∈ s, (X - C (t a))
 
@@ -1175,25 +1108,6 @@ private lemma simple_root_representation (p : ℂ[X]) (hp : p.Separable) :
       (IsAlgClosed.splits p).eq_prod_roots
     _ = _ := by simp only [rootPoly, Finset.prod, hh, id_eq]
 
-private lemma normalize_wronskian_real (W : ℂ[X]) (hw : W ≠ 0)
-    (hr : ∀ x, W.eval x = 0 → x.im = 0) : RealCoeffs (C W.leadingCoeff⁻¹ * W) := by
-  classical
-  let s := W.roots.toEnumFinset
-  let z : s → ℝ := fun a => a.val.1.re
-  have hz : ∀ a : s, (z a : ℂ) = a.val.1 := by
-    intro a
-    have hm := Multiset.mem_of_mem_toEnumFinset a.property
-    have he : W.eval a.val.1 = 0 := (Polynomial.mem_roots hw).mp hm
-    apply Complex.ext
-    · rfl
-    · simpa using (hr _ he).symm
-  apply (realCoeffs_iff _).mpr
-  refine ⟨∏ a : s, (X - C (z a)), ?_⟩
-  conv_rhs => arg 2; rw [polynomial_root_representation W]
-  simp only [Polynomial.map_prod, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C,
-    Complex.ofRealHom_eq_coe, hz, rootPoly]
-  rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ (leadingCoeff_ne_zero.mpr hw), C_1, one_mul]
-
 private lemma coprime_eval {p q : ℂ[X]} (h : IsCoprime p q) (x : ℂ) :
     p.eval x ≠ 0 ∨ q.eval x ≠ 0 := by
   simpa only [coe_aeval_eq_eval] using aeval_ne_zero_of_isCoprime h x
@@ -1255,7 +1169,6 @@ private lemma low_degree_reality (p q : ℂ[X]) (hq : q ≠ 0) (hqsep : q.Separa
   have hl : l ≠ 0 := leadingCoeff_ne_zero.mpr hwr
   have hW₀ : W₀ ≠ 0 := mul_ne_zero (C_ne_zero.mpr (inv_ne_zero hl)) hwr
   have hWeq : W₀ = C l⁻¹ * W := rfl
-  have hWr : RealCoeffs W₀ := normalize_wronskian_real W hwr hr
   have hqe : W₀ * q.derivative.derivative - W₀.derivative * q.derivative + V₀ * q = 0 := by
     dsimp [W₀, V₀, W]
     rw [derivative_C_mul]
@@ -1270,13 +1183,15 @@ private lemma low_degree_reality (p q : ℂ[X]) (hq : q ≠ 0) (hqsep : q.Separa
     intro a
     have hm := Multiset.mem_of_mem_toEnumFinset a.property
     have he : W.eval a.val.1 = 0 := (Polynomial.mem_roots hwr).mp hm
-    apply Complex.ext
-    · rfl
-    · simpa using (hr _ he).symm
+    exact Complex.conj_eq_iff_re.mp (Complex.conj_eq_iff_im.mpr (hr _ he))
   have hWp : W = C l * rootPoly Finset.univ (fun i => (z i : ℂ)) := by
     simpa only [hz, l] using polynomial_root_representation W
   have hW₀p : W₀ = rootPoly Finset.univ (fun i => (z i : ℂ)) := by
     rw [hWeq, hWp, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hl, C_1, one_mul]
+  have hWr : RealCoeffs W₀ := by
+    refine (realCoeffs_iff _).mpr ⟨∏ i : ι, (X - C (z i)), ?_⟩
+    simp only [hW₀p, rootPoly, Polynomial.map_prod, Polynomial.map_sub, Polynomial.map_X,
+      Polynomial.map_C, Complex.ofRealHom_eq_coe]
   let s := q.roots.toFinset
   have hqp : q = C q.leadingCoeff * rootPoly s id := simple_root_representation q hqsep
   have hqc : q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hq
@@ -1325,8 +1240,8 @@ private lemma low_degree_reality (p q : ℂ[X]) (hq : q ≠ 0) (hqsep : q.Separa
   have hVr : RealCoeffs V₀ := by
     apply realCoeffs_of_eval_real V₀ (W₀ * q) (mul_ne_zero hW₀ hq)
     intro x hx
-    have hwx : W₀.eval (x : ℂ) ≠ 0 := fun h => hx (by simp [h])
-    have hqx : q.eval (x : ℂ) ≠ 0 := fun h => hx (by simp [h])
+    rw [eval_mul] at hx
+    obtain ⟨hwx, hqx⟩ := mul_ne_zero_iff.mp hx
     have hxx : ∀ i : ι, (x : ℂ) ≠ z i := by
       intro i hi
       apply hwx
@@ -1418,15 +1333,8 @@ private lemma good_fiber (p q : ℂ[X]) (hq : q ≠ 0) (hc : IsCoprime p q)
   have hB : B ≠ 0 := mul_ne_zero (mul_ne_zero (mul_ne_zero hq hw) hL)
     (Finset.prod_ne_zero_iff.mpr fun r _ => hf r)
   obtain ⟨a, ha⟩ := exists_real_eval_ne_zero B hB
-  have hqa : q.eval (a : ℂ) ≠ 0 := by intro h; apply ha; simp [B, h]
-  have hwa : (wronskian q p).eval (a : ℂ) ≠ 0 := by intro h; apply ha; simp [B, h]
-  have hla : L.eval (a : ℂ) ≠ 0 := by intro h; apply ha; simp [B, h]
-  have hfa : ∀ r ∈ (wronskian q p).roots.toFinset, (f r).eval (a : ℂ) ≠ 0 := by
-    intro r hr h
-    apply ha
-    have hz : (∏ r ∈ (wronskian q p).roots.toFinset, (f r).eval (a : ℂ)) = 0 :=
-      Finset.prod_eq_zero hr h
-    simp only [B, eval_mul, eval_prod, hz, mul_zero]
+  simp only [B, eval_mul, eval_prod, mul_ne_zero_iff, Finset.prod_ne_zero_iff] at ha
+  obtain ⟨⟨⟨hqa, hwa⟩, hla⟩, hfa⟩ := ha
   refine ⟨a, hqa, hwa, ?_, ?_⟩
   · simpa [L, d] using hla
   · apply separable_of_eval
@@ -1446,15 +1354,11 @@ private lemma good_fiber (p q : ℂ[X]) (hq : q ≠ 0) (hc : IsCoprime p q)
 
 private lemma reflect_eval (p : ℂ[X]) (d : ℕ) (hp : p.natDegree ≤ d) (x : ℂ) (hx : x ≠ 0) :
     (p.reflect d).eval x = x ^ d * p.eval x⁻¹ := by
-  let := invertibleOfNonzero (inv_ne_zero hx)
-  have h := Polynomial.eval₂_reflect_mul_pow (RingHom.id ℂ) x⁻¹ d p hp
-  simp only [invOf_eq_inv, inv_inv, eval₂_id, inv_pow] at h
-  have hxpow : x ^ d ≠ 0 := pow_ne_zero d hx
-  calc
-    (p.reflect d).eval x = ((p.reflect d).eval x * (x ^ d)⁻¹) * x ^ d := by
-      rw [mul_assoc, inv_mul_cancel₀ hxpow, mul_one]
-    _ = p.eval x⁻¹ * x ^ d := congrArg (fun c => c * x ^ d) h
-    _ = _ := mul_comm _ _
+  let := invertibleOfNonzero hx
+  have hd : (p.reflect d).natDegree ≤ d := natDegree_reflect_le.trans (max_le le_rfl hp)
+  rw [mul_comm]
+  simpa only [reflect_reflect, invOf_eq_inv, eval₂_id] using
+    (eval₂_reflect_mul_pow (RingHom.id ℂ) x d (p.reflect d) hd).symm
 
 private lemma euler_coeff (p : ℂ[X]) (n : ℕ) : (X * p.derivative).coeff n = p.coeff n * n := by
   cases n with
@@ -1464,50 +1368,25 @@ private lemma euler_coeff (p : ℂ[X]) (n : ℕ) : (X * p.derivative).coeff n = 
 private lemma reflect_euler (p : ℂ[X]) (d : ℕ) (hp : p.natDegree ≤ d) :
     X * (p.reflect d).derivative = C (d : ℂ) * p.reflect d - (X * p.derivative).reflect d := by
   ext n
-  rcases n with _ | n
-  · simp only [coeff_sub, coeff_C_mul, coeff_reflect, revAt_zero]
-    rcases d with _ | d
-    · simp
-    · simp [coeff_X_mul, coeff_derivative, mul_comm]
-  · rw [coeff_X_mul, coeff_derivative, coeff_sub, coeff_C_mul, coeff_reflect, coeff_reflect]
-    by_cases hn : n + 1 ≤ d
-    · rw [revAt_le hn, euler_coeff]
-      have hd : (d : ℂ) = (n + 1 : ℂ) + ((d - (n + 1) : ℕ) : ℂ) := by
-        exact_mod_cast (Nat.add_sub_of_le hn).symm
-      rw [hd]
-      ring
-    · have hn' : d < n + 1 := Nat.lt_of_not_ge hn
-      rw [revAt_eq_self_of_lt hn', coeff_X_mul, coeff_derivative]
-      have h0 : p.coeff (n + 1) = 0 := coeff_eq_zero_of_natDegree_lt (hp.trans_lt hn')
-      simp [h0]
+  rw [euler_coeff, coeff_sub, coeff_C_mul, coeff_reflect, coeff_reflect, euler_coeff]
+  rcases le_or_gt n d with hn | hn
+  · rw [revAt_le hn, Nat.cast_sub hn]
+    ring
+  · simp [revAt_eq_self_of_lt hn, coeff_eq_zero_of_natDegree_lt (hp.trans_lt hn)]
 
 private lemma reflect_derivative_eval (p : ℂ[X]) (d : ℕ) (hp : p.natDegree ≤ d)
     (x : ℂ) (hx : x ≠ 0) :
     x ^ 2 * (p.reflect d).derivative.eval x =
       (d : ℂ) * x * (p.reflect d).eval x - x ^ d * p.derivative.eval x⁻¹ := by
   have hd : (X * p.derivative).natDegree ≤ d := by
-    by_cases hpd : p.derivative = 0
-    · simp [hpd]
-    · have hp' : 1 ≤ p.natDegree := by
-        by_contra hn
-        have h0 : p.natDegree = 0 := by omega
-        exact hpd (derivative_of_natDegree_zero h0)
-      have h := natDegree_mul_le (p := (X : ℂ[X])) (q := p.derivative)
-      have h' := natDegree_derivative_le p
-      simpa using h.trans (by rw [natDegree_X]; omega)
+    apply natDegree_le_iff_coeff_eq_zero.mpr
+    intro n hn
+    rw [euler_coeff, coeff_eq_zero_of_natDegree_lt (hp.trans_lt hn), zero_mul]
   have he := congrArg (fun f : ℂ[X] => f.eval x) (reflect_euler p d hp)
   simp only [eval_mul, eval_X, eval_sub, eval_C] at he
   rw [reflect_eval _ d hd x hx] at he
   simp only [eval_mul, eval_X] at he
-  have h := congrArg (fun c => x * c) he
-  have hxx : x * x⁻¹ = 1 := mul_inv_cancel₀ hx
-  calc
-    _ = x * (x * (p.reflect d).derivative.eval x) := by ring
-    _ = x * ((d : ℂ) * (p.reflect d).eval x - x ^ d * (x⁻¹ * p.derivative.eval x⁻¹)) := h
-    _ = _ := by
-      calc
-        _ = (d : ℂ) * x * (p.reflect d).eval x - x ^ d * (x * x⁻¹) * p.derivative.eval x⁻¹ := by ring
-        _ = _ := by rw [hxx, mul_one]
+  linear_combination x * he - x ^ d * p.derivative.eval x⁻¹ * mul_inv_cancel₀ hx
 
 private lemma reflect_simple (p : ℂ[X]) (d : ℕ) (hp : p.natDegree ≤ d)
     (hd : p.coeff d ≠ 0) (hs : p.Separable) : (p.reflect d).Separable := by
@@ -1730,11 +1609,8 @@ private lemma reduce_to_low_degree (p q : ℂ[X]) (hq : q ≠ 0) (hc : IsCoprime
     have hw0 := (mul_eq_zero.mp hinv).resolve_left (neg_ne_zero.mpr hqa)
     have hir := hr (x⁻¹ + (a : ℂ)) hw0
     have hi : x⁻¹.im = 0 := by simpa using hir
-    have hcomplex : ((x⁻¹.re : ℝ) : ℂ) = x⁻¹ := Complex.ext (by simp) (by simpa using hi.symm)
-    have hxreal : x = (((x⁻¹.re)⁻¹ : ℝ) : ℂ) := by
-      rw [Complex.ofReal_inv, hcomplex, inv_inv]
-    rw [hxreal]
-    rfl
+    rw [← Complex.conj_eq_iff_im, map_inv₀, inv_inj] at hi
+    exact Complex.conj_eq_iff_im.mp hi
   have hrealBasis : RealBasis PP QQ := low_degree_reality PP QQ hQQnz hQQsep hPPQQc hww hreal hbound
   have hPQ : RealBasis P Q := realBasis_reflect P Q d hrealBasis
   have hqr : RealBasis q r := realBasis_taylor q r a hPQ

@@ -5,6 +5,7 @@ Exponential and linear growth rates, superpolynomial decay, growth of powers, po
 - [Upper exponential growth rate](upper-exponential-growth-rate/README.md)
 - [Upper linear growth rate](upper-linear-growth-rate/README.md)
 - [Superpolynomial decay](superpolynomial-decay/README.md)
+- [The logarithm grows more slowly than every positive power](logarithm-is-little-o-of-every-positive-power.md)
 - [Comparison of powers of different orders at infinity](comparison-of-powers-of-different-orders-at-infi/README.md)
 - [Polynomial growth is slower than exponential growth](polynomial-growth-is-slower-than-exponential-gro/README.md)
 - [Complex exponential comparison filters](complex-exponential-comparison-filters/README.md)

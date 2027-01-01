@@ -12,7 +12,7 @@ $$\gamma^-_1 X_1 + \dots + \gamma^-_m X_m \;\underset{c^{\gamma^-}}{\overset{c^{
 
 so that $\dot x = \sum_{\gamma \in \Lambda} \big(c^{\gamma^+} x^{\gamma^-} - c^{\gamma^-} x^{\gamma^+}\big)\, \gamma$.
 
-**Theorem.** $G_{\Lambda,c}$ is detailed-balanced and its set of positive steady states is exactly $\mathcal{X}_{A,c}$. Its stoichiometric subspace is $\ker(A)$, so the rows of $A$ are conservation laws (the sufficient statistics). Consequently, if $(\bar u + \ker A)_{>0} \ne \emptyset$, the MLE $\hat p$ of $u$ is the unique steady state of $G_{\Lambda,c}$ in the positive compatibility class $(\bar u + \ker A)_{>0}$, and it is asymptotically stable. The deficiency of $G_\Lambda$ is $|\Lambda| - r - \dim \ker(A)$ with $r$ the cycle rank of its undirected graph; it is zero when $\Lambda$ is a vector-space basis of $\ker(A)$.
+**Theorem.** $G_{\Lambda,c}$ is detailed-balanced and its set of positive steady states is exactly $\mathcal{X}_{A,c}$. Its stoichiometric subspace is $\ker(A)$, so the rows of $A$ are conservation laws (the sufficient statistics). Consequently, if $(\bar u + \ker A)_{>0} \ne \emptyset$, the MLE $\hat p$ of $u$ is the unique steady state of $G_{\Lambda,c}$ in the positive compatibility class $(\bar u + \ker A)_{>0}$, and it is asymptotically stable. If $\Lambda$ never contains a vector together with its negative (so in particular $0 \notin \Lambda$), the deficiency of $G_\Lambda$ is $|\Lambda| - r - \dim \ker(A)$ with $r$ the cycle rank of its undirected graph; it is zero when $\Lambda$ is a vector-space basis of $\ker(A)$.
 
 ## Depends on
 

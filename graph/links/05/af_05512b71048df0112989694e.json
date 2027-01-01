@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/batch-scheduling/table-iff.md"}], "id": "af_05512b71048df0112989694e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.SerialBatchingTotalTardiness.table_iff"}}]}

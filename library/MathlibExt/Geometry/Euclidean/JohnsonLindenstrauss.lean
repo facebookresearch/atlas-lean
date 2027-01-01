@@ -109,22 +109,6 @@ private theorem sum_sq_pi_lower_chernoff (d : ℕ) (ε t : ℝ)
       measure_le_le_exp_mul_mgf _ ht (integrable_exp_mul_sum_sq_pi d ht')
     _ = _ := by rw [mgf_sum_sq_pi]
 
-private theorem neg_log_one_sub_le_add_two_sq {u : ℝ}
-    (hu0 : 0 ≤ u) (hu : u ≤ 1 / 4) :
-    -Real.log (1 - u) ≤ u + 2 * u ^ 2 := by
-  have habs : |u| < 1 := by rw [abs_of_nonneg hu0]; linarith
-  have hTaylor := Real.abs_log_sub_add_sum_range_le habs 1
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
-    Nat.cast_zero, zero_add, pow_one, div_one] at hTaylor
-  rw [abs_of_nonneg hu0] at hTaylor
-  have hden : 0 < 1 - u := by linarith
-  have hquot : u ^ 2 / (1 - u) ≤ 2 * u ^ 2 := by
-    rw [div_le_iff₀ hden]
-    nlinarith [sq_nonneg u]
-  have hneg : -(u + Real.log (1 - u)) ≤ |u + Real.log (1 - u)| :=
-    neg_le_abs _
-  linarith
-
 private theorem sqrt_inv_pow_eq_exp (d : ℕ) {a : ℝ} (ha : 0 < a) :
     (Real.sqrt a)⁻¹ ^ d =
       Real.exp (-((d : ℝ) / 2) * Real.log a) := by
@@ -146,8 +130,10 @@ private theorem sum_sq_pi_upper_tail (d : ℕ) {ε : ℝ}
   have ht0 : 0 ≤ ε / 8 := by positivity
   have ht : ε / 8 < 1 / 2 := by linarith
   have ha : 0 < 1 - 2 * (ε / 8) := by linarith
-  have hu : ε / 4 ≤ 1 / 4 := by linarith
-  have hlog := neg_log_one_sub_le_add_two_sq (u := ε / 4) (by positivity) hu
+  have hlog := Real.one_sub_inv_le_log_of_pos (show 0 < 1 - ε / 4 by linarith)
+  have hinv : (1 - ε / 4)⁻¹ ≤ 1 + ε / 4 + 2 * (ε / 4) ^ 2 := by
+    rw [inv_le_iff_one_le_mul₀ (by linarith)]
+    nlinarith [mul_nonneg (sq_nonneg ε) (sub_nonneg.mpr hε1)]
   calc
     (Measure.pi fun _ : Fin d => gaussianReal 0 1).real
         {ω | (d : ℝ) * (1 + ε) ≤ ∑ i, (ω i) ^ 2} ≤
@@ -164,18 +150,6 @@ private theorem sum_sq_pi_upper_tail (d : ℕ) {ε : ℝ}
       have hd : 0 ≤ (d : ℝ) := by positivity
       nlinarith
 
-private theorem sub_sq_le_log_one_add {u : ℝ} (hu : 0 ≤ u) :
-    u - u ^ 2 ≤ Real.log (1 + u) := by
-  have hpos : 0 < 1 + u := by linarith
-  have hbase := Real.one_sub_inv_le_log_of_pos hpos
-  have hid : 1 - (1 + u)⁻¹ = u / (1 + u) := by
-    field_simp
-    ring
-  rw [hid] at hbase
-  apply le_trans ?_ hbase
-  rw [le_div_iff₀ hpos]
-  nlinarith [mul_nonneg hu (sq_nonneg u)]
-
 private theorem sum_sq_pi_lower_tail (d : ℕ) {ε : ℝ}
     (hε0 : 0 ≤ ε) :
     (Measure.pi fun _ : Fin d => gaussianReal 0 1).real
@@ -183,8 +157,10 @@ private theorem sum_sq_pi_lower_tail (d : ℕ) {ε : ℝ}
       Real.exp (-((d : ℝ) * ε ^ 2 / 8)) := by
   have ht : -(ε / 4) ≤ 0 := neg_nonpos.mpr (div_nonneg hε0 (by norm_num))
   have ha : 0 < 1 - 2 * (-(ε / 4)) := by linarith
-  have hlog := sub_sq_le_log_one_add (u := ε / 2)
-    (div_nonneg hε0 (by norm_num))
+  have hlog : ε / 2 - (ε / 2) ^ 2 ≤ Real.log (1 + ε / 2) := by
+    refine le_trans ?_ (Real.le_log_one_add_of_nonneg (by positivity))
+    rw [le_div_iff₀ (by positivity)]
+    nlinarith [pow_nonneg hε0 3]
   calc
     (Measure.pi fun _ : Fin d => gaussianReal 0 1).real
         {ω | (∑ i, (ω i) ^ 2) ≤ (d : ℝ) * (1 - ε)} ≤
@@ -203,34 +179,6 @@ private theorem sum_sq_pi_lower_tail (d : ℕ) {ε : ℝ}
 
 section ProjectionRows
 
-private theorem stdGaussian_unit_projection_law
-    {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    (anchor : E) (hAnchorNorm : ‖anchor‖ = 1) :
-    (stdGaussian E).map (innerSL ℝ anchor) = gaussianReal 0 1 := by
-  have hMean :
-      ∫ sample, (innerSL ℝ anchor) sample ∂stdGaussian E = 0 := by
-    simpa using
-      (integral_strongDual_stdGaussian (L := innerSL ℝ anchor))
-  have hVar :
-      Var[fun sample => (innerSL ℝ anchor) sample; stdGaussian E].toNNReal =
-        1 := by
-    have hVarReal :
-        Var[fun sample => (innerSL ℝ anchor) sample; stdGaussian E] =
-          1 := by
-      calc
-        Var[fun sample => (innerSL ℝ anchor) sample; stdGaussian E]
-            = ‖innerSL ℝ anchor‖ ^ 2 :=
-          variance_dual_stdGaussian (L := innerSL ℝ anchor)
-        _ = 1 := by
-          simp [innerSL_apply_norm, hAnchorNorm]
-    rw [hVarReal]
-    norm_num
-  rw [IsGaussian.map_eq_gaussianReal
-    (μ := stdGaussian E)
-    (L := innerSL ℝ anchor)]
-  rw [hMean, hVar]
-
 private noncomputable def rowProjection {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (d : ℕ) (anchor : E) : (Fin d → E) → (Fin d → ℝ) :=
   fun rows i => (innerSL ℝ anchor) (rows i)
@@ -245,7 +193,8 @@ private theorem rowProjection_law
   rw [Measure.pi_map_pi (fun _ => (innerSL ℝ anchor).measurable.aemeasurable)]
   congr 1
   funext i
-  exact stdGaussian_unit_projection_law anchor hAnchorNorm
+  rw [IsGaussian.map_eq_gaussianReal, integral_strongDual_stdGaussian, variance_dual_stdGaussian]
+  simp [hAnchorNorm]
 
 private theorem rowProjection_upper_tail
     {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -388,15 +337,6 @@ private noncomputable def anyPairFailure
     (d : ℕ) (ε : ℝ) (X : Finset E) : Set (Fin d → E) :=
   ⋃ x ∈ X, ⋃ y ∈ X, pairFailure d ε x y
 
-private theorem anyPairFailure_measurable
-    {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [MeasurableSpace E] [BorelSpace E]
-    (d : ℕ) (ε : ℝ) (X : Finset E) :
-    MeasurableSet (anyPairFailure d ε X) := by
-  unfold anyPairFailure
-  exact X.measurableSet_biUnion fun x _hx =>
-    X.measurableSet_biUnion fun y _hy => pairFailure_measurable d ε x y
-
 private theorem anyPairFailure_real_le
     {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -508,26 +448,6 @@ private theorem gaussianMap_norm_sq_sub
   congr 1
   rw [inv_pow, Real.sq_sqrt hdreal.le]
 
-private theorem sum_inner_sq_eq_norm_sq_mul_normalized
-    {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (d : ℕ) (rows : Fin d → E) {z : E} (hz : z ≠ 0) :
-    (∑ i, ((innerSL ℝ z) (rows i)) ^ 2) =
-      ‖z‖ ^ 2 *
-        ∑ i, ((innerSL ℝ (‖z‖⁻¹ • z)) (rows i)) ^ 2 := by
-  have hr : ‖z‖ ≠ 0 := norm_ne_zero_iff.mpr hz
-  calc
-    (∑ i, ((innerSL ℝ z) (rows i)) ^ 2) =
-        ∑ i, (‖z‖ * ((innerSL ℝ (‖z‖⁻¹ • z)) (rows i))) ^ 2 := by
-      apply Finset.sum_congr rfl
-      intro i _hi
-      congr 1
-      simp only [innerSL_apply_apply, real_inner_smul_left]
-      field_simp
-    _ = ‖z‖ ^ 2 *
-        ∑ i, ((innerSL ℝ (‖z‖⁻¹ • z)) (rows i)) ^ 2 := by
-      simp_rw [mul_pow]
-      rw [Finset.mul_sum]
-
 private theorem gaussianMap_pair_bounds
     {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (d : ℕ) (hd : 0 < d) {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1)
@@ -560,12 +480,12 @@ private theorem gaussianMap_pair_bounds
       have hm := mul_lt_mul_of_pos_left h (inv_pos.mpr hdreal)
       have hinv : (d : ℝ)⁻¹ * (d : ℝ) = 1 := inv_mul_cancel₀ (ne_of_gt hdreal)
       nlinarith
+    have hr : 0 < ‖x - y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hxy)
     have hnormsq : ‖gaussianMap d rows x - gaussianMap d rows y‖ ^ 2 =
         ‖x - y‖ ^ 2 * ((d : ℝ)⁻¹ * S) := by
-      rw [gaussianMap_norm_sq_sub d hd rows x y,
-        sum_inner_sq_eq_norm_sq_mul_normalized d rows (sub_ne_zero.mpr hxy)]
-      ring
-    have hr : 0 < ‖x - y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hxy)
+      rw [gaussianMap_norm_sq_sub d hd rows x y]
+      simp only [S, map_smul, smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum]
+      field_simp
     have hlowerSq : ((1 - ε) * ‖x - y‖) ^ 2 ≤
         ‖gaussianMap d rows x - gaussianMap d rows y‖ ^ 2 := by
       rw [hnormsq]

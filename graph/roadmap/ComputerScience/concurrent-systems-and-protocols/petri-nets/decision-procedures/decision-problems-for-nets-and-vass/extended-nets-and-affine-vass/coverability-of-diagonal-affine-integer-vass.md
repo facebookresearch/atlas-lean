@@ -13,16 +13,27 @@ Clause 1 is due to J. Reichert (PhD thesis, 2015); Haase and Halfon repeat his a
 
 ## Depends on
 
+
 - [Vector addition systems](../../../vector-addition-systems.md)
 - [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Transition](transition.md)
+- [Configuration](configuration.md)
+- [Step](step.md)
+- [Reachable](reachable.md)
 
 ## Proof depends on
 
+
 - [The Post correspondence problem is undecidable over the binary alphabet](../../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
+- [Diagonal affine reachability reduces to coverability with twice as many counters](diagonal-reachability-to-coverability.md)
+- [Leading-one binary encoding distinguishes the words stored by two affine counters](leading-one-binary-counter-encoding.md)
+- [The Post correspondence problem](../../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp.md)
 
 ## Expansion
 
-Clause 1 reduces from the Post correspondence problem over $\{0, 1\}$. For an instance $u_1, \dots, u_n, v_1, \dots, v_n$, the machine loops at a state $q_0$ reading, for a chosen $i$, the word $u_i \tilde{v}_i$, where $\tilde{v}_i$ is $v_i$ over a marked copy of the alphabet. Reading $0$ maps $(x, y)$ to $(2x, y)$ and $1$ maps it to $(2x + 1, y)$, while $\tilde 0$ and $\tilde 1$ act in the same way on the second counter; starting from $(1, 1)$, which adds an artificial leading $1$ to both words as in the proof of Proposition 6.3 of Blondin, Haase, Mazowiecki and Raskin, the two counters hold the binary values of $1 u_{i_1} \cdots u_{i_p}$ and $1 v_{i_1} \cdots v_{i_p}$, which determine the words. (Starting from $(0, 0)$, as in the sketch of Haase and Halfon, words differing in leading zeros get the same value: the one-pair instance $u_1 = 01$, $v_1 = 1$ has no solution, yet both counters reach $1$.) Leaving $q_0$, a letter $\#$ subtracts $(1, 1)$ in a loop, and a start state $q_s$ has one transition for each $i$, reading $u_i \tilde{v}_i$ and leading to $q_0$, so that a first round is forced; then $q_f(0, 0)$ is reachable from $q_s(1, 1)$ exactly when the instance has a solution. Clause 2 follows from a lemma of the source that turns reachability in dimension $d$ into coverability in dimension $2d$, applied with $d = 2$. A good expansion links a page for that reduction from reachability to coverability.
+Clause 1 still requires the finite-control reduction from binary Post correspondence to two-counter reachability. For an instance $(u_i,v_i)_{i=1}^n$, represent each choice $u_i\widetilde v_i$ by a path, accounting for empty labels. Force a first choice on a path from a separate start state $q_s$ to the hub $q_0$, and permit further choices on paths from $q_0$ back to itself. The encoding lemma gives the counter values at the hub when the initial pair is $(1,1)$. The remaining proof must verify that the exit from $q_0$ to a separate final state $q_f$ and the subsequent $\#$-loop, which subtracts $(1,1)$ at each iteration, give a run from $q_s(1,1)$ to $q_f(0,0)$ exactly when a nonempty sequence of choices has matching concatenations. Starting at $(0,0)$ instead would lose leading zeros: the single pair $(01,1)$ has no solution, but one choice produces the counter pair $(1,1)$ from that initialization.
+
+For clause 2, apply the signed-copy reduction with $d=2$ to the two-counter reachability instances from clause 1. This preserves diagonal updates and gives four counters.
 
 ## Sources
 

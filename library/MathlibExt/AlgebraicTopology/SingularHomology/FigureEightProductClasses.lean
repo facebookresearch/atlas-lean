@@ -111,7 +111,7 @@ private lemma proj_loop (i j : Fin 3) : TopCat.ofHom (loop i) ≫ TopCat.ofHom (
     if i = j then 𝟙 (TopCat.of T) else TopCat.ofHom (.const T (0 : T)) := by
   fin_cases i <;> fin_cases j <;> ext <;> rfl
 
-def sheet (b : Bool) : C(T × T, X) := ⟨fun u ↦ (u.1, petal b u.2),
+@[expose] def sheet (b : Bool) : C(T × T, X) := ⟨fun u ↦ (u.1, petal b u.2),
   continuous_fst.prodMk ((petal b).continuous.comp continuous_snd)⟩
 
 def retractSheet (b : Bool) : C(X, T × T) := ⟨fun x ↦ (x.1, readPetal b x.2),

@@ -18,7 +18,7 @@ import Mathlib.Algebra.BigOperators.Fin
 /-- The identity matrix has leverage scores summing to its size. -/
 example : ∑ i : Fin 2, leverage (fun a b : Fin 2 => if a = b then (1 : ℝ) else 0) i = 2 :=
   leverage_sum (fun a b : Fin 2 => if a = b then (1 : ℝ) else 0) (by
-    intro j j'
-    fin_cases j <;> fin_cases j' <;> simp [Fin.sum_univ_two])
+    intro j
+    fin_cases j <;> simp [Fin.sum_univ_two])
 
 end

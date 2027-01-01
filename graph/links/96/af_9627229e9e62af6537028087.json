@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-systems-for-the-integers/canonical-sumset.md"}], "id": "af_9627229e9e62af6537028087", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.CanonicalCollectionsWanted.canonicalSumset"}}]}

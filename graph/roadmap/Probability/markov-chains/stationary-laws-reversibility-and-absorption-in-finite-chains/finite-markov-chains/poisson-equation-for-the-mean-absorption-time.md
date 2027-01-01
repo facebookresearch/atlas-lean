@@ -2,7 +2,7 @@
 
 Let $P$ be a stochastic matrix on a finite nonempty set $S$, and let
 $\mathbb E_x$ denote expectation for its Markov chain started at $x$.
-Suppose $A\subseteq S$ is closed (no transition leaves $A$) and
+Suppose $A\subseteq S$ and
 $T=\inf\{n\ge 0:X_n\in A\}$ is finite almost surely from every state.
 Then $k(x)=\mathbb E_x T$ is finite for every $x$, and $k$ is the
 unique real-valued function on $S$ satisfying
@@ -12,17 +12,6 @@ k(a)=0\quad(a\in A).$$
 
 In particular, if $A=S$, then $k=0$: no step is charged for starting
 in $A$.
-
-## Depends on
-
-- [Finite-state Markov chain with a given transition matrix](is-finite-markov-chain.md)
-- [Canonical Markov chain measure](../../construction-of-markov-chains/markov-chain-measure.md)
-
-## Proof depends on
-
-- [Geometric tail and finite mean of the absorption time](geometric-tail-of-the-absorption-time.md)
-- [Markov property of the path law](../../markov-and-strong-markov-properties/markov-property-full.md)
-- [Maximum principle for a finite Markov chain](nonpos-of-harmonic.md)
 
 ## Proof
 
@@ -45,11 +34,6 @@ with zero boundary data gives $u-k=0$ (immediately so when $A=S$).
 Equivalently, this step is the [finite-matrix uniqueness principle](https://github.com/facebookresearch/atlas-lean/blob/6c11ada21470838a51782c6c7d38d4fcfdfb6507/MathlibExt/Probability/MarkovChain/AbsorptionProbability.lean#L225-L230)
 applied to $u-k$ and $0$: a positive path from $x$ to $a\in A$ in $j$
 steps gives $P^j(x,a)>0$, as that principle requires.
-
-Accessibility matters. If $A=\{a\}$ and both $a$ and a second state
-$b$ stay put, then $T=\infty$ from $b$. The mean-time equation at $b$
-would be $k(b)=1+k(b)$, and the homogeneous equation would leave its
-value at $b$ arbitrary.
 
 ## Sources
 

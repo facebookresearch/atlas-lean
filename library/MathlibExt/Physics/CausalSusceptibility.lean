@@ -44,7 +44,7 @@ University Press, 1948, Theorem 95, pp. 128–131; J. D. Jackson, *Classical Ele
 -/
 
 open MeasureTheory
-open scoped ENNReal Topology
+open scoped ENNReal Filter Topology Uniformity
 
 namespace MathlibExt.Physics
 
@@ -72,22 +72,6 @@ private theorem response_integrable (χ : ℝ → ℝ) (hχ : MemLp χ 1 volume)
   rw [norm_mul, Complex.norm_real]
   exact mul_le_of_le_one_right (norm_nonneg _) (kernel_norm_le ω hω t (le_of_lt ht))
 
-private theorem response_continuous (χ : ℝ → ℝ) (hχ : MemLp χ 1 volume) :
-    ContinuousOn (fun ω : ℂ => ∫ t : ℝ in Set.Ioi 0,
-      (χ t : ℂ) * Complex.exp (Complex.I * ω * (t : ℂ))) {ω : ℂ | 0 ≤ ω.im} := by
-  apply continuousOn_of_dominated
-    (bound := fun t : ℝ => ‖χ t‖)
-  · intro ω _
-    exact (response_measurable χ hχ ω).restrict
-  · intro ω hω
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    rw [norm_mul, Complex.norm_real]
-    exact mul_le_of_le_one_right (norm_nonneg _) (kernel_norm_le ω hω t (le_of_lt ht))
-  · exact (memLp_one_iff_integrable.mp hχ).norm.restrict
-  · exact Filter.Eventually.of_forall fun t =>
-      (by fun_prop : Continuous (fun ω : ℂ =>
-        (χ t : ℂ) * Complex.exp (Complex.I * ω * (t : ℂ)))).continuousOn
-
 private theorem response_bound (χ : ℝ → ℝ) (hχ : MemLp χ 1 volume)
     (ω : ℂ) (hω : 0 ≤ ω.im) :
     ‖∫ t : ℝ in Set.Ioi 0,
@@ -105,73 +89,41 @@ private theorem response_bound (χ : ℝ → ℝ) (hχ : MemLp χ 1 volume)
       rw [integral_norm_eq_lintegral_eNorm hχ.aestronglyMeasurable,
         eLpNorm_one_eq_lintegral_eNorm hχ.aestronglyMeasurable]
 
-private theorem exp_sub_le (z w : ℂ) (hz : z.re ≤ 0) (hw : w.re ≤ 0) :
-    ‖Complex.exp z - Complex.exp w‖ ≤ ‖z - w‖ := by
-  have hc : Convex ℝ {u : ℂ | u.re ≤ 0} := by
-    intro u hu v hv a b ha hb hab
-    change Complex.reCLM (a • u + b • v) ≤ 0
-    rw [map_add, map_smul, map_smul]
-    change a * u.re + b * v.re ≤ 0
-    exact add_nonpos (mul_nonpos_of_nonneg_of_nonpos ha hu)
-      (mul_nonpos_of_nonneg_of_nonpos hb hv)
-  simpa only [one_mul] using hc.norm_image_sub_le_of_norm_hasDerivWithin_le (C := 1)
-    (fun u _ => (Complex.hasDerivAt_exp u).hasDerivWithinAt)
-    (fun u hu => by rw [Complex.norm_exp, Real.exp_le_one_iff]; exact hu) hw hz
-
 private theorem response_uniform (χ : ℝ → ℝ) (hχ : MemLp χ 1 volume) :
     UniformContinuousOn (fun ω : ℂ => ∫ t : ℝ in Set.Ioi 0,
       (χ t : ℂ) * Complex.exp (Complex.I * ω * (t : ℂ))) {ω : ℂ | 0 ≤ ω.im} := by
-  let B : ℂ → ℝ := fun δ => ∫ t : ℝ in Set.Ioi 0, ‖χ t‖ * min (t * ‖δ‖) 2
-  have hBmeas (δ : ℂ) : AEStronglyMeasurable
-      (fun t : ℝ => ‖χ t‖ * min (t * ‖δ‖) 2) (volume.restrict (Set.Ioi 0)) :=
-    (hχ.aestronglyMeasurable.norm.mul
-      (by fun_prop : Continuous (fun t : ℝ => min (t * ‖δ‖) 2)).aestronglyMeasurable).restrict
-  have hBbound (δ : ℂ) : ∀ᵐ t ∂volume.restrict (Set.Ioi 0),
-      ‖‖χ t‖ * min (t * ‖δ‖) 2‖ ≤ ‖χ t‖ * 2 := by
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    rw [Real.norm_eq_abs, abs_of_nonneg
-      (mul_nonneg (norm_nonneg _) (le_min (mul_nonneg ht.le (norm_nonneg _)) (by norm_num)))]
-    exact mul_le_mul_of_nonneg_left (min_le_right _ _) (norm_nonneg _)
-  have hBi (δ : ℂ) : Integrable
-      (fun t : ℝ => ‖χ t‖ * min (t * ‖δ‖) 2) (volume.restrict (Set.Ioi 0)) :=
-    ((memLp_one_iff_integrable.mp hχ).norm.mul_const 2).restrict.mono' (hBmeas δ) (hBbound δ)
-  have hc : ContinuousAt B 0 := continuousAt_of_dominated
-    (Filter.Eventually.of_forall hBmeas) (Filter.Eventually.of_forall hBbound)
-    ((memLp_one_iff_integrable.mp hχ).norm.mul_const 2).restrict
-    (Filter.Eventually.of_forall fun t =>
-      (by fun_prop : Continuous (fun δ : ℂ => ‖χ t‖ * min (t * ‖δ‖) 2)).continuousAt)
-  have hB0 : B 0 = 0 := by simp [B]
-  rw [Metric.uniformContinuousOn_iff]
-  intro ε hε
-  obtain ⟨δ, hδ, hδε⟩ := Metric.continuousAt_iff.mp hc ε hε
-  refine ⟨δ, hδ, ?_⟩
-  intro ω hω ζ hζ hωζ
-  have hsmall : B (ω - ζ) < ε := by
-    have hh := hδε (x := ω - ζ) (by simpa only [dist_zero_right, dist_eq_norm, sub_zero] using hωζ)
-    rw [hB0, dist_zero_right, Real.norm_eq_abs] at hh
-    exact (le_abs_self _).trans_lt hh
-  apply lt_of_le_of_lt ?_ hsmall
-  rw [dist_eq_norm, ← integral_sub (response_integrable χ hχ ω hω)
-    (response_integrable χ hχ ζ hζ)]
-  apply norm_integral_le_of_norm_le (hBi (ω - ζ))
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-  rw [← mul_sub, norm_mul, Complex.norm_real]
-  apply mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
-  apply le_min
-  · have h1 : (Complex.I * ω * (t : ℂ)).re ≤ 0 := by
-      simpa using mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hω) ht.le
-    have h2 : (Complex.I * ζ * (t : ℂ)).re ≤ 0 := by
-      simpa using mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hζ) ht.le
-    have hh := exp_sub_le _ _ h1 h2
-    have heq : Complex.I * ω * (t : ℂ) - Complex.I * ζ * (t : ℂ) =
-        Complex.I * (ω - ζ) * (t : ℂ) := by ring
-    rw [heq, norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
-      Real.norm_eq_abs, abs_of_pos ht] at hh
-    simpa only [mul_comm] using hh
-  · exact (norm_sub_le _ _).trans
-      (by have h1 := kernel_norm_le ω hω t ht.le
-          have h2 := kernel_norm_le ζ hζ t ht.le
-          linarith)
+  let l : Filter (ℂ × ℂ) := 𝓤 ℂ ⊓ 𝓟 ({ω | 0 ≤ ω.im} ×ˢ {ω | 0 ≤ ω.im})
+  have hl : ∀ᶠ p in l, 0 ≤ p.1.im ∧ 0 ≤ p.2.im :=
+    Filter.mem_inf_of_right (Filter.mem_principal_self _)
+  have hsub : Filter.Tendsto (fun p : ℂ × ℂ => p.1 - p.2) l (𝓝 0) := by
+    refine Filter.Tendsto.mono_left ?_ inf_le_left
+    rw [uniformity_eq_comap_nhds_zero_swapped]
+    exact Filter.tendsto_comap
+  have h := tendsto_integral_filter_of_dominated_convergence (μ := volume.restrict (Set.Ioi 0))
+    (F := fun (p : ℂ × ℂ) (t : ℝ) => (χ t : ℂ) * Complex.exp (Complex.I * p.1 * (t : ℂ)) -
+      (χ t : ℂ) * Complex.exp (Complex.I * p.2 * (t : ℂ))) (f := fun _ => 0)
+    (fun t => 2 * ‖χ t‖)
+    (.of_forall fun p =>
+      ((response_measurable χ hχ p.1).sub (response_measurable χ hχ p.2)).restrict)
+    (hl.mono fun p hp => by
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+      rw [← mul_sub, norm_mul, Complex.norm_real, mul_comm]
+      refine mul_le_mul_of_nonneg_right ((norm_sub_le _ _).trans ?_) (norm_nonneg _)
+      linarith [kernel_norm_le p.1 hp.1 t ht.le, kernel_norm_le p.2 hp.2 t ht.le])
+    ((memLp_one_iff_integrable.mp hχ).norm.const_mul 2).restrict
+    (by
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+      have hc : Filter.Tendsto (fun z : ℂ => ‖(χ t : ℂ) * (Complex.exp (Complex.I * z * t) - 1)‖)
+        (𝓝 0) (𝓝 0) := (by fun_prop : Continuous _).tendsto' _ _ (by simp)
+      refine squeeze_zero_norm' (hl.mono fun p hp => ?_) (hc.comp hsub)
+      rw [show Complex.I * p.1 * t = Complex.I * (p.1 - p.2) * t + Complex.I * p.2 * t by ring,
+        Complex.exp_add, ← mul_assoc, ← sub_mul, ← mul_sub_one, norm_mul]
+      exact mul_le_of_le_one_right (norm_nonneg _) (kernel_norm_le p.2 hp.2 t ht.le))
+  rw [integral_zero] at h
+  rw [UniformContinuousOn, uniformity_eq_comap_nhds_zero_swapped, Filter.tendsto_comap_iff,
+    ← uniformity_eq_comap_nhds_zero_swapped]
+  exact h.congr' (hl.mono fun p hp =>
+    integral_sub (response_integrable χ hχ p.1 hp.1) (response_integrable χ hχ p.2 hp.2))
 
 private theorem damped_moment_bound (a : ℝ) (ha : 0 < a) (t : ℝ) :
     t * Real.exp (-a * t) ≤ 1 / a := by
@@ -343,7 +295,7 @@ private theorem response_line_energy (χ : ℝ → ℝ) (hL1 : MemLp χ 1 volume
     change FourierTransform.fourier f (-(-(2 * Real.pi) * x) / (2 * Real.pi)) =
       FourierTransform.fourier f x
     field_simp [Real.pi_ne_zero]
-  have hKm : Continuous K := (response_continuous χ hL1).comp_continuous
+  have hKm : Continuous K := (response_uniform χ hL1).continuousOn.comp_continuous
     (by fun_prop : Continuous (fun x : ℝ =>
       (((-(2 * Real.pi) * x : ℝ) : ℂ) + (y : ℂ) * Complex.I)))
     (fun x => by simpa using hy)
@@ -395,7 +347,7 @@ private theorem response_line_energy (χ : ℝ → ℝ) (hL1 : MemLp χ 1 volume
     field_simp [hscale]
   have hline_m : AEStronglyMeasurable
       (fun x : ℝ => F ((x : ℂ) + (y : ℂ) * Complex.I)) volume :=
-    ((response_continuous χ hL1).comp_continuous
+    ((response_uniform χ hL1).continuousOn.comp_continuous
       (by fun_prop : Continuous (fun x : ℝ => (x : ℂ) + (y : ℂ) * Complex.I))
       (fun x => by simpa using hy)).aestronglyMeasurable
   have hlinorm : Integrable
@@ -545,7 +497,7 @@ public theorem causalSusceptibility_upperHalfPlane (χ : ℝ → ℝ)
     · rw [Set.indicator_of_mem hp]
     · have hneg : t < 0 := lt_of_le_of_ne (not_lt.mp hp) ht
       rw [Set.indicator_of_notMem hp, hcausal t hneg, zero_pow (by decide : (2 : ℕ) ≠ 0)]
-  refine ⟨response_differentiable χ hL1, response_continuous χ hL1,
+  refine ⟨response_differentiable χ hL1, (response_uniform χ hL1).continuousOn,
     response_uniform χ hL1, response_bound χ hL1, ?_, ?_, energy_finite χ hL2,
     response_decay χ hL1, fun ω _ => hs ω, ?_, ?_⟩
   · intro y hy

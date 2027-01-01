@@ -196,18 +196,9 @@ private def gram (x y z : Hyperboloid n) : ℝ :=
 
 private theorem sq_sinh_mul_sinh_mul_sin_angle (x y z : Hyperboloid n) :
     (Real.sinh (dist x y) * Real.sinh (dist y z) * Real.sin (angle x y z)) ^ 2 = gram x y z := by
-  have hcos := sinh_mul_sinh_mul_cos_angle x y z
-  have h1 : Real.sinh (dist x y) ^ 2 = Real.cosh (dist x y) ^ 2 - 1 := by
-    nlinarith [Real.cosh_sq_sub_sinh_sq (dist x y)]
-  have h2 : Real.sinh (dist y z) ^ 2 = Real.cosh (dist y z) ^ 2 - 1 := by
-    nlinarith [Real.cosh_sq_sub_sinh_sq (dist y z)]
-  calc _ = (Real.sinh (dist x y) * Real.sinh (dist y z)) ^ 2 -
-        (Real.sinh (dist x y) * Real.sinh (dist y z) * Real.cos (angle x y z)) ^ 2 := by
-        rw [mul_pow, Real.sin_sq]
-        ring
-    _ = _ := by
-        rw [hcos, mul_pow, h1, h2, gram]
-        ring
+  rw [mul_pow, Real.sin_sq, mul_sub, mul_one, ← mul_pow, sinh_mul_sinh_mul_cos_angle,
+    mul_pow, Real.sinh_sq, Real.sinh_sq, gram]
+  ring
 
 /-- **Law of sines**, cross-multiplied form: for any `x, y, z`,
 `sinh (dist y z) sin (angle x y z) = sinh (dist x z) sin (angle y x z)`. Here `dist y z` is the side
@@ -218,26 +209,17 @@ theorem law_sin (x y z : Hyperboloid n) :
       Real.sinh (dist x z) * Real.sin (angle y x z) := by
   by_cases hxy : x = y
   · subst hxy; rfl
-  by_cases hyz : y = z
-  · subst hyz
-    rw [dist_self, Real.sinh_zero, zero_mul, angle_self_of_ne (Ne.symm hxy), Real.sin_zero,
-      mul_zero]
-  by_cases hxz : x = z
-  · subst hxz
-    rw [angle_self_of_ne hxy, Real.sin_zero, mul_zero, dist_self, Real.sinh_zero, zero_mul]
-  have h1 := sq_sinh_mul_sinh_mul_sin_angle x y z
-  have h2 := sq_sinh_mul_sinh_mul_sin_angle y x z
-  have hg : gram y x z = gram x y z := by
-    simp only [gram, Hyperboloid.dist_comm y x]
-    ring
-  rw [hg, Hyperboloid.dist_comm y x] at h2
-  have hn1 := mul_nonneg (mul_nonneg (sinh_dist_pos hxy).le (sinh_dist_pos hyz).le)
-    (sin_angle_nonneg x y z)
-  have hn2 := mul_nonneg (mul_nonneg (sinh_dist_pos hxy).le (sinh_dist_pos hxz).le)
-    (sin_angle_nonneg y x z)
-  have h := (sq_eq_sq₀ hn1 hn2).mp (h1.trans h2.symm)
   apply mul_left_cancel₀ (sinh_dist_pos hxy).ne'
-  linear_combination h
+  rw [← mul_assoc, ← mul_assoc]
+  conv_rhs => rw [Hyperboloid.dist_comm x y]
+  have hn (a b : Hyperboloid n) :
+      0 ≤ Real.sinh (dist a b) * Real.sinh (dist b z) * Real.sin (angle a b z) :=
+    mul_nonneg (mul_nonneg (Real.sinh_nonneg_iff.mpr dist_nonneg)
+      (Real.sinh_nonneg_iff.mpr dist_nonneg)) (sin_angle_nonneg a b z)
+  apply (sq_eq_sq₀ (hn x y) (hn y x)).mp
+  rw [sq_sinh_mul_sinh_mul_sin_angle, sq_sinh_mul_sinh_mul_sin_angle, gram, gram,
+    Hyperboloid.dist_comm y x]
+  ring
 
 /-- **Law of sines.** For `x, y, z` whose angles at `x` and `y` have nonzero sine,
 `sinh (dist y z) / sin (angle y x z) = sinh (dist x z) / sin (angle x y z)`: the hyperbolic
@@ -282,14 +264,13 @@ theorem dual_law_cos {x y z : Hyperboloid n} (hxy : x ≠ y) (hyz : y ≠ z) (hx
   have hγ : Sb * Sa * Real.cos (angle x z y) = B * A - C := by
     have h := sinh_mul_sinh_mul_cos_angle x z y
     rwa [Hyperboloid.dist_comm z y] at h
-  have hSc : Sc ^ 2 = C ^ 2 - 1 := by nlinarith [Real.cosh_sq_sub_sinh_sq (dist x y)]
   apply mul_left_cancel₀ hD
   calc _ = C * Sb * Sc ^ 2 * Real.sin (angle y x z) * (Sa * Real.sin (angle x y z)) := by ring
     _ = C * (Sc * Sb * Real.sin (angle y x z)) ^ 2 := by rw [hcross]; ring
     _ = C * (1 + 2 * A * B * C - A ^ 2 - B ^ 2 - C ^ 2) := by rw [hsq]
     _ = (Sc * Sb * Real.cos (angle y x z)) * (Sc * Sa * Real.cos (angle x y z)) +
           Sc ^ 2 * (Sb * Sa * Real.cos (angle x z y)) := by
-        rw [hα, hβ, hγ, hSc]
+        rw [hα, hβ, hγ, Real.sinh_sq]
         ring
     _ = _ := by ring
 
@@ -378,23 +359,6 @@ private theorem mem_span_of_sin_angle_eq_zero {x y z : Hyperboloid n} (hx : x �
   rw [← cosh_smul_add_sinh_smul_unitTangent y z]
   exact W.add_mem (W.smul_mem _ hyW) (W.smul_mem _ hvW)
 
-private theorem eq_of_smul_eq {x y : Hyperboloid n} {t : ℝ}
-    (he : t • (x : Minkowski n) = y) : x = y := by
-  have hq : t ^ 2 = 1 := by
-    have hy := lorentzForm_self_eq_neg_one y
-    rw [← he] at hy
-    simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, lorentzForm_self_eq_neg_one] at hy
-    nlinarith
-  have ht : t * (x : Minkowski n).1 = (y : Minkowski n).1 := by
-    rw [← he]
-    rfl
-  have hp : 0 < t := by
-    by_contra h
-    nlinarith [fst_pos x, fst_pos y, not_lt.mp h]
-  have ht1 : t = 1 := by nlinarith
-  apply ext
-  rw [← he, ht1, one_smul]
-
 /-- The hypotheses of a nondegenerate triangle: `x ≠ y` and `z ∉ span {x, y}`. -/
 private def NonDeg (x y z : Hyperboloid n) : Prop :=
   x ≠ y ∧ (z : Minkowski n) ∉ Submodule.span ℝ {(x : Minkowski n), (y : Minkowski n)}
@@ -405,30 +369,11 @@ private theorem NonDeg.distinct {x y z : Hyperboloid n} (h : NonDeg x y z) :
   · rw [← he]; exact Submodule.subset_span (by simp)
   · rw [← he]; exact Submodule.subset_span (by simp)
 
-private theorem NonDeg.swap {x y z : Hyperboloid n} (h : NonDeg x y z) : NonDeg y x z :=
-  ⟨h.1.symm, by simpa only [Set.pair_comm] using h.2⟩
-
-private theorem NonDeg.rotate {x y z : Hyperboloid n} (h : NonDeg x y z) : NonDeg y z x := by
-  obtain ⟨hxy, hyz, hxz⟩ := h.distinct
-  refine ⟨hyz, fun hm => ?_⟩
-  obtain ⟨a, b, he⟩ := Submodule.mem_span_pair.mp hm
-  have hb : b ≠ 0 := by
-    rintro rfl
-    rw [zero_smul, add_zero] at he
-    exact hxy (eq_of_smul_eq he).symm
-  apply h.2
-  refine Submodule.mem_span_pair.mpr ⟨b⁻¹, -(b⁻¹ * a), ?_⟩
-  rw [← he]
-  match_scalars
-  · field_simp
-    ring
-  · field_simp
-
-private theorem NonDeg.sin_pos {x y z : Hyperboloid n} (h : NonDeg x y z) :
-    0 < Real.sin (angle y x z) := by
-  obtain ⟨hxy, hyz, hxz⟩ := h.distinct
-  refine lt_of_le_of_ne (sin_angle_nonneg y x z) fun hs => h.2 ?_
-  exact mem_span_of_sin_angle_eq_zero hxy.symm hxz.symm hs.symm
+/-- If `y ≠ z` and `x ≠ z`, the sine at `y` is positive iff the sine at `x` is positive. -/
+private theorem sin_angle_pos_iff {x y z : Hyperboloid n} (hyz : y ≠ z) (hxz : x ≠ z) :
+    0 < Real.sin (angle x y z) ↔ 0 < Real.sin (angle y x z) := by
+  rw [← mul_pos_iff_of_pos_left (sinh_dist_pos hyz), law_sin,
+    mul_pos_iff_of_pos_left (sinh_dist_pos hxz)]
 
 /-- **Angles of a nondegenerate triangle.** If `x ≠ y` and `z` does not lie in the span of `x` and
 `y` (equivalently, `z` is off the geodesic line through `x` and `y`), then the angles at all three
@@ -437,7 +382,13 @@ theorem sin_angle_pos {x y z : Hyperboloid n} (hxy : x ≠ y)
     (h : (z : Minkowski n) ∉ Submodule.span ℝ {(x : Minkowski n), (y : Minkowski n)}) :
     0 < Real.sin (angle y x z) ∧ 0 < Real.sin (angle x y z) ∧ 0 < Real.sin (angle x z y) := by
   have hn : NonDeg x y z := ⟨hxy, h⟩
-  exact ⟨hn.sin_pos, hn.swap.sin_pos, hn.rotate.rotate.sin_pos⟩
+  obtain ⟨_, hyz, hxz⟩ := hn.distinct
+  have hα : 0 < Real.sin (angle y x z) := by
+    refine lt_of_le_of_ne (sin_angle_nonneg y x z) fun hs => h ?_
+    exact mem_span_of_sin_angle_eq_zero hxy.symm hxz.symm hs.symm
+  refine ⟨hα, (sin_angle_pos_iff hyz hxz).mpr hα, ?_⟩
+  rw [sin_angle_pos_iff hyz.symm hxy, angle_comm z x y]
+  exact hα
 
 private theorem angle_pos_lt_pi {x y z : Hyperboloid n} (hs : 0 < Real.sin (angle x y z)) :
     0 < angle x y z ∧ angle x y z < π := by
@@ -457,21 +408,12 @@ private theorem cos_comparison {x y z : Hyperboloid n} (hxy : x ≠ y) (hyz : y 
 
 private theorem sum_lt_pi_of_comparison (α β γ : ℝ) (hα : 0 < α ∧ α < π) (hβ : 0 < β ∧ β < π)
     (hγα : γ ≤ α) (hc : -Real.cos (β + γ) < Real.cos α) : α + β + γ < π := by
-  by_cases hsum : β + γ ≤ π
-  · have hlt : α < π - (β + γ) := by
-      by_contra h
-      have hcos := Real.cos_le_cos_of_nonneg_of_le_pi (sub_nonneg.mpr hsum) hα.2.le
-        (le_of_not_gt h)
-      rw [Real.cos_pi_sub] at hcos
-      linarith
-    linarith
-  · have hlt : α < β + γ - π := by
-      by_contra h
-      have hcos := Real.cos_le_cos_of_nonneg_of_le_pi (show 0 ≤ β + γ - π by linarith) hα.2.le
-        (le_of_not_gt h)
-      rw [Real.cos_sub_pi] at hcos
-      linarith
-    linarith
+  have hlt : α < |π - (β + γ)| := by
+    by_contra! h
+    have hcos := Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) hα.2.le h
+    rw [Real.cos_abs, Real.cos_pi_sub] at hcos
+    exact hc.not_ge hcos
+  rcases lt_abs.mp hlt with h | h <;> linarith
 
 /-- **The angle sum of a hyperbolic triangle is less than `π`.** If `x ≠ y` and `z` does not lie
 in the span of `x` and `y` (equivalently, `z` is off the geodesic line through `x` and `y`), then
@@ -557,12 +499,10 @@ private theorem cos_angle_mul_sinh_of_angle_eq_pi_div_two (hxz : x ≠ z)
   have hα := sinh_mul_sinh_mul_cos_angle y x z
   rw [Hyperboloid.dist_comm y x] at hα
   apply mul_left_cancel₀ (sinh_dist_pos hxz).ne'
-  have hs : Real.sinh (dist x z) ^ 2 = Real.cosh (dist x z) ^ 2 - 1 := by
-    nlinarith [Real.cosh_sq_sub_sinh_sq (dist x z)]
   calc _ = Real.sinh (dist x y) * Real.sinh (dist x z) * Real.cos (angle y x z) := by ring
     _ = Real.cosh (dist x y) * Real.cosh (dist x z) - Real.cosh (dist y z) := hα
     _ = Real.cosh (dist y z) * (Real.cosh (dist x z) ^ 2 - 1) := by rw [hc]; ring
-    _ = _ := by rw [← hs]; ring
+    _ = _ := by rw [← Real.sinh_sq]; ring
 
 /-- In a right-angled triangle with pairwise distinct vertices and the right angle at `z`,
 `cos (angle y x z) = cosh (dist y z) sin (angle x y z)` and

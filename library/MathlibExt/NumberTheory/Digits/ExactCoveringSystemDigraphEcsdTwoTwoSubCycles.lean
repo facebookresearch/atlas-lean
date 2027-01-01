@@ -14,7 +14,6 @@ public import Mathlib.GroupTheory.OrderOfElement
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraph
 import Mathlib.Algebra.Order.Group.Unbundled.Abs
 import Mathlib.Data.Int.ModEq
-import Mathlib.Data.List.Range
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -109,17 +108,6 @@ private theorem cyclic_bounds (a : ℕ) (m : ℤ)
       exact hi.trans (outside_edge a _ _ he (hx.trans hi))
   exact (lt_irrefl _) (hg h hm)
 
-private theorem orbit_walk (R : ℤ → ℤ → Prop) (f : ℕ → ℤ)
-    (he : ∀ k, R (f k) (f (k + 1))) (n : ℕ) (hn : 0 < n) :
-    Relation.TransGen R (f 0) (f n) := by
-  have h : ∀ k, Relation.ReflTransGen R (f 0) (f k) := by
-    intro k
-    induction k with
-    | zero => exact .refl
-    | succ k ih => exact ih.tail (he k)
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (ne_of_gt hn)
-  exact Relation.TransGen.tail' (h k) (he k)
-
 private theorem orbit_period (a : ℕ) (b : ℤ) :
     b * 2 ^ orderOf (2 : ZMod (a / Int.gcd a b)) ≡ b [ZMOD a] := by
   have hp : (2 : ℤ) ^ orderOf (2 : ZMod (a / Int.gcd a b)) ≡
@@ -140,23 +128,6 @@ private theorem orbit_inj (a : ℕ) (ha : 0 < a) (b : ℤ) :
   apply pow_injOn_Iio_orderOf hi hj (x := (2 : ZMod (a / Int.gcd a b)))
   have he := (ZMod.intCast_eq_intCast_iff _ _ _).mpr hp
   simpa using he
-
-private theorem cycle_of_orbit (R : ℤ → ℤ → Prop) (f : ℕ → ℤ) (n : ℕ)
-    (hn : 0 < n) (hp : f n = f 0) (hi : Set.InjOn f (Set.Iio n))
-    (he : ∀ k, R (f k) (f (k + 1))) : IsDigraphCycle R ((List.range n).map f) := by
-  have hinj : ∀ i ∈ List.range n, ∀ j ∈ List.range n, f i = f j → i = j := by
-    intro i hi' j hj' hij
-    exact hi (List.mem_range.mp hi') (List.mem_range.mp hj') hij
-  refine (isDigraphCycle_map_iff R f _ hinj).mpr ⟨by simpa using ne_of_gt hn, List.nodup_range, ?_⟩
-  rw [← List.isChain_map, List.map_append, List.map_take]
-  have hchain : ((List.range (n + 1)).map f).IsChain R := by
-    rw [List.isChain_map, List.isChain_range_succ]
-    intro k _
-    exact he k
-  have htake : ((List.range n).map f).take 1 = [f 0] := by
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (ne_of_gt hn)
-    simp [List.range_succ_eq_map]
-  simpa only [List.range_succ, List.map_append, List.map_singleton, hp, htake] using hchain
 
 private theorem orbit_cycle (a : ℕ) (ha : Odd a) (b : ℤ) :
     IsDigraphCycle (ecsdAdj ![2, 2] ![0, -(a : ℤ)])

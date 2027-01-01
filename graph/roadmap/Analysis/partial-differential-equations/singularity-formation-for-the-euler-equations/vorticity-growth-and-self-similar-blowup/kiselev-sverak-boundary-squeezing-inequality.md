@@ -38,12 +38,12 @@ $$
 - [Sector velocity asymptotics at the lowest boundary point of odd-symmetric disk Euler flows](kiselev-sverak-near-boundary-velocity-key-lemma.md)
 - [Logarithmic lower bound for the nonlocal vorticity integral](kiselev-sverak-logarithmic-nonlocal-integral-lower-bound.md)
 - [Vorticity trapping between moving vertical boundaries](kiselev-sverak-trapped-vorticity-region.md)
+- [Derivative of the real logarithm of a function](../../../ordinary-differential-equations/mechanical-and-engineering-models/rocket-ascent-losses/derivative-of-the-real-logarithm-of-a-function.md)
+- [Derivative of a difference](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/derivative-of-a-difference.md)
+- [The exponential path solves the linear growth equation](../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/exponential-growth-path/exp-growth-path-has-deriv-at.md)
+- [Derivative of a product of functions with values in a normed algebra](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md)
 - [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
-
-## Expansion
-
-- Prove that on any interval where $0 < a(t) < b(t) < 1$, the moving bounds satisfy $\frac{d}{dt}(\log a(t) - \log b(t)) \le \frac{1}{2\pi}(\log a(t) - \log b(t)) + 2C$ (Kiselev and Šverák, 2014, Section 4, proof of Theorem 1.1, (4.13), p. 1217).
-- Prove that $t\mapsto e^{-t/(2\pi)}\bigl(\log a(t)-\log b(t)+4\pi C\bigr)$ is nonincreasing on any interval where $0<a(t)<b(t)<1$: by the previous step its derivative is at most $0$, so the [mean value theorem](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md) gives the monotonicity.
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
 
 ## Sources
 

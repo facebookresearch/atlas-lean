@@ -1,6 +1,9 @@
 # Slices and local slices of a locally nilpotent derivation
 
-Let $D$ be a locally nilpotent derivation on a commutative domain of characteristic zero, or on a nonzero commutative algebra over a field of characteristic zero. A **slice** is an element $s$ such that $D(s)=1$. A **local slice** is an element $r$ such that $D(r)\ne0$ and $D^2(r)=0$; thus the first derivative of $r$ is a nonzero element of the kernel.
+Let $D$ be a locally nilpotent derivation on a commutative domain of characteristic zero, or on a nonzero commutative algebra over a field of characteristic zero.
+
+- A **slice** is an element $s$ such that $D(s)=1$.
+- A **local slice** is an element $r$ such that $D(r)\ne0$ and $D^2(r)=0$. In terms of the subalgebra of constants, the condition is $D(r)\in\ker D\setminus\{0\}$.
 
 ## Depends on
 
@@ -8,7 +11,11 @@ Let $D$ be a locally nilpotent derivation on a commutative domain of characteris
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../../Algebra/rings-and-fields/domain.md)
 - [Field](../../../../../Algebra/rings-and-fields/field.md)
+- [A chosen derivation on a commutative ring](../../../../../FieldTheory/transcendental-extensions/differential-fields-and-logarithmic-derivatives/differential-on-a-commutative-ring.md)
+- [A relative derivation with values in a semimodule](../../differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/relative-derivation.md)
+- [Definition of iteration of a self-map](../../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/iteration-of-a-self-map/definition-of-iteration-of-a-self-map.md)
 - [Local nilpotence of a derivation](local-nilpotence.md)
+- [The constants of a derivation form a subalgebra](constants-subalgebra.md)
 
 ## Proof depends on
 
@@ -16,7 +23,7 @@ None; this is a definition.
 
 ## Expansion
 
-A local prerequisite is the kernel of a derivation as the subalgebra of constants.
+Both predicates use local nilpotence. The local-slice condition also uses the kernel of a derivation as the subalgebra of constants, over $\mathbb Z$ for a ring derivation or over the coefficient field for a derivation relative to that field.
 
 ## Sources
 

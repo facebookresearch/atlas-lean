@@ -34,7 +34,6 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.LinearAlgebra.Projection
 import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Tactic.GRewrite
 import Mathlib.Tactic.LinearCombination
@@ -68,8 +67,6 @@ gives a true orbit, and continuity controls the intermediate iterates.
 namespace MathlibExt.Dynamics.HyperbolicShadowingWanted
 namespace Dynamics
 namespace HyperbolicShadowingProblem
-
-open scoped Topology
 
 set_option linter.dupNamespace false in
 /-- **Euclidean model space for the shadowing lemma.** For a natural number $d$, $E_d$ is the
@@ -167,16 +164,21 @@ private lemma derivative_leftInverse {F G : E d → E d} (hF : Differentiable �
   rw [hGF.comp_eq_id, fderiv_id] at h
   exact congrArg (fun (A : E d →L[ℝ] E d) => A u) h.symm
 
+/-- Let `H` be a hyperbolic structure for a homeomorphism `T` of `ℝ^d` on a set `K`, with constant
+`C > 0` and rate `0 < λ < 1`, and let `a > 0`. Some positive integer `n` satisfies
+`C * λ ^ n ≤ a`. -/
+private lemma exists_const_mul_rate_pow_le (H : HyperbolicStructure T K) {a : ℝ} (ha : 0 < a) :
+    ∃ n, 0 < n ∧ H.const * H.rate ^ n ≤ a := by
+  have h := (tendsto_pow_atTop_nhds_zero_of_lt_one H.rate_pos.le H.rate_lt_one).const_mul H.const
+  rw [mul_zero] at h
+  exact ((eventually_gt_atTop 0).and (h.eventually_le_const ha)).exists
+
 -- A long forward iterate contracts stable vectors and at least doubles unstable vectors.
 -- Its operator norm is bounded on K, so cancellation in s + u cannot be arbitrarily strong.
 private theorem bounded_components (H : HyperbolicStructure T K) (hK : IsCompact K) :
     ∃ B : ℝ, 0 < B ∧ ∀ x ∈ K, ∀ s ∈ H.stable x, ∀ u ∈ H.unstable x,
       ‖s‖ ≤ B * ‖s + u‖ ∧ ‖u‖ ≤ B * ‖s + u‖ := by
-  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one
-    (show 0 < (1 / 2 : ℝ) / H.const by exact div_pos (by norm_num) H.const_pos) H.rate_lt_one
-  have ha : H.const * H.rate ^ n ≤ 1 / 2 := by
-    rw [mul_comm]
-    exact ((lt_div_iff₀ H.const_pos).mp hn).le
+  obtain ⟨n, -, ha⟩ := exists_const_mul_rate_pow_le H one_half_pos
   have hT := contDiff_iterate H.contDiff_fwd n
   obtain ⟨M, hM⟩ := hK.bddAbove_image (hT.continuous_fderiv one_ne_zero).norm.continuousOn
   refine ⟨max M 0 + 3, by positivity, ?_⟩
@@ -211,15 +213,10 @@ private lemma uniform_near_compact {X Y : Type*} [PseudoMetricSpace X] [PseudoMe
 private lemma uniform_iterates {T : E d → E d} (hT : Continuous T) {L : Set (E d)}
     (hc : IsCompact L) (N : ℕ) {a : ℝ} (ha : 0 < a) : ∃ r > 0,
     ∀ j ≤ N, ∀ p ∈ L, ∀ x, dist p x < r → dist (T^[j] p) (T^[j] x) < a := by
-  induction N with
-  | zero => exact ⟨a, ha, by simp⟩
-  | succ N ih =>
-    obtain ⟨r, hr, h⟩ := ih
-    obtain ⟨t, ht, h'⟩ := uniform_near_compact hc (hT.iterate (N + 1)) ha
-    refine ⟨min r t, lt_min hr ht, fun j hj p hp x hx => ?_⟩
-    rcases Nat.lt_or_eq_of_le hj with hj | rfl
-    · exact h j (Nat.le_of_lt_succ hj) p hp x (lt_min_iff.mp hx).1
-    · exact h' p hp x (lt_min_iff.mp hx).2
+  obtain ⟨r, hr, h⟩ := uniform_near_compact hc
+    (continuous_pi fun j : Fin (N + 1) => hT.iterate j) ha
+  exact ⟨r, hr, fun j hj p hp x hx =>
+    (dist_le_pi_dist _ _ (⟨j, Nat.lt_succ_of_le hj⟩ : Fin (N + 1))).trans_lt (h p hp x hx)⟩
 
 private lemma finite_pseudo_orbit {T : E d → E d} (hT : Continuous T) {L : Set (E d)}
     (hc : IsCompact L) (N : ℕ) {a : ℝ} (ha : 0 < a) : ∃ e > 0,
@@ -228,19 +225,18 @@ private lemma finite_pseudo_orbit {T : E d → E d} (hT : Continuous T) {L : Set
   induction N generalizing a with
   | zero => exact ⟨1, one_pos, fun _ _ _ _ j hj => by simpa [Nat.eq_zero_of_le_zero hj] using ha⟩
   | succ N ih =>
-    obtain ⟨e, he, h⟩ := ih (half_pos ha)
-    obtain ⟨t, ht, ht'⟩ := uniform_near_compact (hc.image hT) (hT.iterate N) (half_pos ha)
-    refine ⟨min e t, lt_min he ht, fun x hx hpo n j hj => ?_⟩
-    have hp : IsPseudoOrbit T e x := fun n => (hpo n).trans_le (min_le_left _ _)
+    obtain ⟨t, ht, ht'⟩ := uniform_near_compact hc hT (half_pos ha)
+    obtain ⟨e, he, h⟩ := ih (lt_min ha ht)
+    refine ⟨min e (a / 2), lt_min he (half_pos ha), fun x hx hpo n j hj => ?_⟩
+    have h := h x hx (fun n => (hpo n).trans_le (min_le_left _ _)) n
     rcases Nat.lt_or_eq_of_le hj with hj | rfl
-    · exact (h x hx hp n j (Nat.le_of_lt_succ hj)).trans (half_lt_self ha)
-    · have hfirst : dist (T (x n)) (x (n + 1)) < t := by
-        rw [dist_comm, dist_eq_norm]
-        exact (hpo n).trans_le (min_le_right _ _)
-      have hA := ht' (T (x n)) (mem_image_of_mem T (hx n)) _ hfirst
-      have hB := h x hx hp (n + 1) N le_rfl
-      rw [iterate_succ_apply, show n + (N + 1) = (n + 1) + N by omega]
-      exact (dist_triangle _ _ _).trans_lt ((add_lt_add hA hB).trans_eq (add_halves a))
+    · exact (h j (Nat.le_of_lt_succ hj)).trans_le (min_le_left _ _)
+    · have hA := ht' _ (hx (n + N)) _ ((dist_comm _ _).trans_lt
+        ((h N le_rfl).trans_le (min_le_right _ _)))
+      have hB := (hpo (n + N)).trans_le (min_le_right _ _)
+      rw [← dist_eq_norm] at hB
+      rw [iterate_succ_apply', ← add_assoc, dist_comm]
+      exact (dist_triangle _ _ _).trans_lt ((add_lt_add hB hA).trans_eq (add_halves a))
 
 -- Sample at multiples of N and use finite-time error bounds at the intermediate times.
 private lemma shadow_of_iterate {T : E d → E d} (hT : Continuous T) (hK : IsCompact K)
@@ -280,52 +276,34 @@ private lemma shadow_of_refinement {F : E d → E d} (hF : Continuous F) (z : �
       ∃ v : ℕ → E d, (∀ n, dist (w n) (v n) ≤ C * b) ∧
         ∀ n, dist (F (v n)) (v (n + 1)) ≤ b / 2) :
     ∃ y, ∀ n, dist (z n) (F^[n] y) ≤ 2 * (C * e) := by
-  let a : ℝ := 1 / 2
-  have ha : 0 < a := by norm_num [a]
-  have ha' : a < 1 := by norm_num [a]
   -- At stage k the accumulated displacement is bounded by a partial geometric sum.
-  let P (k : ℕ) (w : ℕ → E d) := (∀ n, dist (z n) (w n) ≤ 2 * (C * e) * (1 - a ^ k)) ∧
-    ∀ n, dist (F (w n)) (w (n + 1)) ≤ e * a ^ k
+  let P (k : ℕ) (w : ℕ → E d) := (∀ n, dist (z n) (w n) ≤ 2 * (C * e) * (1 - 1 / 2 ^ k)) ∧
+    ∀ n, dist (F (w n)) (w (n + 1)) ≤ e / 2 ^ k
   have next (k : ℕ) (w : Subtype (P k)) : ∃ v : Subtype (P (k + 1)),
-      ∀ n, dist (w.val n) (v.val n) ≤ (C * e) * a ^ k := by
-    obtain ⟨w', hw, hw'⟩ := step w.val (e * a ^ k) (by positivity)
-      (mul_le_of_le_one_right he.le (pow_le_one₀ ha.le ha'.le)) (fun n =>
+      ∀ n, dist (w.val n) (v.val n) ≤ 2 * (C * e) / 2 / 2 ^ k := by
+    obtain ⟨w', hw, hw'⟩ := step w.val (e / 2 ^ k) (by positivity)
+      (div_le_self he.le (one_le_pow₀ one_le_two)) (fun n =>
         (w.property.1 n).trans ((mul_le_of_le_one_right (by positivity)
-          (sub_le_self _ (pow_nonneg ha.le k))).trans her)) w.property.2
-    refine ⟨⟨w', ?_, ?_⟩, fun n => by simpa only [mul_assoc] using hw n⟩
-    · intro n
-      exact (dist_triangle _ (w.val n) _).trans (by
-        have h := w.property.1 n
-        rw [pow_succ]
-        dsimp only [a] at *
-        linarith [hw n])
-    · intro n
-      rw [pow_succ]
-      simpa [a, mul_assoc, div_eq_mul_inv] using hw' n
+          (sub_le_self _ (by positivity))).trans her)) w.property.2
+    refine ⟨⟨w', fun n => (dist_triangle _ (w.val n) _).trans
+      ((add_le_add (w.property.1 n) (hw n)).trans_eq (by ring)),
+      fun n => (hw' n).trans_eq (by ring)⟩, fun n => (hw n).trans_eq (by ring)⟩
   let w (k : ℕ) : Subtype (P k) := Nat.rec ⟨z, by simpa [P] using hz⟩
     (fun k w => (next k w).choose) k
-  let f (n k : ℕ) := (w k).val n
-  have hdist (n k : ℕ) : dist (f n k) (f n (k + 1)) ≤ (C * e) * a ^ k :=
-    (next k (w k)).choose_spec n
+  have hdist (n k : ℕ) := (next k (w k)).choose_spec n
   choose y hy using fun n =>
-    cauchySeq_tendsto_of_complete (cauchySeq_of_le_geometric a (C * e) ha' (hdist n))
-  have hzero : Tendsto (fun k : ℕ => e * a ^ k) atTop (𝓝 0) := by
-    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one ha.le ha').const_mul e
-  have hrec (n : ℕ) : F (y n) = y (n + 1) := by
-    apply dist_le_zero.mp
-    exact le_of_tendsto_of_tendsto' ((hF.continuousAt.tendsto.comp (hy n)).dist (hy (n + 1)))
-      hzero (fun k => (w k).property.2 n)
+    cauchySeq_tendsto_of_complete (cauchySeq_of_le_geometric_two (f := fun k => (w k).val n)
+      (hdist n))
+  have hrec (n : ℕ) : F (y n) = y (n + 1) :=
+    dist_le_zero.mp (le_of_tendsto_of_tendsto'
+      ((hF.continuousAt.tendsto.comp (hy n)).dist (hy (n + 1)))
+      (tendsto_const_nhds.div_atTop (tendsto_pow_atTop_atTop_of_one_lt one_lt_two))
+      (fun k => (w k).property.2 n))
   have horbit (n : ℕ) : F^[n] (y 0) = y n := by
     induction n with
     | zero => rfl
     | succ n ih => rw [iterate_succ_apply', ih, hrec]
-  refine ⟨y 0, fun n => ?_⟩
-  rw [horbit]
-  have h := dist_le_of_le_geometric_of_tendsto₀ a (C * e) ha' (hdist n) (hy n)
-  change dist (z n) (y n) ≤ _ at h
-  convert h using 1
-  dsimp [a]
-  ring
+  exact ⟨y 0, fun n => horbit n ▸ dist_le_of_le_geometric_two_of_tendsto₀ (hdist n) (hy n)⟩
 
 private lemma improve_orbit {F G : E d → E d} {B R η b : ℝ} (hB : 0 < B)
     (hb : 0 ≤ b) (hinc : (B + 1) * b ≤ R / 4) (hη : 0 < η) (hηB : η * (B + 1) ≤ 1 / 4)
@@ -349,16 +327,9 @@ private lemma improve_orbit {F G : E d → E d} {B R η b : ℝ} (hB : 0 < B)
   let t (n : ℕ) := fderiv ℝ G (p (n + 1)) (u (n + 1))
   have hsu (n : ℕ) : s (n + 1) + u (n + 1) = error n := by simpa using hsum (n + 1)
   have hsB (n : ℕ) : ‖s n‖ ≤ B * b := (hs n).trans (by gcongr; exact he _)
-  have hsmall (n : ℕ) : ‖fderiv ℝ F (p n) (s n)‖ ≤ b / 8 := by
-    calc
-      _ ≤ 1 / 8 * ‖error (n - 1)‖ := hs' n
-      _ ≤ 1 / 8 * b := by gcongr; exact he _
-      _ = _ := by ring
-  have ht (n : ℕ) : ‖t n‖ ≤ b / 8 := by
-    calc
-      _ ≤ 1 / 8 * ‖error ((n + 1) - 1)‖ := hu _
-      _ ≤ 1 / 8 * b := by gcongr; exact he _
-      _ = _ := by ring
+  have hsmall (n : ℕ) : ‖fderiv ℝ F (p n) (s n)‖ ≤ b / 8 :=
+    (hs' n).trans (by linarith [he (n - 1)])
+  have ht (n : ℕ) : ‖t n‖ ≤ b / 8 := (hu (n + 1)).trans (by linarith [he (n + 1 - 1)])
   let v (n : ℕ) := w n + (s n - t n)
   have hst (n : ℕ) : ‖s n - t n‖ ≤ (B + 1) * b :=
     (norm_sub_le ..).trans (by linarith [hsB n, ht n])
@@ -391,13 +362,9 @@ private lemma improve_orbit {F G : E d → E d} {B R η b : ℝ} (hB : 0 < B)
     dsimp only [error] at heq
     linear_combination (norm := abel) -heq
   rw [dist_eq_norm, hid]
-  have htotal : η * ‖s n‖ + η * ‖t n‖ ≤ b / 4 := by
-    calc
-      _ = η * (‖s n‖ + ‖t n‖) := by ring
-      _ ≤ η * ((B + 1) * b) := mul_le_mul_of_nonneg_left (by linarith [hsB n, ht n]) hη.le
-      _ = (η * (B + 1)) * b := by ring
-      _ ≤ (1 / 4) * b := by gcongr
-      _ = _ := by ring
+  have htotal : η * (‖s n‖ + ‖t n‖) ≤ η * ((B + 1) * b) :=
+    mul_le_mul_of_nonneg_left (by linarith [hsB n, ht n]) hη.le
+  have hηb := mul_le_mul_of_nonneg_right hηB hb
   calc
     _ ≤ ‖c‖ + ‖a‖ + ‖fderiv ℝ F (p n) (s n)‖ + ‖t (n + 1)‖ := by
       grw [norm_add_le, norm_add_le, norm_add_le]
@@ -420,15 +387,7 @@ public theorem hyperbolic_has_shadowing
   obtain ⟨H⟩ := _hK
   -- Pass to an iterate for which even the projected errors contract by a factor of eight.
   obtain ⟨B, hB, hcomp⟩ := bounded_components H _hKc
-  have hconst := H.const_pos
-  have hrate := H.rate_pos
-  obtain ⟨m, hm⟩ := exists_pow_lt_of_lt_one
-    (show 0 < (1 / 8 : ℝ) / (H.const * B) by positivity) H.rate_lt_one
-  let N := m + 1
-  have hN : H.const * H.rate ^ N * B ≤ 1 / 8 := calc
-    _ = H.rate * (H.rate ^ m * (H.const * B)) := by dsimp [N]; ring
-    _ ≤ H.rate ^ m * (H.const * B) := mul_le_of_le_one_left (by positivity) H.rate_lt_one.le
-    _ ≤ _ := ((lt_div_iff₀ (mul_pos hconst hB)).mp hm).le
+  obtain ⟨N, hN0, hN⟩ := exists_const_mul_rate_pow_le H (show 0 < 1 / 8 / B by positivity)
   let F := (T : E d → E d)^[N]
   let G := (T.symm : E d → E d)^[N]
   have hF : ContDiff ℝ 1 F := contDiff_iterate H.contDiff_fwd N
@@ -444,19 +403,17 @@ public theorem hyperbolic_has_shadowing
     (hF.differentiable one_ne_zero) hleft
   have hsplit (p : E d) (hp : p ∈ K) (v : E d) : ∃ s u : E d, s + u = v ∧
       ‖s‖ ≤ B * ‖v‖ ∧ ‖fderiv ℝ F p s‖ ≤ 1 / 8 * ‖v‖ ∧ ‖fderiv ℝ G p u‖ ≤ 1 / 8 * ‖v‖ := by
-    have hc := H.isCompl_stable_unstable p hp
-    let s := (H.stable p).projection _ hc v
-    let u := (H.unstable p).projection _ hc.symm v
-    have hs : s ∈ H.stable p := Submodule.projection_apply_mem ..
-    have hu : u ∈ H.unstable p := Submodule.projection_apply_mem ..
-    have hsu : s + u = v := Submodule.projection_add_projection_eq_self hc v
+    obtain ⟨s, u, hs, hu, rfl⟩ := Submodule.codisjoint_iff_exists_add_eq.mp
+      (H.isCompl_stable_unstable p hp).codisjoint v
     obtain ⟨h₁, h₂⟩ := hcomp p hp s hs u hu
-    rw [hsu] at h₁ h₂
-    have bound {r : ℝ} (hr : r ≤ B * ‖v‖) : H.const * H.rate ^ N * r ≤ 1 / 8 * ‖v‖ := calc
-      _ ≤ H.const * H.rate ^ N * (B * ‖v‖) := by gcongr
-      _ = (H.const * H.rate ^ N * B) * ‖v‖ := by ring
-      _ ≤ _ := by gcongr
-    exact ⟨s, u, hsu, h₁, (H.contract_stable p hp s hs N).trans (bound h₁),
+    have hconst := H.const_pos
+    have hrate := H.rate_pos
+    have bound {r : ℝ} (hr : r ≤ B * ‖s + u‖) :
+        H.const * H.rate ^ N * r ≤ 1 / 8 * ‖s + u‖ := calc
+      _ ≤ H.const * H.rate ^ N * (B * ‖s + u‖) := by gcongr
+      _ ≤ 1 / 8 / B * (B * ‖s + u‖) := by gcongr
+      _ = _ := by field_simp
+    exact ⟨s, u, rfl, h₁, (H.contract_stable p hp s hs N).trans (bound h₁),
       (H.contract_unstable p hp u hu N).trans (bound h₂)⟩
   let η : ℝ := (1 / 4) / (B + 1)
   have hη : 0 < η := by dsimp [η]; positivity
@@ -473,18 +430,14 @@ public theorem hyperbolic_has_shadowing
   obtain ⟨t, ht, htG⟩ := uniform_near_compact _hKc hG (show 0 < R / 4 by positivity)
   let r := min (R / 4) (t / 2)
   have hr : 0 < r := lt_min (by positivity) (by positivity)
-  apply shadow_of_iterate T.continuous _hKc N (Nat.succ_pos _)
+  apply shadow_of_iterate T.continuous _hKc N hN0
   refine ⟨thickening r K, isOpen_thickening, self_subset_thickening hr _, fun δ hδ => ?_⟩
-  let e := min (t / 2) (min (R / (8 * (B + 1))) (δ / (4 * (B + 1))))
-  have he : 0 < e := lt_min (by positivity) (lt_min (by positivity) (by positivity))
-  have heR : 2 * ((B + 1) * e) ≤ R / 4 := by
-    have h := (le_div_iff₀ (by positivity : 0 < 8 * (B + 1))).mp
-      ((min_le_right _ _).trans (min_le_left _ _) : e ≤ _)
-    linarith
-  have heδ : 2 * ((B + 1) * e) < δ := by
-    have h := (le_div_iff₀ (by positivity : 0 < 4 * (B + 1))).mp
-      ((min_le_right _ _).trans (min_le_right _ _) : e ≤ _)
-    linarith
+  let e := min (t / 2) (min (R / 4) (δ / 2) / (2 * (B + 1)))
+  have he : 0 < e := by positivity
+  have heRδ : 2 * ((B + 1) * e) ≤ min (R / 4) (δ / 2) := by
+    rw [← mul_assoc, ← le_div_iff₀' (by positivity)]
+    exact min_le_right _ _
+  have heR := heRδ.trans (min_le_left _ _)
   refine ⟨e, he, fun z hz hpo => ?_⟩
   choose p hp hzp using fun n => mem_thickening_iff.mp (hz n)
   have hzF (n : ℕ) : dist (F (z n)) (z (n + 1)) < e := by
@@ -497,22 +450,19 @@ public theorem hyperbolic_has_shadowing
       (show LeftInverse (T.symm : E d → E d) T from T.symm_apply_apply).iterate N _
     rw [← hg]
     apply htG _ (hp _)
-    calc
-      _ ≤ dist (p (n + 1)) (z (n + 1)) + dist (z (n + 1)) (F (z n)) := dist_triangle ..
-      _ < t := by
-        rw [dist_comm (p (n + 1)), dist_comm (z (n + 1)) (F (z n))]
-        have hr' := (hzp (n + 1)).trans_le (min_le_right _ _)
-        have he' : e ≤ t / 2 := min_le_left _ _
-        linarith [hzF n]
+    have hr' := (hzp (n + 1)).trans_le (min_le_right _ _)
+    have he' : e ≤ t / 2 := min_le_left _ _
+    linarith [hzF n, dist_triangle_right (p (n + 1)) (F (z n)) (z (n + 1)),
+      dist_comm (p (n + 1)) (z (n + 1))]
   obtain ⟨y, hy⟩ := shadow_of_refinement hF.continuous z (by positivity : 0 < B + 1) he heR
     (fun n => (hzF n).le) (fun w b hb hbe hwz hw =>
       improve_orbit hB hb (by
-        calc
-          (B + 1) * b ≤ (B + 1) * e := by gcongr
-          _ ≤ R / 4 := by linarith [mul_nonneg (by positivity : 0 ≤ B + 1) he.le])
+        linarith [mul_le_mul_of_nonneg_left hbe (by positivity : 0 ≤ B + 1),
+          mul_pos (by positivity : 0 < B + 1) he])
         hη hηB z p w hp hback (fun n => (hzp n).trans_le (min_le_left _ _)) hzq
         hwz hw hsplit hFG hlin)
-  exact ⟨y, fun n => (hy n).trans_lt heδ⟩
+  exact ⟨y, fun n => (hy n).trans_lt
+    ((heRδ.trans (min_le_right _ _)).trans_lt (half_lt_self hδ))⟩
 
 end HyperbolicShadowingProblem
 end Dynamics

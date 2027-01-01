@@ -16,6 +16,15 @@ Principal bundles and connections, curvature two-forms and the Bianchi identity,
 - [Lifting a principal bundle through a central circle extension](circle-central-extension-lifting-obstruction.md)
 - [Pontryagin classes via Chern–Weil theory](pontryagin-classes-via-chern-weil.md)
 - [Euler class via the Pfaffian in Chern–Weil theory](euler-class-and-pfaffian.md)
+- [Chern’s angular form on the unit tangent bundle](chern-angular-form.md)
+- [Transgressing the Euler form along the sphere projection](chern-angular-differential.md)
+- [Fibre integral of Chern’s angular form](chern-angular-fibre.md)
+- [A tangent field with finitely many nondegenerate zeros](tangent-field-with-nondegenerate-zeros.md)
+- [Local index from the direction of a tangent field](local-index-of-a-tangent-field.md)
+- [Euler integral on the complement of small balls](euler-integral-outside-small-balls.md)
+- [Shrinking-sphere integral at a zero of a tangent field](shrinking-sphere-index.md)
+- [Poincaré–Hopf index sum in even dimension](poincare-hopf-index-sum.md)
+- [Euler form and Gaussian curvature of a surface](surface-euler-form.md)
 - [Generalized Gauss–Bonnet–Chern theorem](gauss-bonnet-chern-theorem.md)
 
 ## Sources

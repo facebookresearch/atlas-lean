@@ -107,11 +107,18 @@ $o_1, \dots, o_{t+1}$ are the time $t$ and $x_0, \dots, x_t$ here. -/
 def emitPathSum (i : S) (γ : O) (t : ℕ) (m : S) : ℝ :=
   ∑ z : Fin (t + 1) → S, if z (Fin.last t) = m then pathProb h x t z * pEmit t x z i γ else 0
 
+-- What the step from the state `n` at time `t` to the state `m` at time `t + 1` adds to the number
+-- of `i → j` transitions (`transInc`) and to the number of emissions of `γ` from `i` (`emitInc`).
+private def transInc (i j : S) (_ : ℕ) (n m : S) : ℝ := if n = i ∧ m = j then 1 else 0
+
+private def emitInc (i : S) (γ : O) (t : ℕ) (_ m : S) : ℝ :=
+  (if i = m then 1 else 0) * (if γ = x (t + 1) then 1 else 0)
+
 omit [Fintype S] [DecidableEq O] in
 private theorem pTrans_snoc (t : ℕ) (z : Fin (t + 1) → S) (s i j : S) :
     pTrans (t + 1) (Fin.snoc z s : Fin (t + 2) → S) i j =
-      pTrans t z i j + if z (Fin.last t) = i ∧ s = j then 1 else 0 := by
-  rw [pTrans, pTrans, Fin.sum_univ_castSucc]
+      pTrans t z i j + transInc i j t (z (Fin.last t)) s := by
+  rw [pTrans, pTrans, Fin.sum_univ_castSucc, transInc]
   congr 1
   · refine Finset.sum_congr rfl fun k _ => ?_
     rw [Fin.succ_castSucc, Fin.snoc_castSucc, Fin.snoc_castSucc]
@@ -120,12 +127,46 @@ private theorem pTrans_snoc (t : ℕ) (z : Fin (t + 1) → S) (s i j : S) :
 omit [Fintype S] in
 private theorem pEmit_snoc (t : ℕ) (z : Fin (t + 1) → S) (s i : S) (γ : O) :
     pEmit (t + 1) x (Fin.snoc z s : Fin (t + 2) → S) i γ =
-      pEmit t x z i γ + (if i = s then 1 else 0) * (if γ = x (t + 1) then 1 else 0) := by
-  rw [pEmit, pEmit, Fin.sum_univ_castSucc, ite_zero_mul_ite_zero, mul_one]
+      pEmit t x z i γ + emitInc x i γ t (z (Fin.last t)) s := by
+  rw [pEmit, pEmit, Fin.sum_univ_castSucc, emitInc, ite_zero_mul_ite_zero, mul_one]
   congr 1
   · simp [Fin.snoc_castSucc]
   · rw [Fin.snoc_last, Fin.val_last]
     exact if_congr ⟨fun h => ⟨h.1.symm, h.2.symm⟩, fun h => ⟨h.1.symm, h.2.symm⟩⟩ rfl rfl
+
+-- The forward recurrence of both path sums. If, for every path `z` up to time `t` and every state
+-- `s`, the count `c` of `z` extended by `s` is the count `c'` of `z` plus the increment `d` of the
+-- last step, then the sum of weight times `c` over the paths ending in `m` comes from the forward
+-- variables at time `t` and the sums of weight times `c'`.
+omit [DecidableEq O] in
+private theorem sum_pathProb_mul_snoc {t : ℕ} {c : (Fin (t + 2) → S) → ℝ}
+    {c' : (Fin (t + 1) → S) → ℝ} {d : S → S → ℝ}
+    (hc : ∀ z s, c (Fin.snoc z s) = c' z + d (z (Fin.last t)) s) (m : S) :
+    (∑ z, if z (Fin.last (t + 1)) = m then pathProb h x (t + 1) z * c z else 0) =
+      ∑ n, (forward h x t n * d n m +
+        ∑ z, if z (Fin.last t) = n then pathProb h x t z * c' z else 0) *
+          h.trans n m * h.emit m (x (t + 1)) := by
+  rw [sum_snoc]
+  simp only [Fin.snoc_last, pathProb_snoc, hc, forward_eq, Finset.sum_mul,
+    ← Finset.sum_add_distrib, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun z _ => ?_
+  rw [Finset.sum_eq_single (z (Fin.last t)) (fun n _ hn => by simp [hn.symm]) (by simp)]
+  simp only [ite_true]
+  ring
+
+omit [DecidableEq O] in
+private theorem transPathSum_succ' (i j : S) (t : ℕ) (m : S) :
+    transPathSum h x i j (t + 1) m =
+      ∑ n, (forward h x t n * transInc i j t n m + transPathSum h x i j t n) *
+        h.trans n m * h.emit m (x (t + 1)) :=
+  sum_pathProb_mul_snoc h x (fun z s => pTrans_snoc t z s i j) m
+
+private theorem emitPathSum_succ' (i : S) (γ : O) (t : ℕ) (m : S) :
+    emitPathSum h x i γ (t + 1) m =
+      ∑ n, (forward h x t n * emitInc x i γ t n m + emitPathSum h x i γ t n) *
+        h.trans n m * h.emit m (x (t + 1)) :=
+  sum_pathProb_mul_snoc h x (fun z s => pEmit_snoc x t z s i γ) m
 
 omit [DecidableEq O] in
 theorem transPathSum_zero (i j m : S) : transPathSum h x i j 0 m = 0 := by
@@ -136,32 +177,8 @@ theorem transPathSum_succ (i j : S) (t : ℕ) (m : S) :
     transPathSum h x i j (t + 1) m =
       forward h x t i * h.trans i m * h.emit m (x (t + 1)) * (if m = j then 1 else 0) +
         ∑ n, transPathSum h x i j t n * h.trans n m * h.emit m (x (t + 1)) := by
-  have hL : transPathSum h x i j (t + 1) m = ∑ z : Fin (t + 1) → S,
-      pathProb h x t z * h.trans (z (Fin.last t)) m * h.emit m (x (t + 1)) *
-        (pTrans t z i j + if z (Fin.last t) = i ∧ m = j then 1 else 0) := by
-    rw [transPathSum, sum_snoc]
-    refine Finset.sum_congr rfl fun z _ => ?_
-    simp only [Fin.snoc_last, pathProb_snoc, pTrans_snoc]
-    rw [Finset.sum_ite_eq']
-    simp
-  have hR : ∑ n, transPathSum h x i j t n * h.trans n m * h.emit m (x (t + 1)) =
-      ∑ z : Fin (t + 1) → S, pathProb h x t z * pTrans t z i j * h.trans (z (Fin.last t)) m *
-        h.emit m (x (t + 1)) := by
-    simp only [transPathSum, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun z _ => ?_
-    simp only [ite_mul, zero_mul]
-    rw [Finset.sum_ite_eq]
-    simp
-  have hF : forward h x t i * h.trans i m * h.emit m (x (t + 1)) * (if m = j then 1 else 0) =
-      ∑ z : Fin (t + 1) → S, if z (Fin.last t) = i then
-        pathProb h x t z * h.trans i m * h.emit m (x (t + 1)) * (if m = j then 1 else 0)
-      else 0 := by
-    rw [forward_eq]
-    simp only [Finset.sum_mul, ite_mul, zero_mul]
-  rw [hL, hR, hF, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun z _ => ?_
-  by_cases hz : z (Fin.last t) = i <;> by_cases hm : m = j <;> simp [hz, hm] <;> ring
+  simp only [transPathSum_succ', transInc, add_mul, Finset.sum_add_distrib, ite_and, mul_ite,
+    mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 theorem emitPathSum_zero (i : S) (γ : O) (m : S) :
     emitPathSum h x i γ 0 m =
@@ -178,48 +195,20 @@ theorem emitPathSum_succ (i : S) (γ : O) (t : ℕ) (m : S) :
     emitPathSum h x i γ (t + 1) m =
       forward h x (t + 1) m * (if i = m then 1 else 0) * (if γ = x (t + 1) then 1 else 0) +
         ∑ n, emitPathSum h x i γ t n * h.trans n m * h.emit m (x (t + 1)) := by
-  have hL : emitPathSum h x i γ (t + 1) m = ∑ z : Fin (t + 1) → S,
-      pathProb h x t z * h.trans (z (Fin.last t)) m * h.emit m (x (t + 1)) *
-        (pEmit t x z i γ + (if i = m then 1 else 0) * (if γ = x (t + 1) then 1 else 0)) := by
-    rw [emitPathSum, sum_snoc]
-    refine Finset.sum_congr rfl fun z _ => ?_
-    simp only [Fin.snoc_last, pathProb_snoc, pEmit_snoc]
-    rw [Finset.sum_ite_eq']
-    simp
-  have hR : ∑ n, emitPathSum h x i γ t n * h.trans n m * h.emit m (x (t + 1)) =
-      ∑ z : Fin (t + 1) → S, pathProb h x t z * pEmit t x z i γ * h.trans (z (Fin.last t)) m *
-        h.emit m (x (t + 1)) := by
-    simp only [emitPathSum, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun z _ => ?_
-    simp only [ite_mul, zero_mul]
-    rw [Finset.sum_ite_eq]
-    simp
-  have hF : forward h x (t + 1) m = ∑ z : Fin (t + 1) → S,
-      pathProb h x t z * h.trans (z (Fin.last t)) m * h.emit m (x (t + 1)) := by
-    rw [forward_eq, sum_snoc]
-    refine Finset.sum_congr rfl fun z _ => ?_
-    simp only [Fin.snoc_last, pathProb_snoc]
-    rw [Finset.sum_ite_eq']
-    simp
-  rw [hL, hR, hF, Finset.sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun z _ => by ring
+  simp only [emitPathSum_succ', emitInc, forward, add_mul, Finset.sum_add_distrib, Finset.sum_mul]
+  exact congrArg (· + _) (Finset.sum_congr rfl fun n _ => by ring)
 
 omit [DecidableEq O] in
 theorem sum_transPathSum (i j : S) (T : ℕ) :
     ∑ m, transPathSum h x i j T m = ∑ z : Fin (T + 1) → S, pathProb h x T z * pTrans T z i j := by
   simp only [transPathSum]
   rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun z _ => ?_
-  rw [Finset.sum_ite_eq]
   simp
 
 theorem sum_emitPathSum (i : S) (γ : O) (T : ℕ) :
     ∑ m, emitPathSum h x i γ T m = ∑ z : Fin (T + 1) → S, pathProb h x T z * pEmit T x z i γ := by
   simp only [emitPathSum]
   rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun z _ => ?_
-  rw [Finset.sum_ite_eq]
   simp
 
 end PathSums
@@ -404,150 +393,51 @@ noncomputable def scaledEmitBack (i : S) (γ : O) : ℕ → ℕ → S → ℝ
           (∑ j', h.trans m j' * h.emit j' (x (t + 1)) * scaledBackward h x k (t + 1) j') *
             (if i = m then 1 else 0) * (if γ = x t then 1 else 0))
 
--- The unscaled backward counts: the same recursions with the backward variables and no scaling.
-private def transBack (i j : S) : ℕ → ℕ → S → ℝ
+-- The unscaled backward counts for the increment `d`: the weight of the next `k` observations times
+-- the sum of `d` over the `k` steps after time `t`, summed over the paths from the state `m`.
+private def countBack (d : ℕ → S → S → ℝ) : ℕ → ℕ → S → ℝ
   | 0, _, _ => 0
-  | k + 1, t, m =>
-      backward h x k (t + 1) j * h.trans m j * h.emit j (x (t + 1)) * (if i = m then 1 else 0) +
-        ∑ n, h.trans m n * transBack i j k (t + 1) n * h.emit n (x (t + 1))
+  | k + 1, t, m => ∑ n, h.trans m n * h.emit n (x (t + 1)) *
+      (backward h x k (t + 1) n * d t m n + countBack d k (t + 1) n)
 
-private def emitBack (i : S) (γ : O) : ℕ → ℕ → S → ℝ
-  | 0, t, _m => (if i = _m then 1 else 0) * (if γ = x t then 1 else 0)
-  | k + 1, t, m =>
-      ∑ n, h.emit n (x (t + 1)) * h.trans m n * emitBack i γ k (t + 1) n +
-        backward h x (k + 1) t m * (if i = m then 1 else 0) * (if γ = x t then 1 else 0)
-
--- The part of `emitBack` that counts the emissions after the first time.
-private def emitRest (i : S) (γ : O) : ℕ → ℕ → S → ℝ
-  | 0, _, _ => 0
-  | k + 1, t, m => ∑ n, h.emit n (x (t + 1)) * h.trans m n * emitBack h x i γ k (t + 1) n
-
-private theorem emitBack_eq_emitRest (i : S) (γ : O) : ∀ k t m,
-    emitBack h x i γ k t m =
-      emitRest h x i γ k t m + backward h x k t m * (if i = m then 1 else 0) *
-        (if γ = x t then 1 else 0)
-  | 0, t, m => by simp [emitBack, emitRest, backward]
-  | k + 1, t, m => rfl
-
-omit [DecidableEq O] in
-private theorem transMix (i j : S) : ∀ k t,
-    ∑ m, (transPathSum h x i j t m * backward h x k t m +
-        forward h x t m * transBack h x i j k t m) =
-      ∑ m, transPathSum h x i j (t + k) m
-  | 0, t => by simp [backward, transBack]
+-- If `P` satisfies the forward recurrence with increment `d` at every time and state, then the
+-- counts up to time `t` and those of the `k` steps after it add up to those up to time `t + k`.
+omit [DecidableEq S] [DecidableEq O] in
+private theorem sum_countBack (d : ℕ → S → S → ℝ) (P : ℕ → S → ℝ)
+    (hP : ∀ t m, P (t + 1) m =
+      ∑ n, (forward h x t n * d t n m + P t n) * h.trans n m * h.emit m (x (t + 1))) :
+    ∀ k t, ∑ m, (P t m * backward h x k t m + forward h x t m * countBack h x d k t m) =
+      ∑ m, P (t + k) m
+  | 0, t => by simp [backward, countBack]
   | k + 1, t => by
-      rw [show t + (k + 1) = t + 1 + k by omega, ← transMix i j k (t + 1)]
-      have p1 : ∑ m, transPathSum h x i j t m *
-            ∑ n, h.trans m n * h.emit n (x (t + 1)) * backward h x k (t + 1) n =
-          ∑ n, (∑ m, transPathSum h x i j t m * h.trans m n * h.emit n (x (t + 1))) *
-            backward h x k (t + 1) n := by
-        simp only [Finset.mul_sum, Finset.sum_mul]
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun m _ => by ring
-      have p2 : ∑ m, forward h x t m * (backward h x k (t + 1) j * h.trans m j *
-            h.emit j (x (t + 1)) * (if i = m then 1 else 0)) =
-          ∑ n, forward h x t i * h.trans i n * h.emit n (x (t + 1)) * (if n = j then 1 else 0) *
-            backward h x k (t + 1) n := by
-        simp only [mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
-          Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-        ring
-      have p3 : ∑ m, forward h x t m *
-            ∑ n, h.trans m n * transBack h x i j k (t + 1) n * h.emit n (x (t + 1)) =
-          ∑ n, (∑ m, forward h x t m * h.trans m n) * h.emit n (x (t + 1)) *
-            transBack h x i j k (t + 1) n := by
-        simp only [Finset.mul_sum, Finset.sum_mul]
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun m _ => by ring
-      calc ∑ m, (transPathSum h x i j t m * backward h x (k + 1) t m +
-              forward h x t m * transBack h x i j (k + 1) t m)
-          = ∑ m, transPathSum h x i j t m *
-                ∑ n, h.trans m n * h.emit n (x (t + 1)) * backward h x k (t + 1) n +
-              (∑ m, forward h x t m * (backward h x k (t + 1) j * h.trans m j *
-                h.emit j (x (t + 1)) * (if i = m then 1 else 0)) +
-              ∑ m, forward h x t m *
-                ∑ n, h.trans m n * transBack h x i j k (t + 1) n * h.emit n (x (t + 1))) := by
-            simp only [backward, transBack, mul_add, Finset.sum_add_distrib]
-        _ = ∑ n, (forward h x t i * h.trans i n * h.emit n (x (t + 1)) * (if n = j then 1 else 0) +
-                ∑ m, transPathSum h x i j t m * h.trans m n * h.emit n (x (t + 1))) *
-                backward h x k (t + 1) n +
-              ∑ n, (∑ m, forward h x t m * h.trans m n) * h.emit n (x (t + 1)) *
-                transBack h x i j k (t + 1) n := by
-            rw [p1, p2, p3, ← add_assoc, ← Finset.sum_add_distrib]
-            congr 1
-            exact Finset.sum_congr rfl fun n _ => by ring
-        _ = ∑ m, (transPathSum h x i j (t + 1) m * backward h x k (t + 1) m +
-              forward h x (t + 1) m * transBack h x i j k (t + 1) m) := by
-            simp only [transPathSum_succ, forward, Finset.sum_add_distrib]
-
-private theorem emitMix (i : S) (γ : O) : ∀ k t,
-    ∑ m, (emitPathSum h x i γ t m * backward h x k t m + forward h x t m * emitRest h x i γ k t m) =
-      ∑ m, emitPathSum h x i γ (t + k) m
-  | 0, t => by simp [backward, emitRest]
-  | k + 1, t => by
-      rw [show t + (k + 1) = t + 1 + k by omega, ← emitMix i γ k (t + 1)]
-      have p1 : ∑ m, emitPathSum h x i γ t m *
-            ∑ n, h.trans m n * h.emit n (x (t + 1)) * backward h x k (t + 1) n =
-          ∑ n, (∑ m, emitPathSum h x i γ t m * h.trans m n * h.emit n (x (t + 1))) *
-            backward h x k (t + 1) n := by
-        simp only [Finset.mul_sum, Finset.sum_mul]
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun m _ => by ring
-      have p2 : ∑ m, forward h x t m *
-            ∑ n, h.emit n (x (t + 1)) * h.trans m n * emitBack h x i γ k (t + 1) n =
-          ∑ n, (∑ m, forward h x t m * h.trans m n) * h.emit n (x (t + 1)) *
-            (if i = n then 1 else 0) * (if γ = x (t + 1) then 1 else 0) *
-              backward h x k (t + 1) n +
-            ∑ n, (∑ m, forward h x t m * h.trans m n) * h.emit n (x (t + 1)) *
-              emitRest h x i γ k (t + 1) n := by
-        simp only [emitBack_eq_emitRest h x i γ k (t + 1), Finset.mul_sum, Finset.sum_mul,
-          ← Finset.sum_add_distrib]
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun m _ => by ring
-      calc ∑ m, (emitPathSum h x i γ t m * backward h x (k + 1) t m +
-              forward h x t m * emitRest h x i γ (k + 1) t m)
-          = ∑ m, emitPathSum h x i γ t m *
-                ∑ n, h.trans m n * h.emit n (x (t + 1)) * backward h x k (t + 1) n +
-              ∑ m, forward h x t m *
-                ∑ n, h.emit n (x (t + 1)) * h.trans m n * emitBack h x i γ k (t + 1) n := by
-            simp only [backward, emitRest, Finset.sum_add_distrib]
-        _ = ∑ n, ((∑ m, forward h x t m * h.trans m n) * h.emit n (x (t + 1)) *
-                (if i = n then 1 else 0) * (if γ = x (t + 1) then 1 else 0) +
-                ∑ m, emitPathSum h x i γ t m * h.trans m n * h.emit n (x (t + 1))) *
-                backward h x k (t + 1) n +
-              ∑ n, (∑ m, forward h x t m * h.trans m n) * h.emit n (x (t + 1)) *
-                emitRest h x i γ k (t + 1) n := by
-            rw [p1, p2, ← add_assoc]
-            congr 1
-            rw [← Finset.sum_add_distrib]
-            exact Finset.sum_congr rfl fun n _ => by ring
-        _ = ∑ m, (emitPathSum h x i γ (t + 1) m * backward h x k (t + 1) m +
-              forward h x (t + 1) m * emitRest h x i γ k (t + 1) m) := by
-            simp only [emitPathSum_succ, forward, Finset.sum_add_distrib]
-
-omit [DecidableEq O] in
-private theorem sum_transBack (i j : S) (T : ℕ) :
-    ∑ m, transBack h x i j T 0 m * h.init m * h.emit m (x 0) =
-      ∑ m, transPathSum h x i j T m := by
-  have := transMix h x i j T 0
-  rw [zero_add] at this
-  rw [← this]
-  refine Finset.sum_congr rfl fun m _ => ?_
-  rw [transPathSum_zero]
-  simp only [forward]
-  ring
-
-private theorem sum_emitBack (i : S) (γ : O) (T : ℕ) :
-    ∑ m, emitBack h x i γ T 0 m * h.init m * h.emit m (x 0) =
-      ∑ m, emitPathSum h x i γ T m := by
-  have := emitMix h x i γ T 0
-  rw [zero_add] at this
-  rw [← this]
-  refine Finset.sum_congr rfl fun m _ => ?_
-  rw [emitBack_eq_emitRest, emitPathSum_zero]
-  simp only [forward]
-  ring
+      rw [show t + (k + 1) = t + 1 + k by omega, ← sum_countBack d P hP k (t + 1)]
+      simp only [hP, backward, countBack, forward, Finset.mul_sum, Finset.sum_mul,
+        ← Finset.sum_add_distrib]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun m _ => by ring
 
 variable {h x} {T : ℕ}
+
+-- One step of the scaled backward sweep. If the backward variables at time `t + 1` have a nonzero
+-- sum and the scaled ones are their quotients by this sum, then the sums over `j` that the sweep
+-- normalizes are the quotients by it of the backward variables at time `t`, and the normalizing
+-- factors multiply.
+omit [DecidableEq S] [DecidableEq O] in
+private theorem scaledBackward_step {k t : ℕ} (hk : ∑ i, backward h x k (t + 1) i ≠ 0)
+    (ih : ∀ m, scaledBackward h x k (t + 1) m =
+      (∑ i, backward h x k (t + 1) i)⁻¹ * backward h x k (t + 1) m) :
+    (∀ m, ∑ j, h.trans m j * h.emit j (x (t + 1)) * scaledBackward h x k (t + 1) j =
+      (∑ i, backward h x k (t + 1) i)⁻¹ * backward h x (k + 1) t m) ∧
+    (∑ i, backward h x (k + 1) t i)⁻¹ =
+      (∑ i, ∑ j, h.trans i j * h.emit j (x (t + 1)) * scaledBackward h x k (t + 1) j)⁻¹ *
+        (∑ i, backward h x k (t + 1) i)⁻¹ := by
+  have hbar : ∀ m, ∑ j, h.trans m j * h.emit j (x (t + 1)) * scaledBackward h x k (t + 1) j =
+      (∑ i, backward h x k (t + 1) i)⁻¹ * backward h x (k + 1) t m := fun m => by
+    simp only [ih, backward, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  refine ⟨hbar, ?_⟩
+  simp only [hbar]
+  rw [← Finset.mul_sum, mul_inv, inv_inv, mul_right_comm, mul_inv_cancel₀ hk, one_mul]
 
 omit [DecidableEq S] [DecidableEq O] in
 theorem scaledBackward_eq (hβ : ∀ k t, k + t = T → ∑ i, backward h x k t i ≠ 0) :
@@ -556,98 +446,73 @@ theorem scaledBackward_eq (hβ : ∀ k t, k + t = T → ∑ i, backward h x k t 
   | 0, t, _, m => by simp [scaledBackward, backward]
   | k + 1, t, hkt, m => by
       have hkt' : k + (t + 1) = T := by omega
-      have hbar : ∀ m', ∑ j, h.trans m' j * h.emit j (x (t + 1)) * scaledBackward h x k (t + 1) j =
-          (∑ i, backward h x k (t + 1) i)⁻¹ * backward h x (k + 1) t m' := by
-        intro m'
-        simp only [scaledBackward_eq hβ k (t + 1) hkt', backward, Finset.mul_sum]
-        exact Finset.sum_congr rfl fun j _ => by ring
-      rw [scaledBackward]
-      simp only [hbar]
-      rw [← Finset.mul_sum, mul_inv, inv_inv]
-      calc (∑ i, backward h x k (t + 1) i) * (∑ i, backward h x (k + 1) t i)⁻¹ *
-            ((∑ i, backward h x k (t + 1) i)⁻¹ * backward h x (k + 1) t m)
-          = (∑ i, backward h x (k + 1) t i)⁻¹ * backward h x (k + 1) t m *
-              ((∑ i, backward h x k (t + 1) i) * (∑ i, backward h x k (t + 1) i)⁻¹) := by ring
-        _ = _ := by rw [mul_inv_cancel₀ (hβ k (t + 1) hkt'), mul_one]
-
-omit [DecidableEq S] [DecidableEq O] in
-private theorem sum_trans_scaledBackward (hβ : ∀ k t, k + t = T → ∑ i, backward h x k t i ≠ 0)
-    (k t : ℕ) (hkt : k + 1 + t = T) (m : S) :
-    ∑ j, h.trans m j * h.emit j (x (t + 1)) * scaledBackward h x k (t + 1) j =
-      (∑ i, backward h x k (t + 1) i)⁻¹ * backward h x (k + 1) t m := by
-  simp only [scaledBackward_eq hβ k (t + 1) (by omega), backward, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun j _ => by ring
+      obtain ⟨hbar, hD⟩ := scaledBackward_step (hβ k (t + 1) hkt') (scaledBackward_eq hβ k _ hkt')
+      rw [scaledBackward, hD, hbar, mul_assoc]
 
 omit [DecidableEq S] [DecidableEq O] in
 theorem inv_sum_backward_succ (hβ : ∀ k t, k + t = T → ∑ i, backward h x k t i ≠ 0) (k t : ℕ)
     (hkt : k + 1 + t = T) :
     (∑ i, backward h x (k + 1) t i)⁻¹ =
       (∑ i, ∑ j, h.trans i j * h.emit j (x (t + 1)) * scaledBackward h x k (t + 1) j)⁻¹ *
-        (∑ i, backward h x k (t + 1) i)⁻¹ := by
-  simp only [sum_trans_scaledBackward hβ k t hkt]
-  rw [← Finset.mul_sum, mul_inv, inv_inv]
-  calc (∑ i, backward h x (k + 1) t i)⁻¹
-      = (∑ i, backward h x (k + 1) t i)⁻¹ *
-          ((∑ i, backward h x k (t + 1) i) * (∑ i, backward h x k (t + 1) i)⁻¹) := by
-        rw [mul_inv_cancel₀ (hβ k (t + 1) (by omega)), mul_one]
-    _ = _ := by ring
+        (∑ i, backward h x k (t + 1) i)⁻¹ :=
+  (scaledBackward_step (hβ k (t + 1) (by omega)) (scaledBackward_eq hβ k _ (by omega))).2
 
 omit [DecidableEq O] in
 private theorem scaledTransBack_eq (hβ : ∀ k t, k + t = T → ∑ i, backward h x k t i ≠ 0)
     (i j : S) : ∀ k t, k + t = T → ∀ m, scaledTransBack h x i j k t m =
-      (∑ i', backward h x k t i')⁻¹ * transBack h x i j k t m
-  | 0, t, _, m => by simp [scaledTransBack, transBack]
+      (∑ i', backward h x k t i')⁻¹ * countBack h x (transInc i j) k t m
+  | 0, t, _, m => by simp [scaledTransBack, countBack]
   | k + 1, t, hkt, m => by
       have hkt' : k + (t + 1) = T := by omega
-      rw [scaledTransBack, transBack]
-      simp only [sum_trans_scaledBackward hβ k t hkt]
-      simp only [scaledTransBack_eq hβ i j k (t + 1) hkt', scaledBackward_eq hβ k (t + 1) hkt']
-      have hs : ∑ n, h.trans m n * ((∑ i', backward h x k (t + 1) i')⁻¹ *
-            transBack h x i j k (t + 1) n) * h.emit n (x (t + 1)) =
-          (∑ i', backward h x k (t + 1) i')⁻¹ *
-            ∑ n, h.trans m n * transBack h x i j k (t + 1) n * h.emit n (x (t + 1)) := by
-        rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun n _ => by ring
-      rw [hs, ← Finset.mul_sum, mul_inv, inv_inv]
-      have hc := mul_inv_cancel₀ (hβ k (t + 1) hkt')
-      linear_combination ((∑ i', backward h x (k + 1) t i')⁻¹ *
-        (backward h x k (t + 1) j * h.trans m j * h.emit j (x (t + 1)) * (if i = m then 1 else 0) +
-          ∑ n, h.trans m n * transBack h x i j k (t + 1) n * h.emit n (x (t + 1)))) * hc
+      rw [scaledTransBack, inv_sum_backward_succ hβ k t hkt, mul_assoc (_ : ℝ)⁻¹]
+      congr 1
+      simp only [scaledTransBack_eq hβ i j k _ hkt', scaledBackward_eq hβ k _ hkt', countBack,
+        transInc, mul_add, Finset.sum_add_distrib, Finset.mul_sum]
+      congr 1
+      · by_cases hi : i = m
+        · simp [hi]
+          ring
+        · simp [hi, Ne.symm hi]
+      · exact Finset.sum_congr rfl fun n _ => by ring
 
 private theorem scaledEmitBack_eq (hβ : ∀ k t, k + t = T → ∑ i, backward h x k t i ≠ 0)
     (i : S) (γ : O) : ∀ k t, k + t = T → ∀ m, scaledEmitBack h x i γ k t m =
-      (∑ i', backward h x k t i')⁻¹ * emitBack h x i γ k t m
-  | 0, t, _, m => by simp [scaledEmitBack, emitBack, scaledBackward, backward]
+      (∑ i', backward h x k t i')⁻¹ * (countBack h x (emitInc x i γ) k t m +
+        backward h x k t m * (if i = m then 1 else 0) * (if γ = x t then 1 else 0))
+  | 0, t, _, m => by simp [scaledEmitBack, countBack, scaledBackward, backward]
   | k + 1, t, hkt, m => by
       have hkt' : k + (t + 1) = T := by omega
-      rw [scaledEmitBack, emitBack]
-      simp only [sum_trans_scaledBackward hβ k t hkt]
-      simp only [scaledEmitBack_eq hβ i γ k (t + 1) hkt']
-      have hs : ∑ n, h.emit n (x (t + 1)) * h.trans m n * ((∑ i', backward h x k (t + 1) i')⁻¹ *
-            emitBack h x i γ k (t + 1) n) =
-          (∑ i', backward h x k (t + 1) i')⁻¹ *
-            ∑ n, h.emit n (x (t + 1)) * h.trans m n * emitBack h x i γ k (t + 1) n := by
-        rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun n _ => by ring
-      rw [hs, ← Finset.mul_sum, mul_inv, inv_inv]
-      have hc := mul_inv_cancel₀ (hβ k (t + 1) hkt')
-      linear_combination ((∑ i', backward h x (k + 1) t i')⁻¹ *
-        (∑ n, h.emit n (x (t + 1)) * h.trans m n * emitBack h x i γ k (t + 1) n +
-          backward h x (k + 1) t m * (if i = m then 1 else 0) * (if γ = x t then 1 else 0))) * hc
+      obtain ⟨hbar, hD⟩ := scaledBackward_step (hβ k (t + 1) hkt') (scaledBackward_eq hβ k _ hkt')
+      rw [scaledEmitBack, hD, hbar, mul_assoc (_ : ℝ)⁻¹ (_ : ℝ)⁻¹, countBack]
+      congr 1
+      rw [mul_add, Finset.mul_sum]
+      congr 1
+      · refine Finset.sum_congr rfl fun n _ => ?_
+        rw [scaledEmitBack_eq hβ i γ k _ hkt', emitInc]
+        ring
+      · ring
 
 omit [DecidableEq O] in
 theorem sum_scaledTransBack (hβ : ∀ k t, k + t = T → ∑ i, backward h x k t i ≠ 0) (i j : S) :
     ∑ m, scaledTransBack h x i j T 0 m * h.init m * h.emit m (x 0) =
       (∑ i', backward h x T 0 i')⁻¹ * ∑ m, transPathSum h x i j T m := by
-  rw [← sum_transBack, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun m _ => by rw [scaledTransBack_eq hβ i j T 0 rfl]; ring
+  have hc := sum_countBack h x _ _ (transPathSum_succ' h x i j) T 0
+  rw [zero_add] at hc
+  rw [← hc, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [scaledTransBack_eq hβ i j T 0 rfl, transPathSum_zero, forward]
+  ring
 
 theorem sum_scaledEmitBack (hβ : ∀ k t, k + t = T → ∑ i, backward h x k t i ≠ 0) (i : S)
     (γ : O) :
     ∑ m, scaledEmitBack h x i γ T 0 m * h.init m * h.emit m (x 0) =
       (∑ i', backward h x T 0 i')⁻¹ * ∑ m, emitPathSum h x i γ T m := by
-  rw [← sum_emitBack, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun m _ => by rw [scaledEmitBack_eq hβ i γ T 0 rfl]; ring
+  have hc := sum_countBack h x _ _ (emitPathSum_succ' h x i γ) T 0
+  rw [zero_add] at hc
+  rw [← hc, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [scaledEmitBack_eq hβ i γ T 0 rfl, emitPathSum_zero, forward]
+  ring
 
 end Backward
 
@@ -991,20 +856,25 @@ private theorem sum_card_pred_le (pred : S → Finset S) (Qmax : ℕ)
       ≤ Finset.univ.card • Qmax := Finset.sum_le_card_nsmul _ _ _ fun n _ => hQ n
     _ = Fintype.card S * Qmax := by simp
 
--- The arithmetic behind both bounds: with `E ≤ N Q_max`, `1 ≤ Q` and `1 ≤ Q_max`, each of `N`, `E`,
--- `Q E` and `Q N` is at most `N Q Q_max`.
-private theorem le_mul_mul_of_le {N E Q Qmax : ℕ} (hE : E ≤ N * Qmax) (hQ1 : 1 ≤ Qmax)
-    (hP : 1 ≤ Q) : N ≤ N * Q * Qmax ∧ E ≤ N * Q * Qmax ∧ Q * E ≤ N * Q * Qmax ∧
-      Q * N ≤ N * Q * Qmax := by
-  refine ⟨?_, le_trans hE ?_, ?_, ?_⟩
-  · calc N = N * 1 * 1 := by ring
-      _ ≤ N * Q * Qmax := by gcongr
-  · calc N * Qmax = N * 1 * Qmax := by ring
-      _ ≤ N * Q * Qmax := by gcongr
-  · calc Q * E ≤ Q * (N * Qmax) := by gcongr
-      _ = N * Q * Qmax := by ring
-  · calc Q * N = N * Q * 1 := by ring
-      _ ≤ N * Q * Qmax := by gcongr
+-- The arithmetic behind both bounds. If each of the `N` states is a predecessor of at most `Q_max`
+-- states, `1 ≤ Q_max` and `1 ≤ Q`, then `N` and `Q N` are at most `N Q Q_max`, and a time step
+-- with `Q` tracked pairs, at `c` operations per entry besides its sum, costs at most
+-- `(5 + c) N Q Q_max`.
+omit [DecidableEq O] in
+private theorem step_cost_le (pred : S → Finset S) {Q Qmax : ℕ}
+    (hQ : ∀ n, (Finset.univ.filter fun m => n ∈ pred m).card ≤ Qmax) (hQ1 : 1 ≤ Qmax)
+    (hP : 1 ≤ Q) :
+    Fintype.card S ≤ Fintype.card S * Q * Qmax ∧
+      Q * Fintype.card S ≤ Fintype.card S * Q * Qmax ∧
+      ∀ c, 2 * ∑ m, (pred m).card + Fintype.card S +
+        Q * (2 * ∑ m, (pred m).card + c * Fintype.card S) ≤
+          (5 + c) * (Fintype.card S * Q * Qmax) := by
+  have hE := sum_card_pred_le pred Qmax hQ
+  have h1 : Fintype.card S * 1 * 1 ≤ Fintype.card S * Q * Qmax := by gcongr
+  have h2 : Fintype.card S * 1 * Qmax ≤ Fintype.card S * Q * Qmax := by gcongr
+  have h3 : Fintype.card S * Q * 1 ≤ Fintype.card S * Q * Qmax := by gcongr
+  have h4 : Q * ∑ m, (pred m).card ≤ Q * (Fintype.card S * Qmax) := by gcongr
+  exact ⟨by linarith, by linarith, fun c => by nlinarith [Nat.mul_le_mul_left c h3]⟩
 
 omit [DecidableEq O] in
 theorem transSweepM_time_le (pred : S → Finset S) (P : Finset (S × S)) (T Qmax : ℕ)
@@ -1012,31 +882,16 @@ theorem transSweepM_time_le (pred : S → Finset S) (P : Finset (S × S)) (T Qma
     (hP : 1 ≤ P.card) :
     (transSweepM h x pred P T).time ≤ 11 * (T + 1) * Fintype.card S * P.card * Qmax := by
   rw [transSweepM_time]
-  have hE := sum_card_pred_le pred Qmax hQ
-  set N := Fintype.card S
-  set E := ∑ m, (pred m).card
-  set Q := P.card
-  obtain ⟨h1, h2, h3, h4⟩ := le_mul_mul_of_le hE hQ1 hP
-  have hX : 2 * E + N + Q * (2 * E + 5 * N) ≤ 10 * (N * Q * Qmax) := by nlinarith
-  calc N + T * (2 * E + N + Q * (2 * E + 5 * N)) ≤ N * Q * Qmax + T * (10 * (N * Q * Qmax)) := by
-        gcongr
-    _ ≤ 11 * (T + 1) * N * Q * Qmax := by nlinarith [Nat.zero_le (T * (N * Q * Qmax))]
+  obtain ⟨h1, -, h2⟩ := step_cost_le pred hQ hQ1 hP
+  linarith [Nat.mul_le_mul_left T (h2 5), Nat.zero_le (T * (Fintype.card S * P.card * Qmax))]
 
 theorem emitSweepM_time_le (pred : S → Finset S) (P : Finset (S × O)) (T Qmax : ℕ)
     (hQ : ∀ n, (Finset.univ.filter fun m => n ∈ pred m).card ≤ Qmax) (hQ1 : 1 ≤ Qmax)
     (hP : 1 ≤ P.card) :
     (emitSweepM h x pred P T).time ≤ 12 * (T + 1) * Fintype.card S * P.card * Qmax := by
   rw [emitSweepM_time]
-  have hE := sum_card_pred_le pred Qmax hQ
-  set N := Fintype.card S
-  set E := ∑ m, (pred m).card
-  set Q := P.card
-  obtain ⟨h1, h2, h3, h4⟩ := le_mul_mul_of_le hE hQ1 hP
-  have hX : 2 * E + N + Q * (2 * E + 4 * N) ≤ 9 * (N * Q * Qmax) := by nlinarith
-  have hI : N + 2 * N * Q ≤ 3 * (N * Q * Qmax) := by nlinarith
-  calc N + 2 * N * Q + T * (2 * E + N + Q * (2 * E + 4 * N))
-      ≤ 3 * (N * Q * Qmax) + T * (9 * (N * Q * Qmax)) := by gcongr
-    _ ≤ 12 * (T + 1) * N * Q * Qmax := by nlinarith [Nat.zero_le (T * (N * Q * Qmax))]
+  obtain ⟨h1, h2, h3⟩ := step_cost_le pred hQ hQ1 hP
+  linarith [Nat.mul_le_mul_left T (h3 4), Nat.zero_le (T * (Fintype.card S * P.card * Qmax))]
 
 end Time
 

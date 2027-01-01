@@ -1,5 +1,6 @@
 # Embedding domains in skew fields
 
+- [Every division ring is a domain](division-rings-are-domains.md)
 - [Ore localization of rings](ore-localization-of-rings/README.md)
 - [Kourovka Problem 1.4 (domains not embeddable in skew fields)](exists-domain-group-embeddable-not-skew.md)
 - [Free subalgebras and maximal subfields](free-subalgebras-and-maximal-subfields/README.md)

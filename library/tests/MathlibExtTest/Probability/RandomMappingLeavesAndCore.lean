@@ -74,4 +74,33 @@ example : leafLaw ({0, 1, 2, 3} : Finset V) (fun S ↦ {4} ⊆ S) = 1 ∧
     norm_num [Finset.card_insert_of_notMem]
   · rw [inclusion_law _ _ (by decide) (by decide), ite_eq_right (by decide)]
 
+-- A label outside the root set, mapped onto a root, first meets the root set at that root.
+example {α : Type*} (R : Finset α) {x a : α} (hx : x ∉ R) (ha : a ∈ R) :
+    FirstHit R (fun _ ↦ a) x a :=
+  .step hx (.stop ha)
+
+-- Relabeling by a bijection transports first entries.
+example {α β : Type*} (R : Finset α) (f : α → α) (e : α ≃ β) {x z : α} (h : FirstHit R f x z) :
+    FirstHit (R.map e.toEmbedding) (e ∘ f ∘ e.symm) (e x) (e z) :=
+  h.map e (by simp) (by simp)
+
+-- On two labels with root set {0}, the only rooted forest sends 1 to 0.
+example : Nat.card (RootedForest ({0} : Finset (Fin 2))) = 1 := by
+  simpa using card_rootedForest_mul_card ({0} : Finset (Fin 2)) (by simp)
+
+-- On a grid of mesh 1/2, the point 3/4 lies in the cell of index 1.
+example : gridIndex 2 (3 / 4) = 1 := by
+  rw [gridIndex, Nat.floor_eq_iff (by norm_num : (0 : ℝ) ≤ 2 * (3 / 4))]
+  norm_num
+
+-- A unit step on the first cell of a grid of mesh 1/2 has integral 1/2.
+example : (∫ y in Set.Ici (0 : ℝ), if gridIndex 2 y = 0 then (1 : ℝ) else 0) = 1 / 2 := by
+  simpa using integral_gridIndex 2 two_pos 1 (fun j ↦ if j = 0 then (1 : ℝ) else 0)
+    (fun j hj ↦ by simp; omega)
+
+-- Under the constant map to `0`, the orbit of `3` first meets `{0}` at `0`, so some iterate of
+-- `3` lies in `{0}`.
+example : ∃ k : ℕ, (fun _ : V ↦ (0 : V))^[k] 3 ∈ ({0} : Finset V) :=
+  FirstHit.exists_iterate_mem (z := 0) (.step (by decide) (.stop (by decide)))
+
 end MathlibExtTest.RandomMappingLeavesAndCore

@@ -23,3 +23,4 @@ The Hanf function names the obstruction cardinal as $h(\aleph_0)$ and the start 
 
 - S. Vasey, *Shelah's eventual categoricity conjecture in universal classes: part I*, arXiv:1506.07024 (v11, 2017), Conjecture 1.2 and Remark 1.3; published in *Annals of Pure and Applied Logic* (2017), <https://doi.org/10.1016/j.apal.2017.03.003>.
 - OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CHObstruction.lean#L96-L102) and [its definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CHObstruction.lean).
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

@@ -18,8 +18,6 @@ coefficient sequence `ℕ → ℕ`. Addition is the pointwise maximum (`⊔` on 
 is the max-min convolution `(g ⊗ h)ₖ = max_{i + j = k} min(gᵢ, hⱼ)`. Lunar numbers in base `b`
 are the polynomials with coefficients in `{0, …, b - 1}`; a lunar number with `n` digits is a
 digit string `a : Fin n → Fin b` whose leading digit `a (n - 1)` is nonzero (degree `n - 1`).
-Boolean polynomials are recorded by their supports `A ⊆ ℕ`: the product of two Boolean
-polynomials has support the sumset `A + B`, and `|f|` is `A.card`.
 
 The definitions follow the arXiv version of the paper (arXiv:2111.09786, titled *Irreducibility
 Over the Max-Min Semiring*), where the JIS "indecomposable" is called "irreducible" and the JIS
@@ -27,6 +25,13 @@ Over the Max-Min Semiring*), where the JIS "indecomposable" is called "irreducib
 Section 2 (Proposition 21 to Lemma 28) follow the JIS text, where `ℒ_b^n` is the set of lunar
 numbers of degree at most `n`, recorded by digit strings `Fin (n + 1) → Fin b`. Proposition 20
 (Hoeffding's inequality) is the proved `ProbabilityTheory.hoeffding_bernoulli_sum_abs_tail`.
+
+Lemma 19 is false as printed and is not stated here. It bounds by `n ^ (2 * d + 2) * 2 ^ k` the
+number of pairs of Boolean polynomials `f`, `g` of degrees `k` and `n - k` such that `f` has nonzero
+constant term and `|f ⊗ g| ≤ |f| + |g| + d`, where `|f|` is the number of nonzero coefficients. For
+`n = 65536`, `k = 1` and `d = 1/4` the bound is `2 ^ 41`. Let `f = 1 ⊕ x` and let the support of `g`
+be the union of the integer intervals `[a, b]` and `[c, 65535]` with
+`a < 16384 ≤ b < 32768 < c ≤ 49152`. Then `|f ⊗ g| = |g| + 2`, and there are `2 ^ 42` such pairs.
 -/
 module
 
@@ -45,21 +50,6 @@ namespace MetaMathlibExt
 
 open Pointwise Filter Topology
 
-/-- **Almost all max-min polynomials are indecomposable.** Fix an integer $b \ge 2$. For each
-$n$, among the polynomials of degree $n$ with coefficients in $\mathcal{B}_b = \{0, \dots, b - 1\}$,
-that is, coefficient strings $(a_0, \dots, a_n)$ with $a_n \ne 0$, the proportion of those that
-are indecomposable over the max-min semiring tends to $1$ as $n \to \infty$.
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Theorem 11
-(`jis-2025-25.2.7-thm-11`). -/
-public theorem_wanted maxMin_indecomposable_density {b : ℕ} (hb : 2 ≤ b) :
-    Tendsto (fun n : ℕ =>
-      ({a : Fin (n + 1) → Fin b | digitSeq a n ≠ 0 ∧ IsMaxMinIndecomposable (digitSeq a)}.ncard
-          : ℝ) /
-        ({a : Fin (n + 1) → Fin b | digitSeq a n ≠ 0}.ncard : ℝ))
-      atTop (𝓝 1)
-
 /-- **Monotone digit maps are lunar homomorphisms.** Let $d : \mathbb{N} \to \mathbb{N}$ be
 nondecreasing, and for a coefficient sequence $f : \mathbb{N} \to \mathbb{N}$ write $d(f)$ for the
 sequence $k \mapsto d(f_k)$. Write $f \oplus g$ for the pointwise maximum and $f \otimes g$ for the
@@ -74,26 +64,6 @@ Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2
 (`jis-2025-25.2.7-thm-15`). -/
 public theorem_wanted digitMap_lunar_hom {d : ℕ → ℕ} (hd : Monotone d) (f g : ℕ → ℕ) :
     (d ∘ f) ⊔ (d ∘ g) = d ∘ (f ⊔ g) ∧ maxMinMul (d ∘ f) (d ∘ g) = d ∘ maxMinMul f g
-
-/-- **Counting Boolean factor pairs with a small sumset.** Let $n$ and $k$ be natural numbers with
-$0 < k \le n$, and let $d > 0$ be a real number. Then the number of pairs $(A, B)$ of finite sets
-of natural numbers such that $0 \in A$, the largest element of $A$ is $k$, the largest element of
-$B$ is $n - k$, and $|A + B| \le |A| + |B| + d$, where $A + B = \{a + b : a \in A, b \in B\}$ is
-the sumset, is at most $n^{2d+2} 2^k$.
-
-This is Lemma 19 for Boolean polynomials $f$ and $g$ recorded by their supports $A$ and $B$: the
-conditions say that $f$ has nonzero constant term, $\deg f = k$ and $\deg g = n - k$, and the
-support of their max-min product $f \otimes g$ is $A + B$.
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Lemma 19
-(`jis-2025-25.2.7-lem-19`). -/
-public theorem_wanted boolean_close_factor_pairs_card_le {n k : ℕ} (hk : 0 < k) (hkn : k ≤ n)
-    {d : ℝ} (hd : 0 < d) :
-    ({p : Finset ℕ × Finset ℕ | 0 ∈ p.1 ∧ k ∈ p.1 ∧ (∀ x ∈ p.1, x ≤ k) ∧
-        n - k ∈ p.2 ∧ (∀ y ∈ p.2, y ≤ n - k) ∧
-        ((p.1 + p.2).card : ℝ) ≤ p.1.card + p.2.card + d}.ncard : ℝ) ≤
-      (n : ℝ) ^ (2 * d + 2) * 2 ^ k
 
 /-- **Level counts of $1 \oplus 2x^2$ in base $3$.** For the base-$3$ lunar number
 $f = 1 \oplus 2x^2$ of degree at most $2$, with digits $1, 0, 2$, exactly two digits are at least
@@ -176,26 +146,6 @@ public theorem zero_mem_lunarHoeffdingExtremalSet :
   have : lunarLevelCount 1 (0 : Fin 3 → Fin 2) = 0 := by decide
   rw [this]
   norm_num
-
-/-- **Bound on decomposable lunar numbers neither level decomposable nor extremal.** Fix an integer
-$b \ge 2$. For a natural number $n$ let $\mathcal{I}_b^n = \Sigma_b^n \setminus \mathcal{D}_b^n$,
-where $\Sigma_b^n$ is the set of decomposable lunar numbers of base $b$ and degree at most $n$ and
-$\mathcal{D}_b^n$ the set of level-decomposable ones, and for a real $d$ let $\mathcal{H}_b^n(d)$
-be the set of $d$-Hoeffding extremal ones. There is a constant $C > 0$ such that for every natural
-number $n$ and all reals $d > 0$ and $v > 0$,
-$$|\mathcal{I}_b^n \setminus \mathcal{H}_b^n(d)| \le
-C \Big(v n^{2d+2} 2^v b^{(b-1)n/b + d/2} + n^2 2^{-v} b^{n+1}\Big).$$
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
-Lemma 28 (`jis-2025-25.2.7-lem-28`). -/
-public theorem_wanted lunarIndecomposableLevel_diff_ncard_le {b : ℕ} (hb : 2 ≤ b) :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ∀ d v : ℝ, 0 < d → 0 < v →
-      (((lunarDecomposableSet b n \ lunarLevelDecomposableSet b n) \
-          lunarHoeffdingExtremalSet b n d).ncard : ℝ) ≤
-        C * (v * (n : ℝ) ^ (2 * d + 2) * (2 : ℝ) ^ v *
-            (b : ℝ) ^ (((b : ℝ) - 1) * n / b + d / 2) +
-          (n : ℝ) ^ 2 * (2 : ℝ) ^ (-v) * (b : ℝ) ^ (n + 1))
 
 end
 

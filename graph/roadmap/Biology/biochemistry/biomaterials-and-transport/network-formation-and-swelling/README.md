@@ -15,3 +15,7 @@ Gelation, rubber elasticity and Flory–Rehner swelling of the polymer networks 
 - [Fixed-bath Legendre rewrite of gel equilibrium](weak-polyacid-fixed-bath-transform.md)
 - [Equations for isotropic free swelling of a weak-polyacid gel](weak-polyacid-free-swelling-equations.md)
 - [Neutral free-swelling balance at full acid association](fully-associated-gel-neutral-limit.md)
+- [Penetration depth and relaxation rate in a gel layer](penetration-depth-and-relaxation-rate-in-a-gel-layer.md)
+- [Formation-relative stretches in uniaxial deformation of a swollen network](formation-reference-uniaxial-stretches.md)
+- [Preparation-state strand number density](preparation-state-strand-number-density.md)
+- [Gaussian uniaxial true-stress difference after isotropic swelling](gaussian-uniaxial-true-stress-difference.md)

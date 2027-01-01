@@ -10,7 +10,7 @@ module
 
 public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Algorithms.Lean.MDP.MarkovPolicy
-import CSLibExt.Computability.Complexity.ACGateBridge
+import CSLibExt.Computability.Complexity.HardcoreModel
 
 /-!
 # Finite-horizon MDPs evaluate monotone circuits
@@ -138,8 +138,7 @@ private theorem pt87_a_atIdx_nonneg {K : Type*} [Field K]
     · simp
     · simp
 
-private theorem pt87_a_atSink_sum {K : Type*} [Field K]
-    [LinearOrder K] [IsStrictOrderedRing K] {m : ℕ} :
+private theorem pt87_a_atSink_sum {K : Type*} [Field K] {m : ℕ} :
     ∑ s' : Option (Fin m), atSink (K := K) s' = 1 := by
   rw [Fintype.sum_option]
   simp [atSink]
@@ -341,7 +340,7 @@ theorem valueIteration_ptMDP_nonpos (T : ℕ) (s : Option (Fin C.length)) :
     exact add_nonpos hrew hgam
 
 private theorem pt87_b1_viSucc {K : Type*} [Field K] [LinearOrder K]
-    [IsStrictOrderedRing K] {n : ℕ} (C : List (ACGate n))
+    {n : ℕ} (C : List (ACGate n))
     (x : Fin n → Bool) (N : ℕ) (V : Option (Fin C.length) → K) :
     valueIteration (ptMDP (K := K) C x) 1 (N + 1) V =
       bellman (ptMDP (K := K) C x) 1
@@ -350,7 +349,7 @@ private theorem pt87_b1_viSucc {K : Type*} [Field K] [LinearOrder K]
   rw [Function.iterate_succ_apply']
 
 private theorem pt87_b1_sink {K : Type*} [Field K] [LinearOrder K]
-    [IsStrictOrderedRing K] {n : ℕ} (C : List (ACGate n))
+    {n : ℕ} (C : List (ACGate n))
     (x : Fin n → Bool) (T : ℕ) :
     valueIteration (ptMDP (K := K) C x) 1 T (fun _ => 0) none = 0 := by
   induction T with
@@ -385,35 +384,14 @@ private theorem pt87_b1_sink {K : Type*} [Field K] [LinearOrder K]
       exact Finset.sup'_eq_of_forall _ _ fun a _ => hq a
     simp [pt87_b1_viSucc, hbell]
 
-private theorem pt87_b1_lenTwo (l : List ℕ) (hlen : l.length = 2) :
-    ∃ r0 r1, l = [r0, r1] := by
-  revert hlen
-  cases l with
-  | nil =>
-    intro hlen
-    simp at hlen
-  | cons r0 tl =>
-    cases tl with
-    | nil =>
-      intro hlen
-      simp at hlen
-    | cons r1 rest =>
-      cases rest with
-      | nil =>
-        intro _
-        exact ⟨r0, r1, rfl⟩
-      | cons r2 rest' =>
-        intro hlen
-        simp at hlen
-
-private theorem pt87_b1_atSinkSum {K : Type*} [Field K] [LinearOrder K]
-    [IsStrictOrderedRing K] {m : ℕ} (V : Option (Fin m) → K) :
+private theorem pt87_b1_atSinkSum {K : Type*} [Field K] {m : ℕ}
+    (V : Option (Fin m) → K) :
     ∑ s' : Option (Fin m), atSink s' * V s' = V none := by
   rw [Fintype.sum_option]
   simp [atSink]
 
-private theorem pt87_b1_atIdxSum {K : Type*} [Field K] [LinearOrder K]
-    [IsStrictOrderedRing K] {m : ℕ} (V : Option (Fin m) → K)
+private theorem pt87_b1_atIdxSum {K : Type*} [Field K] {m : ℕ}
+    (V : Option (Fin m) → K)
     (k : ℕ) (hk : k < m) :
     ∑ s' : Option (Fin m), atIdx k s' * V s' =
       V (some ⟨k, hk⟩) := by
@@ -438,86 +416,8 @@ private theorem pt87_b1_atIdxSum {K : Type*} [Field K] [LinearOrder K]
   rw [hsum]
   simp [atIdx]
 
-private theorem pt87_b1c1_foldlPrefix {n : ℕ} (x : Fin n → Bool)
-    (vs : List Bool) (l : List (ACGate n)) :
-    ∃ s, l.foldl (fun vs g => vs ++ [gateValue vs x g]) vs
-      = vs ++ s := by
-  induction l generalizing vs with
-  | nil => exact ⟨[], by simp⟩
-  | cons g tl ih =>
-    obtain ⟨s, hs⟩ := ih (vs ++ [gateValue vs x g])
-    exact ⟨[gateValue vs x g] ++ s, by simp [hs]⟩
-
-private theorem pt87_b1c1_evalTake {n : ℕ} (C : List (ACGate n))
-    (x : Fin n → Bool) (j : ℕ) (hj : j ≤ C.length) :
-    circuitEval (C.take j) x = (circuitEval C x).take j := by
-  have hsplit : C = C.take j ++ C.drop j :=
-    (List.take_append_drop j C).symm
-  have hlen : (circuitEval (C.take j) x).length = j := by
-    rw [length_circuitEval, List.length_take, Nat.min_eq_left hj]
-  obtain ⟨s, hs⟩ :=
-    pt87_b1c1_foldlPrefix x (circuitEval (C.take j) x) (C.drop j)
-  have hfold : circuitEval C x = circuitEval (C.take j) x ++ s := by
-    have e1 : circuitEval C x =
-        (C.drop j).foldl (fun vs g => vs ++ [gateValue vs x g])
-          (circuitEval (C.take j) x) := by
-      conv_lhs => rw [hsplit]
-      unfold circuitEval
-      rw [List.foldl_append]
-    rw [e1, hs]
-  have htake : ∀ p : List Bool, p.length = j → (p ++ s).take j = p := by
-    intro p hp
-    rw [← hp]
-    exact List.take_left
-  rw [hfold]
-  exact (htake _ hlen).symm
-
-private theorem pt87_b1c1_evalGet {n : ℕ} (C : List (ACGate n))
-    (x : Fin n → Bool) (j : ℕ) (hj : j < C.length) :
-    (circuitEval C x)[j]'(by rw [length_circuitEval]; exact hj) =
-      gateValue (circuitEval (C.take j) x) x (C[j]'hj) := by
-  have hj1 : j + 1 ≤ C.length := by omega
-  have hlen : (circuitEval (C.take j) x).length = j := by
-    rw [length_circuitEval, List.length_take,
-      Nat.min_eq_left (by omega : j ≤ C.length)]
-  have htakeLen : (C.take j).length = j := by
-    rw [List.length_take, Nat.min_eq_left (by omega : j ≤ C.length)]
-  have htakeLen1 : (C.take (j + 1)).length = j + 1 := by
-    rw [List.length_take, Nat.min_eq_left hj1]
-  have hsplit : C.take (j + 1) = C.take j ++ [C[j]'hj] := by
-    apply List.ext_getElem
-    · simp [htakeLen1]
-    · intro i h1 h2
-      by_cases hij : i < j
-      · have hlt : i < (C.take j).length := by
-          rw [htakeLen]
-          exact hij
-        rw [List.getElem_take, List.getElem_append_left hlt,
-          List.getElem_take]
-      · have hi1 : i < j + 1 := by rw [htakeLen1] at h1; exact h1
-        have hij' : j = i := by omega
-        subst hij'
-        have hle : (C.take j).length ≤ j := by rw [htakeLen]
-        simp only [List.getElem_take, List.getElem_append_right hle,
-          htakeLen, Nat.sub_self, List.getElem_cons_zero]
-  have htake := pt87_b1c1_evalTake C x (j + 1) hj1
-  rw [hsplit, circuitEval_append_singleton] at htake
-  have hle : (circuitEval (C.take j) x).length ≤ j := by rw [hlen]
-  have hget : ((circuitEval C x).take (j + 1))[j]'(by
-        rw [List.length_take, length_circuitEval, Nat.min_eq_left hj1]
-        omega) =
-      (circuitEval C x)[j]'(by rw [length_circuitEval]; exact hj) :=
-    List.getElem_take
-  have hmid : ((circuitEval C x).take (j + 1))[j]'(by
-        rw [List.length_take, length_circuitEval, Nat.min_eq_left hj1]
-        omega) =
-      gateValue (circuitEval (C.take j) x) x (C[j]'hj) := by
-    simp only [← htake, List.getElem_append_right hle, hlen, Nat.sub_self,
-      List.getElem_cons_zero]
-  exact hget.symm.trans hmid
-
 private theorem pt87_b1c2_varStep {K : Type*} [Field K]
-    [LinearOrder K] [IsStrictOrderedRing K] {n : ℕ}
+    [LinearOrder K] {n : ℕ}
     (C : List (ACGate n)) (x : Fin n → Bool) (j : Fin C.length)
     (i : Fin n) (hc : C[j] = ACGate.var i) (N : ℕ)
     (V : Option (Fin C.length) → K) :
@@ -550,7 +450,7 @@ private theorem pt87_b1c2_varStep {K : Type*} [Field K]
   exact Finset.sup'_eq_of_forall _ _ fun a _ => hq a
 
 private theorem pt87_b1c2_orStep {K : Type*} [Field K]
-    [LinearOrder K] [IsStrictOrderedRing K] {n : ℕ}
+    [LinearOrder K] {n : ℕ}
     (C : List (ACGate n)) (x : Fin n → Bool) (j : Fin C.length)
     (l : List ℕ) (hc : C[j] = ACGate.orGate l)
     (hk0 : l.getD 0 0 < C.length) (hk1 : l.getD 1 0 < C.length)
@@ -642,7 +542,7 @@ private theorem pt87_b1c2_orStep {K : Type*} [Field K]
       exact hle
 
 private theorem pt87_b1c2_andStep {K : Type*} [Field K]
-    [LinearOrder K] [IsStrictOrderedRing K] {n : ℕ}
+    [LinearOrder K] {n : ℕ}
     (C : List (ACGate n)) (x : Fin n → Bool) (j : Fin C.length)
     (l : List ℕ) (hc : C[j] = ACGate.andGate l)
     (hk0 : l.getD 0 0 < C.length) (hk1 : l.getD 1 0 < C.length)
@@ -698,97 +598,34 @@ private theorem pt87_b1c2_andStep {K : Type*} [Field K]
 private theorem pt87_case_bridge {n : ℕ} (C : List (ACGate n)) (x : Fin n → Bool)
     (hwf : WellFormedCircuit C) (m : ℕ) (hm : m < C.length) :
     (circuitEval C x).getD m false = gateValue (circuitEval C x) x (C[m]'hm) := by
-  have hlen : (circuitEval C x).length = C.length := length_circuitEval C x
-  have hmem : m < (circuitEval C x).length := by
-    rw [hlen]
-    exact hm
-  have hget : (circuitEval C x).getD m false = (circuitEval C x)[m]'hmem := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hmem,
-      Option.getD_some]
-  have hmain : (circuitEval C x)[m]'hmem =
-      gateValue (circuitEval (C.take m) x) x (C[m]'hm) :=
-    pt87_b1c1_evalGet C x m hm
-  rw [hget, hmain]
-  have hpref : ∀ a : ℕ, a < m →
-      (circuitEval (C.take m) x).getD a false =
-        (circuitEval C x).getD a false := by
-    intro a ham
-    have htake := pt87_b1c1_evalTake C x m (by omega : m ≤ C.length)
-    rw [htake, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-      List.getElem?_take, ite_eq_left ham]
-  have hwfm : ∀ a ∈ gateInputs (C[m]'hm), a < m := hwf m hm
-  revert hwfm
-  cases hgate : C[m]'hm with
-  | var i =>
-    intro _
-    rfl
-  | const b =>
-    intro _
-    rfl
-  | notGate a0 =>
-    intro hwfm
-    simp only [gateInputs] at hwfm
-    simp only [gateValue]
-    have ha0 : a0 < m := hwfm a0 (by simp)
-    rw [hpref a0 ha0]
+  have evalTake (j : ℕ) (hj : j ≤ C.length) :
+      circuitEval (C.take j) x = (circuitEval C x).take j := by
+    simpa only [length_circuitEval, List.length_take, Nat.min_eq_left hj] using
+      List.prefix_iff_eq_take.mp (circuitEval_prefix (List.take_prefix j C) x)
+  -- Split both prefixes just after gate m and cancel their common first m entries.
+  have hmem : m < (circuitEval C x).length := by simpa using hm
+  have hstep := evalTake (m + 1) hm
+  rw [List.take_succ_eq_append_getElem hm, circuitEval_append_singleton,
+    List.take_succ_eq_append_getElem hmem, ← evalTake m hm.le,
+    List.append_cancel_left_eq, List.singleton_inj] at hstep
+  rw [List.getD_eq_getElem _ _ hmem, ← hstep]
+  -- Every input of this gate already appears in the prefix.
+  have hread : ∀ i ∈ gateInputs (C[m]'hm),
+      (circuitEval (C.take m) x).getD i false = (circuitEval C x).getD i false := by
+    intro i hi
+    rw [evalTake m hm.le, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
+      List.getElem?_take, ite_eq_left (hwf m hm i hi)]
+  generalize C[m]'hm = g at hread ⊢
+  cases g with
+  | var _ | const _ => rfl
+  | notGate i => simp only [gateValue, hread i (by simp [gateInputs])]
   | andGate l =>
-    intro hwfm
-    simp only [gateInputs] at hwfm
-    simp only [gateValue]
-    rw [Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
-    constructor
-    · intro h y hy
-      have h1 : (circuitEval (C.take m) x).getD y false = true := h y hy
-      have heq : (circuitEval (C.take m) x).getD y false =
-          (circuitEval C x).getD y false :=
-        hpref y (hwfm y hy)
-      have h2 : (circuitEval C x).getD y false = true := by
-        rw [← heq]
-        exact h1
-      exact h2
-    · intro h y hy
-      have h1 : (circuitEval C x).getD y false = true := h y hy
-      have heq : (circuitEval (C.take m) x).getD y false =
-          (circuitEval C x).getD y false :=
-        hpref y (hwfm y hy)
-      have h2 : (circuitEval (C.take m) x).getD y false = true := by
-        rw [heq]
-        exact h1
-      exact h2
-  | orGate l =>
-    intro hwfm
-    simp only [gateInputs] at hwfm
-    simp only [gateValue]
-    rw [Bool.eq_iff_iff, List.any_eq_true, List.any_eq_true]
-    constructor
-    · intro h
-      obtain ⟨y, hymem, hpy⟩ := h
-      have h1 : (circuitEval (C.take m) x).getD y false = true := hpy
-      have heq : (circuitEval (C.take m) x).getD y false =
-          (circuitEval C x).getD y false :=
-        hpref y (hwfm y hymem)
-      have h2 : (circuitEval C x).getD y false = true := by
-        rw [← heq]
-        exact h1
-      exact ⟨y, hymem, h2⟩
-    · intro h
-      obtain ⟨y, hymem, hqy⟩ := h
-      have h1 : (circuitEval C x).getD y false = true := hqy
-      have heq : (circuitEval (C.take m) x).getD y false =
-          (circuitEval C x).getD y false :=
-        hpref y (hwfm y hymem)
-      have h2 : (circuitEval (C.take m) x).getD y false = true := by
-        rw [heq]
-        exact h1
-      exact ⟨y, hymem, h2⟩
-  | modGate m0 l =>
-    intro hwfm
-    simp only [gateInputs] at hwfm
-    simp only [gateValue]
-    have hfil : List.filter (fun a => (circuitEval (C.take m) x).getD a false) l
-        = List.filter (fun a => (circuitEval C x).getD a false) l :=
-      List.filter_congr (fun y hymem => hpref y (hwfm y hymem))
-    rw [hfil]
+    rw [gateValue, gateValue, Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
+    exact forall_congr' fun i => forall_congr' fun hi => by rw [hread i hi]
+  | orGate l => exact List.any_congr_mem hread
+  | modGate k l =>
+    simp only [gateInputs] at hread
+    simp only [gateValue, List.filter_congr hread]
 
 private theorem pt87_case_var {K : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] {n : ℕ} (C : List (ACGate n)) (x : Fin n → Bool)
@@ -973,53 +810,17 @@ private theorem pt87_main_induction {K : Type*} [Field K] [LinearOrder K]
       cases hc : C[m]'hm with
       | var i =>
         exact pt87_case_var (K := K) C x hwf ⟨m, hm⟩ i hc N
-      | const b =>
-        have h := hmono _ hmem
-        rw [hc] at h
-        exact False.elim h
-      | notGate a =>
-        have h := hmono _ hmem
-        rw [hc] at h
-        exact False.elim h
-      | andGate l =>
-        have hlen : l.length = 2 := by
-          have h := h2 _ hmem
-          simp only [hc] at h
-          exact h
-        obtain ⟨r0, r1, rfl⟩ := pt87_b1_lenTwo l hlen
-        have hm0 : r0 ∈ gateInputs (C[m]'hm) := by
-          simp [hc, gateInputs]
-        have hm1 : r1 ∈ gateInputs (C[m]'hm) := by
-          simp [hc, gateInputs]
-        have h0 : r0 < m := hwf m hm r0 hm0
-        have h1 : r1 < m := hwf m hm r1 hm1
-        have hr0N : r0 < N := Nat.lt_of_lt_of_le h0 hmN
-        have hr1N : r1 < N := Nat.lt_of_lt_of_le h1 hmN
-        have hlen0 : r0 < C.length := Nat.lt_trans h0 hm
-        have hlen1 : r1 < C.length := Nat.lt_trans h1 hm
-        have ih0 := ih r0 h0 N hlen0 hr0N
-        have ih1 := ih r1 h1 N hlen1 hr1N
-        exact pt87_case_and (K := K) C x hwf ⟨m, hm⟩ r0 r1 hc h0 h1 N ih0 ih1
-      | orGate l =>
-        have hlen : l.length = 2 := by
-          have h := h2 _ hmem
-          simp only [hc] at h
-          exact h
-        obtain ⟨r0, r1, rfl⟩ := pt87_b1_lenTwo l hlen
-        have hm0 : r0 ∈ gateInputs (C[m]'hm) := by
-          simp [hc, gateInputs]
-        have hm1 : r1 ∈ gateInputs (C[m]'hm) := by
-          simp [hc, gateInputs]
-        have h0 : r0 < m := hwf m hm r0 hm0
-        have h1 : r1 < m := hwf m hm r1 hm1
-        have hr0N : r0 < N := Nat.lt_of_lt_of_le h0 hmN
-        have hr1N : r1 < N := Nat.lt_of_lt_of_le h1 hmN
-        have hlen0 : r0 < C.length := Nat.lt_trans h0 hm
-        have hlen1 : r1 < C.length := Nat.lt_trans h1 hm
-        have ih0 := ih r0 h0 N hlen0 hr0N
-        have ih1 := ih r1 h1 N hlen1 hr1N
-        exact pt87_case_or (K := K) C x hwf ⟨m, hm⟩ r0 r1 hc h0 h1 N ih0 ih1
-      | modGate p l =>
+      | andGate l | orGate l =>
+        have hlen : l.length = 2 := by simpa only [hc] using h2 _ hmem
+        obtain ⟨r0, r1, rfl⟩ := List.length_eq_two.mp hlen
+        have h0 : r0 < m := hwf m hm r0 (by simp [hc, gateInputs])
+        have h1 : r1 < m := hwf m hm r1 (by simp [hc, gateInputs])
+        have ih0 := ih r0 h0 N (h0.trans hm) (h0.trans_le hmN)
+        have ih1 := ih r1 h1 N (h1.trans hm) (h1.trans_le hmN)
+        first
+        | exact pt87_case_and (K := K) C x hwf ⟨m, hm⟩ r0 r1 hc h0 h1 N ih0 ih1
+        | exact pt87_case_or (K := K) C x hwf ⟨m, hm⟩ r0 r1 hc h0 h1 N ih0 ih1
+      | const _ | notGate _ | modGate _ _ =>
         have h := hmono _ hmem
         rw [hc] at h
         exact False.elim h

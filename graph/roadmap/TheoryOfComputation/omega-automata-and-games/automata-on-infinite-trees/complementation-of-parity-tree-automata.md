@@ -20,12 +20,7 @@ path consistent with it satisfies the acceptance condition of $\mathcal{A}$.
 - [Acceptance of a tree as a game](acceptance-of-a-tree-as-a-game.md)
 - [Parity games on arbitrary arenas are positionally determined](../muller-rabin-and-streett-games/parity-games-on-arbitrary-arenas-are-positionally-determined.md)
 - [Muller tree automata convert to parity tree automata](muller-tree-automata-convert-to-parity-tree-automata.md)
-
-## Expansion
-
-This page becomes ready once:
-
-- McNaughton's theorem, that every language of a Büchi automaton is recognized by a deterministic Muller automaton, used to check the paths of the guessed strategy (proof prerequisite; not yet on the graph)
+- [McNaughton's theorem](../rabin-and-streett-automata/mc-naughton-wanted.md): every language of a Büchi automaton is recognized by a deterministic Muller automaton, used to check the paths of the guessed strategy.
 
 ## Sources
 

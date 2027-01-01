@@ -2,7 +2,7 @@
 
 Solutions of the wave equation $u_{tt} - c^2 \Delta u = 0$ propagate disturbances at speed at most $c$: the solution at $(x_0, t_0)$ depends only on initial data in the closed ball $\overline{B}(x_0, c t_0)$.
 
-Let $n \ge 1$, let $c > 0$, and let $u \in C^2(\mathbb{R}^n \times [0, \infty))$ solve $u_{tt} - c^2 \Delta u = 0$ in $\mathbb{R}^n \times (0, \infty)$. Fix $(x_0, t_0) \in \mathbb{R}^n \times (0, \infty)$ and define the local energy on the shrinking ball $B(t) = B(x_0, c(t_0 - t))$ for $0 \le t < t_0$ by
+Let $n \in \mathbb{N}$ (dropping $n \ge 1$ is derived here), let $c > 0$, and let $u \in C^2(\mathbb{R}^n \times [0, \infty))$ solve $u_{tt} - c^2 \Delta u = 0$ in $\mathbb{R}^n \times (0, \infty)$. Fix $(x_0, t_0) \in \mathbb{R}^n \times (0, \infty)$ and define the local energy on the shrinking ball $B(t) = B(x_0, c(t_0 - t))$ for $0 \le t < t_0$ by
 
 $$
 e(t) = \frac{1}{2} \int_{B(t)} \bigl( u_t(x, t)^2 + c^2 |\nabla u(x, t)|^2 \bigr)\,dx.

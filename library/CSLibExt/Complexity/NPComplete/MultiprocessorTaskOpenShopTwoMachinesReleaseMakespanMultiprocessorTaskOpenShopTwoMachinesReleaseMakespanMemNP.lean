@@ -12,12 +12,11 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesReleaseMakespanDefs
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import MathlibExt.Computability.TuringMachine.Iteration
-import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 
 /-!
 # Open-shop scheduling with two processors and release dates
@@ -41,12 +40,9 @@ section Helpers
 open ComplexityTheory Computability
 open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyBlocks unframeBits
-  unframeBits_encode)
-open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode length_normalizeNat_le)
-open Cslib.Complexity.FramedCNF.NormalizeMachine (isPolyTime_normalizeNat)
+open Cslib.Complexity.PolynomialEncoding.StreamScan (polyBlocks unframeBits unframeBits_encode)
+open Cslib.Complexity.FramedCNF (normalizeNat_eq_encode_decode length_normalizeNat_le)
 open Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open TM2Recursive (bitsVal bitsVal_encodeNat)
 open IsPolyTime (combine)
 
 private abbrev Bits := List Bool
@@ -66,146 +62,18 @@ private theorem polyFirst {f : Bits → Bits} (hf : IsPolyTime f) :
 private theorem polyAfter {f : Bits → Bits} (hf : IsPolyTime f) :
     IsPolyTime (fun x => afterFrame (f x)) := hf.comp polyAfterFrame
 
-private theorem polyListTail {f : Bits → Bits} (hf : IsPolyTime f) :
-    IsPolyTime (fun x => (f x).tail) := hf.comp polyTail
-
 private theorem polyAnd {f g : Bits → Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
     IsPolyTime (fun x => f x && g x) := combine Bool.and hf hg
 
 private theorem polyOr {f g : Bits → Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
     IsPolyTime (fun x => f x || g x) := combine Bool.or hf hg
 
-private theorem polySingleton {f : Bits → Bool} (hf : IsPolyTime f) :
-    IsPolyTime (fun x => [f x]) := hf.comp isPolyTime_singleton
-
-private theorem polyNormalize {f : Bits → Bits} (hf : IsPolyTime f) :
-    IsPolyTime (fun x => normalizeNat (f x)) := hf.comp isPolyTime_normalizeNat
-
 private theorem polyId : IsPolyTime (id : Bits → Bits) := ⟨Turing.idComputableInPolyTime _⟩
-
-private def digit (x : Bits) : Bool := x.headD false
-
-private theorem polyDigit {f : Bits → Bits} (hf : IsPolyTime f) :
-    IsPolyTime (fun x => digit (f x)) := polyHead hf
-
-private theorem bitsVal_digit (a : Bits) :
-    bitsVal a = (digit a).toNat + 2 * bitsVal a.tail := by
-  cases a with
-  | nil => rfl
-  | cons b l =>
-    cases b with
-    | false => simp [bitsVal, digit]
-    | true => exact Nat.add_comm (2 * bitsVal l) 1
-
-private def carryOut (a b carry : Bool) : Bool := (a && b) || ((a || b) && carry)
-
-private def sumDigit (a b carry : Bool) : Bool := (a ^^ b) ^^ carry
-
-private theorem polyCarry {a b c : Bits → Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
-    (hc : IsPolyTime c) : IsPolyTime (fun s => carryOut (a s) (b s) (c s)) :=
-  polyOr (polyAnd ha hb) (polyAnd (polyOr ha hb) hc)
-
-private theorem polySumDigit {a b c : Bits → Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
-    (hc : IsPolyTime c) : IsPolyTime (fun s => sumDigit (a s) (b s) (c s)) :=
-  combine xor (combine xor ha hb) hc
-
-private def addState (a b c : Bits) (carry valid : Bool) : Bits :=
-  pack a (pack b (pack c [carry, valid]))
-
-private def addStep (s : Bits) : Bits :=
-  let a := firstFrame s
-  let b := firstFrame (afterFrame s)
-  let c := firstFrame (afterFrame (afterFrame s))
-  let flags := afterFrame (afterFrame (afterFrame s))
-  let carry := digit flags
-  addState a.tail b.tail c.tail (carryOut (digit a) (digit b) carry)
-    (digit flags.tail && (sumDigit (digit a) (digit b) carry == digit c))
-
-private theorem polyAddStep : IsPolyTime addStep := by
-  have ha := polyFirst polyId
-  have hb := polyFirst (polyAfter polyId)
-  have hc := polyFirst (polyAfter (polyAfter polyId))
-  have hs := polyAfter (polyAfter (polyAfter polyId))
-  have hd := polyDigit hs
-  exact polyPack (polyListTail ha) (polyPack (polyListTail hb) (polyPack (polyListTail hc)
-    (polyAppend (polySingleton (polyCarry (polyDigit ha) (polyDigit hb) hd))
-      (polySingleton (polyAnd (polyDigit (polyListTail hs))
-        (combine (· == ·) (polySumDigit (polyDigit ha) (polyDigit hb) hd) (polyDigit hc)))))))
-
-private theorem addStep_length (s : Bits) : (addStep s).length ≤ s.length + 5 := by
-  have h₁ := length_frames s
-  have h₂ := length_frames (afterFrame s)
-  have h₃ := length_frames (afterFrame (afterFrame s))
-  simp only [addStep, addState, pack, List.length_append, length_delimit, List.length_tail,
-    List.length_cons, List.length_nil]
-  omega
-
-private def addVerdict (s : Bits) : Bool :=
-  let flags := afterFrame (afterFrame (afterFrame s))
-  !digit flags && digit flags.tail
-
-private theorem polyAddVerdict : IsPolyTime addVerdict := by
-  have h := polyAfter (polyAfter (polyAfter polyId))
-  exact polyAnd (polyNotB (polyDigit h)) (polyDigit (polyListTail h))
-
-private theorem add_digit (a b c carry valid : Bool) (A B C : ℕ) :
-    ((valid && (sumDigit a b carry == c)) &&
-      decide (A + B + (carryOut a b carry).toNat = C)) =
-    (valid && decide (a.toNat + 2 * A + (b.toNat + 2 * B) + carry.toNat = c.toNat + 2 * C)) := by
-  rw [Bool.eq_iff_iff]
-  cases a <;> cases b <;> cases c <;> cases carry <;> cases valid <;>
-    simp [sumDigit, carryOut] <;> omega
-
-private theorem addStep_iterate (k : ℕ) (a b c : Bits) (carry valid : Bool)
-    (ha : a.length ≤ k) (hb : b.length ≤ k) (hc : c.length ≤ k) :
-    addVerdict (addStep^[k] (addState a b c carry valid)) =
-      (valid && decide (bitsVal a + bitsVal b + carry.toNat = bitsVal c)) := by
-  induction k generalizing a b c carry valid with
-  | zero =>
-    rw [List.eq_nil_of_length_eq_zero (by omega : a.length = 0),
-      List.eq_nil_of_length_eq_zero (by omega : b.length = 0),
-      List.eq_nil_of_length_eq_zero (by omega : c.length = 0)]
-    cases carry <;> simp [addVerdict, addState, after_pack, digit, bitsVal]
-  | succ k ih =>
-    rw [Function.iterate_succ_apply]
-    simp only [addStep, addState, first_pack, after_pack]
-    change addVerdict
-      (addStep^[k] (addState a.tail b.tail c.tail (carryOut (digit a) (digit b) carry)
-        (valid && (sumDigit (digit a) (digit b) carry == digit c)))) = _
-    rw [ih _ _ _ _ _ (by simp; omega) (by simp; omega) (by simp; omega),
-      add_digit, bitsVal_digit a, bitsVal_digit b, bitsVal_digit c]
-
-private def addRaw (s : Bits) : Bool :=
-  let t := addState (normalizeNat (firstFrame s)) (normalizeNat (firstFrame (afterFrame s)))
-    (normalizeNat (afterFrame (afterFrame s))) false true
-  addVerdict (addStep^[(bitEncode t).length + 1] t)
-
-private theorem polyAddRaw : IsPolyTime addRaw := by
-  have hi := polyPack (polyNormalize (polyFirst polyId))
-    (polyPack (polyNormalize (polyFirst (polyAfter polyId)))
-      (polyPack (polyNormalize (polyAfter (polyAfter polyId))) (polyConst [false, true])))
-  have hloop := IsPolyTime.iterate polyAddStep 15 fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := addStep_length s
-    omega
-  exact (hi.comp hloop).comp polyAddVerdict
-
-private theorem addRaw_eq (s : Bits) :
-    addRaw s = decide (decodeNat (firstFrame s) + decodeNat (firstFrame (afterFrame s)) =
-      decodeNat (afterFrame (afterFrame s))) := by
-  unfold addRaw
-  rw [addStep_iterate]
-  · simp [normalizeNat_eq_encode_decode, bitsVal_encodeNat]
-  all_goals
-    simp only [length_bitEncode_bits, addState, pack, List.length_append, length_delimit]
-    omega
 
 private theorem polyNatAddEq {a b c : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b)
     (hc : IsPolyTime c) :
     IsPolyTime (fun x => decide (decodeNat (a x) + decodeNat (b x) = decodeNat (c x))) := by
-  have h := (polyPack ha (polyPack hb hc)).comp polyAddRaw
-  change IsPolyTime (fun s => addRaw (delimit (a s) ++ (delimit (b s) ++ c s))) at h
-  simpa only [addRaw_eq, firstFrame_delimit, afterFrame_delimit] using h
+  simpa only [decode_encodeNat] using polyNatEq (polyEncodeAdd ha hb) hc
 
 /-! ### The bitstring verifier -/
 
@@ -277,7 +145,7 @@ private def pairCheck (x a b : Bits) : Bool :=
   let mb := frameAt (stageIndex b) (stageField x)
   let sj := natEq (firstFrame a) (firstFrame b)
   let ss := natEq (stageIndex a) (stageIndex b)
-  (ss || !(subsetMachines ma mb && subsetMachines mb ma)) &&
+  (ss || !(subsetMachines mb ma && subsetMachines ma mb)) &&
     ((sj && ss) || !(sj || shareMachine ma mb) ||
       natEq (startField a) (endField a) || natEq (startField b) (endField b) ||
       natLe (endField a) (startField b) || natLe (endField b) (startField a))
@@ -552,19 +420,6 @@ private def PairOK (i : Instance) (a b : Operation) : Prop :=
   ((a.1 = b.1 ∧ a.2.1 = b.2.1) ∨
     ¬ (a.1 = b.1 ∨ ∃ k, k ∈ machinesFor i a ∧ k ∈ machinesFor i b) ∨ Separated a b)
 
-private theorem subset_both_iff (a b : List ℕ) :
-    ((∀ k ∈ b, k ∈ a) ∧ (∀ k ∈ a, k ∈ b)) ↔ a.toFinset = b.toFinset := by
-  constructor
-  · rintro ⟨hb, ha⟩
-    ext k
-    simpa only [List.mem_toFinset] using ⟨ha k, hb k⟩
-  · intro h
-    have key : ∀ k, k ∈ a ↔ k ∈ b := by
-      intro k
-      simpa only [List.mem_toFinset] using
-        (show k ∈ a.toFinset ↔ k ∈ b.toFinset by rw [h])
-    exact ⟨fun k => (key k).mpr, fun k => (key k).mp⟩
-
 private theorem pair_iff {x a b : Bits} {i : Instance} {u v : Operation}
     (hx : InstanceFields x i) (ha : OperationFields a u) (hb : OperationFields b v)
     (hu : Bounded i u) (hv : Bounded i v) : pairCheck x a b = true ↔ PairOK i u v := by
@@ -580,7 +435,8 @@ private theorem pair_iff {x a b : Bits} {i : Instance} {u v : Operation}
   simp only [pairCheck, PairOK, Separated, natLe, natLt, natEq, Bool.and_eq_true,
     Bool.or_eq_true, neg, decide_eq_true_eq, Nat.not_lt, ha.job, hb.job, ha.stage, hb.stage,
     ha.start, hb.start, ha.finish, hb.finish, subsetMachines_iff hma hmb,
-    subsetMachines_iff hmb hma, subset_both_iff, shareMachine_iff hma hmb, or_assoc]
+    subsetMachines_iff hmb hma, ne_eq, Finset.Subset.antisymm_iff, Finset.subset_iff,
+    List.mem_toFinset, shareMachine_iff hma hmb, or_assoc]
 
 private structure Checked (i : Instance) (c : Certificate) : Prop where
   shape : Shape i c

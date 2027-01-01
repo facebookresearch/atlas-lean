@@ -12,9 +12,8 @@ import MathlibExt.NumberTheory.LegendreConeWeightedNormIdentity
 
 open MetaMathlibExt Finset Real
 
-example {n : ℕ} (a : Fin (n + 1) → ℕ) (ha : ∀ i, 0 < a i) (hs : ∀ i, Squarefree (a i))
-    (hc : Pairwise (fun i j ↦ (a i).Coprime (a j))) (x : Fin (n + 1) → ℝ)
+example {n : ℕ} (a : Fin (n + 1) → ℕ) (ha : ∀ i, 0 < a i) (x : Fin (n + 1) → ℝ)
     (H : ∑ i ∈ univ.erase 0, (a i : ℝ) * x i ^ 2 = (a 0 : ℝ) * x 0 ^ 2) :
     √(∑ i, (a i : ℝ) * x i ^ 2) = √(2 * ∏ i, (a i : ℝ)) *
       univ.sup' univ_nonempty (fun i ↦ |x i| / √(∏ k ∈ univ.erase i, (a k : ℝ))) :=
-  legendre_cone_weighted_norm_identity a ha hs hc x 0 H
+  legendre_cone_weighted_norm_identity a ha x 0 H

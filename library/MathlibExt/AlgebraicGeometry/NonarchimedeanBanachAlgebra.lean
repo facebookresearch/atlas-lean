@@ -15,18 +15,18 @@ public import Mathlib.Algebra.Algebra.Hom
 /-!
 # Non-Archimedean Banach algebras
 
-The defining contract of commutative unital Banach algebras over a complete
-non-Archimedean valued field, bundled with the bounded and contractive
-`k`-algebra homomorphisms and the admissible surjections between algebras carrying such norms.
+The defining contract of commutative unital non-Archimedean Banach algebras over a normed
+field, bundled with the bounded and contractive `k`-algebra homomorphisms and the admissible
+surjections between algebras carrying such norms.
 -/
 
 @[expose] public noncomputable section
 
 namespace WantedExt.AlgebraicGeometry.NonarchimedeanBanachAlgebraWanted
 
-@[nolint unusedArguments docBlame]
+@[nolint docBlame]
 public def BanachNormConds
-    (k : Type) [NormedField k] [IsUltrametricDist k] [CompleteSpace k]
+    (k : Type) [NormedField k]
     (A : Type) [CommRing A] [Algebra k A] (norm : A → ℝ) : Prop :=
   (∀ f : A, 0 ≤ norm f) ∧
   (∀ f : A, norm f = 0 ↔ f = 0) ∧
@@ -42,7 +42,7 @@ public def BanachNormConds
 
 @[nolint docBlame]
 public structure BanachDefData
-    (k : Type) [NormedField k] [IsUltrametricDist k] [CompleteSpace k] where
+    (k : Type) [NormedField k] where
   BanachNorm : ∀ (A : Type) [CommRing A] [Algebra k A], (A → ℝ) → Prop
   IsBounded : ∀ (A B : Type) [CommRing A] [Algebra k A]
     [CommRing B] [Algebra k B] (normA : A → ℝ) (normB : B → ℝ)
@@ -60,12 +60,14 @@ public structure BanachDefData
 attribute [nolint docBlame] BanachDefData.BanachNorm BanachDefData.IsBounded
   BanachDefData.IsContractive BanachDefData.IsAdmissibleSurjection
 
-/-- **Non-Archimedean Banach algebras** over a complete non-Archimedean valued field.
+/-- **Non-Archimedean Banach algebras** over a valued field.
 
-Let `(k, |·|)` be a complete non-Archimedean valued field: `k` is a `NormedField`
-with `IsUltrametricDist k`, so `‖a + b‖ ≤ max ‖a‖ ‖b‖` for all `a, b ∈ k`, and
-`CompleteSpace k`. No nontriviality is assumed on the absolute value, so the
-trivially valued case (`|a| = 1` for `a ≠ 0`) is included.
+Let `(k, |·|)` be a valued field, i.e. a `NormedField`. The definitions below need no
+further assumption on `k`. The source setting, a complete non-Archimedean valued field
+(`IsUltrametricDist k`, so `‖a + b‖ ≤ max ‖a‖ ‖b‖` for all `a, b ∈ k`, and
+`CompleteSpace k`), is the special case; over an Archimedean field only the zero algebra
+admits such a norm. No nontriviality is assumed on the absolute value, so the trivially valued
+case (`|a| = 1` for `a ≠ 0`) is included.
 
 This bundles the four defining predicates of `BanachDefData k`, each pinned by
 its stated equivalence, so the bundle merely names these notions and does not
@@ -106,7 +108,7 @@ Springer, 1984 (https://doi.org/10.1007/978-3-642-52229-1), Chapter 1,
 Sections 1.2–1.5, and Chapter 3, Section 3.1. -/
 @[nolint defsWithUnderscore]
 public def nonarchimedean_banach_algebra
-    (k : Type) [NormedField k] [IsUltrametricDist k] [CompleteSpace k] :
+    (k : Type) [NormedField k] :
     { data : BanachDefData k //
       (∀ (A : Type) [CommRing A] [Algebra k A] (norm : A → ℝ),
         data.BanachNorm A norm ↔ BanachNormConds k A norm) ∧

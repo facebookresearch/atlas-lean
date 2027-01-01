@@ -15,13 +15,13 @@ import Domains.Biology.Ecology.EvolutionaryFitnessRanking
 /-!
 # Density criterion for the ranking of evolutionary strategies
 
-On a compact metric space of strategies with its Borel sigma-algebra, for populations `μ t`
-that are finite measures for `t ≥ 0`, with masses smooth on `[0, ∞)` and a uniform total-mass
-bound, with measurable finite-valued densities `η` against a fixed reference measure `μref`,
-finite on some neighbourhood of the inferior strategy, and with both strategies in the support
-of every `μ t` for `t ≥ 0`, uniform convergence of the inferior-to-superior density ratio to zero
-on a product of measurable neighbourhoods implies the first strategy is better than the second.
-The finiteness, smoothness and boundedness hypotheses are not needed for the proof. The
+On an arbitrary metric space of strategies with its Borel sigma-algebra, for population measures
+`μ t` (`t ≥ 0`) having measurable finite-valued densities `η` against a fixed reference measure
+`μref` that is finite on some neighbourhood of the inferior strategy, and with both strategies in
+the support of every `μ t` for `t ≥ 0`, uniform convergence of the inferior-to-superior density
+ratio to zero on a product of measurable neighbourhoods implies the first strategy is better than
+the second (compactness, finite population measures, smoothness, and a uniform total-mass bound
+are not required). The
 mass-ratio limit comes from
 `Domains.Biology.Ecology.EvolutionaryFitnessRanking.strategyBetter_of_density_ratio` applied to the
 densities extended to all times; eventual positivity of the mass of subsets comes from the support
@@ -35,11 +35,11 @@ whenever some density vanishes on the superior side.
 
 ## Main results
 
-* `betterStrategy_of_uniform_densityRatio`: the density criterion on a compact metric space of
-  strategies with its Borel sigma-algebra, assuming finite measures with smoothly varying
-  masses and a uniform total-mass bound, measurable finite-valued densities, support at both
-  strategies, finiteness of the reference measure on some neighbourhood of the inferior
-  strategy, and uniform density-ratio convergence on measurable neighbourhoods.
+* `betterStrategy_of_uniform_densityRatio`: the density criterion on a metric space of strategies
+  with its Borel sigma-algebra, assuming measurable finite-valued densities against a fixed
+  reference measure, support at both strategies, finiteness of the reference measure on some
+  neighbourhood of the inferior strategy, and uniform density-ratio convergence on measurable
+  neighbourhoods.
 
 Source: O. Kuzenkov and A. Morozov, "Towards the construction of a mathematically rigorous
 framework for the modelling of evolutionary fitness", Bulletin of Mathematical Biology 81
@@ -179,15 +179,15 @@ private lemma hratio_ennreal {V : Type*} (η : V → ℝ → ℝ≥0)
     simpa [hcoe] using ht v' hv' w' hw'
 
 /-- **Density criterion for the ranking of evolutionary strategies.**
-Let strategies form a compact metric space with its Borel sigma-algebra. Their populations
-are finite measures whose masses on measurable sets depend smoothly on nonnegative time
-and whose total masses have a common finite bound. Suppose these measures have measurable,
-nonnegative, finite-valued densities with respect to a fixed reference measure, every
-neighbourhood of both strategies has positive population mass at every nonnegative time,
-and the reference measure is finite on some neighbourhood of the inferior strategy, a
-hypothesis added to the source's Theorem 1, which is stated for some fixed measure.
-If the inferior-to-superior density ratio tends uniformly to zero on a product of measurable
-neighbourhoods, the first strategy is better than the second.
+Let strategies form a metric space with its Borel sigma-algebra, and let `μ t` (`t ≥ 0`) be
+population measures (neither compactness, finiteness of `μ t`, smoothness, nor a uniform
+total-mass bound is assumed). Suppose these measures have measurable, nonnegative, finite-valued
+densities with respect to a fixed reference measure, every neighbourhood of both strategies has
+positive population mass at every nonnegative time, and the reference measure is finite on some
+neighbourhood of the inferior strategy (a local-finiteness hypothesis added to the source's
+Theorem 1, which is stated for some fixed measure). If the inferior-to-superior density ratio
+tends uniformly to zero on a product of measurable neighbourhoods, the first strategy is better
+than the second.
 
 Density and mass ratios use nonnegative extended-real division: a positive numerator over
 zero is infinite, and zero over zero is zero. On positive finite denominators this agrees
@@ -202,12 +202,8 @@ framework for the modelling of evolutionary fitness", Bulletin of Mathematical B
 (2019), 4675–4700, Definitions 2–4, Theorem 1 (p. 4683), and Appendix A (pp. 4695–4696),
 https://doi.org/10.1007/s11538-019-00602-3. -/
 public theorem betterStrategy_of_uniform_densityRatio
-    {V : Type*} [MetricSpace V] [CompactSpace V] [MeasurableSpace V] [BorelSpace V]
+    {V : Type*} [MetricSpace V] [MeasurableSpace V] [BorelSpace V]
     (μ : ℝ → Measure V) (μref : Measure V) (η : V → ℝ → ℝ≥0)
-    (hfinite : ∀ t : ℝ, 0 ≤ t → IsFiniteMeasure (μ t))
-    (hsmooth : ∀ A : Set V, MeasurableSet A →
-      ContDiffOn ℝ ∞ (fun t => (μ t).real A) (Set.Ici 0))
-    (hbounded : ∃ c : ℝ≥0, ∀ t : ℝ, 0 ≤ t → μ t Set.univ ≤ (c : ℝ≥0∞))
     (hη : ∀ t : ℝ, 0 ≤ t → Measurable (fun x => η x t))
     (hdensity : ∀ t : ℝ, 0 ≤ t →
       μ t = μref.withDensity (fun x => (η x t : ℝ≥0∞)))
@@ -220,10 +216,6 @@ public theorem betterStrategy_of_uniform_densityRatio
     (hratio : ∀ ε : ℝ≥0, 0 < ε → ∀ᶠ t in atTop,
       ∀ v' ∈ A, ∀ w' ∈ B, (η w' t : ℝ≥0∞) / (η v' t : ℝ≥0∞) < ε) :
     BetterStrategy μ v w := by
-  -- The source's standing finiteness, smoothness and boundedness hypotheses are not needed.
-  have _ := hfinite
-  have _ := hsmooth
-  have _ := hbounded
   set μ' : ℝ → Measure V := fun t => μref.withDensity (fun x => (η x t : ℝ≥0∞)) with hμ'_def
   have hagree : ∀ t : ℝ, 0 ≤ t → μ' t = μ t := by
     intro t ht

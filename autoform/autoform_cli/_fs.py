@@ -22,6 +22,20 @@ _ABSENT_ERRNOS = frozenset({errno.ENOENT, errno.ENOTDIR, errno.EBADF, errno.ELOO
 _ABSENT_WINERRORS = frozenset({21, 123, 1921})
 
 
+def lexical_absolute_path(path: str | Path) -> Path:
+    """Make *path* absolute without erasing ``..`` before validation."""
+
+    expanded = Path(path).expanduser()
+    return expanded if expanded.is_absolute() else Path.cwd() / expanded
+
+
+def close_quietly(descriptor: int) -> None:
+    try:
+        os.close(descriptor)
+    except OSError:
+        pass
+
+
 def resolved_path(path: Path) -> Path | None:
     """``path`` with its symbolic links resolved, or None when the system cannot open it.
 

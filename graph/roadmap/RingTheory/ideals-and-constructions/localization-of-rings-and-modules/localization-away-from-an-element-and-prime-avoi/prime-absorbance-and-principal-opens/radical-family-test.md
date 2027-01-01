@@ -13,10 +13,7 @@ Let $R$ be a commutative ring with $1\ne0$. It has prime absorbance if and only 
 - [When the primes below each prime form a principal open](principal-open-generizations.md)
 - [The radical of an ideal is the intersection of the prime ideals containing it](../../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
 - [Radical of an ideal](../../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
-
-## Expansion
-
-Choose $f$ specifying the primes below $\mathfrak p$. Since $f$ is outside $\mathfrak p$, it is outside at least one member of the given intersection. Separate it from that radical ideal by a prime containing the ideal, then use the principal open to show that this prime lies below $\mathfrak p$. The reverse implication uses that prime ideals are radical.
+- [Every prime ideal is radical](../../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/prime-ideal-is-radical.md)
 
 ## Related results
 

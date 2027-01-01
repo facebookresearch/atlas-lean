@@ -149,12 +149,6 @@ private lemma card_pairs_eq_sum {G : Type*} [Group G] [Finite G] (K : Subgroup G
     _ = _ := Finset.sum_congr rfl fun D _ =>
         (card_pair_eq_sum (fun (k l : K) => P (C.out * k) (D.out * l))).symm
 
-private lemma relIndex_mul_card' {G : Type*} [Group G] (H K : Subgroup G) :
-    H.relIndex K * Nat.card (H ⊓ K :) = Nat.card K := by
-  have := Subgroup.relIndex_inf_mul_relIndex ⊥ H K
-  rw [Subgroup.relIndex_bot_left, bot_inf_eq, Subgroup.relIndex_bot_left] at this
-  rw [mul_comm, this]
-
 private lemma card_fiber_mul_card_range {K M : Type*} [Group K] [Group M]
     (f : K →* M) {z : M} (hz : z ∈ f.range) :
     Nat.card {l // f l = z} * Nat.card f.range = Nat.card K := by
@@ -244,7 +238,7 @@ private lemma card_bad_le {G : Type*} [Group G] [Finite G] {K A : Subgroup G} {x
       intro a b hab
       simp only [Subtype.mk.injEq, mul_left_inj] at hab
       exact Subtype.ext (Subtype.ext hab)
-    have := relIndex_mul_card' (zbar K H) K
+    have := Subgroup.relIndex_mul_card (zbar K H) K
     calc (B H).card * T ≤ Nat.card (zbar K H ⊓ K :) * (zbar K H).relIndex K :=
           Nat.mul_le_mul hcard (hT H hH.1 hH.2)
       _ = Nat.card K := by rw [mul_comm, this]

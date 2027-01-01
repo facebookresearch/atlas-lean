@@ -6,6 +6,9 @@ The support lists the places where a composition factor survives. Local length r
 - [A finite-length module is the product of its localizations on its support](canonical-product.md)
 - [A residue field vanishes upon localization at a different prime](residue-field-localization-vanishes.md)
 - [Localizing a finite-length factor at a different maximal ideal gives zero](distinct-maximal-localizations-vanish.md)
+- [The annihilator of a maximal-ideal quotient is the maximal ideal](annihilator-of-maximal-ideal-quotient.md)
+- [Localizing a module quotient gives the quotient of the localizations](localization-of-a-quotient.md)
+- [Deleting repetitions from a localized composition series](localized-composition-series.md)
 
 ## Related results
 

@@ -12,15 +12,32 @@ See also: [`log(1 + y)`](../../../fontaine-s-map-and-de-rham-period-rings/log-on
 
 ## Depends on
 
+- [Fontaine's ring R and its valuation](../ring-r-and-b-dr/the-ring-r.md), for $C$, $R$ and the coordinate $x^{(0)}$
+- [Valuation subgroups of Fontaine's unit group](../ring-r-and-b-dr/valuation-subgroups-of-fontaines-unit-group.md)
+- [p-adic exponentiation on principal units of Fontaine's ring](../ring-r-and-b-dr/p-adic-exponentiation-on-principal-units-of-fontaines-ring.md), for the $\mathbb{Z}_p$-powers of principal units; the rationalization $\mathbb{Q}_p\otimes_{\mathbb{Z}_p}U_R^1\simeq U_R^+$ behind $\varepsilon^{\mathbb{Q}_p}$ is a step of its Expansion
+- [The residue section in Fontaine's ring](../ring-r-and-b-dr/residue-section-in-fontaines-ring.md)
+- [The element ε of R and the cyclotomic character](../ring-r-and-b-dr/the-element-epsilon.md), for $\varepsilon^{\mathbb{Z}_p}$
+- [Cyclotomic character and Tate twists](../../../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for $\mathbb{Q}_p(1)$
+- [The ring B_dR^+ is a complete discrete valuation ring with residue field C](../ring-r-and-b-dr/b-dr-plus.md), for $\theta$ and the filtration
+- [The element t = log[ε] of B_dR^+](../ring-r-and-b-dr/the-element-t.md)
+- [The ring A_cris and its embedding in B_dR^+](a-cris.md), for $B_{\mathrm{cris}}^+ \subset B_{\mathrm{dR}}^+$
+- [The Frobenius endomorphism of A_cris, B_cris^+ and B_cris](frobenius-on-b-cris.md), for $\varphi$
 - [Fontaine's logarithm log[·] on (Frac R)^×](fontaine-logarithm.md)
 - [The Iwasawa logarithm on C^×](p-adic-logarithm-on-c.md)
-- [The element t = log[ε] of B_dR^+](../ring-r-and-b-dr/the-element-t.md)
 
 ## Proof depends on
 
-- [Fontaine's logarithm log[·] on (Frac R)^×](fontaine-logarithm.md), for (7.13), (7.14), injectivity on $U_R^1$ (so on $U_R^+$, by uniqueness of $p^m$-th roots), and $\varphi \log[x] = p\log[x]$; and the continuity of $\theta$ on $A_{\mathrm{cris}}$ ([The ring A_cris and its embedding in B_dR^+](a-cris.md)), which gives $\theta(\log[x]) = \log x^{(0)}$ termwise.
-- [The Iwasawa logarithm on C^×](p-adic-logarithm-on-c.md), for the surjectivity of $\log$ onto $C$ and its kernel $\mu_{p^\infty}$; $x^{(0)} \in \mu_{p^\infty}$ forces every $x^{(n)} \in \mu_{p^\infty}$, so a $p$-power of $x$ lies in $\varepsilon^{\mathbb{Z}_p}$ ([The element ε of R and the cyclotomic character](../ring-r-and-b-dr/the-element-epsilon.md), [The unit groups of Frac R](../ring-r-and-b-dr/units-of-r.md)).
-- [The element t = log[ε] of B_dR^+](../ring-r-and-b-dr/the-element-t.md), for $\log[\varepsilon^\lambda] = \lambda t$ and $\ker(\theta \colon B_{\mathrm{dR}}^+ \to C) = \operatorname{Fil}^1$, which with the two exact rows give (7.16). Fontaine–Ouyang write the proof as "Clear."
+- [The multiplicative group of the fraction field of Fontaine's ring](../ring-r-and-b-dr/multiplicative-group-of-the-fraction-field-of-fontaines-ring.md), for the description by compatible coordinates
+- [Residue and principal factors of Fontaine's unit group](../ring-r-and-b-dr/residue-and-principal-factors-of-fontaines-unit-group.md), for the splitting into factors
+- [Fontaine's logarithm](fontaine-logarithm.md), for the series and injectivity on $U_R^1$, the scaling and vanishing formulas (7.13)–(7.14), the value at $\varepsilon$ and the Frobenius formula
+- [The embedding of A_cris](a-cris.md), for the $p$-adic completion and the restriction of $\theta$ to $A_{\mathrm{cris}}$ with values in $\mathcal{O}_C$
+- [Fontaine's map θ and its surjectivity](../ring-r-and-b-dr/fontaine-s-map-theta.md), for the value of $\theta$ on Teichmüller representatives
+- [The Iwasawa logarithm](p-adic-logarithm-on-c.md), for the series, scaling, surjectivity and kernel on $1 + \mathfrak{m}_C$
+- [Fontaine's ring R and its valuation](../ring-r-and-b-dr/the-ring-r.md), for perfectness of $R$ and surjectivity of the zeroth projection
+- [The element ε](../ring-r-and-b-dr/the-element-epsilon.md), for its membership in $U_R^1$ and the primitivity of its coordinates
+- [Cyclotomic character and Tate twists](../../../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for the identification of compatible systems of roots of unity using a choice of primitive roots
+- [The element t](../ring-r-and-b-dr/the-element-t.md), for the logarithm of $\varepsilon^\lambda$ with $\lambda \in \mathbb{Z}_p$ and the Galois action on $t$
+- [The residue map of B_dR^+](../ring-r-and-b-dr/b-dr-plus.md), for its kernel $\operatorname{Fil}^1 B_{\mathrm{dR}}$
 
 ## Expansion
 

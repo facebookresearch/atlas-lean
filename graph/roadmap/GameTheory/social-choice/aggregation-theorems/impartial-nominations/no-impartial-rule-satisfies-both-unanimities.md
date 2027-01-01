@@ -8,11 +8,20 @@ Suppose $\phi$ had all three properties and let $\varphi = \phi^{\mathrm{sym}}$ 
 
 ## Depends on
 
-- [Nomination rules and their axioms](nomination-rule.md)
+- [Nomination rules](nomination-rule.md)
+- [Impartiality of a nomination rule](impartiality.md)
+- [Positive unanimity of a nomination rule](positive-unanimity.md)
+- [Negative unanimity of a nomination rule](negative-unanimity.md)
 
 ## Proof depends on
 
-- [Randomized nomination rules and symmetrization](randomized-nomination-rule.md)
+- [Randomized nomination rules](randomized-rule.md)
+- [The randomized rule of a nomination rule](randomized-rule-of-a-nomination-rule.md)
+- [Impartiality of a randomized nomination rule](randomized-impartiality.md)
+- [Negative unanimity of a randomized nomination rule](randomized-negative-unanimity.md)
+- [Renaming the agents in a nomination profile](profile-renaming.md)
+- [Symmetry of a randomized nomination rule](randomized-symmetry.md)
+- [Symmetrization of a randomized nomination rule](symmetrization.md)
 - [A unanimous nominee wins with probability (n − 1)/n under symmetric impartial rules](symmetric-impartial-rules-and-unanimous-nominees.md)
 
 ## Sources

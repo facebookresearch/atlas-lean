@@ -4,6 +4,8 @@ Finite-mode occupation spaces, creation and annihilation operators, canonical an
 
 - [Fermionic creation and annihilation operators](fermionic-creation-and-annihilation-operators.md)
 - [Canonical anticommutation relations](canonical-anticommutation-relations.md)
+- [Pair energy after removing one particle](pair-energy-after-removing-one-particle.md)
+- [Removing one particle and the overlap with a subspace](removing-one-particle-and-the-overlap-with-a-subspace.md)
 - [Spectrum of fermionic excitation generators](fermionic-excitation-generator-spectrum.md)
 - [Orbital rotation operator](orbital-rotation-operator.md)
 - [Spherical Occupation](spherical-occupation.md)

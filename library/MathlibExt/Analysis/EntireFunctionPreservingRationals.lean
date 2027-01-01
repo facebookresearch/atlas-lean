@@ -149,9 +149,9 @@ private structure Refines {n : ℕ} (s : Stage n) (t : Stage (n + 1)) : Prop whe
 private def Meets {n : ℕ} (s : Stage n) (r : ℚ ⊕ ℚ) : Prop :=
   ∃ a ∈ s.pins, ∃ b : ℚ, curve s.p a = b ∧ (r = .inl a ∨ r = .inr b)
 
-private theorem rational_near {x δ : ℝ} {u : ℝ → ℝ} (hu : ContinuousAt u x) (h₀ : u x = 0)
-    (hδ : 0 < δ) : ∃ a : ℚ, |u a| < δ := by
-  have hsmall := hu.abs.eventually_lt_const (show |u x| < δ by simpa [h₀] using hδ)
+private theorem rational_near {x δ : ℝ} {u : ℝ → ℝ} (hu : ContinuousAt u x)
+    (h : |u x| < δ) : ∃ a : ℚ, |u a| < δ := by
+  have hsmall := hu.abs.eventually_lt_const h
   obtain ⟨_, ⟨a, rfl⟩, ha⟩ := ((mem_closure_iff_frequently.mp
     ((Rat.denseRange_cast (𝕜 := ℝ)) x)).and_eventually hsmall).exists
   exact ⟨a, ha⟩
@@ -168,7 +168,8 @@ private theorem choose_pair {f w : ℝ → ℝ} (hf : Continuous f) (hw : Contin
     · obtain ⟨_, b, _, hb⟩ := hz a h
       exact ⟨a, b, 0, by simpa using hδ, by simpa using hb, Or.inl rfl⟩
     let u (y : ℝ) := (y - f a) / w a
-    obtain ⟨b, hb⟩ := rational_near (u := u) (x := f a) (by fun_prop) (by simp [u]) hδ
+    obtain ⟨b, hb⟩ := rational_near (u := u) (x := f a) (by fun_prop)
+      (by simpa [u] using hδ)
     exact ⟨a, b, u b, hb, by dsimp [u]; rw [div_mul_cancel₀ _ h]; ring, Or.inl rfl⟩
   | inr b =>
     obtain ⟨x, hx⟩ := hs b

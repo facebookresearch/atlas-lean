@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.Algebra.Module.StablyFree.Basic
 import Mathlib.Algebra.Order.Archimedean.Real.Hom
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Comp
@@ -55,6 +54,7 @@ import Mathlib.Topology.Compactness.SigmaCompact
 import Mathlib.Topology.ContinuousOn
 import Mathlib.Topology.MetricSpace.HausdorffDimension
 import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+import MathlibExt.Analysis.Normed.Module.RankLowerSemicontinuous
 import MathlibExt.MeasureTheory.Measure.ImageNull
 
 @[expose] public section
@@ -130,86 +130,6 @@ private theorem flatPtsOn_zero {E6 : Type*} [NormedAddCommGroup E6] [NormedSpace
     have hfalse : False := by omega
     exact hfalse.elim
 
-private theorem flatPtsOn_antitone {E6 : Type*} [NormedAddCommGroup E6]
-    [NormedSpace ℝ E6] {F6 : Type*} [NormedAddCommGroup F6] [NormedSpace ℝ F6]
-    (g : E6 → F6) (U : Set E6) {k₁ k₂ : ℕ} (hle : k₁ ≤ k₂) :
-    flatPtsOn g U k₂ ⊆ flatPtsOn g U k₁ := by
-  intro x hx
-  refine ⟨hx.1, fun j h1 hj => hx.2 j h1 (le_trans hj hle)⟩
-
--- Helper N1: null sets transfer along continuous linear equivalences.
-private theorem addHaar_image_equiv_null_iff
-    (F1 G1 : Type*) [NormedAddCommGroup F1] [NormedSpace ℝ F1] [FiniteDimensional ℝ F1]
-    [MeasurableSpace F1] [BorelSpace F1]
-    [NormedAddCommGroup G1] [NormedSpace ℝ G1] [FiniteDimensional ℝ G1]
-    [MeasurableSpace G1] [BorelSpace G1]
-    (μ1 : Measure F1) [μ1.IsAddHaarMeasure] (ν1 : Measure G1) [ν1.IsAddHaarMeasure]
-    (A1 : F1 ≃L[ℝ] G1) (T1 : Set F1) :
-    ν1 (A1 '' T1) = 0 ↔ μ1 T1 = 0 := by
-  let e : F1 ≃ᵐ G1 := A1.toHomeomorph.toMeasurableEquiv
-  have hcoe : (e : F1 → G1) = (A1 : F1 → G1) := rfl
-  have hmap_eq : Measure.map (e : F1 → G1) μ1 = Measure.map (A1 : F1 → G1) μ1 := by
-    rw [hcoe]
-  have hpre : (e : F1 ≃ᵐ G1) ⁻¹' (A1 '' T1) = T1 := by
-    have : (e : F1 → G1) ⁻¹' (A1 '' T1) = A1 ⁻¹' (A1 '' T1) := by rw [hcoe]
-    rw [this]
-    rw [ContinuousLinearEquiv.image_eq_preimage_symm]
-    simp
-  have h1 : (Measure.map (A1 : F1 → G1) μ1) (A1 '' T1) = μ1 T1 := by
-    rw [← hmap_eq, MeasurableEquiv.map_apply e (A1 '' T1), hpre]
-  have hac1 : (Measure.map (A1 : F1 → G1) μ1) ≪ ν1 :=
-    Measure.absolutelyContinuous_isAddHaarMeasure _ _
-  have hac2 : ν1 ≪ (Measure.map (A1 : F1 → G1) μ1) :=
-    Measure.absolutelyContinuous_isAddHaarMeasure _ _
-  constructor
-  · intro h
-    have h2 : (Measure.map (A1 : F1 → G1) μ1) (A1 '' T1) = 0 := hac1 h
-    rw [h1] at h2
-    exact h2
-  · intro h
-    have h2 : (Measure.map (A1 : F1 → G1) μ1) (A1 '' T1) = 0 := by rw [h1]; exact h
-    exact hac2 h2
-
--- Helper N6: criticality invariant under diffeomorphism of source / linear change of target.
-private theorem surjective_fderiv_equiv_comp_comp_iff
-    (E1 E2 F1 F2 : Type*)
-    [NormedAddCommGroup E1] [NormedSpace ℝ E1]
-    [NormedAddCommGroup E2] [NormedSpace ℝ E2]
-    [NormedAddCommGroup F1] [NormedSpace ℝ F1]
-    [NormedAddCommGroup F2] [NormedSpace ℝ F2]
-    (φ1 : E2 → E1) (y1 : E2) (e1 : E2 ≃L[ℝ] E1)
-    (hφ1 : HasFDerivAt φ1 (e1 : E2 →L[ℝ] E1) y1)
-    (g2 : E1 → F1) (hg2 : DifferentiableAt ℝ g2 (φ1 y1))
-    (A2 : F1 ≃L[ℝ] F2) :
-    Function.Surjective (fderiv ℝ (A2 ∘ g2 ∘ φ1) y1) ↔
-    Function.Surjective (fderiv ℝ g2 (φ1 y1)) := by
-  have hder : fderiv ℝ (A2 ∘ g2 ∘ φ1) y1 =
-      (A2 : F1 →L[ℝ] F2).comp ((fderiv ℝ g2 (φ1 y1)).comp (e1 : E2 →L[ℝ] E1)) := by
-    have hg' : HasFDerivAt g2 (fderiv ℝ g2 (φ1 y1)) (φ1 y1) := hg2.hasFDerivAt
-    have hcomp1 : HasFDerivAt (g2 ∘ φ1) ((fderiv ℝ g2 (φ1 y1)).comp (e1 : E2 →L[ℝ] E1)) y1 :=
-      hg'.comp y1 hφ1
-    have hcomp2 : HasFDerivAt (A2 ∘ (g2 ∘ φ1))
-        ((A2 : F1 →L[ℝ] F2).comp ((fderiv ℝ g2 (φ1 y1)).comp (e1 : E2 →L[ℝ] E1))) y1 :=
-      (A2.hasFDerivAt).comp y1 hcomp1
-    have hfun : A2 ∘ (g2 ∘ φ1) = A2 ∘ g2 ∘ φ1 := by
-      funext z; rfl
-    rw [hfun] at hcomp2
-    exact hcomp2.fderiv
-  rw [hder]
-  have hAinj : Function.Injective (A2 : F1 → F2) := A2.injective
-  have he_surj : Function.Surjective (e1 : E2 → E1) := e1.surjective
-  constructor
-  · intro h w
-    obtain ⟨x, hx⟩ := h (A2 w)
-    refine ⟨e1 x, hAinj hx⟩
-  · intro h w
-    obtain ⟨v, hv⟩ := h (A2.symm w)
-    obtain ⟨u2, rfl⟩ := he_surj v
-    refine ⟨u2, ?_⟩
-    change A2 ((fderiv ℝ g2 (φ1 y1)) (e1 u2)) = w
-    rw [hv]
-    exact A2.apply_symm_apply w
-
 -- Helper N7: split off a nonzero functional as ℝ × ker.
 private theorem exists_equiv_prod_ker_of_ne_zero
     (F3 : Type*) [NormedAddCommGroup F3] [NormedSpace ℝ F3] [FiniteDimensional ℝ F3]
@@ -275,70 +195,15 @@ private theorem exists_equiv_prod_ker_of_ne_zero
     rw [hfin, Module.finrank_prod, Module.finrank_self]
     omega
 
--- Helper N5a: surjective continuous linear maps form an open set.
-private theorem isOpen_setOf_surjective_clm
-    (E3 F4 : Type*) [NormedAddCommGroup E3] [NormedSpace ℝ E3] [FiniteDimensional ℝ E3]
-    [NormedAddCommGroup F4] [NormedSpace ℝ F4] [FiniteDimensional ℝ F4] :
-    IsOpen {L : E3 →L[ℝ] F4 | Function.Surjective L} := by
-  rw [isOpen_iff_forall_mem_open]
-  intro L hL
-  simp only [Set.mem_ofPred_eq] at hL
-  have hrange : (L : E3 →ₗ[ℝ] F4).range = ⊤ := LinearMap.range_eq_top.mpr hL
-  obtain ⟨Rlin, hR⟩ := LinearMap.exists_rightInverse_of_surjective
-    (f := (L : E3 →ₗ[ℝ] F4)) hrange
-  let R : F4 →L[ℝ] E3 := Rlin.toContinuousLinearMap
-  have hLR : L.comp R = ContinuousLinearMap.id ℝ F4 := by
-    ext y
-    have h1 : (L.comp R) y = L (R y) := rfl
-    have h2 : (ContinuousLinearMap.id ℝ F4) y = y := rfl
-    rw [h1, h2]
-    have hRlin : (L : E3 →ₗ[ℝ] F4) (Rlin y) = y := by
-      have := congrArg (fun f => f y) hR
-      simpa using this
-    simpa [R] using hRlin
-  have hcont : Continuous (fun L' : E3 →L[ℝ] F4 => L'.comp R) :=
-    Continuous.clm_comp continuous_id continuous_const
-  have hunits_open :
-      IsOpen (Set.preimage (fun L' : E3 →L[ℝ] F4 => L'.comp R)
-        {u : F4 →L[ℝ] F4 | IsUnit u}) := by
-    apply hcont.isOpen_preimage
-    exact Units.isOpen
-  have hLmem : L ∈ Set.preimage (fun L' : E3 →L[ℝ] F4 => L'.comp R) {u | IsUnit u} := by
-    change IsUnit (L.comp R)
-    rw [hLR]
-    exact isUnit_one
-  obtain ⟨V, hVsub, hVopen, hLV⟩ := isOpen_iff_forall_mem_open.mp hunits_open _ hLmem
-  refine ⟨V, hVsub.trans ?_, hVopen, hLV⟩
-  intro L' hL'
-  simp only [Set.mem_preimage, Set.mem_ofPred_eq] at hL'
-  simp only [Set.mem_ofPred_eq]
-  obtain ⟨u, hu⟩ := hL'
-  have hsurj_one : Function.Surjective ((1 : F4 →L[ℝ] F4) : F4 → F4) := by
-    simpa using Function.surjective_id (α := F4)
-  have hval : (u : F4 →L[ℝ] F4) * (u.inv : F4 →L[ℝ] F4) = 1 := u.val_inv
-  have hsurj_comp :
-      Function.Surjective (((u : F4 →L[ℝ] F4) : F4 → F4) ∘
-        ((u.inv : F4 →L[ℝ] F4) : F4 → F4)) := by
-    have hfun : (((u : F4 →L[ℝ] F4) * (u.inv : F4 →L[ℝ] F4) : F4 →L[ℝ] F4) : F4 → F4) =
-        (((u : F4 →L[ℝ] F4) : F4 → F4) ∘ ((u.inv : F4 →L[ℝ] F4) : F4 → F4)) := by
-      funext y; rfl
-    rw [← hfun, hval]
-    exact hsurj_one
-  have hsurj_u : Function.Surjective ((u : F4 →L[ℝ] F4) : F4 → F4) :=
-    Function.Surjective.of_comp hsurj_comp
-  rw [hu] at hsurj_u
-  have hsurj_fun : Function.Surjective ((L' : E3 → F4) ∘ (R : F4 → E3)) := hsurj_u
-  exact Function.Surjective.of_comp hsurj_fun
-
 -- Helper N5b: critical set intersected with a compact subset of an open smooth domain is compact.
 private theorem isCompact_inter_critPtsOn
-    (E5 F5 : Type*) [NormedAddCommGroup E5] [NormedSpace ℝ E5] [FiniteDimensional ℝ E5]
+    (E5 F5 : Type*) [NormedAddCommGroup E5] [NormedSpace ℝ E5]
     [NormedAddCommGroup F5] [NormedSpace ℝ F5] [FiniteDimensional ℝ F5]
     (U : Set E5) (hU : IsOpen U) (g : E5 → F5) (hg : ContDiffOn ℝ 1 g U)
     (Q : Set E5) (hQ : IsCompact Q) (hQU : Q ⊆ U) :
     IsCompact (Q ∩ {x | ¬ Function.Surjective (fderiv ℝ g x)}) := by
   have hopen : IsOpen {L : E5 →L[ℝ] F5 | Function.Surjective (L : E5 → F5)} :=
-    isOpen_setOf_surjective_clm E5 F5
+    ContinuousLinearMap.isOpen_surjective
   have hclosed : IsClosed {L : E5 →L[ℝ] F5 | ¬ Function.Surjective (L : E5 → F5)} := by
     have h : {L : E5 →L[ℝ] F5 | ¬ Function.Surjective (L : E5 → F5)} =
         {L : E5 →L[ℝ] F5 | Function.Surjective (L : E5 → F5)}ᶜ := rfl
@@ -488,8 +353,9 @@ private theorem addHaar_image_null_of_holderOnWith
     rw [Fintype.card_fin] at hpi
     rw [← hpi]
     exact hHimgA
-  have hN1 := addHaar_image_equiv_null_iff F8 (Fin p → ℝ) μ volume A (g '' S)
-  exact hN1.mp hvol
+  have hA_emb : MeasurableEmbedding A := A.toHomeomorph.measurableEmbedding
+  have hmap := Measure.absolutelyContinuous_isAddHaarMeasure (μ.map A) volume hvol
+  rwa [hA_emb.map_apply, Set.preimage_image_eq _ A.injective] at hmap
 
 -- Helper N8: straightening chart with first coordinate `w`.
 private theorem exists_straightening_chart
@@ -610,7 +476,6 @@ private theorem exists_straightening_chart
 -- Helper N9: Fubini step for maps `(t, y) ↦ (t, G_t y)`.
 private theorem prod_null_image_critPts_of_slices
     {K10 : Type*} [NormedAddCommGroup K10] [NormedSpace ℝ K10]
-    [FiniteDimensional ℝ K10]
     {F10 : Type*} [NormedAddCommGroup F10] [NormedSpace ℝ F10]
     [FiniteDimensional ℝ F10]
     [MeasurableSpace F10] [BorelSpace F10]
@@ -818,20 +683,6 @@ private theorem sard_step_very_flat
     (Real.toNNReal B) ((K + 1 : ℕ) : NNReal) hr hHold hdim
   exact ⟨Metric.closedBall xbar r2, Metric.closedBall_mem_nhds xbar hr2pos, hN3⟩
 
--- Helper N14a: chart targets are open and the chart representative is smooth.
-omit [FiniteDimensional ℝ E] [T2Space M] [SecondCountableTopology M]
-  [MeasurableSpace (EuclideanSpace ℝ (Fin n))] [BorelSpace (EuclideanSpace ℝ (Fin n))] in
-private theorem chart_target_open_smooth (x0 : M) (f : M → EuclideanSpace ℝ (Fin n))
-    (hf : ContMDiff I 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) (⊤ : ℕ∞) f) :
-    IsOpen (extChartAt I x0).target ∧
-      ContDiffOn ℝ ∞ (f ∘ ⇑(extChartAt I x0).symm) (extChartAt I x0).target := by
-  refine ⟨isOpen_extChartAt_target x0, ?_⟩
-  have hcomp : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) (↑(⊤ : ℕ∞))
-      (f ∘ ⇑(extChartAt I x0).symm) (extChartAt I x0).target :=
-    ContMDiffOn.comp hf.contMDiffOn (contMDiffOn_extChartAt_symm x0)
-      (fun x _ => Set.mem_preimage.mpr (Set.mem_univ _))
-  exact contMDiffOn_iff_contDiffOn.mp hcomp
-
 -- Helper N14b: critical values in a chart come from Euclidean critical points.
 omit [FiniteDimensional ℝ E] [T2Space M] [SecondCountableTopology M]
   [MeasurableSpace (EuclideanSpace ℝ (Fin n))] [BorelSpace (EuclideanSpace ℝ (Fin n))] in
@@ -860,7 +711,8 @@ private theorem image_criticalSet_inter_chart_subset (x0 : M)
     have he_has : HasMFDerivAt I 𝓘(ℝ, E) (⇑(extChartAt I x0)) x
         (mfderiv I 𝓘(ℝ, E) (⇑(extChartAt I x0)) x) :=
       MDifferentiableAt.hasMFDerivAt he_mdiff
-    have hgsmooth := (chart_target_open_smooth x0 f hf).2
+    have hgsmooth : ContDiffOn ℝ ∞ (f ∘ ⇑(extChartAt I x0).symm) (extChartAt I x0).target :=
+      contMDiffOn_iff_contDiffOn.mp (hf.comp_contMDiffOn (contMDiffOn_extChartAt_symm x0))
     have hg_diff : DifferentiableAt ℝ (f ∘ ⇑(extChartAt I x0).symm)
         (⇑(extChartAt I x0) x) :=
       (hgsmooth.contDiffAt ((isOpen_extChartAt_target x0).mem_nhds hytgt)).differentiableAt
@@ -889,26 +741,6 @@ private theorem image_criticalSet_inter_chart_subset (x0 : M)
   · change f (⇑(extChartAt I x0).symm (⇑(extChartAt I x0) x)) = f x
     rw [(extChartAt I x0).left_inv hxsrc]
 
--- Bridge: first iterated derivative vanishes iff `fderiv` vanishes.
-private theorem iteratedFDeriv_one_eq_zero_iff
-    {E6 : Type*} [NormedAddCommGroup E6] [NormedSpace ℝ E6]
-    {F6 : Type*} [NormedAddCommGroup F6] [NormedSpace ℝ F6]
-    (g : E6 → F6) (x : E6) :
-    iteratedFDeriv ℝ 1 g x = 0 ↔ fderiv ℝ g x = 0 := by
-  constructor
-  · intro h
-    ext v
-    have h1 : iteratedFDeriv ℝ 1 g x (fun _ => v) = 0 := by
-      rw [h]
-      rfl
-    rw [iteratedFDeriv_one_apply] at h1
-    exact h1
-  · intro h
-    ext m
-    rw [iteratedFDeriv_one_apply]
-    rw [h]
-    rfl
-
 -- Bridge: flat points of order `k ≥ 1` have vanishing `fderiv`.
 private theorem fderiv_eq_zero_of_mem_flatPtsOn
     {E6 : Type*} [NormedAddCommGroup E6] [NormedSpace ℝ E6]
@@ -918,27 +750,7 @@ private theorem fderiv_eq_zero_of_mem_flatPtsOn
     fderiv ℝ g x = 0 := by
   have h1 : iteratedFDeriv ℝ 1 g x = 0 :=
     ((mem_flatPtsOn g U k x).mp hx).2 1 le_rfl hk
-  exact (iteratedFDeriv_one_eq_zero_iff g x).mp h1
-
--- Bridge: zero map is not surjective when target has positive finrank.
-private theorem not_surjective_zero_of_finrank_pos
-    (E7 : Type*) [NormedAddCommGroup E7] [NormedSpace ℝ E7]
-    (F7 : Type*) [NormedAddCommGroup F7] [NormedSpace ℝ F7]
-    [FiniteDimensional ℝ F7]
-    (hpos : 0 < Module.finrank ℝ F7) :
-    ¬ Function.Surjective (0 : E7 →L[ℝ] F7) := by
-  have := Module.nontrivial_of_finrank_pos (R := ℝ) (M := F7) hpos
-  obtain ⟨a, b, hab⟩ := exists_pair_ne F7
-  have hex : ∃ y : F7, y ≠ 0 := by
-    by_cases ha : a = 0
-    · exact ⟨b, by rw [ha] at hab; exact Ne.symm hab⟩
-    · exact ⟨a, ha⟩
-  obtain ⟨y, hy⟩ := hex
-  intro hsurj
-  obtain ⟨x, hx⟩ := hsurj y
-  have h0 : (0 : E7 →L[ℝ] F7) x = 0 := rfl
-  rw [h0] at hx
-  exact hy hx.symm
+  rwa [← norm_eq_zero, norm_iteratedFDeriv_one, norm_eq_zero] at h1
 
 -- Euclidean Sard predicate for a fixed domain `E`.
 private def SardProp (E : Type u) [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -1010,9 +822,7 @@ private theorem sard_step_one_aux
         rw [hj1]
         exact hcon
       have hfderiv_ne : fderiv ℝ g x ≠ 0 := by
-        intro hcon
-        apply hD1ne
-        exact (iteratedFDeriv_one_eq_zero_iff g x).mpr hcon
+        rwa [← norm_ne_zero_iff, norm_iteratedFDeriv_one, norm_ne_zero_iff] at hD1ne
       obtain ⟨v, hv⟩ : ∃ v, fderiv ℝ g x v ≠ 0 := by
         by_contra hcon
         push Not at hcon
@@ -1124,14 +934,12 @@ private theorem sard_step_one_aux
           have hg_diff_y : DifferentiableAt ℝ g y :=
             (hg.contDiffAt (hU.mem_nhds hyU)).differentiableAt (by simp)
           have hsymm_y : h.symm (h y) = y := h.left_inv hy_src
-          have hg2 : DifferentiableAt ℝ g (h.symm (h y)) := by
+          have hg2 : HasFDerivAt g (fderiv ℝ g y) (h.symm (h y)) := by
             rw [hsymm_y]
-            exact hg_diff_y
-          have hiff := surjective_fderiv_equiv_comp_comp_iff _ _ _ _ (⇑h.symm) (h y)
-            e he g hg2 A
-          have hGeq : (⇑A ∘ g ∘ ⇑h.symm : ℝ × ↥K → ℝ × ↥L) = G := rfl
-          rw [hGeq, hsymm_y] at hiff
-          exact hiff.mp hsurj
+            exact hg_diff_y.hasFDerivAt
+          have hG2 : HasFDerivAt G _ (h y) := A.hasFDerivAt.comp (h y) (hg2.comp (h y) he)
+          rw [hG2.fderiv] at hsurj
+          exact (EquivLike.surjective_comp e _).mp ((EquivLike.comp_surjective _ A).mp hsurj)
         · show G (h y) = A (g y)
           have hleft : h.symm (h y) = y := h.left_inv hy_src
           simp only [hG_def, hleft]
@@ -1139,11 +947,10 @@ private theorem sard_step_one_aux
           ((⇑A) '' (g '' ((h.source ∩ h ⁻¹' (interior (Metric.closedBall (h x) r2))) ∩
             (critPtsOn g U \ flatPtsOn g U 1)))) = 0 :=
         measure_mono_null hsub hnull_prod
-      have hiff := addHaar_image_equiv_null_iff F13 (ℝ × ↥L) μ
-        (volume.prod (Measure.addHaar : Measure ↥L)) A
-        (g '' ((h.source ∩ h ⁻¹' (interior (Metric.closedBall (h x) r2))) ∩
-          (critPtsOn g U \ flatPtsOn g U 1)))
-      exact hiff.mp hnull_A
+      have hA_emb : MeasurableEmbedding A := A.toHomeomorph.measurableEmbedding
+      have hmap := Measure.absolutelyContinuous_isAddHaarMeasure (μ.map A)
+        (volume.prod (Measure.addHaar : Measure ↥L)) hnull_A
+      rwa [hA_emb.map_apply, Set.preimage_image_eq _ A.injective] at hmap
     exact MathlibExt.MeasureTheory.measure_image_null_of_locally_null hloc
 
 -- Step 2 (statement): flat differences have null image, assuming Sard
@@ -1292,7 +1099,8 @@ private theorem sard_step_two_aux
           exact ContinuousLinearMap.zero_comp _
         have hnsurj : ¬ Function.Surjective (fderiv ℝ s (h y0).2) := by
           rw [hfs0]
-          exact not_surjective_zero_of_finrank_pos _ _ hFpos
+          obtain ⟨z, hz⟩ := Module.finrank_pos_iff_exists_ne_zero.mp hFpos
+          exact fun hsurj => (hsurj z).elim fun _ h0 => hz h0.symm
         have hmem : (h y0).2 ∈ critPtsOn s O := by
           rw [mem_critPtsOn]
           exact ⟨hy2O, hnsurj⟩
@@ -1434,11 +1242,10 @@ theorem sard_theorem
         critPtsOn (f ∘ ⇑(extChartAt I x0).symm) (extChartAt I x0).target := by
     rw [Set.inter_comm]
     exact image_criticalSet_inter_chart_subset x0 f hf
-  have hopen : IsOpen (extChartAt I x0).target :=
-    (chart_target_open_smooth x0 f hf).1
+  have hopen : IsOpen (extChartAt I x0).target := isOpen_extChartAt_target x0
   have hsmooth : ContDiffOn ℝ ∞ (f ∘ ⇑(extChartAt I x0).symm)
       (extChartAt I x0).target :=
-    (chart_target_open_smooth x0 f hf).2
+    contMDiffOn_iff_contDiffOn.mp (hf.comp_contMDiffOn (contMDiffOn_extChartAt_symm x0))
   have hnull : volume ((f ∘ ⇑(extChartAt I x0).symm) ''
       critPtsOn (f ∘ ⇑(extChartAt I x0).symm) (extChartAt I x0).target) = 0 :=
     sard_euclidean E (EuclideanSpace ℝ (Fin n)) volume _ hopen _ hsmooth

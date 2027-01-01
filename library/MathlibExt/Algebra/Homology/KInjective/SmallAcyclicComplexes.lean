@@ -25,6 +25,7 @@ module
 
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
+public import Mathlib.Algebra.Homology.HomotopyCategory.MappingCocone
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
 public import Mathlib.CategoryTheory.Abelian.Subobject
@@ -42,6 +43,9 @@ source's cardinal function, such that
 * every acyclic cochain complex is an epimorphic image of a coproduct of such small
   bounded-above acyclic complexes.
 
+The second statement holds for every cochain complex, acyclic or not, and is formalized in that
+generality; the acyclic case of Tag 079K is a special case.
+
 ## Main definitions
 
 * `CochainComplex.acyclicComplexSizeBound`: the uniform cardinal bound of the source.
@@ -50,7 +54,7 @@ source's cardinal function, such that
 
 * `CochainComplex.exists_small_boundedAbove_acyclic_subcomplex`: every nonzero acyclic complex
   contains a nonzero small bounded-above acyclic subcomplex.
-* `CochainComplex.exists_epi_coproduct_small_boundedAbove_acyclic`: every acyclic complex is an
+* `CochainComplex.exists_epi_coproduct_small_boundedAbove_acyclic`: every complex is an
   epimorphic image of a coproduct of small bounded-above acyclic complexes.
 
 ## Implementation notes
@@ -382,8 +386,9 @@ private lemma exists_small_chain (K : ChainComplex C ℕ) (hK : K.Acyclic)
       exact (size_epi (factorThruImage (ψ ≫ K.d 1 0))).trans generator_size_le_bound
     | succ n => exact (stages hK S n).bound.trans (iterate_le_bound n)
 
-omit [IsGrothendieckAbelian.{w} C] in
-private lemma isIso_ιTruncLE_f (M : CochainComplex C ℤ) (n : ℤ) :
+omit [Abelian C] [IsGrothendieckAbelian.{w} C] in
+private lemma isIso_ιTruncLE_f [HasZeroMorphisms C] [HasZeroObject C] [CategoryWithHomology C]
+    (M : CochainComplex C ℤ) (n : ℤ) :
     IsIso ((M.ιTruncLE (n + 1)).f n) := by
   change IsIso ((((HomologicalComplex.op M).πTruncGE
     (ComplexShape.embeddingUpIntLE (n + 1)).op).f n).unop)
@@ -450,8 +455,9 @@ private lemma exists_small_factorization (M : CochainComplex C ℤ) (hM : M.Acyc
       exact (size_mono (L.extendXIso e hj).hom).trans (hb j)
     · exact zero_size_le_bound (L.isZero_extend_X e i (by simpa using hi))
 
-omit [IsGrothendieckAbelian.{w} C] in
-private lemma exists_not_isZero_X (M : CochainComplex C ℤ) (hM₀ : ¬ IsZero M) :
+omit [Abelian C] [IsGrothendieckAbelian.{w} C] in
+private lemma exists_not_isZero_X [HasZeroMorphisms C] (M : CochainComplex C ℤ)
+    (hM₀ : ¬ IsZero M) :
     ∃ n : ℤ, ¬ IsZero (M.X n) := by
   by_contra! h
   apply hM₀
@@ -487,11 +493,13 @@ theorem exists_small_boundedAbove_acyclic_subcomplex
     (Functor.map_isZero (HomologicalComplex.eval C (.up ℤ) n) hz).eq_of_tgt _ _
   simpa [hg₀] using hg.symm
 
-/-- Every acyclic complex is an epimorphic image of a `w`-small coproduct of bounded-above
-acyclic complexes each of whose terms has at most `acyclicComplexSizeBound C` subobjects,
-counted in the same Grothendieck colimit universe `w`. -/
+/-- Every complex is an epimorphic image of a `w`-small coproduct of bounded-above acyclic
+complexes each of whose terms has at most `acyclicComplexSizeBound C` subobjects, counted in the
+same Grothendieck colimit universe `w`. Acyclicity of the covered complex is not needed: a complex
+is a degreewise split quotient of the acyclic mapping cocone of its identity, which is covered
+first. The statement of Stacks Tag 079K, for an acyclic complex, is the special case. -/
 theorem exists_epi_coproduct_small_boundedAbove_acyclic
-    (M : CochainComplex C ℤ) (hM : M.Acyclic) :
+    (M : CochainComplex C ℤ) :
     ∃ (I : Type w) (N : I → CochainComplex C ℤ)
       (f : (∐ fun i ↦ N i) ⟶ M),
       Epi f ∧
@@ -502,26 +510,53 @@ theorem exists_epi_coproduct_small_boundedAbove_acyclic
           Cardinal.mk (Shrink.{w} (Subobject ((N i).X n))) ≤
             acyclicComplexSizeBound (C := C) := by
   classical
-  let I := Σ n : ULift.{w} ℤ, Shrink.{w} (separator C ⟶ M.X n.down)
-  let ψ (i : I) : separator C ⟶ M.X i.1.down := (equivShrink _).symm i.2
-  choose N f g hf hN hg hba hb using
-    (fun i : I ↦ exists_small_factorization M hM i.1.down (ψ i))
-  let F : (∐ N) ⟶ M := Sigma.desc f
-  refine ⟨I, N, F, ?_, fun i ↦ ⟨hN i, hba i, hb i⟩⟩
-  apply HomologicalComplex.epi_of_epi_f
-  intro n
-  constructor
-  intro Y a b hab
-  apply (isSeparator_separator C).def
-  intro φ
-  let i : I := ⟨⟨n⟩, (equivShrink _) φ⟩
-  have hi : ψ i = φ := by simp [ψ, i]
-  have hfac : (g i ≫ (Sigma.ι N i).f n) ≫ F.f n = φ := by
-    rw [Category.assoc, ← HomologicalComplex.comp_f]
-    change g i ≫ (Sigma.ι N i ≫ Sigma.desc f).f n = φ
-    rw [Sigma.ι_comp_desc]
-    exact (hg i).trans hi
-  rw [← hfac, Category.assoc, hab, Category.assoc]
-  simp only [Category.assoc]
+  have hcover (Q : CochainComplex C ℤ) (hQ : Q.Acyclic) :
+      ∃ (I : Type w) (N : I → CochainComplex C ℤ)
+        (f : (∐ fun i ↦ N i) ⟶ Q),
+        Epi f ∧
+        ∀ i : I,
+          (N i).Acyclic ∧
+          (∃ a : ℤ, ∀ n : ℤ, a < n → IsZero ((N i).X n)) ∧
+          ∀ n : ℤ,
+            Cardinal.mk (Shrink.{w} (Subobject ((N i).X n))) ≤
+              acyclicComplexSizeBound (C := C) := by
+    let I := Σ n : ULift.{w} ℤ, Shrink.{w} (separator C ⟶ Q.X n.down)
+    let ψ (i : I) : separator C ⟶ Q.X i.1.down := (equivShrink _).symm i.2
+    choose N f g hf hN hg hba hb using
+      (fun i : I ↦ exists_small_factorization Q hQ i.1.down (ψ i))
+    let F : (∐ N) ⟶ Q := Sigma.desc f
+    refine ⟨I, N, F, ?_, fun i ↦ ⟨hN i, hba i, hb i⟩⟩
+    apply HomologicalComplex.epi_of_epi_f
+    intro n
+    constructor
+    intro Y a b hab
+    apply (isSeparator_separator C).def
+    intro φ
+    let i : I := ⟨⟨n⟩, (equivShrink _) φ⟩
+    have hi : ψ i = φ := by simp [ψ, i]
+    have hfac : (g i ≫ (Sigma.ι N i).f n) ≫ F.f n = φ := by
+      rw [Category.assoc, ← HomologicalComplex.comp_f]
+      change g i ≫ (Sigma.ι N i ≫ Sigma.desc f).f n = φ
+      rw [Sigma.ι_comp_desc]
+      exact (hg i).trans hi
+    rw [← hfac, Category.assoc, hab, Category.assoc]
+    simp only [Category.assoc]
+  have hP : (mappingCocone (𝟙 M)).Acyclic := by
+    have h : Homotopy (𝟙 (mappingCocone (𝟙 M))) 0 :=
+      (Homotopy.ofEq (CategoryTheory.Functor.map_id _ _).symm).trans
+        (((mappingCone.homotopyToZeroOfId M).shift (-1)).trans
+          (Homotopy.ofEq (CategoryTheory.Functor.map_zero _ _ _)))
+    intro n
+    rw [HomologicalComplex.exactAt_iff_isZero_homology, IsZero.iff_id_eq_zero,
+      ← HomologicalComplex.homologyMap_id, h.homologyMap_eq n]
+    simp
+  have hfst : Epi (mappingCocone.fst (𝟙 M)) := by
+    apply HomologicalComplex.epi_of_epi_f
+    intro n
+    have : IsSplitEpi ((mappingCocone.fst (𝟙 M)).f n) :=
+      IsSplitEpi.mk' ⟨_, mappingCocone.inl_v_fst_f (𝟙 M) n⟩
+    infer_instance
+  obtain ⟨I, N, f, hf, hN⟩ := hcover (mappingCocone (𝟙 M)) hP
+  exact ⟨I, N, f ≫ mappingCocone.fst (𝟙 M), epi_comp _ _, hN⟩
 
 end CochainComplex

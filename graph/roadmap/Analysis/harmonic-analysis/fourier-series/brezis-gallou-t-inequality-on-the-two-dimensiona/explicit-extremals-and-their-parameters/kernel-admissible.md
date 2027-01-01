@@ -6,4 +6,6 @@ $|k|^2 \neq 0$ and $1 + \mu |k|^2 \neq 0$ for every nonzero frequency $k$; the f
 parameter is always kernel-admissible; the biharmonic parameter is kernel-admissible when
 $|k|^2 \neq 0$ for every nonzero frequency $k$.
 
-These conditions make every reciprocal in the extremal coefficients well defined.
+These conditions make every reciprocal in the extremal coefficients well defined. Every extremal
+parameter satisfies them: $|k|^2 \ge 1$ for every nonzero frequency $k$, so $1 + \mu |k|^2 > 1$
+when $\mu > 0$ and $1 + \mu |k|^2 < 0$ when $\mu < -1$.

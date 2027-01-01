@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/intron-cluster-splicing-quantification/intron-clusters-and-their-excision-proportions/junction-sharing-graph.md"}], "id": "af_3efba93b1411f175cef0c8fb", "object": [{"location": {"declaration": "Cslib.Bioinformatics.IntronClusters.junctionGraph"}}]}

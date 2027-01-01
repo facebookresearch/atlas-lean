@@ -80,7 +80,7 @@ theorem B₃_strict : ∀ i j : Fin 3, i ≤ j → B₃ i j = 0 := by
 
 example : (1 - B₃).det = 1 := det_one_sub_eq_one B₃_strict
 
-example : IsUnit (1 - B₃) := isUnit_one_sub B₃_strict
+example : IsUnit (1 - B₃) := (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_det_one_sub B₃_strict)
 
 example : solve B₃ ![1, 1, 1] = ![1, 3, 1] := by
   have hcheck : (![1, 3, 1] : Fin 3 → ℝ) = B₃ *ᵥ ![1, 3, 1] + ![1, 1, 1] := by

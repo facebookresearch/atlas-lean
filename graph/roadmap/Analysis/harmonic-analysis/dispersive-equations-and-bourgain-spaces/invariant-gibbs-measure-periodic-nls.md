@@ -32,10 +32,15 @@ $$d\rho(u) = Z^{-1} \mathbf{1}_{\{\|u\|_{L^2(\mathbb{T})} \le B\}} \exp\left(-\f
 - [Embedding, Duhamel, and transference estimates in $X^{s,b}$ spaces](bourgain-xsb-embedding-and-duhamel-estimate.md)
 - [Discrete Fourier restriction on the paraboloid via decoupling](../fourier-decoupling/discrete-paraboloid-restriction-decoupling.md)
 - [Low-regularity well-posedness for nonlinear Schrödinger equations](low-regularity-nls-well-posedness.md)
+- [Expectation of the coordinate under a real Gaussian law](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/expectation-of-the-real-gaussian-coordinate.md)
+- [Variance of the coordinate under a real Gaussian law](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/variance-of-the-real-gaussian-coordinate.md)
+- [Squared norm of a complex number](../../complex-analysis/several-complex-variables/pseudoconvex-domains/squared-norm-of-a-complex-number.md)
 
 ## Expansion
 
 Decompose the construction and invariance proof into: (1) Sobolev regularity and hypercontractivity tail bounds for the Gaussian free field $\mu_0$ on $\mathbb{T}$, (2) $L^1(\mu_0)$ integrability of the focusing Gibbs weight under the $L^2$-ball cutoff (Lebowitz–Rose–Speer 1988), (3) Liouville invariance of the finite-dimensional Fourier-truncated Gibbs measure $\rho_N$ under the Galerkin NLS ODE, and (4) Bourgain's probabilistic globalization combining uniform local $X^{s,b}$ approximation of the Galerkin flow with measure invariance of $\rho_N$ to control the growth of the $H^s$ norm on arbitrary time intervals. A higher-dimensional expansion treats the Wick-renormalized 2D defocusing cubic NLS (Bourgain 1996).
+
+- Second moment of the complex Gaussian coefficient $g_n$.
 
 ## Sources
 

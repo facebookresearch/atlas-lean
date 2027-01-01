@@ -53,14 +53,6 @@ private theorem sigmaApprox_zero (σ : ℝ → ℝ) : sigmaApprox σ 0 := by
   intro R ε hε
   exact ⟨0, Fin.elim0, Fin.elim0, Fin.elim0, fun t _ => by simpa using hε⟩
 
-private theorem sigmaApprox_single (σ : ℝ → ℝ) (a d : ℝ) :
-    sigmaApprox σ (fun t ↦ σ (a * t + d)) := by
-  intro R ε hε
-  refine ⟨1, fun _ => 1, fun _ => a, fun _ => d, fun t _ => ?_⟩
-  simp only [Fin.sum_univ_one, one_mul]
-  rw [sub_self]
-  simp [abs_zero, hε]
-
 private theorem netApproxOn_zero (σ : ℝ → ℝ) {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] (K : Set E) :
     netApproxOn σ K 0 := by
@@ -227,11 +219,32 @@ private theorem sigmaApprox_of_near (σ g : ℝ → ℝ)
 
 private theorem riemann_sum_uniform
     (F : ℝ → ℝ → ℝ) (hF : Continuous (Function.uncurry F))
-    {a b : ℝ} (hab : a ≤ b) (R : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    {a b : ℝ} (R : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ N : ℕ, 0 < N ∧ ∀ t : ℝ, |t| ≤ R →
       |(∫ s in a..b, F t s)
         - ∑ j ∈ Finset.range N, ((b - a) / N) * F t (a + j * ((b - a) / N))|
         < ε := by
+  -- For `b < a`, reflect `s ↦ a + b - s` and apply the case `b ≤ a` to `G t s = F t (a + b - s)`.
+  wlog hab : a ≤ b generalizing F a b with H
+  · set G : ℝ → ℝ → ℝ := fun t s => F t (a + b - s) with hGdef
+    have hG : Continuous (Function.uncurry G) :=
+      hF.comp (continuous_fst.prodMk (continuous_const.sub continuous_snd))
+    obtain ⟨N, hN, h⟩ := H G hG (a := b) (b := a) (le_of_not_ge ‹¬a ≤ b›)
+    refine ⟨N, hN, fun t ht => ?_⟩
+    have h1 : (∫ s in a..b, F t s) = -∫ s in b..a, G t s := by
+      have := intervalIntegral.integral_comp_sub_left (fun s => F t s) (a + b) (a := b) (b := a)
+      simp only [hGdef]
+      rw [this, show a + b - a = b by ring, show a + b - b = a by ring,
+        intervalIntegral.integral_symm]
+    have h2 : ∑ j ∈ Finset.range N, ((b - a) / N) * F t (a + j * ((b - a) / N)) =
+        -∑ j ∈ Finset.range N, ((a - b) / N) * G t (b + j * ((a - b) / N)) := by
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      simp only [hGdef]
+      rw [show a + b - (b + (j : ℝ) * ((a - b) / N)) = a + j * ((b - a) / N) by ring]
+      ring
+    rw [h1, h2, show ∀ x y : ℝ, -x - -y = -(x - y) from fun x y => by ring, abs_neg]
+    exact h t ht
   have hKc : IsCompact (Set.Icc (-R) R ×ˢ Set.Icc a b) :=
     isCompact_Icc.prod isCompact_Icc
   have huc := hKc.uniformContinuousOn_of_continuous hF.continuousOn
@@ -443,10 +456,10 @@ private theorem uniform_first_order_taylor
 
 private theorem netApproxOn_ridge (σ g : ℝ → ℝ) (hg : sigmaApprox σ g)
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {K : Set E} (hK : IsCompact K) (v : E) :
+    {K : Set E} (hK : Bornology.IsBounded K) (v : E) :
     netApproxOn σ K (fun x ↦ g (inner ℝ v x)) := by
   intro ε hε
-  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn (f := fun x : E => x) continuousOn_id
+  obtain ⟨C, hC⟩ := hK.exists_norm_le
   set R := ‖v‖ * max C 0 with hR
   obtain ⟨m, c, w, b, h⟩ := hg R ε hε
   refine ⟨m, c, fun i => w i • v, b, fun x hx => ?_⟩
@@ -638,12 +651,11 @@ private noncomputable def mollify (φ : ContDiffBump (0 : ℝ)) (σ : ℝ → �
   MeasureTheory.convolution (φ.normed MeasureTheory.volume) σ
     (ContinuousLinearMap.lsmul ℝ ℝ) MeasureTheory.volume
 
-private theorem mollify_smooth (σ : ℝ → ℝ) (hσ : Continuous σ)
+private theorem mollify_smooth (σ : ℝ → ℝ) (hσ : MeasureTheory.LocallyIntegrable σ)
     (φ : ContDiffBump (0 : ℝ)) :
     ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (mollify φ σ) :=
   HasCompactSupport.contDiff_convolution_left (ContinuousLinearMap.lsmul ℝ ℝ)
-    (ContDiffBump.hasCompactSupport_normed φ) (ContDiffBump.contDiff_normed φ)
-    hσ.locallyIntegrable
+    (ContDiffBump.hasCompactSupport_normed φ) (ContDiffBump.contDiff_normed φ) hσ
 
 private theorem mollify_eq_integral (σ : ℝ → ℝ) (φ : ContDiffBump (0 : ℝ))
     (t : ℝ) :
@@ -681,15 +693,13 @@ private theorem mollify_sigmaApprox (σ : ℝ → ℝ) (hσ : Continuous σ)
     (φ : ContDiffBump (0 : ℝ)) : sigmaApprox σ (mollify φ σ) := by
   set ψ : ℝ → ℝ := φ.normed MeasureTheory.volume with hψ
   set r : ℝ := φ.rOut with hr
-  have hrpos : 0 < r := φ.rOut_pos
-  have hab : -r ≤ r := by linarith
   have hψcont : Continuous ψ := ContDiffBump.continuous_normed φ
   have hF : Continuous
       (Function.uncurry (fun t s => ψ s * σ (t - s))) :=
     (hψcont.comp continuous_snd).mul (hσ.comp (continuous_fst.sub continuous_snd))
   intro R ε hε
   obtain ⟨N, hNpos, herr⟩ :=
-    riemann_sum_uniform (fun t s => ψ s * σ (t - s)) hF hab R hε
+    riemann_sum_uniform (fun t s => ψ s * σ (t - s)) hF R hε
   set h : ℝ := (r - -r) / N with hh
   have hgint : ∀ t, mollify φ σ t = ∫ s in (-r)..r, ψ s * σ (t - s) :=
     fun t => mollify_eq_integral σ φ t
@@ -724,8 +734,8 @@ private theorem mollify_tendsto (σ : ℝ → ℝ) (hσ : Continuous σ)
     Filter.Tendsto (fun j => mollify (φ j) σ x) Filter.atTop (nhds (σ x)) :=
   ContDiffBump.convolution_tendsto_right_of_continuous hφ hσ x
 
-private theorem eq_polynomial_of_iteratedDeriv_eq_zero (g : ℝ → ℝ)
-    (hgs : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) g) (k : ℕ)
+private theorem eq_polynomial_of_iteratedDeriv_eq_zero (g : ℝ → ℝ) (k : ℕ)
+    (hgs : ContDiff ℝ (k : WithTop ℕ∞) g)
     (hder : ∀ x, iteratedDeriv k g x = 0) :
     ∃ p : Polynomial ℝ, p.degree < (k : WithBot ℕ) ∧ ∀ x, g x = p.eval x := by
   rcases k with _ | n
@@ -767,11 +777,8 @@ private theorem eq_polynomial_of_iteratedDeriv_eq_zero (g : ℝ → ℝ)
       have hv0 : ((0 : Fin (n + 1)) : ℕ) = 0 := rfl
       rw [hv0, pow_zero, mul_one]
       exact hf0.symm
-    · have hle : ((n : WithTop ℕ∞) + 1) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by
-        have hcast : ((n + 1 : ℕ) : WithTop ℕ∞) = (n : WithTop ℕ∞) + 1 := by
-          rw [Nat.cast_add, Nat.cast_one]
-        rw [← hcast]
-        exact natCast_le_top_smooth (n + 1)
+    · have hle : ((n : WithTop ℕ∞) + 1) ≤ ((n + 1 : ℕ) : WithTop ℕ∞) := by
+        rw [Nat.cast_add, Nat.cast_one]
       have hco : ContDiffOn ℝ ((n : WithTop ℕ∞) + 1) g (Set.uIcc 0 x) :=
         (hgs.of_le hle).contDiffOn
       obtain ⟨x', hx', hrem⟩ :=
@@ -791,8 +798,10 @@ private theorem eq_polynomial_of_iteratedDeriv_eq_zero (g : ℝ → ℝ)
         rw [taylor_within_apply, hpeval x, Finset.sum_range]
         apply Finset.sum_congr rfl
         intro i _
+        have hi : ((i : ℕ) : WithTop ℕ∞) ≤ ((n + 1 : ℕ) : WithTop ℕ∞) := by
+          exact_mod_cast (Nat.le_succ_of_le (Nat.lt_succ_iff.mp i.isLt))
         have hAt : ContDiffAt ℝ ((i : ℕ) : WithTop ℕ∞) g 0 :=
-          (hgs.of_le (natCast_le_top_smooth (i : ℕ))).contDiffAt
+          (hgs.of_le hi).contDiffAt
         have hiW : iteratedDerivWithin (i : ℕ) g (Set.uIcc 0 x) 0
             = iteratedDeriv (i : ℕ) g 0 :=
           iteratedDerivWithin_eq_iteratedDeriv huniq hAt Set.left_mem_uIcc
@@ -816,7 +825,7 @@ private theorem sigmaApprox_monomial (σ : ℝ → ℝ) (hσ : Continuous σ)
   by_cases hcase : ∃ j b, iteratedDeriv k (mollify (φ j) σ) b ≠ 0
   · obtain ⟨j, b, hne⟩ := hcase
     have hg := mollify_sigmaApprox σ hσ (φ j)
-    have hgs := mollify_smooth σ hσ (φ j)
+    have hgs := mollify_smooth σ hσ.locallyIntegrable (φ j)
     have hmain : sigmaApprox σ
         (fun t ↦ t ^ k * iteratedDeriv k (mollify (φ j) σ) (0 * t + b)) :=
       sigmaApprox_weight_derivative σ (mollify (φ j) σ) hg hgs k 0 b
@@ -839,8 +848,8 @@ private theorem sigmaApprox_monomial (σ : ℝ → ℝ) (hσ : Continuous σ)
     have hP : ∀ j, ∃ P : Polynomial ℝ,
         P.degree < (k : WithBot ℕ) ∧ ∀ x, mollify (φ j) σ x = P.eval x := by
       intro j
-      exact eq_polynomial_of_iteratedDeriv_eq_zero (mollify (φ j) σ)
-        (mollify_smooth σ hσ (φ j)) k (hcase j)
+      exact eq_polynomial_of_iteratedDeriv_eq_zero (mollify (φ j) σ) k
+        ((mollify_smooth σ hσ.locallyIntegrable (φ j)).of_le (natCast_le_top_smooth k)) (hcase j)
     choose P hPdeg hPeq using hP
     have hlim : ∀ x, Filter.Tendsto (fun j => (P j).eval x) Filter.atTop
         (nhds (σ x)) := by
@@ -1026,7 +1035,7 @@ theorem universal_approximation :
     · refine UniversalApprox.netApproxOn_sum σ K Finset.univ
         (fun j x => a j * Real.exp (inner ℝ (v j) x)) ?_
       intro j _
-      have hridge := UniversalApprox.netApproxOn_ridge σ Real.exp hexp hK (v j)
+      have hridge := UniversalApprox.netApproxOn_ridge σ Real.exp hexp hK.isBounded (v j)
       exact UniversalApprox.netApproxOn_const_mul σ (a j) hridge
     · exact herr x hx
   obtain ⟨m, c, W, b, h⟩ := hnet ε hε

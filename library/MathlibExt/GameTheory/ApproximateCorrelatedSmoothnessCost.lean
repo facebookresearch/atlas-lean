@@ -19,13 +19,17 @@ open MathlibExt.GameTheory.CorrelatedEquilibrium (IsCorrelatedEq IsSwitchingCorr
   productDist pureCost expected_socialCost_le_of_mixedNash)
 
 /-- **Smoothness bounds the cost of approximate correlated equilibria.** Let `G` be a finite
-cost-minimisation game that is `(λ, μ)`-smooth with `μ < 1` and nonnegative social cost. If
+cost-minimisation game that is `(λ, μ)`-smooth with `μ < 1` (social cost need not be
+nonnegative). If
 `σ` is an approximate correlated equilibrium in which player `i` gains at most `ε i` from any
 switching function, then for every profile `sstar` the expected social cost under `σ` satisfies
 `E[C] ≤ (λ * C(sstar) + ∑ i, ε i) / (1 - μ)`. In particular, exact correlated equilibria and
 mixed Nash equilibria cost at most `λ / (1 - μ)` times the social cost of any profile.
 
 Finiteness of the player and strategy types is the finite-game hypothesis of the source.
+
+Roughgarden assumes nonnegative social cost; the statement without that nonnegativity hypothesis is
+derived here.
 
 Source: Tim Roughgarden, *Intrinsic Robustness of the Price of Anarchy*, Journal of the ACM
 62(5) (2015), Article 32, Definition 2.1, §3.1 and Theorem 3.2 (smoothness and the exact
@@ -37,7 +41,7 @@ public theorem smoothness_bounds_approxCorrelatedEq_cost
     [∀ i, DecidableEq (S i)] {cost : ι → (∀ i, S i) → ℝ} {σ : (∀ i, S i) → ℝ}
     {ε : ι → ℝ} {lam mu : ℝ}
     (hsm : IsSmooth cost lam mu) (hmu : mu < 1)
-    (_hnn : ∀ s, 0 ≤ socialCost cost s) (hσ : IsSwitchingCorrelatedEq cost σ ε) :
+    (hσ : IsSwitchingCorrelatedEq cost σ ε) :
     (∀ sstar, ∑ s, σ s * socialCost cost s ≤
       (lam * socialCost cost sstar + ∑ i, ε i) / (1 - mu)) ∧
       (∀ {τ : (∀ i, S i) → ℝ}, IsCorrelatedEq cost τ 0 → ∀ sstar,

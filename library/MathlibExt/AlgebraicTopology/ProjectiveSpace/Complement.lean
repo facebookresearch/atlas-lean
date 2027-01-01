@@ -106,10 +106,6 @@ the normed-space formulation is derived here. -/
     rw [h]
     exact continuous_mk (continuous_fst.comp (continuous_subtype_val.comp continuous_subtype_val)) _
 
-lemma retraction_apply_mk (v : V) (w : W) (hv : v ≠ 0) :
-    retraction K V W ⟨mk K (v, w) (fun h => hv (congrArg Prod.fst h)), hv⟩ = mk K v hv :=
-  project_mk (v, w) hv
-
 private def scale (K : Type u) [RCLike K] {V W : Type u} [NormedAddCommGroup W] [NormedSpace K W]
     (t : unitInterval) (v : V × W) : V × W := (v.1, ((t : ℝ) : K) • v.2)
 

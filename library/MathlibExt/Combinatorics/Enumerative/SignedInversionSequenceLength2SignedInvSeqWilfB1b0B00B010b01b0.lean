@@ -84,46 +84,23 @@ private theorem tailGood_iff {n : ℕ} (b : Bool) (t m k : ℕ)
   | succ n ih =>
     rw [← Fin.cons_self_tail e, bounded_cons, ordered_cons, boundary_cons]
     rcases e 0 with ⟨a, s⟩
-    cases s
-    · simp only [tailGood, Fin.cons_zero, Bool.false_eq_true, ↓reduceIte,
-        Fin.tail_cons, ih t.succ k hmk]
-      constructor
-      · rintro ⟨ha, hu, hb, ho, hd⟩
-        refine ⟨⟨ha, hb⟩, ⟨?_, ho⟩, hu, hd⟩
-        intro i
-        have hi := hd i
-        cases hiS : (Fin.tail e i).2 <;>
-          cases b <;> simp_all [rel, boundary, lower, upper]
-        all_goals omega
-      · rintro ⟨⟨ha, hb⟩, ⟨_, ho⟩, hu, hd⟩
-        exact ⟨ha, hu, hb, ho, hd⟩
-    · simp only [tailGood, Fin.cons_zero, ↓reduceIte, Fin.tail_cons]
-      constructor
-      · rintro ⟨ha, hl, ht⟩
-        have hka : k ≤ a := by
-          cases b <;> simp_all [lower]
-          omega
-        rcases (ih (t + 1) a (hmk.trans hka) (Fin.tail e)).mp ht with ⟨hb, ho, hd⟩
-        refine ⟨⟨ha, hb⟩, ⟨?_, ho⟩, hl, ?_⟩
-        · intro i
-          have hi := hd i
-          cases hiS : (Fin.tail e i).2 <;>
-            cases b <;> simp_all [rel, boundary, lower, upper]
-          all_goals omega
-        · intro i
-          have hi := hd i
-          cases hiS : (Fin.tail e i).2 <;>
-            cases b <;> simp_all [boundary, lower, upper] <;> omega
-      · rintro ⟨⟨ha, hb⟩, ⟨hr, ho⟩, hl, hd⟩
-        have hka : k ≤ a := by
-          cases b <;> simp_all [lower]
-          omega
-        refine ⟨ha, hl, (ih (t + 1) a (hmk.trans hka) (Fin.tail e)).mpr ⟨hb, ho, ?_⟩⟩
-        intro i
-        have hi := hd i
-        have hiR := hr i
-        cases hiS : (Fin.tail e i).2 <;>
-          cases b <;> simp_all [rel, boundary, lower, upper]
+    -- The updated boundary combines the old one with all comparisons to the head.
+    have step (h : if s then lower b k a else upper b m a) :
+        tailGood b n (t + 1) m (if s then a else k) (Fin.tail e) ↔
+          bounded (t + 1) (Fin.tail e) ∧ ordered b (Fin.tail e) ∧
+            (∀ i, rel b (a, s) (Fin.tail e i)) ∧ boundary b m k (Fin.tail e) := by
+      have hm : m ≤ (if s then a else k) := by
+        cases s <;> cases b <;> simp [lower] at h ⊢ <;> omega
+      rw [ih _ _ hm]
+      refine and_congr_right' (and_congr_right' ?_)
+      unfold boundary
+      rw [← forall_and]
+      refine forall_congr' fun i => ?_
+      cases s <;> cases b <;> cases hi : (Fin.tail e i).2 <;>
+        simp [rel, hi, lower, upper] at h ⊢ <;> omega
+    cases s <;> simp only [tailGood, Fin.cons_zero, Fin.tail_cons, Bool.false_eq_true,
+      ↓reduceIte] at step ⊢ <;> rw [and_congr_right step] <;>
+      simp only [and_assoc, and_left_comm, and_comm]
 
 private theorem wordGood_iff {n : ℕ} (b : Bool) (t q : ℕ)
     (e : Fin n → ℕ × Bool) :
@@ -137,37 +114,22 @@ private theorem wordGood_iff {n : ℕ} (b : Bool) (t q : ℕ)
     rcases e 0 with ⟨a, s⟩
     cases s
     · simp only [wordGood, Fin.cons_zero, Bool.false_eq_true, ↓reduceIte,
-        Fin.tail_cons, ih, false_implies, true_and]
-      constructor
-      · rintro ⟨ha, hb, ho, hq⟩
-        refine ⟨⟨ha, hb⟩, ⟨?_, ho⟩, ?_⟩
-        · intro i
-          have hi := hq i
-          cases hs : (Fin.tail e i).2 <;> simp_all [rel]
-        · intro i hs
-          exact (le_max_left _ _).trans (hq i hs)
-      · rintro ⟨⟨ha, hb⟩, ⟨hr, ho⟩, hq⟩
-        refine ⟨ha, hb, ho, ?_⟩
-        intro i hs
-        have hi := hr i
-        simp only [rel, Bool.false_eq_true, ↓reduceIte, hs] at hi
-        exact max_le (hq i hs) (by omega)
+        Fin.tail_cons, ih, false_implies, true_and, rel, ite_true_right, max_le_iff,
+        Nat.succ_le_iff, forall_and]
+      simp only [and_assoc, and_left_comm, and_comm]
     · simp only [wordGood, Fin.cons_zero, ↓reduceIte, Fin.tail_cons,
         tailGood_iff b (t + 1) a a le_rfl, true_implies]
-      constructor
-      · rintro ⟨ha, hqa, hb, ho, hd⟩
-        refine ⟨⟨ha, hb⟩, ⟨?_, ho⟩, hqa, ?_⟩
-        · intro i
-          have hi := hd i
-          cases hs : (Fin.tail e i).2 <;> simp_all [rel]
-        · intro i hs
-          have hi := hd i
-          cases b <;> simp_all [boundary, lower] <;> omega
-      · rintro ⟨⟨ha, hb⟩, ⟨hr, ho⟩, hqa, hq⟩
-        refine ⟨ha, hqa, hb, ho, ?_⟩
-        intro i
-        have hi := hr i
-        cases hs : (Fin.tail e i).2 <;> simp_all [rel]
+      by_cases hqa : q ≤ a
+      · have step : boundary b a a (Fin.tail e) ↔
+            (∀ i, rel b (a, true) (Fin.tail e i)) ∧
+              ∀ i, (Fin.tail e i).2 = true → q ≤ (Fin.tail e i).1 := by
+          unfold boundary
+          rw [← forall_and]
+          refine forall_congr' fun i => ?_
+          cases hi : (Fin.tail e i).2 <;> cases b <;> simp [rel, hi, lower] <;> omega
+        rw [step]
+        simp only [and_assoc, and_left_comm, and_comm]
+      · simp [hqa]
 
 private abbrev patterns (b : Bool) : Finset SignedPattern2 :=
   {⟨.gt, true, true⟩, ⟨.eq, true, b⟩, ⟨.lt, true, false⟩,
@@ -175,188 +137,82 @@ private abbrev patterns (b : Bool) : Finset SignedPattern2 :=
 
 private theorem avoids_iff {n : ℕ} (b : Bool) (e : Fin n → ℕ × Bool) :
     (∀ p ∈ patterns b, ¬ SignedInvSeqContains e p) ↔ ordered b e := by
-  constructor
-  · intro h i j hij
-    have hp (o : Ordering) (s r : Bool)
-        (hm : (⟨o, s, r⟩ : SignedPattern2) ∈ patterns b)
-        (hs : (e i).2 = s) (hr : (e j).2 = r) : compare (e i).1 (e j).1 ≠ o :=
-      fun hc => h _ hm ⟨i, j, hij, hc, hs, hr⟩
-    have hgt := hp .gt true true (by simp [patterns])
-    have heq := hp .eq true b (by simp [patterns])
-    have hlt := hp .lt true false (by simp [patterns])
-    have heq' := hp .eq false true (by simp [patterns])
-    have hgt' := hp .gt false true (by simp [patterns])
-    cases hs : (e i).2 <;> cases hr : (e j).2 <;> cases b <;>
-      simp_all [rel, lower, upper, compare_lt_iff_lt,
-        compare_gt_iff_gt] <;> omega
-  · intro h p hp
-    rintro ⟨i, j, hij, hc, hs, hr⟩
-    have hi := h i j hij
-    simp only [patterns, Finset.mem_insert, Finset.mem_singleton] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl <;> cases b <;>
-      simp_all [rel, lower, upper, compare_lt_iff_lt,
-        compare_gt_iff_gt] <;> omega
+  rw [signedInvSeqAvoids_iff_pairs, ordered]
+  refine forall_congr' fun i => forall_congr' fun j => forall_congr' fun _ => ?_
+  cases hi : (e i).2 <;> cases hj : (e j).2 <;> cases b <;>
+    simp [patterns, rel, hi, hj, lower, upper, compare_lt_iff_lt, compare_gt_iff_gt] <;> omega
 
-private def encodeTail : (n : ℕ) → ℕ → ℕ → (Fin n → ℕ × Bool) → Fin n → ℕ × Bool
+/-- Scan `e` with a fixed value `m` and a running threshold `k`: exchange a barred `k` with an
+unbarred `m`, keep every other entry, and let each barred entry reset the threshold to its
+value. -/
+private def swapTail : (n : ℕ) → ℕ → ℕ → (Fin n → ℕ × Bool) → Fin n → ℕ × Bool
   | 0, _, _, e => e
-  | n + 1, m, k, e =>
-      if (e 0).2 then
-        if (e 0).1 = k then Fin.cons (m, false) (encodeTail n m k (Fin.tail e))
-        else Fin.cons (e 0) (encodeTail n m (e 0).1 (Fin.tail e))
-      else Fin.cons (e 0) (encodeTail n m k (Fin.tail e))
+  | n + 1, m, k, e => Fin.cons (Equiv.swap (k, true) (m, false) (e 0))
+      (swapTail n m (if (e 0).2 then (e 0).1 else k) (Fin.tail e))
 
-private def decodeTail : (n : ℕ) → ℕ → ℕ → (Fin n → ℕ × Bool) → Fin n → ℕ × Bool
-  | 0, _, _, e => e
-  | n + 1, m, k, e =>
-      if (e 0).2 then Fin.cons (e 0) (decodeTail n m (e 0).1 (Fin.tail e))
-      else if (e 0).1 = m then Fin.cons (k, true) (decodeTail n m k (Fin.tail e))
-      else Fin.cons (e 0) (decodeTail n m k (Fin.tail e))
+/-- For all values `m` and `k` and every sequence `e`, applying `swapTail` twice returns `e`:
+both exchanged entries leave the threshold at `k`. -/
+private theorem swapTail_swapTail {n : ℕ} (m k : ℕ) (e : Fin n → ℕ × Bool) :
+    swapTail n m k (swapTail n m k e) = e := by
+  induction n generalizing k with
+  | zero => rfl
+  | succ n ih =>
+    have hk : (if (Equiv.swap (k, true) (m, false) (e 0)).2 then
+        (Equiv.swap (k, true) (m, false) (e 0)).1 else k) =
+          if (e 0).2 then (e 0).1 else k := by
+      rw [Equiv.swap_apply_def]
+      split_ifs <;> simp_all
+    simp [swapTail, hk, ih]
 
-private theorem encodeTail_good {n : ℕ} (t m k : ℕ) (hmk : m ≤ k) (hkt : k ≤ t)
-    (e : Fin n → ℕ × Bool) (h : tailGood false n t m k e) :
-    tailGood true n t m k (encodeTail n m k e) := by
+/-- If `m ≤ k`, `k ≤ t` and `e` satisfies the tail conditions `tailGood b` with bound `t` and
+values `m` and `k`, then `swapTail` gives a sequence satisfying them for the opposite Boolean:
+it exchanges the strict and weak boundary conditions. -/
+private theorem swapTail_good {n : ℕ} (b : Bool) (t m k : ℕ) (hmk : m ≤ k) (hkt : k ≤ t)
+    (e : Fin n → ℕ × Bool) (h : tailGood b n t m k e) :
+    tailGood (!b) n t m k (swapTail n m k e) := by
   induction n generalizing t k with
   | zero => trivial
   | succ n ih =>
-    cases hs : (e 0).2
-    · simp only [tailGood, hs, Bool.false_eq_true, ↓reduceIte, upper] at h
-      simpa [encodeTail, hs, tailGood, upper] using
-        And.intro h.1 (And.intro (Nat.le_of_lt h.2.1)
-          (ih (t + 1) k hmk (by omega) (Fin.tail e) h.2.2))
-    · simp only [tailGood, hs, ↓reduceIte, lower] at h
-      by_cases he : (e 0).1 = k
-      · simpa [encodeTail, hs, he, tailGood, upper] using
-          And.intro (hmk.trans hkt) (And.intro (le_refl m)
-            (ih (t + 1) k hmk (by omega) (Fin.tail e) (by simpa [he] using h.2.2)))
-      · simpa [encodeTail, hs, he, tailGood, lower] using
-          And.intro h.1 (And.intro (lt_of_le_of_ne h.2.1 (Ne.symm he))
-            (ih (t + 1) (e 0).1 (hmk.trans h.2.1) (by omega) (Fin.tail e) h.2.2))
+    rcases hx : e 0 with ⟨a, s⟩
+    cases s
+    · simp only [tailGood, hx, Bool.false_eq_true, ↓reduceIte] at h
+      have ht := ih (t + 1) k hmk (by omega) (Fin.tail e) h.2.2
+      by_cases ha : a = m <;> cases b <;>
+        simp_all [swapTail, tailGood, lower, upper, Equiv.swap_apply_def] <;> omega
+    · simp only [tailGood, hx, ↓reduceIte] at h
+      have hka : k ≤ a := by
+        cases b <;> simp_all [lower]
+        omega
+      have ht := ih (t + 1) a (hmk.trans hka) (by omega) (Fin.tail e) h.2.2
+      by_cases ha : a = k <;> cases b <;>
+        simp_all [swapTail, tailGood, lower, upper, Equiv.swap_apply_def] <;> omega
 
-private theorem decodeTail_good {n : ℕ} (t m k : ℕ) (hmk : m ≤ k) (hkt : k ≤ t)
-    (e : Fin n → ℕ × Bool) (h : tailGood true n t m k e) :
-    tailGood false n t m k (decodeTail n m k e) := by
-  induction n generalizing t k with
-  | zero => trivial
-  | succ n ih =>
-    cases hs : (e 0).2
-    · simp only [tailGood, hs, Bool.false_eq_true, ↓reduceIte, upper] at h
-      by_cases he : (e 0).1 = m
-      · simpa [decodeTail, hs, he, tailGood, lower] using
-          And.intro hkt (And.intro (le_refl k)
-            (ih (t + 1) k hmk (by omega) (Fin.tail e) h.2.2))
-      · simpa [decodeTail, hs, he, tailGood, upper] using
-          And.intro h.1 (And.intro (lt_of_le_of_ne h.2.1 he)
-            (ih (t + 1) k hmk (by omega) (Fin.tail e) h.2.2))
-    · simp only [tailGood, hs, ↓reduceIte, lower] at h
-      simpa [decodeTail, hs, tailGood, lower] using
-        And.intro h.1 (And.intro (Nat.le_of_lt h.2.1)
-          (ih (t + 1) (e 0).1 (hmk.trans h.2.1.le) (by omega) (Fin.tail e) h.2.2))
-
-private theorem decode_encodeTail {n : ℕ} (t m k : ℕ) (hmk : m ≤ k) (hkt : k ≤ t)
-    (e : Fin n → ℕ × Bool) (h : tailGood false n t m k e) :
-    decodeTail n m k (encodeTail n m k e) = e := by
-  induction n generalizing t k with
-  | zero => rfl
-  | succ n ih =>
-    cases hs : (e 0).2
-    · simp only [tailGood, hs, Bool.false_eq_true, ↓reduceIte, upper] at h
-      have he : (e 0).1 ≠ m := by omega
-      simp [encodeTail, decodeTail, hs, he,
-        ih (t + 1) k hmk (by omega) (Fin.tail e) h.2.2]
-    · simp only [tailGood, hs, ↓reduceIte, lower] at h
-      by_cases he : (e 0).1 = k
-      · have hx : (k, true) = e 0 := Prod.ext he.symm hs.symm
-        simp [encodeTail, decodeTail, hs, he, hx,
-          ih (t + 1) k hmk (by omega) (Fin.tail e) (by simpa [he] using h.2.2)]
-      · simp [encodeTail, decodeTail, hs, he,
-          ih (t + 1) (e 0).1 (hmk.trans h.2.1) (by omega) (Fin.tail e) h.2.2]
-
-
-private theorem encode_decodeTail {n : ℕ} (t m k : ℕ) (hmk : m ≤ k) (hkt : k ≤ t)
-    (e : Fin n → ℕ × Bool) (h : tailGood true n t m k e) :
-    encodeTail n m k (decodeTail n m k e) = e := by
-  induction n generalizing t k with
-  | zero => rfl
-  | succ n ih =>
-    cases hs : (e 0).2
-    · simp only [tailGood, hs, Bool.false_eq_true, ↓reduceIte, upper] at h
-      by_cases he : (e 0).1 = m
-      · have hx : (m, false) = e 0 := Prod.ext he.symm hs.symm
-        simp [decodeTail, encodeTail, hs, he, hx,
-          ih (t + 1) k hmk (by omega) (Fin.tail e) h.2.2]
-      · simp [decodeTail, encodeTail, hs, he,
-          ih (t + 1) k hmk (by omega) (Fin.tail e) h.2.2]
-    · simp only [tailGood, hs, ↓reduceIte, lower] at h
-      have he : (e 0).1 ≠ k := by omega
-      simp [decodeTail, encodeTail, hs, he,
-        ih (t + 1) (e 0).1 (hmk.trans h.2.1.le) (by omega) (Fin.tail e) h.2.2]
-
-
-private def encodeWord : (n : ℕ) → (Fin n → ℕ × Bool) → Fin n → ℕ × Bool
+/-- Keep the entries of `e` up to and including its first barred entry `(a, true)`, and apply
+`swapTail` with both values equal to `a` to the entries after it; without a barred entry, `e`
+is unchanged. -/
+private def swapWord : (n : ℕ) → (Fin n → ℕ × Bool) → Fin n → ℕ × Bool
   | 0, e => e
-  | n + 1, e =>
-      if (e 0).2 then Fin.cons (e 0) (encodeTail n (e 0).1 (e 0).1 (Fin.tail e))
-      else Fin.cons (e 0) (encodeWord n (Fin.tail e))
+  | n + 1, e => Fin.cons (e 0) (if (e 0).2 then swapTail n (e 0).1 (e 0).1 (Fin.tail e)
+      else swapWord n (Fin.tail e))
 
-private def decodeWord : (n : ℕ) → (Fin n → ℕ × Bool) → Fin n → ℕ × Bool
-  | 0, e => e
-  | n + 1, e =>
-      if (e 0).2 then Fin.cons (e 0) (decodeTail n (e 0).1 (e 0).1 (Fin.tail e))
-      else Fin.cons (e 0) (decodeWord n (Fin.tail e))
+/-- For every sequence `e`, applying `swapWord` twice returns `e`. -/
+private theorem swapWord_swapWord {n : ℕ} (e : Fin n → ℕ × Bool) :
+    swapWord n (swapWord n e) = e := by
+  induction n with
+  | zero => rfl
+  | succ n ih => cases hs : (e 0).2 <;> simp [swapWord, hs, ih, swapTail_swapTail]
 
-private theorem encodeWord_good {n : ℕ} (t q : ℕ) (e : Fin n → ℕ × Bool)
-    (h : wordGood false n t q e) : wordGood true n t q (encodeWord n e) := by
+/-- If `e` satisfies the word conditions `wordGood b` with bound `t` and lower bound `q` on its
+barred entries, then `swapWord` gives a sequence satisfying them for the opposite Boolean. -/
+private theorem swapWord_good {n : ℕ} (b : Bool) (t q : ℕ) (e : Fin n → ℕ × Bool)
+    (h : wordGood b n t q e) : wordGood (!b) n t q (swapWord n e) := by
   induction n generalizing t q with
   | zero => trivial
   | succ n ih =>
-    cases hs : (e 0).2
-    · simp only [wordGood, hs, Bool.false_eq_true, ↓reduceIte] at h
-      simpa [encodeWord, wordGood, hs] using
-        And.intro h.1 (ih (t + 1) (max q ((e 0).1 + 1)) (Fin.tail e) h.2)
-    · simp only [wordGood, hs, ↓reduceIte] at h
-      simpa [encodeWord, wordGood, hs] using
-        And.intro h.1 (And.intro h.2.1
-          (encodeTail_good (t + 1) (e 0).1 (e 0).1 le_rfl (by omega) (Fin.tail e) h.2.2))
-
-private theorem decodeWord_good {n : ℕ} (t q : ℕ) (e : Fin n → ℕ × Bool)
-    (h : wordGood true n t q e) : wordGood false n t q (decodeWord n e) := by
-  induction n generalizing t q with
-  | zero => trivial
-  | succ n ih =>
-    cases hs : (e 0).2
-    · simp only [wordGood, hs, Bool.false_eq_true, ↓reduceIte] at h
-      simpa [decodeWord, wordGood, hs] using
-        And.intro h.1 (ih (t + 1) (max q ((e 0).1 + 1)) (Fin.tail e) h.2)
-    · simp only [wordGood, hs, ↓reduceIte] at h
-      simpa [decodeWord, wordGood, hs] using
-        And.intro h.1 (And.intro h.2.1
-          (decodeTail_good (t + 1) (e 0).1 (e 0).1 le_rfl (by omega) (Fin.tail e) h.2.2))
-
-private theorem decode_encodeWord {n : ℕ} (t q : ℕ) (e : Fin n → ℕ × Bool)
-    (h : wordGood false n t q e) : decodeWord n (encodeWord n e) = e := by
-  induction n generalizing t q with
-  | zero => rfl
-  | succ n ih =>
-    cases hs : (e 0).2
-    · simp only [wordGood, hs, Bool.false_eq_true, ↓reduceIte] at h
-      simp [encodeWord, decodeWord, hs,
-        ih (t + 1) (max q ((e 0).1 + 1)) (Fin.tail e) h.2]
-    · simp only [wordGood, hs, ↓reduceIte] at h
-      simp [encodeWord, decodeWord, hs,
-        decode_encodeTail (t + 1) (e 0).1 (e 0).1 le_rfl (by omega) (Fin.tail e) h.2.2]
-
-private theorem encode_decodeWord {n : ℕ} (t q : ℕ) (e : Fin n → ℕ × Bool)
-    (h : wordGood true n t q e) : encodeWord n (decodeWord n e) = e := by
-  induction n generalizing t q with
-  | zero => rfl
-  | succ n ih =>
-    cases hs : (e 0).2
-    · simp only [wordGood, hs, Bool.false_eq_true, ↓reduceIte] at h
-      simp [decodeWord, encodeWord, hs,
-        ih (t + 1) (max q ((e 0).1 + 1)) (Fin.tail e) h.2]
-    · simp only [wordGood, hs, ↓reduceIte] at h
-      simp [decodeWord, encodeWord, hs,
-        encode_decodeTail (t + 1) (e 0).1 (e 0).1 le_rfl (by omega) (Fin.tail e) h.2.2]
+    cases hs : (e 0).2 <;> simp only [wordGood, hs, Bool.false_eq_true, ↓reduceIte] at h
+    · simpa [swapWord, wordGood, hs] using And.intro h.1 (ih _ _ _ h.2)
+    · simpa [swapWord, wordGood, hs] using And.intro h.1 (And.intro h.2.1
+        (swapTail_good b _ _ _ le_rfl (by omega) _ h.2.2))
 
 private theorem good_iff {n : ℕ} (b : Bool) (e : Fin n → ℕ × Bool) :
     wordGood b n 0 0 e ↔ (∀ i, (e i).1 ≤ i) ∧
@@ -369,12 +225,12 @@ private def avoidEquiv (n : ℕ) :
       ∀ p ∈ patterns false, ¬ SignedInvSeqContains e p} ≃
     {e : Fin n → ℕ × Bool // (∀ i, (e i).1 ≤ i) ∧
       ∀ p ∈ patterns true, ¬ SignedInvSeqContains e p} where
-  toFun e := ⟨encodeWord n e.val,
-    (good_iff true _).mp (encodeWord_good 0 0 _ ((good_iff false _).mpr e.property))⟩
-  invFun e := ⟨decodeWord n e.val,
-    (good_iff false _).mp (decodeWord_good 0 0 _ ((good_iff true _).mpr e.property))⟩
-  left_inv e := Subtype.ext (decode_encodeWord 0 0 _ ((good_iff false _).mpr e.property))
-  right_inv e := Subtype.ext (encode_decodeWord 0 0 _ ((good_iff true _).mpr e.property))
+  toFun e := ⟨swapWord n e.val,
+    (good_iff true _).mp (swapWord_good false 0 0 _ ((good_iff false _).mpr e.property))⟩
+  invFun e := ⟨swapWord n e.val,
+    (good_iff false _).mp (swapWord_good true 0 0 _ ((good_iff true _).mpr e.property))⟩
+  left_inv e := Subtype.ext (swapWord_swapWord e.val)
+  right_inv e := Subtype.ext (swapWord_swapWord e.val)
 
 /-- **The two five-pattern sets below differ by one bar and are Wilf-equivalent.**
 

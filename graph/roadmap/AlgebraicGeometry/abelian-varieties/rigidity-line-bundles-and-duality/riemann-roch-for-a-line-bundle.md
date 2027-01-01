@@ -7,14 +7,6 @@ Zariski cohomology, the Euler characteristic of $L$ satisfies
 
 $$\chi(L) = \sum_{r \ge 0} (-1)^r \dim_k H^r(A,L) = \frac{(D^g)}{g!}.$$
 
-## Expansion
-
-A proof via Hirzebruch–Riemann–Roch needs separate steps for the trivialization of the tangent
-bundle of $A$ by translations and the computation of the degree of the top component of the
-Chern character of $L$ in terms of the divisor intersection number. For the geometric definition
-of the intersection number, also compare its value before and after extension to an algebraic
-closure of $k$.
-
 ## Depends on
 
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
@@ -31,6 +23,10 @@ closure of $k$.
 - [Abelian varieties are projective](abelian-varieties-are-projective.md), for projectivity over $k$
 - [Standard results of coherent cohomology on projective varieties](../../birational-geometry/standard-results-of-coherent-cohomology.md),
   for finiteness and flat base change in item 2 and Hirzebruch–Riemann–Roch in item 3
+- [Tangent vectors as dual-number points](../../schemes-and-morphisms/group-schemes-and-hopf-algebras/tangent-spaces-of-schemes/tangent-space-equiv-dual-number-points.md)
+- [Dimension of the tangent space at a smooth rational point](../../schemes-and-morphisms/group-schemes-and-hopf-algebras/tangent-spaces-of-schemes/rank-tangent-space-of-smooth-of-relative.md)
+- [Root bound for a polynomial over an integral domain](../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md),
+  for uniqueness of the Euler polynomial in item 3
 
 ## Sources
 

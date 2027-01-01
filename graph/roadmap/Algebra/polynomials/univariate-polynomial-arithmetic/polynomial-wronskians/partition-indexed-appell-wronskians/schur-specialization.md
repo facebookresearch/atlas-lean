@@ -25,10 +25,12 @@ $$
 
 - The proof of Theorem 4.1 (v1, p. 7) uses the Appell derivative rule to factor $n_i!$ from each Wronskian row; reversing both row and column orders gives the specialized determinant that defines $s_\lambda$.
 - The degree-vector identity $H(\lambda)=\prod_i n_i!/\prod_{i<j}(n_j-n_i)$ in (3.3), and the [Hook length formula](../../../../../Combinatorics/symmetric-functions-q-analogues/standard-young-tableaux-and-the-hook-length-form/syt-count-mul-prod-hook-length.md) in (3.1) (v1, p. 4), supply the two normalization factors.
+- [Missing hook lengths in a row of a partition](missing-hook-lengths-in-a-row.md)
+- [Reversing the derivative matrix of an Appell family](appell-derivatives-in-reversed-order.md)
 
 ## Expansion
 
-Formalize the specialization of the Schur function and both equalities in Theorem 4.1.
+Check the source for the two normalizations. Apply the specialization to the entries of the Jacobi–Trudi determinant, including zero and negative indices. Identify the resulting determinant by reversing both index orders. Translate the decreasing row parameters into the increasing degree vector, then use the hook length formula to obtain the tableau factor. Check the empty diagram separately.
 
 ## Sources
 

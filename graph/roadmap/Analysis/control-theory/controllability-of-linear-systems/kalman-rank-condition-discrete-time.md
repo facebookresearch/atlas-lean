@@ -1,6 +1,6 @@
 # Reachability and null-controllability of discrete-time linear systems
 
-Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$, let $n \ge 0$ and $m \ge 1$, and let $A \in \mathbb{K}^{n \times n}$ and $B \in \mathbb{K}^{n \times m}$. Consider the discrete-time linear system
+Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$, let $n, m \ge 0$, and let $A \in \mathbb{K}^{n \times n}$ and $B \in \mathbb{K}^{n \times m}$. Consider the discrete-time linear system
 
 $$x(t+1) = A\,x(t) + B\,u(t), \qquad t = 0, 1, 2, \dots,$$
 
@@ -22,6 +22,8 @@ Then:
 4. **Null-controllability in $N$ steps.** Every initial state can be steered to $0$ in exactly $N$ steps if and only if the column space of $A^N$ is contained in that of $R_N(A, B)$.
 
 The continuous-time counterpart of part 3 is the [Kalman rank condition](is-controllable-on-iff-kalman.md) for $\dot x = A x + B u$.
+
+Sontag assumes $m \ge 1$; the statement for all $m \ge 0$ is proved here.
 
 ## Sources
 

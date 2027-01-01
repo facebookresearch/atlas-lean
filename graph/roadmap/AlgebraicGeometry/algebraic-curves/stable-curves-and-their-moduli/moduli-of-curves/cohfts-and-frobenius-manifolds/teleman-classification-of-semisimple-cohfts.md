@@ -17,6 +17,9 @@ in $H^*(\overline{\mathcal{M}}_{g,n}, \mathbb{C})$ for every $g, n \ge 0$ with $
 - [Classification of 2D topological field theories and semisimple degree-$0$ CohFTs](topological-field-theory-and-semisimple-classification.md)
 - [Givental's $R$-matrix and translation actions on cohomological field theories](givental-r-matrix-and-translation-action-on-cohfts.md)
 - [Semisimple Frobenius manifolds, canonical coordinates, and Darboux–Egoroff equations](semisimple-frobenius-manifolds-and-canonical-coordinates.md)
+- [Dubrovin's deformed flat connection and grading operator](dubrovin-deformed-flat-connection.md)
+- [Euler homogeneity of a CohFT](euler-homogeneity-of-a-cohft.md)
+- [The cohomological tautological ring](../tautological-ring/tautological-ring-of-mbar-gn.md)
 
 ## Proof depends on
 
@@ -24,6 +27,10 @@ in $H^*(\overline{\mathcal{M}}_{g,n}, \mathbb{C})$ for every $g, n \ge 0$ with $
 - [Givental's $R$-matrix and translation actions on cohomological field theories](givental-r-matrix-and-translation-action-on-cohfts.md)
 - [Semisimple Frobenius manifolds, canonical coordinates, and Darboux–Egoroff equations](semisimple-frobenius-manifolds-and-canonical-coordinates.md)
 - [Madsen–Weiss theorem on the stable cohomology of $\mathcal{M}_g$](../tautological-ring/madsen-weiss-stable-cohomology-of-moduli-of-curves.md)
+- [The smooth-curve formula and the flat unit](smooth-curve-formula-and-flat-unit.md)
+- [Uniqueness of extension from smooth curves for semisimple CohFTs](semisimple-cohft-extension-uniqueness.md)
+- [Tautological classes from decorated strata](../tautological-ring/decorated-strata-additive-generators.md)
+- [The Euler-invariant solution of Dubrovin's system](euler-invariant-dubrovin-solution.md)
 
 ## Expansion
 
@@ -53,14 +60,20 @@ in $H^*(\overline{\mathcal{M}}_{g,n}, \mathbb{C})$ for every $g, n \ge 0$ with $
 - Prove that at such a point the diagonal entries of $E_k$ are determined by its off-diagonal entries through the vanishing of the diagonal entries of $[(\xi\cdot),E_{k+1}]$ and of $\mu$ (Teleman, 2012, arXiv:0712.0160v3, Section 8.14, proof of Theorem 8.15, p. 42).
 - Prove that the equations $[(\xi_0\cdot),E_{k+1}]=(\mu+k)E_k$, $k\ge0$, are equivalent to the equation $\frac{dF}{dz}+\frac{\mu}{z}\circ F=\frac{(\xi\cdot)}{z^2}\circ F$ for $F(z)=E(z)\circ\exp\bigl(-(\xi\cdot)/z\bigr)\circ\Pi$ (stated without proof in Teleman, 2012, arXiv:0712.0160v3, Section 8.11, Remark 8.13(ii), p. 41).
 
-This landmark frontier theorem is still to be expanded into modular steps:
+## Remarks
 
-- construction of the moduli space of stable quotients / twisted loop action on the homological field theory associated to a semisimple Frobenius algebra and reduction to the rank-$1$ case via idempotent splitting (Teleman 2012, §2–§4);
-- proof via the Madsen–Weiss theorem that the deformation complex of a rank-$1$ CohFT is controlled by $H^*(B\Gamma_\infty, \mathbb{C}) \cong \mathbb{C}[\kappa_1, \kappa_2, \dots]$, whose obstructions vanish and whose infinitesimal deformations are spanned precisely by the Lie algebra $\mathfrak{g}_+$ of Givental's twisted loop group (Teleman 2012, Theorem 1 and §6–§8);
+The source's claims beyond the statement above.
+
+Teleman describes the flat-unit orbit by conjugating the symplectic loop group by a dilaton shift, with translations acting by subtraction (§1.15, Theorem 2 and §6.18). The insertion convention in part 1 is that of Pandharipande–Pixton–Zvonkine (Definitions 2.5 and 2.13). Pandharipande instead denotes the inverse matrix by $R$ (§1.2, footnote 11, and Theorem 7).
+
+The commutator in part 3 follows Pandharipande–Pixton–Zvonkine (§3.3, equation (12)); their Remark 1.6 and footnote 10 specify the change of Euler sign from Teleman's convention. Givental's formal fundamental solution has exponential factor $\exp(U/z)$ (Proposition 6.7), while [the shifted family in Teleman's convention](euler-invariant-dubrovin-solution.md) uses $\exp(-U/z)$ (Teleman, Proposition 8.2(ii)).
+
+Teleman also gives the [rank-one classification with flat unit](rank-one-cohfts-with-flat-unit.md) (§8.8, Proposition 8.10).
 
 ## Sources
 
-- C. Teleman, *The structure of 2D semi-simple field theories*, Invent. Math. 188 (2012), Theorem 1 and Theorem 2, pp. 525–588, [https://doi.org/10.1007/s00222-011-0352-5](https://doi.org/10.1007/s00222-011-0352-5).
-- A. B. Givental, *Gromov–Witten invariants and quantization of quadratic Hamiltonians*, Mosc. Math. J. 1 (2001), Main Theorem, pp. 551–568, [https://doi.org/10.17323/1609-4514-2001-1-4-551-568](https://doi.org/10.17323/1609-4514-2001-1-4-551-568).
-- R. Pandharipande, A. Pixton, and D. Zvonkine, *Relations on $\overline{\mathcal{M}}_{g,n}$ via $3$-spin structures*, J. Amer. Math. Soc. 28 (2015), §2.3, Theorem 2.1, pp. 296–299, [https://doi.org/10.1090/S0894-0347-2014-00808-0](https://doi.org/10.1090/S0894-0347-2014-00808-0).
+- C. Teleman, *The structure of 2D semi-simple field theories*, Invent. Math. 188 (2012), [arXiv:0712.0160v3](https://arxiv.org/abs/0712.0160v3), Theorems 1 and 2, §§1.15, 6.15 and 6.18, Propositions 8.2 and 8.4, Corollary 8.5 and Proposition 8.10, pp. 9–11, 32–33 and 39–41.
+- A. B. Givental, *Gromov–Witten invariants and quantization of quadratic Hamiltonians*, Mosc. Math. J. 1 (2001), [arXiv:math/0108100v2](https://arxiv.org/abs/math/0108100v2), §6.6 and Proposition 6.7, p. 7.
+- R. Pandharipande, A. Pixton and D. Zvonkine, *Relations on $\overline{\mathcal{M}}_{g,n}$ via $3$-spin structures*, J. Amer. Math. Soc. 28 (2015), [arXiv:1303.1043v3](https://arxiv.org/abs/1303.1043v3), Remark 1.6, Theorem 5, Definitions 2.5 and 2.13, §§3.1–3.3, equation (12) and footnote 10, pp. 16, 18, 23, 30 and 32–35.
+- R. Pandharipande, *Cohomological field theory calculations*, Proc. International Congress of Mathematicians 2018, [arXiv:1712.02528v3](https://arxiv.org/abs/1712.02528v3), §§1.2–1.3, footnote 11 and Theorem 7, pp. 10–12.
 - arXiv:0712.0160v3 (2012), read; published as Invent. Math. 188 (2012), 525–588.

@@ -29,8 +29,9 @@ namespace Cslib.LTS
 
 variable {State Event : Type*} (lts : LTS State (Option (Option Event)))
 
-/- An observation contains only ordinary events and, optionally, a final termination signal. -/
-private def cspAdmissible (s : List (Option Event)) : Prop :=
+/-- An admissible CSP observation is an ordinary event list, optionally followed by termination
+(`none`). -/
+@[expose] public def cspAdmissible (s : List (Option Event)) : Prop :=
   ∃ u : List Event, s = u.map some ∨ s = u.map some ++ [none]
 
 /- A stable state can refuse disabled labels; a state offering termination can refuse any set

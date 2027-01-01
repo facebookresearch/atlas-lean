@@ -90,6 +90,10 @@ theorem weightedBinaryEntropy_change_total
       · exact div_ne_zero hnewReal holdReal
       · exact div_ne_zero holdReal hlengthReal
 
+private theorem mul_binaryEntropyTerm_div {total : Real} (htotal : total ≠ 0) (length : Real) :
+    total * binaryEntropyTerm (length / total) = length * Real.logb 2 (total / length) := by
+  rw [binaryEntropyTerm, inv_div, ← mul_assoc, mul_div_cancel₀ _ htotal]
+
 /-- Splitting a positive total into two positive parts contributes at most
 one bit of top-level entropy. -/
 theorem weightedBinaryEntropy_binary_split_le
@@ -105,90 +109,50 @@ theorem weightedBinaryEntropy_binary_split_le
               (rightTotal : Real)) ≤
       (leftTotal + rightTotal : Nat) := by
   let total : Real := (leftTotal + rightTotal : Nat)
-  let p : Real := (leftTotal : Real) / total
-  have htotal : 0 < total := by
-    dsimp [total]
-    positivity
-  have htotalNe : total ≠ 0 := htotal.ne'
-  have hleftReal : (leftTotal : Real) ≠ 0 := by positivity
-  have hrightReal : (rightTotal : Real) ≠ 0 := by positivity
-  have hpInv : p⁻¹ = total / (leftTotal : Real) := by
-    dsimp [p]
-    field_simp
-  have hcomp : 1 - p = (rightTotal : Real) / total := by
-    dsimp [p, total]
-    push_cast
-    field_simp
-    ring
-  have hcompInv : (1 - p)⁻¹ = total / (rightTotal : Real) := by
-    rw [hcomp]
-    field_simp
-  have hscaled :
-      (leftTotal : Real) *
-            Real.logb 2 (total / (leftTotal : Real)) +
-          (rightTotal : Real) *
-            Real.logb 2 (total / (rightTotal : Real)) =
-        total *
-          (binaryEntropyTerm p + binaryEntropyTerm (1 - p)) := by
-    rw [binaryEntropyTerm, binaryEntropyTerm, hpInv, hcompInv, hcomp]
-    dsimp [p]
-    field_simp
-  change
-    (leftTotal : Real) *
-          Real.logb 2 (total / (leftTotal : Real)) +
-        (rightTotal : Real) *
-          Real.logb 2 (total / (rightTotal : Real)) ≤ total
-  rw [hscaled]
-  nlinarith [binaryEntropyTerm_add_complement_le_one p]
+  have htotal : 0 < total := Nat.cast_pos.mpr (add_pos hleft hright)
+  have hcomp : 1 - (leftTotal : Real) / total = (rightTotal : Real) / total := by
+    rw [one_sub_div htotal.ne']
+    simp [total]
+  have hbound := binaryEntropyTerm_add_complement_le_one ((leftTotal : Real) / total)
+  rw [hcomp] at hbound
+  simpa only [mul_add, mul_binaryEntropyTerm_div htotal.ne', mul_one] using
+    mul_le_mul_of_nonneg_left hbound htotal.le
 
 /-- The unnormalized entropy of the leaves of every positive merge tree is a
 lower bound for its merge cost.  Alphabeticity is built into leaf order but
 is not otherwise needed for this information-theoretic inequality. -/
-private theorem MergeTree.totalLength_pos_of_runLengths_positive
+private theorem MergeTree.totalLength_pos_and_entropy_le_mergeCost
     (tree : MergeTree)
     (hpositive : ∀ length ∈ tree.runLengths, 0 < length) :
-    0 < tree.totalLength := by
+    0 < tree.totalLength ∧
+      weightedBinaryEntropy tree.totalLength tree.runLengths ≤ (tree.mergeCost : Real) := by
   induction tree with
   | leaf length =>
-      simpa [MergeTree.runLengths, MergeTree.totalLength] using
-        hpositive length (by simp [MergeTree.runLengths])
+      have hlength : 0 < length := hpositive length (by simp [MergeTree.runLengths])
+      simp [weightedBinaryEntropy, MergeTree.runLengths,
+        MergeTree.totalLength, MergeTree.mergeCost, hlength, hlength.ne']
   | merge power left right ihLeft ihRight =>
-      obtain ⟨hleft, hright⟩ := List.forall_mem_append.1 hpositive
-      have hleftTotal := ihLeft hleft
-      have hrightTotal := ihRight hright
-      simp only [MergeTree.totalLength]
-      omega
+      obtain ⟨hleftPositive, hrightPositive⟩ := List.forall_mem_append.1 hpositive
+      obtain ⟨hleftTotal, hleftCost⟩ := ihLeft hleftPositive
+      obtain ⟨hrightTotal, hrightCost⟩ := ihRight hrightPositive
+      have htotal := add_pos hleftTotal hrightTotal
+      have shift (child : MergeTree) (h : 0 < child.totalLength) :=
+        weightedBinaryEntropy_change_total child.runLengths child.totalLength _ h htotal
+      have hsplit := weightedBinaryEntropy_binary_split_le
+        left.totalLength right.totalLength hleftTotal hrightTotal
+      refine ⟨htotal, ?_⟩
+      simp only [MergeTree.runLengths, MergeTree.totalLength,
+        MergeTree.mergeCost, weightedBinaryEntropy_append]
+      rw [shift left hleftTotal hleftPositive, shift right hrightTotal hrightPositive,
+        left.sum_runLengths, right.sum_runLengths, add_add_add_comm]
+      simpa only [Nat.cast_add, add_assoc] using add_le_add (add_le_add hleftCost hrightCost) hsplit
 
 theorem MergeTree.weightedBinaryEntropy_le_mergeCost
     (tree : MergeTree)
     (hpositive : ∀ length ∈ tree.runLengths, 0 < length) :
     weightedBinaryEntropy tree.totalLength tree.runLengths ≤
       (tree.mergeCost : Real) := by
-  induction tree with
-  | leaf length =>
-      have hlength : 0 < length := hpositive length (by simp [MergeTree.runLengths])
-      simp [weightedBinaryEntropy, MergeTree.runLengths,
-        MergeTree.totalLength, MergeTree.mergeCost, hlength.ne']
-  | merge power left right ihLeft ihRight =>
-      obtain ⟨hleftPositive, hrightPositive⟩ := List.forall_mem_append.1 hpositive
-      have hleftTotal := left.totalLength_pos_of_runLengths_positive hleftPositive
-      have hrightTotal := right.totalLength_pos_of_runLengths_positive hrightPositive
-      have hleftShift := weightedBinaryEntropy_change_total
-        left.runLengths left.totalLength
-        (left.totalLength + right.totalLength)
-        hleftTotal (by omega) hleftPositive
-      have hrightShift := weightedBinaryEntropy_change_total
-        right.runLengths right.totalLength
-        (left.totalLength + right.totalLength)
-        hrightTotal (by omega) hrightPositive
-      have hsplit := weightedBinaryEntropy_binary_split_le
-        left.totalLength right.totalLength hleftTotal hrightTotal
-      simp only [MergeTree.runLengths, MergeTree.totalLength,
-        MergeTree.mergeCost, weightedBinaryEntropy_append]
-      rw [hleftShift, hrightShift]
-      rw [left.sum_runLengths, right.sum_runLengths]
-      push_cast at hsplit ⊢
-      nlinarith [ihLeft hleftPositive, ihRight hrightPositive]
+  exact (tree.totalLength_pos_and_entropy_le_mergeCost hpositive).2
 
 /-- The normalized binary entropy of a positive run profile is at most the
 cost of every merge tree with exactly those leaves. -/
@@ -196,32 +160,17 @@ theorem RunProfile.entropy_mul_le_mergeCost
     {n : Nat} (profile : RunProfile n) (tree : MergeTree)
     (hlengths : tree.runLengths = profile.lengths) :
     (n : Real) * profile.entropy ≤ (tree.mergeCost : Real) := by
-  by_cases hn : n = 0
-  · subst n
-    simp
-  · have hnpos : 0 < n := Nat.pos_of_ne_zero hn
-    have htreePositive : ∀ length ∈ tree.runLengths, 0 < length := by
-      intro length hlength
-      exact profile.positive length (by simpa [hlengths] using hlength)
-    have htotal : tree.totalLength = n := by
-      rw [← tree.sum_runLengths, hlengths, profile.sum_eq]
-    have hscaled :
-        (n : Real) * profile.entropy =
-          weightedBinaryEntropy n profile.lengths := by
-      unfold RunProfile.entropy RunProfile.fractions binaryEntropy
-      simp only [List.map_map]
-      rw [← List.sum_map_mul_left]
-      unfold weightedBinaryEntropy
-      apply congrArg List.sum
-      apply List.map_congr_left
-      intro length hlength
-      have hlengthPos := profile.positive length hlength
-      have hnReal : (n : Real) ≠ 0 := by positivity
-      simp only [Function.comp_apply, binaryEntropyTerm]
-      rw [inv_div]
-      field_simp
-    rw [hscaled, ← hlengths, ← htotal]
-    exact tree.weightedBinaryEntropy_le_mergeCost htreePositive
+  have htreePositive : ∀ length ∈ tree.runLengths, 0 < length := hlengths.symm ▸ profile.positive
+  have htotal : tree.totalLength = n := by
+    rw [← tree.sum_runLengths, hlengths, profile.sum_eq]
+  obtain ⟨hpos, hcost⟩ := tree.totalLength_pos_and_entropy_le_mergeCost htreePositive
+  have hn : (n : Real) ≠ 0 := Nat.cast_ne_zero.mpr (htotal ▸ hpos.ne')
+  have hscaled : (n : Real) * profile.entropy = weightedBinaryEntropy n profile.lengths := by
+    simp only [RunProfile.entropy, RunProfile.fractions, binaryEntropy, List.map_map,
+      Function.comp_def, ← List.sum_map_mul_left, mul_binaryEntropyTerm_div hn,
+      weightedBinaryEntropy]
+  rw [hscaled, ← hlengths, ← htotal]
+  exact hcost
 
 namespace MergeTree
 

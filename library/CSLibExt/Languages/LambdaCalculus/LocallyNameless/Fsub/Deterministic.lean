@@ -463,28 +463,10 @@ private theorem chk_neg_iff (n : ℕ) (ok : List Bool) (t : Ty Var) :
     chk n .neg ok t = true ↔ (∃ X, t = fvar X) ∨ (∃ j, t = bvar j ∧ ok.getD j false = true) ∨
       ∃ σ, t = allTop (n + 1) (neg σ) ∧
         chk n .pos (List.replicate (n + 1) true ++ ok) σ = true := by
+  rw [← chk_negBlock]
   cases t with
-  | top => simp [chk, allTop]
-  | bvar j => simp [chk, allTop]
-  | fvar X => simp [chk, allTop]
-  | arrow a b => simp [chk, allTop]
-  | sum a b => simp [chk, allTop]
-  | all a b =>
-    cases a with
-    | top =>
-      simp only [chk]
-      rw [chk_negBlock]
-      constructor
-      · rintro ⟨σ, rfl, h⟩
-        exact .inr (.inr ⟨σ, rfl, by rwa [replicate_succ_append]⟩)
-      · rintro (⟨X, h⟩ | ⟨j, h, -⟩ | ⟨σ, h, hσ⟩)
-        · cases h
-        · cases h
-        · simp only [allTop, all.injEq, true_and] at h
-          exact ⟨σ, h, by rwa [← replicate_succ_append]⟩
-    | _ =>
-      simp only [chk, Bool.false_eq_true, false_iff]
-      rintro (⟨X, h⟩ | ⟨j, h, -⟩ | ⟨σ, h, -⟩) <;> simp [allTop] at h
+  | all a b => cases a <;> simp [chk]
+  | _ => simp [chk]
 
 private theorem allBounds_neg_isAll (φs : List (Ty Var)) (τ : Ty Var) :
     ∃ a b, allBounds φs (neg τ) = all a b := by
@@ -494,42 +476,10 @@ private theorem chk_pos_iff (n : ℕ) (ok : List Bool) (t : Ty Var) :
     chk n .pos ok t = true ↔ t = top ∨ ∃ φs τ, t = allBounds φs (neg τ) ∧ φs.length = n + 1 ∧
       (∀ j (hj : j < φs.length), chk n .neg (List.replicate j false ++ ok) φs[j] = true) ∧
       chk n .neg (List.replicate (n + 1) true ++ ok) τ = true := by
-  cases t with
-  | top => simp [chk]
-  | all φ s =>
-    have hpb := chk_posBlock n ok n 1 s
-    simp only [List.replicate_one, List.singleton_append] at hpb
-    simp only [chk, Bool.and_eq_true, hpb]
-    constructor
-    · rintro ⟨h0, φs, τ, rfl, hlen, hφs, hτ⟩
-      refine .inr ⟨φ :: φs, τ, rfl, by simp [hlen], fun j hj => ?_, by
-        rwa [show 1 + n = n + 1 by omega] at hτ⟩
-      cases j with
-      | zero => simpa using h0
-      | succ j =>
-        have := hφs j (by simpa using hj)
-        rw [show 1 + j = j + 1 by omega] at this
-        simpa only [List.getElem_cons_succ] using this
-    · rintro (h | ⟨φs, τ, h, hlen, hφs, hτ⟩)
-      · cases h
-      · cases φs with
-        | nil => simp at hlen
-        | cons φ' φs =>
-          simp only [allBounds, all.injEq] at h
-          obtain ⟨rfl, rfl⟩ := h
-          have h0 := hφs 0 (by simp)
-          simp only [List.getElem_cons_zero, List.replicate_zero, List.nil_append] at h0
-          refine ⟨h0, φs, τ, rfl, by simpa using hlen, fun j hj => ?_, by
-            rwa [show 1 + n = n + 1 by omega]⟩
-          have := hφs (j + 1) (by simpa using hj)
-          rw [show 1 + j = j + 1 by omega]
-          simpa only [List.getElem_cons_succ] using this
-  | _ =>
-    simp only [chk, Bool.false_eq_true, false_iff, not_or]
-    refine ⟨by simp, ?_⟩
-    rintro ⟨φs, τ, h, -⟩
-    obtain ⟨a, b, hab⟩ := allBounds_neg_isAll φs τ
-    rw [hab] at h; cases h
+  have h := chk_posBlock (Var := Var) n ok (n + 1) 0 t
+  simp only [List.replicate_zero, List.nil_append, Nat.zero_add] at h
+  rw [← h]
+  cases t <;> simp [chk]
 
 /-- **Type size.** A size measure on types. -/
 private def tsize : Ty Var → ℕ
@@ -1263,14 +1213,7 @@ private theorem D_of_sub [DecidableEq Var] [HasFresh Var] (n : ℕ) {Γ : Env Va
       · exact ⟨h + 1, .dvar hB hτ hd⟩
     · intro j s t ψs hA
       exact absurd hA.symm (allTop_neg_ne_fvar _ _ _)
-  | arrow _ _ _ _ =>
-    refine ⟨fun hs => ?_, ?_⟩
-    · rcases frag_false_inv hs.2.1 with ⟨X, h⟩ | ⟨σ, L, h, -⟩
-      · cases h
-      · cases n <;> simp [allTop, neg] at h
-    · intro j s t ψs hA
-      cases j <;> simp [allTop, neg] at hA
-  | sum _ _ _ _ =>
+  | arrow _ _ _ _ | sum _ _ _ _ =>
     refine ⟨fun hs => ?_, ?_⟩
     · rcases frag_false_inv hs.2.1 with ⟨X, h⟩ | ⟨σ, L, h, -⟩
       · cases h

@@ -1,6 +1,8 @@
 # Kovač’s square-map colouring of the plane
 
-Identify the plane with $\mathbb C$. To colour a point $z$, write $(3/10)z^2=x+iy$ with $x,y\in\mathbb R$. The colour is the pair $(j,k)\in\{0,1,2,3,4\}^2$ determined by the fractional parts of the two coordinates:
+Identify the plane with $\mathbb C$. For $z\in\mathbb C$, write $(3/10)z^2=x+iy$ with $x,y\in\mathbb R$. For a real number $t$, let $f(t)=\lfloor 5(t-\lfloor t\rfloor)\rfloor$. The colour of $z$ is the pair $(j,k)=(f(x),f(y))\in\{0,1,2,3,4\}^2$.
+
+Equivalently, $j$ and $k$ specify which fifth of $[0,1)$ contains each fractional part:
 
 $$
 \frac{j}{5}\le x-\lfloor x\rfloor<\frac{j+1}{5},\qquad

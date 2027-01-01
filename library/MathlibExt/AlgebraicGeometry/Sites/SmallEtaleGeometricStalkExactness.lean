@@ -21,9 +21,12 @@ For abelian sheaves with coefficient universe `max u w`, a morphism is an epimor
 precisely when its sections are locally surjective for the small étale topology.
 
 A short complex is short exact precisely when its first map is injective on each étale object,
-its sectionwise image equals the kernel of the second map, and every section of the last sheaf
-lifts after restriction along a covering sieve. Equivalently, its image under every geometric
-stalk functor over a separably closed field in universe `u` is short exact.
+the kernel of the second map on each étale object lies in the image of the first (the reverse
+inclusion is automatic), and every section of the last sheaf lifts after restriction along a
+covering sieve. Equivalently, its image under the geometric stalk functor at the canonical
+geometric point `Spec (κ(x)^sep) → X` of every scheme point `x` is short exact. The criterion at
+every geometric point over a separably closed field in universe `u` is a special case: such
+points include the canonical ones, and every geometric stalk functor is exact.
 -/
 
 @[expose] public section
@@ -115,15 +118,16 @@ theorem smallEtaleCommon_epi_iff_locallySurjective (b : F ⟶ G) :
 
 /-- Local section criterion for a short exact sheaf sequence.
 
-Short exactness is equivalent to sectionwise injectivity of the first map, equality of its
-range with the second map's kernel on each étale object, and local lifting of every last-sheaf
-section along a covering sieve. -/
+Short exactness is equivalent to sectionwise injectivity of the first map, inclusion of the
+second map's kernel in the first map's range on each étale object, and local lifting of every
+last-sheaf section along a covering sieve. The reverse inclusion of the range in the kernel holds
+for every short complex, so the criterion with equality of range and kernel is a special case. -/
 theorem smallEtaleCommon_shortExact_iff_local
     (S : ShortComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w})) :
     S.ShortExact ↔
       (∀ U : X.Etale, Function.Injective (S.f.hom.app (op U))) ∧
-      (∀ U : X.Etale, Set.range (S.f.hom.app (op U)) =
-        {x | S.g.hom.app (op U) x = 0}) ∧
+      (∀ U : X.Etale, {x | S.g.hom.app (op U) x = 0} ⊆
+        Set.range (S.f.hom.app (op U))) ∧
       ∀ (U : X.Etale) (c : S.X₃.obj.obj (op U)),
         ∃ R : Sieve U, R ∈ X.smallEtaleTopology U ∧
           ∀ (V : X.Etale) (p : V ⟶ U), R p →
@@ -133,11 +137,25 @@ theorem smallEtaleCommon_shortExact_iff_local
     have hleft := S.sheaf_exact_mono_iff_components.mp ⟨hS.exact, hS.mono_f⟩
     let := hS.epi_g
     let := smallEtaleCommon_epi_locallySurjective S.g
-    refine ⟨hleft.1, hleft.2, ?_⟩
+    refine ⟨hleft.1, fun U => (hleft.2 U).symm.subset, ?_⟩
     intro U c
     exact ⟨Presheaf.imageSieve S.g.hom c,
       Presheaf.imageSieve_mem X.smallEtaleTopology S.g.hom c, fun V p hp => hp⟩
-  · rintro ⟨hinj, hexact, hlocal⟩
+  · rintro ⟨hinj, hker, hlocal⟩
+    have hzero : ∀ (U : X.Etale) (y : S.X₁.obj.obj (op U)),
+        S.g.hom.app (op U) (S.f.hom.app (op U) y) = 0 := by
+      intro U y
+      have h := congrArg
+        (fun φ : S.X₁ ⟶ S.X₃ => ((sheafToPresheaf _ _).map φ).app (op U) y) S.zero
+      simp only [Functor.map_comp, Functor.map_zero, NatTrans.comp_app, NatTrans.app_zero,
+        ConcreteCategory.comp_apply] at h
+      exact h.trans rfl
+    have hexact : ∀ U : X.Etale, Set.range (S.f.hom.app (op U)) =
+        {x | S.g.hom.app (op U) x = 0} := by
+      intro U
+      refine Set.Subset.antisymm ?_ (hker U)
+      rintro _ ⟨y, rfl⟩
+      exact hzero U y
     have hleft := S.sheaf_exact_mono_iff_components.mpr ⟨hinj, hexact⟩
     have hsurj : Presheaf.IsLocallySurjective X.smallEtaleTopology S.g.hom := {
       imageSieve_mem := by
@@ -180,18 +198,20 @@ theorem smallEtaleCommonGeometricStalk_map (x : Spec (.of Ω) ⟶ X)
 
 /-- Geometric stalks detect short exactness.
 
-A common-universe sheaf short complex is short exact if and only if its image at every
-geometric point over a separably closed field in universe `u` is short exact. -/
+A common-universe sheaf short complex is short exact if and only if its image at the canonical
+geometric point `Spec (κ(x)^sep) → X` of every scheme point `x` is short exact. The criterion at
+every geometric point over a separably closed field in universe `u` is a special case: those
+points include the canonical ones, and every geometric stalk functor is exact. -/
 theorem smallEtaleCommon_shortExact_iff_geometricStalks
     (S : ShortComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w})) :
     S.ShortExact ↔
-      ∀ (Ω : Type u) [Field Ω] [IsSepClosed Ω] (x : Spec (.of Ω) ⟶ X),
-        (S.map (smallEtaleCommonGeometricStalk.{u, w} x)).ShortExact := by
+      ∀ x : X, (S.map (smallEtaleCommonGeometricStalk.{u, w}
+        (smallEtaleCanonicalGeometricMorphism X x))).ShortExact := by
   constructor
-  · intro hS Ω _ _ x
+  · intro hS x
     let := hS.mono_f
     let := hS.epi_g
-    exact hS.map (smallEtaleCommonGeometricStalk.{u, w} x)
+    exact hS.map (smallEtaleCommonGeometricStalk.{u, w} (smallEtaleCanonicalGeometricMorphism X x))
   · intro hS
     have hP :=
       (smallEtaleCanonicalGeometricPointsCommon_conservative.{u, w} X).jointlyReflectIsomorphisms
@@ -200,21 +220,23 @@ theorem smallEtaleCommon_shortExact_iff_geometricStalks
     rintro ⟨Φ, hΦ⟩
     obtain ⟨x, hx⟩ := (ObjectProperty.ofObj_iff _ Φ).mp hΦ
     subst Φ
-    exact hS _ (smallEtaleCanonicalGeometricMorphism X x)
+    exact hS x
 
 /-- Stalk and local section exactness criteria agree.
 
-For a sheaf short complex, short exactness is equivalent both to exactness at every geometric
-stalk and to the sectionwise kernel and local-surjectivity conditions. -/
+For a sheaf short complex, short exactness is equivalent both to exactness at the canonical
+geometric stalk of every scheme point and to the sectionwise kernel and local-surjectivity
+conditions. The criteria at every geometric point over a separably closed field, and with
+equality of range and kernel, are special cases. -/
 theorem original_small_etale_geometric_stalk_exactness
     (S : ShortComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w})) :
     (S.ShortExact ↔
-      ∀ (Ω : Type u) [Field Ω] [IsSepClosed Ω] (x : Spec (.of Ω) ⟶ X),
-        (S.map (smallEtaleCommonGeometricStalk.{u, w} x)).ShortExact) ∧
+      ∀ x : X, (S.map (smallEtaleCommonGeometricStalk.{u, w}
+        (smallEtaleCanonicalGeometricMorphism X x))).ShortExact) ∧
     (S.ShortExact ↔
       (∀ U : X.Etale, Function.Injective (S.f.hom.app (op U))) ∧
-      (∀ U : X.Etale, Set.range (S.f.hom.app (op U)) =
-        {x | S.g.hom.app (op U) x = 0}) ∧
+      (∀ U : X.Etale, {x | S.g.hom.app (op U) x = 0} ⊆
+        Set.range (S.f.hom.app (op U))) ∧
       ∀ (U : X.Etale) (c : S.X₃.obj.obj (op U)),
         ∃ R : Sieve U, R ∈ X.smallEtaleTopology U ∧
           ∀ (V : X.Etale) (p : V ⟶ U), R p →

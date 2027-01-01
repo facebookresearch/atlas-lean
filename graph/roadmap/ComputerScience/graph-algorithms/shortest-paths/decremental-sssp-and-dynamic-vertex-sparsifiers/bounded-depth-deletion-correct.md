@@ -3,17 +3,19 @@
 A finite undirected unweighted
 graph without self-loops admits the bounded BFS distance and parent invariant, and examining
 a deleted edge's endpoints followed by neighbor notifications terminates and restores that
-invariant. Levels
-never decrease, the root stays at zero, and infinity includes both unreachable vertices and
-vertices past the cutoff, including when the cutoff is zero. Each finite nonroot examination
-replaces its parent even when its level does not change.
+invariant. Levels never decrease, the root stays at zero, and infinity includes both unreachable
+vertices and vertices past the cutoff, including when the cutoff is zero. If a nonroot's updated
+level is finite, the examination selects a valid parent, possibly the same one as before.
 
-The heap-free refinement holds at each reachable examination state: with neighboring levels
-fixed during that local scan, a pointer past already rejected candidates advances until it
-finds a preceding-level neighbor, or increments the level and restarts. Every completed scan
-gives the same clipped minimum-based update. Neighboring candidates are at least the stored
-finite level; the conclusion supplies this invariant rather than assuming exact distances
-during propagation. Adjacency enumeration supplies finiteness; symmetry makes edges undirected.
+At a reachable examination state, take a nonroot vertex with finite stored level $d$. Keep
+neighbor levels fixed during the local scan. Start at $d$ with the pointer just past a prefix
+of the adjacency list whose candidates have all been rejected at $d$: none has level plus one
+equal to $d$. The pointer advances past failed candidates, increasing the trial level and
+restarting when the list is exhausted. It stops at a neighbor one level below the trial level
+or when the trial level exceeds the cutoff. A finished position is reachable, and every such
+position reached from this start gives the same clipped minimum-based update. Each neighbor's
+level plus one is at least $d$: this is an invariant of propagation, not an assumption of exact
+distances. Adjacency enumeration supplies finiteness; symmetry makes edges undirected.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/supergenome-coordinate-systems/strict-total-order-on-contig.md"}], "id": "af_f106b96c92050b0999e078c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.SupergenomeGraph.strictTotalOrderOnContig"}}]}

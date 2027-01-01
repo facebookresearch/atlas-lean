@@ -6,7 +6,7 @@ $$
 \mathrm{xc}(P_{\mathrm{TSP}}(n)) \ge 2^{cn} \qquad \text{for all}\ n \ge 4,
 $$
 
-where $\mathrm{xc}$ is extension complexity over $\mathbb{R}$. This improves the earlier, weaker $2^{\Omega(\sqrt{n})}$ bound of Fiorini, Massar, Pokutta, Tiwary and de Wolf; the bound is tight up to the constant in the exponent.
+where $\mathrm{xc}$ is [extension complexity](../extension-complexity.md) over $\mathbb{R}$. This improves the earlier, weaker $2^{\Omega(\sqrt{n})}$ bound of Fiorini, Massar, Pokutta, Tiwary and de Wolf; the bound is tight up to the constant in the exponent.
 
 ## Proof sketch
 
@@ -14,7 +14,7 @@ Yannakakis constructed, for every even $n'$, a face of $P_{\mathrm{TSP}}(n)$ wit
 
 ## Depends on
 
-- [Extended formulations and extension complexity](../extended-formulation.md)
+- [Extension complexity](../extension-complexity.md)
 
 ## Proof depends on
 

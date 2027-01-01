@@ -30,7 +30,15 @@ $$
 
 ## Expansion
 
-Attach the coordinate-segment estimate obtained by changing the coordinates one at a time in the smooth case of Theorem 3.12 (pp. 70–71).
+For smooth $u$, write $Q=\prod_{j=1}^n[a_j,b_j]$, so that $b_j-a_j=\ell$, and join $y,z\in Q$ by replacing the coordinates of $y$ by those of $z$, one at a time. The fundamental theorem of calculus, Hölder's inequality on each coordinate interval, and the power bound for a sum of $n$ nonnegative terms give
+
+$$
+|u(z)-u(y)|^p\le n^p\ell^{p-1}\sum_{j=1}^n\int_{a_j}^{b_j}|Du(z_1,\ldots,z_{j-1},t,y_{j+1},\ldots,y_n)|^p\,dt.
+$$
+
+Hölder's inequality for the normalized average in $y$ bounds $|u(z)-u_Q|^p$ by the average of $|u(z)-u(y)|^p$. Integrate in $z$ and apply Fubini: in each summand the $n$ used coordinates give the integral of $|Du|^p$ over $Q$, and the $n+1$ unused coordinates give $\ell^{n+1}$. Dividing this factor by $|Q|=\ell^n$ leaves $\ell$. The unnormalized inequality is therefore $\int_Q|u-u_Q|^p\le n^{p+1}\ell^p\int_Q|Du|^p$.
+
+For general $u$, take smooth approximants converging in $W^{1,p}$ on the interior of $Q$. Their cube averages converge by Hölder's inequality, and a subsequence converges almost everywhere on $Q$. Fatou's lemma on the oscillation side and convergence in $L^p$ on the gradient side pass the estimate to $u$ (Theorem 3.12, pp. 70–71).
 
 ## Sources
 

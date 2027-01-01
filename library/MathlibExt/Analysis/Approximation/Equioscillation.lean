@@ -36,12 +36,14 @@ points of `[a, b]`: the error satisfies `|f y - p.eval y| ≤ E` throughout
 `σ = ±1` with `f (xᵢ) - p (xᵢ) = σ * (-1) ^ i * E` for all `i`, then `p` is the
 *unique* best uniform approximation to `f` among polynomials of degree at most
 `n` on `[a, b]`: no such polynomial has uniform error `< E` on `[a, b]`, and any
-with uniform error `≤ E` is `p` itself.
+whose error is `≤ E` at the `n + 2` points `xᵢ` is `p` itself (in particular any with
+uniform error `≤ E`).
 
 More generally, de la Vallée Poussin's theorem says that if instead the error
 `f - p` merely alternates with a one-sided lower bound `η` at `n + 2` points,
-`η ≤ σ * (-1) ^ i * (f (xᵢ) - p (xᵢ))`, then every polynomial of degree at most
-`n` has uniform error at least `η` on `[a, b]`.
+`η ≤ σ * (-1) ^ i * (f (xᵢ) - p (xᵢ))` for a weight `σ` with `|σ| ≤ 1`, then every
+polynomial of degree at most `n` has uniform error at least `η` on `[a, b]`. The
+classical statement, with a sign `σ = ±1`, is the special case.
 
 Both theorems follow from one alternation lemma: a nonzero polynomial of degree
 at most `n` cannot have its values at `n + 2` strictly increasing points
@@ -219,10 +221,10 @@ private theorem abs_neg_one_pow_mul_sigma_mul (σ : ℝ) (hσ : σ = 1 ∨ σ = 
   rcases hσ with rfl | rfl <;> simp
 
 /-- **Reduction to the alternation lemma.** Let `p` and `q` be real polynomials of degree
-at most `n`, let `σ = 1` or `σ = -1`, and let `x 0 < ⋯ < x (n + 1)` be strictly increasing.
+at most `n`, let `σ ≠ 0`, and let `x 0 < ⋯ < x (n + 1)` be strictly increasing.
 If `(-1) ^ i * σ * (p (x i) - q (x i)) ≤ 0` for every `i ≤ n + 1`, then `q = p`. -/
 private theorem eq_of_alternating_sign {p q : ℝ[X]} {n : ℕ} {σ : ℝ} {x : ℕ → ℝ}
-    (hσ : σ = 1 ∨ σ = -1) (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n)
+    (hσ : σ ≠ 0) (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n)
     (hx : StrictMonoOn x (Set.Icc 0 (n + 1)))
     (hs : ∀ i ∈ Set.Icc 0 (n + 1), (-1 : ℝ) ^ i * σ * (p.eval (x i) - q.eval (x i)) ≤ 0) :
     q = p := by
@@ -236,27 +238,28 @@ private theorem eq_of_alternating_sign {p q : ℝ[X]} {n : ℕ} {σ : ℝ} {x : 
     intro i hi
     simpa only [eval_mul, eval_C, eval_sub, mul_assoc] using hs i hi
   have hr0 := eq_zero_of_alternating_le n _ hdeg x hx hsign
-  have hσ0 : (C σ : ℝ[X]) ≠ 0 := by
-    rcases hσ with rfl | rfl <;> simp
+  have hσ0 : (C σ : ℝ[X]) ≠ 0 := by simpa using hσ
   have hpq : p - q = 0 := by
     rcases mul_eq_zero.mp hr0 with h | h
     · exact absurd h hσ0
     · exact h
   exact (sub_eq_zero.mp hpq).symm
 
-/-- If `p` equioscillates against `f` on `[a, b]`, then `p` is the unique
-polynomial of degree at most `n` whose uniform error on `[a, b]` is at most `E`.
-In particular `p` is the unique best uniform approximation to `f` among
-polynomials of degree at most `n`. -/
+/-- If `p` equioscillates against `f` on `[a, b]` at the points `x 0 < ⋯ < x (n + 1)`, then
+`p` is the unique polynomial of degree at most `n` whose error at those `n + 2` points is at
+most `E`. The special case of uniform error at most `E` on `[a, b]` shows that `p` is the
+unique best uniform approximation to `f` among polynomials of degree at most `n`. -/
 theorem eq_of_equioscillates {f : ℝ → ℝ} {a b : ℝ} {n : ℕ} {p : ℝ[X]} {E σ : ℝ}
     {x : ℕ → ℝ} (heq : Equioscillates f a b n p E σ x) {q : ℝ[X]}
-    (hq : q.natDegree ≤ n) (herr : ∀ y ∈ Set.Icc a b, |f y - q.eval y| ≤ E) : q = p := by
-  obtain ⟨hσ, hp, hx, hxI, halt, _⟩ := heq
-  exact eq_of_alternating_sign hσ hp hq hx fun i hi => by
+    (hq : q.natDegree ≤ n) (herr : ∀ i ∈ Set.Icc 0 (n + 1), |f (x i) - q.eval (x i)| ≤ E) :
+    q = p := by
+  obtain ⟨hσ, hp, hx, -, halt, _⟩ := heq
+  have hσ0 : σ ≠ 0 := by rcases hσ with rfl | rfl <;> norm_num
+  exact eq_of_alternating_sign hσ0 hp hq hx fun i hi => by
     have halt_i := halt i hi
     have h1 : (-1 : ℝ) ^ i * σ * (f (x i) - q.eval (x i)) ≤ E :=
       le_trans (le_abs_self _)
-        (by rw [abs_neg_one_pow_mul_sigma_mul σ hσ i]; exact herr (x i) (hxI i hi))
+        (by rw [abs_neg_one_pow_mul_sigma_mul σ hσ i]; exact herr i hi)
     have h2 : (-1 : ℝ) ^ i * σ * (f (x i) - p.eval (x i)) = E := by
       rw [halt_i]
       rcases hσ with rfl | rfl
@@ -287,7 +290,7 @@ theorem not_lt_of_equioscillates {f : ℝ → ℝ} {a b : ℝ} {n : ℕ} {p : �
   have halt := heq.2.2.2.2.1
   intro herr
   have hqp : q = p :=
-    eq_of_equioscillates heq hq (fun y hy => (herr y hy).le)
+    eq_of_equioscillates heq hq (fun i hi => (herr (x i) (hxI i hi)).le)
   have h0 := halt 0 (Set.mem_Icc.mpr ⟨Nat.zero_le _, Nat.zero_le _⟩)
   have herr0 := herr (x 0) (hxI 0 (Set.mem_Icc.mpr ⟨Nat.zero_le _, Nat.zero_le _⟩))
   rw [hqp] at herr0
@@ -300,45 +303,50 @@ theorem not_lt_of_equioscillates {f : ℝ → ℝ} {a b : ℝ} {n : ℕ} {p : �
 /-- **De la Vallée Poussin's theorem.** If the error `f - p` of a polynomial
 `p` of degree at most `n` alternates with a one-sided lower bound `η` at
 `n + 2` strictly increasing points of `[a, b]`,
-`η ≤ σ * (-1) ^ i * (f (x i) - p (x i))`, then every polynomial of degree at
-most `n` has uniform error at least `η` on `[a, b]`. -/
+`η ≤ σ * (-1) ^ i * (f (x i) - p (x i))` for a weight `σ` with `|σ| ≤ 1`, then every
+polynomial of degree at most `n` has uniform error at least `η` on `[a, b]`. The classical
+statement, with a sign `σ = 1` or `σ = -1`, is the special case. -/
 theorem de_la_vallee_poussin {f : ℝ → ℝ} {a b : ℝ} {n : ℕ} {p : ℝ[X]} {η σ : ℝ}
-    {x : ℕ → ℝ} (hσ : σ = 1 ∨ σ = -1) (hp : p.natDegree ≤ n)
+    {x : ℕ → ℝ} (hσ : |σ| ≤ 1) (hp : p.natDegree ≤ n)
     (hx : StrictMonoOn x (Set.Icc 0 (n + 1)))
     (hxI : ∀ i ∈ Set.Icc 0 (n + 1), x i ∈ Set.Icc a b)
     (halt : ∀ i ∈ Set.Icc 0 (n + 1), η ≤ σ * (-1 : ℝ) ^ i * (f (x i) - p.eval (x i)))
     {q : ℝ[X]} (hq : q.natDegree ≤ n) :
     ¬ ∀ y ∈ Set.Icc a b, |f y - q.eval y| < η := by
   intro herr
-  have hqp : q = p := eq_of_alternating_sign hσ hp hq hx fun i hi => by
+  have h0 : (0 : ℕ) ∈ Set.Icc 0 (n + 1) := Set.mem_Icc.mpr ⟨Nat.zero_le _, Nat.zero_le _⟩
+  have hηpos : 0 < η := (abs_nonneg _).trans_lt (herr (x 0) (hxI 0 h0))
+  have hshrink (i : ℕ) (z : ℝ) : (-1 : ℝ) ^ i * σ * z ≤ |z| := by
+    refine (le_abs_self _).trans ?_
+    rw [abs_mul, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
+    exact mul_le_of_le_one_left (abs_nonneg _) hσ
+  have hσ0 : σ ≠ 0 := by
+    rintro rfl
+    have := halt 0 h0
+    simp only [zero_mul] at this
+    linarith
+  have hqp : q = p := eq_of_alternating_sign hσ0 hp hq hx fun i hi => by
     have halt_i := halt i hi
     have h1 : (-1 : ℝ) ^ i * σ * (f (x i) - q.eval (x i)) < η :=
-      lt_of_le_of_lt (le_abs_self _)
-        (by rw [abs_neg_one_pow_mul_sigma_mul σ hσ i]
-            exact herr (x i) (hxI i hi))
+      (hshrink i _).trans_lt (herr (x i) (hxI i hi))
     have hkey : (-1 : ℝ) ^ i * σ * (p.eval (x i) - q.eval (x i))
         = (-1 : ℝ) ^ i * σ * (f (x i) - q.eval (x i))
           - σ * (-1 : ℝ) ^ i * (f (x i) - p.eval (x i)) := by
       ring
     rw [hkey]
     linarith
-  have halt0 := halt 0 (Set.mem_Icc.mpr ⟨Nat.zero_le _, Nat.zero_le _⟩)
-  have herr0 := herr (x 0) (hxI 0 (Set.mem_Icc.mpr ⟨Nat.zero_le _, Nat.zero_le _⟩))
+  have halt0 := halt 0 h0
+  have herr0 := herr (x 0) (hxI 0 h0)
   rw [hqp] at herr0
-  simp only [pow_zero, mul_one] at halt0
-  have hle : σ * (f (x 0) - p.eval (x 0)) ≤ |f (x 0) - p.eval (x 0)| := by
-    have habs : |σ * (f (x 0) - p.eval (x 0))| = |f (x 0) - p.eval (x 0)| := by
-      rw [abs_mul]
-      rcases hσ with rfl | rfl <;> simp
-    rw [← habs]
-    exact le_abs_self _
+  have hle := hshrink 0 (f (x 0) - p.eval (x 0))
+  simp only [pow_zero, mul_one, one_mul] at halt0 hle
   linarith
 
 open MathlibExt.Analysis.Normed.Module.BestApproximation
 
 /-- Existence of a best uniform approximant follows by restricting the finite-dimensional
 space of polynomials of bounded degree to the compact interval. -/
-private theorem exists_best_uniform {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+private theorem exists_best_uniform {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hf : ContinuousOn f (Set.Icc a b)) (n : ℕ) :
     ∃ (p : ℝ[X]) (E : ℝ), p.natDegree ≤ n ∧ 0 ≤ E ∧
       (∀ y ∈ Set.Icc a b, |f y - p.eval y| ≤ E) ∧
@@ -346,7 +354,7 @@ private theorem exists_best_uniform {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
   classical
   let K := Set.Icc a b
   let : CompactSpace K := isCompact_iff_compactSpace.mp isCompact_Icc
-  let : Nonempty K := ⟨⟨a, Set.left_mem_Icc.mpr hab.le⟩⟩
+  let : Nonempty K := ⟨⟨a, Set.left_mem_Icc.mpr hab⟩⟩
   let P := degreeLE ℝ (n : WithBot ℕ)
   let : FiniteDimensional ℝ P := by
     apply (Submodule.fg_iff_finiteDimensional P).mp
@@ -396,12 +404,47 @@ private theorem equioscillates_zero {f : ℝ → ℝ} {a b : ℝ} {n : ℕ} {p :
     simpa only [mul_zero] using hz
 
 /-- A continuous perturbation that has the sign of the error at every extremum
-strictly decreases the uniform error when its positive coefficient is small enough. -/
+strictly decreases the uniform error bound `E` when its positive coefficient is small enough.
+If no point attains `E`, the condition is vacuous and the error already stays below `E`. -/
 private theorem exists_step_of_extremal_sign {α : Type*} [TopologicalSpace α]
-    [CompactSpace α] (e q : C(α, ℝ)) {E : ℝ} (hE : 0 < E)
-    (he : ∀ x, |e x| ≤ E) (hatt : ∃ x, |e x| = E)
+    [CompactSpace α] (e q : C(α, ℝ)) {E : ℝ}
+    (he : ∀ x, |e x| ≤ E)
     (hsign : ∀ x, |e x| = E → 0 < e x * q x) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ x, |e x - δ * q x| < E := by
+  by_cases hatt : ∃ x, |e x| = E
+  swap
+  · -- No extremal point: the error stays a fixed distance below `E`.
+    push Not at hatt
+    have hlt (x : α) : |e x| < E := lt_of_le_of_ne (he x) (hatt x)
+    rcases isEmpty_or_nonempty α with hα | hα
+    · exact ⟨1, one_pos, fun x => (IsEmpty.false x).elim⟩
+    obtain ⟨x₁, -, hmax⟩ :=
+      isCompact_univ.exists_isMaxOn Set.univ_nonempty e.continuous.abs.continuousOn
+    let M := ‖q‖ + 1
+    have hM : 0 < M := by dsimp [M]; linarith [norm_nonneg q]
+    have hq (x : α) : |q x| ≤ M := by
+      rw [← Real.norm_eq_abs]
+      exact (q.norm_coe_le_norm x).trans (le_add_of_nonneg_right zero_le_one)
+    have hgap : 0 < E - |e x₁| := sub_pos.mpr (hlt x₁)
+    obtain ⟨δ, hδ, hδM⟩ : ∃ δ : ℝ, 0 < δ ∧ δ * M < E - |e x₁| :=
+      ⟨(E - |e x₁|) / (2 * M), div_pos hgap (by positivity), by
+        rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
+        nlinarith [mul_pos hgap hM]⟩
+    refine ⟨δ, hδ, fun x => ?_⟩
+    calc
+      |e x - δ * q x| ≤ |e x| + δ * |q x| := by
+        simpa only [sub_eq_add_neg, abs_neg, abs_mul, abs_of_pos hδ] using
+          abs_add_le (e x) (-(δ * q x))
+      _ ≤ |e x₁| + δ * M :=
+        add_le_add (hmax (Set.mem_univ x)) (mul_le_mul_of_nonneg_left (hq x) hδ.le)
+      _ < E := by linarith
+  have hE : 0 < E := by
+    obtain ⟨x, hx⟩ := hatt
+    have h := hsign x hx
+    refine lt_of_le_of_ne (hx ▸ abs_nonneg _) fun h0 => ?_
+    rw [← h0, abs_eq_zero] at hx
+    rw [hx, zero_mul] at h
+    exact lt_irrefl _ h
   let S : Set α := {x | |e x| = E}
   have hS : IsCompact S := (isClosed_eq e.continuous.abs continuous_const).isCompact
   have hc : Continuous fun x => e x * q x := e.continuous.mul q.continuous
@@ -496,7 +539,7 @@ private theorem alternating_prepend {S T U V : Set ℝ} {k : ℕ} {a : ℝ}
 /-- If the two colors do not alternate often enough, a low-degree polynomial strictly
 separates them. Its initial sign is also valid everywhere to the left of their first point. -/
 private theorem sign_polynomial_of_no_chain (n : ℕ) {S T : Set ℝ} {a : ℝ}
-    (hS : IsCompact S) (hT : IsCompact T) (hD : Disjoint S T) (ha : a ∈ S)
+    (hS : IsClosed S) (hT : IsClosed T) (hD : Disjoint S T) (ha : a ∈ S)
     (haMin : IsLeast (S ∪ T) a) (hno : ¬ AlternatingChain S T (n + 1)) :
     ∃ q : ℝ[X], q.natDegree ≤ n ∧ (∀ x ∈ S, 0 < q.eval x) ∧
       (∀ x ∈ T, q.eval x < 0) ∧ ∀ x ≤ a, 0 < q.eval x := by
@@ -504,7 +547,8 @@ private theorem sign_polynomial_of_no_chain (n : ℕ) {S T : Set ℝ} {a : ℝ}
   induction n generalizing S T a with
   | zero =>
       by_cases ht : T.Nonempty
-      · obtain ⟨b, hb⟩ := hT.exists_isLeast ht
+      · obtain ⟨b, hb⟩ : ∃ b, IsLeast T b :=
+          ⟨_, hT.isLeast_csInf ht ⟨a, fun x hx => haMin.2 (Or.inr hx)⟩⟩
         have hab : a < b := lt_of_le_of_ne (haMin.2 (Or.inr hb.1)) fun hab =>
           Set.disjoint_left.mp hD ha (hab.symm ▸ hb.1)
         have hsingle : AlternatingChain T ∅ 0 := by
@@ -523,10 +567,13 @@ private theorem sign_polynomial_of_no_chain (n : ℕ) {S T : Set ℝ} {a : ℝ}
           fun _ _ => by simp⟩
   | succ n ih =>
       by_cases ht : T.Nonempty
-      · obtain ⟨b, hb⟩ := hT.exists_isLeast ht
+      · obtain ⟨b, hb⟩ : ∃ b, IsLeast T b :=
+          ⟨_, hT.isLeast_csInf ht ⟨a, fun x hx => haMin.2 (Or.inr hx)⟩⟩
         have hab : a < b := lt_of_le_of_ne (haMin.2 (Or.inr hb.1)) fun hab =>
           Set.disjoint_left.mp hD ha (hab.symm ▸ hb.1)
-        obtain ⟨r, hr⟩ := (hS.inter_right isClosed_Iic).exists_isGreatest ⟨a, ha, hab.le⟩
+        obtain ⟨r, hr⟩ : ∃ r, IsGreatest (S ∩ Set.Iic b) r :=
+          ⟨_, (hS.inter isClosed_Iic).isGreatest_csSup ⟨a, ha, hab.le⟩
+            ⟨b, fun x hx => hx.2⟩⟩
         have hrb : r < b := lt_of_le_of_ne hr.1.2 fun hrb =>
           Set.disjoint_left.mp hD hr.1.1 (hrb.symm ▸ hb.1)
         obtain ⟨c, hrc, hcb⟩ := exists_between hrb
@@ -545,7 +592,7 @@ private theorem sign_polynomial_of_no_chain (n : ℕ) {S T : Set ℝ} {a : ℝ}
             (fun x hx => hx.elim (fun hx => hab.trans_le (hb.2 hx))
               (fun hx => hab.trans (hV x hx))) h)
         obtain ⟨q, hq, hPos, hNeg, hLeft⟩ :=
-          ih hT (hS.inter_right isClosed_Ici) hD' hb.1 hbMin hno'
+          ih hT (hS.inter isClosed_Ici) hD' hb.1 hbMin hno'
         have hC : (C c : ℝ[X]).natDegree ≤ 1 := by simp
         have hX : (X : ℝ[X]).natDegree ≤ 1 := by simp
         have hfactor : (C c - X : ℝ[X]).natDegree ≤ 1 := natDegree_sub_le_of_le hC hX
@@ -624,7 +671,7 @@ theorem exists_equioscillates_of_continuousOn {f : ℝ → ℝ} {a b : ℝ} (hab
     (hf : ContinuousOn f (Set.Icc a b)) (n : ℕ) :
     ∃ (p : ℝ[X]) (E σ : ℝ) (x : ℕ → ℝ), Equioscillates f a b n p E σ x := by
   classical
-  obtain ⟨p, E, hp, hE, hbound, hbest⟩ := exists_best_uniform hab hf n
+  obtain ⟨p, E, hp, hE, hbound, hbest⟩ := exists_best_uniform hab.le hf n
   by_cases hzero : E = 0
   · subst E
     obtain ⟨x, hx⟩ := equioscillates_zero hab hp hbound
@@ -667,10 +714,12 @@ theorem exists_equioscillates_of_continuousOn {f : ℝ → ℝ} {a b : ℝ} (hab
   obtain ⟨q, hq, hqS, hqT⟩ : ∃ q : ℝ[X], q.natDegree ≤ n ∧
       (∀ x ∈ S, 0 < q.eval x) ∧ (∀ x ∈ T, q.eval x < 0) := by
     rcases hz.1 with hzS | hzT
-    · obtain ⟨q, hq, hs, ht, _⟩ := sign_polynomial_of_no_chain n hS hT hd hzS hz hpos
+    · obtain ⟨q, hq, hs, ht, _⟩ :=
+        sign_polynomial_of_no_chain n hS.isClosed hT.isClosed hd hzS hz hpos
       exact ⟨q, hq, hs, ht⟩
     · have hz' : IsLeast (T ∪ S) z := by simpa only [Set.union_comm] using hz
-      obtain ⟨q, hq, ht, hs, _⟩ := sign_polynomial_of_no_chain n hT hS hd.symm hzT hz' hneg
+      obtain ⟨q, hq, ht, hs, _⟩ :=
+        sign_polynomial_of_no_chain n hT.isClosed hS.isClosed hd.symm hzT hz' hneg
       refine ⟨-q, by simpa only [natDegree_neg] using hq, ?_, ?_⟩
       · intro x hx
         simpa only [eval_neg] using neg_pos.mpr (hs x hx)
@@ -689,8 +738,8 @@ theorem exists_equioscillates_of_continuousOn {f : ℝ → ℝ} {a b : ℝ} (hab
       exact mul_pos hxp (hqS x hs)
     · have hxn : e x < 0 := by rw [ht.2]; exact neg_lt_zero.mpr hEpos
       exact mul_pos_of_neg_of_neg hxn (hqT x ht)
-  obtain ⟨δ, _, hδ⟩ := exists_step_of_extremal_sign ee qq hEpos
-    (fun x => hbound x x.property) hatt hsign
+  obtain ⟨δ, _, hδ⟩ := exists_step_of_extremal_sign ee qq
+    (fun x => hbound x x.property) hsign
   have hq' : (C δ * q).natDegree ≤ n :=
     natDegree_mul_le.trans (by simpa only [natDegree_C, zero_add] using hq)
   exfalso

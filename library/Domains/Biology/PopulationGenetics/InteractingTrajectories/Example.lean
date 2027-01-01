@@ -42,10 +42,33 @@ open Set Finset
 
 namespace Domains.Biology.PopulationGenetics.InteractingTrajectories
 
--- The birth times `t_k = 1 - 1/k + (k - 1)/n²` of the quadratic-kinks input.
+/-- **Birth times of the quadratic-kinks input.** For $n \ge 1$, the input of size $n$ has the
+birth times $t_k = 1 - 1/k + (k - 1)/n^2$.
+
+In the definition below $n$ and $k$ are natural numbers read as real numbers, and division by $0$
+gives $0$. Allowing any $n$ and $k$ is introduced here; the page's setting, $n \ge 1$ and an input
+of size $n$, so $1 \le k \le n$, is the intended one.
+
+Source: as defined on the repository page `kink-count-eq-quadratic.md` in the folder
+`haploid-selection-and-multiplicative-fitnesses/` of `graph/roadmap/Biology/population-genetics/`,
+which credits [K. Friedl, V. Nemkin and A. Tóbiás, *Resident fitness computation in linear time and
+other algorithmic aspects of interacting trajectories*][friedlNemkinTobias2026TrajectoriesV4]
+(Proposition 3.1, whose proof gives $k_n = n (n + 1)$ for this input; numbering of
+arXiv:2502.11561v4 (the version read)) (not read; unverified). -/
 noncomputable def exampleT (n k : ℕ) : ℝ := 1 - 1 / (k : ℝ) + ((k : ℝ) - 1) / (n : ℝ) ^ 2
 
--- The initial slopes `a_k = k` of the quadratic-kinks input.
+/-- **Initial slopes of the quadratic-kinks input.** The input of size $n$ has the initial slopes
+$a_k = k$.
+
+In the definition below $k$ is a natural number read as a real number. Allowing any $k$ is
+introduced here; the page's setting $1 \le k \le n$ is the intended one.
+
+Source: as defined on the repository page `kink-count-eq-quadratic.md` in the folder
+`haploid-selection-and-multiplicative-fitnesses/` of `graph/roadmap/Biology/population-genetics/`,
+which credits [K. Friedl, V. Nemkin and A. Tóbiás, *Resident fitness computation in linear time and
+other algorithmic aspects of interacting trajectories*][friedlNemkinTobias2026TrajectoriesV4]
+(Proposition 3.1, whose proof gives $k_n = n (n + 1)$ for this input; numbering of
+arXiv:2502.11561v4 (the version read)) (not read; unverified). -/
 noncomputable def exampleA (k : ℕ) : ℝ := k
 
 -- The resident change times `σ_k = 1 + 2 (k - 1)/n²` of the quadratic-kinks input.

@@ -9,11 +9,15 @@ functions. A *right sequential* function is one whose reversal $x \mapsto \alpha
 
 The *distance* of words $u, v$ is $\|u, v\| = |u| + |v| - 2|u \wedge v|$, where $u \wedge v$ is their longest common prefix. A partial function
 $\alpha : A^* \to B^*$ has *bounded variation* if for every $k \ge 0$ there is $K \ge 0$ such that $u, v \in \mathrm{dom}(\alpha)$ and $\|u, v\| \le k$
-imply $\|\alpha(u), \alpha(v)\| \le K$. Every subsequential function, hence every sequential function, is a rational function.
+imply $\|\alpha(u), \alpha(v)\| \le K$.
 
 ## Depends on
 
-- [Rational relations and transducers](rational-relations-and-transducers.md)
+None.
+
+## Remarks
+
+The source's claims beyond the statement above. For finite alphabets, every subsequential function, hence every sequential function, is a rational function: [Subsequential functions are rational](subsequential-functions-are-rational.md).
 
 ## Sources
 

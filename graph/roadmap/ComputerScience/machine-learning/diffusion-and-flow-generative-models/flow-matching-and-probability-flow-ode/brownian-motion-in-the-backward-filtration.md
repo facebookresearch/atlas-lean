@@ -28,7 +28,7 @@ Then $\widehat W$ is a standard backward Brownian motion for the filtration $\ma
 - [Change of variables formula for expected values](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md)
 - [Local martingales and localization](../../../../Probability/martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
 - [Quadratic variation of continuous local martingales](../../../../Probability/martingales/quadratic-variation-of-continuous-local-martingales/quadratic-variation-process-m-for-continuous-loc.md)
-- [Diffusion derivatives on the zero set of the density](diffusion-derivatives-on-the-density-zero-set.md)
+- [Directional zero-set locality for weak diffusion densities](directional-zero-set-locality-for-weak-diffusion-densities.md)
 - [Weighted square integral of a diffusion transition expectation](weighted-transition-estimate-for-time-reversal.md)
 - [A Brownian increment tested against a later diffusion value](brownian-increment-against-a-diffusion-observable.md)
 - [Lévy's characterization of multidimensional Brownian motion](../../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md)

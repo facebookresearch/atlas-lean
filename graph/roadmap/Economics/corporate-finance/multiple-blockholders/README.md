@@ -9,7 +9,12 @@ Each blockholder knows firm value and trades against noise traders as in Kyle's 
 ## Statements
 
 - [Managerial and blockholder actions with multiple blockholders](blockholder-number-and-optimal-actions.md)
-- [Trading and intervention by multiple blockholders](blockholder-trading-and-intervention-model.md): the model.
+- [The Edmans–Manso model of multiple blockholders](blockholder-model.md): the model's parameters.
+- [Trading equilibrium of the multiple-blockholder model](is-trading-equilibrium.md)
+- [Linear trading equilibrium of the multiple-blockholder model](is-linear-trading-equilibrium.md)
+- [The manager's objective in the multiple-blockholder model](manager-objective.md)
+- [A blockholder's objective in the multiple-blockholder model](blockholder-objective.md)
+- [Price informativeness in the multiple-blockholder model](price-informativeness.md)
 - [Trading equilibrium with several informed blockholders](kyle-equilibrium-with-multiple-blockholders.md)
 
 ## Sources

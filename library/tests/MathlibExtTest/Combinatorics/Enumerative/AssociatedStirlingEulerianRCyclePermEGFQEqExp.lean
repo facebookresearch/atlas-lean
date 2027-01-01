@@ -61,4 +61,51 @@ example : coeff 6 (permExcedanceCycleEGF (IsRCyclePerm 3) (2 : ℚ) 5) = 25 / 2 
   rw [threeCycleEGF, coeff_subst_X_pow (by decide)]
   norm_num [coeff_rescale, coeff_exp, Nat.factorial]
 
+-- The uniform-cycle theorem specializes to transpositions.
+example (x : ℚ) :
+    permExcedanceCycleEGF (IsRCyclePerm 2) x 1 =
+      PowerSeries.subst
+        (PowerSeries.C (((Nat.factorial 2 : ℚ)⁻¹) •
+          (x * ∑ σ : Equiv.Perm (Fin (2 - 1)), x ^ excedanceCount (2 - 1) σ)) *
+          PowerSeries.X ^ 2)
+        (PowerSeries.exp ℚ) :=
+  rCyclePermEGF_eq_exp x 2 (by decide)
+
+-- The empty permutation contributes the constant coefficient.
+example : PowerSeries.coeff 0
+    (permExcedanceCycleEGF (IsRCyclePerm 3) (2 : ℚ) 1) = 1 := by
+  rw [coeff_permExcedanceCycleEGF]
+  have hp : IsRCyclePerm 3 0 (1 : Equiv.Perm (Fin 0)) := fun i => Fin.elim0 i
+  simp [Finset.univ_unique, Finset.filter_singleton, hp, excedanceCount]
+
+-- The unique transposition has excedance weight two and exponential coefficient one.
+example : PowerSeries.coeff 2
+    (permExcedanceCycleEGF (IsRCyclePerm 2) (2 : ℚ) 1) = 1 := by
+  rw [coeff_permExcedanceCycleEGF]
+  have h : (∑ σ ∈ Finset.univ.filter (IsRCyclePerm 2 2),
+      (2 : ℚ) ^ excedanceCount 2 σ) = 2 := by decide +kernel
+  simp only [one_pow, mul_one]
+  rw [h]
+  norm_num
+
+-- No permutation of three points has all cycles of length two.
+example : PowerSeries.coeff 3
+    (permExcedanceCycleEGF (IsRCyclePerm 2) (2 : ℚ) 1) = 0 := by
+  rw [coeff_permExcedanceCycleEGF]
+  have h : (∑ σ ∈ Finset.univ.filter (IsRCyclePerm 2 3),
+      (2 : ℚ) ^ excedanceCount 3 σ) = 0 := by decide +kernel
+  simp only [one_pow, mul_one]
+  rw [h]
+  norm_num
+
+-- The two circular permutations of three points have total excedance weight six.
+example : PowerSeries.coeff 3
+    (permExcedanceCycleEGF (IsRCyclePerm 3) (2 : ℚ) 1) = 1 := by
+  rw [coeff_permExcedanceCycleEGF]
+  have h : (∑ σ ∈ Finset.univ.filter (IsRCyclePerm 3 3),
+      (2 : ℚ) ^ excedanceCount 3 σ) = 6 := by decide +kernel
+  simp only [one_pow, mul_one]
+  rw [h]
+  norm_num [Nat.factorial]
+
 end MathlibExtTest.Combinatorics.Enumerative.AssociatedStirlingEulerianRCyclePermEGFQEqExp

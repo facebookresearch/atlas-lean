@@ -36,6 +36,8 @@ open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open MathlibExt.RingTheory.CompleteHuberPairModels
 open AffineUntiltingGeometry PerfectoidRationalTilting
 
+universe u v
+
 variable (p : ℕ) [Fact p.Prime]
 
 /-- Actual finite etaleness of the original map of pairs (Scholze, *Étale cohomology of diamonds*,
@@ -68,8 +70,9 @@ structure EtaleChart {P Q : AffineUntilting p} (f : P ⟶ Q)
 def IsEtale {P Q : AffineUntilting p} (f : P ⟶ Q) : Prop :=
   ∀ x : P.pair.toHuberPair.Space, Nonempty (EtaleChart p f x)
 
-/-- The actual compatible point families of a cofiltered original diagram. -/
-def CompatiblePoints {I : Type} [SmallCategory I] (D : I ⥤ AffineUntilting p) :=
+/-- The actual compatible point families of a cofiltered original diagram, indexed by a category
+in any universes. -/
+def CompatiblePoints {I : Type u} [Category.{v} I] (D : I ⥤ AffineUntilting p) :=
   {x : ∀ i, (D.obj i).pair.toHuberPair.Space |
     ∀ {i j} (f : i ⟶ j), (D.map f).original.spa (x i) = x j}
 
@@ -145,16 +148,23 @@ def PreservesProEtale : Prop :=
   ∀ {P Q : AffineUntilting p} (f : P ⟶ Q),
     IsProEtale p f → PerfectoidLocalModels.IsProEtale p f.tilted
 
-/-- The actual induced etale site functor. -/
-def etaleTilting (K : AffineUntilting p) (h : PreservesEtale p) :
+/-- The actual induced etale site functor. Its hypothesis `h` is preservation of etaleness by
+tilting only for the etale maps into `K`, which is exactly what the object map uses. The global
+`PreservesEtale p` is the special case: a proof `H` of it gives `h` as `fun T hT ↦ H T.hom hT`. -/
+def etaleTilting (K : AffineUntilting p)
+    (h : ∀ T : Over K, IsEtale p T.hom → PerfectoidLocalModels.IsEtale p T.hom.tilted) :
     EtaleSite p K ⥤ TiltEtaleSite p K where
-  obj T := ⟨(relativeTilting p K).obj T.obj, h T.obj.hom T.property⟩
+  obj T := ⟨(relativeTilting p K).obj T.obj, h T.obj T.property⟩
   map f := ObjectProperty.homMk ((relativeTilting p K).map f.hom)
 
-/-- The actual induced pro-etale site functor. -/
-def proEtaleTilting (K : AffineUntilting p) (h : PreservesProEtale p) :
+/-- The actual induced pro-etale site functor. Its hypothesis `h` is preservation of
+pro-etaleness by tilting only for the pro-etale maps into `K`, which is exactly what the object map
+uses. The global `PreservesProEtale p` is the special case: a proof `H` of it gives `h` as
+`fun T hT ↦ H T.hom hT`. -/
+def proEtaleTilting (K : AffineUntilting p)
+    (h : ∀ T : Over K, IsProEtale p T.hom → PerfectoidLocalModels.IsProEtale p T.hom.tilted) :
     ProEtaleSite p K ⥤ TiltProEtaleSite p K where
-  obj T := ⟨(relativeTilting p K).obj T.obj, h T.obj.hom T.property⟩
+  obj T := ⟨(relativeTilting p K).obj T.obj, h T.obj T.property⟩
   map f := ObjectProperty.homMk ((relativeTilting p K).map f.hom)
 
 end MathlibExt.AlgebraicGeometry.PerfectoidUntiltingSites

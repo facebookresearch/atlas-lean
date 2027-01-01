@@ -33,14 +33,14 @@ universe u v w uD vD
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   {D : Type uD} [Category.{vD} D] [Preadditive D]
 
-private lemma mapCyclesIso_inv_iCycles (S : ShortComplex C) [S.HasHomology]
-    (F : C ⥤ D) [F.Additive] [F.PreservesLeftHomologyOf S] :
+private lemma mapCyclesIso_inv_iCycles (S : ShortComplex C) [S.HasLeftHomology]
+    (F : C ⥤ D) [F.PreservesZeroMorphisms] [F.PreservesLeftHomologyOf S] :
     (S.mapCyclesIso F).inv ≫ (S.map F).iCycles = F.map S.iCycles := by
   rw [← S.mapCyclesIso_hom_iCycles F, Iso.inv_hom_id_assoc]
 
 variable {ι : Type w} {c : ComplexShape ι} {K : HomologicalComplex C c}
 
-local instance (F : C ⥤ D) [F.Additive] (i : ι)
+local instance (F : C ⥤ D) [F.PreservesZeroMorphisms] (i : ι)
     [((F.mapHomologicalComplex c).obj K).HasHomology i] :
     ((K.sc i).map F).HasHomology := by
   change ((F.mapHomologicalComplex c).obj K).HasHomology i

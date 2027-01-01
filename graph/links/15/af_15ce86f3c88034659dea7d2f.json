@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/exists-two-le-norm-pow-or-mul-pow-sub-on.md"}], "id": "af_15ce86f3c88034659dea7d2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_two_le_norm_pow_or_mul_pow_sub_one_pow_eq_zero"}}]}

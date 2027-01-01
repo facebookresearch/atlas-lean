@@ -36,9 +36,25 @@ open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted (HasPattern)
 def perm321 : Equiv.Perm (Fin 3) :=
   ⟨![2, 1, 0], ![2, 1, 0], by decide, by decide⟩
 
+/-- **The pattern $3142$.** The permutation $3142$ of $\{1, 2, 3, 4\}$, here with values from
+$0$: the permutation of $\{0, 1, 2, 3\}$ with one-line notation $2\,0\,3\,1$.
+
+Source: as defined on the repository page `descent-minimal-iff.md` in the folder
+`minimal-permutations-with-given-descents/` of
+`graph/roadmap/Combinatorics/permutations/permutation-statistics/`, which credits [Stefano Bilotta,
+Elisabetta Grazzini, and Elisa Pergola, *Enumeration of Two Particular Sets of Minimal
+Permutations*][bilotta2015enumeration] (Theorem 11) (not read; unverified). -/
 def perm3142 : Equiv.Perm (Fin 4) :=
   ⟨![2, 0, 3, 1], ![1, 3, 0, 2], by decide, by decide⟩
 
+/-- **The pattern $2143$.** The permutation $2143$ of $\{1, 2, 3, 4\}$, here with values from
+$0$: the permutation of $\{0, 1, 2, 3\}$ with one-line notation $1\,0\,3\,2$.
+
+Source: as defined on the repository page `descent-minimal-iff.md` in the folder
+`minimal-permutations-with-given-descents/` of
+`graph/roadmap/Combinatorics/permutations/permutation-statistics/`, which credits [Stefano Bilotta,
+Elisabetta Grazzini, and Elisa Pergola, *Enumeration of Two Particular Sets of Minimal
+Permutations*][bilotta2015enumeration] (Theorem 11) (not read; unverified). -/
 def perm2143 : Equiv.Perm (Fin 4) :=
   ⟨![1, 0, 3, 2], ![1, 0, 3, 2], by decide, by decide⟩
 

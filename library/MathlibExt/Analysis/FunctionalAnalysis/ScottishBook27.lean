@@ -20,7 +20,7 @@ import Mathlib.RingTheory.Polynomial.Resultant.Basic
 /-!
 # Bézout identity for continuous polynomials
 
-Two continuous polynomials without a common zero on a complex Banach space
+Two continuous polynomials without a common zero on a complex normed space
 generate the unit ideal in the algebra of continuous polynomials.
 -/
 
@@ -230,32 +230,32 @@ private theorem resultant_atPoint_ne_zero {f g : E → ℂ} {v : E}
     exact hfg _ ((hpval x t).symm.trans (mem_roots'.mp ht).2) ((hqval x t).symm.trans hzero)
 
 /--
-**Bezout identity for polynomials without a common zero.** Let $E$ be a complex Banach space
+**Bezout identity for polynomials without a common zero.** Let $E$ be a complex normed space
 and let $F, G : E \to \mathbb{C}$ be continuous polynomial functions with no common zero, that
 is, $G(x) \neq 0$ whenever $F(x) = 0$. Then there are continuous polynomial functions
 $\varphi, \psi : E \to \mathbb{C}$ such that $F(x) \varphi(x) + G(x) \psi(x) = 1$ for every
-$x \in E$.
+$x \in E$. Completeness of $E$ is not needed.
 
-This is the identity recorded in the addendum to Problem 27 of the Scottish Book (Mazur-Orlicz,
-4 April 1939). The problem asks whether two complex polynomials on a complex Banach space that
-both tend to $0$ along a sequence $(x_n)$ in the unit ball must have a common zero. The answer
-is positive and follows from the identity by contradiction: continuous polynomials are bounded
-on the unit ball, so $F(x_n) \varphi(x_n) + G(x_n) \psi(x_n)$ would tend to $0$, yet it equals
-$1$.
+The special case of a complex Banach space is the identity recorded in the addendum to Problem
+27 of the Scottish Book (Mazur-Orlicz, 4 April 1939). The problem asks whether two complex
+polynomials on a complex Banach space that both tend to $0$ along a sequence $(x_n)$ in the unit
+ball must have a common zero. The answer is positive and follows from the identity by
+contradiction: continuous polynomials are bounded on the unit ball, so
+$F(x_n) \varphi(x_n) + G(x_n) \psi(x_n)$ would tend to $0$, yet it equals $1$.
 
 Source: S. Mazur and W. Orlicz, Problem 27 of the Scottish Book, with the
 positive answer via the Bezout identity in the addendum; see the commentary in
 R. D. Mauldin (ed.), The Scottish Book, 2nd ed. (Birkhäuser, 2015).
 -/
 theorem bezout_identity_for_polynomials_without_common_zero :
-    ∀ (E : Type) [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    ∀ (E : Type) [NormedAddCommGroup E] [NormedSpace ℂ E]
       (F G : E → ℂ),
       IsPolynomialOn E F → IsPolynomialOn E G →
       (∀ x, F x = 0 → G x ≠ 0) →
       ∃ (φ ψ : E → ℂ), IsPolynomialOn E φ ∧ IsPolynomialOn E ψ ∧
         ∀ x, F x * φ x + G x * ψ x = 1 := by
   classical
-  intro E _ _ _ F G hF hG hFG
+  intro E _ _ F G hF hG hFG
   by_cases hFne : ∃ x, F x ≠ 0
   · obtain ⟨v, p, d, hp, hlead, hpval⟩ := regular_line hF hFne
     obtain ⟨k, m, A, hA⟩ := hG

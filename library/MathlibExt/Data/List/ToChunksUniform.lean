@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Data.List.ToChunks
+import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib.Algebra.Order.Group.Nat
 
 /-!
 # Uniform chunks of a list
@@ -25,55 +27,18 @@ universe u v
 
 namespace List
 
-private theorem sum_le_length_mul {k : Nat} :
-    ∀ (L : List Nat), (∀ x ∈ L, x ≤ k) → L.sum ≤ L.length * k
-  | [], _ => by simp
-  | y :: L, h => by
-    have hy := h y List.mem_cons_self
-    have hL := sum_le_length_mul L (fun x hx => h x (List.mem_cons_of_mem _ hx))
-    simp only [List.sum_cons, List.length_cons, Nat.succ_mul]
-    omega
-
 /-- If a positive size divides the list length, all chunks have that size. -/
 theorem length_eq_of_mem_toChunks_of_dvd {α : Type u} {k : Nat} (hk : 0 < k) (l : List α)
     (hd : k ∣ l.length) : ∀ c ∈ l.toChunks k, c.length = k := by
   intro c hc
-  have hle : ∀ d ∈ l.toChunks k, d.length ≤ k := List.length_le_of_mem_toChunks k l hk
-  have hsum : ((l.toChunks k).map List.length).sum = l.length := by
-    rw [← List.length_flatten, List.flatten_toChunks]
-  have hcount : (l.toChunks k).length * k = l.length := by
-    rw [List.length_toChunks k l hk]
-    obtain ⟨m, hm⟩ := hd
-    have hdiv : (l.length + k - 1) / k = m := by
-      apply Nat.div_eq_of_lt_le
-      · rw [hm, Nat.mul_comm]
-        omega
-      · rw [hm, Nat.succ_mul, Nat.mul_comm]
-        omega
-    rw [hdiv, hm, Nat.mul_comm]
-  have key : ∀ (L : List Nat), (∀ x ∈ L, x ≤ k) → L.sum = L.length * k →
-      ∀ x ∈ L, x = k := by
-    intro L
-    induction L with
-    | nil =>
-      intro _ _ x hx
-      cases hx
-    | cons y L ih =>
-      intro hL hs x hx
-      have hy : y ≤ k := hL y List.mem_cons_self
-      have hLk : ∀ z ∈ L, z ≤ k := fun z hz => hL z (List.mem_cons_of_mem _ hz)
-      have hsL : L.sum ≤ L.length * k := sum_le_length_mul L hLk
-      simp only [List.sum_cons, List.length_cons, Nat.succ_mul] at hs
-      have hyk : y = k := by omega
-      rcases List.mem_cons.mp hx with rfl | hx
-      · exact hyk
-      · exact ih hLk (by omega) x hx
-  exact key ((l.toChunks k).map List.length)
-    (by
-      intro x hx
-      obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hx
-      exact hle d hd)
-    (by rw [hsum, List.length_map, hcount]) c.length (List.mem_map_of_mem hc)
+  have hle := length_le_of_mem_toChunks k l hk
+  refine (hle c hc).antisymm (Nat.not_lt.mp fun hlt => ?_)
+  have h := sum_lt_sum length (fun _ => k) hle ⟨c, hc, hlt⟩
+  obtain ⟨m, hm⟩ := hd
+  rw [← length_flatten, flatten_toChunks, map_const', sum_replicate_nat, length_toChunks k l hk, hm,
+    Nat.add_sub_assoc hk, Nat.mul_add_div hk, Nat.div_eq_of_lt (Nat.sub_one_lt_of_lt hk),
+    Nat.mul_comm k] at h
+  exact Nat.lt_irrefl _ h
 
 /-- Lists of blocks of the same positive size are equal if their flattenings agree. -/
 theorem eq_of_flatten_eq_of_length_eq {α : Type u} {k : Nat} (hk : 0 < k) :

@@ -10,13 +10,8 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Combinatorics.Enumerative.Stirling
-import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Group.ForwardDiff
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-!
 # Explicit formulas for Stirling numbers of the second kind
@@ -51,24 +46,11 @@ private theorem fwdDiff_iter_pow_zero (t k : ℕ) :
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   rw [hfun, fwdDiff_iter_finsetSum]
   simp only [fwdDiff_iter_const_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-    fwdDiff_iter_choose_zero]
-  by_cases hk : k ∈ Finset.range (t + 1)
-  · rw [Finset.sum_eq_single k]
-    · simp
-    · intro l hl hlk
-      simp [Ne.symm hlk]
-    · exact fun h => (h hk).elim
-  · have htk : t < k := by
-      simp only [Finset.mem_range, not_lt] at hk
-      omega
-    rw [Nat.stirlingSecond_eq_zero_of_lt htk, Nat.cast_zero, zero_mul]
-    apply Finset.sum_eq_zero
-    intro l hl
-    have hkl : k ≠ l := by
-      intro h
-      subst h
-      exact hk hl
-    simp [hkl]
+    fwdDiff_iter_choose_zero, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
+    Finset.mem_range, Nat.lt_succ_iff]
+  rw [ite_eq_left_iff]
+  intro hk
+  simp [Nat.stirlingSecond_eq_zero_of_lt (lt_of_not_ge hk)]
 
 /--
 **Explicit formula for Stirling numbers of the second kind.** Write $S(t,k)$ for the Stirling
@@ -87,85 +69,29 @@ public theorem stirlingSecond_mul_factorial_eq_sum (t k : ℕ) :
   rw [fwdDiff_iter_eq_sum_shift]
   simp
 
-private theorem choose_succ_absorb_real (a b : ℕ) :
-    (Nat.choose (a + 1) (b + 1) : ℝ) * ((b : ℝ) + 1) =
-      ((a : ℝ) + 1) * (Nat.choose a b : ℝ) := by
-  exact_mod_cast (Nat.add_one_mul_choose_eq a b).symm
-
 private theorem stirlingSecond_succ_mul_factorial_eq_sum (n j : ℕ) :
     (Nat.stirlingSecond (n + 1) (j + 1) : ℝ) * (j.factorial : ℝ) =
       ∑ i ∈ Finset.range (j + 1),
         (-1 : ℝ) ^ (j - i) * (Nat.choose j i : ℝ) * ((i : ℝ) + 1) ^ n := by
-  have h := stirlingSecond_mul_factorial_eq_sum (n + 1) (j + 1)
-  rw [Finset.sum_range_succ'] at h
-  simp only [Nat.cast_zero, zero_pow (Nat.succ_ne_zero n), mul_zero, add_zero] at h
-  have hsum :
-      (∑ i ∈ Finset.range (j + 1),
-        (-1 : ℝ) ^ (j + 1 - (i + 1)) * (Nat.choose (j + 1) (i + 1) : ℝ) *
-          ((i + 1 : ℕ) : ℝ) ^ (n + 1)) =
-        ((j : ℝ) + 1) * ∑ i ∈ Finset.range (j + 1),
-          (-1 : ℝ) ^ (j - i) * (Nat.choose j i : ℝ) * ((i : ℝ) + 1) ^ n := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    have habs := choose_succ_absorb_real j i
-    have hsub : j + 1 - (i + 1) = j - i := by omega
-    rw [hsub, pow_succ]
-    push_cast
-    linear_combination (-1 : ℝ) ^ (j - i) * ((i : ℝ) + 1) ^ n * habs
-  rw [hsum] at h
-  have hfact : (Nat.factorial (j + 1) : ℝ) =
-      ((j : ℝ) + 1) * (Nat.factorial j : ℝ) := by
-    rw [Nat.factorial_succ]
-    push_cast
-    ring
-  rw [hfact] at h
-  apply mul_left_cancel₀ (show (j : ℝ) + 1 ≠ 0 by positivity)
-  calc
-    ((j : ℝ) + 1) *
-        ((Nat.stirlingSecond (n + 1) (j + 1) : ℝ) * (Nat.factorial j : ℝ)) =
-      (Nat.stirlingSecond (n + 1) (j + 1) : ℝ) *
-        (((j : ℝ) + 1) * (Nat.factorial j : ℝ)) := by ring
-    _ = ((j : ℝ) + 1) * ∑ i ∈ Finset.range (j + 1),
-        (-1 : ℝ) ^ (j - i) * (Nat.choose j i : ℝ) * ((i : ℝ) + 1) ^ n := h
-
-private theorem hasSum_exp (x : ℝ) :
-    HasSum (fun n : ℕ => x ^ n / n.factorial) (Real.exp x) := by
-  rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
-  exact (Real.summable_pow_div_factorial x).hasSum
-
-private theorem hasSum_finset {ι : Type*} (s : Finset ι)
-    (f : ι → ℕ → ℝ) (g : ι → ℝ) (h : ∀ i ∈ s, HasSum (f i) (g i)) :
-    HasSum (fun n => ∑ i ∈ s, f i n) (∑ i ∈ s, g i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact hasSum_zero
-  | @insert a s ha ih =>
-      simpa [Finset.sum_insert ha] using (h a (Finset.mem_insert_self a s)).add
-        (ih (fun i hi => h i (Finset.mem_insert_of_mem hi)))
+  -- Restore (j + 1)! to use the explicit formula, then drop its vanishing term at zero.
+  apply mul_left_cancel₀ (show ((j + 1 : ℕ) : ℝ) ≠ 0 by positivity)
+  rw [mul_left_comm, ← Nat.cast_mul, ← Nat.factorial_succ, stirlingSecond_mul_factorial_eq_sum]
+  rw [Finset.sum_range_succ', Nat.cast_zero, zero_pow (Nat.succ_ne_zero n), mul_zero, add_zero,
+    Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  -- Absorb one factor of i + 1 into the binomial coefficient.
+  rw [Nat.add_sub_add_right, pow_succ', mul_assoc, ← mul_assoc _ _ (_ ^ n)]
+  rw [← Nat.cast_mul, ← Nat.add_one_mul_choose_eq, Nat.cast_mul, Nat.cast_add_one i]
+  ac_rfl
 
 private theorem binomial_exp_sum (j : ℕ) (x : ℝ) :
     ∑ i ∈ Finset.range (j + 1),
       (-1 : ℝ) ^ (j - i) * (Nat.choose j i : ℝ) * Real.exp (((i : ℝ) + 1) * x) =
       Real.exp x * (Real.exp x - 1) ^ j := by
-  calc
-    (∑ i ∈ Finset.range (j + 1),
-        (-1 : ℝ) ^ (j - i) * (Nat.choose j i : ℝ) * Real.exp (((i : ℝ) + 1) * x)) =
-      Real.exp x * ∑ i ∈ Finset.range (j + 1),
-        (-1 : ℝ) ^ (j - i) * (Nat.choose j i : ℝ) * Real.exp x ^ i := by
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro i hi
-          rw [show ((i : ℝ) + 1) * x = x + (i : ℝ) * x by ring,
-            Real.exp_add, Real.exp_nat_mul]
-          ring
-    _ = Real.exp x * (Real.exp x - 1) ^ j := by
-      congr 1
-      rw [show Real.exp x - 1 = (-1 : ℝ) + Real.exp x by ring,
-        add_comm (-1 : ℝ) (Real.exp x), add_pow]
-      apply Finset.sum_congr rfl
-      intro i hi
-      ring
+  rw [sub_eq_add_neg, add_pow, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [add_mul, one_mul, Real.exp_add, Real.exp_nat_mul]
+  ac_rfl
 
 /--
 **Exponential generating function of a shifted Stirling column.** Write $S(n,k)$ for the
@@ -182,58 +108,15 @@ public theorem hasSum_stirlingSecond_succ_egf (j : ℕ) (x : ℝ) :
       (fun n : ℕ =>
         (Nat.stirlingSecond (n + 1) (j + 1) : ℝ) * (x ^ n / n.factorial))
       (Real.exp x * (Real.exp x - 1) ^ j / j.factorial) := by
-  let c : ℕ → ℝ := fun i =>
-    (-1 : ℝ) ^ (j - i) * (Nat.choose j i : ℝ)
-  let a : ℕ → ℝ := fun i => (i : ℝ) + 1
-  have hs : HasSum
-      (fun n : ℕ => ∑ i ∈ Finset.range (j + 1),
-        (c i / (j.factorial : ℝ)) * ((a i * x) ^ n / n.factorial))
-      (∑ i ∈ Finset.range (j + 1),
-        (c i / (j.factorial : ℝ)) * Real.exp (a i * x)) := by
-    apply hasSum_finset
-    intro i hi
-    exact (hasSum_exp (a i * x)).mul_left (c i / (j.factorial : ℝ))
-  have hterm : ∀ n : ℕ,
-      (Nat.stirlingSecond (n + 1) (j + 1) : ℝ) * (x ^ n / n.factorial) =
-        ∑ i ∈ Finset.range (j + 1),
-          (c i / (j.factorial : ℝ)) * ((a i * x) ^ n / n.factorial) := by
-    intro n
-    have hstir := stirlingSecond_succ_mul_factorial_eq_sum n j
-    have hfac : (j.factorial : ℝ) ≠ 0 := by positivity
-    symm
-    calc
-      (∑ i ∈ Finset.range (j + 1),
-          (c i / (j.factorial : ℝ)) * ((a i * x) ^ n / n.factorial)) =
-        (∑ i ∈ Finset.range (j + 1), c i * a i ^ n) *
-          (x ^ n / ((j.factorial : ℝ) * (n.factorial : ℝ))) := by
-            rw [Finset.sum_mul]
-            apply Finset.sum_congr rfl
-            intro i hi
-            rw [mul_pow]
-            ring
-      _ = ((Nat.stirlingSecond (n + 1) (j + 1) : ℝ) *
-          (j.factorial : ℝ)) *
-            (x ^ n / ((j.factorial : ℝ) * (n.factorial : ℝ))) := by
-              rw [hstir]
-      _ = (Nat.stirlingSecond (n + 1) (j + 1) : ℝ) *
-          (x ^ n / n.factorial) := by
-            field_simp [hfac]
-  have hlimit :
-      (∑ i ∈ Finset.range (j + 1),
-        (c i / (j.factorial : ℝ)) * Real.exp (a i * x)) =
-        Real.exp x * (Real.exp x - 1) ^ j / j.factorial := by
-    calc
-      (∑ i ∈ Finset.range (j + 1),
-          (c i / (j.factorial : ℝ)) * Real.exp (a i * x)) =
-        (∑ i ∈ Finset.range (j + 1), c i * Real.exp (a i * x)) /
-          (j.factorial : ℝ) := by
-            rw [Finset.sum_div]
-            apply Finset.sum_congr rfl
-            intro i hi
-            ring
-      _ = Real.exp x * (Real.exp x - 1) ^ j / j.factorial := by
-        rw [binomial_exp_sum]
-  rw [← hlimit]
-  exact hs.congr_fun hterm
+  -- Sum the weighted exponential series first, so the common divisor j! stays outside.
+  have hs := hasSum_sum (s := Finset.range (j + 1)) fun i _ =>
+    (NormedSpace.expSeries_div_hasSum_exp (((i : ℝ) + 1) * x)).mul_left
+      ((-1 : ℝ) ^ (j - i) * (Nat.choose j i : ℝ))
+  rw [← binomial_exp_sum, Real.exp_eq_exp_ℝ]
+  refine (hs.div_const (j.factorial : ℝ)).congr_fun fun n => ?_
+  rw [eq_div_iff (by positivity), mul_right_comm, stirlingSecond_succ_mul_factorial_eq_sum,
+    Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [mul_pow, mul_assoc, ← mul_div_assoc]
 
 end MetaMathlibExt

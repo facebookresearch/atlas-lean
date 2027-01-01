@@ -2,12 +2,12 @@
 
 Let $X$ be a Polish space and let $D \subseteq X$ be an [analytic set](analytic-set.md).
 
-1. Every [Borel](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)-measurable $b : X \to \mathbb R$ is [upper semianalytic](semianalytic-functions.md).
+1. Every [Borel](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)-measurable $b : X \to \mathbb R$ is [upper semianalytic](../semianalytic-functions/upper-semianalytic-functions.md).
 2. If $f, g : D \to \mathbb R$ are upper semianalytic, then $f + g$ is upper semianalytic.
 
 ## Depends on
 
-- [Lower and upper semianalytic functions](semianalytic-functions.md)
+- [Upper semianalytic functions](../semianalytic-functions/upper-semianalytic-functions.md)
 - [Analytic sets](analytic-set.md)
 - [Borel σ-algebra](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 

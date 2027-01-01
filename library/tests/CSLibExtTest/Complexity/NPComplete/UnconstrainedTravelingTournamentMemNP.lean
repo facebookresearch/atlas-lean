@@ -22,33 +22,34 @@ namespace CSLibExtTest.Complexity.NPComplete.UnconstrainedTravelingTournamentMem
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.UnconstrainedTravelingTournament
 
-private def input : Word := delimit (bitEncode ([[0, 2], [2, 0]] : List (List ℕ))) ++
+private def input : List Bool := delimit (bitEncode ([[0, 2], [2, 0]] : List (List ℕ))) ++
   [false, false, false]
 
 -- The last field is a noncanonical encoding of eight.
 example : bitDecode (α := TravelingTournamentInstance) input = some ([[0, 2], [2, 0]], 8) := by
   decide
 
-private def sample (u : ℕ) : Word := ticket 2 1 u (fun a b => if a = b then 0 else 2)
-  (fun t _ => 1 - t) (fun t r => if t = r then 0 else 1) (fun t r => 2 + 2 * (t + r))
+private def sample : Table := table 2 (fun t _ => 1 - t) (fun t r => t != r)
 
-example : inspectTicket input (sample 8) := by
-  simp only [inspectTicket, sample, ticket, slot_pack, List.getD_eq_getElem?_getD,
-    List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Computability.decode_encodeNat,
-    audit, square, covers, metric, matchesOk, accounting, eachIdx, someIdx]
-  repeat' apply And.intro
-  all_goals decide +kernel
+example : sample = [[(1, false), (1, true)], [(0, true), (0, false)]] := by decide
 
--- A total omitting the last return cannot pass the accounting check.
-example : ¬inspectTicket input (sample 6) := by
-  rintro ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, hu⟩
-  simp only [sample, ticket, slot_pack, List.getD_eq_getElem?_getD, List.getElem?_cons_zero,
-    List.getElem?_cons_succ, Option.getD_some, Computability.decode_encodeNat] at hu
-  exact absurd hu (by decide +kernel)
+example : Accepts ([[0, 2], [2, 0]], 8) sample := by
+  unfold Accepts WellFormed IsDoubleRoundRobin
+  decide
 
--- Repeating an index cannot stand in for covering every round.
-example : ¬covers (pack [[], [], Computability.encodeNat 2]) 2 := by
-  unfold covers eachIdx
+-- A bound that omits the last return is too small for this schedule.
+example : ¬Accepts ([[0, 2], [2, 0]], 6) sample := by
+  unfold Accepts WellFormed IsDoubleRoundRobin
+  decide
+
+-- Repeating the first round cannot stand in for the second.
+example : ¬Accepts ([[0, 2], [2, 0]], 8) [[(1, false), (1, false)], [(0, true), (0, true)]] := by
+  unfold Accepts WellFormed IsDoubleRoundRobin
+  decide
+
+-- Neither can leaving it out.
+example : ¬Accepts ([[0, 2], [2, 0]], 8) [[(1, false)], [(0, true)]] := by
+  unfold Accepts WellFormed IsDoubleRoundRobin
   decide
 
 example : unconstrainedTravelingTournamentDec ∈ Cslib.Complexity.NP :=

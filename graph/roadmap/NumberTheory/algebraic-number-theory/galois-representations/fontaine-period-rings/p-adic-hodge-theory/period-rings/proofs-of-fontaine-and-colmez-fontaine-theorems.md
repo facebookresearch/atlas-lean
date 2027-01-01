@@ -7,11 +7,16 @@ This node is still to be broken down. It covers Fontaine–Ouyang's Chapter 9 pr
 - [Semistable and potentially semistable representations](../semistable-representations.md)
 - [Weakly admissible filtered (φ, N)-modules](../weakly-admissible-filtered-phi-n-modules.md)
 
+## Proof depends on
+
+- [A lattice characterization of admissibility in weight zero](a-lattice-characterization-of-admissibility-in-weight-zero.md), for Lemma 9.2
+
 ## Expansion
 
-A good expansion states and links:
+Lemma 9.2 (an admissible filtered $(\varphi, N)$-module with trivial filtration is pure of slope $0$, with $N = 0$) has a page: [Slope-shifting monodromy on a trivially filtered module](slope-shifting-monodromy-on-a-trivially-filtered-module.md).
+A good expansion also states and links:
 
-- §9.1.1: Lemma 9.2 (an admissible filtered $(\varphi, N)$-module with trivial filtration is pure of slope $0$, with $N = 0$) and Proposition 9.3 (unramified $p$-adic representations of $G_K$ are crystalline, and $D_{\mathrm{st}}$ is an equivalence onto admissible modules with trivial filtration, that is, étale $\varphi$-modules over $K_0$), proved through [Fontaine's equivalence for étale φ-modules](fontaine-etale-phi-module-equivalence.md) with $E = k$
+- §9.1.1: Proposition 9.3 (unramified $p$-adic representations of $G_K$ are crystalline, and $D_{\mathrm{st}}$ is an equivalence onto admissible modules with trivial filtration, that is, étale $\varphi$-modules over $K_0$), proved through [Fontaine's equivalence for étale φ-modules](fontaine-etale-phi-module-equivalence.md) with $E = k$
 - §9.1.2: Tate twists $D\langle i \rangle$ (Definition 9.4, Lemma 9.5); Proposition 9.6 (de Rham and semistable can be tested on $I_K$), which uses Proposition 3.32 for $\hat K^{\mathrm{ur}}$- and $P_0$-semilinear representations of $G_k$; Proposition 9.7 (finite inertia image)
 - §9.1.3–9.1.5: Theorem 9.8 (admissible modules of dimension $1$), Proposition 9.10 and Theorem 9.11 (crystalline characters), Lemma 9.12, Theorem 9.14, Theorem 9.18 (dimension $2$)
 - §9.2.1: the proof of Proposition B1; §9.2.2: Lemma 9.19 and Proposition 9.20 (for $D$ admissible of dimension $h$, $V = V_{\mathrm{st}}(D)$ is semistable of dimension $\le h$ and $D_{\mathrm{st}}(V) \subseteq D$ is a subobject), with Remark 9.21, reducing Proposition B2 to $\dim_{\mathbb{Q}_p} V_{\mathrm{st}}(D) \ge \dim_{K_0} D$

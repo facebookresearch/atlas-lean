@@ -78,7 +78,7 @@ private lemma op_unique {a : ℤ} {f : ℤ[X]} (hf : op a f = 0) (h0 : f.coeff 0
       apply mul_right_cancel₀ (by positivity : (k + 1 : ℤ) ^ 3 ≠ 0)
       linear_combination he
 
-private lemma coeff_step (n k : ℕ) :
+public lemma coeff_step (n k : ℕ) :
     (shiftedLegendre n).coeff (k + 1) * (k + 1 : ℤ) ^ 2 =
       (shiftedLegendre n).coeff k * ((k : ℤ) * (k + 1) - n * (n + 1 : ℤ)) := by
   rw [coeff_shiftedLegendre, coeff_shiftedLegendre]

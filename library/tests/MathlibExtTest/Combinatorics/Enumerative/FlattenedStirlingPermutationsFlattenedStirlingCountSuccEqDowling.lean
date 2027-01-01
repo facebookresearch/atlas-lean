@@ -16,6 +16,13 @@ namespace FlattenedStirlingPermutationsFlattenedStirlingCountSuccEqDowling
 
 open MetaMathlibExt
 
+example : flattenedStirlingCount 1 = 1 := by
+  simpa using flattenedStirlingCount_succ_eq_sum 0
+
+example : flattenedStirlingCount 5 = 116 := by
+  rw [flattenedStirlingCount_succ_eq_sum 4]
+  decide +kernel
+
 example : flattenedStirlingCount 2 = 2 := by
   have h := flattenedStirlingCount_succ_eq_dowling 1 (by omega)
   norm_num [qrDowlingNumber_eq_sum, Finset.sum_range_succ,

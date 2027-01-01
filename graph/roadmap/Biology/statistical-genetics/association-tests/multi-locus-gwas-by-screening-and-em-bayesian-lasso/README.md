@@ -23,7 +23,6 @@
 - [Pql Step](pql-step.md)
 - [Working Response Law](working-response-law.md)
 - [Chi Square One Reference](chi-square-one-reference.md)
-- [Logistic mixed-model score test with multiple variance components](logistic-mixed-model-score-test.md)
 - [Locus Mean](locus-mean.md)
 - [Locus Covariance](locus-covariance.md)
 - [Squared Effect](squared-effect.md)

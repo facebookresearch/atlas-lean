@@ -46,14 +46,24 @@ open MeasureTheory ProbabilityTheory
 open scoped ENNReal BigOperators
 
 structure MatchingContestData where
+  /-- The number `n` of men. -/
   n : ℕ
+  /-- The number `k` of women. -/
   k : ℕ
+  /-- The upper end `τF` of the support `[0, τF]` of the men's attributes. -/
   τF : ENNReal
+  /-- The upper end `τG` of the support `[0, τG]` of the women's attributes. -/
   τG : ENNReal
+  /-- The distribution function `F` of the men's attributes. -/
   F : StieltjesFunction ℝ
+  /-- The distribution function `G` of the women's attributes. -/
   G : StieltjesFunction ℝ
+  /-- The density `f` of the men's attributes. -/
   f : ℝ → ℝ
+  /-- The density `g` of the women's attributes. -/
   g : ℝ → ℝ
+  /-- The matching lottery: for the men's signals `bm` and the women's signals `bw`, the law
+  `matchLaw bm bw` of the map sending each woman to the man she is matched with. -/
   matchLaw : (Fin n → ℝ) → (Fin k → ℝ) → PMF (Fin k → Fin n)
 
 def supportF (C : MatchingContestData) : Set ℝ :=

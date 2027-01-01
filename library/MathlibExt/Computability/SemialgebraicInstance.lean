@@ -348,67 +348,21 @@ theorem Formula.parseTokensAux_toTokens_append (f : Formula) :
     ∀ (fuel : ℕ) (rest : List ℕ),
       f.toTokens.length ≤ fuel →
       Formula.parseTokensAux fuel (f.toTokens ++ rest) = some (f, rest) := by
-  induction f with
-  | tt =>
-      intro fuel rest hf
-      cases fuel with
-      | zero =>
-          simp only [Formula.toTokens, List.length_cons, List.length_nil] at hf
-          omega
-      | succ f => simp [Formula.toTokens, Formula.parseTokensAux]
-  | ff =>
-      intro fuel rest hf
-      cases fuel with
-      | zero =>
-          simp only [Formula.toTokens, List.length_cons, List.length_nil] at hf
-          omega
-      | succ f => simp [Formula.toTokens, Formula.parseTokensAux]
-  | atom i =>
-      intro fuel rest hf
-      cases fuel with
-      | zero =>
-          simp only [Formula.toTokens, List.length_cons, List.length_nil] at hf
-          omega
-      | succ f => simp [Formula.toTokens, Formula.parseTokensAux]
-  | and l r ihl ihr =>
-      intro fuel rest hf
-      cases fuel with
-      | zero =>
-          simp only [Formula.toTokens, List.length_cons, List.length_append] at hf
-          omega
-      | succ f =>
-          have hl : l.toTokens.length ≤ f := by
-            simp only [Formula.toTokens, List.length_cons, List.length_append] at hf
-            omega
-          have hr : r.toTokens.length ≤ f := by
-            simp only [Formula.toTokens, List.length_cons, List.length_append] at hf
-            omega
-          simp [Formula.toTokens, Formula.parseTokensAux, ihl f _ hl, ihr f _ hr]
-  | or l r ihl ihr =>
-      intro fuel rest hf
-      cases fuel with
-      | zero =>
-          simp only [Formula.toTokens, List.length_cons, List.length_append] at hf
-          omega
-      | succ f =>
-          have hl : l.toTokens.length ≤ f := by
-            simp only [Formula.toTokens, List.length_cons, List.length_append] at hf
-            omega
-          have hr : r.toTokens.length ≤ f := by
-            simp only [Formula.toTokens, List.length_cons, List.length_append] at hf
-            omega
-          simp [Formula.toTokens, Formula.parseTokensAux, ihl f _ hl, ihr f _ hr]
-  | not g ih =>
-      intro fuel rest hf
-      cases fuel with
-      | zero =>
-          simp only [Formula.toTokens, List.length_cons] at hf
-          omega
-      | succ f =>
-          have hg : g.toTokens.length ≤ f := by
-            simp only [Formula.toTokens, List.length_cons] at hf
-            omega
-          simp [Formula.toTokens, Formula.parseTokensAux, ih f _ hg]
+  intro fuel rest hf
+  induction fuel generalizing f rest with
+  | zero => cases f <;> simp [Formula.toTokens] at hf
+  | succ fuel ih =>
+      cases f with
+      | tt | ff | atom _ => rfl
+      | and l r | or l r =>
+          have h : l.toTokens.length + r.toTokens.length ≤ fuel := by
+            simpa [Formula.toTokens] using hf
+          have hl := (Nat.le_add_right _ _).trans h
+          have hr := (Nat.le_add_left _ _).trans h
+          simp [Formula.toTokens, Formula.parseTokensAux, ih l _ hl, ih r _ hr]
+      | not g =>
+          have hg : g.toTokens.length ≤ fuel := by simpa [Formula.toTokens] using hf
+          simp [Formula.toTokens, Formula.parseTokensAux, ih g _ hg]
 
 /-- The parser inverts `toTokens`, leaving trailing tokens untouched. -/
 theorem Formula.parseTokens_toTokens_append (f : Formula) (rest : List ℕ) :

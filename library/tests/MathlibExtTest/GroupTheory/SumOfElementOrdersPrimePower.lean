@@ -14,11 +14,11 @@ import MathlibExt.GroupTheory.SumOfElementOrdersPrimePower
 -- A proper prime power: the page's example of order four.
 example : Group.sumOfElementOrders (Multiplicative (ZMod 4)) = 11 := by
   have h := Group.sum_of_element_orders_prime_pow (Multiplicative (ZMod 4))
-    Nat.prime_two (a := 2) (by decide) (by rw [Fintype.card_multiplicative, ZMod.card]; rfl)
+    Nat.prime_two (a := 2) (by rw [Fintype.card_multiplicative, ZMod.card]; rfl)
   omega
 
 -- The smallest allowed exponent, with an odd prime.
 example : Group.sumOfElementOrders (Multiplicative (ZMod 3)) = 7 := by
   have h := Group.sum_of_element_orders_prime_pow (Multiplicative (ZMod 3))
-    Nat.prime_three (a := 1) le_rfl (by rw [Fintype.card_multiplicative, ZMod.card, pow_one])
+    Nat.prime_three (a := 1) (by rw [Fintype.card_multiplicative, ZMod.card, pow_one])
   omega

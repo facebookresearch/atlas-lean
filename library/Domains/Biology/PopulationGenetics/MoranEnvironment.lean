@@ -306,10 +306,6 @@ theorem transition_univ_univ : E.transition univ univ = 1 :=
 theorem transition_empty_empty : E.transition ∅ ∅ = 1 :=
   E.transition_self_of_forall ∅ fun u v => by simp
 
-private theorem empty_ne_univ (E : Environment N m) : (∅ : Finset (Fin N)) ≠ univ := by
-  have : Nonempty (Fin N) := ⟨⟨0, E.size_pos⟩⟩
-  exact (Finset.univ_nonempty).ne_empty.symm
-
 -- From every nonempty set of mutants the chain reaches the state in which every site holds a
 -- mutant with positive probability.
 theorem pow_pos_of_nonempty : ∀ (k : ℕ) (S : Finset (Fin N)), S.Nonempty →

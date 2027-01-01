@@ -29,6 +29,9 @@ the last left action. Lifting both coefficient modules to height
 H = max(u,v,w,z), where k, A, M and ι have independent universes u, v, w
 and z, gives a chain map between the corresponding Hochschild complexes.
 The algebra map sends 1 to E_bb(1); no unit-preservation premise is used.
+The corner map and its two coefficient identities need only k a
+commutative semiring and a k-module structure on A; the algebra setting
+above is the special case.
 -/
 
 @[expose] public section
@@ -44,16 +47,18 @@ attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
 
 universe u v w z
 
-variable (k : Type u) [CommRing k] (A : Type v) [Ring A] [Algebra k A]
-  (M : Type w) [AddCommGroup M] [Module k M]
-  [Module A M] [Module Aᵐᵒᵖ M] [SMulCommClass A Aᵐᵒᵖ M]
-  [IsScalarTower k A M] [IsScalarTower k Aᵐᵒᵖ M]
+open scoped ModuleCat.Algebra.Hochschild.Matrix.Coefficients
+
+section CornerAlgHom
+
+variable (k : Type u) [CommSemiring k] (A : Type v) [Semiring A] [Module k A]
   (ι : Type z) [Fintype ι] [DecidableEq ι]
 
-/-- For a commutative ring k, an associative unital k-algebra A, a finite
-matrix index type ι and b ∈ ι, the nonunital k-algebra homomorphism
+/-- For a commutative semiring k, a semiring A with a k-module structure,
+a finite matrix index type ι and b ∈ ι, the multiplicative k-linear map
 a ↦ E_bb(a) has entry a at (b,b) and zero at every other entry.
-It preserves multiplication and sends 1 to E_bb(1). -/
+It preserves multiplication and sends 1 to E_bb(1). An associative unital
+k-algebra over a commutative ring k is the special case. -/
 def cornerAlgHom (b : ι) : A →ₙₐ[k] Matrix ι ι A where
   toFun := Matrix.singleLinearMap k b b
   map_zero' := (Matrix.singleLinearMap k b b).map_zero
@@ -67,14 +72,20 @@ def cornerAlgHom (b : ι) : A →ₙₐ[k] Matrix ι ι A where
 theorem cornerAlgHom_apply (b : ι) (a : A) :
     cornerAlgHom k A ι b a = Matrix.singleLinearMap k b b a := rfl
 
-open scoped ModuleCat.Algebra.Hochschild.Matrix.Coefficients
+end CornerAlgHom
 
-omit [Module Aᵐᵒᵖ M] [SMulCommClass A Aᵐᵒᵖ M] [IsScalarTower k A M]
-  [IsScalarTower k Aᵐᵒᵖ M] in
-/-- For a left A-module M, a ∈ A, m ∈ M and b ∈ ι, the coefficient
+section CornerCoefficients
+
+variable (k : Type u) [CommSemiring k] (A : Type v) [Ring A] [Module k A]
+  (M : Type w) [AddCommGroup M] [Module k M] [Module A M] [Module Aᵐᵒᵖ M]
+  (ι : Type z) [Fintype ι] [DecidableEq ι]
+
+omit [Module Aᵐᵒᵖ M] in
+/-- For a commutative semiring k, a ring A with a k-module structure,
+a left A-module M, a ∈ A, m ∈ M and b ∈ ι, the coefficient
 corner satisfies E_bb(a • m) = E_bb(a) • E_bb(m), with the left matrix
 action on the right-hand side. No right action on M is needed for this
-identity. -/
+identity. A k-algebra A over a commutative ring k is the special case. -/
 theorem corner_left (b : ι) (a : A) (m : M) :
     Matrix.singleLinearMap k b b (a • m) = cornerAlgHom k A ι b a • Matrix.singleLinearMap k b b m
       := by
@@ -84,12 +95,12 @@ theorem corner_left (b : ι) (a : A) (m : M) :
     simp [cornerAlgHom_apply, Matrix.singleLinearMap_apply, Matrix.single_apply, eq_comm, ite_and,
       hi, hj]
 
-omit [Module A M] [SMulCommClass A Aᵐᵒᵖ M] [IsScalarTower k A M]
-  [IsScalarTower k Aᵐᵒᵖ M] in
-/-- For a right A-module M, a ∈ A, m ∈ M and b ∈ ι, the coefficient
+omit [Module A M] in
+/-- For a commutative semiring k, a ring A with a k-module structure,
+a right A-module M, a ∈ A, m ∈ M and b ∈ ι, the coefficient
 corner satisfies E_bb(op(a) • m) = op(E_bb(a)) • E_bb(m), with the right
 matrix action on the right-hand side. No left action on M is needed for
-this identity. -/
+this identity. A k-algebra A over a commutative ring k is the special case. -/
 theorem corner_right (b : ι) (a : A) (m : M) :
     Matrix.singleLinearMap k b b (MulOpposite.op a • m) =
       MulOpposite.op (cornerAlgHom k A ι b a) • Matrix.singleLinearMap k b b m := by
@@ -99,6 +110,14 @@ theorem corner_right (b : ι) (a : A) (m : M) :
     simp [cornerAlgHom_apply, Matrix.singleLinearMap_apply, Matrix.single_apply, eq_comm, ite_and,
       hi, hj, apply_ite] <;>
     by_cases hij : i = j <;> simp [hij]
+
+end CornerCoefficients
+
+variable (k : Type u) [CommRing k] (A : Type v) [Ring A] [Algebra k A]
+  (M : Type w) [AddCommGroup M] [Module k M]
+  [Module A M] [Module Aᵐᵒᵖ M] [SMulCommClass A Aᵐᵒᵖ M]
+  [IsScalarTower k A M] [IsScalarTower k Aᵐᵒᵖ M]
+  (ι : Type z) [Fintype ι] [DecidableEq ι]
 
 omit [Module A M] [Module Aᵐᵒᵖ M] [SMulCommClass A Aᵐᵒᵖ M] [IsScalarTower k A M]
   [IsScalarTower k Aᵐᵒᵖ M] in

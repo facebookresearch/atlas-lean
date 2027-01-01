@@ -13,6 +13,10 @@ A finite-spectrum form uses the height theories: if a map $f:X\to Y$ of finite $
 - [Homotopy groups of a spectrum](../stable-homotopy-theory/stable-homotopy-groups.md)
 - [The smash product of spectra](../stable-homotopy-theory/smash-product-of-spectra.md)
 
+## Proof depends on
+
+- [Homomorphisms of monoids with zero preserve nilpotence](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/homomorphisms-of-monoids-with-zero-preserve-nilpotence.md)
+
 ## Expansion
 
 Separate the $MU$ detection theorem from its finite-spectrum

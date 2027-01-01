@@ -114,7 +114,8 @@ private theorem Outcome.weight_eq {v : ι → ι → ℝ} {M : ι → Finset ι}
       · exact sum_subset (subset_univ _) fun j _ hj => ho.seller_zero j (by simpa using hj)
 
 /-- **Stability and optimality in the assignment game.** Let finitely many buyers $i$ and
-equally many sellers $j$ have values $v_{ij} \ge 0$, and let $(M, u, p)$ be an outcome: $M$
+equally many sellers $j$ have real values $v_{ij} \in \mathbb{R}$, and let $(M, u, p)$ be an
+outcome: $M$
 matches each buyer to at most one seller and each seller to at most one buyer, the utilities
 $u_i$ and prices $p_j$ are nonnegative, $u_i + p_j = v_{ij}$ for every matched pair $(i, j)$, and
 every unmatched agent gets zero. Then $v_{ij} \le u_i + p_j$ for every buyer $i$ and seller $j$
@@ -126,9 +127,10 @@ given outcome does not use the signs of the values.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors’ version of 13 December 2016, Proposition 17.5.2, p. 306, for nonnegative values and zero
-outside options. The observation that the equivalence proof for a given outcome need not use
-the sign of the values is ours; the theorem stated here retains the sign hypothesis. -/
-theorem stable_iff {v : ι → ι → ℝ} (_hv : ∀ i j, 0 ≤ v i j) {M : ι → Finset ι} {u p : ι → ℝ}
+outside options. The general statement for arbitrary real values $v_{ij}$ (without assuming
+$v_{ij} \ge 0$)
+is proved here. -/
+theorem stable_iff {v : ι → ι → ℝ} {M : ι → Finset ι} {u p : ι → ℝ}
     (ho : Outcome v M u p) :
     Stable v u p ↔ MaximumMatching v M ∧ MinimumCover v u p := by
   refine ⟨fun hs => ?_, fun h => h.2.1.2.2⟩

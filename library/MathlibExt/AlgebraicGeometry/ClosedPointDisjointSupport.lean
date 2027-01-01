@@ -83,12 +83,13 @@ outside the support `J.support` of an ideal sheaf `J`, its vanishing locus (the 
 subscheme cut out by `J`), then the kernel of the immersion
 pulled back to the subscheme cut out by `J` is the top ideal sheaf. It is
 therefore invertible, the resulting closed immersion composed with any map
-to a spectrum is finite, and its rank vanishes at every point. -/
+to the spectrum of a commutative ring `k` is finite, and its rank vanishes at every
+point. The source statement, where `k` is a field, is the special case. -/
 public theorem Scheme.Hom.comap_ker_eq_top_and_finrank_eq_zero_of_closedPoint_notMem_support
     {O : Type u} [CommRing O] [IsLocalRing O] {X : Scheme.{u}}
     (σ : Spec (CommRingCat.of O) ⟶ X) [IsClosedImmersion σ]
     (J : X.IdealSheafData) (hJ : σ.base (IsLocalRing.closedPoint O) ∉ J.support)
-    {k : Type u} [Field k] (y : J.subscheme ⟶ Spec (CommRingCat.of k)) :
+    {k : Type u} [CommRing k] (y : J.subscheme ⟶ Spec (CommRingCat.of k)) :
     σ.ker.comap J.subschemeι = ⊤ ∧
       (σ.ker.comap J.subschemeι).IsInvertible ∧
       IsFinite ((σ.ker.comap J.subschemeι).subschemeι ≫ y) ∧
@@ -112,13 +113,18 @@ public theorem Scheme.Hom.comap_ker_eq_top_and_finrank_eq_zero_of_closedPoint_no
   rw [hK]
   refine ⟨rfl, Scheme.IdealSheafData.isInvertible_top, inferInstance, fun q => ?_⟩
   generalize ((⊤ : (J.subscheme).IdealSheafData).subschemeι ≫ y) = g
-  haveI : IsOpenImmersion g := isOpenImmersion_of_isEmpty g
-  have hns : ¬ Surjective g := fun h => by
-    obtain ⟨x, -⟩ := h.surj q
+  -- base change `g` to the residue field at `q`, whose spectrum is a point
+  let t := (Spec (CommRingCat.of k)).fromSpecResidueField q
+  obtain ⟨y₀, hy₀⟩ : q ∈ Set.range t.base := by
+    rw [Scheme.range_fromSpecResidueField]; rfl
+  rw [← hy₀, ← Scheme.Hom.finrank_pullback_snd g t]
+  have : IsEmpty ↥(Limits.pullback g t) := ⟨fun x => isEmptyElim ((pullback.fst g t) x)⟩
+  have hns : ¬ Surjective (pullback.snd g t) := fun h => by
+    obtain ⟨x, -⟩ := h.surj y₀
     exact isEmptyElim x
   rw [← Scheme.Hom.one_le_finrank_iff_surjective] at hns
   simp only [Pi.le_def, Pi.one_apply, not_forall, not_le, Nat.lt_one_iff] at hns
   obtain ⟨y', hy'⟩ := hns
-  rwa [Subsingleton.elim q y']
+  rwa [Subsingleton.elim y₀ y']
 
 end AlgebraicGeometry

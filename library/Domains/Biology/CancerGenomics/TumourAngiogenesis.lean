@@ -393,51 +393,33 @@ private theorem hasFDerivAt_field_cancerFree :
   have hπ (i : Fin 5) : HasFDerivAt (fun z : Fin 5 → ℝ => z i)
       (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 5 => ℝ) i) p.cancerFree :=
     hasFDerivAt_apply i _
+  have row (i : Fin 5) {g : (Fin 5 → ℝ) → ℝ} {D : (Fin 5 → ℝ) →L[ℝ] ℝ}
+      (hd : HasFDerivAt g D p.cancerFree) (hg : ∀ z, p.field z i = g z)
+      (hD : ∀ v, D v = p.cancerFreeJacobian i ⬝ᵥ v) :
+      HasFDerivAt (fun z => p.field z i) ((ContinuousLinearMap.proj i).comp
+        (LinearMap.toContinuousLinearMap (Matrix.toLin' p.cancerFreeJacobian))) p.cancerFree := by
+    refine (hd.congr_fderiv ?_).congr_of_eventuallyEq (Eventually.of_forall hg)
+    ext v
+    exact hD v
+  have hC := (((hπ 0).const_mul p.α₁).fun_mul (((hπ 0).const_mul p.k₁⁻¹).const_sub 1)).fun_sub
+    (((hπ 0).const_mul p.β₁).fun_mul (hπ 2)) |>.fun_sub ((hπ 0).const_mul p.μ₁)
+  have hE := (((hπ 1).const_mul p.α₂).fun_mul (((hπ 1).const_mul p.k₂⁻¹).const_sub 1)).fun_sub
+    (((hπ 1).const_mul p.γ).fun_mul (hπ 2)) |>.fun_sub ((hπ 1).const_mul p.μ₂)
+  have hT := ((((hπ 4).const_mul p.α₃).fun_mul (hπ 2)).fun_mul
+    (((hπ 2).const_mul p.k₃⁻¹).const_sub 1)).fun_sub
+    (((hπ 0).const_mul p.β₂).fun_mul (hπ 2)) |>.fun_sub ((hπ 2).const_mul p.μ₃)
+  have hP := (((hπ 1).const_mul p.γ).fun_mul (hπ 2)).fun_sub ((hπ 3).const_mul (p.δ + p.μ₄))
+  have hA := (((hπ 3).const_mul p.δ).fun_add ((((hπ 2).const_mul p.ε).fun_mul (hπ 4)).fun_mul
+    (((hπ 4).const_mul p.k₄⁻¹).const_sub 1))).fun_sub ((hπ 4).const_mul p.μ₅)
   rw [hasFDerivAt_pi']
-  intro i
-  fin_cases i
-  · have hd := (((hπ 0).const_mul p.α₁).fun_mul (((hπ 0).const_mul p.k₁⁻¹).const_sub 1)).fun_sub
-      (((hπ 0).const_mul p.β₁).fun_mul (hπ 2)) |>.fun_sub ((hπ 0).const_mul p.μ₁)
-    refine HasFDerivAt.congr_of_eventuallyEq (hd.congr_fderiv ?_)
-      (Eventually.of_forall fun z => ?_)
-    · ext v
-      simp [cancerFreeJacobian, cancerFree, dotProduct, Fin.sum_univ_five]
-      field_simp
-      ring
-    · simp [field, div_eq_inv_mul]
-  · have hd := (((hπ 1).const_mul p.α₂).fun_mul (((hπ 1).const_mul p.k₂⁻¹).const_sub 1)).fun_sub
-      (((hπ 1).const_mul p.γ).fun_mul (hπ 2)) |>.fun_sub ((hπ 1).const_mul p.μ₂)
-    refine HasFDerivAt.congr_of_eventuallyEq (hd.congr_fderiv ?_)
-      (Eventually.of_forall fun z => ?_)
-    · ext v
-      simp [cancerFreeJacobian, cancerFree, dotProduct, Fin.sum_univ_five]
-      field_simp
-      ring
-    · simp [field, div_eq_inv_mul]
-  · have hd := ((((hπ 4).const_mul p.α₃).fun_mul (hπ 2)).fun_mul
-      (((hπ 2).const_mul p.k₃⁻¹).const_sub 1)).fun_sub
-      (((hπ 0).const_mul p.β₂).fun_mul (hπ 2)) |>.fun_sub ((hπ 2).const_mul p.μ₃)
-    refine HasFDerivAt.congr_of_eventuallyEq (hd.congr_fderiv ?_)
-      (Eventually.of_forall fun z => ?_)
-    · ext v
-      simp [cancerFreeJacobian, cancerFree, dotProduct, Fin.sum_univ_five]
-      ring
-    · simp [field, div_eq_inv_mul]
-  · have hd := (((hπ 1).const_mul p.γ).fun_mul (hπ 2)).fun_sub ((hπ 3).const_mul (p.δ + p.μ₄))
-    refine HasFDerivAt.congr_of_eventuallyEq (hd.congr_fderiv ?_)
-      (Eventually.of_forall fun z => ?_)
-    · ext v
-      simp [cancerFreeJacobian, cancerFree, dotProduct, Fin.sum_univ_five]
-      ring
-    · simp [field]
-  · have hd := (((hπ 3).const_mul p.δ).fun_add ((((hπ 2).const_mul p.ε).fun_mul (hπ 4)).fun_mul
-      (((hπ 4).const_mul p.k₄⁻¹).const_sub 1))).fun_sub ((hπ 4).const_mul p.μ₅)
-    refine HasFDerivAt.congr_of_eventuallyEq (hd.congr_fderiv ?_)
-      (Eventually.of_forall fun z => ?_)
-    · ext v
-      simp [cancerFreeJacobian, cancerFree, dotProduct, Fin.sum_univ_five]
-      ring
-    · simp [field, div_eq_inv_mul]
+  simp only [Fin.forall_fin_succ, Fin.forall_fin_zero, and_true]
+  refine ⟨row 0 hC ?_ ?_, row 1 hE ?_ ?_, row 2 hT ?_ ?_, row 3 hP ?_ ?_, row 4 hA ?_ ?_⟩
+  all_goals
+    intro v
+    simp [field, div_eq_inv_mul, cancerFreeJacobian, cancerFree, dotProduct, Fin.sum_univ_five]
+  all_goals
+    field_simp
+    ring
 
 /-- The order $(T, C, E, P, A)$ of the variables. -/
 private def perm : Fin 5 ≃ Fin 5 :=
@@ -628,18 +610,14 @@ private theorem natDegree_g₁_add_g₂_le : (p.g₁ + p.g₂).natDegree ≤ 3 :
   · unfold g₂ h
     compute_degree
 
+private theorem logistic_level_pos_iff {α k β μ T : ℝ} (hα : 0 < α) (hk : 0 < k) (hβ : 0 < β) :
+    0 < k * (α - μ - β * T) / α ↔ T < (α - μ) / β := by
+  rw [div_pos_iff_of_pos_right hα, mul_pos_iff_of_pos_left hk, sub_pos, lt_div_iff₀' hβ]
+
 private theorem coexistence_pos {T : ℝ} (hT0 : 0 < T) (hT1 : T < (p.α₁ - p.μ₁) / p.β₁)
     (hT2 : T < (p.α₂ - p.μ₂) / p.γ) (hT3 : T < p.k₃) (i : Fin 5) : 0 < p.coexistence T i := by
-  have h1 : p.β₁ * T < p.α₁ - p.μ₁ := by
-    have := (lt_div_iff₀ p.β₁_pos).1 hT1
-    linarith
-  have h2 : p.γ * T < p.α₂ - p.μ₂ := by
-    have := (lt_div_iff₀ p.γ_pos).1 hT2
-    linarith
-  have hC : 0 < p.k₁ * ((p.α₁ - p.μ₁) - p.β₁ * T) / p.α₁ :=
-    div_pos (mul_pos p.k₁_pos (by linarith)) p.α₁_pos
-  have hE : 0 < p.k₂ * ((p.α₂ - p.μ₂) - p.γ * T) / p.α₂ :=
-    div_pos (mul_pos p.k₂_pos (by linarith)) p.α₂_pos
+  have hC := (logistic_level_pos_iff p.α₁_pos p.k₁_pos p.β₁_pos).2 hT1
+  have hE := (logistic_level_pos_iff p.α₂_pos p.k₂_pos p.γ_pos).2 hT2
   have hh : 0 < p.h.eval T := by
     rw [eval_h]
     exact div_pos (by nlinarith [p.μ₃_pos, p.β₂_pos]) p.α₃_pos
@@ -664,72 +642,43 @@ private theorem equilibrium_of_coexistence {T : ℝ} (hT0 : 0 < T)
   funext i
   fin_cases i <;> simp [this]
 
+-- Cancel the positive population in each of the first three equilibrium equations.
+private theorem logistic_balance {α k β μ x T : ℝ} (hk : 0 < k) (hx : 0 < x)
+    (he : α * x * (1 - x / k) - β * x * T - μ * x = 0) :
+    α * (k - x) = k * (β * T + μ) := by
+  apply mul_left_cancel₀ hx.ne'
+  linear_combination k * he + α * x * (div_mul_cancel₀ x hk.ne')
+
+private theorem logistic_level {α k β μ x T : ℝ} (hα : 0 < α) (hk : 0 < k) (hβ : 0 < β)
+    (hx : 0 < x) (he : α * x * (1 - x / k) - β * x * T - μ * x = 0) :
+    x = k * (α - μ - β * T) / α ∧ T < (α - μ) / β := by
+  have h : x = k * (α - μ - β * T) / α := by
+    rw [eq_div_iff hα.ne']
+    linear_combination -logistic_balance hk hx he
+  exact ⟨h, (logistic_level_pos_iff hα hk hβ).1 (h ▸ hx)⟩
+
 private theorem coexistence_of_equilibrium {x : Fin 5 → ℝ} (hx : p.field x = 0)
     (hpos : ∀ i, 0 < x i) :
     ∃ T, 0 < T ∧ T < (p.α₁ - p.μ₁) / p.β₁ ∧ T < (p.α₂ - p.μ₂) / p.γ ∧ T < p.k₃ ∧
       p.f.eval T = p.g₁.eval T + p.g₂.eval T ∧ x = p.coexistence T := by
-  have hα₁ := p.α₁_pos.ne'
-  have hα₂ := p.α₂_pos.ne'
   have hα₃ := p.α₃_pos.ne'
-  have hk₁ := p.k₁_pos.ne'
-  have hk₂ := p.k₂_pos.ne'
   have hk₃ := p.k₃_pos.ne'
-  have hμδ : p.μ₄ + p.δ ≠ 0 := by linarith [p.μ₄_pos, p.δ_pos]
-  have e0 : p.α₁ * x 0 * (1 - x 0 / p.k₁) - p.β₁ * x 0 * x 2 - p.μ₁ * x 0 = 0 := by
-    simpa [field] using congrFun hx 0
-  have e1 : p.α₂ * x 1 * (1 - x 1 / p.k₂) - p.γ * x 1 * x 2 - p.μ₂ * x 1 = 0 := by
-    simpa [field] using congrFun hx 1
-  have e2 : p.α₃ * x 4 * x 2 * (1 - x 2 / p.k₃) - p.β₂ * x 0 * x 2 - p.μ₃ * x 2 = 0 := by
-    simpa [field] using congrFun hx 2
-  have e3 : p.γ * x 1 * x 2 - (p.δ + p.μ₄) * x 3 = 0 := by
-    simpa [field] using congrFun hx 3
-  have h0 := hpos 0
-  have h1 := hpos 1
-  have h2 := hpos 2
-  have h4 := hpos 4
+  have hμδ := (add_pos p.μ₄_pos p.δ_pos).ne'
   -- The equilibrium equations of `C` and `E` give `C` and `E` in terms of `T`.
-  have key0 : x 0 * (p.k₁ * (p.α₁ - p.μ₁ - p.β₁ * x 2) - p.α₁ * x 0) = 0 := by
-    have hc : x 0 / p.k₁ * p.k₁ = x 0 := div_mul_cancel₀ _ hk₁
-    linear_combination p.k₁ * e0 + p.α₁ * x 0 * hc
-  have key1 : x 1 * (p.k₂ * (p.α₂ - p.μ₂ - p.γ * x 2) - p.α₂ * x 1) = 0 := by
-    have hc : x 1 / p.k₂ * p.k₂ = x 1 := div_mul_cancel₀ _ hk₂
-    linear_combination p.k₂ * e1 + p.α₂ * x 1 * hc
-  have hC' : p.k₁ * (p.α₁ - p.μ₁ - p.β₁ * x 2) = p.α₁ * x 0 := by
-    rcases mul_eq_zero.1 key0 with h | h
-    · exact absurd h h0.ne'
-    · linarith
-  have hE' : p.k₂ * (p.α₂ - p.μ₂ - p.γ * x 2) = p.α₂ * x 1 := by
-    rcases mul_eq_zero.1 key1 with h | h
-    · exact absurd h h1.ne'
-    · linarith
-  have hC : x 0 = p.k₁ * ((p.α₁ - p.μ₁) - p.β₁ * x 2) / p.α₁ := by
-    rw [eq_div_iff hα₁]
-    linarith
-  have hE : x 1 = p.k₂ * ((p.α₂ - p.μ₂) - p.γ * x 2) / p.α₂ := by
-    rw [eq_div_iff hα₂]
-    linarith
-  have hT1 : x 2 < (p.α₁ - p.μ₁) / p.β₁ := by
-    rw [lt_div_iff₀ p.β₁_pos]
-    nlinarith [p.k₁_pos, p.α₁_pos]
-  have hT2 : x 2 < (p.α₂ - p.μ₂) / p.γ := by
-    rw [lt_div_iff₀ p.γ_pos]
-    nlinarith [p.k₂_pos, p.α₂_pos]
+  obtain ⟨hC, hT1⟩ := logistic_level (μ := p.μ₁) (T := x 2) p.α₁_pos p.k₁_pos p.β₁_pos
+    (hpos 0) (congrFun hx 0)
+  obtain ⟨hE, hT2⟩ := logistic_level (μ := p.μ₂) (T := x 2) p.α₂_pos p.k₂_pos p.γ_pos
+    (hpos 1) (congrFun hx 1)
   -- The equilibrium equation of `T` gives `A` in terms of `T`, and `T < k₃`.
-  have key2 : x 2 * (p.α₃ * x 4 * (p.k₃ - x 2) - p.k₃ * (p.β₂ * x 0 + p.μ₃)) = 0 := by
-    have hc : x 2 / p.k₃ * p.k₃ = x 2 := div_mul_cancel₀ _ hk₃
-    linear_combination p.k₃ * e2 + p.α₃ * x 4 * x 2 * hc
-  have hA' : p.α₃ * x 4 * (p.k₃ - x 2) = p.k₃ * (p.β₂ * x 0 + p.μ₃) := by
-    rcases mul_eq_zero.1 key2 with h | h
-    · exact absurd h h2.ne'
-    · linarith
+  have e2 : p.α₃ * x 4 * x 2 * (1 - x 2 / p.k₃) - p.β₂ * x 0 * x 2 - p.μ₃ * x 2 = 0 :=
+    congrFun hx 2
+  rw [mul_right_comm p.β₂] at e2
+  have hA' := logistic_balance p.k₃_pos (hpos 2) e2
   have hT3 : x 2 < p.k₃ := by
-    by_contra hle
-    push Not at hle
-    have hlhs : p.α₃ * x 4 * (p.k₃ - x 2) ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos (mul_pos p.α₃_pos h4).le (by linarith)
-    have hrhs : 0 < p.k₃ * (p.β₂ * x 0 + p.μ₃) :=
-      mul_pos p.k₃_pos (by nlinarith [p.β₂_pos, p.μ₃_pos])
-    linarith
+    apply sub_pos.mp
+    rw [← mul_pos_iff_of_pos_left (mul_pos p.α₃_pos (hpos 4)), hA']
+    exact mul_pos p.k₃_pos (add_pos (mul_pos p.β₂_pos (hpos 0)) p.μ₃_pos)
+  have e3 : p.γ * x 1 * x 2 - (p.δ + p.μ₄) * x 3 = 0 := congrFun hx 3
   have hkT : p.k₃ - x 2 ≠ 0 := sub_ne_zero.2 (ne_of_gt hT3)
   have hx_eq : x = p.coexistence (x 2) := by
     funext i
@@ -746,17 +695,14 @@ private theorem coexistence_of_equilibrium {x : Fin 5 → ℝ} (hx : p.field x =
         field_simp
         linarith
       simpa [coexistence] using this
-  refine ⟨x 2, h2, hT1, hT2, hT3, ?_, hx_eq⟩
+  refine ⟨x 2, hpos 2, hT1, hT2, hT3, ?_, hx_eq⟩
   have hfx := p.field_coexistence hT3.ne
   rw [← hx_eq, hx] at hfx
   have h5 := congrFun hfx 4
   simp only [Pi.zero_apply, Matrix.cons_val] at h5
   have hfac : p.μ₅ * p.k₃ / (p.k₃ - x 2) ^ 2 ≠ 0 :=
     div_ne_zero (mul_ne_zero p.μ₅_pos.ne' hk₃) (pow_ne_zero 2 hkT)
-  have : p.f.eval (x 2) - p.g₁.eval (x 2) - p.g₂.eval (x 2) = 0 := by
-    rcases mul_eq_zero.1 h5.symm with h | h
-    · exact absurd h hfac
-    · exact h
+  have := (mul_eq_zero.mp h5.symm).resolve_left hfac
   linarith
 
 /-- **Coexistence equilibria of the five-compartment tumour angiogenesis model.** For seventeen

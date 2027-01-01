@@ -17,14 +17,14 @@ import MathlibExt.NumberTheory.IncompleteLeonardoPPartialSum
 open MetaMathlibExt
 
 -- With no summands, both endpoints are the term at index `n`.
-example (p n k : ℕ) (hp : 1 ≤ p) (hn : (p + 1) * (k + 1) ≤ n) :
+example (p n k : ℕ) (hn : (p + 1) * (k + 1) ≤ n) :
     (∑ i ∈ Finset.range 0, incompleteLeonardoP p (n - p + i) k) =
       incompleteLeonardoP p n (k + 1) - incompleteLeonardoP p n (k + 1) := by
-  simpa only [Nat.cast_zero, zero_mul, add_zero] using sum_incompleteLeonardoP p n k 0 hp hn
+  simpa only [Nat.cast_zero, zero_mul, add_zero] using sum_incompleteLeonardoP p n k 0 hn
 
 -- At the lower bound for `p = 2` and `k = 1`, the three terms are 7, 10, and 13.
 example : (∑ i ∈ Finset.range 3, incompleteLeonardoP 2 (4 + i) 1) + 6 = 36 := by
   calc
     _ = incompleteLeonardoP 2 9 2 - incompleteLeonardoP 2 6 2 :=
-      sum_incompleteLeonardoP 2 6 1 3 (by decide) (by decide)
+      sum_incompleteLeonardoP 2 6 1 3 (by decide)
     _ = 36 := by decide

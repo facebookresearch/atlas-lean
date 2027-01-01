@@ -261,6 +261,34 @@ theorem sound {n K : ℕ} {es cs : List (ℕ × ℕ)} (h : ok n K es cs = true) 
         rw [← h₁, ← h₂, c₁, c₂]
         exact Ne.symm ((single_iff n K r).1 (hs r hr)).2.2.2.2.2
 
+/-- Let $n, K$ be natural numbers and $E$ a list of pairs of natural numbers. Suppose the GRAPH
+COLORING instance $(n, E, K)$ is well formed: $E$ has no repeated entries and each $(u, v)$ in
+$E$ satisfies $u < n$, $v < n$, $u \ne v$ and $(v, u) \notin E$. Then the certificate check for
+$(n, E, n)$ accepts $E$ itself as the list of endpoint colors. -/
+theorem ok_identity_of_wellFormed {n K : ℕ} {E : List (ℕ × ℕ)} (hw : WellFormed (n, E, K)) :
+    ok n n E E = true := by
+  obtain ⟨hnd, hE⟩ := hw
+  have hr : recs E E = E.map fun e => (e.1, e.2, e.1, e.2) := List.zipWith_self
+  simp only [ok, hr, beq_self_eq_true, Bool.true_and, Bool.and_eq_true, List.all_map,
+    List.all_eq_true, Function.comp_apply, allPairs_iff, List.pairwise_map]
+  refine ⟨⟨by cases n <;> rfl, fun e he => ?_⟩, hnd.imp_of_mem fun he he' hne => ?_⟩
+  · obtain ⟨h₁, h₂, h₃, -⟩ := hE e he
+    exact (single_iff _ _ _).2 ⟨h₁, h₂, h₁, h₂, h₃, h₃⟩
+  · rw [pairOk_iff]
+    dsimp only
+    refine ⟨fun h => hne (Prod.ext h.1 h.2), fun h => (hE _ he).2.2.2 ?_, fun h => h,
+      fun h => h, fun h => h, fun h => h⟩
+    rw [h.1, h.2]
+    exact he'
+
+/-- Let $n$ be a natural number and $E$ a list of pairs of natural numbers. The GRAPH COLORING
+certificate check for $(n, E, n)$ accepts $E$ itself as the list of endpoint colors if and only
+if $E$ has no repeated entries and each $(u, v)$ in $E$ satisfies $u < n$, $v < n$, $u \ne v$
+and $(v, u) \notin E$. -/
+theorem ok_self_iff_wellFormed (n : ℕ) (es : List (ℕ × ℕ)) :
+    ok n n es es = true ↔ WellFormed (n, es, n) :=
+  ⟨fun h => (sound h).1, ok_identity_of_wellFormed (K := n)⟩
+
 end MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification
 
 /-!

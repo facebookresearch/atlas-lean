@@ -12,6 +12,7 @@
 - [The left shift is a derivation for Hurwitz multiplication](the-shift-derivation.md)
 - [When a section of a derivation satisfies the weight-zero Rota–Baxter identity](multiplicative-image-of-a-section.md)
 - [Integration by prepending zero in the Hurwitz algebra](weight-zero-integration.md)
+- [Extension by zero of a coordinate vector](extension-by-zero-of-a-coordinate-vector.md)
 - [Factorial rescaling identifies rational Hurwitz series with ordinary power series](comparison-by-factorial-rescaling.md)
 
 ## Differential homomorphisms and equations

@@ -194,31 +194,13 @@ private theorem mem_heap_fv {V : Type u} [DecidableEq V] {y : V} :
 private theorem mem_heap_names {V : Type u} [DecidableEq V] {y : V} :
     ∀ Γ : Heap V, y ∈ Γ.names ↔ ∃ b ∈ Γ, y = b.1 ∨ y ∈ b.2.names
   | [] => by simp [Heap.names]
-  | b :: Γ => by
-    simp only [Heap.names, Finset.mem_insert, Finset.mem_union, mem_heap_names Γ, List.mem_cons]
-    constructor
-    · rintro (h | h | ⟨c, hc, h⟩)
-      · exact ⟨b, Or.inl rfl, Or.inl h⟩
-      · exact ⟨b, Or.inl rfl, Or.inr h⟩
-      · exact ⟨c, Or.inr hc, h⟩
-    · rintro ⟨c, rfl | hc, h | h⟩
-      · exact Or.inl h
-      · exact Or.inr (Or.inl h)
-      · exact Or.inr (Or.inr ⟨c, hc, Or.inl h⟩)
-      · exact Or.inr (Or.inr ⟨c, hc, Or.inr h⟩)
+  | b :: Γ => by simp [Heap.names, mem_heap_names Γ, or_assoc]
 
 /-- The free names of an appended heap. -/
 private theorem heap_fv_append {V : Type u} [DecidableEq V] (Γ₁ Γ₂ : Heap V) :
     Heap.fv (Γ₁ ++ Γ₂) = Γ₁.fv ∪ Γ₂.fv := by
   ext y
-  simp only [mem_heap_fv, Finset.mem_union, List.mem_append]
-  constructor
-  · rintro ⟨b, hb | hb, h⟩
-    · exact Or.inl ⟨b, hb, h⟩
-    · exact Or.inr ⟨b, hb, h⟩
-  · rintro (⟨b, hb, h⟩ | ⟨b, hb, h⟩)
-    · exact ⟨b, Or.inl hb, h⟩
-    · exact ⟨b, Or.inr hb, h⟩
+  simp [mem_heap_fv, or_and_right, exists_or]
 
 /-- A name bound by a heap occurs in it. -/
 private theorem heap_dom_subset_names {V : Type u} [DecidableEq V] (Γ : Heap V) :
@@ -232,11 +214,8 @@ private theorem heap_dom_subset_insert_erase {V : Type u} [DecidableEq V] (Γ : 
     Γ.dom ⊆ insert x (Γ.erase x).dom := by
   intro y hy
   obtain ⟨b, hb, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hy)
-  by_cases hbx : b.1 = x
-  · rw [hbx]
-    exact Finset.mem_insert_self _ _
-  · refine Finset.mem_insert_of_mem (List.mem_toFinset.mpr (List.mem_map.mpr ⟨b, ?_, rfl⟩))
-    exact List.mem_filter.mpr ⟨hb, by simpa using hbx⟩
+  simp only [Heap.dom, Heap.erase, Finset.mem_insert, List.mem_toFinset, List.mem_map]
+  exact or_iff_not_imp_left.2 fun h => ⟨b, List.mem_filter.2 ⟨hb, by simpa using h⟩, rfl⟩
 
 /-- Results are values: whatever an expression evaluates to is an abstraction or a numeral. -/
 theorem Eval.isValue {V : Type u} [DecidableEq V] {A : Finset V} {Γ Δ : Heap V}
@@ -271,26 +250,11 @@ private theorem heap_fv_erase_subset {V : Type u} [DecidableEq V] (Γ : Heap V) 
   obtain ⟨b, hb, h⟩ := (mem_heap_fv _).mp hy
   exact (mem_heap_fv Γ).mpr ⟨b, (List.mem_filter.mp hb).1, h⟩
 
-/-- The binding a heap gives a name belongs to the heap. -/
-private theorem mem_of_lookup_eq_some {V : Type u} [DecidableEq V] {x : V} {e : Expr V} :
-    ∀ {Γ : Heap V}, Γ.lookup x = some e → (x, e) ∈ Γ
-  | [], h => by simp [Heap.lookup] at h
-  | (k, d) :: Γ, h => by
-    unfold Heap.lookup at h
-    rw [List.lookup_cons] at h
-    by_cases hxk : x = k
-    · subst hxk
-      simp only [beq_self_eq_true, Option.some.injEq] at h
-      subst h
-      exact List.mem_cons_self
-    · have hb : (x == k) = false := by simpa using hxk
-      rw [hb] at h
-      exact List.mem_cons_of_mem _ (mem_of_lookup_eq_some h)
-
 /-- The free names of an expression a heap binds are free in the heap. -/
 private theorem heap_fv_lookup_subset {V : Type u} [DecidableEq V] {Γ : Heap V} {x : V}
-    {e : Expr V} (h : Γ.lookup x = some e) : e.fv ⊆ Γ.fv :=
-  fun _ hy => (mem_heap_fv Γ).mpr ⟨(x, e), mem_of_lookup_eq_some h, hy⟩
+    {e : Expr V} (h : Γ.lookup x = some e) : e.fv ⊆ Γ.fv := by
+  obtain ⟨Γ₁, Γ₂, rfl, -⟩ := List.lookup_eq_some_iff.1 h
+  exact fun _ hy => (mem_heap_fv _).2 ⟨(x, e), by simp, hy⟩
 
 /-- Bindings have one right-hand side per bound name. -/
 private theorem length_exprs {V : Type u} : ∀ bs : Binds V, bs.exprs.length = bs.vars.length
@@ -312,11 +276,8 @@ private theorem mem_binds_fv' {V : Type u} [DecidableEq V] {y : V} :
 /-- The heap allocated for bindings binds exactly the new names. -/
 private theorem dom_alloc {V : Type u} [DecidableEq V] {bs : Binds V} {ps : List V}
     (hlen : ps.length = bs.vars.length) : (bs.alloc ps).dom = ps.toFinset := by
-  unfold Heap.dom Binds.alloc
-  rw [List.map_map]
-  have hf : (Prod.fst ∘ fun b : V × Expr V => (b.1, b.2.subst (bs.vars.zip ps))) = Prod.fst :=
-    rfl
-  rw [hf, List.map_fst_zip (by rw [length_exprs]; omega)]
+  rw [Heap.dom, Binds.alloc, List.map_map]
+  exact congrArg _ (List.map_fst_zip (hlen.trans (length_exprs bs).symm).le)
 
 /-- The free names of the heap allocated for bindings are free in the substituted bindings. -/
 private theorem fv_alloc_subset {V : Type u} [DecidableEq V] (bs : Binds V) (ps : List V) :
@@ -337,11 +298,8 @@ private theorem closed_mono {V : Type u} [DecidableEq V] {S S' : Finset V} {Γ :
 /-- The function part of a closed application is closed. -/
 private theorem closed_app_fun {V : Type u} [DecidableEq V] {S : Finset V} {Γ : Heap V}
     {e : Expr V} {p : V} (hc : Closed S Γ (.app e p)) : Closed S Γ e := by
-  intro z hz
-  apply hc
-  rcases Finset.mem_union.mp hz with h | h
-  · exact Finset.mem_union_left _ h
-  · exact Finset.mem_union_right _ (by simp [Expr.fv, h])
+  rw [Closed, Expr.fv, Finset.union_insert] at hc
+  exact (Finset.subset_insert _ _).trans hc
 
 /-- The argument of a closed application is bound or in the set. -/
 private theorem closed_app_arg {V : Type u} [DecidableEq V] {S : Finset V} {Γ : Heap V}
@@ -352,101 +310,53 @@ private theorem closed_app_arg {V : Type u} [DecidableEq V] {S : Finset V} {Γ :
 private theorem closed_subst_one {V : Type u} [DecidableEq V] {S : Finset V} {Δ : Heap V}
     {y p : V} {e' : Expr V} (hc : Closed S Δ (.lam y e')) (hp : p ∈ S ∪ Δ.dom) :
     Closed S Δ (e'.subst [(y, p)]) := by
-  intro z hz
-  rcases Finset.mem_union.mp hz with hz | hz
-  · exact hc (Finset.mem_union_left _ hz)
-  · have h := Expr.fv_subst [(y, p)] e' hz
-    simp only [List.map_cons, List.map_nil, List.toFinset_cons, List.toFinset_nil,
-      Finset.mem_union, Finset.mem_sdiff, Finset.mem_insert, Finset.notMem_empty,
-      or_false] at h
-    rcases h with ⟨h₁, h₂⟩ | rfl
-    · exact hc (Finset.mem_union_right _ (by simp [Expr.fv, h₁, h₂]))
-    · exact hp
+  have h := Expr.fv_subst [(y, p)] e'
+  unfold Closed at *
+  simp only [Expr.fv, List.map_cons, List.map_nil, List.toFinset_cons, List.toFinset_nil] at h hc
+  grind
 
 /-- The premise of the variable rule is closed when the variable is. -/
 private theorem closed_var {V : Type u} [DecidableEq V] {S : Finset V} {Γ : Heap V} {x : V}
     {e : Expr V} (hl : Γ.lookup x = some e) (hc : Closed S Γ (.var x)) :
     Closed (insert x S) (Γ.erase x) e := by
-  have key : ∀ z ∈ Γ.fv, z ∈ insert x S ∪ (Γ.erase x).dom := by
-    intro z hz
-    rcases Finset.mem_union.mp (hc (Finset.mem_union_left _ hz)) with h | h
-    · exact Finset.mem_union_left _ (Finset.mem_insert_of_mem h)
-    · rcases Finset.mem_insert.mp (heap_dom_subset_insert_erase Γ x h) with rfl | h'
-      · exact Finset.mem_union_left _ (Finset.mem_insert_self _ _)
-      · exact Finset.mem_union_right _ h'
-  intro z hz
-  rcases Finset.mem_union.mp hz with hz | hz
-  · exact key z (heap_fv_erase_subset Γ x hz)
-  · exact key z (heap_fv_lookup_subset hl hz)
+  rw [Closed, Finset.insert_union_comm]
+  have hfv := Finset.union_subset (heap_fv_erase_subset Γ x) (heap_fv_lookup_subset hl)
+  exact (hfv.trans (Finset.union_subset_left hc)).trans
+    (Finset.union_subset_union (Finset.Subset.refl _) (heap_dom_subset_insert_erase Γ x))
 
 /-- Rebinding the variable keeps the result of the variable rule closed. -/
 private theorem closed_var_result {V : Type u} [DecidableEq V] {S : Finset V} {Δ : Heap V}
     {x : V} {w : Expr V} (hc : Closed (insert x S) Δ w) : Closed S ((x, w) :: Δ) w := by
-  intro z hz
-  have hz' : z ∈ Δ.fv ∪ w.fv := by
-    simp only [Heap.fv, Finset.mem_union] at hz ⊢
-    tauto
-  rw [heap_dom_cons]
-  rcases Finset.mem_union.mp (hc hz') with h | h
-  · rcases Finset.mem_insert.mp h with rfl | h
-    · exact Finset.mem_union_right _ (Finset.mem_insert_self _ _)
-    · exact Finset.mem_union_left _ h
-  · exact Finset.mem_union_right _ (Finset.mem_insert_of_mem h)
+  rw [Closed, heap_dom_cons, Heap.fv, Finset.union_comm w.fv Δ.fv, Finset.union_right_idem,
+    ← Finset.insert_union_comm]
+  exact hc
 
 /-- The premise of the `let` rule is closed when the `let` expression is. -/
 private theorem closed_letrec {V : Type u} [DecidableEq V] {S : Finset V} {Γ : Heap V}
     {bs : Binds V} {e : Expr V} {ps : List V} (hlen : ps.length = bs.vars.length)
     (hc : Closed S Γ (.letrec bs e)) : Closed S (bs.alloc ps ++ Γ) (e.subst (bs.vars.zip ps)) := by
-  have hk : (bs.vars.zip ps).map Prod.fst = bs.vars := List.map_fst_zip (by omega)
-  have hv : (bs.vars.zip ps).map Prod.snd = ps := List.map_snd_zip (by omega)
-  have hlet : ∀ z, (z ∈ bs.fv ∨ z ∈ e.fv) → z ∉ bs.vars → z ∈ S ∪ Γ.dom := fun z hz hzv =>
-    hc (Finset.mem_union_right _ (by simp [Expr.fv, hz, hzv]))
-  have hmove : ∀ z, z ∈ S ∪ Γ.dom → z ∈ S ∪ (bs.alloc ps ++ Γ).dom := by
-    intro z hz
-    rw [heap_dom_append]
-    rcases Finset.mem_union.mp hz with h | h
-    · exact Finset.mem_union_left _ h
-    · exact Finset.mem_union_right _ (Finset.mem_union_right _ h)
-  have hnew : ∀ z ∈ ps, z ∈ S ∪ (bs.alloc ps ++ Γ).dom := by
-    intro z hz
-    rw [heap_dom_append, dom_alloc hlen]
-    exact Finset.mem_union_right _ (Finset.mem_union_left _ (List.mem_toFinset.mpr hz))
+  have hbs := (fv_alloc_subset bs ps).trans (Binds.fv_subst (bs.vars.zip ps) bs)
+  have he := Expr.fv_subst (bs.vars.zip ps) e
+  rw [List.map_fst_zip hlen.ge, List.map_snd_zip hlen.le] at hbs he
+  rw [Closed, Expr.fv] at hc
+  rw [Closed, heap_fv_append, heap_dom_append, dom_alloc hlen]
   intro z hz
-  rcases Finset.mem_union.mp hz with hz | hz
-  · rw [heap_fv_append] at hz
-    rcases Finset.mem_union.mp hz with hz | hz
-    · have h := Binds.fv_subst (bs.vars.zip ps) bs (fv_alloc_subset bs ps hz)
-      rw [hk, hv] at h
-      rcases Finset.mem_union.mp h with h | h
-      · obtain ⟨h₁, h₂⟩ := Finset.mem_sdiff.mp h
-        exact hmove z (hlet z (Or.inl h₁) (by simpa using h₂))
-      · exact hnew z (List.mem_toFinset.mp h)
-    · exact hmove z (hc (Finset.mem_union_left _ hz))
-  · have h := Expr.fv_subst (bs.vars.zip ps) e hz
-    rw [hk, hv] at h
-    rcases Finset.mem_union.mp h with h | h
-    · obtain ⟨h₁, h₂⟩ := Finset.mem_sdiff.mp h
-      exact hmove z (hlet z (Or.inr h₁) (by simpa using h₂))
-    · exact hnew z (List.mem_toFinset.mp h)
+  specialize @hc z
+  grind
 
 /-- The first operand of a closed addition is closed. -/
 private theorem closed_add_fun {V : Type u} [DecidableEq V] {S : Finset V} {Γ : Heap V}
     {e₁ e₂ : Expr V} (hc : Closed S Γ (.add e₁ e₂)) : Closed S Γ e₁ := by
-  intro z hz
-  apply hc
-  rcases Finset.mem_union.mp hz with h | h
-  · exact Finset.mem_union_left _ h
-  · exact Finset.mem_union_right _ (by simp [Expr.fv, h])
+  rw [Closed, Expr.fv, ← Finset.union_assoc] at hc
+  exact Finset.union_subset_left hc
 
 /-- The second operand of a closed addition is closed after the first operand is evaluated. -/
 private theorem closed_add_arg {V : Type u} [DecidableEq V] {S : Finset V} {Γ Δ : Heap V}
     {e₁ e₂ : Expr V} {k : ℕ} (hc : Closed S Γ (.add e₁ e₂)) (hΔ : Closed S Δ (.num k))
     (hd : Γ.dom ⊆ Δ.dom) : Closed S Δ e₂ := by
-  intro z hz
-  rcases Finset.mem_union.mp hz with h | h
-  · exact hΔ (Finset.mem_union_left _ h)
-  · exact Finset.union_subset_union (Finset.Subset.refl _) hd
-      (hc (Finset.mem_union_right _ (by simp [Expr.fv, h])))
+  rw [Closed, Expr.fv, ← Finset.union_assoc] at hc
+  exact Finset.union_subset (Finset.union_subset_left hΔ)
+    ((Finset.union_subset_right hc).trans (Finset.union_subset_union (Finset.Subset.refl _) hd))
 
 /-- A heap is closed with one numeral exactly when it is closed with any other. -/
 private theorem closed_num {V : Type u} [DecidableEq V] {S : Finset V} {Θ : Heap V} {k k' : ℕ}
@@ -476,15 +386,11 @@ private theorem heap_lookup_map {V : Type u} [DecidableEq V] {f : V → V}
     ∀ Γ : Heap V, (Γ.map f).lookup (f x) = (Γ.lookup x).map (Expr.map f)
   | [] => rfl
   | (k, d) :: Γ => by
+    have ih := heap_lookup_map hf x Γ
     unfold Heap.map Heap.lookup at *
-    simp only [List.map_cons, List.lookup_cons]
-    by_cases hxk : x = k
-    · subst hxk
-      simp
-    · have hb : (x == k) = false := by simpa using hxk
-      have hb' : (f x == f k) = false := by simpa using fun h => hxk (hf h)
-      rw [hb, hb']
-      exact heap_lookup_map hf x Γ
+    by_cases h : x = k
+    · simp [h]
+    · simp [List.lookup_cons, beq_false_of_ne h, beq_false_of_ne (hf.ne h), ih]
 
 /-- Renaming commutes with erasing a name. -/
 private theorem heap_erase_map {V : Type u} [DecidableEq V] {f : V → V}
@@ -536,20 +442,12 @@ theorem Eval.map {V : Type u} [DecidableEq V] {A : Finset V} {Γ Δ : Heap V}
   induction h with
   | lam => exact .lam
   | num => exact .num
-  | @app A Γ Δ Θ e e' w y p n₁ n₂ _ _ ih₁ ih₂ =>
-    have h₂ : Eval (A.image π) (Δ.map π) ((e'.map π).subst [(π y, π p)]) (Θ.map π) (w.map π)
-        n₂ := by
-      have hs := Expr.map_subst π.injective [(y, p)] e'
-      simp only [List.map_cons, List.map_nil, Prod.map_apply] at hs
-      rw [← hs]
-      exact ih₂
-    exact .app ih₁ h₂
-  | @var A Γ Δ x e w n hl _ ih =>
-    have hl' : (Γ.map π).lookup (π x) = some (e.map π) := by
-      rw [heap_lookup_map π.injective, hl]
-      rfl
+  | app _ _ ih₁ ih₂ =>
+    rw [Expr.map_subst π.injective] at ih₂
+    exact .app ih₁ ih₂
+  | var hl _ ih =>
     rw [Finset.image_insert, heap_erase_map π.injective] at ih
-    exact .var hl' ih
+    exact .var (by rw [heap_lookup_map π.injective, hl]; rfl) ih
   | @letrec A Γ Δ bs e w n ps hv hps hlen hfresh _ ih =>
     refine .letrec (ps.map π) ?_ (hps.map π.injective) ?_ ?_ ?_
     · rw [vars_map']
@@ -558,24 +456,11 @@ theorem Eval.map {V : Type u} [DecidableEq V] {A : Finset V} {Γ Δ : Heap V}
     · intro q hq
       obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq
       obtain ⟨h₁, h₂, h₃⟩ := hfresh p hp
-      refine ⟨?_, ?_, ?_⟩
-      · rw [Finset.mem_image]
-        rintro ⟨a, ha, hpa⟩
-        exact h₁ (π.injective hpa ▸ ha)
-      · rw [heap_names_map, Finset.mem_image]
-        rintro ⟨a, ha, hpa⟩
-        exact h₂ (π.injective hpa ▸ ha)
-      · change π p ∉ ((Expr.letrec bs e).map π).names
-        rw [Expr.names_map, Finset.mem_image]
-        rintro ⟨a, ha, hpa⟩
-        exact h₃ (π.injective hpa ▸ ha)
-    · have hσ : (bs.vars.zip ps).map (Prod.map π π) = (bs.map π).vars.zip (ps.map π) := by
-        rw [vars_map', List.zip_map]
-      have ih' := ih
-      unfold Heap.map at ih'
-      rw [List.map_append] at ih'
-      rw [← Heap.map, ← Heap.map, alloc_map π.injective, Expr.map_subst π.injective, hσ] at ih'
-      exact ih'
+      refine ⟨by simpa using h₁, by simpa [heap_names_map] using h₂, ?_⟩
+      change π p ∉ ((Expr.letrec bs e).map π).names
+      simpa [Expr.names_map] using h₃
+    · rwa [Heap.map, List.map_append, ← Heap.map, ← Heap.map, alloc_map π.injective,
+        Expr.map_subst π.injective, ← List.zip_map, ← vars_map'] at ih
   | @add A Γ Δ Θ e₁ e₂ k₁ k₂ n₁ n₂ _ _ ih₁ ih₂ =>
     rw [Finset.image_union, ← Expr.names_map] at ih₁
     exact .add ih₁ ih₂
@@ -618,88 +503,46 @@ private theorem exists_perm_align {V : Type u} (F : Finset V) :
       · intro h
         exact hqF q List.mem_cons_self (h ▸ hx)
 
-/-- The names bound by bindings occur in them. -/
-private theorem vars_subset_names {V : Type u} [DecidableEq V] :
-    ∀ bs : Binds V, ∀ x ∈ bs.vars, x ∈ bs.names
-  | .nil, x, hx => by simp [Binds.vars] at hx
-  | .cons y d bs, x, hx => by
-    simp only [Binds.vars, List.mem_cons] at hx
-    rcases hx with rfl | hx
-    · simp [Binds.names]
-    · simp [Binds.names, vars_subset_names bs x hx]
-
 /-- Renaming an expression by a permutation and then by its inverse changes nothing. -/
 private theorem map_symm_map {V : Type u} (π : Equiv.Perm V) (e : Expr V) :
     (e.map π).map π.symm = e := by
-  rw [Expr.map_comp]
-  have : (⇑π.symm ∘ ⇑π) = id := funext π.symm_apply_apply
-  rw [this, Expr.map_id]
+  rw [Expr.map_comp, Equiv.symm_comp_self, Expr.map_id]
 
 /-- Renaming a heap twice. -/
 private theorem heap_map_comp {V : Type u} (f g : V → V) (Γ : Heap V) :
     (Γ.map f).map g = Γ.map (g ∘ f) := by
-  unfold Heap.map
-  rw [List.map_map]
-  apply List.map_congr_left
-  intro b _
-  simp [Expr.map_comp]
+  simp [Heap.map, Expr.map_comp, Function.comp_def]
 
 /-- Renaming a heap by the identity changes nothing. -/
 private theorem heap_map_id {V : Type u} (Γ : Heap V) : Γ.map id = Γ := by
-  unfold Heap.map
-  conv_rhs => rw [← List.map_id Γ]
-  apply List.map_congr_left
-  intro b _
-  simp [Expr.map_id]
+  simp [Heap.map, Expr.map_id]
 
 /-- Renaming a heap by a permutation and then by its inverse changes nothing. -/
 private theorem heap_map_symm_map {V : Type u} (π : Equiv.Perm V) (Γ : Heap V) :
     (Γ.map π).map π.symm = Γ := by
-  rw [heap_map_comp]
-  have : (⇑π.symm ∘ ⇑π) = id := funext π.symm_apply_apply
-  rw [this, heap_map_id]
+  rw [heap_map_comp, Equiv.symm_comp_self, heap_map_id]
 
 /-- A function fixing every name of a heap renames it to itself. -/
-private theorem heap_map_eq_self {V : Type u} [DecidableEq V] {f : V → V} :
-    ∀ {Γ : Heap V}, (∀ x ∈ Γ.names, f x = x) → Γ.map f = Γ
-  | [], _ => rfl
-  | (x, d) :: Γ, h => by
-    have hx := h x (by simp [Heap.names])
-    have hd := Expr.map_eq_self (e := d) fun y hy => h y (by simp [Heap.names, hy])
-    have hΓ := heap_map_eq_self (Γ := Γ) fun y hy => h y (by simp [Heap.names, hy])
-    unfold Heap.map at hΓ ⊢
-    simp only [List.map_cons, hx, hd, hΓ]
+private theorem heap_map_eq_self {V : Type u} [DecidableEq V] {f : V → V} {Γ : Heap V}
+    (h : ∀ x ∈ Γ.names, f x = x) : Γ.map f = Γ := by
+  refine (List.map_congr_left fun b hb => ?_).trans (List.map_id Γ)
+  exact Prod.ext (h _ ((mem_heap_names Γ).2 ⟨b, hb, .inl rfl⟩))
+    (Expr.map_eq_self fun y hy => h y ((mem_heap_names Γ).2 ⟨b, hb, .inr hy⟩))
 
 /-- The inverse of a permutation that fixes every name of a set fixes the set. -/
 private theorem image_symm_eq {V : Type u} [DecidableEq V] {π : Equiv.Perm V} {A : Finset V}
-    (h : ∀ x ∈ A, π x = x) : A.image π.symm = A := by
-  ext y
-  rw [Finset.mem_image]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hs : π.symm x = x := by rw [Equiv.symm_apply_eq, h x hx]
-    rw [hs]
-    exact hx
-  · intro hy
-    exact ⟨y, hy, by rw [Equiv.symm_apply_eq, h y hy]⟩
+    (h : ∀ x ∈ A, π x = x) : A.image π.symm = A :=
+  (Finset.image_congr fun x hx => π.symm_apply_eq.2 (h x hx).symm).trans Finset.image_id
 
 /-- The renaming of a heap by a composite permutation, undone by the outer factor. -/
 private theorem heap_eq_map_trans {V : Type u} {π₁ π₂ : Equiv.Perm V} {Θ Θ' : Heap V}
     (h : Θ'.map π₁.symm = Θ.map π₂) : Θ' = Θ.map (π₂.trans π₁) := by
-  have h' := congrArg (Heap.map π₁) h
-  rw [heap_map_comp, show (⇑π₁ ∘ ⇑π₁.symm) = id from funext π₁.apply_symm_apply, heap_map_id,
-    heap_map_comp] at h'
-  rw [h']
-  rfl
+  rw [Equiv.coe_trans, ← heap_map_comp, ← h, heap_map_comp, Equiv.self_comp_symm, heap_map_id]
 
 /-- The renaming of an expression by a composite permutation, undone by the outer factor. -/
 private theorem expr_eq_map_trans {V : Type u} {π₁ π₂ : Equiv.Perm V} {w w' : Expr V}
     (h : w'.map π₁.symm = w.map π₂) : w' = w.map (π₂.trans π₁) := by
-  have h' := congrArg (Expr.map π₁) h
-  rw [Expr.map_comp, show (⇑π₁ ∘ ⇑π₁.symm) = id from funext π₁.apply_symm_apply, Expr.map_id,
-    Expr.map_comp] at h'
-  rw [h']
-  rfl
+  rw [Equiv.coe_trans, ← Expr.map_comp, ← h, Expr.map_comp, Equiv.self_comp_symm, Expr.map_id]
 
 /-- Evaluation is deterministic up to renaming of new names. If a configuration is closed with
 respect to `A`, then any two of its evaluations perform the same number of additions, and a
@@ -712,16 +555,9 @@ theorem Eval.unique_up_to_renaming {V : Type u} [DecidableEq V] {A : Finset V}
     n₁ = n₂ ∧ ∃ π : Equiv.Perm V, (∀ x ∈ A ∪ Γ.dom, π x = x) ∧ Δ₂ = Δ₁.map π ∧
       w₂ = w₁.map π := by
   induction h₁ generalizing Δ₂ w₂ n₂ with
-  | lam =>
+  | lam | num =>
     cases h₂
-    refine ⟨rfl, Equiv.refl V, fun _ _ => rfl, ?_, ?_⟩
-    · rw [Equiv.coe_refl, heap_map_id]
-    · rw [Equiv.coe_refl, Expr.map_id]
-  | num =>
-    cases h₂
-    refine ⟨rfl, Equiv.refl V, fun _ _ => rfl, ?_, ?_⟩
-    · rw [Equiv.coe_refl, heap_map_id]
-    · rw [Equiv.coe_refl, Expr.map_id]
+    exact ⟨rfl, Equiv.refl V, fun _ _ => rfl, (heap_map_id _).symm, (Expr.map_id _).symm⟩
   | @app A Γ Δ Θ e e' w y p n₁ n₂ h₁a h₁b ih₁ ih₂ =>
     cases h₂ with
     | app h₂a h₂b =>
@@ -751,14 +587,9 @@ theorem Eval.unique_up_to_renaming {V : Type u} [DecidableEq V] {A : Finset V}
       obtain rfl := Option.some.inj hl₂
       obtain ⟨hn, π, hπ, rfl, rfl⟩ := ih h₂' (closed_var hl hc)
       have hx : π x = x := hπ x (Finset.mem_union_left _ (Finset.mem_insert_self _ _))
-      refine ⟨hn, π, fun z hz => hπ z ?_, ?_, rfl⟩
-      · rcases Finset.mem_union.mp hz with h | h
-        · exact Finset.mem_union_left _ (Finset.mem_insert_of_mem h)
-        · rcases Finset.mem_insert.mp (heap_dom_subset_insert_erase Γ x h) with rfl | h'
-          · exact Finset.mem_union_left _ (Finset.mem_insert_self _ _)
-          · exact Finset.mem_union_right _ h'
-      · unfold Heap.map
-        rw [List.map_cons, hx]
+      have := heap_dom_subset_insert_erase Γ x
+      refine ⟨hn, π, fun z hz => hπ z (by grind), ?_, rfl⟩
+      rw [Heap.map, Heap.map, List.map_cons, hx]
   | @letrec A Γ Δ bs e w n ps hv hps hlen hfresh h₁' ih =>
     cases h₂ with
     | letrec qs _ hqs hlen₂ hfresh₂ h₂' =>
@@ -773,22 +604,13 @@ theorem Eval.unique_up_to_renaming {V : Type u} [DecidableEq V] {A : Finset V}
       have hfix : ∀ x, x ∈ A ∪ Γ.names ∪ (Expr.letrec bs e).names → τ.symm x = x := fun x hx => by
         rw [Equiv.symm_apply_eq, hτF x hx]
       have hqs' : qs.map τ.symm = ps := by
-        rw [← hτ, List.map_map]
-        conv_rhs => rw [← List.map_id ps]
-        apply List.map_congr_left
-        intro a _
-        simp
+        rw [← hτ, List.map_map, Equiv.symm_comp_self, List.map_id]
       have hbs : bs.map τ.symm = bs :=
         Binds.map_eq_self fun x hx => hfix x (by simp [Expr.names, hx])
       have he : e.map τ.symm = e :=
         Expr.map_eq_self fun x hx => hfix x (by simp [Expr.names, hx])
       have hΓ : Γ.map τ.symm = Γ := heap_map_eq_self fun x hx => hfix x (by simp [hx])
-      have hvars : bs.vars.map τ.symm = bs.vars := by
-        conv_rhs => rw [← List.map_id bs.vars]
-        apply List.map_congr_left
-        intro x hx
-        apply hfix
-        simp [Expr.names, vars_subset_names bs x hx]
+      have hvars : bs.vars.map τ.symm = bs.vars := by rw [← vars_map', hbs]
       have h₂'' := Eval.map h₂' τ.symm
       have hA : A.image τ.symm = A := image_symm_eq fun x hx => hτF x (by simp [hx])
       have hal : (bs.alloc qs).map τ.symm = bs.alloc ps := by
@@ -798,20 +620,10 @@ theorem Eval.unique_up_to_renaming {V : Type u} [DecidableEq V] {A : Finset V}
       unfold Heap.map at h₂''
       rw [List.map_append, ← Heap.map, ← Heap.map, hal, hΓ, hsub, hA] at h₂''
       obtain ⟨hn, π, hπ, hΔ, hw⟩ := ih h₂'' (closed_letrec hlen hc)
-      refine ⟨hn, π.trans τ, ?_, heap_eq_map_trans ?_, expr_eq_map_trans ?_⟩
-      · intro x hx
-        have hx₁ : x ∈ A ∪ (bs.alloc ps ++ Γ).dom := by
-          rw [heap_dom_append]
-          rcases Finset.mem_union.mp hx with h | h
-          · exact Finset.mem_union_left _ h
-          · exact Finset.mem_union_right _ (Finset.mem_union_right _ h)
-        have hx₂ : x ∈ A ∪ Γ.names ∪ (Expr.letrec bs e).names := by
-          rcases Finset.mem_union.mp hx with h | h
-          · simp [h]
-          · simp [heap_dom_subset_names Γ h]
-        rw [Equiv.trans_apply, hπ x hx₁, hτF x hx₂]
-      · exact hΔ
-      · exact hw
+      refine ⟨hn, π.trans τ, fun x hx => ?_, heap_eq_map_trans hΔ, expr_eq_map_trans hw⟩
+      have := heap_dom_subset_names Γ
+      rw [heap_dom_append] at hπ
+      rw [Equiv.trans_apply, hπ x (by grind), hτF x (by grind)]
   | @add A Γ Δ Θ e₁ e₂ k₁ k₂ n₁ n₂ h₁a h₁b ih₁ ih₂ =>
     cases h₂ with
     | add h₂a h₂b =>
@@ -834,10 +646,6 @@ theorem Eval.unique_up_to_renaming {V : Type u} [DecidableEq V] {A : Finset V}
       intro x hx
       have hx' : x ∈ A ∪ Δ.dom :=
         Finset.union_subset_union (Finset.Subset.refl _) h₁a.dom_subset hx
-      have hx'' : x ∈ A ∪ e₂.names ∪ Γ.dom := by
-        rcases Finset.mem_union.mp hx with h | h
-        · simp [h]
-        · simp [h]
-      rw [Equiv.trans_apply, hπ₂ x hx', hπ₁ x hx'']
+      rw [Equiv.trans_apply, hπ₂ x hx', hπ₁ x (by grind)]
 
 end Cslib.Languages.LambdaCalculus.CallByNeed

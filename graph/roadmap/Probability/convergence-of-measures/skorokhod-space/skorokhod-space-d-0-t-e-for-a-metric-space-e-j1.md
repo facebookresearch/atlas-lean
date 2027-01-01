@@ -14,14 +14,18 @@ For $E=\mathbb R$ with $r(a,b)=|a-b|$ this is the [Skorokhod space of real paths
 ## Depends on
 
 - [Skorokhod space D[0,T] with J1 metric](skorokhod-space-d-0-t-with-j1-metric.md)
+- [The J1 distance for metric-valued paths](j1-distance-for-metric-valued-paths.md)
 
 ## Proof depends on
 
+- [The J1 metric on càdlàg paths in a metric space](j1-metric-on-cadlag-paths.md)
+- [J1 convergence to a continuous path is uniform convergence](j1-convergence-to-a-continuous-path-is-uniform.md)
+- [Evaluation maps on the Skorokhod space](evaluation-maps-on-skorokhod-space.md)
 - [Pointwise limits of measurable functions are measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable-of-tendsto-metrizable.md)
 
 ## Expansion
 
-A full page must establish that $d$ is a metric, the $1$-Lipschitz inclusion and the fact that J1 convergence to a continuous path is uniform convergence (which gives the embedding), continuity of $\pi_t$ at paths continuous at $t$, and Borel measurability of $\pi_t$, for instance by writing $f\circ\pi_t$, for bounded Lipschitz $f$, as a limit of the J1-continuous maps $x\mapsto\varepsilon^{-1}\int_t^{t+\varepsilon}f(x(s))\,ds$ (for $t<T$).
+A good expansion starts by finding the exact places in Section 12 of the source below for the metric, the comparison with uniform convergence and the evaluation maps, for real paths on $[0,1]$. The three claims for paths in a metric space have pages of their own, listed under Proof depends on. What is left is to give the definition and these claims separate pages.
 
 ## Sources
 

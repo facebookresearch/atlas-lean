@@ -7,3 +7,4 @@ These pages cover the behavior of the potential kernel near its pole and the Poi
 - [Concentric-sphere integration of the Laplace kernel](concentric-sphere-integration-of-the-laplace-kernel.md)
 - [Sphere area in terms of unit ball volume](sphere-area-in-terms-of-unit-ball-volume.md)
 - [Radial logarithmic integral](radial-logarithmic-integral.md)
+- [Coordinate derivatives of the free-space volume potential](coordinate-derivatives-of-the-free-space-volume-potential.md)

@@ -22,58 +22,6 @@ open scoped InnerProductSpace
 
 namespace MathlibExt.LinearAlgebra.Matrix.HadamardDeterminant
 
-private theorem det_updateRow_sub_sum {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ)
-    (i : Fin n) (s : Finset (Fin n)) (hi : i ∉ s) (a : Fin n → ℂ) :
-    (M.updateRow i (M i - ∑ k ∈ s, a k • M k)).det = M.det := by
-  induction s using Finset.induction with
-  | empty =>
-    have hself : M.updateRow i (M i) = M := by
-      apply Matrix.ext
-      intro r c
-      by_cases hr : r = i
-      · subst hr
-        simp [Matrix.updateRow_self]
-      · simp [Matrix.updateRow_ne, hr]
-    simp
-  | insert k s' hk ih =>
-    have hik : i ≠ k := by
-      intro h
-      subst h
-      exact hi (Finset.mem_insert_self i s')
-    have hi' : i ∉ s' := fun h => hi (Finset.mem_insert_of_mem h)
-    have ih' : (M.updateRow i (M i - ∑ j ∈ s', a j • M j)).det = M.det := ih hi'
-    rw [Finset.sum_insert hk]
-    have hsub : M i - (a k • M k + ∑ j ∈ s', a j • M j)
-        = (M i - ∑ j ∈ s', a j • M j) + (-a k) • M k := by
-      apply funext
-      intro j
-      simp [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, Finset.sum_apply, smul_eq_mul]
-      ring
-    rw [hsub]
-    set M' : Matrix (Fin n) (Fin n) ℂ := M.updateRow i (M i - ∑ j ∈ s', a j • M j) with hM'
-    have hik' : k ≠ i := fun h => hik h.symm
-    have hMk : M' k = M k := by simp [hM', Matrix.updateRow_ne, hik']
-    have hMi : M' i = M i - ∑ j ∈ s', a j • M j := by
-      simp [hM', Matrix.updateRow_self]
-    have heq : M.updateRow i ((M i - ∑ j ∈ s', a j • M j) + (-a k) • M k)
-        = M'.updateRow i (M' i + (-a k) • M' k) := by
-      rw [hMi, hMk]
-      apply Matrix.ext
-      intro r c
-      by_cases hr : r = i
-      · subst hr
-        simp [Matrix.updateRow_self]
-      · simp [hM', Matrix.updateRow_ne, hr]
-    rw [heq]
-    have hdet : (M'.updateRow i (M' i + (-a k) • M' k)).det = M'.det := by
-      rw [Matrix.det_updateRow_add, Matrix.det_updateRow_smul]
-      have hzero : (M'.updateRow i (M' k)).det = 0 :=
-        Matrix.det_updateRow_eq_zero hik'
-      rw [hzero, Matrix.updateRow_eq_self]
-      simp
-    rw [hdet, hM']
-    exact ih'
-
 /--
 **Hadamard's determinant inequality.** For every natural number $n$ and every $n \times n$
 complex matrix $A = (a_{ij})$,
@@ -176,11 +124,9 @@ public theorem hadamard_determinant_inequality {n : ℕ}
       have hej : (e j).ofLp = (B m) j - ∑ k ∈ s, a k • (B m) k := by
         have h := congrArg WithLp.ofLp hdef
         rwa [WithLp.ofLp_sub, ←hBj, hsum] at h
-      rw [hBu, hej]
-      have hdet : ((B m).updateRow j ((B m) j - ∑ k ∈ s, a k • (B m) k)).det
-          = (B m).det := det_updateRow_sub_sum (B m) j s hj_nmem a
-      rw [hdet]
-      exact ih'
+      rw [hBu, hej, ← ih']
+      simpa only [one_smul, neg_smul, Finset.sum_neg_distrib, sub_eq_add_neg] using
+        Matrix.det_updateRow_sum_aux (B m) s hj_nmem (fun k => -a k) 1
   have hdetE : E.det = A.det := by
     have h : (B n).det = A.det := hBdet n (le_refl n)
     rw [hBn] at h

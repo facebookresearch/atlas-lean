@@ -7,4 +7,4 @@ when it is $1$.
 
 ## Sources
 
-- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The stated conditional circuit-size bound is proved here.
+- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The stated conditional circuit-size bound is proved here.

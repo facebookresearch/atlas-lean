@@ -17,11 +17,9 @@ public import Mathlib.Data.Fintype.Basic
 /-!
 # PLANAR 3-INDEX ASSIGNMENT: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.PlanarThreeIndexAssignmentWanted` use, moved here unchanged so that
-their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.PlanarThreeIndexAssignmentWanted` states the problem and the
-encoding conventions that these definitions follow.
+An instance gives integer costs on an `n × n × n` array and an integer budget. A solution
+selects one cell on each line, or equivalently a Latin square, within the budget. Bitstrings
+that fail to decode or give a malformed instance are rejected.
 
 Source:
 A. M. Frieze, "Complexity of a 3-dimensional assignment problem", European Journal of

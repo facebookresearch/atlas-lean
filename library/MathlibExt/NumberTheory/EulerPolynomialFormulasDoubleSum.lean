@@ -185,7 +185,7 @@ theorem eulerPoly_eq_double_sum (n : ℕ) :
     apply Polynomial.funext
     intro x
     norm_num [genStirlingPoly_eval, eval_smul, smul_eq_mul]
-  rw [eulerPoly_eq_sum_genStirling (n + 1) (by omega)]
+  rw [eulerPoly_eq_sum_genStirling (n + 1)]
   let f (j : ℕ) := (genStirlingPoly (n + 1) j).comp (C 2 * X - 1)
   let g (l j : ℕ) := ((-1) ^ l / (l + 1 : ℚ)) •
     (((j + 1).factorial : ℚ) / (2 : ℚ) ^ (j - l) * ((l + 1).choose (j - l) : ℚ)) • f j

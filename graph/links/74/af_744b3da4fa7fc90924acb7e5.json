@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/concept.md"}], "id": "af_744b3da4fa7fc90924acb7e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.ModalFreeDescriptionWanted.Concept"}}]}

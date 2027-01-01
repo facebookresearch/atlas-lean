@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/many-to-many-stability/many-to-many-matching/definitions/setwise-stability.md"}], "id": "af_d1742eb733a20ac6ed50a8f0", "object": [{"location": {"declaration": "MathlibExt.GameTheory.ManyToManyMatching.Matching.IsSetwiseStable"}}]}

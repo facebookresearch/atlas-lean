@@ -5,7 +5,7 @@ Let $\mathcal{F}$ be a ranked alphabet. An equivalence relation $\equiv$ on the 
 $n$, and it has *finite index* if it has finitely many classes. For $L \subseteq T(\mathcal{F})$, let $u \equiv_L v$ hold when
 $C[u] \in L \iff C[v] \in L$ for every context $C$ (a term with one occurrence of a variable). The following are equivalent:
 
-1. $L$ is recognizable, in the sense of [bottom-up finite tree automata](bottom-up-finite-tree-automata.md);
+1. $L$ is [recognizable](bottom-up-runs-and-languages/is-recognizable.md);
 2. $L$ is a union of classes of some congruence of finite index;
 3. $\equiv_L$ is a congruence of finite index.
 
@@ -14,7 +14,7 @@ $T(\mathcal{F})$ to a finite $\mathcal{F}$-algebra $A$ and a subset $A'$ of its 
 
 ## Depends on
 
-- [Bottom-up finite tree automata](bottom-up-finite-tree-automata.md)
+- [Recognizable tree language](bottom-up-runs-and-languages/is-recognizable.md)
 
 ## Proof depends on
 

@@ -285,52 +285,18 @@ private lemma permutation_subset_fraction {A : Type*} [Fintype A] [DecidableEq A
 
 private lemma choose_ratio_bound (n t s : ℕ) (ht : t ≤ n) (hn : 0 < n) :
     (t.choose s : ℝ) / n.choose s ≤ ((t : ℝ) / n) ^ s := by
-  by_cases hsn : s ≤ n
-  · have hmain : ∀ k : ℕ, (n : ℝ) ^ k * t.choose k ≤ (t : ℝ) ^ k * n.choose k := by
-      intro k
-      induction k with
-      | zero => simp
-      | succ k ih =>
-        by_cases hkt : k + 1 ≤ t
-        · have hk : k ≤ t := by omega
-          have hkn : k ≤ n := hk.trans ht
-          have et := Nat.choose_succ_right_eq t k
-          have en := Nat.choose_succ_right_eq n k
-          have et' : (t.choose (k + 1) : ℝ) * (k + 1) = t.choose k * ((t : ℝ) - k) := by
-            exact_mod_cast et
-          have en' : (n.choose (k + 1) : ℝ) * (k + 1) = n.choose k * ((n : ℝ) - k) := by
-            exact_mod_cast en
-          have hstep : (n : ℝ) * ((t : ℝ) - k) ≤ (t : ℝ) * ((n : ℝ) - k) := by
-            have htn : (t : ℝ) ≤ n := by exact_mod_cast ht
-            have hk0 : (0 : ℝ) ≤ k := by positivity
-            nlinarith
-          have hkpos : (0 : ℝ) < k + 1 := by positivity
-          apply (mul_le_mul_iff_right₀ hkpos).mp
-          calc
-            (k + 1 : ℝ) * ((n : ℝ) ^ (k + 1) * t.choose (k + 1)) =
-                ((n : ℝ) ^ k * t.choose k) * ((n : ℝ) * ((t : ℝ) - k)) := by
-                  calc
-                    _ = ((n : ℝ) ^ k * n) * (t.choose (k + 1) * (k + 1 : ℝ)) := by ring
-                    _ = _ := by rw [et']; ring
-            _ ≤ ((t : ℝ) ^ k * n.choose k) * ((n : ℝ) * ((t : ℝ) - k)) :=
-              mul_le_mul_of_nonneg_right ih (mul_nonneg (by positivity)
-                (sub_nonneg.mpr (by exact_mod_cast hk)))
-            _ ≤ ((t : ℝ) ^ k * n.choose k) * ((t : ℝ) * ((n : ℝ) - k)) :=
-              mul_le_mul_of_nonneg_left hstep (by positivity)
-            _ = (k + 1 : ℝ) * ((t : ℝ) ^ (k + 1) * n.choose (k + 1)) := by
-              calc
-                _ = ((t : ℝ) ^ k * t) * (n.choose k * ((n : ℝ) - k)) := by ring
-                _ = _ := by rw [← en']; ring
-        · rw [Nat.choose_eq_zero_of_lt (by omega)]
-          simp only [Nat.cast_zero, mul_zero]
-          positivity
-    have hc : (0 : ℝ) < n.choose s := by exact_mod_cast Nat.choose_pos hsn
-    have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-    rw [div_pow, div_le_div_iff₀ hc (pow_pos hn' s)]
-    nlinarith only [hmain s]
-  · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.choose_eq_zero_of_lt (by omega)]
-    simp only [Nat.cast_zero, div_zero]
+  by_cases hs : n < s
+  · rw [Nat.choose_eq_zero_of_lt hs, Nat.cast_zero, div_zero]
     positivity
+  have hprod : ∏ i ∈ range s, ((t - i) * n) ≤ ∏ i ∈ range s, ((n - i) * t) := by
+    refine prod_le_prod₀ (fun _ _ => Nat.zero_le _) fun i _ => ?_
+    rw [Nat.sub_mul, Nat.sub_mul, mul_comm t n]
+    exact Nat.sub_le_sub_left (Nat.mul_le_mul_left i ht) _
+  simp only [prod_mul_distrib, ← Nat.descFactorial_eq_prod_range, prod_const, card_range,
+    Nat.descFactorial_eq_factorial_mul_choose, mul_assoc] at hprod
+  have hc : (0 : ℝ) < n.choose s := by exact_mod_cast Nat.choose_pos (le_of_not_gt hs)
+  rw [div_pow, div_le_div_iff₀ hc (by positivity), mul_comm ((t : ℝ) ^ s)]
+  exact_mod_cast Nat.le_of_mul_le_mul_left hprod (Nat.factorial_pos s)
 
 private lemma choose_upper_bound (n k : ℕ) (hk : 0 < k) :
     (n.choose k : ℝ) ≤ (4 * (n : ℝ) / k) ^ k := by

@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Nat.Choose.Basic
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunction
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Data.Fintype.Lattice
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Abel
@@ -41,209 +42,75 @@ private theorem mem_pfSet (n : ℕ) (f : Fin n → Fin n) :
   unfold pfSet
   simp
 
-private theorem emb_injective (n : ℕ) : Function.Injective (emb n) := by
-  intro f g h
-  funext i
-  have hi : ((f i).val : ZMod (n + 1)) = ((g i).val : ZMod (n + 1)) := congrFun h i
-  have e : ((f i).val : ZMod (n + 1)).val = ((g i).val : ZMod (n + 1)).val := by
-    rw [hi]
-  rw [ZMod.val_natCast_of_lt (by have hlt := (f i).isLt; omega),
-    ZMod.val_natCast_of_lt (by have hlt := (g i).isLt; omega)] at e
-  exact Fin.ext e
+/-- For a preference function `f` and a car `i`, the representative of the circle point
+`emb n f i` is `f i`. -/
+private theorem val_emb (n : ℕ) (f : Fin n → Fin n) (i : Fin n) :
+    (emb n f i).val = (f i).val :=
+  ZMod.val_natCast_of_lt (by omega)
 
-/-- Value of a shifted circle point. -/
-private theorem val_add_cast (n t : ℕ) (ht : t < n + 1) (u : ZMod (n + 1)) :
-    (u + (t : ZMod (n + 1))).val = (u.val + t) % (n + 1) := by
-  rw [ZMod.val_add, ZMod.val_natCast_of_lt ht]
+private theorem emb_injective (n : ℕ) : Function.Injective (emb n) := fun f g h =>
+  funext fun i => Fin.ext (by rw [← val_emb, h, val_emb])
 
-/-- Shifting every coordinate by `t` moves total weight predictably:
-the new sum plus the wrapped mass equals the old sum plus `n * t`. -/
-private theorem sum_mod_eq (n t : ℕ) (u v : Fin n → ℕ) (hu : ∀ i, u i < n + 1)
-    (ht : t < n + 1) (h : ∀ i, v i = (u i + t) % (n + 1)) :
-    (∑ i, v i) + (Finset.univ.filter (fun i => n + 1 ≤ u i + t)).card * (n + 1)
-      = (∑ i, u i) + n * t := by
-  have hterm : ∀ i : Fin n, v i + (if n + 1 ≤ u i + t then (n + 1) else 0)
-      = u i + t := by
+/-- Let `u` be a vector of `n` points of the circle `ZMod (n + 1)` and let `d` be a nonzero
+rotation. If at most `n - d.val` coordinates of `u` have representative at least `d.val`, then
+rotating every coordinate back by `d` strictly increases the total of the representatives;
+otherwise it strictly decreases that total. -/
+private theorem card_le_and_sum_lt_or (n : ℕ) (u : Fin n → ZMod (n + 1)) (d : ZMod (n + 1))
+    (hd : d ≠ 0) :
+    (Finset.univ.filter (fun i => d.val ≤ (u i).val)).card ≤ n - d.val ∧
+        ∑ i, (u i).val < ∑ i, (u i - d).val ∨
+      n - d.val < (Finset.univ.filter (fun i => d.val ≤ (u i).val)).card ∧
+        ∑ i, (u i - d).val < ∑ i, (u i).val := by
+  have hterm : ∀ i, (u i - d).val + d.val
+      = (u i).val + if d.val ≤ (u i).val then 0 else n + 1 := by
     intro i
-    rw [h i]
-    have hx : u i + t < 2 * (n + 1) := by
-      have hui := hu i
-      omega
-    split_ifs with hc
-    · have hlo : u i + t - (n + 1) < n + 1 := by omega
-      rw [Nat.mod_eq_sub_mod hc, Nat.mod_eq_of_lt hlo]
-      omega
-    · have hlo : u i + t < n + 1 := by omega
-      rw [Nat.mod_eq_of_lt hlo]
-      omega
-  have hsum : (∑ i : Fin n, (v i + (if n + 1 ≤ u i + t then (n + 1) else 0)))
-      = ∑ i : Fin n, (u i + t) :=
-    Finset.sum_congr rfl (fun i _ => hterm i)
-  rw [Finset.sum_add_distrib] at hsum
-  have hrhs : (∑ i : Fin n, (u i + t)) = (∑ i, u i) + n * t := by
-    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, nsmul_eq_mul, Nat.cast_id]
-  have hfil : (∑ i : Fin n, (if n + 1 ≤ u i + t then (n + 1) else 0))
-      = (Finset.univ.filter (fun i => n + 1 ≤ u i + t)).card * (n + 1) := by
-    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, Nat.cast_id]
-  rw [hfil, hrhs] at hsum
-  exact hsum
+    have hlt := ZMod.val_lt (u i - d)
+    rcases lt_or_ge ((u i - d).val + d.val) (n + 1) with h | h
+    · have hv := ZMod.val_add_of_lt h
+      rw [sub_add_cancel] at hv
+      split_ifs <;> omega
+    · have hv := ZMod.val_add_val_of_le h
+      rw [sub_add_cancel] at hv
+      split_ifs <;> omega
+  have hsum := Finset.sum_congr (rfl : (Finset.univ : Finset (Fin n)) = _) fun i _ => hterm i
+  simp only [Finset.sum_add_distrib, Finset.sum_ite, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, smul_eq_mul, mul_zero, zero_add, mul_one] at hsum
+  rw [Nat.mul_comm n] at hsum
+  have hcard := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n)))
+    (fun i => d.val ≤ (u i).val)
+  rw [Finset.card_univ, Fintype.card_fin] at hcard
+  have hpos := ZMod.val_pos.mpr hd
+  have hlt := ZMod.val_lt d
+  rcases le_or_gt d.val (Finset.univ.filter (fun i => ¬ d.val ≤ (u i).val)).card with h | h
+  · have hmul := Nat.mul_le_mul_right n h
+    omega
+  · have hmul := Nat.mul_le_mul_right n h
+    rw [Nat.succ_mul] at hmul
+    omega
 
 -- Pollak's circle lemma, existence half (the combinatorial core)
-private theorem pollak_exists (n : ℕ) (hn : 1 ≤ n) (a : Fin n → ZMod (n + 1)) :
+private theorem pollak_exists (n : ℕ) (a : Fin n → ZMod (n + 1)) :
     ∃ c : ZMod (n + 1), ∃ f : Fin n → Fin n,
       IsParkingFunction n f ∧ shift n a c = emb n f := by
   obtain ⟨c, hc⟩ := Finite.exists_min fun c => ∑ i, (a i + c).val
-  have h1lt : (1 : ℕ) < n + 1 := by omega
-  -- minimality of `c` bounds the number of points a shift by `t` wraps around
-  have hwrap : ∀ t : ℕ, t < n + 1 →
-      (Finset.univ.filter (fun i => n + 1 ≤ (a i + c).val + t)).card * (n + 1) ≤ n * t := by
-    intro t ht
-    have hvv : ∀ j : Fin n, (a j + (c + (t : ZMod (n + 1)))).val
-        = ((a j + c).val + t) % (n + 1) := by
-      intro j
-      rw [← add_assoc]
-      exact val_add_cast n t ht _
-    have hshift : (∑ j, (a j + (c + (t : ZMod (n + 1)))).val)
-        + (Finset.univ.filter (fun j => n + 1 ≤ (a j + c).val + t)).card * (n + 1)
-        = (∑ j, (a j + c).val) + n * t :=
-      sum_mod_eq n t (fun j => (a j + c).val)
-        (fun j => (a j + (c + (t : ZMod (n + 1)))).val)
-        (fun j => ZMod.val_lt _) ht hvv
-    have hle : (∑ j, (a j + c).val)
-        ≤ ∑ j, (a j + (c + (t : ZMod (n + 1)))).val :=
-      hc _
+  -- minimality of `c` bounds the number of points at or after each spot `k ≠ 0`
+  have hcard : ∀ k : ℕ, 0 < k → k ≤ n →
+      (Finset.univ.filter (fun i => k ≤ (a i + c).val)).card ≤ n - k := by
+    intro k hk hkn
+    have hv : (k : ZMod (n + 1)).val = k := ZMod.val_natCast_of_lt (by omega)
+    have h := card_le_and_sum_lt_or n (fun i => a i + c) k (ZMod.val_pos.mp (by omega))
+    have hmin := hc (c - k)
+    simp only [hv, add_sub_assoc] at h hmin
     omega
-  have hno : ∀ i : Fin n, (a i + c).val < n := by
-    by_contra hcon
-    obtain ⟨i, hi⟩ := not_forall.mp hcon
-    have hieq : (a i + c).val = n := by
-      have h2 := ZMod.val_lt (a i + c)
-      omega
-    have hmem : i ∈ Finset.univ.filter (fun j => n + 1 ≤ (a j + c).val + 1) := by
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      omega
-    have hcard : 1
-        ≤ (Finset.univ.filter (fun j => n + 1 ≤ (a j + c).val + 1)).card :=
-      Finset.card_pos.mpr ⟨i, hmem⟩
-    have hwrap1 := hwrap 1 h1lt
-    have hA : n + 1
-        ≤ (Finset.univ.filter (fun j => n + 1 ≤ (a j + c).val + 1)).card * (n + 1) := by
-      have e := Nat.mul_le_mul_right (n + 1) hcard
-      rwa [one_mul] at e
-    omega
-  set f : Fin n → Fin n := fun i => ⟨(a i + c).val, by
-    have hbi := hno i
-    omega⟩ with hfdef
-  have hfv : ∀ i : Fin n, (f i).val = (a i + c).val := by
+  have hlt : ∀ i, (a i + c).val < n := by
     intro i
-    simp only [hfdef]
-  have hpf : IsParkingFunction n f := by
-    rw [isParkingFunction_iff_card_filter_le]
-    intro k
-    by_contra hcon
-    have hcard_le : (Finset.univ.filter (fun i : Fin n => f i ≤ k)).card ≤ k.val := by
-      omega
-    set t' := n - k.val with ht'def
-    have hklt : k.val < n := k.isLt
-    have ht'1 : 1 ≤ t' := by omega
-    have ht'2 : t' < n + 1 := by omega
-    have hsub : Finset.univ.filter (fun i : Fin n => ¬ f i ≤ k)
-        ⊆ Finset.univ.filter (fun i => n + 1 ≤ (a i + c).val + t') := by
-      intro i hi
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-      have h1 : k.val < (f i).val := by
-        have hlen : ¬ (f i).val ≤ k.val := by
-          intro hle
-          exact hi (Fin.le_def.mpr hle)
-        omega
-      have h2 : k.val < (a i + c).val := by
-        rw [← hfv i]
-        exact h1
-      omega
-    have huniv : (Finset.univ : Finset (Fin n)).card = n := by
-      rw [Finset.card_univ, Fintype.card_fin]
-    have hcompl : (Finset.univ.filter (fun i : Fin n => f i ≤ k)).card
-        + (Finset.univ.filter (fun i : Fin n => ¬ f i ≤ k)).card = n := by
-      have h := Finset.card_filter_add_card_filter_not
-        (s := (Finset.univ : Finset (Fin n))) (fun i : Fin n => f i ≤ k)
-      rw [huniv] at h
-      exact h
-    have hm : t'
-        ≤ (Finset.univ.filter (fun i => n + 1 ≤ (a i + c).val + t')).card := by
-      have h1 := Finset.card_le_card hsub
-      omega
-    have hwrapt := hwrap t' ht'2
-    have e1 : t' * (n + 1)
-        ≤ (Finset.univ.filter (fun i => n + 1 ≤ (a i + c).val + t')).card * (n + 1) :=
-      Nat.mul_le_mul_right _ hm
-    have e2 : t' * (n + 1) = t' * n + t' := by ring
-    have e3 : n * t' = t' * n := mul_comm _ _
-    omega
-  refine ⟨c, f, hpf, ?_⟩
-  funext i
-  change a i + c = ((f i).val : ZMod (n + 1))
-  rw [hfv i]
-  exact (ZMod.natCast_zmod_val _).symm
-
-/-- Shifting a parking function by a nonzero constant strictly increases
-the total lifted weight. -/
-private theorem sum_lt_of_shift (n : ℕ) (f₁ f₂ : Fin n → Fin n)
-    (h₁ : IsParkingFunction n f₁) (d : ZMod (n + 1)) (hd : d ≠ 0)
-    (h : ∀ i, ((f₂ i).val : ZMod (n + 1)) = ((f₁ i).val : ZMod (n + 1)) + d) :
-    (∑ i, (f₁ i).val) < ∑ i, (f₂ i).val := by
-  set t := d.val with htdef
-  have ht2 : t < n + 1 := ZMod.val_lt d
-  have ht1 : 1 ≤ t := by
-    have hne : d.val ≠ 0 := fun hz => hd ((ZMod.val_eq_zero d).mp hz)
-    omega
-  have hpt : ∀ i, (f₂ i).val = ((f₁ i).val + t) % (n + 1) := by
-    intro i
-    have gi := h i
-    have hvd : d = ((t : ℕ) : ZMod (n + 1)) := (ZMod.natCast_zmod_val d).symm
-    have lhs : (((f₂ i).val : ZMod (n + 1))).val = (f₂ i).val :=
-      ZMod.val_natCast_of_lt (by have hlt := (f₂ i).isLt; omega)
-    have rhs : (((f₁ i).val : ZMod (n + 1)) + ((t : ℕ) : ZMod (n + 1))).val
-        = ((f₁ i).val + t) % (n + 1) := by
-      have h1 := val_add_cast n t ht2 ((f₁ i).val : ZMod (n + 1))
-      rwa [ZMod.val_natCast_of_lt (by have hlt := (f₁ i).isLt; omega)] at h1
-    rw [hvd] at gi
-    have g2 := congrArg ZMod.val gi
-    rw [lhs, rhs] at g2
-    exact g2
-  have hsum : (∑ i, (f₂ i).val)
-      + (Finset.univ.filter (fun i => n + 1 ≤ (f₁ i).val + t)).card * (n + 1)
-      = (∑ i, (f₁ i).val) + n * t :=
-    sum_mod_eq n t (fun i => (f₁ i).val) (fun i => (f₂ i).val)
-      (fun i => by have hlt := (f₁ i).isLt; omega) ht2 hpt
-  have hk0lt : n - t < n := by omega
-  set k₀ : Fin n := ⟨n - t, hk0lt⟩ with hk0def
-  have hk0v : k₀.val = n - t := rfl
-  have hpf1 := ((isParkingFunction_iff_card_filter_le n f₁).mp h₁) k₀
-  have hcompl : (Finset.univ.filter (fun i : Fin n => f₁ i ≤ k₀)).card
-      + (Finset.univ.filter (fun i : Fin n => ¬ f₁ i ≤ k₀)).card = n := by
-    have h := Finset.card_filter_add_card_filter_not
-      (s := (Finset.univ : Finset (Fin n))) (fun i : Fin n => f₁ i ≤ k₀)
-    rw [Finset.card_univ, Fintype.card_fin] at h
-    exact h
-  have hsub : Finset.univ.filter (fun i => n + 1 ≤ (f₁ i).val + t)
-      ⊆ Finset.univ.filter (fun i : Fin n => ¬ f₁ i ≤ k₀) := by
-    intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-    intro hle
-    have hle2 : (f₁ i).val ≤ k₀.val := Fin.le_def.mp hle
-    omega
-  have hm : (Finset.univ.filter (fun i => n + 1 ≤ (f₁ i).val + t)).card ≤ t - 1 := by
-    have h1 := Finset.card_le_card hsub
-    omega
-  have e1 : (Finset.univ.filter (fun i => n + 1 ≤ (f₁ i).val + t)).card * (n + 1)
-      ≤ (t - 1) * (n + 1) := Nat.mul_le_mul_right _ hm
-  have e2 : (t - 1) * (n + 1) = (t - 1) * n + (t - 1) := by ring
-  have e3 : n * t = (t - 1) * n + n := by
-    have hte : t = (t - 1) + 1 := by omega
-    conv_lhs => rw [hte]
-    ring
-  omega
+    have h := hcard n i.pos le_rfl
+    rw [Nat.sub_self, Nat.le_zero, Finset.card_eq_zero, Finset.filter_eq_empty_iff] at h
+    exact not_le.mp (h (Finset.mem_univ i))
+  refine ⟨c, fun i => ⟨_, hlt i⟩, fun k => ?_, funext fun i => (ZMod.natCast_zmod_val _).symm⟩
+  rcases Nat.eq_zero_or_pos k.val with hk | hk
+  · exact (Finset.card_le_univ _).trans (by simp [hk])
+  · exact hcard k hk k.isLt.le
 
 -- Pollak's circle lemma, uniqueness half
 private theorem pollak_unique (n : ℕ) (a : Fin n → ZMod (n + 1))
@@ -251,40 +118,36 @@ private theorem pollak_unique (n : ℕ) (a : Fin n → ZMod (n + 1))
     (h₁ : IsParkingFunction n f₁) (h₂ : IsParkingFunction n f₂)
     (e₁ : shift n a c₁ = emb n f₁) (e₂ : shift n a c₂ = emb n f₂) :
     c₁ = c₂ := by
+  have key : ∀ (c c' : ZMod (n + 1)) (f f' : Fin n → Fin n), IsParkingFunction n f →
+      shift n a c = emb n f → shift n a c' = emb n f' → c ≠ c' →
+      ∑ i, (f i).val < ∑ i, (f' i).val := by
+    intro c c' f f' hf e e' hne
+    have hle : (Finset.univ.filter (fun i => (c - c').val ≤ (f i).val)).card
+        ≤ n - (c - c').val := by
+      rcases lt_or_ge (c - c').val n with h | h
+      · exact hf ⟨_, h⟩
+      · rw [Finset.filter_false_of_mem fun i _ => by omega]
+        exact Nat.zero_le _
+    have hrot : ∀ i, emb n f i - (c - c') = emb n f' i := by
+      intro i
+      rw [← e, ← e']
+      change a i + c - (c - c') = a i + c'
+      abel
+    have h := card_le_and_sum_lt_or n (emb n f) (c - c') (sub_ne_zero.mpr hne)
+    simp only [hrot, val_emb] at h
+    omega
   by_contra hne
-  have hd : c₂ - c₁ ≠ 0 := sub_ne_zero.mpr (Ne.symm hne)
-  have hd2 : c₁ - c₂ ≠ 0 := sub_ne_zero.mpr hne
-  have h12 : ∀ i, ((f₂ i).val : ZMod (n + 1))
-      = ((f₁ i).val : ZMod (n + 1)) + (c₂ - c₁) := by
-    intro i
-    have g₁ : a i + c₁ = ((f₁ i).val : ZMod (n + 1)) := congrFun e₁ i
-    have g₂ : a i + c₂ = ((f₂ i).val : ZMod (n + 1)) := congrFun e₂ i
-    have e : (a i + c₁) + (c₂ - c₁) = a i + c₂ := by abel
-    rw [g₁] at e
-    rw [g₂] at e
-    exact e.symm
-  have h21 : ∀ i, ((f₁ i).val : ZMod (n + 1))
-      = ((f₂ i).val : ZMod (n + 1)) + (c₁ - c₂) := by
-    intro i
-    have g₁ : a i + c₁ = ((f₁ i).val : ZMod (n + 1)) := congrFun e₁ i
-    have g₂ : a i + c₂ = ((f₂ i).val : ZMod (n + 1)) := congrFun e₂ i
-    have e : (a i + c₂) + (c₁ - c₂) = a i + c₁ := by abel
-    rw [g₂] at e
-    rw [g₁] at e
-    exact e.symm
-  have l1 := sum_lt_of_shift n f₁ f₂ h₁ (c₂ - c₁) hd h12
-  have l2 := sum_lt_of_shift n f₂ f₁ h₂ (c₁ - c₂) hd2 h21
-  omega
+  exact lt_asymm (key c₁ c₂ f₁ f₂ h₁ e₁ e₂ hne) (key c₂ c₁ f₂ f₁ h₂ e₂ e₁ (Ne.symm hne))
 
-/-- For `1 ≤ n` and a decidable predicate `P` on circle preference vectors that is invariant
-under rotation (`P (shift n a c) ↔ P a` for all `a` and `c`), the vectors satisfying `P` number
-`n + 1` times the parking functions `f` with `P (emb n f)`. -/
-private theorem card_filter_rotInv (n : ℕ) (hn : 1 ≤ n)
+/-- For a decidable predicate `P` on circle preference vectors that is invariant under rotation
+(`P (shift n a c) ↔ P a` for all `a` and `c`), the vectors satisfying `P` number `n + 1` times
+the parking functions `f` with `P (emb n f)`. -/
+private theorem card_filter_rotInv (n : ℕ)
     (P : (Fin n → ZMod (n + 1)) → Prop) [DecidablePred P]
     (hP : ∀ a c, P (shift n a c) ↔ P a) :
     (Finset.univ.filter P).card
       = ((pfSet n).filter (fun f => P (emb n f))).card * (n + 1) := by
-  choose c f hf using pollak_exists n hn
+  choose c f hf using pollak_exists n
   let e : ↥(Finset.univ.filter P) ≃
       (↥((pfSet n).filter (fun f => P (emb n f))) × ZMod (n + 1)) :=
     { toFun := fun a => (⟨f a.1, Finset.mem_filter.mpr ⟨(mem_pfSet n _).mpr (hf a.1).1, by
@@ -321,117 +184,39 @@ private theorem card_filter_rotInv (n : ℕ) (hn : 1 ≤ n)
   have hcongr := Fintype.card_congr e
   rwa [Fintype.card_prod, Fintype.card_coe, Fintype.card_coe, ZMod.card] at hcongr
 
-/-- Pollak enumeration of parking functions. -/
-private theorem card_pfSet_pos (n : ℕ) (hn : 1 ≤ n) :
-    (pfSet n).card = (n + 1) ^ (n - 1) := by
-  have hcongr := card_filter_rotInv n hn (fun _ => True) (fun _ _ => Iff.rfl)
-  rw [Finset.filter_true, Finset.filter_true, Finset.card_univ, Fintype.card_fun, ZMod.card,
-    Fintype.card_fin] at hcongr
-  have hpow : (n + 1) ^ n = (n + 1) ^ (n - 1) * (n + 1) := by
-    have hnm : n - 1 + 1 = n := by omega
-    calc (n + 1) ^ n = (n + 1) ^ (n - 1 + 1) := by rw [hnm]
-      _ = (n + 1) ^ (n - 1) * (n + 1) := by rw [pow_succ]
-  rw [hpow] at hcongr
-  exact (Nat.mul_right_cancel (Nat.succ_pos _) hcongr).symm
-
+/-- Pollak enumeration of parking functions: for every `n`, there are `(n + 1) ^ (n - 1)` parking
+functions of length `n`. -/
 private theorem card_pfSet (n : ℕ) : (pfSet n).card = (n + 1) ^ (n - 1) := by
-  rcases Nat.eq_zero_or_pos n with rfl | hpos
-  · have hfil : pfSet 0 = Finset.univ := by
-      apply Finset.filter_true_of_mem
-      intro f _ k
-      have h := k.isLt
-      omega
-    rw [hfil, Finset.card_univ, Fintype.card_fun, Fintype.card_fin]
-    simp
-  · exact card_pfSet_pos n hpos
+  have h := card_filter_rotInv n (fun _ => True) (fun _ _ => Iff.rfl)
+  rw [Finset.filter_true, Finset.filter_true, Finset.card_univ, Fintype.card_fun, ZMod.card,
+    Fintype.card_fin] at h
+  refine Nat.mul_right_cancel n.succ_pos (h.symm.trans ?_)
+  cases n with
+  | zero => rfl
+  | succ n => exact pow_succ _ _
 
-/-- Parking functions with two prescribed equal coordinates, general points. -/
-private theorem card_diag_aux (n : ℕ) (hn : 2 ≤ n) (z0 z1 : Fin n)
-    (hz0 : z0.val = 0) (hz1 : z1.val = 1) :
-    ((pfSet n).filter (fun f => f z0 = f z1)).card = (n + 1) ^ (n - 2) := by
-  let e2 : ↥(Finset.univ.filter (fun a : Fin n → ZMod (n + 1) => a z0 = a z1)) ≃
-      (Fin (n - 1) → ZMod (n + 1)) :=
-    { toFun := fun p i => p.val ⟨i.val + 1, by
-        have hi := i.isLt
-        omega⟩
-      invFun := fun b => ⟨fun j => b ⟨j.val - 1, by
-        have hj := j.isLt
-        omega⟩, by
-        refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-        have h01 : (⟨z0.val - 1, by omega⟩ : Fin (n - 1))
-            = ⟨z1.val - 1, by omega⟩ := by
-          simp only [Fin.mk.injEq]
-          omega
-        change b ⟨z0.val - 1, by omega⟩ = b ⟨z1.val - 1, by omega⟩
-        rw [h01]⟩
-      left_inv := by
-        rintro ⟨a, ha⟩
-        have ha0 : a z0 = a z1 := (Finset.mem_filter.mp ha).2
-        refine Subtype.ext ?_
-        funext j
-        have hjlt := j.isLt
-        change a ⟨(j.val - 1) + 1, by omega⟩ = a j
-        by_cases hj : j = z0
-        · have h1 : (j.val - 1) + 1 = z1.val := by
-            have hjv : j.val = z0.val := congrArg Fin.val hj
-            rw [hjv, hz0, hz1]
-          rw [show (⟨(j.val - 1) + 1, by omega⟩ : Fin n) = z1 from Fin.ext h1]
-          rw [hj]
-          exact ha0.symm
-        · have h1 : (j.val - 1) + 1 = j.val := by
-            have hjv : j.val ≠ 0 := fun hz => hj (Fin.ext (by rw [hz, hz0]))
-            omega
-          rw [show (⟨(j.val - 1) + 1, by omega⟩ : Fin n) = j from Fin.ext h1]
-      right_inv := by
-        intro b
-        funext i
-        change b ⟨(i.val + 1) - 1, by omega⟩ = b i
-        have h1 : (⟨(i.val + 1) - 1, by omega⟩ : Fin (n - 1)) = i :=
-          Fin.ext (Nat.add_sub_cancel _ _)
-        rw [h1] }
-  have hD1 := card_filter_rotInv n (by omega) (fun a => a z0 = a z1)
-    (fun a c => add_left_inj c)
-  have hemb : ∀ f : Fin n → Fin n, emb n f z0 = emb n f z1 ↔ f z0 = f z1 := by
-    intro f
-    rw [emb, emb, ZMod.natCast_eq_natCast_iff' _ _ (n + 1),
-      Nat.mod_eq_of_lt (by have hlt := (f z0).isLt; omega),
-      Nat.mod_eq_of_lt (by have hlt := (f z1).isLt; omega), Fin.val_inj]
-  rw [Finset.filter_congr (fun f _ => hemb f)] at hD1
-  have hD2 := Fintype.card_congr e2
-  rw [Fintype.card_coe, Fintype.card_fun, ZMod.card, Fintype.card_fin] at hD2
-  have hE : ((pfSet n).filter (fun f => f z0 = f z1)).card * (n + 1)
-      = (n + 1) ^ (n - 1) :=
-    hD1.symm.trans hD2
-  have hpow : (n + 1) ^ (n - 1) = (n + 1) ^ (n - 2) * (n + 1) := by
-    have hn1 : n - 1 = (n - 2) + 1 := by omega
-    conv_lhs => rw [hn1]
-    rw [pow_succ]
-  rw [hpow] at hE
-  exact Nat.mul_right_cancel (Nat.succ_pos _) hE
-
-private theorem card_diag (n : ℕ) (hn : 2 ≤ n) :
-    ((pfSet n).filter
-      (fun f => f (⟨0, by omega⟩ : Fin n) = f (⟨1, by omega⟩ : Fin n))).card
-      = (n + 1) ^ (n - 2) :=
-  card_diag_aux n hn _ _ rfl rfl
+/-- For distinct positions `a` and `b` in `Fin n`, the parking functions `f` with `f a = f b` number
+`(n + 1) ^ (n - 2)`. -/
+private theorem card_diag (n : ℕ) (a b : Fin n) (hab : a ≠ b) :
+    ((pfSet n).filter (fun f => f a = f b)).card = (n + 1) ^ (n - 2) := by
+  have h := card_filter_rotInv n (fun u => u a = u b) (fun _ c => add_left_inj c)
+  simp only [← (ZMod.val_injective (n + 1)).eq_iff (a := emb n _ _), val_emb, Fin.val_inj] at h
+  refine Nat.mul_right_cancel n.succ_pos (h.symm.trans ?_)
+  have hval := Fin.val_ne_of_ne hab
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' (show 2 ≤ n by omega)
+  obtain ⟨j, rfl⟩ := Fin.exists_succAbove_eq hab.symm
+  rw [Finset.card_nbij' (t := Finset.univ) a.removeNth (fun v => a.insertNth (v j) v)]
+  · simp [pow_succ]
+  · simp [Set.MapsTo]
+  · simp [Set.MapsTo]
+  · exact fun u hu => Fin.insertNth_eq_iff.mpr ⟨(Finset.mem_filter.mp hu).2.symm, rfl⟩
+  · exact fun v _ => by simp
 
 -- permutation invariance of the predicate
 private theorem isPF_comp_perm (n : ℕ) (σ : Equiv.Perm (Fin n)) (f : Fin n → Fin n) :
     IsParkingFunction n (f ∘ σ) ↔ IsParkingFunction n f := by
-  unfold IsParkingFunction IsPartialParkingFunction
-  have heq : ∀ k : Fin n, (Finset.univ.filter (fun i => k ≤ (f ∘ σ) i)).card =
-      (Finset.univ.filter (fun i => k ≤ f i)).card := by
-    intro k
-    apply Finset.card_bij (fun i _ => σ i)
-    · intro i hi
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-      exact hi
-    · intro i _ _ _ hxy
-      exact σ.injective hxy
-    · intro j hj
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
-      exact ⟨σ.symm j, by simpa using hj, by simp⟩
-  simp only [heq]
+  refine forall_congr' fun k => ?_
+  rw [Finset.card_equiv σ (t := Finset.univ.filter (fun i => k ≤ f i)) (by simp)]
 
 -- descent predicate for one adjacent pair
 private abbrev descentPair (n : ℕ) (f : Fin n → Fin n) (p : Fin n × Fin n) : Prop :=
@@ -450,61 +235,9 @@ private theorem sum_eq_sum_fiber (n : ℕ) :
         (fun p : Fin n × Fin n => p.2.1 = p.1.1 + 1 ∧ f p.1 > f p.2)).card
       else 0)
     = ∑ p : Fin n × Fin n, (fiber n p).card := by
-  have step1 : ∀ f : Fin n → Fin n,
-      (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.2.1 = p.1.1 + 1 ∧ f p.1 > f p.2)).card
-      = ∑ p : Fin n × Fin n, (if descentPair n f p then 1 else 0) := by
-    intro f
-    have h : (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.2.1 = p.1.1 + 1 ∧ f p.1 > f p.2))
-        = Finset.univ.filter (descentPair n f) := rfl
-    rw [h]
-    exact Finset.card_filter (descentPair n f) Finset.univ
-  calc (∑ f : Fin n → Fin n, if IsParkingFunction n f then
-        (Finset.univ.filter
-          (fun p : Fin n × Fin n => p.2.1 = p.1.1 + 1 ∧ f p.1 > f p.2)).card
-        else 0)
-      = ∑ f ∈ pfSet n, (Finset.univ.filter
-          (fun p : Fin n × Fin n => p.2.1 = p.1.1 + 1 ∧ f p.1 > f p.2)).card := by
-        exact (Finset.sum_filter _ _).symm
-    _ = ∑ f ∈ pfSet n, ∑ p : Fin n × Fin n,
-          (if descentPair n f p then 1 else 0) := by
-        apply Finset.sum_congr rfl
-        intro f _
-        exact step1 f
-    _ = ∑ p : Fin n × Fin n, ∑ f ∈ pfSet n,
-          (if descentPair n f p then 1 else 0) := Finset.sum_comm
-    _ = ∑ p : Fin n × Fin n, (fiber n p).card := by
-        apply Finset.sum_congr rfl
-        intro p _
-        exact (Finset.card_filter (fun f => descentPair n f p) (pfSet n)).symm
-
--- edge case: n ≤ 1, both sides vanish
-private theorem D_eq_zero_of_le_one (n : ℕ) (hn : n ≤ 1) (f : Fin n → Fin n) :
-    (Finset.univ.filter
-      (fun p : Fin n × Fin n => p.2.1 = p.1.1 + 1 ∧ f p.1 > f p.2)).card = 0 := by
-  rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
-  intro p hp
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
-  obtain ⟨h1, _⟩ := hp
-  have h2 := p.1.isLt
-  have h3 := p.2.isLt
-  omega
-
-private theorem lhs_eq_zero_of_le_one (n : ℕ) (hn : n ≤ 1) :
-    (∑ f : Fin n → Fin n, if IsParkingFunction n f then
-      (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.2.1 = p.1.1 + 1 ∧ f p.1 > f p.2)).card
-      else 0) = 0 := by
-  apply Finset.sum_eq_zero
-  intro f _
-  have hD := D_eq_zero_of_le_one n hn f
-  simp [hD]
-
-private theorem rhs_eq_zero_of_le_one (n : ℕ) (hn : n ≤ 1) :
-    Nat.choose n 2 * (n + 1) ^ (n - 2) = 0 := by
-  have h : Nat.choose n 2 = 0 := Nat.choose_eq_zero_of_lt (by omega)
-  rw [h, Nat.zero_mul]
+  rw [← Finset.sum_filter]
+  exact Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow
+    (s := pfSet n) (t := Finset.univ) (descentPair n)
 
 -- membership in a fiber, unfolded
 private theorem mem_fiber (n : ℕ) (p : Fin n × Fin n) (f : Fin n → Fin n) :
@@ -567,24 +300,20 @@ private theorem fiber_eq_of_adj (n : ℕ) (hn : 2 ≤ n) (p : Fin n × Fin n)
 
 -- the adjacent pairs are exactly n - 1 in number
 private theorem card_adjPairs (n : ℕ) : (adjPairs n).card = n - 1 := by
-  let toF : ↥(adjPairs n) → Fin (n - 1) := fun p => ⟨p.1.1.1, by
-    have hadj := (Finset.mem_filter.mp p.2).2
-    have hlt := p.1.2.isLt
-    omega⟩
-  let invF : Fin (n - 1) → ↥(adjPairs n) := fun i =>
-    ⟨((⟨i.1, by have hlt := i.isLt; omega⟩ : Fin n),
-      (⟨i.1 + 1, by have hlt := i.isLt; omega⟩ : Fin n)), by
-      simp only [adjPairs, Finset.mem_filter, Finset.mem_univ, true_and]⟩
-  have hleft : ∀ i, toF (invF i) = i := fun i => Fin.ext rfl
-  have hright : ∀ p : ↥(adjPairs n), invF (toF p) = p := by
-    intro p
-    apply Subtype.ext
-    have hadj := (Finset.mem_filter.mp p.2).2
-    refine Prod.ext (Fin.ext rfl) (Fin.ext hadj.symm)
-  have h : Fintype.card ↥(adjPairs n) = Fintype.card (Fin (n - 1)) :=
-    Fintype.card_congr ⟨toF, invF, hright, hleft⟩
-  rw [Fintype.card_coe, Fintype.card_fin] at h
-  exact h
+  cases n with
+  | zero => rfl
+  | succ n =>
+    have h : adjPairs (n + 1) = Finset.univ.image fun i : Fin n => (i.castSucc, i.succ) := by
+      ext ⟨a, b⟩
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+      constructor
+      · intro h
+        exact ⟨⟨a, by omega⟩, Prod.ext rfl (Fin.ext h.symm)⟩
+      · rintro ⟨i, hi⟩
+        cases hi
+        rfl
+    rw [h, Finset.card_image_of_injective _ fun i j hij =>
+      Fin.succ_injective n (congrArg Prod.snd hij), Finset.card_fin, Nat.add_sub_cancel]
 
 -- swapping two positions exchanges strict comparisons
 private theorem card_swap_lt_gt (n : ℕ) (a b : Fin n) :
@@ -604,41 +333,14 @@ private theorem card_partition (n : ℕ) (a b : Fin n) :
       = ((pfSet n).filter (fun f => f a < f b)).card
       + ((pfSet n).filter (fun f => f a = f b)).card
       + ((pfSet n).filter (fun f => f a > f b)).card := by
-  have h1 := Finset.card_filter_add_card_filter_not
-    (s := pfSet n) (fun f : Fin n → Fin n => f a < f b)
-  have h2 : (Finset.filter (fun f : Fin n → Fin n => ¬ f a < f b) (pfSet n)).card
-      = ((pfSet n).filter (fun f => f a = f b)).card
-      + ((pfSet n).filter (fun f => f a > f b)).card := by
-    have heq : (Finset.filter (fun f : Fin n → Fin n => ¬ f a < f b) (pfSet n))
-        = ((pfSet n).filter (fun f => f a = f b))
-          ∪ ((pfSet n).filter (fun f => f a > f b)) := by
-      ext f
-      simp only [Finset.mem_filter, Finset.mem_union]
-      constructor
-      · rintro ⟨hmem, hneg⟩
-        rcases eq_or_lt_of_le (not_lt.mp hneg) with he | hl
-        · exact Or.inl ⟨hmem, he.symm⟩
-        · exact Or.inr ⟨hmem, hl⟩
-      · rintro (⟨hmem, he⟩ | ⟨hmem, hl⟩)
-        · exact ⟨hmem, by simp [he]⟩
-        · exact ⟨hmem, fun hlt => lt_irrefl _ (lt_trans hlt hl)⟩
-    rw [heq]
-    apply Finset.card_union_of_disjoint
-    rw [Finset.disjoint_filter]
-    intro f _ heq hgt
-    rw [heq] at hgt
-    exact lt_irrefl _ hgt
-  omega
+  simp only [Finset.card_eq_sum_ones, Finset.sum_filter, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun f _ => ?_
+  grind
 
 -- arithmetic: twice C(n,2) is n * (n - 1)
 private theorem two_mul_choose_two (n : ℕ) : 2 * Nat.choose n 2 = n * (n - 1) := by
   rw [Nat.choose_two_right]
   exact Nat.mul_div_cancel' (even_iff_two_dvd.mp (Nat.even_mul_pred_self n))
-
--- membership in pfSet, unfolded
-private theorem mem_pfFinset (n : ℕ) (f : Fin n → Fin n) :
-    f ∈ pfSet n ↔ IsParkingFunction n f :=
-  mem_pfSet n f
 
 -- the base fiber is the strict-descent set at (0, 1)
 private theorem fiber_base_eq_Gt (n : ℕ) (hn : 2 ≤ n) :
@@ -705,7 +407,7 @@ private theorem total_descents_aux (n : ℕ) (hn : 2 ≤ n) :
   have hLG : L = G := card_swap_lt_gt n _ _
   have hpart : (pfSet n).card = L + E + G := card_partition n _ _
   have hTot : (pfSet n).card = (n + 1) ^ (n - 1) := card_pfSet n
-  have hE : E = X := card_diag n hn
+  have hE : E = X := card_diag n _ _ (by simp)
   have hpow : (n + 1) ^ (n - 1) = n * X + X := by
     have h1 : n - 1 = (n - 2) + 1 := by omega
     rw [h1, pow_succ', ← hX]
@@ -748,9 +450,9 @@ theorem total_descents_over_parking_functions (n : ℕ) :
           p.2.1 = p.1.1 + 1 ∧ f p.1 > f p.2).card
       else 0) =
     Nat.choose n 2 * (n + 1) ^ (n - 2) := by
-  rcases lt_or_ge n 2 with h | h
-  · have h1 : n ≤ 1 := by omega
-    rw [lhs_eq_zero_of_le_one n h1, rhs_eq_zero_of_le_one n h1]
-  · exact total_descents_aux n h
+  obtain _ | _ | n := n
+  · decide
+  · decide
+  · exact total_descents_aux (n + 2) (by omega)
 
 end MetaMathlibExt

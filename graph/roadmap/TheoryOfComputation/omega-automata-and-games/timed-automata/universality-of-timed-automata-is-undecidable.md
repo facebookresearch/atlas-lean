@@ -15,7 +15,7 @@ taking for $\mathcal{A}_1$ an automaton that accepts every timed word.
 ## Depends on
 
 - [Timed Büchi automata and timed regular languages](timed-buchi-automata.md)
-- [Timed words and timed languages](timed-words-and-timed-languages.md)
+- [Timed word](timed-words/timed-word.md)
 
 ## Proof depends on
 

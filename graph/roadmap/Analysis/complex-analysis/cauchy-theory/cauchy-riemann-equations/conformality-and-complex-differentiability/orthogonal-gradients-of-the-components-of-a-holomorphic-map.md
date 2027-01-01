@@ -19,7 +19,7 @@ $$
 
 ## Sources
 
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=12), MAT 205A, revision of May 14, 2020, §3.2, displayed gradient calculation immediately after Lemma 2 and Exercise 3, printed p. 9; the Cauchy–Riemann equations are on pp. 7–8.
+- Dan Romik, *Complex Analysis Lecture Notes*, MAT 205A, revision of May 14, 2020, §3.2, displayed gradient calculation immediately after Lemma 2 and Exercise 3, printed p. 9; the Cauchy–Riemann equations are on pp. 7–8.
 
 ## Related topics
 

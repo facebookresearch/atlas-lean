@@ -98,47 +98,17 @@ private abbrev samplePoint {k : ℕ} (s : PolygonSample k) : Fin k → ℂ := s.
 private def torusCone (k : ℕ) : PointedCone ℝ (Distances k) :=
   PointedCone.hull ℝ (Set.range fun s : PolygonSample k => planeDistances (samplePoint s))
 
-private def crossDistances {k : ℕ} (x y : Fin k → ℝ) : Distances k :=
-  fun e => (x e.val.1 - x e.val.2) * (y e.val.1 - y e.val.2)
+/-- For two real functions on the same finite vertex set, multiply their differences
+along each edge pointwise. -/
+private def crossDistances {k : ℕ} : (Fin k → ℝ) →ₗ[ℝ] (Fin k → ℝ) →ₗ[ℝ] Distances k :=
+  let coord : Fin k → (Fin k → ℝ) →ₗ[ℝ] ℝ := fun i => LinearMap.proj i
+  let δ : (Fin k → ℝ) →ₗ[ℝ] Distances k :=
+    LinearMap.pi fun e : Edge k => coord e.val.1 - coord e.val.2
+  (LinearMap.mul ℝ (Distances k)).compl₁₂ δ δ
 
 private def distanceForm {k : ℕ} (f : Distances k →ₗ[ℝ] ℝ) :
-    LinearMap.BilinForm ℝ (Fin k → ℝ) where
-  toFun x :=
-    { toFun := fun y => f (crossDistances x y)
-      map_add' := by
-        intro y z
-        rw [← map_add]
-        congr 1
-        ext e
-        simp only [crossDistances, Pi.add_apply]
-        ring
-      map_smul' := by
-        intro a y
-        rw [← map_smul]
-        congr 1
-        ext e
-        simp only [crossDistances, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
-        ring }
-  map_add' := by
-    intro x y
-    apply LinearMap.ext
-    intro z
-    change f (crossDistances (x + y) z) = f (crossDistances x z) + f (crossDistances y z)
-    rw [← map_add]
-    congr 1
-    ext e
-    simp only [crossDistances, Pi.add_apply]
-    ring
-  map_smul' := by
-    intro a x
-    apply LinearMap.ext
-    intro y
-    change f (crossDistances (a • x) y) = a * f (crossDistances x y)
-    rw [← smul_eq_mul, ← map_smul]
-    congr 1
-    ext e
-    simp only [crossDistances, Pi.smul_apply, smul_eq_mul]
-    ring
+    LinearMap.BilinForm ℝ (Fin k → ℝ) :=
+  crossDistances.compr₂ f
 
 private theorem distanceForm_self {k : ℕ} (f : Distances k →ₗ[ℝ] ℝ) (x : Fin k → ℝ) :
     distanceForm f x x = f (lineDistances x) := by
@@ -162,57 +132,31 @@ private theorem crossDistances_single {k : ℕ} (e : Edge k) :
   classical
   ext b
   have he : e.val.1 ≠ e.val.2 := ne_of_lt e.property
-  have hb : b.val.1 ≠ b.val.2 := ne_of_lt b.property
+  by_cases hbe : b = e
+  · subst b
+    simp [crossDistances, he, he.symm]
+  rw [Pi.neg_apply, Pi.single_eq_of_ne hbe, neg_zero]
   by_cases h₁ : b.val.1 = e.val.1
-  · by_cases h₂ : b.val.2 = e.val.2
-    · have hbe : b = e := Subtype.ext (Prod.ext h₁ h₂)
-      subst b
-      simp [crossDistances, he, he.symm]
-    · have hbe : b ≠ e := fun h => h₂ (congrArg (fun a : Edge k => a.val.2) h)
-      have h₃ : b.val.2 ≠ e.val.1 := by simpa [h₁] using hb.symm
-      simp [crossDistances, h₁, h₂, h₃, hbe, he]
-  · by_cases h₂ : b.val.2 = e.val.1
-    · have h₃ : b.val.1 ≠ e.val.2 := by
-        intro h₃
-        have := b.property
-        rw [h₂, h₃] at this
-        exact (lt_asymm this e.property)
-      have hbe : b ≠ e := fun h => h₁ (congrArg (fun a : Edge k => a.val.1) h)
-      simp [crossDistances, h₁, h₂, h₃, hbe, he]
-    · have hbe : b ≠ e := fun h => h₁ (congrArg (fun a : Edge k => a.val.1) h)
-      simp [crossDistances, Pi.single_apply, h₁, h₂, hbe]
+  · have h₂ : b.val.2 ≠ e.val.2 := fun h => hbe (Subtype.ext (Prod.ext h₁ h))
+    simp [crossDistances, h₁, h₂, he]
+  by_cases h₂ : b.val.2 = e.val.1
+  · have h₃ := ((b.property.trans_eq h₂).trans e.property).ne
+    simp [crossDistances, h₂, h₃, he]
+  simp [crossDistances, Pi.single_apply, h₁, h₂]
 
 private theorem functional_eq_zero {k : ℕ} (f : Distances k →ₗ[ℝ] ℝ)
     (hf : ∀ x, f (lineDistances x) = 0) : f = 0 := by
   classical
-  have hB : distanceForm f = 0 := by
-    apply LinearMap.ext
-    intro x
-    apply LinearMap.ext
-    intro y
-    have hxy := hf (x + y)
-    rw [← distanceForm_self] at hxy
-    simp only [map_add, LinearMap.add_apply] at hxy
-    have hsym : distanceForm f y x = distanceForm f x y := (distanceForm_symm f).eq y x
-    rw [distanceForm_self, distanceForm_self, hf, hf, hsym] at hxy
-    change distanceForm f x y = 0
-    exact add_self_eq_zero.mp (by simpa only [zero_add, add_zero] using hxy)
-  have hs (e : Edge k) : f (Pi.single e 1) = 0 := by
-    have h := LinearMap.congr_fun (LinearMap.congr_fun hB
-      (Pi.single e.val.1 1)) (Pi.single e.val.2 1)
-    change f (crossDistances _ _) = 0 at h
-    rw [crossDistances_single, map_neg] at h
-    exact neg_eq_zero.mp h
-  apply LinearMap.ext
-  intro a
-  rw [LinearMap.pi_apply_eq_sum_univ]
-  change (∑ e, a e • f (fun j => if e = j then 1 else 0)) = 0
-  apply Finset.sum_eq_zero
-  intro e he
-  have hh : (fun j => if e = j then (1 : ℝ) else 0) = Pi.single e 1 := by
-    ext j
-    simp [Pi.single_apply, eq_comm]
-  rw [hh, hs, smul_zero]
+  have hB : distanceForm f = 0 :=
+    LinearMap.BilinForm.ext_of_isSymm (LinearMap.BilinForm.isSymm_iff.mpr (distanceForm_symm f))
+      LinearMap.BilinForm.isSymm_zero fun x => (distanceForm_self f x).trans (hf x)
+  refine (Pi.basisFun ℝ (Edge k)).ext fun e => ?_
+  rw [Pi.basisFun_apply, LinearMap.zero_apply]
+  have h := LinearMap.congr_fun (LinearMap.congr_fun hB
+    (Pi.single e.val.1 1)) (Pi.single e.val.2 1)
+  change f (crossDistances _ _) = 0 at h
+  rw [crossDistances_single, map_neg] at h
+  exact neg_eq_zero.mp h
 
 private theorem rationalCircle_mem {k : ℕ} (q : Fin k → ℚ) {r : ℝ} (hr : 0 < r) :
     planeDistances (fun i => (r : ℂ) * Complex.exp (2 * Real.pi * (q i : ℂ) * Complex.I)) ∈
@@ -297,16 +241,6 @@ private theorem lineDistances_mem_closure {k : ℕ} (a : Fin k → ℝ) :
       circle_mem_closure (fun i => t * a i) (inv_pos.mpr hp)
   exact isClosed_closure.mem_of_tendsto ht hm
 
-private theorem linearMap_pi {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (f : (ι → ℝ) →ₗ[ℝ] ℝ) (x : ι → ℝ) :
-    f x = ∑ i, x i * f (Pi.single i 1) := by
-  rw [LinearMap.pi_apply_eq_sum_univ]
-  apply Finset.sum_congr rfl
-  intro i hi
-  congr 2
-  ext j
-  simp [Pi.single_apply, eq_comm]
-
 private theorem coordinate_span {k d : ℕ} (p : Fin k → EuclideanSpace ℝ (Fin d))
     (hp : AffineIndependent ℝ p) :
     Submodule.span ℝ (insert (1 : Fin k → ℝ)
@@ -316,26 +250,21 @@ private theorem coordinate_span {k d : ℕ} (p : Fin k → EuclideanSpace ℝ (F
   obtain ⟨f, hf, hker⟩ := (Submodule.span ℝ
     (insert (1 : Fin k → ℝ) (Set.range fun j : Fin d => fun i => p i j))).exists_le_ker_of_lt_top
       (lt_top_iff_ne_top.mpr h)
-  let w : Fin k → ℝ := fun i => f (Pi.single i 1)
+  let w : Fin k → ℝ := fun i => f (Pi.basisFun ℝ (Fin k) i)
+  have eval (x : Fin k → ℝ) : ∑ i, w i * x i = f x := by
+    simpa only [map_sum, map_smul, Pi.basisFun_repr, smul_eq_mul, w, mul_comm] using
+      congrArg f ((Pi.basisFun ℝ (Fin k)).sum_repr x)
   have hsum : ∑ i, w i = 0 := by
-    have hz := hker (Submodule.subset_span (Set.mem_insert _ _))
-    change f 1 = 0 at hz
-    rw [linearMap_pi] at hz
-    simpa [w] using hz
+    have hz : f 1 = 0 := hker (Submodule.subset_span (Set.mem_insert _ _))
+    simpa using (eval 1).trans hz
   have hvec : ∑ i, w i • p i = 0 := by
     ext j
-    have hz := hker (Submodule.subset_span (Set.mem_insert_of_mem _ (Set.mem_range_self j)))
-    change f (fun i => p i j) = 0 at hz
-    rw [linearMap_pi] at hz
-    simpa [w, mul_comm] using hz
-  have hw (i : Fin k) : w i = 0 :=
-    hp.eq_zero_of_sum_eq_zero hsum hvec i (Finset.mem_univ i)
+    have hz : f (fun i => p i j) = 0 :=
+      hker (Submodule.subset_span (Set.mem_insert_of_mem _ (Set.mem_range_self j)))
+    simpa using (eval (fun i => p i j)).trans hz
   apply hf
-  apply LinearMap.ext
-  intro x
-  rw [linearMap_pi]
-  change (∑ i, x i * w i) = 0
-  simp [hw]
+  exact (Pi.basisFun ℝ (Fin k)).ext fun i =>
+    hp.eq_zero_of_sum_eq_zero hsum hvec i (Finset.mem_univ i)
 
 private def spaceDistances {k d : ℕ} (p : Fin k → EuclideanSpace ℝ (Fin d)) : Distances k :=
   fun e => dist (p e.val.1) (p e.val.2) ^ 2
@@ -350,42 +279,25 @@ private theorem functional_strict {k d : ℕ} (p : Fin k → EuclideanSpace ℝ 
     (hp : AffineIndependent ℝ p) (f : Distances k →ₗ[ℝ] ℝ)
     (hf : ∀ x : Fin k → ℝ, 0 ≤ f (lineDistances x)) (hne : f ≠ 0) :
     0 < f (spaceDistances p) := by
-  have hnon : 0 ≤ f (spaceDistances p) := by
-    rw [spaceDistances_sum, map_sum]
-    exact Finset.sum_nonneg fun _ _ => hf _
-  by_contra hh
-  have hz : f (spaceDistances p) = 0 := le_antisymm (le_of_not_gt hh) hnon
-  have hzj (j : Fin d) : f (lineDistances (fun i => p i j)) = 0 := by
-    rw [spaceDistances_sum, map_sum] at hz
-    exact (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hf (fun i => p i j))).mp hz
-      j (Finset.mem_univ j)
-  have hpos : ∀ x, 0 ≤ distanceForm f x x := by
-    intro x
-    rw [distanceForm_self]
-    exact hf x
-  have hone : (1 : Fin k → ℝ) ∈ LinearMap.ker (distanceForm f) := by
-    apply ((distanceForm f).apply_apply_same_eq_zero_iff hpos (distanceForm_symm f)).mp
-    rw [distanceForm_self]
-    have : lineDistances (1 : Fin k → ℝ) = 0 := by ext e; simp [lineDistances]
-    rw [this, map_zero]
-  have hcoord (j : Fin d) : (fun i => p i j) ∈ LinearMap.ker (distanceForm f) := by
-    apply ((distanceForm f).apply_apply_same_eq_zero_iff hpos (distanceForm_symm f)).mp
-    rw [distanceForm_self]
-    exact hzj j
+  rw [spaceDistances_sum, map_sum]
+  have hnon (j : Fin d) (_ : j ∈ Finset.univ) := hf (fun i => p i j)
+  refine (Finset.sum_nonneg hnon).lt_of_ne fun hz => hne ?_
+  have hzj := (Finset.sum_eq_zero_iff_of_nonneg hnon).mp hz.symm
+  have hpos (x) : 0 ≤ distanceForm f x x := by rw [distanceForm_self]; exact hf x
+  have hker (x) : f (lineDistances x) = 0 ↔ x ∈ LinearMap.ker (distanceForm f) := by
+    rw [← distanceForm_self]
+    exact (distanceForm f).apply_apply_same_eq_zero_iff hpos (distanceForm_symm f)
   have hk : LinearMap.ker (distanceForm f) = ⊤ := by
     apply top_unique
     rw [← coordinate_span p hp]
     apply Submodule.span_le.mpr
-    rintro x (rfl | ⟨j, rfl⟩)
-    · exact hone
-    · exact hcoord j
-  apply hne
-  apply functional_eq_zero
-  intro x
-  rw [← distanceForm_self]
-  have hx : x ∈ LinearMap.ker (distanceForm f) := by rw [hk]; trivial
-  have hxe : distanceForm f x = 0 := hx
-  rw [hxe, LinearMap.zero_apply]
+    intro x hx
+    apply (hker x).mp
+    rcases hx with rfl | ⟨j, rfl⟩
+    · have : lineDistances (1 : Fin k → ℝ) = 0 := by ext e; simp [lineDistances]
+      rw [this, map_zero]
+    · exact hzj j (Finset.mem_univ j)
+  exact functional_eq_zero f fun x => (hker x).mpr (by rw [hk]; trivial)
 
 private theorem torusCone_span (k : ℕ) :
     Submodule.span ℝ (torusCone k : Set (Distances k)) = ⊤ := by
@@ -458,14 +370,6 @@ private theorem planeDistances_scaledSample {k : ℕ} (s : PolygonSample k) (a :
     Real.norm_of_nonneg (Real.sqrt_nonneg a), Real.sq_sqrt ha.le]
   rw [dist_eq_norm]
 
-private theorem sum_sample_scale {k : ℕ} (l : List (PolygonSample k)) (a : ℝ) (ha : 0 < a) :
-    ((l.map fun s => scaledSample s a ha).map fun s => planeDistances (samplePoint s)).sum =
-      a • (l.map fun s => planeDistances (samplePoint s)).sum := by
-  induction l with
-  | nil => simp
-  | cons s l ih =>
-    simp only [List.map_cons, List.sum_cons, planeDistances_scaledSample, smul_add, ih]
-
 private theorem samples_of_mem {k : ℕ} {D : Distances k} (hD : D ∈ torusCone k) :
     ∃ l : List (PolygonSample k), (l.map fun s => planeDistances (samplePoint s)).sum = D := by
   change D ∈ Submodule.span {a : ℝ // 0 ≤ a}
@@ -486,8 +390,9 @@ private theorem samples_of_mem {k : ℕ} {D : Distances k} (hD : D ∈ torusCone
       change (0 : Distances k) = (a : ℝ) • x
       rw [← ha, zero_smul]
     · refine ⟨l.map (fun s => scaledSample s a ha), ?_⟩
-      rw [sum_sample_scale, hl]
-      rfl
+      change _ = (a : ℝ) • x
+      rw [← hl, List.smul_sum]
+      simp only [List.map_map, Function.comp_def, planeDistances_scaledSample]
 
 private def dummySample (k : ℕ) : PolygonSample k := by
   refine ⟨⟨2, 1, fun _ => 1⟩, le_rfl, zero_lt_one, ?_⟩
@@ -497,18 +402,6 @@ private def dummySample (k : ℕ) : PolygonSample k := by
 private theorem dummySample_distances (k : ℕ) : planeDistances (samplePoint (dummySample k)) = 0 := by
   ext e
   simp [planeDistances, dummySample]
-
-private theorem list_sum_get {α M : Type*} [AddCommMonoid M] (l : List α) (f : α → M) :
-    (∑ j : Fin l.length, f (l.get j)) = (l.map f).sum := by
-  induction l with
-  | nil => simp
-  | cons a l ih => simp [Fin.sum_univ_succ]
-
-private theorem list_sum_eval {ι : Type*} (l : List (ι → ℝ)) (i : ι) :
-    l.sum i = (l.map (fun f => f i)).sum := by
-  induction l with
-  | nil => rfl
-  | cons a l ih => simp only [List.sum_cons, Pi.add_apply, List.map_cons, ih]
 
 private theorem realization {k : ℕ} {D : Distances k} (hD : D ∈ torusCone k) :
     ∃ (n : ℕ) (_ : 0 < n) (m : Fin n → ℕ) (r : Fin n → ℝ)
@@ -539,9 +432,8 @@ private theorem realization {k : ℕ} {D : Distances k} (hD : D ∈ torusCone k)
   · intro e
     rw [EuclideanSpace.dist_sq_eq]
     change (∑ j : Fin l.length, planeDistances (samplePoint (l.get j)) e) = D e
-    rw [list_sum_get l (fun s : PolygonSample k => planeDistances (samplePoint s) e)]
-    have he := congrFun hl e
-    simpa only [list_sum_eval, List.map_map, Function.comp_def] using he
+    rw [← Fin.sum_univ_fun_getElem] at hl
+    simpa only [Finset.sum_apply, List.get_eq_getElem] using congrFun hl e
 
 /-- A finite affinely independent set embeds isometrically into a product of one or more
 regular polygons, each with at least two vertices and positive circumradius. -/

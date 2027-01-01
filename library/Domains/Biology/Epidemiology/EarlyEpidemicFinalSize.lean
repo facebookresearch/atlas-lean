@@ -250,9 +250,6 @@ theorem finalSizeRoot_spec {R : ℝ} (hR : 1 < R) :
 theorem finalSizeRoot_pos {R : ℝ} (hR : 1 < R) : 0 < finalSizeRoot R :=
   (finalSizeRoot_spec hR).1
 
-theorem finalSizeRoot_lt_one {R : ℝ} (hR : 1 < R) : finalSizeRoot R < 1 :=
-  (finalSizeRoot_spec hR).2.1
-
 /-- For `R > 1`, `τ` solves the final-size equation `1 - τ = e^{-R τ}`. -/
 theorem one_sub_finalSizeRoot {R : ℝ} (hR : 1 < R) :
     1 - finalSizeRoot R = Real.exp (-(R * finalSizeRoot R)) := by

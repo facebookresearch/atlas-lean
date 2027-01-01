@@ -4,12 +4,12 @@ Let $R$ be a partially ordered semiring in which $0<1$, adding a fixed scalar pr
 
 ## Idea
 
-Taking a hull adds just what is needed to get a convex superset. If $C$ is already convex it is itself one of the supersets used in the intersection; conversely, a set equal to its hull inherits convexity from the hull.
+Taking a hull adds just what is needed to get a convex superset. If $C$ is already [convex](../convex-sets-in-convex-spaces/closure-under-finite-convex-combinations.md) it is itself one of the supersets used in the intersection; conversely, a set equal to its hull inherits convexity from the hull.
 
 ## Statements
 
 - [The fixed-point criterion for convexity (`Convexity.convexHull_eq_self`)](the-fixed-point-criterion-for-convexity.md)
 
-## In Mathlib
+## Background
 
-- [The convexity predicate tests weights of finite support carried by the set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/Set.lean#L46 "Convexity.IsConvexSet")
+- [Convex hulls](../convex-hulls/README.md)

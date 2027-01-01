@@ -31,5 +31,5 @@ example [Fintype K] (α : LaurentSeries K) (hα : LaurentIsIrrational α)
       α - (laurentInvVar K)⁻¹ = α ^ Fintype.card K := by
   have hx : laurentInvVar K ≠ 0 := HahnSeries.single_ne_zero one_ne_zero
   have h := laurentMobius_sub_identities X 1 0 X (by simp) α hα
-    (by simpa [polyToLaurentInv] using hfix) 0 1 one_ne_zero (by simp) (by simp)
+    (by simpa [polyToLaurentInv] using hfix) 0 1 (by simp) (by simp)
   simpa [polyToLaurentInv, Fintype.card_ne_zero, hx, mul_comm, neg_div] using h

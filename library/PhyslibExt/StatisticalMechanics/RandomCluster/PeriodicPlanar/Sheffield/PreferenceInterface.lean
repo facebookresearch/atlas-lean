@@ -275,53 +275,26 @@ lemma preferenceTriangleOther_ne_self {n m : Nat}
   cases upper <;> fin_cases k <;> simp [preferenceTriangleOther] <;>
     split_ifs <;> simp
 
-private lemma fin_succ_ne_self {n : Nat} (i : Fin n)
-    (h : i.val + 1 < n) : (⟨i.val + 1, h⟩ : Fin n) ≠ i := by
-  intro hi
-  have := congrArg Fin.val hi
-  change i.val + 1 = i.val at this
-  omega
-
-private lemma fin_pred_ne_self {n : Nat} (i : Fin n)
-    (h0 : i.val ≠ 0) (h : i.val - 1 < n) :
-    (⟨i.val - 1, h⟩ : Fin n) ≠ i := by
-  intro hi
-  have := congrArg Fin.val hi
-  change i.val - 1 = i.val at this
-  omega
-
-private lemma fin_self_ne_succ {n : Nat} (i : Fin n)
-    (h : i.val + 1 < n) : i ≠ (⟨i.val + 1, h⟩ : Fin n) :=
-  (fin_succ_ne_self i h).symm
-
-private lemma fin_self_ne_pred {n : Nat} (i : Fin n)
-    (h0 : i.val ≠ 0) (h : i.val - 1 < n) :
-    i ≠ (⟨i.val - 1, h⟩ : Fin n) :=
-  (fin_pred_ne_self i h0 h).symm
-
 lemma preferenceTriangleOther_zero_ne_one {n m : Nat}
     (t : PreferenceTriangle n m) :
     preferenceTriangleOther t 0 ≠ preferenceTriangleOther t 1 := by
   rcases t with ⟨i, j, upper⟩
   cases upper <;> simp [preferenceTriangleOther] <;>
-    split_ifs <;> simp_all [fin_pred_ne_self,
-      fin_self_ne_succ]
+    split_ifs <;> simp [Fin.ext_iff, -Nat.left_eq_add]
 
 lemma preferenceTriangleOther_zero_ne_two {n m : Nat}
     (t : PreferenceTriangle n m) :
     preferenceTriangleOther t 0 ≠ preferenceTriangleOther t 2 := by
   rcases t with ⟨i, j, upper⟩
   cases upper <;> simp [preferenceTriangleOther] <;>
-    split_ifs <;> simp_all [fin_pred_ne_self,
-      fin_self_ne_pred]
+    split_ifs <;> simp [Fin.ext_iff] <;> omega
 
 lemma preferenceTriangleOther_one_ne_two {n m : Nat}
     (t : PreferenceTriangle n m) :
     preferenceTriangleOther t 1 ≠ preferenceTriangleOther t 2 := by
   rcases t with ⟨i, j, upper⟩
   cases upper <;> simp [preferenceTriangleOther] <;>
-    split_ifs <;> simp_all [fin_succ_ne_self,
-      fin_self_ne_pred]
+    split_ifs <;> simp [Fin.ext_iff, -Nat.add_eq_left]
 
 lemma preferenceTriangleOther_injective {n m : Nat}
     (t : PreferenceTriangle n m) :
@@ -351,52 +324,18 @@ lemma preferenceTriangleOther_reciprocal_vertices {n m : Nat}
   all_goals (try split_ifs at hforward)
   all_goals (try simp only [PreferenceInterfaceNode.triangle.injEq] at hforward)
   all_goals subst s
-  · refine ⟨1, ?_, ?_, ?_⟩
-    · have hjm : j.val - 1 + 1 ≠ m := by omega
-      have hj : (⟨j.val - 1 + 1, by omega⟩ : Fin m) = j := by
-        apply Fin.ext
-        dsimp
-        omega
-      simp [preferenceTriangleOther, hjm, hj]
-    · have hj : (⟨j.val - 1, by omega⟩ : Fin m).succ = j.castSucc := by
-        apply Fin.ext
-        dsimp
-        omega
-      simp [preferenceTriangleVertex, preferenceTriangleNext, hj]
-    · have hj : (⟨j.val - 1, by omega⟩ : Fin m).succ = j.castSucc := by
-        apply Fin.ext
-        dsimp
-        omega
-      simp [preferenceTriangleVertex, preferenceTriangleNext, hj]
-  · refine ⟨2, ?_, ?_, ?_⟩
-    · simp [preferenceTriangleOther]
-    · simp [preferenceTriangleVertex, preferenceTriangleNext, Fin.ext_iff]
-    · simp [preferenceTriangleVertex, preferenceTriangleNext, Fin.ext_iff]
-  · refine ⟨0, by simp [preferenceTriangleOther], ?_, ?_⟩ <;>
-      simp [preferenceTriangleVertex, preferenceTriangleNext]
-  · refine ⟨2, by simp [preferenceTriangleOther], ?_, ?_⟩ <;>
-      simp [preferenceTriangleVertex, preferenceTriangleNext]
-  · refine ⟨0, ?_, ?_, ?_⟩
-    · simp [preferenceTriangleOther]
-    · simp [preferenceTriangleVertex, preferenceTriangleNext, Fin.ext_iff]
-    · simp [preferenceTriangleVertex, preferenceTriangleNext, Fin.ext_iff]
-  · refine ⟨1, ?_, ?_, ?_⟩
-    · have hin : i.val - 1 + 1 ≠ n := by omega
-      have hi : (⟨i.val - 1 + 1, by omega⟩ : Fin n) = i := by
-        apply Fin.ext
-        dsimp
-        omega
-      simp [preferenceTriangleOther, hin, hi]
-    · have hi : (⟨i.val - 1, by omega⟩ : Fin n).succ = i.castSucc := by
-        apply Fin.ext
-        dsimp
-        omega
-      simp [preferenceTriangleVertex, preferenceTriangleNext, hi]
-    · have hi : (⟨i.val - 1, by omega⟩ : Fin n).succ = i.castSucc := by
-        apply Fin.ext
-        dsimp
-        omega
-      simp [preferenceTriangleVertex, preferenceTriangleNext, hi]
+  · have hj : j.val - 1 + 1 = j.val := by omega
+    exact ⟨1, by simp [preferenceTriangleOther, preferenceTriangleVertex, preferenceTriangleNext,
+      Fin.ext_iff, hj, j.isLt.ne]⟩
+  · exact ⟨2, by simp [preferenceTriangleOther, preferenceTriangleVertex, preferenceTriangleNext,
+      Fin.ext_iff]⟩
+  · exact ⟨0, by simp [preferenceTriangleOther, preferenceTriangleVertex, preferenceTriangleNext]⟩
+  · exact ⟨2, by simp [preferenceTriangleOther, preferenceTriangleVertex, preferenceTriangleNext]⟩
+  · exact ⟨0, by simp [preferenceTriangleOther, preferenceTriangleVertex, preferenceTriangleNext,
+      Fin.ext_iff]⟩
+  · have hi : i.val - 1 + 1 = i.val := by omega
+    exact ⟨1, by simp [preferenceTriangleOther, preferenceTriangleVertex, preferenceTriangleNext,
+      Fin.ext_iff, hi, i.isLt.ne]⟩
 
 lemma preferenceTriangleOther_reciprocal {n m : Nat}
     (color : PreferenceGridVertex n m → Bool)
@@ -626,27 +565,11 @@ lemma preferenceLeftActiveRows_card {n m : Nat}
     (preferenceLeftActiveRows (n := n) (m := m) color hn).card =
       finBoolTransitionCount
         (preferenceLeftColor (n := n) (m := m) color) := by
-  unfold finBoolTransitionCount
-  unfold preferenceLeftActiveRows
+  unfold finBoolTransitionCount preferenceLeftActiveRows
   rw [Finset.card_filter]
-  apply Finset.sum_congr rfl
-  intro j _hj
-  have hside :
-      preferenceTriangleSideActive color (preferenceLeftTriangle hn j) 2 ↔
-        preferenceLeftColor color j.castSucc ≠
-          preferenceLeftColor color j.succ := by
-    simp only [preferenceTriangleSideActive, preferenceLeftTriangle,
-      preferenceTriangleVertex, preferenceTriangleNext, preferenceLeftColor]
-    constructor <;> exact fun hne heq => hne heq.symm
-  by_cases hs : preferenceTriangleSideActive color
-      (preferenceLeftTriangle hn j) 2
-  · have hne := hside.1 hs
-    simp [hs, hne]
-  · have heq : preferenceLeftColor color j.castSucc =
-        preferenceLeftColor color j.succ := by
-      by_contra hne
-      exact hs (hside.2 hne)
-    simp [hs, heq]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  split_ifs with hactive heq heq
+  exacts [(hactive heq.symm).elim, rfl, rfl, (hactive (Ne.symm heq)).elim]
 
 lemma preferenceInterface_left_odd_degree {n m : Nat}
     (color : PreferenceGridVertex n m → Bool) (hn : 0 < n)
@@ -907,19 +830,12 @@ lemma preferenceTriangleVertex_king_or_eq {n m : Nat}
       KingAdj
         (preferenceGridSite (preferenceTriangleVertex t k))
         (preferenceGridSite (preferenceTriangleVertex t l)) := by
-  rcases t with ⟨i, j, upper⟩
-  cases upper <;> fin_cases k <;> fin_cases l <;>
-    simp only [preferenceTriangleVertex, KingAdj, ne_eq, not_true_eq_false, preferenceGridSite,
-      Fin.val_castSucc, sub_self, Int.natAbs_zero, zero_le, implies_true, and_true, or_false,
-      Bool.false_eq_true, ↓reduceIte, Prod.mk.injEq, Fin.val_succ, Nat.cast_add, Nat.cast_one,
-      Fin.forall_fin_two, sub_add_cancel_left, Int.reduceNeg, IsUnit.neg_iff, isUnit_one,
-      Int.natAbs_of_isUnit, Std.le_refl, and_self, add_sub_cancel_left, true_and]
-  all_goals
-    right
-    intro h
-    have h0 := congrFun h (0 : Fin 2)
-    have h1 := congrFun h (1 : Fin 2)
-    simp [preferenceGridSite] at h0 h1
+  have hcyclic : ∀ i j : Fin 3, i = j ∨ preferenceTriangleNext i = j ∨
+      preferenceTriangleNext j = i := by decide
+  rcases hcyclic k l with rfl | rfl | rfl
+  · exact Or.inl rfl
+  · exact Or.inr (preferenceTriangleSide_king t k)
+  · exact Or.inr (preferenceTriangleSide_king t l).symm
 
 lemma preferenceTriangleSideTrue_king_or_eq {n m : Nat}
     (color : PreferenceGridVertex n m → Bool)

@@ -145,14 +145,6 @@ theorem gd_linear_rate_of_pl {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
     rw [hpow]
     linarith [hstep, hmul]
 
-private theorem gd_onestep {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {f : E → ℝ} {g : E → E} {L μ : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L)
-    (hsmooth : ∀ x y, f y ≤ f x + @inner ℝ E _ (g x) (y - x) + (L / 2) * ‖y - x‖ ^ 2)
-    (hstrong : ∀ x y, f x + @inner ℝ E _ (g x) (y - x) + (μ / 2) * ‖y - x‖ ^ 2 ≤ f y)
-    (xstar : E) (x : E) :
-    f (x - (L⁻¹ : ℝ) • g x) - f xstar ≤ (1 - μ / L) * (f x - f xstar) := by
-  exact gd_onestep_of_pl hμ hμL hsmooth xstar (gd_pl_ineq hμ hstrong xstar) x
-
 /-- Linear convergence of gradient descent: if `f` has an `L`-Lipschitz
 gradient (the quadratic upper bound) and is `μ`-strongly convex (the
 quadratic lower bound), with `0 < μ ≤ L`, then gradient descent with

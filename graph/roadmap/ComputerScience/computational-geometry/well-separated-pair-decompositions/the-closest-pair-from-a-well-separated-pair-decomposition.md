@@ -5,6 +5,7 @@ Let $P$ be a set of $n \ge 2$ points in $\mathbb{R}^d$ and let $s > 2$. Take any
 ## Depends on
 
 - [Well-separated pair decomposition](well-separated-pair-decomposition.md)
+- [Distinct unordered cross-pairs](distinct-unordered-cross-pairs.md)
 
 ## Proof depends on
 

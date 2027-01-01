@@ -23,6 +23,8 @@ For composable morphisms `f : A → B` and `g : B → D` in an abelian category,
 monic, the cokernels form the short exact sequence
 `cokernel f → cokernel (f ≫ g) → cokernel g`. Its maps and exactness come from
 Mathlib's kernel/cokernel composition sequence. No monicity of `f` or projectivity is needed.
+The sequence itself and the interval quotient functor need only zero morphisms and cokernels;
+short exactness uses the abelian structure.
 
 This quotient sequence supplies the interval short exact sequences of a monomorphic diagram
 of cochain complexes. Their cohomology boundaries give the spectral-object connecting maps.
@@ -41,7 +43,9 @@ universe u v
 
 namespace CategoryTheory.Abelian
 
-variable {C : Type u} [Category.{v} C] [Abelian C]
+section Cokernels
+
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasCokernels C]
 
 /-- For a commutative triangle `f ≫ g = h`, the quotient maps give
 `cokernel f → cokernel h → cokernel g`. The middle object is the cokernel of the given
@@ -56,6 +60,12 @@ def cokernelTriangleSequence {A B D : C} (f : A ⟶ B) (g : B ⟶ D) (h : A ⟶ 
       simp only [Category.assoc, cokernel.map, cokernel.π_desc_assoc, cokernel.π_desc,
         Category.id_comp, cokernel.condition, comp_zero])
 
+end Cokernels
+
+section ShortExact
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+
 /-- A commutative triangle `f ≫ g = h` with `g` monic gives the short exact sequence
 of the three cokernels. Neither `f` nor the specified composite is assumed monic. -/
 theorem cokernelTriangleSequence_shortExact {A B D : C}
@@ -64,17 +74,22 @@ theorem cokernelTriangleSequence_shortExact {A B D : C}
   subst h
   exact CategoryTheory.cokernelCompShortComplex_shortExact f g
 
+end ShortExact
+
 end CategoryTheory.Abelian
 
 namespace CategoryTheory.Abelian.SpectralObject
 
 universe uI vI
 
-variable {C : Type u} [Category.{v} C] [Abelian C]
+section Cokernels
+
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasCokernels C]
   {ι : Type uI} [Category.{vI} ι]
 
-/-- A diagram in an abelian category assigns to every interval arrow its quotient object.
-A commuting square of interval arrows induces the canonical map of cokernels. -/
+/-- A diagram in a category with zero morphisms and cokernels assigns to every interval
+arrow its quotient object. A commuting square of interval arrows induces the canonical map
+of cokernels. -/
 def intervalQuotientFunctor (F : ι ⥤ C) : ComposableArrows ι 1 ⥤ C where
   obj S := cokernel (F.map S.hom)
   map {S T} φ := cokernel.map (F.map S.hom) (F.map T.hom)
@@ -114,6 +129,13 @@ def intervalQuotientSequence (F : ι ⥤ C) (S : ComposableArrows ι 2) : ShortC
     (F.map (S.map' 0 1)) (F.map (S.map' 1 2)) (F.map (S.map' 0 2))
     ((F.map_comp _ _).symm.trans (F.congr_map (S.map'_comp 0 1 2).symm))
 
+end Cokernels
+
+section ShortExact
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+  {ι : Type uI} [Category.{vI} ι]
+
 /-- If all arrows of a diagram are mapped to monomorphisms, its interval quotient sequence
 is short exact for every composable pair. -/
 theorem intervalQuotientSequence_shortExact (F : ι ⥤ C)
@@ -121,6 +143,13 @@ theorem intervalQuotientSequence_shortExact (F : ι ⥤ C)
     (S : ComposableArrows ι 2) : (intervalQuotientSequence F S).ShortExact := by
   let instMonoSecondInterval : Mono (F.map (S.map' 1 2)) := hMono _
   exact Abelian.cokernelTriangleSequence_shortExact _ _ _ _
+
+end ShortExact
+
+section Cokernels
+
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasCokernels C]
+  {ι : Type uI} [Category.{vI} ι]
 
 /-- A morphism of composable pairs gives the corresponding morphism between their quotient
 sequences. The three components are canonical cokernel maps. -/
@@ -181,11 +210,13 @@ theorem intervalQuotientSequence_g (F : ι ⥤ C) (S : ComposableArrows ι 2) :
     cokernel.π (F.map (S.map' 1 2))
   rw [S.map'_self 2 (by decide), F.map_id (S.obj' 2), Category.id_comp]
 
+end Cokernels
+
 end CategoryTheory.Abelian.SpectralObject
 
 namespace CategoryTheory.Abelian.SpectralObject
 
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasCoequalizers C]
 
 /-- The relative cochain complex between two ordered integer cuts of an extended-integer
 filtration is the cokernel of the corresponding filtration inclusion. -/

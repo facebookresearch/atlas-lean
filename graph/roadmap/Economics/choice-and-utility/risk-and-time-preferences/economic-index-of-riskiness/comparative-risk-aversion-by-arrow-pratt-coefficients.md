@@ -5,15 +5,7 @@ For agents $i$ and $j$ with utility functions $u_i, u_j : \mathbb R \to \mathbb 
 1. $i$ is no less risk averse than $j$ if and only if $\rho_i(w) \ge \rho_j(w)$ for all $w$;
 2. $i$ is uniformly no less risk averse than $j$ if and only if $\rho_i(w_i) \ge \rho_j(w_j)$ for all $w_i$ and $w_j$.
 
-The proof normalizes $u_i(0) = u_j(0) = 0$ and $u_i'(0) = u_j'(0) = 1$. If $\rho_i > \rho_j$ on an interval $|w| < d$, integrating the coefficients gives $u_i(w) < u_j(w)$ for $0 < |w| < d$; comparing utilities on a small half-half gamble around a point where the coefficients differ yields a gamble one agent accepts and the other rejects. Statement 2 follows from statement 1 by shifting the wealth variable of one utility.
-
-## Depends on
-
-- [Arrow–Pratt coefficient of absolute risk aversion](../../arrow-pratt-measures-of-risk-aversion/absolute-risk-aversion.md)
-
-## Proof depends on
-
-Beyond the statement prerequisites, the source proof integrates the Arrow–Pratt coefficients, which uses that a function with a positive derivative is increasing, and compares the two utilities on a small half-half gamble, as described above.
+## Background
 
 - [Mean value theorem](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 

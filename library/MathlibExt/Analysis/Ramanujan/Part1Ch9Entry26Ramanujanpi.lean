@@ -119,67 +119,25 @@ private lemma chapter9OddInvSqSummable :
   have h := chapter9DilogInvSqSummable.comp_injective hinj
   simpa [Function.comp_def] using h
 
-private lemma chapter9DilogCosNormBound (rho angle : ℝ) (hrho0 : 0 ≤ rho) (hrho1 : rho ≤ 1)
-    (j : ℕ) :
-    ‖chapter9DilogCosTerm rho angle (2 * j)‖ ≤
-      (1 : ℝ) / (((2 * j + 1 : ℕ) : ℝ) ^ (2 : ℕ)) := by
-  have hpos : (0 : ℝ) < (((2 * j + 1 : ℕ) : ℝ)) := by
-    have h2 : 0 < 2 * j + 1 := by omega
-    exact_mod_cast h2
-  have habs : |rho| ≤ 1 := abs_le.mpr ⟨by linarith, hrho1⟩
-  have h1 : |rho| ^ (2 * j + 1) ≤ 1 := pow_le_one₀ (abs_nonneg _) habs
-  have h2 : |Real.cos ((((2 * j + 1 : ℕ) : ℝ)) * angle)| ≤ 1 :=
-    Real.abs_cos_le_one _
-  have hpos2 : (0 : ℝ) < (((2 * j + 1 : ℕ) : ℝ) ^ (2 : ℕ)) := pow_pos hpos 2
-  have hnum : |rho| ^ (2 * j + 1) *
-      |Real.cos ((((2 * j + 1 : ℕ) : ℝ)) * angle)| ≤ 1 := by
-    calc |rho| ^ (2 * j + 1) * |Real.cos ((((2 * j + 1 : ℕ) : ℝ)) * angle)|
-        ≤ 1 * 1 := mul_le_mul h1 h2 (abs_nonneg _) zero_le_one
-      _ = 1 := one_mul 1
-  rw [Real.norm_eq_abs]
-  simp only [chapter9DilogCosTerm]
-  rw [abs_div, abs_mul, abs_pow, abs_of_pos hpos2, div_eq_mul_inv]
-  calc |rho| ^ (2 * j + 1) * |Real.cos (↑(2 * j + 1) * angle)| * (↑(2 * j + 1) ^ 2)⁻¹
-      ≤ 1 * (↑(2 * j + 1) ^ 2)⁻¹ :=
-        mul_le_mul_of_nonneg_right hnum (le_of_lt (inv_pos.mpr hpos2))
-    _ = 1 / ↑(2 * j + 1) ^ 2 := by rw [one_div, one_mul]
-
-private lemma chapter9DilogSinNormBound (rho angle : ℝ) (hrho0 : 0 ≤ rho) (hrho1 : rho ≤ 1)
-    (j : ℕ) :
-    ‖chapter9DilogSinTerm rho angle (2 * j)‖ ≤
-      (1 : ℝ) / (((2 * j + 1 : ℕ) : ℝ) ^ (2 : ℕ)) := by
-  have hpos : (0 : ℝ) < (((2 * j + 1 : ℕ) : ℝ)) := by
-    have h2 : 0 < 2 * j + 1 := by omega
-    exact_mod_cast h2
-  have habs : |rho| ≤ 1 := abs_le.mpr ⟨by linarith, hrho1⟩
-  have h1 : |rho| ^ (2 * j + 1) ≤ 1 := pow_le_one₀ (abs_nonneg _) habs
-  have h2 : |Real.sin ((((2 * j + 1 : ℕ) : ℝ)) * angle)| ≤ 1 :=
-    Real.abs_sin_le_one _
-  have hpos2 : (0 : ℝ) < (((2 * j + 1 : ℕ) : ℝ) ^ (2 : ℕ)) := pow_pos hpos 2
-  have hnum : |rho| ^ (2 * j + 1) *
-      |Real.sin ((((2 * j + 1 : ℕ) : ℝ)) * angle)| ≤ 1 := by
-    calc |rho| ^ (2 * j + 1) * |Real.sin ((((2 * j + 1 : ℕ) : ℝ)) * angle)|
-        ≤ 1 * 1 := mul_le_mul h1 h2 (abs_nonneg _) zero_le_one
-      _ = 1 := one_mul 1
-  rw [Real.norm_eq_abs]
-  simp only [chapter9DilogSinTerm]
-  rw [abs_div, abs_mul, abs_pow, abs_of_pos hpos2, div_eq_mul_inv]
-  calc |rho| ^ (2 * j + 1) * |Real.sin (↑(2 * j + 1) * angle)| * (↑(2 * j + 1) ^ 2)⁻¹
-      ≤ 1 * (↑(2 * j + 1) ^ 2)⁻¹ :=
-        mul_le_mul_of_nonneg_right hnum (le_of_lt (inv_pos.mpr hpos2))
-    _ = 1 / ↑(2 * j + 1) ^ 2 := by rw [one_div, one_mul]
+private lemma chapter9DilogTermNormBound {rho t : ℝ} (hrho0 : 0 ≤ rho) (hrho1 : rho ≤ 1)
+    (k : ℕ) (ht : |t| ≤ 1) :
+    ‖rho ^ k * t / (k : ℝ) ^ 2‖ ≤ 1 / (k : ℝ) ^ 2 := by
+  rw [Real.norm_eq_abs, abs_div, abs_mul, abs_of_nonneg (pow_nonneg hrho0 k),
+    abs_of_nonneg (sq_nonneg (k : ℝ))]
+  exact div_le_div_of_nonneg_right
+    ((mul_le_of_le_one_left (abs_nonneg t) (pow_le_one₀ hrho0 hrho1)).trans ht) (sq_nonneg _)
 
 private lemma chapter9DilogCosOddSummable (rho angle : ℝ) (hrho0 : 0 ≤ rho)
     (hrho1 : rho ≤ 1) :
     Summable (fun j : ℕ => chapter9DilogCosTerm rho angle (2 * j)) :=
   Summable.of_norm_bounded chapter9OddInvSqSummable
-    (chapter9DilogCosNormBound rho angle hrho0 hrho1)
+    (fun j => chapter9DilogTermNormBound hrho0 hrho1 (2 * j + 1) (Real.abs_cos_le_one _))
 
 private lemma chapter9DilogSinOddSummable (rho angle : ℝ) (hrho0 : 0 ≤ rho)
     (hrho1 : rho ≤ 1) :
     Summable (fun j : ℕ => chapter9DilogSinTerm rho angle (2 * j)) :=
   Summable.of_norm_bounded chapter9OddInvSqSummable
-    (chapter9DilogSinNormBound rho angle hrho0 hrho1)
+    (fun j => chapter9DilogTermNormBound hrho0 hrho1 (2 * j + 1) (Real.abs_sin_le_one _))
 
 private lemma chapter9EvenInvSqSummable :
     Summable (fun k : ℕ => (1 : ℝ) / (((2 * k : ℕ) : ℝ) ^ (2 : ℕ))) := by
@@ -252,6 +210,14 @@ private lemma chapter9ExpEqOneImpAngleZero (phi : ℝ)
     have hpi : 0 < Real.pi := Real.pi_pos
     linarith
   exact (Real.cos_eq_one_iff_of_lt_of_lt h1 h2).mp hre
+
+private lemma chapter9PolarEqOne {r angle : ℝ} (hr : 0 ≤ r)
+    (hlo : -Real.pi < angle) (hhi : angle ≤ Real.pi)
+    (h : (r : ℂ) * Complex.exp (Complex.I * (angle : ℂ)) = 1) :
+    r = 1 ∧ angle = 0 := by
+  have hr1 := chapter9UnitExpImpOne r angle hr h
+  refine ⟨hr1, chapter9ExpEqOneImpAngleZero angle hlo hhi ?_⟩
+  simpa only [hr1, Complex.ofReal_one, one_mul] using h
 
 private lemma chapter9CosTermZero (theta : ℝ) (j : ℕ) :
     chapter9DilogCosTerm 0 theta (2 * j) = 0 := by
@@ -328,12 +294,7 @@ private lemma chapter9CosEqZeroLeft (x y theta phi : ℝ) (hy0 : 0 ≤ y)
         (1 / 2 : ℝ) * theta * phi := by
   subst hx
   simp only [Complex.ofReal_zero, zero_mul, zero_add, add_zero] at hrelation
-  have hy1 : y = 1 := chapter9UnitExpImpOne y phi hy0 hrelation
-  subst hy1
-  have hExp : Complex.exp (Complex.I * (phi : ℂ)) = 1 := by
-    simpa only [Complex.ofReal_one, one_mul] using hrelation
-  have hphi : phi = 0 := chapter9ExpEqOneImpAngleZero phi hphi0 hphi1 hExp
-  subst hphi
+  obtain ⟨rfl, rfl⟩ := chapter9PolarEqOne hy0 hphi0 hphi1 hrelation
   rw [chapter9CosTsumZero, chapter9CosTsumOneZero, chapter9BoundaryLogZero,
     chapter9BoundaryLogOne]
   ring
@@ -352,12 +313,7 @@ private lemma chapter9SinEqZeroLeft (x y theta phi : ℝ) (hy0 : 0 ≤ y)
         (1 / 2 : ℝ) * theta * chapter9BoundaryLog y := by
   subst hx
   simp only [Complex.ofReal_zero, zero_mul, zero_add, add_zero] at hrelation
-  have hy1 : y = 1 := chapter9UnitExpImpOne y phi hy0 hrelation
-  subst hy1
-  have hExp : Complex.exp (Complex.I * (phi : ℂ)) = 1 := by
-    simpa only [Complex.ofReal_one, one_mul] using hrelation
-  have hphi : phi = 0 := chapter9ExpEqOneImpAngleZero phi hphi0 hphi1 hExp
-  subst hphi
+  obtain ⟨rfl, rfl⟩ := chapter9PolarEqOne hy0 hphi0 hphi1 hrelation
   rw [chapter9SinTsumZero, chapter9SinTsumOneZero, chapter9BoundaryLogZero,
     chapter9BoundaryLogOne]
   ring
@@ -377,13 +333,7 @@ private lemma chapter9CosEqZeroRight (x y theta phi : ℝ) (hx0 : 0 ≤ x)
         (1 / 2 : ℝ) * theta * phi := by
   subst hy
   simp only [Complex.ofReal_zero, zero_mul, mul_zero, add_zero] at hrelation
-  have hx1 : x = 1 := chapter9UnitExpImpOne x theta hx0 hrelation
-  subst hx1
-  have hExp : Complex.exp (Complex.I * (theta : ℂ)) = 1 := by
-    simpa only [Complex.ofReal_one, one_mul] using hrelation
-  have htheta : theta = 0 :=
-    chapter9ExpEqOneImpAngleZero theta htheta0 htheta1 hExp
-  subst htheta
+  obtain ⟨rfl, rfl⟩ := chapter9PolarEqOne hx0 htheta0 htheta1 hrelation
   rw [chapter9CosTsumOneZero, chapter9CosTsumZero, chapter9BoundaryLogOne,
     chapter9BoundaryLogZero]
   ring
@@ -402,13 +352,7 @@ private lemma chapter9SinEqZeroRight (x y theta phi : ℝ) (hx0 : 0 ≤ x)
         (1 / 2 : ℝ) * theta * chapter9BoundaryLog y := by
   subst hy
   simp only [Complex.ofReal_zero, zero_mul, mul_zero, add_zero] at hrelation
-  have hx1 : x = 1 := chapter9UnitExpImpOne x theta hx0 hrelation
-  subst hx1
-  have hExp : Complex.exp (Complex.I * (theta : ℂ)) = 1 := by
-    simpa only [Complex.ofReal_one, one_mul] using hrelation
-  have htheta : theta = 0 :=
-    chapter9ExpEqOneImpAngleZero theta htheta0 htheta1 hExp
-  subst htheta
+  obtain ⟨rfl, rfl⟩ := chapter9PolarEqOne hx0 htheta0 htheta1 hrelation
   rw [chapter9SinTsumOneZero, chapter9SinTsumZero, chapter9BoundaryLogOne,
     chapter9BoundaryLogZero]
   ring
@@ -498,6 +442,11 @@ private def chapter9ComplexLogTerm (z : ℂ) (n : ℕ) : ℂ :=
 private def chapter9ComplexLogSeries (z : ℂ) : ℂ :=
   ∑' n : ℕ, chapter9ComplexLogTerm z n
 
+private lemma chapter9NormPowDivSucc (z : ℂ) (k n : ℕ) :
+    ‖z ^ k / ((n + 1 : ℕ) : ℂ)‖ ≤ ‖z‖ ^ k := by
+  rw [norm_div, norm_pow, Complex.norm_natCast]
+  exact div_le_self (pow_nonneg (norm_nonneg _) _) (by exact_mod_cast Nat.succ_pos n)
+
 private lemma chapter9ComplexLogSeriesSummable (z : ℂ) (hz : ‖z‖ < 1) :
     Summable (chapter9ComplexLogTerm z) := by
   have hgeom : Summable (fun n : ℕ => ‖z‖ ^ (n + 1)) := by
@@ -508,25 +457,7 @@ private lemma chapter9ComplexLogSeriesSummable (z : ℂ) (hz : ‖z‖ < 1) :
       rw [pow_succ']
     rw [hshift]
     exact h1.mul_left _
-  apply Summable.of_norm_bounded hgeom
-  intro n
-  simp only [chapter9ComplexLogTerm]
-  have hpos : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) := by
-    have h2 : 0 < n + 1 := by omega
-    exact_mod_cast h2
-  have hden : ‖((((n + 1 : ℕ)) : ℂ))‖ = ((n + 1 : ℕ) : ℝ) := Complex.norm_natCast _
-  rw [norm_div, norm_pow, hden]
-  have hle : (1 : ℝ) / ((n + 1 : ℕ) : ℝ) ≤ 1 := by
-    rw [div_le_one hpos]
-    have h2 : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by
-      have h3 : 1 ≤ n + 1 := by omega
-      exact_mod_cast h3
-    exact h2
-  calc ‖z‖ ^ (n + 1) / ((n + 1 : ℕ) : ℝ)
-      = ‖z‖ ^ (n + 1) * (1 / ((n + 1 : ℕ) : ℝ)) := by rw [div_eq_mul_one_div]
-    _ ≤ ‖z‖ ^ (n + 1) * 1 := by
-        apply mul_le_mul_of_nonneg_left hle (pow_nonneg (norm_nonneg _) _)
-    _ = ‖z‖ ^ (n + 1) := mul_one _
+  exact Summable.of_norm_bounded hgeom fun n => chapter9NormPowDivSucc z (n + 1) n
 
 private lemma chapter9LogTermHasDerivAt (n : ℕ) (y : ℂ) :
     HasDerivAt (fun z : ℂ => chapter9ComplexLogTerm z n) (y ^ n) y := by
@@ -540,22 +471,20 @@ private lemma chapter9LogTermHasDerivAt (n : ℕ) (y : ℂ) :
   rw [heq] at hdiv
   simpa only [chapter9ComplexLogTerm, div_eq_mul_inv] using hdiv
 
+private lemma chapter9GeometricBoundOnBall {z : ℂ} (hz : ‖z‖ < 1) :
+    ∃ R : ℝ, z ∈ Metric.ball (0 : ℂ) R ∧ Summable (fun n : ℕ => R ^ n) ∧
+      ∀ n : ℕ, ∀ y ∈ Metric.ball (0 : ℂ) R, ‖y‖ ^ n ≤ R ^ n := by
+  obtain ⟨R, hzR, hR⟩ := exists_between hz
+  have hpos := lt_of_le_of_lt (norm_nonneg z) hzR
+  refine ⟨R, ?_, summable_geometric_of_lt_one hpos.le hR, ?_⟩
+  · rwa [Metric.mem_ball, dist_zero_right]
+  · intro n y hy
+    rw [Metric.mem_ball, dist_zero_right] at hy
+    exact pow_le_pow_left₀ (norm_nonneg _) hy.le n
+
 private lemma chapter9LogSeriesHasDerivAt (z₀ : ℂ) (hz₀ : ‖z₀‖ < 1) :
     HasDerivAt chapter9ComplexLogSeries ((1 - z₀)⁻¹) z₀ := by
-  set R : ℝ := (‖z₀‖ + 1) / 2 with hR
-  have hRlt : R < 1 := by
-    simp only [hR]
-    linarith
-  have hzR : ‖z₀‖ < R := by
-    simp only [hR]
-    linarith
-  have hRnonneg : (0 : ℝ) ≤ R := by
-    have h0 : (0 : ℝ) ≤ ‖z₀‖ := norm_nonneg _
-    simp only [hR]
-    linarith
-  have hRpos : (0 : ℝ) < R := lt_of_le_of_lt (norm_nonneg _) hzR
-  have hu : Summable (fun n : ℕ => R ^ n) :=
-    summable_geometric_of_lt_one hRnonneg hRlt
+  obtain ⟨R, hzR, hu, hbound⟩ := chapter9GeometricBoundOnBall hz₀
   have ht : IsOpen (Metric.ball (0 : ℂ) R) := Metric.isOpen_ball
   have h't : IsPreconnected (Metric.ball (0 : ℂ) R) :=
     (convex_ball (0 : ℂ) R).isPreconnected
@@ -564,27 +493,10 @@ private lemma chapter9LogSeriesHasDerivAt (z₀ : ℂ) (hz₀ : ‖z₀‖ < 1) 
     fun n y _ => chapter9LogTermHasDerivAt n y
   have hg' : ∀ n : ℕ, ∀ y : ℂ, y ∈ Metric.ball (0 : ℂ) R → ‖y ^ n‖ ≤ R ^ n := by
     intro n y hy
-    have hynorm : ‖y‖ < R := by
-      have hdist : dist y 0 < R := Metric.mem_ball.mp hy
-      rwa [dist_zero_right] at hdist
-    calc ‖y ^ n‖ = ‖y‖ ^ n := norm_pow _ _
-      _ ≤ R ^ n := pow_le_pow_left₀ (norm_nonneg _) (le_of_lt hynorm) n
-  have hy₀ : (0 : ℂ) ∈ Metric.ball (0 : ℂ) R := Metric.mem_ball_self hRpos
-  have hg0 : Summable (fun n : ℕ => chapter9ComplexLogTerm 0 n) := by
-    have h0 : ∀ n : ℕ, chapter9ComplexLogTerm 0 n = 0 := by
-      intro n
-      simp only [chapter9ComplexLogTerm]
-      have hk : n + 1 ≠ 0 := by omega
-      rw [zero_pow hk, zero_div]
-    have heq : (fun n : ℕ => chapter9ComplexLogTerm 0 n) = fun _ => 0 :=
-      funext h0
-    rw [heq]
-    exact summable_zero
-  have hy : z₀ ∈ Metric.ball (0 : ℂ) R := by
-    rw [Metric.mem_ball, dist_zero_right]
-    exact hzR
+    rw [norm_pow]
+    exact hbound n y hy
   have hderiv := hasDerivAt_tsum_of_isPreconnected (u := fun n : ℕ => R ^ n)
-    hu ht h't hg hg' hy₀ hg0 hy
+    hu ht h't hg hg' hzR (chapter9ComplexLogSeriesSummable z₀ hz₀) hzR
   have hgeom : (∑' n : ℕ, z₀ ^ n) = (1 - z₀)⁻¹ :=
     (hasSum_geometric_of_norm_lt_one hz₀).tsum_eq
   rw [hgeom] at hderiv
@@ -765,29 +677,9 @@ private lemma chapter9DilogHasDerivAt (z₀ : ℂ) (hz₀ : ‖z₀‖ < 1)
     (hzne : z₀ ≠ 0) :
     HasDerivAt chapter9ComplexOddDilog
       (chapter9ComplexOddLogSeries z₀ / z₀) z₀ := by
-  set R : ℝ := (‖z₀‖ + 1) / 2 with hR
-  have hRlt : R < 1 := by
-    simp only [hR]
-    linarith
-  have hzR : ‖z₀‖ < R := by
-    simp only [hR]
-    linarith
-  have hRnonneg : (0 : ℝ) ≤ R := by
-    have h0 : (0 : ℝ) ≤ ‖z₀‖ := norm_nonneg _
-    simp only [hR]
-    linarith
-  have hRpos : (0 : ℝ) < R := lt_of_le_of_lt (norm_nonneg _) hzR
-  have hsq : R ^ 2 < 1 := by
-    nlinarith [sq_nonneg (R - 1), sq_nonneg R, hRnonneg, hRlt]
-  have hsq0 : (0 : ℝ) ≤ R ^ 2 := pow_nonneg hRnonneg 2
-  have hgeom : Summable (fun j : ℕ => (R ^ 2) ^ j) :=
-    summable_geometric_of_lt_one hsq0 hsq
-  have hu : Summable (fun j : ℕ => R ^ (2 * j)) := by
-    have heq : (fun j : ℕ => R ^ (2 * j)) = fun j : ℕ => (R ^ 2) ^ j := by
-      funext j
-      rw [pow_mul]
-    rw [heq]
-    exact hgeom
+  obtain ⟨R, hzR, hgeom, hbound⟩ := chapter9GeometricBoundOnBall hz₀
+  have hu : Summable (fun j : ℕ => R ^ (2 * j)) :=
+    hgeom.comp_injective (mul_right_injective₀ (two_ne_zero : (2 : ℕ) ≠ 0))
   have ht : IsOpen (Metric.ball (0 : ℂ) R) := Metric.isOpen_ball
   have h't : IsPreconnected (Metric.ball (0 : ℂ) R) :=
     (convex_ball (0 : ℂ) R).isPreconnected
@@ -798,47 +690,9 @@ private lemma chapter9DilogHasDerivAt (z₀ : ℂ) (hz₀ : ‖z₀‖ < 1)
   have hg' : ∀ j : ℕ, ∀ y : ℂ, y ∈ Metric.ball (0 : ℂ) R →
       ‖y ^ (2 * j) / ((((2 * j + 1 : ℕ)) : ℂ))‖ ≤ R ^ (2 * j) := by
     intro j y hy
-    have hynorm : ‖y‖ < R := by
-      have hdist : dist y 0 < R := Metric.mem_ball.mp hy
-      rwa [dist_zero_right] at hdist
-    have hle_pow : ‖y‖ ^ (2 * j) ≤ R ^ (2 * j) :=
-      pow_le_pow_left₀ (norm_nonneg _) (le_of_lt hynorm) _
-    have hpos : (0 : ℝ) < ((2 * j + 1 : ℕ) : ℝ) := by
-      have h2 : 0 < 2 * j + 1 := by omega
-      exact_mod_cast h2
-    have hden : ‖((((2 * j + 1 : ℕ)) : ℂ))‖ = ((2 * j + 1 : ℕ) : ℝ) :=
-      Complex.norm_natCast _
-    have hle_one : (1 : ℝ) / ((2 * j + 1 : ℕ) : ℝ) ≤ 1 := by
-      rw [div_le_one hpos]
-      have h2 : (1 : ℝ) ≤ ((2 * j + 1 : ℕ) : ℝ) := by
-        have h3 : 1 ≤ 2 * j + 1 := by omega
-        exact_mod_cast h3
-      exact h2
-    calc ‖y ^ (2 * j) / ((((2 * j + 1 : ℕ)) : ℂ))‖
-        = ‖y‖ ^ (2 * j) / ((2 * j + 1 : ℕ) : ℝ) := by
-          rw [norm_div, norm_pow, hden]
-      _ = ‖y‖ ^ (2 * j) * (1 / ((2 * j + 1 : ℕ) : ℝ)) := by
-          rw [div_eq_mul_one_div]
-      _ ≤ ‖y‖ ^ (2 * j) * 1 := by
-          apply mul_le_mul_of_nonneg_left hle_one (pow_nonneg (norm_nonneg _) _)
-      _ = ‖y‖ ^ (2 * j) := mul_one _
-      _ ≤ R ^ (2 * j) := hle_pow
-  have hy₀ : (0 : ℂ) ∈ Metric.ball (0 : ℂ) R := Metric.mem_ball_self hRpos
-  have hg0 : Summable (fun j : ℕ => chapter9ComplexOddDilogTerm 0 j) := by
-    have h0 : ∀ j : ℕ, chapter9ComplexOddDilogTerm 0 j = 0 := by
-      intro j
-      simp only [chapter9ComplexOddDilogTerm]
-      have hk : 2 * j + 1 ≠ 0 := by omega
-      rw [zero_pow hk, zero_div]
-    have heq : (fun j : ℕ => chapter9ComplexOddDilogTerm 0 j) = fun _ => 0 :=
-      funext h0
-    rw [heq]
-    exact summable_zero
-  have hy : z₀ ∈ Metric.ball (0 : ℂ) R := by
-    rw [Metric.mem_ball, dist_zero_right]
-    exact hzR
+    exact (chapter9NormPowDivSucc y (2 * j) (2 * j)).trans (hbound (2 * j) y hy)
   have hderiv := hasDerivAt_tsum_of_isPreconnected (u := fun j : ℕ => R ^ (2 * j))
-    hu ht h't hg hg' hy₀ hg0 hy
+    hu ht h't hg hg' hzR (chapter9ComplexOddDilogSummable z₀ hz₀.le) hzR
   have hO : chapter9ComplexOddLogSeries z₀ =
       z₀ * (∑' j : ℕ, z₀ ^ (2 * j) / ((((2 * j + 1 : ℕ)) : ℂ))) := by
     have hterm : ∀ j : ℕ, chapter9ComplexOddLogTerm z₀ j =
@@ -958,61 +812,20 @@ private lemma chapter9OneSubW (z : ℂ) (hre : 0 < z.re) :
 
 private lemma chapter9LogMulOfRePos (x y : ℂ) (hx : 0 < x.re) (hy : 0 < y.re) :
     Complex.log (x * y) = Complex.log x + Complex.log y := by
-  have hx0 : x ≠ 0 := by
-    intro h
-    rw [h, Complex.zero_re] at hx
-    exact lt_irrefl _ hx
-  have hy0 : y ≠ 0 := by
-    intro h
-    rw [h, Complex.zero_re] at hy
-    exact lt_irrefl _ hy
-  have habsx : |x.arg| < Real.pi / 2 :=
-    Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hx)
-  have habsy : |y.arg| < Real.pi / 2 :=
-    Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hy)
-  have hpi : (0 : ℝ) < Real.pi := Real.pi_pos
-  have hxlo : -(Real.pi / 2) < x.arg := (abs_lt.mp habsx).1
-  have hxhi : x.arg < Real.pi / 2 := (abs_lt.mp habsx).2
-  have hylo : -(Real.pi / 2) < y.arg := (abs_lt.mp habsy).1
-  have hyhi : y.arg < Real.pi / 2 := (abs_lt.mp habsy).2
-  have hmem : x.arg + y.arg ∈ Set.Ioc (-Real.pi) Real.pi := by
-    constructor
-    · linarith
-    · linarith
-  exact (Complex.log_mul_eq_add_log_iff hx0 hy0).mpr hmem
+  have hx0 : x ≠ 0 := Complex.slitPlane_ne_zero (Or.inl hx)
+  have hy0 : y ≠ 0 := Complex.slitPlane_ne_zero (Or.inl hy)
+  apply (Complex.log_mul_eq_add_log_iff hx0 hy0).mpr
+  obtain ⟨hxlo, hxhi⟩ := abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hx))
+  obtain ⟨hylo, hyhi⟩ := abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hy))
+  constructor <;> linarith
 
 private lemma chapter9LogDivOfRePos (x y : ℂ) (hx : 0 < x.re) (hy : 0 < y.re) :
     Complex.log (x / y) = Complex.log x - Complex.log y := by
-  have hy0 : y ≠ 0 := by
-    intro h
-    rw [h, Complex.zero_re] at hy
-    exact lt_irrefl _ hy
-  have hargy : y.arg ≠ Real.pi := Complex.slitPlane_arg_ne_pi (Or.inl hy)
-  have hinv_arg : (y⁻¹).arg = -y.arg := by
-    rw [Complex.arg_inv, ite_eq_right hargy]
-  have habsx : |x.arg| < Real.pi / 2 :=
-    Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hx)
-  have habsy : |y.arg| < Real.pi / 2 :=
-    Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hy)
-  have hpi : (0 : ℝ) < Real.pi := Real.pi_pos
-  have hxlo : -(Real.pi / 2) < x.arg := (abs_lt.mp habsx).1
-  have hxhi : x.arg < Real.pi / 2 := (abs_lt.mp habsx).2
-  have hylo : -(Real.pi / 2) < y.arg := (abs_lt.mp habsy).1
-  have hyhi : y.arg < Real.pi / 2 := (abs_lt.mp habsy).2
-  have hmem : x.arg + (y⁻¹).arg ∈ Set.Ioc (-Real.pi) Real.pi := by
-    rw [hinv_arg]
-    constructor <;> linarith
-  have hx0 : x ≠ 0 := by
-    intro h
-    rw [h, Complex.zero_re] at hx
-    exact lt_irrefl _ hx
-  have hinv0 : y⁻¹ ≠ 0 := inv_ne_zero hy0
-  have hmul := (Complex.log_mul_eq_add_log_iff hx0 hinv0).mpr hmem
-  have hinv := Complex.log_inv y (Complex.slitPlane_arg_ne_pi (Or.inl hy))
-  calc Complex.log (x / y)
-      = Complex.log (x * y⁻¹) := by rw [div_eq_mul_inv]
-    _ = Complex.log x + Complex.log y⁻¹ := hmul
-    _ = Complex.log x - Complex.log y := by rw [hinv, sub_eq_add_neg]
+  have hinv : 0 < (y⁻¹).re := by
+    rw [Complex.inv_re]
+    exact div_pos hy (Complex.normSq_pos.mpr (Complex.slitPlane_ne_zero (Or.inl hy)))
+  rw [div_eq_mul_inv, chapter9LogMulOfRePos x y⁻¹ hx hinv,
+    Complex.log_inv y (Complex.slitPlane_arg_ne_pi (Or.inl hy)), sub_eq_add_neg]
 
 private lemma chapter9TwoRePos : (0 : ℝ) < (2 : ℂ).re := by
   simp only [Complex.re_ofNat]
@@ -1079,26 +892,19 @@ private lemma chapter9MemSlitOfRePos (z : ℂ) (hre : 0 < z.re) :
 
 private def chapter9Domain : Set ℂ := {z | 0 < z.re ∧ ‖z‖ < 1}
 
+private lemma chapter9DomainEqInter :
+    chapter9Domain = {z : ℂ | 0 < z.re} ∩ Metric.ball (0 : ℂ) 1 := by
+  ext z
+  simp only [chapter9Domain, Set.mem_ofPred_eq, Set.mem_inter_iff, Metric.mem_ball,
+    dist_zero_right]
+
 private lemma chapter9DomainIsOpen : IsOpen chapter9Domain := by
-  have h1 : IsOpen {z : ℂ | 0 < z.re} :=
-    isOpen_lt continuous_const Complex.continuous_re
-  have h2 : IsOpen (Metric.ball (0 : ℂ) 1) := Metric.isOpen_ball
-  have heq : chapter9Domain = {z : ℂ | 0 < z.re} ∩ Metric.ball (0 : ℂ) 1 := by
-    ext z
-    simp only [chapter9Domain, Set.mem_ofPred_eq, Set.mem_inter_iff, Metric.mem_ball,
-      dist_zero_right]
-  rw [heq]
-  exact h1.inter h2
+  rw [chapter9DomainEqInter]
+  exact (isOpen_lt continuous_const Complex.continuous_re).inter Metric.isOpen_ball
 
 private lemma chapter9DomainConvex : Convex ℝ chapter9Domain := by
-  have h1 : Convex ℝ {c : ℂ | (0 : ℝ) < c.re} := convex_halfSpace_re_gt 0
-  have h2 : Convex ℝ (Metric.ball (0 : ℂ) 1) := convex_ball (0 : ℂ) 1
-  have heq : chapter9Domain = {c : ℂ | (0 : ℝ) < c.re} ∩ Metric.ball (0 : ℂ) 1 := by
-    ext z
-    simp only [chapter9Domain, Set.mem_ofPred_eq, Set.mem_inter_iff, Metric.mem_ball,
-      dist_zero_right]
-  rw [heq]
-  exact h1.inter h2
+  rw [chapter9DomainEqInter]
+  exact (convex_halfSpace_re_gt 0).inter (convex_ball (0 : ℂ) 1)
 
 private lemma chapter9DomainPreconnected : IsPreconnected chapter9Domain :=
   chapter9DomainConvex.isPreconnected
@@ -1618,6 +1424,10 @@ private lemma e26_norm_polar (r angle : ℝ) : ‖e26_polar r angle‖ = |r| := 
   rw [e26_polar, norm_mul, Complex.norm_real, Real.norm_eq_abs,
     Complex.norm_exp_I_mul_ofReal, mul_one]
 
+private lemma e26_norm_polar_le_one {r : ℝ} (angle : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
+    ‖e26_polar r angle‖ ≤ 1 := by
+  rwa [e26_norm_polar, abs_of_nonneg hr0]
+
 private lemma e26_polar_ne_zero (r angle : ℝ) (hr : r ≠ 0) :
     e26_polar r angle ≠ 0 := by
   rw [e26_polar]
@@ -1674,10 +1484,7 @@ private lemma e26_odd_dilog_term_im (r angle : ℝ) (j : ℕ) :
 private lemma e26_odd_dilog_re (r angle : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
     (chapter9ComplexOddDilog (e26_polar r angle)).re =
       ∑' j : ℕ, chapter9DilogCosTerm r angle (2 * j) := by
-  have hnorm : ‖e26_polar r angle‖ ≤ 1 := by
-    rw [e26_norm_polar, abs_of_nonneg hr0]
-    exact hr1
-  have hsum := chapter9ComplexOddDilogSummable (e26_polar r angle) hnorm
+  have hsum := chapter9ComplexOddDilogSummable _ (e26_norm_polar_le_one angle hr0 hr1)
   change (∑' j : ℕ, chapter9ComplexOddDilogTerm (e26_polar r angle) j).re = _
   rw [Complex.re_tsum hsum]
   exact tsum_congr fun j => e26_odd_dilog_term_re r angle j
@@ -1685,10 +1492,7 @@ private lemma e26_odd_dilog_re (r angle : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
 private lemma e26_odd_dilog_im (r angle : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
     (chapter9ComplexOddDilog (e26_polar r angle)).im =
       ∑' j : ℕ, chapter9DilogSinTerm r angle (2 * j) := by
-  have hnorm : ‖e26_polar r angle‖ ≤ 1 := by
-    rw [e26_norm_polar, abs_of_nonneg hr0]
-    exact hr1
-  have hsum := chapter9ComplexOddDilogSummable (e26_polar r angle) hnorm
+  have hsum := chapter9ComplexOddDilogSummable _ (e26_norm_polar_le_one angle hr0 hr1)
   change (∑' j : ℕ, chapter9ComplexOddDilogTerm (e26_polar r angle) j).im = _
   rw [Complex.im_tsum hsum]
   exact tsum_congr fun j => e26_odd_dilog_term_im r angle j
@@ -1715,14 +1519,8 @@ private lemma e26_landen_polar_pair (x y theta phi : ℝ)
     exact hfactor
   have hWu : chapter9MobiusW u = w := e26_mobius_eq_of_factor u w hfactor
   have hWw : chapter9MobiusW w = u := e26_mobius_eq_of_factor w u hfactor'
-  have hunorm : ‖u‖ ≤ 1 := by
-    change ‖e26_polar x theta‖ ≤ 1
-    rw [e26_norm_polar, abs_of_nonneg hx0]
-    exact hx1
-  have hwnorm : ‖w‖ ≤ 1 := by
-    change ‖e26_polar y phi‖ ≤ 1
-    rw [e26_norm_polar, abs_of_nonneg hy0]
-    exact hy1
+  have hunorm : ‖u‖ ≤ 1 := e26_norm_polar_le_one theta hx0 hx1
+  have hwnorm : ‖w‖ ≤ 1 := e26_norm_polar_le_one phi hy0 hy1
   have hdenu : 1 + u ≠ 0 := by
     intro h
     rw [h, zero_mul] at hfactor
@@ -1769,11 +1567,7 @@ private lemma e26_cos_main (x y theta phi : ℝ)
     e26_odd_dilog_re y phi hy0 hy1, Complex.sub_re,
     e26_log_polar x theta hxpos htheta0 htheta1,
     e26_log_polar y phi hypos hphi0 hphi1] at hre
-  have hlogx : chapter9BoundaryLog x = Real.log x := by
-    simp only [chapter9BoundaryLog, hx, ite_false]
-  have hlogy : chapter9BoundaryLog y = Real.log y := by
-    simp only [chapter9BoundaryLog, hy, ite_false]
-  rw [hlogx, hlogy]
+  rw [chapter9BoundaryLog_eq_log x, chapter9BoundaryLog_eq_log y]
   norm_num [Complex.mul_re, Complex.add_re, pow_two] at hre
   linear_combination hre
 
@@ -1799,11 +1593,7 @@ private lemma e26_sin_main (x y theta phi : ℝ)
     e26_odd_dilog_im y phi hy0 hy1, Complex.sub_im,
     e26_log_polar x theta hxpos htheta0 htheta1,
     e26_log_polar y phi hypos hphi0 hphi1] at him
-  have hlogx : chapter9BoundaryLog x = Real.log x := by
-    simp only [chapter9BoundaryLog, hx, ite_false]
-  have hlogy : chapter9BoundaryLog y = Real.log y := by
-    simp only [chapter9BoundaryLog, hy, ite_false]
-  rw [hlogx, hlogy]
+  rw [chapter9BoundaryLog_eq_log x, chapter9BoundaryLog_eq_log y]
   norm_num [Complex.mul_im, Complex.add_im, pow_two] at him
   linear_combination him
 

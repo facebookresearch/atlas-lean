@@ -16,6 +16,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 Both the general and the metric variant bound one sum over all ordered pairs in the
 same block. Each pair of distinct elements of one block contributes both distances.
+The decision problem of the general variant is stated here too.
 -/
 
 @[expose] public section
@@ -30,5 +31,15 @@ def ClusteringSumOfDistancesFeasible (i : ClusteringInstance) : Prop :=
   ∃ c : Fin i.1.length → Fin i.2.1, Function.Surjective c ∧
     ∑ j : Fin i.2.1, ∑ x ∈ Finset.univ.filter (fun x => c x = j),
       ∑ y ∈ Finset.univ.filter (fun y => c y = j), Clustering.distance i x y ≤ i.2.2
+
+open Classical in
+/-- CLUSTERING with the sum of within-cluster distances as a decision problem over
+bitstrings. -/
+noncomputable def clusteringSumOfDistancesDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := ClusteringInstance) x with
+  | some i => decide (Clustering.WellFormed i ∧ ClusteringSumOfDistancesFeasible i)
+  | none => false
 
 end MetaMathlibExt.Complexity.NPComplete.ClusteringSumOfDistances

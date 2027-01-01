@@ -24,7 +24,7 @@ Let $A$ be a commutative ring with identity and $I\subseteq J$ ideals of $A$. Wr
 - [Third isomorphism theorem for commutative rings](../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/third-isomorphism-theorem-for-rings.md)
 - [The iterated quotient isomorphism carries two reductions to one](iterated-reduction.md)
 - [Multiplication-preserving maps preserve idempotent elements](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/multiplicative-images-of-idempotents.md)
-- [Postcomposition with a bijection preserves and reflects bijectivity](../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-postcomposition.md)
+- [Testing bijectivity after composing with a bijection](../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijectivity-after-postcomposition-with-a-bijection.md)
 
 ## Sources
 

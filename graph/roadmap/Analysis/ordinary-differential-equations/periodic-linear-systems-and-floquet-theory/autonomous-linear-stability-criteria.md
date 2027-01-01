@@ -16,12 +16,11 @@ Let $A \in \mathbb C^{n \times n}$ ($n \ge 1$) and consider the autonomous linea
 
 - [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/jordan-block.md)
 - [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md)
-
-## Expansion
-
-- Prove that for a single [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/jordan-block.md) $J = \alpha I + N$ of size $m$, $\exp(t J) = e^{\alpha t} \sum_{k = 0}^{m - 1} \frac{t^k}{k!} N^k$ for every $t \in \mathbb R$, using the [exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md) (Teschl, 2012, Section 3.1, Equation (3.18), p. 62, as corrected in the errata).
-- Prove that a solution $x(t) = \exp(t A) x_0$ converges to $0$ as $t \to \infty$ if and only if $x_0$ lies in the sum of the generalized eigenspaces of $A$ for eigenvalues with $\operatorname{Re} \alpha < 0$ (stated without proof in Teschl, 2012, Section 3.2, Theorem 3.4 and the discussion before it, pp. 70–71).
-- Prove that a solution $x(t) = \exp(t A) x_0$ remains bounded as $t \to \infty$ if and only if $x_0$ lies in the sum of the generalized eigenspaces for eigenvalues with $\operatorname{Re} \alpha < 0$ and the eigenspaces for eigenvalues with $\operatorname{Re} \alpha = 0$ (stated without proof in Teschl, 2012, Section 3.2, Theorem 3.4 and the discussion before it, pp. 70–71).
+- [Exponential of a time-scaled Jordan block](../one-parameter-groups-of-matrices/exponential-of-a-jordan-block.md)
+- [Decaying solutions of a constant linear system](../one-parameter-groups-of-matrices/decaying-solutions-of-a-constant-linear-system.md)
+- [Bounded solutions of a constant linear system](../one-parameter-groups-of-matrices/bounded-solutions-of-a-constant-linear-system.md)
+- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md)
+- [Dimension of a maximal generalized eigenspace](../../../LinearAlgebra/eigenvalues-and-canonical-forms/generalized-eigenspaces-and-nilpotent-endomorphisms/dimension-of-a-maximal-generalized-eigenspace.md)
 
 ## Sources
 

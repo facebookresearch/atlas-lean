@@ -66,19 +66,18 @@ theorem correctUpper_face {n : ℕ} (j : Fin (n + 1)) (x : (underlying G) _⦋n 
   exact hm.trans ((congrArg (fun y => (underlying G).δ j.succ x * y) hd).trans
     (mul_inv_cancel_left _ h))
 
-/-- Let `G : SimplicialObject GrpCat.{u}`, `n : ℕ`, `k, j : Fin (n + 2)`, and `hkj : k < j`. For
+/-- Let `G : SimplicialObject GrpCat.{u}`, `n : ℕ`, `k, j : Fin (n + 2)`, and `hkj : k ≤ j`. For
 `x ∈ (underlying G) _⦋n + 2⦌` and `a, b ∈ (underlying G) _⦋n + 1⦌`, suppose `δ (Fin.castSucc
 k)
 x = b` and `δ k a = δ j b`. Then
 `δ k (upperError G j x a) = 1`,
 where `δ` denotes the face maps of `underlying G`. -/
-theorem upperError_lower_face_one {n : ℕ} {k j : Fin (n + 2)} (hkj : k < j)
+theorem upperError_lower_face_one {n : ℕ} {k j : Fin (n + 2)} (hkj : k ≤ j)
     (x : (underlying G) _⦋n + 2⦌) (a b : (underlying G) _⦋n + 1⦌)
     (hx : (underlying G).δ (Fin.castSucc k) x = b)
     (hc : (underlying G).δ k a = (underlying G).δ j b) :
     (underlying G).δ k (upperError G j x a) = 1 := by
-  have hlt : Fin.castSucc k < j.succ := lt_trans (Fin.castSucc_lt_castSucc_iff.mpr hkj)
-    (show Fin.castSucc j < j.succ from Nat.lt_succ_self j.val)
+  have hlt : Fin.castSucc k < j.succ := Fin.castSucc_lt_succ_iff.mpr hkj
   have hh := ConcreteCategory.congr_hom ((underlying G).δ_comp_δ' hlt) x
   have hd : (underlying G).δ k ((underlying G).δ j.succ x) = (underlying G).δ j b := by
     have h := (congrArg ((underlying G).δ j) hx)
@@ -106,7 +105,7 @@ theorem correctUpper_preserves_lower {n : ℕ} {k j : Fin (n + 2)} (hkj : k < j)
   have he : (underlying G).δ (Fin.castSucc k) ((underlying G).σ j (upperError G j x a)) =
       (underlying G).σ p ((underlying G).δ k (upperError G j x a)) := by
     simpa only [p, Fin.succ_pred, CategoryTheory.types_comp_apply] using hs
-  have hz := he.trans ((congrArg ((underlying G).σ p) (upperError_lower_face_one G hkj x a b hx
+  have hz := he.trans ((congrArg ((underlying G).σ p) (upperError_lower_face_one G hkj.le x a b hx
     hc)).trans
     ((G.map (SimplexCategory.σ p).op).hom.map_one))
   have hm := (G.map (SimplexCategory.δ (Fin.castSucc k)).op).hom.map_mul x ((underlying G).σ j
@@ -205,7 +204,8 @@ theorem upperPass_faces {n : ℕ} (i : Fin (n + 3)) (h : Fin (n + 3) → (underl
   induction r using Fin.reverseInduction with
   | last =>
     rw [upperPass_last]
-    exact ⟨fun k hk => lowerPass_below G i h hc k hk,
+    exact ⟨fun k hk => lowerPass_below G i h
+        (fun k j hkj hj => hc k j hkj (ne_of_lt (lt_trans hkj hj)) (ne_of_lt hj)) k hk,
       fun k hk => (not_lt_of_ge (Fin.le_last k) hk).elim⟩
   | cast j ih =>
     have hji : i < j.succ := lt_of_le_of_lt hr (show Fin.castSucc j < j.succ from Nat.lt_succ_self

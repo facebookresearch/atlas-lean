@@ -57,7 +57,8 @@ private lemma iterated_rolle_finset (n : ℕ) (s : Finset ℝ) (hs : s.card = n 
   let x : Fin (n + 1) → ℝ := fun i => (s.orderIsoOfFin hs i : ℝ)
   have hx : StrictMono x := (s.orderIsoOfFin hs).strictMono
   obtain ⟨y, hy, hy0⟩ := exists_iteratedDeriv_eq_zero_of_zeros n f x hx
-    (fun i => hz _ (s.orderIsoOfFin hs i).property) hf
+    (fun i => hz _ (s.orderIsoOfFin hs i).property)
+    (fun k _ => (hf.continuous_iteratedDeriv k (by exact_mod_cast le_top)).continuousOn)
   exact ⟨y, ⟨(hab _ (s.orderIsoOfFin hs 0).property).1.trans hy.1,
     hy.2.trans (hab _ (s.orderIsoOfFin hs (Fin.last n)).property).2⟩, hy0⟩
 

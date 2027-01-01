@@ -19,3 +19,5 @@
 - [Gödel numbering of WS1S formulas](code-ws1-s.md)
 - [The numbering of WS1S formulas is injective](code-ws1-s-injective.md)
 - [WS1S formulas](ws1-sformula.md)
+- [Shelah's composition method for monadic theories of order](shelah-monadic-theory-of-order.md)
+- [Blumensath–Grädel decidability of automatic structures](blumensath-gradel-automatic-structures.md)

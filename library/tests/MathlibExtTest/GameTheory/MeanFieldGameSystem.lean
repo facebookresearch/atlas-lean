@@ -72,14 +72,10 @@ example {u m : (Fin 0 → ℝ) → ℝ → ℝ} {μ : ℝ → ProbabilityMeasure
   obtain ⟨B, hB⟩ := hb
   have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0 0 ⟨le_rfl, zero_le_one⟩)
   refine isMFGClassicalSolution_unique (d := 0) (fun _ _ => 0) (fun _ _ => 0) (fun _ => 1)
-    one_pos 0 (by simp) (by simp) (by simp) (by simp) ?_ ?_ (by simp) h
+    one_pos 0 (by simp) ?_ (by simp) h
     isMFGClassicalSolution_const ⟨B, fun x => ⟨hB x, fun t _ => by simp [norm_eq_zero', hB0]⟩⟩
     ⟨0, fun x => ⟨fun t _ => by simp, fun t _ => by simp [norm_eq_zero']⟩⟩
-  · refine ⟨fun _ => zero_le_one, by simp [volume_eq_dirac], ⟨1, ⟨one_pos, le_rfl⟩, 0, ?_⟩, ?_⟩
-    · simp
-    · simp only [norm_eq_zero']
-      simp
-  · intro ν₁ ν₂ _ _ hne
-    exact absurd (probabilityMeasure_eq ν₁ ν₂) hne
+  intro ν₁ ν₂ _ _ hne
+  exact absurd (probabilityMeasure_eq ν₁ ν₂) hne
 
 end MathlibExtTest.GameTheory.MeanFieldGameSystem

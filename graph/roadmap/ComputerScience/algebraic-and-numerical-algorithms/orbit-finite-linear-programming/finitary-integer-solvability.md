@@ -29,7 +29,7 @@ For each pair of indices $j,k$, check coverage as follows. Record the cross-tupl
 ## Proof depends on
 
 - [Counter machines with simultaneous updates and zero tests](simultaneous-counter-instructions.md)
-- [Configuration reachability with simultaneous updates and zero tests is undecidable](zero-test-configuration-reachability.md)
+- [Undecidability of reachability for simultaneous zero-test instructions](undecidability-of-reachability-for-simultaneous-zero-test-instructions.md)
 - [The degree constraints on atoms give a path and disjoint cycles](degree-constraints-on-atoms.md)
 
 ## Expansion

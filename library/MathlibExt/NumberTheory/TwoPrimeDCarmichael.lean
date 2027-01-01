@@ -393,6 +393,137 @@ public theorem isDCarmichael_mul_iff {D : ℤ} (hD : D % 4 = 0 ∨ D % 4 = 1) {p
       · apply prime_dvd_lucas (AlgebraicClosure (ZMod p₂)) hq₂ hc₂ s hd hQ.2 _ hn
         omega
 
+-- Shared proofs from AbsoluteLucasPseudoprimesJacobiSymEqOfIsDCarmichaelThree.
+-- Evaluate the Lucas recurrence in a ring where the square of the trace vanishes.
+lemma lucasU_cast_of_trace_sq_zero {R : Type*} [CommRing R]
+    (s : LucasSequenceParams) (hP : (s.p : R) ^ 2 = 0) (k : ℕ) :
+    (lucasU s (2 * k + 1) : R) = (-(s.q : R)) ^ k ∧
+      (lucasU s (2 * k + 2) : R) = (s.p : R) * (k + 1 : ℕ) * (-(s.q : R)) ^ k := by
+  induction k with
+  | zero => simp [lucasU_add_two, lucasU_one, lucasU_zero]
+  | succ k ih =>
+    have hodd : (lucasU s (2 * (k + 1) + 1) : R) = (-(s.q : R)) ^ (k + 1) := by
+      rw [show 2 * (k + 1) + 1 = (2 * k + 1) + 2 by omega, lucasU_add_two]
+      push_cast
+      rw [ih.1, show 2 * k + 1 + 1 = 2 * k + 2 by omega, ih.2, pow_succ]
+      simp only [Nat.cast_add, Nat.cast_one]
+      linear_combination ((k : R) + 1) * (-(s.q : R)) ^ k * hP
+    refine ⟨hodd, ?_⟩
+    rw [show 2 * (k + 1) + 2 = (2 * k + 2) + 2 by omega, lucasU_add_two]
+    push_cast
+    rw [show 2 * k + 2 + 1 = 2 * (k + 1) + 1 by omega, hodd, ih.2, pow_succ]
+    simp only [Nat.cast_add, Nat.cast_one]
+    ring
+
+lemma IsDCarmichael.sign_of_dvd {D : ℤ} {n m : ℕ} (h : IsDCarmichael D n)
+    (hm : m ∣ n) : jacobiSym D m = 1 ∨ jacobiSym D m = -1 :=
+  jacobiSym.eq_one_or_neg_one (Int.isCoprime_iff_gcd_eq_one.mp
+    (h.2.2.2.2.1.of_isCoprime_of_dvd_right (by exact_mod_cast hm)))
+
+-- Choose the trace congruent to the product of the distinct prime factors of n.
+-- If p² divides n, the trace vanishes modulo p but not modulo p².
+lemma IsDCarmichael.squarefree {D : ℤ} {n : ℕ} (h : IsDCarmichael D n) :
+    Squarefree n := by
+  obtain ⟨hD, ho, hn, _, hc, hall⟩ := h
+  have hn0 : n ≠ 0 := by omega
+  apply Nat.squarefree_iff_prime_squarefree.mpr
+  intro p hp hp₂
+  have hpn : p ∣ n := (dvd_mul_right p p).trans hp₂
+  let A := ∏ q ∈ n.primeFactors, q
+  have htwo : IsCoprime (2 : ℤ) n := Int.isCoprime_two_left.mpr (by exact_mod_cast ho)
+  have hfour : IsCoprime (4 : ℤ) n := by simpa using htwo.mul_left htwo
+  obtain ⟨u, v, huv⟩ := hfour.mul_left hc
+  obtain ⟨B, hB⟩ := trace_progression hD
+  let t := u * ((A : ℤ) - B)
+  let P := B + 4 * D * t
+  obtain ⟨Q, hdisc, hPQ⟩ := hB t
+  have hPA : P ≡ A [ZMOD n] := by
+    apply Int.modEq_iff_dvd.mpr
+    refine ⟨v * (A - B), ?_⟩
+    dsimp [P, t]
+    linear_combination -(A - B) * huv
+  have hqP {q : ℕ} (hq : q.Prime) (hqn : q ∣ n) : (q : ℤ) ∣ P := by
+    apply (hPA.of_dvd (by exact_mod_cast hqn : (q : ℤ) ∣ n)).dvd_iff.mpr
+    exact_mod_cast (Finset.dvd_prod_of_mem (fun q => q)
+      (Nat.mem_primeFactors.mpr ⟨hq, hqn, hn0⟩) : q ∣ A)
+  have hQ : IsCoprime Q (n : ℤ) := by
+    rw [Int.isCoprime_iff_nat_coprime, Int.natAbs_natCast]
+    apply Nat.Coprime.symm
+    apply Nat.coprime_of_dvd
+    intro q hq hqn hqQ
+    have hqQi : (q : ℤ) ∣ Q := Int.natCast_dvd.mpr hqQ
+    have hqD : (q : ℤ) ∣ D := hdisc ▸
+      dvd_sub (dvd_pow (hqP hq hqn) (by decide : 2 ≠ 0)) (dvd_mul_of_dvd_right hqQi 4)
+    have hu := hc.isUnit_of_dvd' hqD (by exact_mod_cast hqn : (q : ℤ) ∣ n)
+    exact (Nat.prime_iff_prime_int.mp hq).not_isUnit hu
+  have hQ0 : Q ≠ 0 := by
+    intro he
+    have hu := hQ.isUnit_of_dvd' (he ▸ dvd_zero (n : ℤ)) (dvd_rfl : (n : ℤ) ∣ n)
+    simp [Int.isUnit_iff] at hu
+    omega
+  let s : LucasSequenceParams := ⟨P, Q, hQ0⟩
+  have hpow : (p : ℤ) ^ 2 ∣ (n : ℤ) := by
+    exact_mod_cast (by simpa [pow_two] using hp₂ : p ^ 2 ∣ n)
+  have hP2 : ¬ (p : ℤ) ^ 2 ∣ P := by
+    intro hd
+    have hdA := (hPA.of_dvd hpow).dvd_iff.mp hd
+    exact Nat.squarefree_iff_prime_squarefree.mp (Nat.squarefree_prod_primeFactors n) p hp
+      (by exact_mod_cast (by simpa [pow_two] using hdA : (p : ℤ) * p ∣ (A : ℤ)))
+  let e := jacobiSym D n
+  have he : e = 1 ∨ e = -1 :=
+    jacobiSym.eq_one_or_neg_one (Int.isCoprime_iff_gcd_eq_one.mp hc)
+  obtain ⟨k, hk⟩ : ∃ k : ℕ, (n : ℤ) - e = 2 * ((k : ℤ) + 1) := by
+    obtain ⟨a, ha⟩ := ho
+    refine ⟨if e = 1 then a - 1 else a, ?_⟩
+    rcases he with he | he <;> simp [he] <;> omega
+  have hkNat : ((n : ℤ) - e).toNat = 2 * k + 2 := by omega
+  have hkC : IsCoprime ((k + 1 : ℕ) : ℤ) (p : ℤ) := by
+    apply Nat.Coprime.isCoprime
+    apply Nat.Coprime.symm
+    apply hp.coprime_iff_not_dvd.mpr
+    intro hd
+    have hd' : (p : ℤ) ∣ ((k + 1 : ℕ) : ℤ) := by exact_mod_cast hd
+    have he' : (p : ℤ) ∣ e := by
+      have hsub := dvd_sub (by exact_mod_cast hpn : (p : ℤ) ∣ n) (dvd_mul_of_dvd_right hd' 2)
+      push_cast at hsub
+      convert hsub using 1
+      omega
+    apply (Nat.prime_iff_prime_int.mp hp).not_dvd_one
+    rcases he with he | he <;> simpa [he] using he'
+  have hvanish := hpow.trans (hall s hPQ hdisc hQ)
+  change (p : ℤ) ^ 2 ∣ lucasU s ((n : ℤ) - e).toNat at hvanish
+  rw [hkNat] at hvanish
+  have hZ : (lucasU s (2 * k + 2) : ZMod (p ^ 2)) = 0 :=
+    (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mpr (by push_cast; exact hvanish)
+  have hpZ : (s.p : ZMod (p ^ 2)) ^ 2 = 0 := by
+    rw [← Int.cast_pow, ZMod.intCast_zmod_eq_zero_iff_dvd, Nat.cast_pow]
+    exact pow_dvd_pow_of_dvd (hqP hp hpn) _
+  rw [(lucasU_cast_of_trace_sq_zero s hpZ k).2] at hZ
+  have hd : (p : ℤ) ^ 2 ∣ P * ((k + 1 : ℕ) : ℤ) * (-Q) ^ k := by
+    rw [← Nat.cast_pow, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    push_cast
+    simpa only [s, Nat.cast_add, Nat.cast_one] using hZ
+  have hcQ := hQ.of_isCoprime_of_dvd_right (by exact_mod_cast hpn : (p : ℤ) ∣ n)
+  have hcancel : IsCoprime ((p : ℤ) ^ 2) (((k + 1 : ℕ) : ℤ) * (-Q) ^ k) :=
+    (hkC.mul_left hcQ.neg_left.pow_left).symm.pow_left
+  exact hP2 (hcancel.dvd_of_dvd_mul_right (by simpa only [mul_assoc] using hd))
+
+-- Squarefreeness makes the cofactor coprime to p, so cofactor_dvd applies.
+lemma IsDCarmichael.local_divisibility {D : ℤ} {n p : ℕ} (h : IsDCarmichael D n)
+    (hp : p ∈ n.primeFactors) : (p : ℤ) - jacobiSym D p ∣ (n : ℤ) - jacobiSym D n := by
+  obtain ⟨hp, hpn, hn0⟩ := Nat.mem_primeFactors.mp hp
+  have hn := Nat.div_mul_cancel hpn
+  have hc := Nat.coprime_of_squarefree_mul (hn.symm ▸ h.squarefree)
+  have hd := cofactor_dvd hp hc (hn.symm ▸ h)
+  have hm : n / p ≠ 0 := fun hz => hn0 (by simpa [hz] using hn.symm)
+  have hj := jacobiSym.mul_right' D hm hp.ne_zero
+  rw [hn] at hj
+  have hn' : ((n / p : ℕ) : ℤ) * p = n := by exact_mod_cast hn
+  rw [hj, ← hn']
+  convert dvd_add (dvd_mul_left ((p : ℤ) - jacobiSym D p) ((n / p : ℕ) : ℤ))
+    (dvd_mul_of_dvd_left hd (jacobiSym D p)) using 1
+  ring
+
 end
 
 end MetaMathlibExt

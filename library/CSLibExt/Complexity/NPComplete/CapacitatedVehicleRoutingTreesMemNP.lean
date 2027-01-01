@@ -9,16 +9,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.CapacitatedVehicleRoutingTreesDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.Karp.MultipleKnapsackVerify
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.List
@@ -26,284 +20,55 @@ import Mathlib.Algebra.Order.BigOperators.Group.List
 /-!
 # Capacitated vehicle routing on trees belongs to NP
 
-The certificate lists only vehicles assigned positive demand. For each route, cutting the walk
-at the first visit to each required vertex and replacing the intervening segments by paths
-bounds its number of edges by `(n + 1) * n` without increasing its cost. This matters when
-edges or the distance coefficient are free.
+For a well-formed, feasible instance on `n` vertices, `complete` records only vehicles assigned
+positive demand. Cutting each walk at the first visit to each required vertex and replacing the
+intervening segments by paths bounds the number of edges by `(n + 1) * n` without increasing the
+cost. This matters when edges or the distance coefficient are free.
 
-* `TreeCheck` uses the GRAPH COLORING check at `n` colours to check the simple edge list.
-  Decreasing depth labels give connectivity, and the edge count then characterises a tree.
+* `TreeCheck` checks simplicity directly on the input edges and requires one weight per vertex.
+  Each nondepot vertex must have a neighbour with a smaller depth label. This gives connectivity,
+  and the edge count then characterises a tree.
 * `Fleet` checks the running budgets and loads of the routes. Pickup marks must cover each
   positive demand. Multiple marks are harmless: assigning each demand to just one marked route
-  cannot increase any load. A trace of additions checks each binary distance charge.
-* `Reads` and `Tests` lift the polynomial-time frame operations to decoded data. `polyAccept`
-  composes these checks; `verifier` also rejects malformed encodings. The bound `certBound`
-  counts bits in the canonical witness, even when the input is not canonically encoded.
+  cannot increase any load. Each move is charged the distance coefficient times its edge length.
+* `polyAccept` proves that the checks on decoded values run in polynomial time. `certBound`
+  bounds the encoded length of the witness built by `complete` in terms of the canonical input
+  length. `mem_NP_of_polyRaw` handles arbitrary bit strings.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.CapacitatedVehicleRoutingTrees
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
-
-/-- `l` records the interior states of a run from `a` to `b`. -/
-private def Span {A : Type} (R : A → A → Prop) (a : A) (l : List A) (b : A) : Prop :=
-  (a :: l ++ [b]).IsChain R
-
-section Tests
-
-variable {A B D : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding D]
-
-/-- A polynomial-time map on raw strings that represents `f` on successful decodes. -/
-private def Reads (f : A → B) : Prop :=
-  ∃ r : List Bool → List Bool, IsPolyTime r ∧
-    ∀ x a, bitDecode x = some a → bitDecode (r x) = some (f a)
-
-/-- A polynomial-time test of a property of decoded data. -/
-private def Tests (P : A → Prop) : Prop :=
-  ∃ t : List Bool → Bool, IsPolyTime t ∧
-    ∀ x a, bitDecode x = some a → (t x = true ↔ P a)
-
-private theorem Reads.input : Reads fun a : A => a :=
-  ⟨id, ⟨Turing.idComputableInPolyTime bitEncode⟩, fun _ _ h => h⟩
-
-private theorem Reads.const (b : B) : Reads fun _ : A => b :=
-  ⟨_, polyConst (bitEncode b), fun _ _ _ => bitDecode_bitEncode b⟩
-
-private theorem Reads.fst {f : A → B × D} (hf : Reads f) : Reads fun a => (f a).1 := by
-  obtain ⟨r, hr, h⟩ := hf
-  exact ⟨_, hr.comp polyFirstFrame, fun x a hx => (decode_pair_fields (h x a hx)).1⟩
-
-private theorem Reads.snd {f : A → B × D} (hf : Reads f) : Reads fun a => (f a).2 := by
-  obtain ⟨r, hr, h⟩ := hf
-  exact ⟨_, hr.comp polyAfterFrame, fun x a hx => (decode_pair_fields (h x a hx)).2⟩
-
-private theorem Reads.pair {f : A → B} {g : A → D} (hf : Reads f) (hg : Reads g) :
-    Reads fun a => (f a, g a) := by
-  obtain ⟨r, hr, h⟩ := hf
-  obtain ⟨s, hs, k⟩ := hg
-  exact ⟨_, polyPack hr hs, fun x a hx => by
-    simp [bitDecode_prod_eq, undelimit_delimit, h x a hx, k x a hx]⟩
-
-private theorem Reads.cons {f : A → B} {g : A → List B} (hf : Reads f) (hg : Reads g) :
-    Reads fun a => f a :: g a := by
-  obtain ⟨r, hr, h⟩ := hf
-  obtain ⟨s, hs, k⟩ := hg
-  refine ⟨_, polyPack hr hs, fun x a hx => ?_⟩
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp (k x a hx)
-  change (undelimitBlocks (delimit (r x) ++ s x)).bind (List.mapM bitDecode) = _
-  simp [blocks_delimit, hb, List.mapM_cons, h x a hx, hm]
-
-private theorem Reads.snoc {f : A → List B} {g : A → B} (hf : Reads f) (hg : Reads g) :
-    Reads fun a => f a ++ [g a] := by
-  obtain ⟨r, hr, h⟩ := hf
-  obtain ⟨s, hs, k⟩ := hg
-  refine ⟨_, polyAppend hr (hs.comp polyDelimit), fun x a hx => ?_⟩
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp (h x a hx)
-  have he : r x ++ delimit (s x) = ((bs ++ [s x]).map delimit).flatten := by
-    simp [blocks_decode_sound hb]
-  change (undelimitBlocks (r x ++ delimit (s x))).bind (List.mapM bitDecode) = _
-  rw [he, undelimitBlocks_flatten_delimit, Option.bind_some]
-  exact List.mapM_eq_some_iff_forall₂.mpr (List.rel_append
-    (List.mapM_eq_some_iff_forall₂.mp hm) (.cons (k x a hx) .nil))
-
-private theorem Reads.get {l : A → List ℕ} {j : A → ℕ} (hl : Reads l) (hj : Reads j) :
-    Reads fun a => (l a).getD (j a) 0 := by
-  obtain ⟨r, hr, h⟩ := hl
-  obtain ⟨s, hs, k⟩ := hj
-  refine ⟨_, polyIte (polyFrameLt hs hr) (polyFrameAt hs hr) (polyConst []), fun x a hx => ?_⟩
-  have e : decodeNat (s x) = j a := Option.some.inj (k x a hx)
-  dsimp only
-  rw [frameLt_decode (h x a hx), ← e]
-  by_cases ht : decodeNat (s x) < (l a).length
-  · simpa [ht, List.getD_eq_getElem _ _ ht] using frameAt_decode (j := s x) (h x a hx) ht
-  · simp [ht]
-    rfl
-
-private theorem Tests.and {P Q : A → Prop} (hp : Tests P) (hq : Tests Q) :
-    Tests fun a => P a ∧ Q a := by
-  obtain ⟨r, hr, h⟩ := hp
-  obtain ⟨s, hs, k⟩ := hq
-  exact ⟨_, combine Bool.and hr hs, fun x a hx => by simp [h x a hx, k x a hx]⟩
-
-private theorem Tests.or {P Q : A → Prop} (hp : Tests P) (hq : Tests Q) :
-    Tests fun a => P a ∨ Q a := by
-  obtain ⟨r, hr, h⟩ := hp
-  obtain ⟨s, hs, k⟩ := hq
-  exact ⟨_, combine Bool.or hr hs, fun x a hx => by simp [h x a hx, k x a hx]⟩
-
-private theorem Tests.neg {P : A → Prop} (hp : Tests P) : Tests fun a => ¬ P a := by
-  obtain ⟨r, hr, h⟩ := hp
-  exact ⟨_, polyNotB hr, fun x a hx => by simp [← h x a hx]⟩
-
-private theorem Tests.eq {f g : A → ℕ} (hf : Reads f) (hg : Reads g) :
-    Tests fun a => f a = g a := by
-  obtain ⟨r, hr, h⟩ := hf
-  obtain ⟨s, hs, k⟩ := hg
-  exact ⟨_, polyNatEq hr hs, fun x a hx => by
-    simp only [decide_eq_true_eq, Option.some.inj (h x a hx), Option.some.inj (k x a hx)]⟩
-
-private theorem Tests.lt {f g : A → ℕ} (hf : Reads f) (hg : Reads g) :
-    Tests fun a => f a < g a := by
-  obtain ⟨r, hr, h⟩ := hf
-  obtain ⟨s, hs, k⟩ := hg
-  exact ⟨_, polyNatLt hr hs, fun x a hx => by
-    simp only [decide_eq_true_eq, Option.some.inj (h x a hx), Option.some.inj (k x a hx)]⟩
-
--- Give each of two items equal weight and value, and select both in one knapsack.
--- The capacity checks an upper bound on their sum and the target checks the reverse bound.
-private theorem Tests.add {f g j : A → ℕ} (hf : Reads f) (hg : Reads g) (hj : Reads j) :
-    Tests fun a => f a + g a = j a := by
-  have items := (hf.pair hf).cons ((hg.pair hg).cons (Reads.const []))
-  have data := items.pair ((hj.cons (Reads.const [])).pair hj)
-  obtain ⟨r, hr, h⟩ := data
-  refine ⟨_, (polyPair hr (polyConst [true, true])).comp
-    MultipleKnapsack.Verify.isPolyTime_mkCheck, fun x a hx => ?_⟩
-  change MultipleKnapsack.mkCheck (r x) [true, true] = true ↔ f a + g a = j a
-  rw [MultipleKnapsack.mkCheck, h x a hx]
-  change (decide (f a + (g a + 0) ≤ j a) && decide (j a ≤ f a + (g a + 0))) = true ↔ _
-  simp only [Bool.and_eq_true, decide_eq_true_eq, add_zero]
-  exact le_antisymm_iff.symm
-
-private theorem Tests.length {f : A → List B} {g : A → ℕ} (hf : Reads f) (hg : Reads g) :
-    Tests fun a => (f a).length = g a := by
-  obtain ⟨r, hr, h⟩ := hf
-  obtain ⟨s, hs, k⟩ := hg
-  exact ⟨_, polyFrameCountEq hs hr, fun x a hx => by
-    rw [frameCountEq_decode (h x a hx), decide_eq_true_eq, Option.some.inj (k x a hx)]⟩
-
-private theorem Tests.all {l : A → List B} {P : A → B → Prop} (hl : Reads l)
-    (hp : Tests fun z : A × B => P z.1 z.2) : Tests fun a => ∀ b ∈ l a, P a b := by
-  classical
-  obtain ⟨r, hr, h⟩ := hl
-  obtain ⟨s, hs, k⟩ := hp
-  let p := fun x y => s (delimit x ++ y)
-  have hi : IsPolyTime (id : List Bool → List Bool) := ⟨Turing.idComputableInPolyTime bitEncode⟩
-  refine ⟨_, polyAllF (P := p) ((polyPack polyFirstFrame polyAfterFrame).comp hs) hi hr,
-    fun x a hx => ?_⟩
-  have he : ∀ y b, bitDecode y = some b → p x y = decide (P a b) := by
-    intro y b hy
-    rw [Bool.eq_iff_iff, decide_eq_true_eq]
-    exact k _ (a, b) (by simp [bitDecode_prod_eq, undelimit_delimit, hx, hy])
-  change allF p x (r x) = true ↔ _
-  rw [allF_decode (h x a hx) he]
-  simp
-
-private theorem Tests.any {l : A → List B} {P : A → B → Prop} (hl : Reads l)
-    (hp : Tests fun z : A × B => P z.1 z.2) : Tests fun a => ∃ b ∈ l a, P a b := by
-  simpa using (Tests.all (P := fun a b => ¬ P a b) hl hp.neg).neg
-
-private theorem Tests.zip {l : A → List B} {m : A → List D} {P : A → B → D → Prop}
-    (hl : Reads l) (hm : Reads m) (hp : Tests fun z : A × B × D => P z.1 z.2.1 z.2.2) :
-    Tests fun a => List.Forall₂ (P a) (l a) (m a) := by
-  classical
-  obtain ⟨r, hr, h⟩ := hl
-  obtain ⟨s, hs, k⟩ := hm
-  obtain ⟨t, ht, j⟩ := hp
-  let p := fun x y z => t (delimit x ++ (delimit y ++ z))
-  have hi : IsPolyTime (id : List Bool → List Bool) := ⟨Turing.idComputableInPolyTime bitEncode⟩
-  refine ⟨_, polyAll2 (P := p) ((polyPack polyFirstFrame (polyPack
-    (polyAfterFrame.comp polyFirstFrame) (polyAfterFrame.comp polyAfterFrame))).comp ht) hi hr hs,
-    fun x a hx => ?_⟩
-  have he : ∀ y z b d, bitDecode y = some b → bitDecode z = some d →
-      p x y z = decide (P a b d) := by
-    intro y z b d hy hz
-    rw [Bool.eq_iff_iff, decide_eq_true_eq]
-    exact j _ (a, b, d) (by simp [bitDecode_prod_eq, undelimit_delimit, hx, hy, hz])
-  change all2 p x (r x) (s x) = true ↔ _
-  dsimp only
-  rw [all2_decode (h x a hx) (k x a hx) he, List.forall₂_iff_zip]
-  simp [Prod.forall]
-
-private theorem Tests.run {l : A → List B} {u v : A → B} {P : A → B → B → Prop}
-    (hu : Reads u) (hl : Reads l) (hv : Reads v)
-    (hp : Tests fun z : A × B × B => P z.1 z.2.1 z.2.2) :
-    Tests fun a => Span (P a) (u a) (l a) (v a) := by
-  simp_rw [Span, List.isChain_cons_append_singleton_iff_forall₂]
-  exact Tests.zip (P := P) (hu.cons hl) (hl.snoc hv) hp
-
-end Tests
+open MetaMathlibExt BitstringEncoding Computability
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 private abbrev Inst := CapacitatedVehicleRoutingTreesInstance
-private abbrev Trace := List (ℕ × ℕ)
+
+/-- Each consecutive pair from `a` through `l` to `b` satisfies `R`. -/
+private def Span {A : Type} (R : A → A → Prop) (a : A) (l : List A) (b : A) : Prop :=
+  ∀ p ∈ (a :: l).zip (l ++ [b]), R p.1 p.2
 
 private theorem span_nil {A : Type} {R : A → A → Prop} {a b : A} :
     Span R a [] b ↔ R a b := by simp [Span]
 
 private theorem span_cons {A : Type} {R : A → A → Prop} {a b c : A} {l : List A} :
-    Span R a (c :: l) b ↔ R a c ∧ Span R c l b := by simp [Span]
-
-/-! ### Multiplication by a binary coefficient
-
-A pair `(a,b)` certifies `a * d = b`. Each step either halves both coordinates or
-subtracts `(1,d)`. The verifier only compares numbers and checks additions.
--/
-
-private def MulStep (d : ℕ) (u v : ℕ × ℕ) : Prop :=
-  (v.1 + v.1 = u.1 ∧ v.2 + v.2 = u.2) ∨ (v.1 + 1 = u.1 ∧ v.2 + d = u.2)
-
-private theorem mul_sound {d : ℕ} {u : ℕ × ℕ} {l : Trace}
-    (h : Span (MulStep d) u l (0, 0)) : u.1 * d = u.2 := by
-  induction l generalizing u with
-  | nil =>
-    rcases span_nil.mp h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> simp [← h₁, ← h₂]
-  | cons v l ih =>
-    obtain ⟨hs, ht⟩ := span_cons.mp h
-    rcases hs with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> simp [← h₁, ← h₂, add_mul, ih ht]
-
-private theorem mul_complete (d a M : ℕ) (h : a < 2 ^ M) :
-    ∃ l : Trace, Span (MulStep d) (a, a * d) l (0, 0) ∧ l.length ≤ 2 * M ∧
-      ∀ v ∈ l, v.1 ≤ a ∧ v.2 ≤ a * d := by
-  induction M generalizing a with
-  | zero =>
-    have : a = 0 := by simpa using h
-    subst a
-    exact ⟨[], span_nil.mpr (.inl (by simp)), by simp⟩
-  | succ M ih =>
-    rw [pow_succ] at h
-    let b := a / 2
-    obtain ⟨l, hl, hs, hb⟩ := ih b (by unfold b; omega)
-    have h₂ : b + b ≤ a := by unfold b; omega
-    have hd : (b + b) * d ≤ a * d := Nat.mul_le_mul_right _ h₂
-    have h₀ : b * d ≤ a * d := Nat.mul_le_mul_right _ (by omega)
-    have ht : Span (MulStep d) (b + b, (b + b) * d) ((b, b * d) :: l) (0, 0) :=
-      span_cons.mpr ⟨.inl ⟨rfl, (add_mul _ _ _).symm⟩, hl⟩
-    have ht' : ∀ v ∈ (b, b * d) :: l, v.1 ≤ a ∧ v.2 ≤ a * d := by
-      intro v hv
-      rcases List.mem_cons.mp hv with rfl | hv
-      · exact ⟨by dsimp; omega, h₀⟩
-      · exact ⟨(hb v hv).1.trans (by omega), (hb v hv).2.trans h₀⟩
-    by_cases he : b + b = a
-    · rw [he] at ht
-      exact ⟨_, ht, by simp; omega, ht'⟩
-    have ho : b + b + 1 = a := by unfold b at *; omega
-    refine ⟨(b + b, (b + b) * d) :: (b, b * d) :: l,
-      span_cons.mpr ⟨.inr ⟨ho, ?_⟩, ht⟩, by simp; omega, ?_⟩
-    · change (b + b) * d + d = a * d
-      rw [← Nat.succ_mul, Nat.succ_eq_add_one, ho]
-    · intro v hv
-      rcases List.mem_cons.mp hv with rfl | hv
-      · exact ⟨h₂, hd⟩
-      · exact ht' v hv
+    Span R a (c :: l) b ↔ R a c ∧ Span R c l b := by
+  simp only [Span, List.cons_append, List.zip_cons_cons, List.forall_mem_cons]
 
 /-! ### The decoded certificate -/
 
-/-- A stop records the vertex, residual load and travel cost, a pickup flag, the charge for
-arriving at this stop and its multiplication trace. -/
-private abbrev Stop := ℕ × ℕ × ℕ × ℕ × ℕ × Trace
+/-- A stop records the vertex, residual load and travel cost, a pickup flag and the charge for
+arriving at this stop. -/
+private abbrev Stop := ℕ × ℕ × ℕ × ℕ × ℕ
 
-private def blank (u q b : ℕ) : Stop := (u, q, b, 0, 0, [])
+private def blank (u q b : ℕ) : Stop := (u, q, b, 0, 0)
 
 private def Joins (u v : ℕ) (e : ℕ × ℕ × ℕ) : Prop :=
   (u = e.1 ∧ v = e.2.1) ∨ (u = e.2.1 ∧ v = e.1)
 
 private def Step (i : Inst) (p q : Stop) : Prop :=
-  ((p.1 = q.1 ∧ q.2.2.2.2.1 = 0) ∨ ∃ e ∈ i.2.1, Joins p.1 q.1 e ∧
-    Span (MulStep e.2.2) (i.2.2.2.2.2.1, q.2.2.2.2.1) q.2.2.2.2.2 (0, 0)) ∧
-  q.2.2.1 + q.2.2.2.2.1 = p.2.2.1 ∧
+  ((p.1 = q.1 ∧ q.2.2.2.2 = 0) ∨ ∃ e ∈ i.2.1, Joins p.1 q.1 e ∧
+    i.2.2.2.2.2.1 * e.2.2 = q.2.2.2.2) ∧
+  q.2.2.1 + q.2.2.2.2 = p.2.2.1 ∧
   ((q.2.2.2.1 = 0 ∧ q.2.1 = p.2.1) ∨
     (q.2.2.2.1 = 1 ∧ q.2.1 + i.2.2.1.getD q.1 0 = p.2.1))
 
@@ -324,72 +89,43 @@ private def Picks (r : Route) (u : ℕ) : Prop := Marked r.2.2.2.2.2 u
 
 private def Link (r s : Route) : Prop := r.2.2.1 = s.1
 
-private def Fleet (i : Inst) (vs : List ℕ) (b : ℕ) (rs : List Route) : Prop :=
+private def Fleet (i : Inst) (b : ℕ) (rs : List Route) : Prop :=
   (¬ i.2.2.2.2.2.2 < b) ∧ Span Link (depot b) rs (depot 0) ∧
   (∀ r ∈ rs, RouteOk i r) ∧
-  ∀ u ∈ vs, i.2.2.1.getD u 0 = 0 ∨ ∃ r ∈ rs, Picks r u
+  ∀ u ∈ List.range i.2.2.1.length, i.2.2.1.getD u 0 = 0 ∨ ∃ r ∈ rs, Picks r u
 
-private abbrev Pairs := List (ℕ × ℕ)
+private def Simple (i : Inst) : Prop :=
+  (endpoints i).Nodup ∧ ∀ e ∈ endpoints i,
+    e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ endpoints i
 
-/-- A redundant list of endpoint pairs permits reuse of the GRAPH COLORING verifier for
-simplicity of the input. The depth labels certify connectivity. -/
-private def TreeCheck (i : Inst) (es cs : Pairs) (vs ds : List ℕ) : Prop :=
-  List.Forall₂ (fun e f => e.1 = f.1 ∧ e.2.1 = f.2) i.2.1 es ∧
-  GraphColoring.Verification.ok i.1 i.1 es cs = true ∧
-  ((0, 0) :: es).length = i.1 ∧ i.2.2.1.length = i.1 ∧
-  Span (fun u v => u + 1 = v) 0 vs i.1 ∧
-  ∀ u ∈ vs, ∃ v ∈ 0 :: vs, ds.getD v 0 < ds.getD u 0 ∧ ∃ e ∈ i.2.1, Joins u v e
+-- Enumerate vertices by the length of the weight list, not the untrusted binary vertex count.
+private def TreeCheck (i : Inst) (ds : List ℕ) : Prop :=
+  Simple i ∧ (endpoints i).length + 1 = i.1 ∧ i.2.2.1.length = i.1 ∧
+  ∀ u ∈ List.range i.2.2.1.length, u = 0 ∨ ∃ v ∈ List.range i.2.2.1.length,
+    ds.getD v 0 < ds.getD u 0 ∧ ∃ e ∈ i.2.1, Joins u v e
 
-private abbrev Cert := Pairs × Pairs × List ℕ × List ℕ × ℕ × List Route
+private abbrev Cert := List ℕ × ℕ × List Route
 
 private def Accept (i : Inst) (c : Cert) : Prop :=
-  TreeCheck i c.1 c.2.1 c.2.2.1 c.2.2.2.1 ∧ Fleet i (0 :: c.2.2.1) c.2.2.2.2.1 c.2.2.2.2.2
+  TreeCheck i c.1 ∧ Fleet i c.2.1 c.2.2
 
-private theorem Tests.gc {A : Type} [BitstringEncoding A] {n : A → ℕ} {e c : A → Pairs}
-    (hn : Reads n) (he : Reads e) (hc : Reads c) :
-    Tests fun a => GraphColoring.Verification.ok (n a) (n a) (e a) (c a) = true := by
-  obtain ⟨r, hr, h⟩ := hn.pair (he.pair hn)
-  obtain ⟨s, hs, k⟩ := hc
-  refine ⟨_, (polyPair hr hs).comp GraphColoring.Verification.isPolyTime_gcCheck,
-    fun x a hx => ?_⟩
-  simp [Function.comp_apply, GraphColoring.Verification.gcCheck, h x a hx, k x a hx]
+attribute [local fun_prop] PolyRaw.zip
 
--- The innermost frame context contains the instance, certificate, route, stops, edge and
--- multiplication states, so its product encoding exceeds the default instance size limit.
-set_option synthInstance.maxSize 512 in
-private theorem polyAccept : Tests fun z : Inst × Cert => Accept z.1 z.2 := by
-  unfold Accept TreeCheck Fleet RouteOk Step Picks Marked Joins MulStep Link blank depot
-  repeat' first
-    | apply Tests.and
-    | apply Tests.or
-    | apply Tests.neg
-    | apply Tests.length
-    | apply Tests.add
-    | apply Tests.gc
-    | apply Tests.eq
-    | apply Tests.lt
-    | apply Tests.all
-    | apply Tests.any
-    | apply Tests.run
-    | apply Tests.zip
-    | exact Reads.input
-    | exact Reads.const _
-    | apply Reads.fst
-    | apply Reads.snd
-    | apply Reads.cons
-    | apply Reads.pair
-    | apply Reads.get
+open Classical in
+private theorem polyAccept : PolyRaw fun z : Inst × Cert => decide (Accept z.1 z.2) := by
+  simp only [Accept, TreeCheck, Simple, endpoints, ← List.dedup_eq_self, Fleet, RouteOk, Step,
+    Picks, Marked, Joins, Link, blank, depot, Span, ne_eq, Bool.decide_and, Bool.decide_or,
+    decide_not, List.decide_forall_mem, List.decide_exists_mem]
+  fun_prop
 
 /-! ### Verifying the tree -/
 
 open SimpleGraph
 
-private abbrev Simple (i : Inst) := GraphColoring.WellFormed (i.1, endpoints i, i.1)
-
 private theorem simple_iff (i : Inst) :
     Simple i ↔ (endpoints i).Nodup ∧
       ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2.1 < i.1 ∧ e.1 ≠ e.2.1 ∧ (e.2.1, e.1) ∉ endpoints i := by
-  simp only [Simple, GraphColoring.WellFormed, endpoints, List.forall_mem_map]
+  simp only [Simple, endpoints, List.forall_mem_map]
 
 private theorem edge_count {i : Inst} (h : Simple i) :
     Nat.card (Graph i).edgeSet = (endpoints i).length := by
@@ -450,106 +186,46 @@ private theorem joins_length {i : Inst} (h : Simple i) {u v : Fin i.1} {e : ℕ 
       rfl
     · exact ((h.2 _ hem).2.2.2 (by rw [ha, hb]; exact List.mem_map.mpr ⟨f, hmem, rfl⟩)).elim
 
-private theorem span_range {a n : ℕ} {vs : List ℕ}
-    (h : Span (fun u v => u + 1 = v) a vs n) :
-    ∀ x, x ∈ a :: vs ↔ a ≤ x ∧ x < n := by
-  induction vs generalizing a with
-  | nil =>
-    have := span_nil.mp h
-    intro x
-    simp only [List.mem_singleton]
-    omega
-  | cons b vs ih =>
-    obtain ⟨hab, h'⟩ := span_cons.mp h
-    intro x
-    have := ((ih h' b).mp (by simp)).2
-    rw [List.mem_cons, ih h']
-    omega
-
-private theorem endpoints_match {es : Pairs} {l : List (ℕ × ℕ × ℕ)}
-    (h : List.Forall₂ (fun e f => e.1 = f.1 ∧ e.2.1 = f.2) l es) :
-    es = l.map fun e => (e.1, e.2.1) := by
-  induction h with
-  | nil => rfl
-  | cons he _ ih => exact congrArg₂ List.cons (Prod.ext he.1 he.2).symm ih
-
-private theorem tree_sound {i : Inst} {es cs : Pairs} {vs ds : List ℕ}
-    (h : TreeCheck i es cs vs ds) : WellFormed i ∧ ∀ u, u ∈ 0 :: vs ↔ u < i.1 := by
-  obtain ⟨he, hc, hl, hw, hv, hr⟩ := h
-  have : es = endpoints i := endpoints_match he
-  subst es
-  have hs : Simple i := (GraphColoring.Verification.sound hc).1
-  have hvs (u : ℕ) : u ∈ 0 :: vs ↔ u < i.1 := by simpa using span_range hv u
-  have hn := (hvs 0).mp (by simp)
-  let root : Fin i.1 := ⟨0, hn⟩
+private theorem tree_sound {i : Inst} {ds : List ℕ} (h : TreeCheck i ds) : WellFormed i := by
+  obtain ⟨hs, hl, hw, hr⟩ := h
+  rw [hw] at hr
+  let root : Fin i.1 := ⟨0, by omega⟩
   have hreach (u : Fin i.1) : (Graph i).Reachable root u := by
     induction u using WellFounded.induction (measure (fun v : Fin i.1 => ds.getD v 0)).wf with
     | h u ih =>
-      rcases List.mem_cons.mp ((hvs u).mpr u.isLt) with h₀ | hu
+      rcases hr u (List.mem_range.mpr u.isLt) with h₀ | ⟨v, hvm, hd, e, hem, hj⟩
       · rw [show u = root from Fin.ext h₀]
-      obtain ⟨v, hvm, hd, e, hem, hj⟩ := hr _ hu
-      let w : Fin i.1 := ⟨v, (hvs v).mp hvm⟩
+      let w : Fin i.1 := ⟨v, List.mem_range.mp hvm⟩
       exact (ih w hd).trans (joins_adj (u := u) (v := w) hs hem hj).symm.reachable
-  refine ⟨⟨(simple_iff i).mp hs, hw, isTree_iff_connected_and_card.mpr ⟨?_, ?_⟩⟩, hvs⟩
+  refine ⟨(simple_iff i).mp hs, hw, isTree_iff_connected_and_card.mpr ⟨?_, ?_⟩⟩
   · have : Nonempty (Fin i.1) := ⟨root⟩
     exact ⟨fun u v => (hreach u).symm.trans (hreach v)⟩
   · rw [edge_count hs, Nat.card_fin]
     exact hl
 
 private theorem tree_complete {i : Inst} (h : WellFormed i) :
-    ∃ cs vs ds, TreeCheck i (endpoints i) cs vs ds ∧ 0 :: vs = List.range i.1 ∧
-      (bitEncode (endpoints i)).length ≤ i.1 * (6 * i.1 + 3) ∧
-      (bitEncode cs).length ≤ i.1 * (6 * (2 * i.1) + 3) ∧
-      (bitEncode vs).length ≤ i.1 * (2 * i.1 + 1) ∧
-      (bitEncode ds).length ≤ i.1 * (2 * i.1 + 1) := by
+    ∃ ds, TreeCheck i ds ∧ (bitEncode ds).length ≤ i.1 * (2 * i.1 + 1) := by
   classical
   have hs := (simple_iff i).mpr h.1
   have ht := h.2.2.connected
   have he := (isTree_iff_connected_and_card.mp h.2.2).2
   rw [edge_count hs, Nat.card_fin] at he
-  have hn : 0 < i.1 := by omega
-  let root : Fin i.1 := ⟨0, hn⟩
-  have hcol : GraphColoring.GraphColoringFeasible (i.1, endpoints i, i.1) := by
-    simpa [GraphColoring.GraphColoringFeasible, GraphColoring.Graph, Graph] using
-      (Graph i).colorable_of_fintype
-  obtain ⟨cs, hc, hcl, hcb⟩ := GraphColoring.Verification.complete hs hcol
-  let vs := (List.range i.1).tail
-  have hv : 0 :: vs = List.range i.1 := by
-    unfold vs
-    generalize i.1 = n at hn ⊢
-    cases n with
-    | zero => omega
-    | succ n => rw [List.range_succ_eq_map]; rfl
+  let root : Fin i.1 := ⟨0, by omega⟩
   let ds := List.ofFn ((Graph i).dist root)
   have hd (v : Fin i.1) : ds.getD v 0 = (Graph i).dist root v := by
     rw [List.getD_eq_getElem _ _ (by simp [ds])]
     simp [ds]
-  refine ⟨cs, vs, ds, ⟨?_, hc, he, h.2.1, ?_, ?_⟩, hv, ?_, ?_, ?_, ?_⟩
-  · unfold endpoints
-    generalize i.2.1 = l
-    induction l with
-    | nil => exact .nil
-    | cons e l ih => exact .cons ⟨rfl, rfl⟩ ih
-  · unfold Span
-    rw [hv, ← List.range_succ, List.isChain_range_succ]
-    exact fun _ _ => rfl
-  · intro u hu
-    have hu' : u < i.1 := List.mem_range.mp (hv ▸ List.mem_cons_of_mem 0 hu)
-    have hnd : (0 :: vs).Nodup := hv.symm ▸ List.nodup_range
-    have hne : (⟨u, hu'⟩ : Fin i.1) ≠ root := fun e =>
-      (List.nodup_cons.mp hnd).1 (by rw [← show u = 0 from congrArg Fin.val e]; exact hu)
-    obtain ⟨v, ha, hvd⟩ := SimpleGraph.exists_parent ht hne
-    refine ⟨v, by rw [hv]; exact List.mem_range.mpr v.isLt, ?_, adj_joins ha⟩
-    change ds.getD v 0 < ds.getD (⟨u, hu'⟩ : Fin i.1) 0
+  refine ⟨ds, ⟨hs, he, h.2.1, ?_⟩, ?_⟩
+  · rw [h.2.1]
+    intro u hu
+    refine or_iff_not_imp_left.mpr fun hne => ?_
+    let w : Fin i.1 := ⟨u, List.mem_range.mp hu⟩
+    obtain ⟨v, ha, hvd⟩ := SimpleGraph.exists_parent ht (show w ≠ root from
+      fun e => hne (congrArg Fin.val e))
+    refine ⟨v, List.mem_range.mpr v.isLt, ?_, adj_joins ha⟩
+    change ds.getD v 0 < ds.getD w 0
     rw [hd, hd, ← hvd]
     omega
-  · exact (GraphColoring.Verification.witness_length_le (endpoints i) i.1 fun e hem =>
-      ⟨(hs.2 e hem).1, (hs.2 e hem).2.1⟩).trans (Nat.mul_le_mul_right _ (by omega))
-  · exact (GraphColoring.Verification.witness_length_le cs (2 * i.1) fun e hem => by
-      obtain ⟨h₁, h₂⟩ := hcb e hem
-      constructor <;> omega).trans (Nat.mul_le_mul_right _ (by omega))
-  · exact bounded_nat_list_encode_length_le _ _ (by simp [vs]) fun v hvm =>
-      List.mem_range.mp (hv ▸ List.mem_cons_of_mem 0 hvm)
   · apply bounded_nat_list_encode_length_le _ _ (by simp [ds])
     intro d hm
     obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hm
@@ -601,7 +277,7 @@ private theorem step_sound {i : Inst} (hs : Simple i) {p q : Stop} {u : Fin i.1}
     ∃ v : Fin i.1, q.1 = v.val ∧ ∃ w : (Graph i).Walk u v,
       travel w + q.2.2.1 = p.2.2.1 := by
   obtain ⟨hmove, hb, -⟩ := h
-  rcases hmove with ⟨he, hz⟩ | ⟨e, he, hj, ht⟩
+  rcases hmove with ⟨he, hz⟩ | ⟨e, he, hj, hc⟩
   · exact ⟨u, he.symm.trans hu, .nil, by simpa [travel, hz] using hb⟩
   have hv : q.1 < i.1 := by
     obtain ⟨h₁, h₂, -⟩ := ((simple_iff i).mp hs).2 e he
@@ -609,7 +285,6 @@ private theorem step_sound {i : Inst} (hs : Simple i) {p q : Stop} {u : Fin i.1}
   let v : Fin i.1 := ⟨q.1, hv⟩
   have hj' : Joins u v e := hu ▸ hj
   refine ⟨v, rfl, .cons (joins_adj hs he hj') .nil, ?_⟩
-  have hc : i.2.2.2.2.2.1 * e.2.2 = q.2.2.2.2.1 := mul_sound ht
   simp [travel, joins_length hs he hj', hc, add_comm, hb]
 
 private theorem walk_sound {i : Inst} (hs : Simple i) {r : Fin i.1} (hr : r.val = 0)
@@ -654,16 +329,17 @@ private theorem fleet_budget {i : Inst} {rs : List Route} {p : Route}
 private theorem sound {i : Inst} {c : Cert} (h : Accept i c) :
     WellFormed i ∧ CapacitatedVehicleRoutingTreesFeasible i := by
   classical
-  obtain ⟨ht, hvs⟩ := tree_sound h.1
+  have ht := tree_sound h.1
   obtain ⟨hb, hl, hok, hcov⟩ := h.2
-  let rs := c.2.2.2.2.2
-  let r : Fin i.1 := ⟨0, (hvs 0).mp (by simp)⟩
+  let rs := c.2.2
+  rw [ht.2.1] at hcov
+  let r : Fin i.1 := ⟨0, by have := h.1.2.1; omega⟩
   have hw (k : Fin rs.length) : ∃ w : (Graph i).Walk r r, travel w = charge (rs.get k) ∧
       ∀ v : Fin i.1, Picks (rs.get k) v → v ∈ w.support :=
     walk_sound ((simple_iff i).mpr ht.1) rfl rfl (hok _ (rs.get_mem k)).2.2.2
   choose C hC hv using hw
   have ha (v : Demand i) : ∃ k : Fin rs.length, Picks (rs.get k) v.1 := by
-    obtain ⟨a, ha, hp⟩ := (hcov _ ((hvs v.1).mpr v.1.isLt)).resolve_left (Nat.ne_of_gt v.2)
+    obtain ⟨a, ha, hp⟩ := (hcov _ (List.mem_range.mpr v.1.isLt)).resolve_left (Nat.ne_of_gt v.2)
     obtain ⟨k, rfl⟩ := List.mem_iff_get.mp ha
     exact ⟨k, hp⟩
   choose s hs using ha
@@ -728,42 +404,20 @@ private theorem shorten {i : Inst} {u r : Fin i.1} (w : (Graph i).Walk u r)
 
 /-! ### Recording a walk
 
-A pickup is a stationary step. The incoming edge of a genuine move has its own multiplication
-trace, so only the *charged* distance needs a binary size bound, even when the rate is zero.
+In the walk recorded by `record_walk`, each pickup is a stationary step. A move records its
+charge rather than the edge length: the charge is at most the travel budget before the move,
+even when the distance coefficient is zero.
 -/
 
-private def stopBound {R : Type} [Semiring R] (M : R) : R :=
-  10 * M + 5 + 2 * M * (2 * (3 * M + 1) + 1)
+private def stopBound {R : Type} [Semiring R] (M : R) : R := 9 * M + 4
 
--- Bound the total number of bits by adding the lengths of the individual frames.
-private theorem frame_budget {A : Type} [BitstringEncoding A] {l : List A} {n b : ℕ}
-    (hn : l.length ≤ n) (hb : ∀ a ∈ l, (bitEncode a).length ≤ b) :
-    (bitEncode l).length ≤ n * (2 * b + 1) := by
-  let frames := (l.map bitEncode).map delimit
-  change frames.flatten.length ≤ _
-  rw [List.length_flatten]
-  have hm : ∀ x ∈ frames.map List.length, x ≤ 2 * b + 1 := by
-    simp only [frames, List.forall_mem_map, length_delimit]
-    exact fun a ha => Nat.add_le_add_right (Nat.mul_le_mul_left 2 (hb a ha)) 1
-  refine (List.sum_le_length_nsmul _ _ hm).trans ?_
-  simpa [frames] using Nat.mul_le_mul_right (2 * b + 1) hn
-
-private theorem stop_size {M u q b f a : ℕ} {t : Trace} (hu : u < M) (hq : q.size ≤ M)
-    (hb : b.size ≤ M) (hf : f ≤ 1) (ha : a.size ≤ M) (ht : t.length ≤ 2 * M)
-    (hs : ∀ v ∈ t, v.1.size ≤ M ∧ v.2.size ≤ M) :
-    (bitEncode ((u, q, b, f, a, t) : Stop)).length ≤ stopBound M := by
+private theorem stop_size {M u q b f a : ℕ} (hu : u < M) (hq : q.size ≤ M)
+    (hb : b.size ≤ M) (hf : f ≤ 1) (ha : a.size ≤ M) :
+    (bitEncode ((u, q, b, f, a) : Stop)).length ≤ stopBound M := by
   have h₁ : u.size ≤ M := Nat.size_le.mpr (hu.trans Nat.lt_two_pow_self)
   have h₂ := Nat.size_le_size hf
   rw [Nat.size_one] at h₂
-  have h₃ : (bitEncode t).length ≤ 2 * M * (2 * (3 * M + 1) + 1) := by
-    apply frame_budget ht
-    intro v hv
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    obtain ⟨hv₁, hv₂⟩ := hs v hv
-    omega
-  change (delimit (bitEncode u) ++ (delimit (bitEncode q) ++ (delimit (bitEncode b) ++
-    (delimit (bitEncode f) ++ (delimit (bitEncode a) ++ bitEncode t))))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode, stopBound]
+  simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode, stopBound]
   omega
 
 private def Recorded (i : Inst) (M : ℕ) (u : Fin i.1) (S : Finset (Demand i)) (b n : ℕ) : Prop :=
@@ -787,7 +441,7 @@ private theorem pickup {i : Inst} {M b n : ℕ} (hn : i.1 ≤ M) (hb : b.size �
     obtain ⟨l, hl, hm, hlen, hs⟩ := h (S.erase v) (Finset.erase_subset _ _)
       fun x hx heq => (Finset.mem_erase.mp hx).1 (Subtype.ext heq)
     have he : load (S.erase v) + weight i v.1 = load S := Finset.sum_erase_add _ _ hv
-    let q : Stop := (v.1.val, load (S.erase v), b, 1, 0, [])
+    let q : Stop := (v.1.val, load (S.erase v), b, 1, 0)
     refine ⟨q :: l, prepend ⟨.inl ⟨rfl, rfl⟩, rfl, .inr ⟨rfl, he⟩⟩ hl,
       fun x hx => ?_, Nat.succ_le_succ hlen, ?_⟩
     · by_cases hxv : x = v
@@ -795,13 +449,13 @@ private theorem pickup {i : Inst} {M b n : ℕ} (hn : i.1 ≤ M) (hb : b.size �
       exact marked_cons.mpr (.inr (hm _ (Finset.mem_erase.mpr ⟨hxv, hx⟩)))
     · rw [List.forall_mem_cons]
       exact ⟨stop_size (v.1.isLt.trans_le hn) ((Nat.size_le_size (by omega)).trans hq)
-        hb le_rfl (by simp) (by simp) (by simp), hs⟩
+        hb le_rfl (by simp), hs⟩
   · obtain ⟨l, hl, hm, hlen, hs⟩ := h S (Finset.Subset.refl _)
       fun x hx hxu => he ⟨x, hx, hxu⟩
     exact ⟨l, hl, hm, hlen.trans (Nat.le_succ _), hs⟩
 
 private theorem record_walk {i : Inst} (hs : Simple i) {M : ℕ} (hn : i.1 ≤ M)
-    (hβ : i.2.2.2.2.2.1.size ≤ M) {u r : Fin i.1} (hr : r.val = 0)
+    {u r : Fin i.1} (hr : r.val = 0)
     (w : (Graph i).Walk u r) (S : Finset (Demand i)) (hv : ∀ v ∈ S, v.1 ∈ w.support)
     (hq : (load S).size ≤ M) (hb : (travel w).size ≤ M) :
     Recorded i M u S (travel w) (2 * w.length + 1) := by
@@ -829,60 +483,31 @@ private theorem record_walk {i : Inst} (hs : Simple i) {M : ℕ} (hn : i.1 ≤ M
     have ha' : a.size ≤ M := (Nat.size_le_size (by omega)).trans hb
     have hb' : (travel w).size ≤ M := (Nat.size_le_size (by omega)).trans hb
     obtain ⟨l, hl, hm, hlen, hsmall⟩ := ih hr T hv' hq' hb'
-    obtain ⟨t, ht', htl, hts⟩ := mul_complete e.2.2 _ M (Nat.size_le.mp hβ)
-    let q : Stop := (v.val, load T, travel w, 0, a, t)
-    refine ⟨q :: l, prepend ⟨.inr ⟨e, hem, hj, ht'⟩, hcost, .inl ⟨rfl, rfl⟩⟩ hl,
+    let q : Stop := (v.val, load T, travel w, 0, a)
+    refine ⟨q :: l, prepend ⟨.inr ⟨e, hem, hj, rfl⟩, hcost, .inl ⟨rfl, rfl⟩⟩ hl,
       fun x hx => marked_cons.mpr (.inr (hm x hx)), ?_, ?_⟩
     · simp only [List.length_cons, Walk.length_cons]; omega
-    · rw [List.forall_mem_cons]
-      refine ⟨stop_size (v.isLt.trans_le hn) hq' hb' (by decide) ha' htl ?_, hsmall⟩
-      intro x hx
-      exact ⟨(Nat.size_le_size (hts _ hx).1).trans hβ,
-        (Nat.size_le_size (hts _ hx).2).trans ha'⟩
+    · exact List.forall_mem_cons.mpr
+        ⟨stop_size (v.isLt.trans_le hn) hq' hb' (by decide) ha', hsmall⟩
 
-/-! ### Bounding the whole certificate -/
+/-! ### Bounding the certificate constructed for a yes-instance -/
 
 private def routeBound {R : Type} [Semiring R] (M : R) : R :=
   10 * M + 5 + (2 * ((M + 1) * M) + 1) * (2 * stopBound M + 1)
 
 private def certBound {R : Type} [Semiring R] (M : R) : R :=
-  2 * (M * (6 * M + 3)) + 2 * (M * (6 * (2 * M) + 3)) +
-  4 * (M * (2 * M + 1)) + 2 * M + 5 + M * (2 * routeBound M + 1)
-
-private def Small (i : Inst) (M : ℕ) : Prop :=
-  i.1 ≤ M ∧ i.2.2.2.1.size ≤ M ∧ i.2.2.2.2.2.1.size ≤ M ∧ i.2.2.2.2.2.2.size ≤ M
-
-private theorem small_of_decode {i : Inst} {x : List Bool} (hx : bitDecode x = some i)
-    (hw : WellFormed i) : Small i (x.length + 1) := by
-  obtain ⟨n, es, ws, q, a, d, b⟩ := i
-  obtain ⟨_, _, rfl, -, h₁⟩ := decoded_pair_parts hx
-  obtain ⟨_, _, rfl, -, h₂⟩ := decoded_pair_parts h₁
-  obtain ⟨_, _, rfl, hws, h₃⟩ := decoded_pair_parts h₂
-  obtain ⟨Q, _, rfl, hq, h₄⟩ := decoded_pair_parts h₃
-  obtain ⟨_, _, rfl, -, h₅⟩ := decoded_pair_parts h₄
-  obtain ⟨D, B, rfl, hd, hb⟩ := decoded_pair_parts h₅
-  have hn : ws.length = n := hw.2.1
-  have := decoded_list_length_le hws
-  have hQ := Cslib.Complexity.FramedCNF.length_normalizeNat_le Q
-  have hD := Cslib.Complexity.FramedCNF.length_normalizeNat_le D
-  have hB := Cslib.Complexity.FramedCNF.length_normalizeNat_le B
-  simp only [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-    BinaryNatEncoding.length_encodeNat] at hQ hD hB
-  simp only [Small, List.length_append, length_delimit, ← Option.some.inj hq,
-    ← Option.some.inj hd, ← Option.some.inj hb]
-  omega
+  2 * (M * (2 * M + 1)) + 2 * M + 2 + M * (2 * routeBound M + 1)
 
 private theorem route_size {a b c q d M : ℕ} {l : List Stop} (ha : a.size ≤ M)
     (hb : b.size ≤ M) (hc : c.size ≤ M) (hq : q.size ≤ M) (hd : d.size ≤ M)
     (hl : l.length ≤ 2 * ((M + 1) * M) + 1) (hs : ∀ p ∈ l, (bitEncode p).length ≤ stopBound M) :
     (bitEncode ((a, b, c, q, d, l) : Route)).length ≤ routeBound M := by
-  have h := frame_budget hl hs
-  change (delimit (bitEncode a) ++ (delimit (bitEncode b) ++ (delimit (bitEncode c) ++
-    (delimit (bitEncode q) ++ (delimit (bitEncode d) ++ bitEncode l))))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode, routeBound]
+  have h := (PolyRaw.length_encode_list_le l _ hs).trans (Nat.mul_le_mul_right _ hl)
+  simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode, routeBound]
   omega
 
-private theorem record_fleet {i : Inst} (hs : Simple i) {M : ℕ} (hm : Small i M)
+private theorem record_fleet {i : Inst} (hs : Simple i) {M : ℕ} (hn : i.1 ≤ M)
+    (hQ : i.2.2.2.1.size ≤ M) (hB : i.2.2.2.2.2.2.size ≤ M)
     {r : Fin i.1} (hr : r.val = 0) {m : ℕ} (C : Fin m → (Graph i).Walk r r)
     (s : Demand i → Fin m) (hv : ∀ v, v.1 ∈ (C (s v)).support)
     (hq : ∀ k, load (Finset.univ.filter (fun v => s v = k)) ≤ i.2.2.2.1)
@@ -892,7 +517,6 @@ private theorem record_fleet {i : Inst} (hs : Simple i) {M : ℕ} (hm : Small i 
       (∀ v : Demand i, s v ∈ U → ∃ a ∈ rs, Picks a v.1) ∧ rs.length = U.card ∧
       ∀ a ∈ rs, (bitEncode a).length ≤ routeBound M := by
   classical
-  obtain ⟨hn, hQ, hβ, hB⟩ := hm
   induction U using Finset.induction_on with
   | empty => exact ⟨0, [], by simp [span_nil, Link, depot]⟩
   | @insert k U hk ih =>
@@ -911,7 +535,7 @@ private theorem record_fleet {i : Inst} (hs : Simple i) {M : ℕ} (hm : Small i 
     have hq' : (load S).size ≤ M := (Nat.size_le_size (hq k)).trans hQ
     have size (n : ℕ) (h : n ≤ i.2.2.2.2.2.2) : n.size ≤ M := (Nat.size_le_size h).trans hB
     have hd := size (travel p) (by omega)
-    obtain ⟨l, hl, hlv, hll, hls⟩ := record_walk hs hn hβ hr p S hv' hq' hd
+    obtain ⟨l, hl, hlv, hll, hls⟩ := record_walk hs hn hr p S hv' hq' hd
     let a : Route := (b + travel p + i.2.2.2.2.1, b + travel p, b, load S, travel p, l)
     have ha : RouteOk i a := ⟨rfl, rfl, not_lt.mpr (hq k), by simpa [hr] using hl⟩
     have ha' : (bitEncode a).length ≤ routeBound M :=
@@ -931,13 +555,18 @@ private theorem record_fleet {i : Inst} (hs : Simple i) {M : ℕ} (hm : Small i 
       obtain ⟨a', hm, hc⟩ := hcov v he
       exact ⟨a', List.mem_cons_of_mem _ hm, hc⟩
 
-private theorem complete {i : Inst} {x : List Bool} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : CapacitatedVehicleRoutingTreesFeasible i) :
-    ∃ c : Cert, Accept i c ∧ (bitEncode c).length ≤ certBound (x.length + 1) := by
+private theorem complete {i : Inst} (hw : WellFormed i)
+    (hf : CapacitatedVehicleRoutingTreesFeasible i) :
+    ∃ c : Cert, Accept i c ∧ (bitEncode c).length ≤ certBound (bitEncode i).length := by
   classical
-  let M := x.length + 1
-  have hm : Small i M := small_of_decode hx hw
-  obtain ⟨cs, vs, ds, ht, hv, he, hc, hvs, hds⟩ := tree_complete hw
+  let M := (bitEncode i).length
+  have hsmall : i.1 ≤ M ∧ i.2.2.2.1.size ≤ M ∧ i.2.2.2.2.2.2.size ≤ M := by
+    have hn := PolyRaw.length_le_encode_list i.2.2.1
+    rw [hw.2.1] at hn
+    simp only [M, PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
+    omega
+  obtain ⟨hn, hq, hB⟩ := hsmall
+  obtain ⟨ds, ht, hds⟩ := tree_complete hw
   obtain ⟨r, hr, m, C, s, hvisit, hQ, hbudget⟩ := hf
   -- Drop all unused vehicles before writing the certificate.
   let U := Finset.univ.image s
@@ -951,83 +580,43 @@ private theorem complete {i : Inst} {x : List Bool} (hx : bitDecode x = some i)
       smul_eq_mul, mul_comm]
     simpa only [travel, ← Finset.mul_sum] using hbudget
   obtain ⟨b, rs, hcost, hl, hok, hcov, hlen, hsize⟩ :=
-    record_fleet ((simple_iff i).mpr hw.1) hm hr C s hvisit hQ U hb
-  refine ⟨(endpoints i, cs, vs, ds, b, rs), ⟨ht, not_lt.mpr (hcost.trans hb), hl, hok, ?_⟩, ?_⟩
-  · intro v hm
-    have hvn : v < i.1 := List.mem_range.mp (hv ▸ hm)
+    record_fleet ((simple_iff i).mpr hw.1) hn hq hB hr C s hvisit hQ U hb
+  refine ⟨(ds, b, rs), ⟨ht, not_lt.mpr (hcost.trans hb), hl, hok, ?_⟩, ?_⟩
+  · rw [hw.2.1]
+    intro v hm
+    have hvn : v < i.1 := List.mem_range.mp hm
     by_cases h : i.2.2.1.getD v 0 = 0
     · exact .inl h
     let u : Demand i := ⟨⟨v, hvn⟩, Nat.pos_of_ne_zero h⟩
     exact .inr (hcov u (Finset.mem_image_of_mem _ (Finset.mem_univ u)))
-  · have hn := hm.1
-    have hbs := (Nat.size_le_size (hcost.trans hb)).trans hm.2.2.2
+  · have hbs := (Nat.size_le_size (hcost.trans hb)).trans hB
     have hrl : rs.length ≤ M := hlen.le.trans (hu.trans hn)
-    have hrl' := frame_budget hrl hsize
-    have he' := he.trans (Nat.mul_le_mul hn (Nat.add_le_add_right (Nat.mul_le_mul_left 6 hn) 3))
-    have hc' := hc.trans (Nat.mul_le_mul hn (Nat.add_le_add_right
-      (Nat.mul_le_mul_left 6 (Nat.mul_le_mul_left 2 hn)) 3))
-    have hvd := Nat.mul_le_mul hn (Nat.add_le_add_right (Nat.mul_le_mul_left 2 hn) 1)
-    have hvs' := hvs.trans hvd
-    have hds' := hds.trans hvd
-    change (delimit (bitEncode (endpoints i)) ++ (delimit (bitEncode cs) ++
-      (delimit (bitEncode vs) ++ (delimit (bitEncode ds) ++ (delimit (bitEncode b) ++
-        bitEncode rs))))).length ≤ certBound M
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode, certBound]
+    have hrl' := (PolyRaw.length_encode_list_le rs _ hsize).trans (Nat.mul_le_mul_right _ hrl)
+    have hds' := hds.trans (Nat.mul_le_mul hn (Nat.add_le_add_right (Nat.mul_le_mul_left 2 hn) 1))
+    change (bitEncode ((ds, b, rs) : Cert)).length ≤ certBound M
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode, certBound]
     omega
-
-/-! ### Checking arbitrary bit strings -/
-
-private theorem verifier :
-    ∃ V : List Bool × List Bool → Bool, IsPolyTime V ∧
-    ∀ x w, V (x, w) = true ↔
-      ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ Accept i c := by
-  obtain ⟨t, ht, ht'⟩ := polyAccept
-  have hi : PolyDecodable Inst := by
-    repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
-  have hc : PolyDecodable Cert := by
-    repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
-  let V := fun q : List Bool × List Bool => (bitDecode (α := Inst) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && t (delimit q.1 ++ q.2)
-  refine ⟨V, ?_, fun x w => ?_⟩
-  · have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-    have hx := polyFirstFrame.comp hu
-    have hw := polyAfterFrame.comp hu
-    have hp := combine Bool.and (combine Bool.and (hi _ hx) (hc _ hw)) ((polyPack hx hw).comp ht)
-    refine polyFromRaw hp fun ⟨x, w⟩ => ?_
-    have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-    simp only [V, he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-      unframeBits_encode]
-  · cases hx : bitDecode (α := Inst) x with
-    | none => simp [V, hx]
-    | some i =>
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [V, hw]
-      | some c =>
-        have h := ht' (delimit x ++ w) (i, c) (by
-          rw [bitDecode_prod_eq, undelimit_delimit, Option.bind_some]
-          simp only [hx, hw, Option.bind_some, Option.map_some])
-        simpa [V, hx, hw] using h
 
 /-- **CAPACITATED VEHICLE ROUTING ON TREES belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem capacitatedVehicleRoutingTrees_mem_NP :
     capacitatedVehicleRoutingTreesDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨V, hV, hv⟩ := verifier
-  refine ⟨certBound (Polynomial.X + 1), V, hV, fun x => ?_⟩
-  cases hx : bitDecode (α := Inst) x with
-  | none => simp [capacitatedVehicleRoutingTreesDec, hx, hv]
-  | some i =>
-    simp only [capacitatedVehicleRoutingTreesDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hl⟩ := complete hx hw hf
-      refine ⟨bitEncode c, ?_, (hv _ _).mpr ⟨i, c, hx, bitDecode_bitEncode _, hc⟩⟩
-      simpa [certBound, routeBound, stopBound] using hl
-    · rintro ⟨w, -, hw⟩
-      obtain ⟨j, c, hj, -, hc⟩ := (hv _ _).mp hw
-      have : j = i := Option.some.inj (hj.symm.trans hx)
-      subst j
-      exact sound hc
+  have hi : PolyCanonical Inst := by
+    repeat' first | apply polyCanonical_prod | apply polyCanonical_list | exact polyCanonical_nat
+  have hi' : PolyDecodable Inst := by
+    repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
+  have hc : PolyCanonical Cert := by
+    repeat' first | apply polyCanonical_prod | apply polyCanonical_list | exact polyCanonical_nat
+  have hc' : PolyDecodable Cert := by
+    repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
+  refine mem_NP_of_polyRaw hi hi' hc hc'
+    (P := fun i => WellFormed i ∧ CapacitatedVehicleRoutingTreesFeasible i) ?_ polyAccept
+    (fun _ _ h => sound (of_decide_eq_true h)) (certBound Polynomial.X) ?_
+  · intro x
+    cases hx : bitDecode (α := Inst) x <;> simp [capacitatedVehicleRoutingTreesDec, hx]
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨c, h, hl⟩ := complete hw hf
+    exact ⟨c, decide_eq_true h, by simpa [certBound, routeBound, stopBound] using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.CapacitatedVehicleRoutingTrees

@@ -40,15 +40,15 @@ open scoped Matrix
 
 variable {m n : ℕ}
 
-private def jointMatrix {K : Type*} [Ring K] (A : Matrix (Fin m) (Fin n) K)
+private def jointMatrix {K : Type*} [Zero K] [Neg K] (A : Matrix (Fin m) (Fin n) K)
     (b : Fin m → K) (c : Fin n → K) : Matrix ((Fin m ⊕ Fin n) ⊕ Bool) (Fin n ⊕ Fin m) K :=
   Matrix.of (Sum.elim (Matrix.fromBlocks A 0 0 (-Aᵀ))
     (fun sign => if sign then Sum.elim c (-b) else Sum.elim (-c) b))
 
-private def jointBound {K : Type*} [Ring K] (b : Fin m → K) (c : Fin n → K) :
+private def jointBound {K : Type*} [Zero K] [Neg K] (b : Fin m → K) (c : Fin n → K) :
     ((Fin m ⊕ Fin n) ⊕ Bool) → K := Sum.elim (Sum.elim b (-c)) 0
 
-private theorem joint_iff {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+private theorem joint_iff {K : Type*} [Ring K] [PartialOrder K] [IsOrderedAddMonoid K]
     (A : Matrix (Fin m) (Fin n) K) (b : Fin m → K) (c : Fin n → K)
     (x : Fin n → K) (y : Fin m → K) :
     jointMatrix A b c *ᵥ Sum.elim x y ≤ jointBound b c ↔

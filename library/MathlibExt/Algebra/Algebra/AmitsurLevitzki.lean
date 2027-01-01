@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 section
 namespace MathlibExt.Algebra.Algebra.AmitsurLevitzkiWanted
 
-private theorem al_matrix_map_smul_mul {R : Type*} {G : Type*} [CommRing R] [Semiring G]
+private theorem al_matrix_map_smul_mul {R : Type*} {G : Type*} [CommSemiring R] [Semiring G]
     [Algebra R G]
     {n : ℕ} (A B : Matrix (Fin n) (Fin n) R) (g h : G) :
     (A.map (fun r => r • g)) * (B.map (fun r => r • h))
@@ -36,14 +36,16 @@ private theorem al_matrix_map_smul_mul {R : Type*} {G : Type*} [CommRing R] [Sem
   intro c _
   exact smul_mul_smul_comm _ _ _ _
 
-private theorem al_map_one_smul_one {R : Type*} {G : Type*} [CommRing R] [Ring G] [Algebra R G]
+private theorem al_map_one_smul_one {R : Type*} {G : Type*} [CommSemiring R] [Semiring G]
+    [Algebra R G]
     {n : ℕ} [DecidableEq (Fin n)] :
     ((1 : Matrix (Fin n) (Fin n) R).map (fun r => r • (1 : G))) = 1 := by
   apply Matrix.map_one
   · simp
   · simp
 
-private theorem al_sum_map_smul_pow {R : Type*} {G : Type*} {ι : Type*} [CommRing R] [Ring G]
+private theorem al_sum_map_smul_pow {R : Type*} {G : Type*} {ι : Type*} [CommSemiring R]
+    [Semiring G]
     [Algebra R G] [Fintype ι] {n : ℕ} [DecidableEq (Fin n)]
     (A : ι → Matrix (Fin n) (Fin n) R) (g : ι → G) (m : ℕ) :
     (∑ i, (A i).map (fun r => r • g i)) ^ m
@@ -206,7 +208,7 @@ private theorem al_grassmann_pow_top {R : Type*} [CommRing R] (n : ℕ)
   intro σ _
   exact hTS σ
 
-private theorem al_trace_list_prod_ofFn_comp_finRotate {R : Type*} [CommRing R] (m n : ℕ)
+private theorem al_trace_list_prod_ofFn_comp_finRotate {R : Type*} [CommSemiring R] (m n : ℕ)
     (A : Fin m → Matrix (Fin n) (Fin n) R) :
     ((List.ofFn (A ∘ finRotate m)).prod.trace)
       = ((List.ofFn A).prod.trace) := by
@@ -229,7 +231,8 @@ private theorem al_trace_list_prod_ofFn_comp_finRotate {R : Type*} [CommRing R] 
     rw [List.prod_cons, List.prod_concat]
     exact Matrix.trace_mul_comm _ _
 
-private theorem al_trace_map_smul {R : Type*} {G : Type*} [CommRing R] [Ring G] [Algebra R G]
+private theorem al_trace_map_smul {R : Type*} {G : Type*} [Semiring R] [AddCommMonoid G]
+    [Module R G]
     {n : ℕ} (P : Matrix (Fin n) (Fin n) R) (g : G) :
     ((P.map (fun r => r • g)).trace) = (P.trace) • g := by
   simp [Matrix.trace, Matrix.diag_apply, Matrix.map_apply, Finset.sum_smul]
@@ -243,8 +246,7 @@ private theorem al_sign_finRotate_even (k : ℕ) (hk : 1 ≤ k) :
   exact Odd.neg_one_pow hodd
 
 private theorem al_grassmann_trace_pow_even_eq_zero {R : Type*} [CommRing R] (n : ℕ)
-    (M : Fin (2 * n) → Matrix (Fin n) (Fin n) R) (k : ℕ) (hk : 1 ≤ k)
-    (h2 : IsUnit (2 : R)) :
+    (M : Fin (2 * n) → Matrix (Fin n) (Fin n) R) (k : ℕ) (hk : 1 ≤ k) :
     (((∑ i, (M i).map (fun r => r •
         (ExteriorAlgebra.ι R ((fun j : Fin (2 * n) => (Pi.single j (1 : R) : Fin (2 * n) → R)) i) :
           ExteriorAlgebra R (Fin (2 * n) → R)))) ^ (2 * k))).trace = 0 := by
@@ -257,6 +259,94 @@ private theorem al_grassmann_trace_pow_even_eq_zero {R : Type*} [CommRing R] (n 
     fun f => ((List.ofFn fun kk => M (f kk)).prod.trace) •
       (ExteriorAlgebra.ιMulti R (2 * k)) (vv ∘ f) with hT
   change ∑ f, T f = 0
+  -- Orbit counting under rotation (no division by `2`): every injective `f` has exactly one
+  -- rotation whose first value is minimal, and the rotations contribute alternating signs.
+  have hsum0 : ∀ (N : ℕ), Even N → 0 < N →
+      ∀ U : (Fin N → Fin (2 * n)) → ExteriorAlgebra R (Fin (2 * n) → R),
+      (∀ f, U (f ∘ finRotate N) = -U f) → (∀ f, ¬ Function.Injective f → U f = 0) →
+      ∑ f, U f = 0 := by
+    intro N hN hN0 U hU hinj
+    classical
+    obtain ⟨m, rfl⟩ : ∃ m, N = m + 1 := ⟨N - 1, by omega⟩
+    set rot := finRotate (m + 1) with hrot
+    -- iterated rotation
+    have hpow : ∀ (j : ℕ) (f : Fin (m + 1) → Fin (2 * n)),
+        U (f ∘ ⇑(rot ^ j)) = ((-1 : ℤ) ^ j) • U f := by
+      intro j
+      induction j with
+      | zero => intro f; simp
+      | succ j ih =>
+        intro f
+        have e : f ∘ ⇑(rot ^ (j + 1)) = (f ∘ ⇑(rot ^ j)) ∘ ⇑rot := by
+          rw [pow_succ, Equiv.Perm.coe_mul]; rfl
+        rw [e, hU, ih, pow_succ, mul_neg_one, neg_smul]
+    have hpow0' : ∀ (j : ℕ) (hj : j < m + 1), (rot ^ j) 0 = ⟨j, hj⟩ := by
+      intro j
+      induction j with
+      | zero => intro _; rfl
+      | succ j ih =>
+        intro hj
+        rw [pow_succ', Equiv.Perm.mul_apply, ih (by omega), hrot]
+        exact finRotate_of_lt (by omega)
+    have hpow0 : ∀ j : Fin (m + 1), (rot ^ (j : ℕ)) 0 = j := fun j => hpow0' j.val j.isLt
+    let P : (Fin (m + 1) → Fin (2 * n)) → Prop := fun g => ∀ i, g 0 ≤ g i
+    -- each injective `f` has exactly one rotation in `P`
+    have hcount : ∀ f : Fin (m + 1) → Fin (2 * n), Function.Injective f →
+        ∑ j : Fin (m + 1), (if P (f ∘ ⇑(rot ^ (j : ℕ))) then U f else 0) = U f := by
+      intro f hf
+      obtain ⟨p, hp⟩ := Finite.exists_min f
+      have hiff : ∀ j : Fin (m + 1), P (f ∘ ⇑(rot ^ (j : ℕ))) ↔ j = p := by
+        intro j
+        simp only [P, Function.comp_apply, hpow0]
+        constructor
+        · intro h
+          obtain ⟨i, hi⟩ := (rot ^ (j : ℕ)).surjective p
+          have h1 := h i
+          rw [hi] at h1
+          exact hf (le_antisymm h1 (hp j))
+        · rintro rfl i
+          exact hp _
+      rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const]
+      have : (Finset.univ.filter fun j : Fin (m + 1) => P (f ∘ ⇑(rot ^ (j : ℕ)))) = {p} := by
+        ext j; simp [hiff]
+      rw [this, Finset.card_singleton, one_smul]
+    have halt : ∑ j : Fin (m + 1), ((-1 : ℤ) ^ (j : ℕ)) = 0 := by
+      rw [Fin.sum_univ_eq_sum_range (fun j => (-1 : ℤ) ^ j) (m + 1)]
+      obtain ⟨r, hr⟩ := hN
+      rw [hr]
+      clear hr
+      induction r with
+      | zero => simp
+      | succ r ih =>
+        rw [show r + 1 + (r + 1) = (r + r) + 1 + 1 by omega, Finset.sum_range_succ,
+          Finset.sum_range_succ, ih]
+        rw [pow_succ, ← two_mul, pow_mul]
+        simp
+    calc ∑ f, U f
+        = ∑ f, ∑ j : Fin (m + 1), (if P (f ∘ ⇑(rot ^ (j : ℕ))) then U f else 0) := by
+          refine Finset.sum_congr rfl fun f _ => ?_
+          by_cases hf : Function.Injective f
+          · exact (hcount f hf).symm
+          · rw [hinj f hf]; simp
+      _ = ∑ j : Fin (m + 1), ∑ f, (if P (f ∘ ⇑(rot ^ (j : ℕ))) then U f else 0) :=
+          Finset.sum_comm
+      _ = ∑ j : Fin (m + 1), ((-1 : ℤ) ^ (j : ℕ)) • ∑ g, (if P g then U g else 0) := by
+          refine Finset.sum_congr rfl fun j _ => ?_
+          let φ : (Fin (m + 1) → Fin (2 * n)) ≃ (Fin (m + 1) → Fin (2 * n)) :=
+            Equiv.arrowCongr (rot ^ (j : ℕ)).symm (Equiv.refl _)
+          have hφ : ∀ f, φ f = f ∘ ⇑(rot ^ (j : ℕ)) := by
+            intro f; funext i; simp [φ, Equiv.arrowCongr_apply]
+          rw [Finset.smul_sum, ← Equiv.sum_comp φ.symm]
+          refine Finset.sum_congr rfl fun g _ => ?_
+          have hg : φ (φ.symm g) = g := φ.apply_symm_apply g
+          rw [hφ] at hg
+          rw [hg]
+          split_ifs
+          · have h1 := hpow (j : ℕ) (φ.symm g)
+            rw [hg] at h1
+            rw [h1, smul_smul, ← pow_add, ← two_mul, pow_mul]; simp
+          · simp
+      _ = 0 := by rw [← Finset.sum_smul, halt, zero_smul]
   have hsign : (finRotate (2 * k)).sign = -1 := al_sign_finRotate_even k hk
   set e : (Fin (2 * k) → Fin (2 * n)) ≃ (Fin (2 * k) → Fin (2 * n)) :=
     Equiv.arrowCongr (finRotate (2 * k)).symm (Equiv.refl (Fin (2 * n))) with he
@@ -283,25 +373,13 @@ private theorem al_grassmann_trace_pow_even_eq_zero {R : Type*} [CommRing R] (n 
       rw [h1, AlternatingMap.map_perm _ _ (finRotate (2 * k)), hsign]
     rw [htr, hι]
     simp [smul_neg]
-  have hneg : (∑ f, T (e f)) = -(∑ f, T f) := by
-    rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro f _
-    exact hterm f
-  have hsum : ∑ f, T (e f) = ∑ f, T f := Equiv.sum_comp e T
-  have heq : (∑ f, T f) = -(∑ f, T f) := by
-    rw [← hneg]
-    exact hsum.symm
-  -- T = -T so 2 • T = 0
-  have h2T : (2 : R) • (∑ f, T f) = 0 := by
-    rw [two_smul]
-    nth_rewrite 1 [heq]
-    exact neg_add_cancel _
-  have h0 : (2 : R) • (∑ f, T f) = (2 : R) • (0 : ExteriorAlgebra R (Fin (2 * n) → R)) := by
-    rw [h2T, smul_zero]
-  exact (IsUnit.smul_left_cancel h2).mp h0
+  refine hsum0 (2 * k) ⟨k, two_mul k⟩ (by omega) T (fun f => by rw [← hemem]; exact hterm f) ?_
+  intro f hf
+  simp only [hT]
+  have hnot : ¬ Function.Injective (vv ∘ f) := fun hinj => hf hinj.of_comp
+  rw [ExteriorAlgebra.ιMulti_eq_zero_of_not_inj (R := R) hnot, smul_zero]
 
-private theorem al_stdPoly_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
+private theorem al_stdPoly_map {R S : Type*} [Ring R] [Ring S] (f : R →+* S)
     (m n : ℕ) (M : Fin m → Matrix (Fin n) (Fin n) R) :
     f.mapMatrix (∑ σ : Equiv.Perm (Fin m),
       (σ.sign : ℤ) • (List.ofFn fun i => M (σ i)).prod)
@@ -441,8 +519,7 @@ private theorem al_grassmann_sq_matrix {R : Type*} [CommRing R] (n : ℕ)
   · intro k
     exact hmapφ k
   · intro k hk
-    have h2 : IsUnit (2 : R) := hR 2 (by norm_num)
-    have hX := al_grassmann_trace_pow_even_eq_zero n M k hk h2
+    have hX := al_grassmann_trace_pow_even_eq_zero n M k hk
     have h1 : ⇑φ ((Y ^ k).trace) = (((Y ^ k).map ⇑φ).trace) :=
       AddMonoidHom.map_trace _ _
     rw [hmapφ k, hX] at h1
@@ -534,7 +611,7 @@ private theorem al_derivative_charpoly_eq_trace_adjugate {C : Type*} [CommRing C
   intro i _
   rw [Matrix.adjugate_apply, hrow i]
 
-private theorem al_scalar_eq_smul_one {R : Type*} [CommRing R] {nn : Type*} [Fintype nn]
+private theorem al_scalar_eq_smul_one {R : Type*} [Semiring R] {nn : Type*} [Fintype nn]
     [DecidableEq nn]
     (c : R) : (Matrix.scalar nn) c = c • (1 : Matrix nn nn R) := by
   ext a b
@@ -542,7 +619,6 @@ private theorem al_scalar_eq_smul_one {R : Type*} [CommRing R] {nn : Type*} [Fin
 
 private theorem al_X_mul_derivative_charpoly_of_nilpotent {C : Type*} [CommRing C] (n : ℕ)
     (Y : Matrix (Fin n) (Fin n) C)
-    (hnil : Y ^ (n + 1) = 0)
     (htr : ∀ k : ℕ, 1 ≤ k → ((Y ^ k).trace) = 0) :
     Polynomial.X * Polynomial.derivative (Y.charpoly)
       = ((n : Polynomial C)) * Y.charpoly := by
@@ -569,14 +645,35 @@ private theorem al_X_mul_derivative_charpoly_of_nilpotent {C : Type*} [CommRing 
   have hgeom : Q * (x - y) = x ^ (n + 1) - y ^ (n + 1) := by
     rw [hQ, ← hQeq]
     exact Commute.geom_sum₂_mul hcomm (n + 1)
-  have hy0 : y ^ (n + 1) = 0 := by
-    rw [hy]
-    have h1 : Polynomial.C.mapMatrix (Y ^ (n + 1))
-        = (Polynomial.C.mapMatrix Y) ^ (n + 1) := map_pow _ _ _
-    rw [← h1, hnil]
-    exact map_zero _
-  have hadj : Q * ((x - y) * (x - y).adjugate) = x ^ (n + 1) * (x - y).adjugate := by
-    rw [← mul_assoc, hgeom, hy0, sub_zero]
+  -- Degree bound: every entry of `adjugate (charmatrix Y)` has degree `< n`.
+  have hadjdeg : ∀ (i j : Fin n) (m : ℕ), n ≤ m →
+      ((Matrix.charmatrix Y).adjugate i j).coeff m = 0 := by
+    classical
+    intro i j m hm
+    rw [Matrix.adjugate_apply, Matrix.det_apply]
+    apply Polynomial.coeff_eq_zero_of_natDegree_lt
+    have hn : 0 < n := i.pos
+    refine lt_of_le_of_lt ?_ (show n - 1 < m by omega)
+    apply Polynomial.natDegree_sum_le_of_forall_le
+    intro σ _
+    refine (Polynomial.natDegree_smul_le _ _).trans ?_
+    refine (Polynomial.natDegree_prod_le _ _).trans ?_
+    have hb : ∀ k, (((Matrix.charmatrix Y).updateRow j (Pi.single i 1)) (σ k) k).natDegree
+        ≤ if σ k = j then 0 else 1 := by
+      intro k
+      by_cases h : σ k = j
+      · rw [ite_eq_left h, h, Matrix.updateRow_self]
+        by_cases hk : k = i
+        · subst hk; simp
+        · simp [hk]
+      · rw [ite_eq_right h, Matrix.updateRow_ne h]
+        exact (Matrix.charmatrix_apply_natDegree_le _ _).trans (by split_ifs <;> omega)
+    refine (Finset.sum_le_sum fun k _ => hb k).trans ?_
+    rw [Equiv.sum_comp σ (fun r => if r = j then 0 else 1), Finset.sum_ite]
+    simp [Finset.filter_ne', Finset.card_erase_of_mem]
+  have hadj : Q * ((x - y) * (x - y).adjugate)
+      = x ^ (n + 1) * (x - y).adjugate - y ^ (n + 1) * (x - y).adjugate := by
+    rw [← mul_assoc, hgeom, sub_mul]
   have hchi : (x - y).det = χ := by
     rw [← hch, hχ]
     exact (Matrix.charpoly.eq_1 Y).symm
@@ -586,18 +683,14 @@ private theorem al_X_mul_derivative_charpoly_of_nilpotent {C : Type*} [CommRing 
       = ((Polynomial.X : Polynomial C) ^ (n + 1)) •
           (1 : Matrix (Fin n) (Fin n) (Polynomial C)) := by
     rw [hx, ← map_pow, al_scalar_eq_smul_one]
-  have h1 : χ • Q = ((Polynomial.X : Polynomial C) ^ (n + 1)) • (x - y).adjugate := by
-    have e1 : χ • Q = x ^ (n + 1) * (x - y).adjugate := by
-      rw [← hsmul]
-      exact hadj
-    have e2 : x ^ (n + 1) * (x - y).adjugate
-        = ((Polynomial.X : Polynomial C) ^ (n + 1)) • (x - y).adjugate := by
-      rw [hxpow, smul_mul_assoc, one_mul]
-    exact e1.trans e2
+  have h1 : χ • Q = ((Polynomial.X : Polynomial C) ^ (n + 1)) • (x - y).adjugate
+      - y ^ (n + 1) * (x - y).adjugate := by
+    rw [← hsmul, hadj, hxpow, smul_mul_assoc, one_mul]
   have h2 : χ • Q.trace
-      = ((Polynomial.X : Polynomial C) ^ (n + 1)) • Polynomial.derivative χ := by
+      = ((Polynomial.X : Polynomial C) ^ (n + 1)) • Polynomial.derivative χ
+        - (y ^ (n + 1) * (Matrix.charmatrix Y).adjugate).trace := by
     have h2a := congrArg Matrix.trace h1
-    rw [Matrix.trace_smul, Matrix.trace_smul, ← hch,
+    rw [Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_smul, ← hch,
       ← al_derivative_charpoly_eq_trace_adjugate] at h2a
     exact h2a
   have e3 : ∀ i : ℕ, (y ^ (n - i)).trace = Polynomial.C ((Y ^ (n - i)).trace) := by
@@ -627,26 +720,34 @@ private theorem al_X_mul_derivative_charpoly_of_nilpotent {C : Type*} [CommRing 
         omega)
       rw [htri, map_zero, mul_zero]
     rw [hrest, zero_add, hterm n, hTn]
-  have h2m : χ * ((Polynomial.X ^ n) * Polynomial.C ((n : ℕ) : C))
-      = Polynomial.X ^ (n + 1) * Polynomial.derivative χ := by
-    rw [hQtr] at h2
-    rwa [smul_eq_mul, smul_eq_mul] at h2
-  have hmain : Polynomial.X ^ n * (Polynomial.C ((n : ℕ) : C) * χ)
-      = Polynomial.X ^ n * (Polynomial.X * Polynomial.derivative χ) := by
-    have e1 : Polynomial.X ^ n * (Polynomial.C ((n : ℕ) : C) * χ)
-        = χ * (Polynomial.X ^ n * Polynomial.C ((n : ℕ) : C)) := by ring
-    have e2 : Polynomial.X ^ n * (Polynomial.X * Polynomial.derivative χ)
-        = Polynomial.X ^ (n + 1) * Polynomial.derivative χ := by ring
-    rw [e1, e2]
-    exact h2m
-  have hcancel := (Polynomial.isRegular_X_pow n).left hmain
-  rw [map_natCast] at hcancel
-  exact hcancel.symm
+  have hR : ∀ m, n ≤ m →
+      ((y ^ (n + 1) * (Matrix.charmatrix Y).adjugate).trace).coeff m = 0 := by
+    intro m hm
+    have hyC : y ^ (n + 1) = (Y ^ (n + 1)).map ⇑Polynomial.C := by
+      rw [hy]
+      change ((Y.map ⇑Polynomial.C) ^ (n + 1)) = _
+      exact (Matrix.map_pow _ _ _).symm
+    rw [hyC]
+    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.map_apply,
+      Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul]
+    exact Finset.sum_eq_zero fun a _ => Finset.sum_eq_zero fun b _ => by
+      rw [hadjdeg b a m hm, mul_zero]
+  have hmain : Polynomial.X ^ n
+      * (Polynomial.C ((n : ℕ) : C) * χ - Polynomial.X * Polynomial.derivative χ)
+      = -(y ^ (n + 1) * (Matrix.charmatrix Y).adjugate).trace := by
+    rw [hQtr, smul_eq_mul, smul_eq_mul] at h2
+    linear_combination h2
+  have hD : Polynomial.C ((n : ℕ) : C) * χ - Polynomial.X * Polynomial.derivative χ = 0 := by
+    ext i
+    have h := congrArg (fun p => p.coeff (i + n)) hmain
+    simp only [Polynomial.coeff_X_pow_mul, Polynomial.coeff_neg] at h
+    rw [h, hR (i + n) (by omega), neg_zero, Polynomial.coeff_zero]
+  rw [map_natCast] at hD
+  linear_combination -hD
 
 private theorem al_pow_eq_zero_of_trace_pow_eq_zero {C : Type*} [CommRing C] (n : ℕ)
     (Y : Matrix (Fin n) (Fin n) C)
-    (hC : ∀ k : ℕ, 0 < k → IsUnit (k : C))
-    (hnil : Y ^ (n + 1) = 0)
+    (hC : ∀ k : ℕ, 0 < k → k ≤ n → IsUnit (k : C))
     (htr : ∀ k : ℕ, 1 ≤ k → ((Y ^ k).trace) = 0) :
     Y.charpoly = Polynomial.X ^ n ∧ Y ^ n = 0 := by
   rcases subsingleton_or_nontrivial C with hsub | hnon
@@ -655,7 +756,7 @@ private theorem al_pow_eq_zero_of_trace_pow_eq_zero {C : Type*} [CommRing C] (n 
     set χ : Polynomial C := Y.charpoly with hχ
     have hN12 : Polynomial.X * Polynomial.derivative χ
         = ((n : Polynomial C)) * χ := by
-      have h := al_X_mul_derivative_charpoly_of_nilpotent n Y hnil htr
+      have h := al_X_mul_derivative_charpoly_of_nilpotent n Y htr
       rwa [← hχ] at h
     have hkey : ∀ k : ℕ, (k : C) * χ.coeff k = (n : C) * χ.coeff k := by
       intro k
@@ -674,20 +775,16 @@ private theorem al_pow_eq_zero_of_trace_pow_eq_zero {C : Type*} [CommRing C] (n 
       have hk := hkey k
       by_cases hlt : k < n
       · have hpos : 0 < n - k := by omega
-        have hu := hC (n - k) hpos
+        have hu := hC (n - k) hpos (by omega)
         have hsubn : ((n - k : ℕ) : C) = (n : C) - (k : C) :=
           Nat.cast_sub (le_of_lt hlt)
         have h0 : ((n - k : ℕ) : C) * χ.coeff k = 0 := by
           rw [hsubn, sub_mul, hk, sub_self]
         exact IsUnit.mul_left_cancel hu (by rwa [mul_zero])
       · have hlt : n < k := by omega
-        have hpos : 0 < k - n := by omega
-        have hu := hC (k - n) hpos
-        have hsubn : ((k - n : ℕ) : C) = (k : C) - (n : C) :=
-          Nat.cast_sub (le_of_lt hlt)
-        have h0 : ((k - n : ℕ) : C) * χ.coeff k = 0 := by
-          rw [hsubn, sub_mul, hk, sub_self]
-        exact IsUnit.mul_left_cancel hu (by rwa [mul_zero])
+        have hdeg : Y.charpoly.natDegree = n := by
+          rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
+        exact Polynomial.coeff_eq_zero_of_natDegree_lt (by rw [hχ, hdeg]; exact hlt)
     have hchar : Y.charpoly = Polynomial.X ^ n := by
       apply Polynomial.ext
       intro k
@@ -740,8 +837,8 @@ private theorem al_amitsur_levitzki_of_algebra_rat {R : Type*} [CommRing R] [Alg
     have h3 : ((k : ℕ) : R) = algebraMap ℚ R ((k : ℕ) : ℚ) := (map_natCast _ _).symm
     rw [h3]
     exact IsUnit.map _ h2
-  obtain ⟨Y, hmap, htrace, hnil, hunits⟩ := al_grassmann_sq_matrix n M hR
-  obtain ⟨hchar, hYn⟩ := al_pow_eq_zero_of_trace_pow_eq_zero n Y hunits hnil htrace
+  obtain ⟨Y, hmap, htrace, -, hunits⟩ := al_grassmann_sq_matrix n M hR
+  obtain ⟨hchar, hYn⟩ := al_pow_eq_zero_of_trace_pow_eq_zero n Y (fun k hk _ => hunits k hk) htrace
   have hX0 : (∑ i, (M i).map (fun r => r •
       (ExteriorAlgebra.ι R ((fun j : Fin (2 * n) => (Pi.single j (1 : R) : Fin (2 * n) → R)) i) :
         ExteriorAlgebra R (Fin (2 * n) → R)))) ^ (2 * n) = 0 := by

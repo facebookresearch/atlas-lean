@@ -12,6 +12,7 @@ public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Order.Minimal
 public import MathlibExt.Combinatorics.Enumerative.PegReversals
 public import MathlibExt.Computability.PancakeFlipping
+import MathlibExt.Combinatorics.Enumerative.PegInflation
 
 /-!
 # Generators of prefix-reversal balls
@@ -40,6 +41,8 @@ are `k!` generators (`card_gens`).
 -/
 
 namespace ReversalPattern
+
+open PegInflation
 
 namespace prefix_generators
 
@@ -95,48 +98,6 @@ theorem flipPeg_flipPeg (r : ℕ) (q : Peg) : flipPeg r (flipPeg r q) = q := by
     simp only [revFun_lt_iff, revFun_revFun]
     split_ifs <;> simp
 
--- Relabelling the entries does not change whether a sorting sequence exists.
-theorem sorts_relabel {n : ℕ} (kind : MoveKind) (e : Equiv.Perm (Fin n))
-    (t : Fin n → Fin n → Bool) (k : ℕ) (r : Fin n → Fin n → Bool) (s : Fin n → SignType)
-    (h : sorts kind t k r s = true) :
-    sorts kind (fun i j => t (e i) (e j)) k (fun i j => r (e i) (e j)) (fun i => s (e i)) =
-      true := by
-  induction k generalizing r s with
-  | zero =>
-    simp only [sorts, decide_eq_true_eq] at h ⊢
-    exact ⟨fun i j => h.1 _ _, fun i => h.2 _⟩
-  | succ k ih =>
-    simp only [sorts, decide_eq_true_eq] at h ⊢
-    obtain ⟨z, hz, hinit, hs⟩ := h
-    exact ⟨fun i => z (e i), fun i j hij => hz _ _ hij, fun h i => hinit h _, ih _ _ hs⟩
-
-theorem sorts_relabel_iff {n : ℕ} (kind : MoveKind) (e : Equiv.Perm (Fin n))
-    (t : Fin n → Fin n → Bool) (k : ℕ) (r : Fin n → Fin n → Bool) (s : Fin n → SignType) :
-    sorts kind (fun i j => t (e i) (e j)) k (fun i j => r (e i) (e j)) (fun i => s (e i)) =
-      true ↔ sorts kind t k r s = true := by
-  refine ⟨fun h => ?_, sorts_relabel kind e t k r s⟩
-  have := sorts_relabel kind e.symm _ k _ _ h
-  simpa only [Equiv.apply_symm_apply] using this
-
--- A set of positions closed under going left is an initial segment.
-theorem exists_cut {n : ℕ} (P : Fin n → Prop) (hP : ∀ i j : Fin n, i < j → P j → P i) :
-    ∃ r ≤ n, ∀ i : Fin n, P i ↔ i.val < r := by
-  classical
-  have hex : ∃ m, ∀ i : Fin n, m ≤ i.val → ¬ P i := ⟨n, fun i hi => absurd i.isLt (by omega)⟩
-  refine ⟨Nat.find hex, Nat.find_min' hex fun i hi => absurd i.isLt (by omega), fun i => ?_⟩
-  constructor
-  · intro hi
-    by_contra h
-    exact Nat.find_spec hex i (by omega) hi
-  · intro hi
-    have hmin := Nat.find_min hex hi
-    push Not at hmin
-    obtain ⟨j, hj, hPj⟩ := hmin
-    rcases Nat.lt_or_ge i.val j.val with h | h
-    · exact hP i j h hPj
-    · have : i = j := Fin.ext (by omega)
-      exact this ▸ hPj
-
 /-- **One prefix reversal.** A peg can be sorted with at most `k + 1` prefix reversals exactly when
 reversing some prefix (possibly empty) leaves one that can be sorted with at most `k`. -/
 theorem inBall_succ_iff (q : Peg) (k : ℕ) :
@@ -190,23 +151,12 @@ theorem inBall_succ_iff (q : Peg) (k : ℕ) :
     · refine (key r hr _ fun i => ?_).mpr hs
       split_ifs with h <;> simp [h]
 
-theorem inBall_zero_iff (q : Peg) :
-    q.InBall .initial 0 ↔ (∀ i, q.perm i = i) ∧ ∀ i, q.mark i ≠ -1 := by
-  unfold Peg.InBall
-  simp only [sorts, decide_eq_true_eq, decide_eq_decide]
-  refine and_congr_left fun _ => ⟨fun h i => ?_, fun h i j => by rw [h i, h j]⟩
-  have hmono : StrictMono q.perm := fun a b hab => (h a b).mp hab
-  exact congrFun hmono.eq_id i
-
 open MetaMathlibExt.Complexity.NPComplete.PancakeFlipping (PancakeFlippingFeasible)
 
 local notation "pancakeFlip" => MetaMathlibExt.Complexity.NPComplete.PancakeFlipping.flip
 
 theorem pancakeFlip_def (r : ℕ) (s : List ℕ) : pancakeFlip r s = (s.take r).reverse ++ s.drop r :=
   rfl
-
-/-- The one-based one-line notation of a permutation. -/
-def oneLine {n : ℕ} (σ : Equiv.Perm (Fin n)) : List ℕ := List.ofFn fun i => (σ i).val + 1
 
 theorem flip_ofFn {n r : ℕ} (hr : r ≤ n) (f : Fin n → ℕ) :
     pancakeFlip r (List.ofFn f) = List.ofFn fun i => f (revFun r n i) := by
@@ -229,22 +179,6 @@ theorem flipPeg_dots {n : ℕ} (r : ℕ) (σ : Equiv.Perm (Fin n)) :
   simp only [flipPeg, dots, Peg.mk.injEq, heq_eq_eq, true_and]
   funext i
   split_ifs <;> simp
-
-theorem oneLine_eq_range'_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    oneLine σ = List.range' 1 n ↔ ∀ i, σ i = i := by
-  constructor
-  · intro h i
-    have := congrArg (fun l => l[i.val]?) h
-    simp only [oneLine, List.getElem?_ofFn, List.getElem?_range', i.isLt] at this
-    apply Fin.ext
-    simp at this
-    omega
-  · intro h
-    apply List.ext_getElem
-    · simp [oneLine]
-    · intro i h1 h2
-      simp [oneLine, h, List.getElem_range']
-      omega
 
 theorem feasible_succ_iff (L : List ℕ) (k : ℕ) :
     PancakeFlippingFeasible (L, k + 1) ↔ L = List.range' 1 L.length ∨
@@ -324,16 +258,6 @@ theorem feasible_iff_inBall_dots {n : ℕ} (σ : Equiv.Perm (Fin n)) (k : ℕ) :
         rw [feasible_succ_iff, hlen] at this
         exact this
       · exact Or.inr ⟨r, hr1, hr, hball⟩
-
-/-- **Peg monotone inflation along `b`.** The entries of `q` are assigned weakly increasingly to
-the entries of `α`; distinct blocks have the value order of `α`, two entries of one block ascend
-at a plus and descend at a minus, and a signed entry of `q` carries the sign of its block. -/
-def PegGrid (α q : Peg) (b : Fin q.size → Fin α.size) : Prop :=
-  (∀ i j, i < j → b i ≤ b j) ∧
-  (∀ i j, b i ≠ b j → (q.perm i < q.perm j ↔ α.perm (b i) < α.perm (b j))) ∧
-  (∀ i j, i < j → b i = b j →
-      (α.mark (b i) = 1 ∧ q.perm i < q.perm j) ∨ (α.mark (b i) = -1 ∧ q.perm j < q.perm i)) ∧
-  ∀ i, q.mark i = 0 ∨ q.mark i = α.mark (b i)
 
 theorem revFun_val_of_le {r n : ℕ} (hr : r ≤ n) (i : Fin n) :
     (revFun r n i).val = if i.val < r then r - 1 - i.val else i.val := by
@@ -442,25 +366,7 @@ entries of the reversed blocks. -/
 theorem inBall_of_pegGrid (k : ℕ) : ∀ (α q : Peg) (b : Fin q.size → Fin α.size),
     PegGrid α q b → α.InBall .initial k → q.InBall .initial k := by
   induction k with
-  | zero =>
-    intro α q b h hα
-    rw [inBall_zero_iff] at hα ⊢
-    obtain ⟨hmono, hord, hblock, hmark⟩ := h
-    refine ⟨fun i => ?_, fun i => ?_⟩
-    · have hsm : StrictMono q.perm := by
-        intro i j hij
-        by_cases hb : b i = b j
-        · rcases hblock i j hij hb with ⟨-, h⟩ | ⟨h, -⟩
-          · exact h
-          · exact absurd h (hα.2 _)
-        · have hlt : b i < b j := lt_of_le_of_ne (hmono i j hij) hb
-          refine (hord i j hb).mpr ?_
-          rw [hα.1, hα.1]
-          exact hlt
-      exact congrFun hsm.eq_id i
-    · rcases hmark i with h | h
-      · rw [h]; decide
-      · rw [h]; exact hα.2 _
+  | zero => exact fun _ _ _ => ball_zero_of_grid
   | succ k ih =>
     intro α q b h hα
     obtain ⟨r, hr, hflip⟩ := (inBall_succ_iff α k).mp hα
@@ -649,118 +555,6 @@ theorem size_le_of_clean_inBall {q : Peg} {k : ℕ} (hq : q.Clean) (h : q.InBall
   have := breakpoints_le_of_inBall k q h
   omega
 
-/-! ### Inflating one entry -/
-
-/-- The entry of `α` that position `p` of the inflation of entry `j` comes from: positions `j`
-and `j + 1` both come from entry `j`. -/
-def splitSrc {n : ℕ} (j : Fin n) (p : Fin (n + 1)) : Fin n :=
-  ⟨if p.val ≤ j.val then p.val else p.val - 1, by split_ifs <;> omega⟩
-
-theorem splitSrc_val {n : ℕ} (j : Fin n) (p : Fin (n + 1)) :
-    (splitSrc j p).val = if p.val ≤ j.val then p.val else p.val - 1 := rfl
-
-/-- The value at position `p` of the inflation of entry `j` (value `a`) of `α` into the two
-values `a, a + 1`, ascending at a plus or dot and descending at a minus; the other values above
-`a` move up by one. -/
-def splitVal (α : Peg) (j : Fin α.size) (p : Fin (α.size + 1)) : ℕ :=
-  if (α.perm (splitSrc j p)).val < (α.perm j).val then (α.perm (splitSrc j p)).val
-  else if (α.perm j).val < (α.perm (splitSrc j p)).val then (α.perm (splitSrc j p)).val + 1
-  else if (p.val = j.val + 1 ∧ α.mark j ≠ -1) ∨ (p.val ≠ j.val + 1 ∧ α.mark j = -1) then
-    (α.perm j).val + 1
-  else (α.perm j).val
-
-theorem splitVal_lt (α : Peg) (j : Fin α.size) (p : Fin (α.size + 1)) :
-    splitVal α j p < α.size + 1 := by
-  have h1 := (α.perm (splitSrc j p)).isLt
-  have h2 := (α.perm j).isLt
-  unfold splitVal
-  split_ifs <;> omega
-
-theorem splitSrc_eq_iff {n : ℕ} (j : Fin n) (p : Fin (n + 1)) :
-    splitSrc j p = j ↔ p.val = j.val ∨ p.val = j.val + 1 := by
-  rw [Fin.ext_iff, splitSrc_val]
-  split_ifs <;> omega
-
-theorem splitVal_injective (α : Peg) (j : Fin α.size) : Function.Injective (splitVal α j) := by
-  intro p p' h
-  apply Fin.ext
-  by_cases hs : splitSrc j p = splitSrc j p'
-  · -- the same entry of `α`: either the same position or the two copies of entry `j`
-    by_cases hj : splitSrc j p = j
-    · have hp := (splitSrc_eq_iff j p).mp hj
-      have hp' := (splitSrc_eq_iff j p').mp (hs ▸ hj)
-      unfold splitVal at h
-      rw [hj, ← hs, hj] at h
-      simp only [lt_irrefl, ite_false] at h
-      by_cases hμ : α.mark j = -1
-      · simp only [hμ, ne_eq, not_true_eq_false, and_false, and_true, false_or] at h
-        split_ifs at h <;> omega
-      · simp only [hμ, ne_eq, not_false_eq_true, and_true, and_false, or_false] at h
-        split_ifs at h <;> omega
-    · have := congrArg Fin.val hs
-      rw [splitSrc_val, splitSrc_val] at this
-      have hjv : ¬ (p.val = j.val ∨ p.val = j.val + 1) := fun h' =>
-        hj ((splitSrc_eq_iff j p).mpr h')
-      split_ifs at this <;> omega
-  · exfalso
-    have hne : (α.perm (splitSrc j p)).val ≠ (α.perm (splitSrc j p')).val :=
-      fun h' => hs (α.perm.injective (Fin.ext h'))
-    unfold splitVal at h
-    split_ifs at h <;> omega
-
-/-- **Inflating one entry.** Entry `j` of `α` becomes two consecutive values with its sign. -/
-noncomputable def splitPeg (α : Peg) (j : Fin α.size) : Peg where
-  size := α.size + 1
-  perm := Equiv.ofBijective (fun p => ⟨splitVal α j p, splitVal_lt α j p⟩)
-    (Finite.injective_iff_bijective.mp fun _ _ h => splitVal_injective α j (congrArg Fin.val h))
-  mark := fun p => α.mark (splitSrc j p)
-
-theorem splitPeg_perm_val (α : Peg) (j : Fin α.size) (p : Fin (α.size + 1)) :
-    ((splitPeg α j).perm p).val = splitVal α j p := rfl
-
-theorem splitPeg_mark (α : Peg) (j : Fin α.size) (p : Fin (α.size + 1)) :
-    (splitPeg α j).mark p = α.mark (splitSrc j p) := rfl
-
-theorem signType_cases (x : SignType) (hx : x ≠ 0) : x = 1 ∨ x = -1 := by
-  revert x
-  decide
-
-/-- The inflation of a signed entry is a peg inflation along `splitSrc`. -/
-theorem pegGrid_splitPeg (α : Peg) (j : Fin α.size) (hμ : α.mark j ≠ 0) :
-    PegGrid α (splitPeg α j) (splitSrc j) := by
-  refine ⟨fun (p p' : Fin (α.size + 1)) hpp => ?_, fun (p p' : Fin (α.size + 1)) hne => ?_,
-    fun (p p' : Fin (α.size + 1)) hpp heq => ?_, fun p => Or.inr rfl⟩
-  · change p.val < p'.val at hpp
-    rw [Fin.le_def, splitSrc_val, splitSrc_val]
-    split_ifs <;> omega
-  · have hv : (α.perm (splitSrc j p)).val ≠ (α.perm (splitSrc j p')).val :=
-      fun h => hne (α.perm.injective (Fin.ext h))
-    change (splitPeg α j).perm p < (splitPeg α j).perm p' ↔ _
-    rw [Fin.lt_def, Fin.lt_def, splitPeg_perm_val, splitPeg_perm_val]
-    unfold splitVal
-    split_ifs <;> omega
-  · change p.val < p'.val at hpp
-    have h1 := congrArg Fin.val heq
-    rw [splitSrc_val, splitSrc_val] at h1
-    have hp : p.val = j.val := by split_ifs at h1 <;> omega
-    have hp' : p'.val = j.val + 1 := by split_ifs at h1 <;> omega
-    have hsj : splitSrc j p = j := (splitSrc_eq_iff j p).mpr (Or.inl hp)
-    have hsj' : splitSrc j p' = j := (splitSrc_eq_iff j p').mpr (Or.inr hp')
-    change α.mark (splitSrc j p) = 1 ∧ (splitPeg α j).perm p < (splitPeg α j).perm p' ∨
-      α.mark (splitSrc j p) = -1 ∧ (splitPeg α j).perm p' < (splitPeg α j).perm p
-    rw [Fin.lt_def, Fin.lt_def, splitPeg_perm_val, splitPeg_perm_val, hsj]
-    unfold splitVal
-    rw [hsj, hsj']
-    simp only [lt_irrefl, ite_false]
-    rcases signType_cases _ hμ with h | h
-    · left
-      simp only [h, ne_eq, reduceCtorEq, not_false_eq_true, and_true, and_false, or_false,
-        hp, hp', true_and]
-      simp
-    · right
-      simp only [h, hp, hp', ne_eq, not_true_eq_false, and_false, false_or, true_and]
-      simp
-
 theorem splitPeg_inBall {α : Peg} {k : ℕ} (j : Fin α.size) (hμ : α.mark j ≠ 0)
     (h : α.InBall .initial k) : (splitPeg α j).InBall .initial k :=
   inBall_of_pegGrid k α _ _ (pegGrid_splitPeg α j hμ) h
@@ -776,22 +570,6 @@ theorem stepPeg_inBall {α : Peg} {k : ℕ} (j : Fin α.size) (hμ : α.mark j �
   · rw [stepPeg, flipPeg_flipPeg]
     exact splitPeg_inBall j hμ h
 
-/-- The position in the inflation of entry `j` of the entry `x`: entry `j` goes to its first or
-its second copy. -/
-def liftIdx {n : ℕ} (j : Fin n) (second : Prop) [Decidable second] (x : Fin n) : Fin (n + 1) :=
-  ⟨if x.val < j.val then x.val else if x.val = j.val then (if second then j.val + 1 else j.val)
-    else x.val + 1, by split_ifs <;> omega⟩
-
-theorem liftIdx_val {n : ℕ} (j : Fin n) (second : Prop) [Decidable second] (x : Fin n) :
-    (liftIdx j second x).val = if x.val < j.val then x.val else if x.val = j.val then
-      (if second then j.val + 1 else j.val) else x.val + 1 := rfl
-
-theorem splitSrc_liftIdx {n : ℕ} (j : Fin n) (second : Prop) [Decidable second] (x : Fin n) :
-    splitSrc j (liftIdx j second x) = x := by
-  apply Fin.ext
-  rw [splitSrc_val, liftIdx_val]
-  split_ifs <;> omega
-
 /-- **One more reversal of an inflation.** If `q` is a peg inflation of `α`, whose entries are all
 signed, then reversing a prefix of `q` gives a peg inflation of a step of `α`: inflate the entry
 of `α` whose block the cut splits, then reverse up to it. -/
@@ -799,113 +577,11 @@ theorem pegGrid_flip_step {α q : Peg} {b : Fin q.size → Fin α.size} (h : Peg
     (hα : ∀ i, α.mark i ≠ 0) (hpos : 0 < α.size) {r : ℕ} (hr : r ≤ q.size) :
     ∃ j : Fin α.size, ∃ b' : Fin q.size → Fin (α.size + 1),
       PegGrid (stepPeg α j) (flipPeg r q) b' := by
-  classical
-  obtain ⟨hmono, hord, hblock, hmark⟩ := h
-  -- the entry whose block the cut splits
-  let j : Fin α.size := if hr0 : r = 0 then ⟨0, hpos⟩ else b ⟨r - 1, by omega⟩
-  have hjle : ∀ i : Fin q.size, i.val < r → (b i).val ≤ j.val := by
-    intro i hi
-    have hr0 : r ≠ 0 := by omega
-    simp only [j, hr0, dite_false]
-    rcases Nat.lt_or_ge i.val (r - 1) with h | h
-    · exact Fin.le_def.mp (hmono _ _ (Fin.lt_def.mpr h))
-    · have : i = ⟨r - 1, by omega⟩ := Fin.ext (by simp only; omega)
-      rw [this]
-  have hjge : ∀ i : Fin q.size, r ≤ i.val → j.val ≤ (b i).val := by
-    intro i hi
-    by_cases hr0 : r = 0
-    · simp only [j, hr0, dite_true]; omega
-    · simp only [j, hr0, dite_false]
-      exact Fin.le_def.mp (hmono _ _ (Fin.lt_def.mpr (by simp only; omega)))
-  have hjlt : j.val < α.size := j.isLt
-  let b' : Fin q.size → Fin (α.size + 1) := fun i => liftIdx j (r ≤ i.val) (b i)
-  have hsrc : ∀ i, splitSrc j (b' i) = b i := fun i => splitSrc_liftIdx _ _ _
-  have hb'v : ∀ i, (b' i).val = if (b i).val < j.val then (b i).val else
-      if (b i).val = j.val then (if r ≤ i.val then j.val + 1 else j.val) else (b i).val + 1 :=
-    fun i => liftIdx_val _ _ _
-  have hsg := pegGrid_splitPeg α j (hα j)
-  -- the inflation splits block `j` at the cut
-  have hgrid : PegGrid (splitPeg α j) q b' := by
-    refine ⟨fun i i' hii => ?_, fun i i' hne => ?_, fun i i' hii heq => ?_, fun i => ?_⟩
-    · have h1 := Fin.le_def.mp (hmono i i' hii)
-      have hii' := Fin.lt_def.mp hii
-      change (b' i).val ≤ (b' i').val
-      rw [hb'v, hb'v]
-      by_cases hi : r ≤ i.val
-      · have := hjge i hi
-        split_ifs <;> omega
-      · have := hjle i (by omega)
-        split_ifs <;> omega
-    · by_cases hb : b i = b i'
-      · -- the two halves of block `j`
-        have hbj : (b i).val = j.val := by
-          by_contra hne'
-          apply hne
-          apply Fin.ext
-          rw [hb'v, hb'v, ← hb]
-          split_ifs <;> omega
-        have hsame : splitSrc j ⟨j.val, by omega⟩ = splitSrc j ⟨j.val + 1, by omega⟩ := by
-          rw [(splitSrc_eq_iff j _).mpr (Or.inl rfl), (splitSrc_eq_iff j _).mpr (Or.inr rfl)]
-        have hs := hsg.2.2.1 (⟨j.val, by omega⟩ : Fin (α.size + 1))
-          (⟨j.val + 1, by omega⟩ : Fin (α.size + 1)) (Fin.lt_def.mpr (by simp only; omega)) hsame
-        rw [(splitSrc_eq_iff j ⟨j.val, by omega⟩).mpr (Or.inl rfl)] at hs
-        have hbj' : b i = j := Fin.ext hbj
-        rcases Nat.lt_or_gt_of_ne (show i.val ≠ i'.val from fun h' => hne (by
-          rw [show i = i' from Fin.ext h'])) with hlt | hlt
-        · have hri : ¬ r ≤ i.val := fun hri => hne (Fin.ext (by
-            rw [hb'v, hb'v, ← hb]; have := hjge i' (by omega); split_ifs <;> omega))
-          have hri' : r ≤ i'.val := by
-            by_contra hri'
-            exact hne (Fin.ext (by rw [hb'v, hb'v, ← hb]; split_ifs <;> omega))
-          have e1 : b' i = ⟨j.val, by omega⟩ := Fin.ext (by rw [hb'v]; simp [hbj, hri])
-          have e2 : b' i' = ⟨j.val + 1, by omega⟩ :=
-            Fin.ext (by rw [hb'v, ← hb]; simp [hbj, hri'])
-          rw [e1, e2]
-          have hq := hblock i i' (Fin.lt_def.mpr hlt) hb
-          rw [hbj'] at hq
-          rcases hq with ⟨hm, hq⟩ | ⟨hm, hq⟩ <;> rcases hs with ⟨hm', hs⟩ | ⟨hm', hs⟩
-          · exact iff_of_true hq hs
-          · rw [hm] at hm'; exact absurd hm' (by decide)
-          · rw [hm] at hm'; exact absurd hm' (by decide)
-          · exact iff_of_false (fun h => lt_asymm h hq) (fun h => lt_asymm h hs)
-        · have hri' : ¬ r ≤ i'.val := fun hri => hne (Fin.ext (by
-            rw [hb'v, hb'v, ← hb]; have := hjge i (by omega); split_ifs <;> omega))
-          have hri : r ≤ i.val := by
-            by_contra hri
-            exact hne (Fin.ext (by rw [hb'v, hb'v, ← hb]; split_ifs <;> omega))
-          have e1 : b' i' = ⟨j.val, by omega⟩ :=
-            Fin.ext (by rw [hb'v, ← hb]; simp [hbj, hri'])
-          have e2 : b' i = ⟨j.val + 1, by omega⟩ := Fin.ext (by rw [hb'v]; simp [hbj, hri])
-          rw [e1, e2]
-          have hq := hblock i' i (Fin.lt_def.mpr hlt) hb.symm
-          rw [← hb, hbj'] at hq
-          rcases hq with ⟨hm, hq⟩ | ⟨hm, hq⟩ <;> rcases hs with ⟨hm', hs⟩ | ⟨hm', hs⟩
-          · exact iff_of_false (fun h => lt_asymm h hq) (fun h => lt_asymm h hs)
-          · rw [hm] at hm'; exact absurd hm' (by decide)
-          · rw [hm] at hm'; exact absurd hm' (by decide)
-          · exact iff_of_true hq hs
-      · have hne' : splitSrc j (b' i) ≠ splitSrc j (b' i') := by rw [hsrc, hsrc]; exact hb
-        rw [hord i i' hb, hsg.2.1 _ _ hne', hsrc, hsrc]
-    · have hb : b i = b i' := by rw [← hsrc i, ← hsrc i', heq]
-      change (splitPeg α j).mark (b' i) = 1 ∧ _ ∨ (splitPeg α j).mark (b' i) = -1 ∧ _
-      rw [splitPeg_mark, hsrc]
-      exact hblock i i' hii hb
-    · rw [splitPeg_mark, hsrc]
-      exact hmark i
-  have hcut : ∀ i : Fin q.size, i.val < r ↔ (b' i).val < j.val + 1 := by
-    intro i
-    rw [hb'v]
-    by_cases hi : r ≤ i.val
-    · have := hjge i hi
-      split_ifs <;> omega
-    · have := hjle i (by omega)
-      split_ifs <;> omega
-  exact ⟨j, _, pegGrid_flip hgrid (by change j.val + 1 ≤ α.size + 1; omega) hr hcut⟩
+  let j := cutBlock b hpos r hr
+  obtain ⟨hg, hc⟩ := split_grid h hα hpos r hr
+  exact ⟨j, _, pegGrid_flip hg (by change j.val + 1 ≤ α.size + 1; omega) hr fun i => (hc i).symm⟩
 
 /-! ### The generators -/
-
-/-- The peg `1⁺`. -/
-def unitPeg : Peg := ⟨1, 1, fun _ => 1⟩
 
 open Classical in
 /-- **The generators.** `1⁺` for `k = 0`; the steps of the generators of radius `k` at each of
@@ -931,7 +607,7 @@ theorem flipPeg_mark_ne_zero {q : Peg} (h : ∀ p, q.mark p ≠ 0) (r : ℕ)
 
 theorem stepPeg_mark_ne_zero {α : Peg} (hα : ∀ i, α.mark i ≠ 0) (j : Fin α.size)
     (i : Fin (stepPeg α j).size) : (stepPeg α j).mark i ≠ 0 :=
-  flipPeg_mark_ne_zero (fun p => hα (splitSrc j p)) _ i
+  flipPeg_mark_ne_zero (fun p => hα (j.predAbove p)) _ i
 
 /-- Sizes, signs and balls of the generators (cleanness is proved below). -/
 theorem gens_spec (k : ℕ) : ∀ α ∈ gens k, α.size = k + 1 ∧ (∀ i, α.mark i ≠ 0) ∧
@@ -941,10 +617,7 @@ theorem gens_spec (k : ℕ) : ∀ α ∈ gens k, α.size = k + 1 ∧ (∀ i, α.
     intro α hα
     simp only [gens, Finset.mem_singleton] at hα
     subst hα
-    refine ⟨rfl, fun _ => by change (1 : SignType) ≠ 0; decide, ?_⟩
-    rw [inBall_zero_iff]
-    exact ⟨fun i => by change (1 : Equiv.Perm (Fin 1)) i = i; rfl,
-      fun _ => by change (1 : SignType) ≠ -1; decide⟩
+    exact ⟨rfl, unitPeg_signed, unitPeg_ball .initial⟩
   | succ k ih =>
     intro p hp
     obtain ⟨α, hα, j, rfl⟩ := mem_gens_succ.mp hp
@@ -957,16 +630,7 @@ theorem exists_gens_of_inBall (k : ℕ) : ∀ q : Peg, q.InBall .initial k →
   induction k with
   | zero =>
     intro q hq
-    rw [inBall_zero_iff] at hq
-    refine ⟨unitPeg, by simp [gens], fun _ => (⟨0, Nat.one_pos⟩ : Fin 1), fun _ _ _ => le_refl _,
-      fun _ _ h => absurd rfl h, fun i j hij _ => Or.inl ⟨rfl, ?_⟩, fun i => ?_⟩
-    · rw [hq.1, hq.1]; exact hij
-    · have h := hq.2 i
-      revert h
-      change q.mark i ≠ -1 → q.mark i = 0 ∨ q.mark i = 1
-      generalize q.mark i = x
-      revert x
-      decide
+    exact ⟨unitPeg, by simp [gens], grid_unit_of_ball hq⟩
   | succ k ih =>
     intro q hq
     obtain ⟨r, hr, hflip⟩ := (inBall_succ_iff q k).mp hq
@@ -976,132 +640,7 @@ theorem exists_gens_of_inBall (k : ℕ) : ∀ q : Peg, q.InBall .initial k →
     refine ⟨stepPeg α j, mem_gens_succ.mpr ⟨α, hα, j, rfl⟩, ?_⟩
     exact (flipPeg_flipPeg r q) ▸ ⟨b', hb'⟩
 
-/-! ### Clean inflations and maximality -/
-
-/-- **A clean inflation takes at most one entry from each block.** Two entries of one block would
-make an adjacent pair of consecutive values with the block's sign, a strip. -/
-theorem le_of_clean_pegGrid {α q : Peg} {b : Fin q.size → Fin α.size} (hq : q.Clean)
-    (h : PegGrid α q b) : q ≤ α := by
-  obtain ⟨hmono, hord, hblock, hmark⟩ := h
-  -- adjacent entries lie in different blocks
-  have hadj : ∀ i : Fin q.size, ∀ hi : i.val + 1 < q.size, b i ≠ b ⟨i.val + 1, hi⟩ := by
-    intro i hi hb
-    set i' : Fin q.size := ⟨i.val + 1, hi⟩
-    have hii : i < i' := Fin.lt_def.mpr (by simp [i'])
-    have hc := hq i i' rfl
-    -- the values of a block form an interval with no outside value between them
-    have hbetween : ∀ z : Fin q.size, ∀ x y : Fin q.size, b x = b i → b y = b i →
-        q.perm x < q.perm z → q.perm z < q.perm y → b z = b i := by
-      intro z x y hx hy hxz hzy
-      by_contra hz
-      have h1 := (hord x z (by rw [hx]; exact Ne.symm hz)).mp hxz
-      have h2 := (hord z y (by rw [hy]; exact hz)).mp hzy
-      rw [hx] at h1
-      rw [hy] at h2
-      exact lt_asymm h1 h2
-    -- within a block, the order of values is the order of positions (or its reverse)
-    rcases hblock i i' hii hb with ⟨hm, hlt⟩ | ⟨hm, hlt⟩
-    · have hcons : (q.perm i').val = (q.perm i).val + 1 := by
-        by_contra hne
-        have hlt' := Fin.lt_def.mp hlt
-        set z := q.perm.symm ⟨(q.perm i).val + 1, by omega⟩
-        have hz : (q.perm z).val = (q.perm i).val + 1 := by simp [z]
-        have hbz := hbetween z i i' rfl hb.symm (Fin.lt_def.mpr (by omega))
-          (Fin.lt_def.mpr (by omega))
-        rcases Nat.lt_or_gt_of_ne (show z.val ≠ i.val from fun h' => by
-          rw [show z = i from Fin.ext h'] at hz; omega) with hzi | hzi
-        · rcases hblock z i (Fin.lt_def.mpr hzi) hbz with ⟨_, h3⟩ | ⟨hm', _⟩
-          · exact absurd (Fin.lt_def.mp h3) (by omega)
-          · rw [hbz, hm] at hm'; exact absurd hm' (by decide)
-        · have hzi' : i'.val < z.val := by
-            have : z.val ≠ i'.val := fun h' => by rw [show z = i' from Fin.ext h'] at hz; omega
-            simp only [i'] at this ⊢; omega
-          rcases hblock i' z (Fin.lt_def.mpr hzi') (by rw [hbz, hb]) with ⟨_, h3⟩ | ⟨hm', _⟩
-          · exact absurd (Fin.lt_def.mp h3) (by omega)
-          · rw [← hb, hm] at hm'; exact absurd hm' (by decide)
-      rcases hc.1 hcons.symm with h | h
-      · rcases hmark i with h' | h' <;> rw [h'] at h
-        · exact absurd h (by decide)
-        · rw [hm] at h; exact absurd h (by decide)
-      · rcases hmark i' with h' | h' <;> rw [h'] at h
-        · exact absurd h (by decide)
-        · rw [← hb, hm] at h; exact absurd h (by decide)
-    · have hcons : (q.perm i).val = (q.perm i').val + 1 := by
-        by_contra hne
-        have hlt' := Fin.lt_def.mp hlt
-        set z := q.perm.symm ⟨(q.perm i').val + 1, by omega⟩
-        have hz : (q.perm z).val = (q.perm i').val + 1 := by simp [z]
-        have hbz := hbetween z i' i hb.symm rfl (Fin.lt_def.mpr (by omega))
-          (Fin.lt_def.mpr (by omega))
-        rcases Nat.lt_or_gt_of_ne (show z.val ≠ i.val from fun h' => by
-          rw [show z = i from Fin.ext h'] at hz; omega) with hzi | hzi
-        · rcases hblock z i (Fin.lt_def.mpr hzi) hbz with ⟨hm', _⟩ | ⟨_, h3⟩
-          · rw [hbz, hm] at hm'; exact absurd hm' (by decide)
-          · exact absurd (Fin.lt_def.mp h3) (by omega)
-        · have hzi' : i'.val < z.val := by
-            have : z.val ≠ i'.val := fun h' => by rw [show z = i' from Fin.ext h'] at hz; omega
-            simp only [i'] at this ⊢; omega
-          rcases hblock i' z (Fin.lt_def.mpr hzi') (by rw [hbz, hb]) with ⟨hm', _⟩ | ⟨_, h3⟩
-          · rw [← hb, hm] at hm'; exact absurd hm' (by decide)
-          · exact absurd (Fin.lt_def.mp h3) (by omega)
-      rcases hc.2 hcons.symm with h | h
-      · rcases hmark i with h' | h' <;> rw [h'] at h
-        · exact absurd h (by decide)
-        · rw [hm] at h; exact absurd h (by decide)
-      · rcases hmark i' with h' | h' <;> rw [h'] at h
-        · exact absurd h (by decide)
-        · rw [← hb, hm] at h; exact absurd h (by decide)
-  have hsm : ∀ i j : Fin q.size, i < j → b i < b j := by
-    intro i j hij
-    have hij' := Fin.lt_def.mp hij
-    have hi1 : i.val + 1 < q.size := by have := j.isLt; omega
-    have h1 : b i < b ⟨i.val + 1, hi1⟩ :=
-      lt_of_le_of_ne (hmono _ _ (Fin.lt_def.mpr (by simp))) (hadj i hi1)
-    rcases Nat.lt_or_ge (i.val + 1) j.val with h | h
-    · exact lt_of_lt_of_le h1 (hmono _ _ (Fin.lt_def.mpr h))
-    · have : (⟨i.val + 1, hi1⟩ : Fin q.size) = j := Fin.ext (by simp only; omega)
-      rw [this] at h1
-      exact h1
-  change ∃ e : Fin q.size → Fin α.size, (∀ i j, i < j → e i < e j) ∧
-    (∀ i j, α.perm (e i) < α.perm (e j) ↔ q.perm i < q.perm j) ∧
-    ∀ i, q.mark i = 0 ∨ q.mark i = α.mark (e i)
-  refine ⟨b, hsm, fun i j => ?_, hmark⟩
-  by_cases hij : i = j
-  · subst hij
-    exact iff_of_false (lt_irrefl _) (lt_irrefl _)
-  · have hb : b i ≠ b j := fun h => by
-      rcases lt_trichotomy i j with h' | h' | h'
-      · exact absurd h (ne_of_lt (hsm _ _ h'))
-      · exact hij h'
-      · exact absurd h.symm (ne_of_lt (hsm _ _ h'))
-    exact (hord i j hb).symm
-
 /-! ### The generators are clean -/
-
-theorem splitVal_of_ne {α : Peg} {j : Fin α.size} {p : Fin (α.size + 1)}
-    (hp : splitSrc j p ≠ j) :
-    splitVal α j p = if (α.perm (splitSrc j p)).val < (α.perm j).val then
-      (α.perm (splitSrc j p)).val else (α.perm (splitSrc j p)).val + 1 := by
-  have hne : (α.perm (splitSrc j p)).val ≠ (α.perm j).val :=
-    fun h => hp (α.perm.injective (Fin.ext h))
-  unfold splitVal
-  split_ifs <;> omega
-
-theorem splitVal_first {α : Peg} (j : Fin α.size) :
-    splitVal α j ⟨j.val, by omega⟩ =
-      (α.perm j).val + if α.mark j = -1 then 1 else 0 := by
-  have hs : splitSrc j ⟨j.val, by omega⟩ = j := (splitSrc_eq_iff j _).mpr (Or.inl rfl)
-  unfold splitVal
-  rw [hs]
-  by_cases hμ : α.mark j = -1 <;> simp [hμ]
-
-theorem splitVal_second {α : Peg} (j : Fin α.size) :
-    splitVal α j ⟨j.val + 1, by omega⟩ =
-      (α.perm j).val + if α.mark j = -1 then 0 else 1 := by
-  have hs : splitSrc j ⟨j.val + 1, by omega⟩ = j := (splitSrc_eq_iff j _).mpr (Or.inr rfl)
-  unfold splitVal
-  rw [hs]
-  by_cases hμ : α.mark j = -1 <;> simp [hμ]
 
 theorem not_stripAt_of_clean {q : Peg} (hq : q.Clean) (i : Fin q.size)
     (hi : i.val + 1 < q.size) : ¬ StripAt q i := by
@@ -1132,94 +671,25 @@ theorem clean_of_not_stripAt {q : Peg} (h : ∀ i : Fin q.size, i.val + 1 < q.si
     exact hs (Or.inr ⟨hv.symm, hm.1, hm.2⟩)
 
 /-- **Inflating an entry of a clean peg creates only one strip**, between the two copies. -/
-theorem not_stripAt_splitPeg {α : Peg} (hα : α.Clean) (hμ : ∀ i, α.mark i ≠ 0)
-    (j : Fin α.size) (i : Fin (α.size + 1)) (hi : i.val + 1 < α.size + 1)
-    (hij : i.val ≠ j.val) : ¬ StripAt (splitPeg α j) i := by
-  set i1 : Fin (α.size + 1) := ⟨i.val + 1, hi⟩
-  set u := splitSrc j i
-  set w := splitSrc j i1
-  have huw : u.val + 1 = w.val := by
-    simp only [u, w, splitSrc_val, i1]
-    split_ifs <;> omega
-  have hpj : ∀ x : Fin α.size, x ≠ j → (α.perm x).val ≠ (α.perm j).val :=
-    fun x hx h => hx (α.perm.injective (Fin.ext h))
-  have hpuw : (α.perm u).val ≠ (α.perm w).val := fun h => by
-    have := α.perm.injective (Fin.ext h)
-    rw [this] at huw
+theorem not_stripAt_splitPeg {α : Peg} (hα : α.Clean) (j : Fin α.size)
+    (i : Fin (α.size + 1)) (hi : i.val + 1 < α.size + 1) (hij : i.val ≠ j.val) :
+    ¬ StripAt (splitPeg α j) i := by
+  let i' : Fin (α.size + 1) := ⟨i.val + 1, hi⟩
+  have huw : (j.predAbove i).val + 1 = (j.predAbove i').val := predAbove_adjacent j rfl hij
+  have hne : (α.perm (j.predAbove i)).val ≠ (α.perm (j.predAbove i')).val := fun h => by
+    rw [α.perm.injective (Fin.ext h)] at huw
     omega
-  have hsv_i : splitVal α j i = if u = j then (α.perm j).val + (if α.mark j = -1 then 0 else 1)
-      else if (α.perm u).val < (α.perm j).val then (α.perm u).val else (α.perm u).val + 1 := by
-    by_cases hu : u = j
-    · rw [ite_eq_left hu]
-      have hi' := (splitSrc_eq_iff j i).mp hu
-      have : i = ⟨j.val + 1, by omega⟩ := Fin.ext (by simp only; omega)
-      rw [this, splitVal_second]
-    · rw [ite_eq_right hu]
-      exact splitVal_of_ne hu
-  have hsv_i1 : splitVal α j i1 = if w = j then (α.perm j).val + (if α.mark j = -1 then 1 else 0)
-      else if (α.perm w).val < (α.perm j).val then (α.perm w).val else (α.perm w).val + 1 := by
-    by_cases hw : w = j
-    · rw [ite_eq_left hw]
-      have hi' := (splitSrc_eq_iff j i1).mp hw
-      have : i1 = ⟨j.val, by omega⟩ := Fin.ext (by simp only [i1] at hi' ⊢; omega)
-      rw [this, splitVal_first]
-    · rw [ite_eq_right hw]
-      exact splitVal_of_ne hw
-  rw [stripAt_iff_of_lt (splitPeg α j) i i1 rfl, splitPeg_perm_val, splitPeg_perm_val,
-    splitPeg_mark, splitPeg_mark, hsv_i, hsv_i1]
-  have hc := hα u w huw
-  rintro (⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩)
-  · -- ascending
-    have key : (α.perm u).val + 1 = (α.perm w).val := by
-      by_cases hu : u = j
-      · have hw : w ≠ j := fun h => by rw [hu, h] at huw; omega
-        have hm : α.mark j ≠ -1 := fun h => h2 (by rw [show splitSrc j i = j from hu]; exact h)
-        rw [ite_eq_left hu, ite_eq_right hm, ite_eq_right hw] at h1
-        have := hpj w hw
-        rw [hu]
-        split_ifs at h1 <;> omega
-      · by_cases hw : w = j
-        · have hm : α.mark j ≠ -1 := fun h =>
-            h3 (by rw [show splitSrc j i1 = j from hw]; exact h)
-          rw [ite_eq_right hu, ite_eq_left hw, ite_eq_right hm] at h1
-          have := hpj u hu
-          rw [hw]
-          split_ifs at h1 <;> omega
-        · rw [ite_eq_right hu, ite_eq_right hw] at h1
-          have := hpj u hu
-          have := hpj w hw
-          split_ifs at h1 <;> omega
-    rcases hc.1 key with h | h
-    · exact h2 h
-    · exact h3 h
-  · -- descending
-    have key : (α.perm w).val + 1 = (α.perm u).val := by
-      by_cases hu : u = j
-      · have hw : w ≠ j := fun h => by rw [hu, h] at huw; omega
-        have hm : α.mark j = -1 := by
-          rcases signType_cases _ (hμ j) with h | h
-          · exact absurd (show α.mark u = 1 by rw [hu]; exact h) h2
-          · exact h
-        rw [ite_eq_left hu, ite_eq_left hm, ite_eq_right hw] at h1
-        have := hpj w hw
-        rw [hu]
-        split_ifs at h1 <;> omega
-      · by_cases hw : w = j
-        · have hm : α.mark j = -1 := by
-            rcases signType_cases _ (hμ j) with h | h
-            · exact absurd (show α.mark w = 1 by rw [hw]; exact h) h3
-            · exact h
-          rw [ite_eq_right hu, ite_eq_left hw, ite_eq_left hm] at h1
-          have := hpj u hu
-          rw [hw]
-          split_ifs at h1 <;> omega
-        · rw [ite_eq_right hu, ite_eq_right hw] at h1
-          have := hpj u hu
-          have := hpj w hw
-          split_ifs at h1 <;> omega
-    rcases hc.2 key with h | h
-    · exact h2 h
-    · exact h3 h
+  -- distinct values that become consecutive after the split were consecutive before it
+  have key {p q : Fin (α.size + 1)}
+      (hne : (α.perm (j.predAbove p)).val ≠ (α.perm (j.predAbove q)).val)
+      (h : splitVal α j p = splitVal α j q + 1) :
+      (α.perm (j.predAbove p)).val = (α.perm (j.predAbove q)).val + 1 := by
+    unfold splitVal at h
+    split_ifs at h <;> omega
+  rw [stripAt_iff_of_lt (splitPeg α j) i i' rfl]
+  exact fun h => not_stripAt_of_clean hα _ (huw ▸ (j.predAbove i').isLt)
+    ((stripAt_iff_of_lt α _ _ huw.symm).mpr
+      (h.imp (And.imp_left (key hne.symm)) (And.imp_left (key hne))))
 
 theorem stepPeg_perm (α : Peg) (j : Fin α.size) (x : Fin (α.size + 1)) :
     (stepPeg α j).perm x = (splitPeg α j).perm (revFun (j.val + 1) (α.size + 1) x) := rfl
@@ -1239,10 +709,11 @@ theorem not_stripAt_stepPeg_cut {α : Peg} (hμ : ∀ i, α.mark i ≠ 0) (j : F
   have hpos : 0 < α.size := by have := j.isLt; omega
   have e0 : revFun (j.val + 1) (α.size + 1) ⟨j.val, by omega⟩ = ⟨0, by omega⟩ := by
     apply Fin.ext; rw [hrv]; simp
-  have e1 : revFun (j.val + 1) (α.size + 1) ⟨j.val + 1, by omega⟩ = ⟨j.val + 1, by omega⟩ := by
+  have e1 : revFun (j.val + 1) (α.size + 1) ⟨j.val + 1, by omega⟩ = j.succ := by
     apply Fin.ext; rw [hrv]; simp
-  have hs0 : splitSrc j ⟨0, by omega⟩ = ⟨0, hpos⟩ := Fin.ext (by rw [splitSrc_val]; simp)
-  have hs1 : splitSrc j ⟨j.val + 1, by omega⟩ = j := (splitSrc_eq_iff j _).mpr (Or.inr rfl)
+  have hs0 : j.predAbove ⟨0, by omega⟩ = ⟨0, hpos⟩ :=
+    Fin.predAbove_of_le_castSucc _ _ (Nat.zero_le _)
+  have hs1 : j.predAbove ⟨j.val + 1, by omega⟩ = j := Fin.predAbove_succ_self j
   have v0 : ((stepPeg α j).perm (⟨j.val, by omega⟩ : Fin (α.size + 1))).val =
       splitVal α j ⟨0, by omega⟩ := by
     change splitVal α j (revFun (j.val + 1) (α.size + 1) ⟨j.val, by omega⟩) = _
@@ -1253,22 +724,22 @@ theorem not_stripAt_stepPeg_cut {α : Peg} (hμ : ∀ i, α.mark i ≠ 0) (j : F
     rw [e1, splitVal_second]
   have m0 : (stepPeg α j).mark (⟨j.val, by omega⟩ : Fin (α.size + 1)) = -α.mark ⟨0, hpos⟩ := by
     rw [stepPeg_mark, ite_eq_left (show j.val < j.val + 1 by omega), e0]
-    change -α.mark (splitSrc j ⟨0, by omega⟩) = _
+    change -α.mark (j.predAbove ⟨0, by omega⟩) = _
     rw [hs0]
   have m1 : (stepPeg α j).mark (⟨j.val + 1, by omega⟩ : Fin (α.size + 1)) = α.mark j := by
     rw [stepPeg_mark, ite_eq_right (show ¬ j.val + 1 < j.val + 1 by omega)]
-    change α.mark (splitSrc j ⟨j.val + 1, by omega⟩) = _
+    change α.mark (j.predAbove ⟨j.val + 1, by omega⟩) = _
     rw [hs1]
   rw [stripAt_iff_of_lt (stepPeg α j) (⟨j.val, by omega⟩ : Fin (α.size + 1))
     (⟨j.val + 1, by omega⟩ : Fin (α.size + 1)) rfl, v0, v1, m0, m1]
   by_cases hj : j.val = 0
   · have hj' : (⟨0, hpos⟩ : Fin α.size) = j := Fin.ext hj.symm
     have hv0 : splitVal α j ⟨0, by omega⟩ = (α.perm j).val + if α.mark j = -1 then 1 else 0 := by
-      have : (⟨0, by omega⟩ : Fin (α.size + 1)) = ⟨j.val, by omega⟩ := Fin.ext hj.symm
+      have : (⟨0, by omega⟩ : Fin (α.size + 1)) = j.castSucc := Fin.ext hj.symm
       rw [this, splitVal_first]
     rw [hv0, hj']
     rcases signType_cases _ (hμ j) with h | h <;> simp [h]
-  · have hne : splitSrc j ⟨0, by omega⟩ ≠ j := by rw [hs0]; exact fun h => hj (by rw [← h])
+  · have hne : j.predAbove ⟨0, by omega⟩ ≠ j := by rw [hs0]; exact fun h => hj (by rw [← h])
     rw [splitVal_of_ne hne, hs0]
     have hc : (α.perm ⟨0, hpos⟩).val ≠ (α.perm j).val :=
       fun h => hj (by rw [← congrArg Fin.val (α.perm.injective (Fin.ext h))])
@@ -1295,7 +766,7 @@ theorem stepPeg_clean {α : Peg} (hα : α.Clean) (hμ : ∀ i, α.mark i ≠ 0)
   intro (x : Fin (α.size + 1)) hx
   have hx' : x.val + 1 < α.size + 1 := hx
   by_cases hxj : x.val = j.val
-  · have : x = ⟨j.val, by omega⟩ := Fin.ext hxj
+  · have : x = j.castSucc := Fin.ext hxj
     rw [this]
     exact not_stripAt_stepPeg_cut hμ j
   · have hr : j.val + 1 ≤ α.size + 1 := by omega
@@ -1311,7 +782,7 @@ theorem stepPeg_clean {α : Peg} (hα : α.Clean) (hμ : ∀ i, α.mark i ≠ 0)
       at hst
     rw [hix] at hst
     rw [← hst]
-    exact not_stripAt_splitPeg hα hμ j i
+    exact not_stripAt_splitPeg hα j i
       (by change (cutMap (j.val + 1) (α.size + 1) x).val + 1 < α.size + 1; rw [hiv]
           split_ifs <;> omega)
       (by change (cutMap (j.val + 1) (α.size + 1) x).val ≠ j.val; rw [hiv]; split_ifs <;> omega)
@@ -1322,35 +793,13 @@ theorem gens_clean (k : ℕ) : ∀ α ∈ gens k, α.Clean := by
     intro α hα
     simp only [gens, Finset.mem_singleton] at hα
     subst hα
-    intro i j hij
-    exact absurd (hij ▸ j.isLt) (by change ¬ i.val + 1 < 1; omega)
+    exact unitPeg_clean
   | succ k ih =>
     intro p hp
     obtain ⟨α, hα, j, rfl⟩ := mem_gens_succ.mp hp
     exact stepPeg_clean (ih α hα) (gens_spec k α hα).2.1 j
 
 /-! ### Counting the generators -/
-
-/-- The value at a position, `0` past the end. -/
-def pv (P : Peg) (x : ℕ) : ℕ := if h : x < P.size then (P.perm ⟨x, h⟩).val else 0
-
-/-- The sign at a position, a dot past the end. -/
-def pm (P : Peg) (x : ℕ) : SignType := if h : x < P.size then P.mark ⟨x, h⟩ else 0
-
-theorem peg_ext_pv {p q : Peg} (h : p.size = q.size) (hv : ∀ x, pv p x = pv q x)
-    (hm : ∀ x, pm p x = pm q x) : p = q := by
-  obtain ⟨n, σ, μ⟩ := p
-  obtain ⟨n', σ', μ'⟩ := q
-  simp only at h
-  subst h
-  have hσ : σ = σ' := Equiv.ext fun i => Fin.ext (by
-    have := hv i.val
-    simpa [pv, i.isLt] using this)
-  have hμ : μ = μ' := funext fun i => by
-    have := hm i.val
-    simpa [pm, i.isLt] using this
-  subst hσ hμ
-  rfl
 
 theorem pv_stepPeg (α : Peg) (j : Fin α.size) (x : ℕ) (hx : x < α.size + 1) :
     pv (stepPeg α j) x = splitVal α j (revFun (j.val + 1) (α.size + 1) ⟨x, hx⟩) := by
@@ -1360,8 +809,8 @@ theorem pv_stepPeg (α : Peg) (j : Fin α.size) (x : ℕ) (hx : x < α.size + 1)
 
 theorem pm_stepPeg (α : Peg) (j : Fin α.size) (x : ℕ) (hx : x < α.size + 1) :
     pm (stepPeg α j) x = if x < j.val + 1 then
-      -α.mark (splitSrc j (revFun (j.val + 1) (α.size + 1) ⟨x, hx⟩)) else
-      α.mark (splitSrc j ⟨x, hx⟩) := by
+      -α.mark (j.predAbove (revFun (j.val + 1) (α.size + 1) ⟨x, hx⟩)) else
+      α.mark (j.predAbove ⟨x, hx⟩) := by
   unfold pm
   rw [dite_eq_left (show x < (stepPeg α j).size from hx)]
   exact stepPeg_mark α j ⟨x, hx⟩
@@ -1373,7 +822,7 @@ theorem pv_splitPeg (α : Peg) (j : Fin α.size) (x : ℕ) (hx : x < α.size + 1
   rfl
 
 theorem pm_splitPeg (α : Peg) (j : Fin α.size) (x : ℕ) (hx : x < α.size + 1) :
-    pm (splitPeg α j) x = α.mark (splitSrc j ⟨x, hx⟩) := by
+    pm (splitPeg α j) x = α.mark (j.predAbove ⟨x, hx⟩) := by
   unfold pm
   rw [dite_eq_left (show x < (splitPeg α j).size from hx)]
   rfl
@@ -1387,17 +836,16 @@ theorem stepPeg_injective {α β : Peg} (hsize : α.size = β.size) (j : Fin α.
   have hm : ∀ x, pm (stepPeg α j) x = pm (stepPeg β i) x := fun x => by rw [h]
   have hrvα := revFun_val_of_le (show j.val + 1 ≤ α.size + 1 by omega)
   have hrvβ := revFun_val_of_le (show i.val + 1 ≤ β.size + 1 by omega)
-  have r0α : revFun (j.val + 1) (α.size + 1) ⟨0, by omega⟩ = ⟨j.val, by omega⟩ :=
+  have r0α : revFun (j.val + 1) (α.size + 1) ⟨0, by omega⟩ = j.castSucc :=
     Fin.ext (by rw [hrvα]; simp)
-  have r0β : revFun (i.val + 1) (β.size + 1) ⟨0, by omega⟩ = ⟨i.val, by omega⟩ :=
+  have r0β : revFun (i.val + 1) (β.size + 1) ⟨0, by omega⟩ = i.castSucc :=
     Fin.ext (by rw [hrvβ]; simp)
-  have sjα : splitSrc j ⟨j.val, by omega⟩ = j := (splitSrc_eq_iff j _).mpr (Or.inl rfl)
-  have sjβ : splitSrc i ⟨i.val, by omega⟩ = i := (splitSrc_eq_iff i _).mpr (Or.inl rfl)
   -- the signs of the inflated entries
   have hμ : α.mark j = β.mark i := by
     have := hm 0
     rw [pm_stepPeg α j 0 (by omega), pm_stepPeg β i 0 (by omega), ite_eq_left (by omega),
-      ite_eq_left (by omega), r0α, r0β, sjα, sjβ] at this
+      ite_eq_left (by omega), r0α, r0β, Fin.predAbove_castSucc_self,
+      Fin.predAbove_castSucc_self] at this
     exact neg_injective this
   -- the values of the inflated entries
   have ha : (α.perm j).val = (β.perm i).val := by
@@ -1407,9 +855,9 @@ theorem stepPeg_injective {α β : Peg} (hsize : α.size = β.size) (j : Fin α.
     omega
   -- the position of the partner value
   have hji : j.val = i.val := by
-    have r1α : revFun (j.val + 1) (α.size + 1) ⟨j.val + 1, by omega⟩ = ⟨j.val + 1, by omega⟩ :=
+    have r1α : revFun (j.val + 1) (α.size + 1) ⟨j.val + 1, by omega⟩ = j.succ :=
       Fin.ext (by rw [hrvα]; simp)
-    have r1β : revFun (i.val + 1) (β.size + 1) ⟨i.val + 1, by omega⟩ = ⟨i.val + 1, by omega⟩ :=
+    have r1β : revFun (i.val + 1) (β.size + 1) ⟨i.val + 1, by omega⟩ = i.succ :=
       Fin.ext (by rw [hrvβ]; simp)
     have hj1 := hv (j.val + 1)
     rw [pv_stepPeg α j _ (by omega), r1α, splitVal_second] at hj1
@@ -1434,17 +882,19 @@ theorem stepPeg_injective {α β : Peg} (hsize : α.size = β.size) (j : Fin α.
     rw [e1, e2, h, hji]
   have hsv : ∀ x, pv (splitPeg α j) x = pv (splitPeg β i) x := fun x => by rw [hsp]
   have hsm : ∀ x, pm (splitPeg α j) x = pm (splitPeg β i) x := fun x => by rw [hsp]
+  -- For each original position, choose a position in the two inflations that projects back to it.
+  have preimage (x : ℕ) (hx : x < α.size) : ∃ (y : ℕ) (hy : y < α.size + 1),
+      j.predAbove ⟨y, hy⟩ = ⟨x, hx⟩ ∧ i.predAbove ⟨y, by omega⟩ = ⟨x, hsize ▸ hx⟩ := by
+    by_cases h : x ≤ j.val
+    · exact ⟨x, by omega, Fin.predAbove_castSucc_of_le j ⟨x, hx⟩ h,
+        Fin.predAbove_castSucc_of_le i ⟨x, hsize ▸ hx⟩ (show x ≤ i.val by omega)⟩
+    · exact ⟨x + 1, by omega, Fin.predAbove_succ_of_le j ⟨x, hx⟩ (show j.val ≤ x by omega),
+        Fin.predAbove_succ_of_le i ⟨x, hsize ▸ hx⟩ (show i.val ≤ x by omega)⟩
   refine peg_ext_pv hsize (fun x => ?_) (fun x => ?_)
   · unfold pv
     by_cases hx : x < α.size
     · rw [dite_eq_left hx, dite_eq_left (hsize ▸ hx)]
-      -- the position of entry `x` in the inflations
-      set y := if x ≤ j.val then x else x + 1
-      have hy : y < α.size + 1 := by simp only [y]; split_ifs <;> omega
-      have hsy : splitSrc j ⟨y, hy⟩ = ⟨x, hx⟩ :=
-        Fin.ext (by rw [splitSrc_val]; simp only [y]; split_ifs <;> omega)
-      have hsy' : splitSrc i ⟨y, by omega⟩ = ⟨x, hsize ▸ hx⟩ :=
-        Fin.ext (by rw [splitSrc_val]; simp only [y]; split_ifs <;> omega)
+      obtain ⟨y, hy, hsy, hsy'⟩ := preimage x hx
       have e := hsv y
       rw [pv_splitPeg α j y hy, pv_splitPeg β i y (by omega)] at e
       by_cases hxj : x = j.val
@@ -1452,9 +902,9 @@ theorem stepPeg_injective {α β : Peg} (hsize : α.size = β.size) (j : Fin α.
         have hxj' : (⟨x, hx⟩ : Fin α.size) = j := Fin.ext hxj
         rw [hxj', hxi]
         exact ha
-      · have hne : splitSrc j ⟨y, hy⟩ ≠ j := by
+      · have hne : j.predAbove ⟨y, hy⟩ ≠ j := by
           rw [hsy]; exact fun h' => hxj (congrArg Fin.val h')
-        have hne' : splitSrc i ⟨y, by omega⟩ ≠ i := by
+        have hne' : i.predAbove ⟨y, by omega⟩ ≠ i := by
           rw [hsy']; exact fun h' => hxj (by rw [hji]; exact congrArg Fin.val h')
         rw [splitVal_of_ne hne, splitVal_of_ne hne', hsy, hsy', ha] at e
         have h1 : (α.perm ⟨x, hx⟩).val ≠ (α.perm j).val :=
@@ -1467,12 +917,7 @@ theorem stepPeg_injective {α β : Peg} (hsize : α.size = β.size) (j : Fin α.
   · unfold pm
     by_cases hx : x < α.size
     · rw [dite_eq_left hx, dite_eq_left (hsize ▸ hx)]
-      set y := if x ≤ j.val then x else x + 1
-      have hy : y < α.size + 1 := by simp only [y]; split_ifs <;> omega
-      have hsy : splitSrc j ⟨y, hy⟩ = ⟨x, hx⟩ :=
-        Fin.ext (by rw [splitSrc_val]; simp only [y]; split_ifs <;> omega)
-      have hsy' : splitSrc i ⟨y, by omega⟩ = ⟨x, hsize ▸ hx⟩ :=
-        Fin.ext (by rw [splitSrc_val]; simp only [y]; split_ifs <;> omega)
+      obtain ⟨y, hy, hsy, hsy'⟩ := preimage x hx
       have e := hsm y
       rw [pm_splitPeg α j y hy, pm_splitPeg β i y (by omega), hsy, hsy'] at e
       exact e
@@ -1502,66 +947,6 @@ theorem card_gens (k : ℕ) : (gens k).card = k.factorial := by
       exact hne (stepPeg_injective (by rw [(hspec α hα).1, (hspec β hβ).1]) j i hi.symm).1
 
 /-! ### Maximality -/
-
-/-- An increasing map between initial segments of equal size, or into a smaller one, is the
-identity on positions. -/
-theorem emb_val {m n : ℕ} (e : Fin m → Fin n) (he : ∀ i j, i < j → e i < e j) (h : n ≤ m)
-    (i : Fin m) : (e i).val = i.val := by
-  have hinj : Function.Injective e := fun a b hab => by
-    rcases lt_trichotomy a b with h' | h' | h'
-    · exact absurd hab (ne_of_lt (he _ _ h'))
-    · exact h'
-    · exact absurd hab.symm (ne_of_lt (he _ _ h'))
-  have hmn : m ≤ n := by simpa using Fintype.card_le_of_injective e hinj
-  let e' : Fin m → Fin m := fun x => Fin.cast (by omega) (e x)
-  have hsm : StrictMono e' := fun a b hab => by
-    have := he a b hab
-    simp only [e', Fin.lt_def, Fin.val_cast] at this ⊢
-    exact this
-  have := congrFun hsm.eq_id i
-  simpa [e'] using congrArg Fin.val this
-
-/-- Two pegs that are patterns of each other, one of them with no dots, are equal. -/
-theorem eq_of_le_of_le {p α : Peg} (h1 : p ≤ α) (h2 : α ≤ p) (hα : ∀ i, α.mark i ≠ 0) :
-    p = α := by
-  obtain ⟨e, he, hv, hs⟩ := h1
-  obtain ⟨f, hf, -, hs'⟩ := h2
-  have hinj (m n : ℕ) (g : Fin m → Fin n) (hg : ∀ i j, i < j → g i < g j) : m ≤ n := by
-    have : Function.Injective g := fun a b hab => by
-      rcases lt_trichotomy a b with h' | h' | h'
-      · exact absurd hab (ne_of_lt (hg _ _ h'))
-      · exact h'
-      · exact absurd hab.symm (ne_of_lt (hg _ _ h'))
-    simpa using Fintype.card_le_of_injective g this
-  have hsz : p.size = α.size := le_antisymm (hinj _ _ e he) (hinj _ _ f hf)
-  have he' := emb_val e he hsz.ge
-  have hf' := emb_val f hf hsz.le
-  -- the values agree
-  have hval : ∀ i : Fin p.size, (α.perm (e i)).val = (p.perm i).val := by
-    let g : Fin p.size → Fin p.size := fun v => Fin.cast hsz.symm (α.perm (e (p.perm.symm v)))
-    have hg : StrictMono g := fun a b hab => by
-      have := (hv (p.perm.symm a) (p.perm.symm b)).mpr (by simpa using hab)
-      simp only [g, Fin.lt_def, Fin.val_cast] at this ⊢
-      exact this
-    intro i
-    have := congrArg Fin.val (congrFun hg.eq_id (p.perm i))
-    simpa [g] using this
-  refine peg_ext_pv hsz (fun x => ?_) (fun x => ?_)
-  · unfold pv
-    by_cases hx : x < p.size
-    · rw [dite_eq_left hx, dite_eq_left (hsz ▸ hx)]
-      have hex : e ⟨x, hx⟩ = ⟨x, hsz ▸ hx⟩ := Fin.ext (he' _)
-      rw [← hval, hex]
-    · rw [dite_eq_right hx, dite_eq_right (hsz ▸ hx)]
-  · unfold pm
-    by_cases hx : x < p.size
-    · rw [dite_eq_left hx, dite_eq_left (hsz ▸ hx)]
-      have hex : e ⟨x, hx⟩ = ⟨x, hsz ▸ hx⟩ := Fin.ext (he' _)
-      have hfx : f ⟨x, hsz ▸ hx⟩ = ⟨x, hx⟩ := Fin.ext (hf' _)
-      rcases hs' ⟨x, hsz ▸ hx⟩ with h | h
-      · exact absurd h (hα _)
-      · rw [h, hfx]
-    · rw [dite_eq_right hx, dite_eq_right (hsz ▸ hx)]
 
 theorem gens_maximal {k : ℕ} {p : Peg} (hp : p ∈ gens k) :
     Maximal (fun q : Peg => q.Clean ∧ q.InBall .initial k) p := by

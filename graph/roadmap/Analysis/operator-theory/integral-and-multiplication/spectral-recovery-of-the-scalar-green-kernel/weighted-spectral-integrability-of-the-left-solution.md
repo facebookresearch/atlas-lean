@@ -14,9 +14,12 @@ The integration is over energy, at a fixed spatial point. The statement is about
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
-## Expansion
+## Proof depends on
 
-Attach the weighted-measure growth test of Lemma 3.30 (p. 127) and the high-energy estimates for the left solution and the Weyl coefficient in (9.79)–(9.80), p. 239, used just before (9.84).
+- [Weighted tail test on the imaginary axis](../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/imaginary-axis-growth-and-representing-measures/weighted-tail-test-on-the-imaginary-axis.md): apply it with zero linear term to the diagonal spectral measure for $1/2<\gamma<2$. The two weights $1+|\lambda|^\gamma$ and $(1+|\lambda|)^\gamma$ are comparable. Larger exponents follow by domination.
+- [Oscillatory asymptotics on the positive energy axis](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/local-determination-by-the-weyl-coefficient/oscillatory-asymptotics-on-the-positive-energy-axis.md): the solution with the prescribed angle is $s_\alpha=\sin\alpha\,c_0+\cos\alpha\,s_0$.
+- [High-energy asymptotics of the Weyl coefficient](high-energy-asymptotics-of-the-weyl-coefficient.md)
+- [Imaginary-axis estimate for the diagonal spectral measure](imaginary-axis-estimate-for-the-diagonal-spectral-measure.md)
 
 ## Sources
 

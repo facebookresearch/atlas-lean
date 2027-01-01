@@ -48,28 +48,19 @@ variable {p : ℕ} (P : TatePair p)
 private theorem lattice_basis (v : P.ringˣ) (hn : IsTopologicallyNilpotent (v : P.ring)) :
     (𝓝 (0 : P.ring)).HasBasis (fun _ : ℕ ↦ True)
       (fun n ↦ (v ^ n) • (P.definition.ring : Set P.ring)) := by
-  let L := P.definition.ring
-  have hL : (L : Set P.ring) ∈ 𝓝 0 := P.definition.open_ring.mem_nhds L.zero_mem
-  constructor
-  intro S
-  constructor
-  · intro hS
-    have hsub : ((↑) : L → P.ring) ⁻¹' S ∈ 𝓝 (0 : L) := continuous_subtype_val.continuousAt hS
-    obtain ⟨m, _, hm⟩ := P.definition.adic.hasBasis_nhds_zero.mem_iff.mp hsub
-    let J := P.definition.ideal ^ m
-    have hJ : ((↑) : L → P.ring) '' (J : Set L) ∈ 𝓝 0 := by
-      have ho := P.definition.open_ring.isOpenEmbedding_subtypeVal
-      exact ho.isOpenMap.image_mem_nhds
-        (P.definition.adic.hasBasis_nhds_zero.mem_of_mem (i := m) trivial)
-    obtain ⟨n, z, hz, he⟩ := hn.exists_pow_mem_of_mem_nhds hJ
-    refine ⟨n, trivial, ?_⟩
-    rintro _ ⟨a, ha, rfl⟩
-    change (v : P.ring) ^ n * a ∈ S
-    rw [← he]
-    exact hm (J.mul_mem_right (⟨a, ha⟩ : L) hz)
-  · rintro ⟨n, _, hnS⟩
-    apply mem_of_superset _ hnS
-    simpa using (Homeomorph.smul (v ^ n)).isOpenMap.image_mem_nhds (x := (0 : P.ring)) hL
+  have hb := P.definition.adic.hasBasis_nhds_zero.map ((↑) : P.definition.ring → P.ring)
+  have he : map ((↑) : P.definition.ring → P.ring) (𝓝 0) = 𝓝 0 :=
+    P.definition.open_ring.isOpenEmbedding_subtypeVal.map_nhds_eq 0
+  rw [he] at hb
+  refine ⟨fun S ↦ ⟨fun hS ↦ ?_, fun ⟨n, _, hnS⟩ ↦ mem_of_superset
+    ((P.definition.open_ring.smul (v ^ n)).mem_nhds ⟨0, P.definition.ring.zero_mem, by simp⟩) hnS⟩⟩
+  obtain ⟨m, _, hm⟩ := hb.mem_iff.mp hS
+  obtain ⟨n, z, hz, he⟩ := hn.exists_pow_mem_of_mem_nhds (hb.mem_of_mem (i := m) trivial)
+  refine ⟨n, trivial, ?_⟩
+  rintro _ ⟨a, ha, rfl⟩
+  change (v : P.ring) ^ n * a ∈ S
+  rw [← he]
+  exact hm ⟨z * ⟨a, ha⟩, Ideal.mul_mem_right _ _ hz, rfl⟩
 
 private theorem tendsto_pow_smul {v : P.ringˣ} (hv : (v : P.ring) ∈ P.definition.ring)
     (hn : IsTopologicallyNilpotent (v : P.ring)) (b : ℕ → P.ring)
@@ -93,21 +84,19 @@ private theorem exists_pow_smul_mem {v : P.ringˣ}
 -- the ring of definition.
 private theorem closure_mul_lattice_mem_nhds {v : P.ringˣ}
     (hn : IsTopologicallyNilpotent (v : P.ring)) (t : P.ring)
-    (hclosed : IsClosed (Set.range (t * ·))) :
+    (hclosed : IsClosed (Ideal.span {t} : Set P.ring)) :
     ∃ m : ℕ, ∀ x : P.ring, t * x ∈ v ^ m • (P.definition.ring : Set P.ring) →
       t * x ∈ closure ((t * ·) '' (P.definition.ring : Set P.ring)) := by
   let L := P.definition.ring
   let B := Ideal.span {t}
   have memB (x : P.ring) : x ∈ B ↔ ∃ y, t * y = x := by
     simp [B, Ideal.mem_span_singleton, dvd_def, eq_comm]
-  have Bclosed : IsClosed (B : Set P.ring) := by
-    rwa [show (B : Set P.ring) = range (t * ·) from Set.ext memB]
   have : (𝓝 (0 : P.ring)).IsCountablyGenerated := (lattice_basis P v hn).isCountablyGenerated
   have : (𝓤 P.ring).IsCountablyGenerated := IsUniformAddGroup.uniformity_countably_generated
   have : (𝓤 B).IsCountablyGenerated := by
     rw [uniformity_subtype]
     infer_instance
-  have : CompleteSpace B := Bclosed.completeSpace_coe
+  have : CompleteSpace B := hclosed.completeSpace_coe
   let f : P.ring →+ B := (AddMonoidHom.mulLeft t).codRestrict B.toAddSubgroup
     (fun x ↦ (memB _).mpr ⟨x, rfl⟩)
   let H := L.toAddSubgroup.map f
@@ -139,11 +128,12 @@ private theorem closure_mul_lattice_mem_nhds {v : P.ringˣ}
   rintro _ ⟨a, ha, rfl⟩
   exact ⟨a, ha, rfl⟩
 
--- Turn the preceding approximate bound into an exact division bound by summing the successive
--- approximations in the complete ring. Regularity lets us cancel t at the end.
+-- Turn the preceding approximate bound into an exact division bound: subtracting the successive
+-- approximations from x gives a Cauchy sequence whose limit is killed by t, so the limit is zero
+-- because t is left regular.
 private theorem bounded_division {v : P.ringˣ} (hv : (v : P.ring) ∈ P.definition.ring)
-    (hn : IsTopologicallyNilpotent (v : P.ring)) (t : P.ring) (ht : IsRegular t)
-    (hclosed : IsClosed (Set.range (t * ·))) :
+    (hn : IsTopologicallyNilpotent (v : P.ring)) (t : P.ring) (ht : IsLeftRegular t)
+    (hclosed : IsClosed (Ideal.span {t} : Set P.ring)) :
     ∃ m : ℕ, ∀ x : P.ring, t * x ∈ v ^ m • (P.definition.ring : Set P.ring) →
       x ∈ P.definition.ring := by
   classical
@@ -157,50 +147,38 @@ private theorem bounded_division {v : P.ringˣ} (hv : (v : P.ring) ∈ P.definit
   refine ⟨m, ?_⟩
   intro x hx
   let S := {z : P.ring | t * z ∈ v ^ m • (L : Set P.ring)}
-  have hstep (z : S) : ∃ a : L, ∃ z' : S, z.val = a.val + v • z'.val := by
+  have hstep (z : S) : ∃ z' : S, z.val - v • z'.val ∈ L := by
     have hsmall := (lattice_basis P v hn).mem_of_mem (i := m + 1) trivial
-    have hz : Tendsto (fun w : P.ring ↦ t * z.val - w) (𝓝 (t * z.val)) (𝓝 0) := by
-      rw [← sub_self (t * z.val)]
-      exact ((continuous_const (y := t * z.val)).sub continuous_id).tendsto (t * z.val)
-    obtain ⟨_, hdiff, a, ha, rfl⟩ := mem_closure_iff_nhds.mp (hm z.val z.property) _ (hz hsmall)
-    obtain ⟨b, hb, he⟩ := hdiff
-    let z' := v⁻¹ • (z.val - a)
-    have htz : t * (v • z') = v ^ (m + 1) • b := by
-      simp only [z', smul_inv_smul, mul_sub]
-      exact he.symm
-    have htz' : t * z' = v ^ m • b := by
-      apply (MulAction.injective v)
-      simpa [Units.smul_def, pow_succ, mul_assoc, mul_comm, mul_left_comm] using htz
-    exact ⟨⟨a, ha⟩, ⟨z', b, hb, htz'.symm⟩, by simp [z']⟩
-  choose a next hnxt using hstep
+    have hz : Tendsto (fun w : P.ring ↦ t * z.val - w) (𝓝 (t * z.val)) (𝓝 0) :=
+      (continuous_const.sub continuous_id).tendsto' _ _ (sub_self _)
+    obtain ⟨_, ⟨b, hb, he⟩, a, ha, rfl⟩ :=
+      mem_closure_iff_nhds.mp (hm z.val z.property) _ (hz hsmall)
+    refine ⟨⟨v⁻¹ • (z.val - a), b, hb, MulAction.injective v ?_⟩, by simpa using ha⟩
+    simpa [Units.smul_def, pow_succ, mul_sub, mul_assoc, mul_left_comm] using he
+  choose next hnext using hstep
   let z (n : ℕ) : S := next^[n] ⟨x, hx⟩
-  let s (n : ℕ) : P.ring := v ^ n • (a (z n)).val
-  have hsum (n : ℕ) : (∑ i ∈ Finset.range n, s i) + v ^ n • (z n).val = x := by
+  let y (n : ℕ) : P.ring := v ^ n • (z n).val
+  have hy (n : ℕ) : y n - y (n + 1) = v ^ n • ((z n).val - v • (z (n + 1)).val) := by
+    simp only [y, pow_succ, mul_smul, smul_sub]
+  have hzL (n : ℕ) : (z n).val - v • (z (n + 1)).val ∈ L := by
+    simpa only [z, Function.iterate_succ_apply'] using hnext (z n)
+  have hxy (n : ℕ) : x - y n ∈ L := by
     induction n with
-    | zero => simp [z]
+    | zero => simp [y, z]
     | succ n ih =>
-      rw [Finset.sum_range_succ, add_assoc, pow_succ, mul_smul]
-      change _ + (v ^ n • (a (z n)).val + v ^ n • v • (z (n + 1)).val) = x
-      rw [← smul_add]
-      simpa only [z, Function.iterate_succ_apply', ← hnxt] using ih
-  have hs : Summable s := (NonarchimedeanAddGroup.summable_iff_tendsto_cofinite_zero _).2 (by
-    rw [Nat.cofinite_eq_atTop]
-    exact tendsto_pow_smul P hv hn _ fun n ↦ (a (z n)).property)
+      rw [← sub_add_sub_cancel x (y n), hy]
+      exact L.add_mem ih (L.mul_mem (L.pow_mem hv n) (hzL n))
   have htz (n : ℕ) : t * (z n).val ∈ L := by
     obtain ⟨b, hb, he⟩ := (z n).property
-    rw [← he]
-    exact L.mul_mem (L.pow_mem hv m) hb
-  have he : t * (∑' n, s n) = t * x := by
-    have hlim := (hs.hasSum.tendsto_sum_nat.const_mul t).add (tendsto_pow_smul P hv hn _ htz)
-    simp only [add_zero] at hlim
-    refine tendsto_nhds_unique hlim (tendsto_const_nhds.congr (fun n ↦ ?_))
-    rw [← hsum n, mul_add]
-    simp [Units.smul_def, mul_left_comm]
-  rw [← ht.left he]
-  apply (L.toAddSubgroup.isClosed_of_isOpen P.definition.open_ring).mem_of_tendsto
-    hs.hasSum.tendsto_sum_nat
-  exact Eventually.of_forall fun n ↦
-    L.sum_mem (fun i _ ↦ L.mul_mem (L.pow_mem hv i) (a (z i)).property)
+    exact he ▸ L.mul_mem (L.pow_mem hv m) hb
+  obtain ⟨l, hl⟩ := cauchySeq_tendsto_of_complete
+    (NonarchimedeanAddGroup.cauchySeq_of_tendsto_sub_nhds_zero (f := y) (by
+      simpa [← hy] using (tendsto_pow_smul P hv hn _ hzL).neg))
+  have hl0 : l = 0 := ht (tendsto_nhds_unique (hl.const_mul t) (by
+    simpa [y, Units.smul_def, mul_left_comm] using tendsto_pow_smul P hv hn _ htz))
+  obtain ⟨n, hn⟩ := (hl.eventually_mem
+    (hl0 ▸ P.definition.open_ring.mem_nhds L.zero_mem)).exists
+  simpa using L.add_mem (hxy n) hn
 
 -- With w = 1 + t/v^(m+1), division by w improves the lattice bound by one power of v.
 private theorem divisor_shift_bound {v : P.ringˣ} (hv : (v : P.ring) ∈ P.definition.ring)
@@ -261,6 +239,20 @@ end
 private abbrev res (S : LocallyRingedSpace) {V W : Opens S} (h : W ≤ V) :=
   (S.presheaf.map (homOfLE h).op).hom
 
+/-- Restricting a section `x` from `U` to `V ≤ U` and then to `W ≤ V` is restricting it to `W`. -/
+private theorem res_res (S : LocallyRingedSpace) {U V W : Opens S} (h : V ≤ U) (h' : W ≤ V)
+    (x : S.presheaf.obj (op U)) : res S h' (res S h x) = res S (h'.trans h) x :=
+  TopCat.Presheaf.restrict_restrict (F := S.presheaf) h' h x
+
+/-- If a morphism `f` of locally ringed spaces is an isomorphism on stalks at `y` and pulls the
+global section `s` back to zero, then the germ of `s` at `f y` is zero. -/
+private theorem germ_eq_zero_of_app {X Y : LocallyRingedSpace} (f : X ⟶ Y) (y : X)
+    (h : IsIso (f.stalkMap y)) (s : Y.presheaf.obj (op ⊤)) (hs : (f.c.app (op ⊤)).hom s = 0) :
+    Y.presheaf.Γgerm (f.base y) s = 0 :=
+  (ConcreteCategory.bijective_of_isIso (f.stalkMap y)).1
+    ((LocallyRingedSpace.stalkMap_germ_apply f ⊤ y (by trivial) s).trans
+      ((congrArg _ hs).trans ((map_zero _).trans (map_zero _).symm)))
+
 -- Divide by u on its unit locus and glue to zero on V. The quotient is still supported off V.
 private theorem divide_supported (S : LocallyRingedSpace) (V : Opens S)
     (u a : S.presheaf.obj (op ⊤)) (ha : res S (le_top (a := V)) a = 0)
@@ -273,24 +265,15 @@ private theorem divide_supported (S : LocallyRingedSpace) (V : Opens S)
   have hv : (v : S.presheaf.obj (op W)) = res S (le_top (a := W)) u := rfl
   let c := (↑v⁻¹ : S.presheaf.obj (op W)) * res S (le_top (a := W)) a
   have hc : res S (inf_le_right (a := V) (b := W)) c = 0 := by
-    dsimp only [c]
-    have hVW : res S (inf_le_right (a := V) (b := W)) (res S le_top a) =
-        res S inf_le_left (res S (le_top (a := V)) a) :=
-      (TopCat.Presheaf.restrict_restrict (F := S.presheaf) inf_le_right le_top a).trans
-        (TopCat.Presheaf.restrict_restrict (F := S.presheaf) inf_le_left le_top a).symm
-    rw [map_mul, hVW, ha, map_zero, mul_zero]
+    rw [map_mul, res_res, ← res_res S (le_top (a := V)) inf_le_left, ha, map_zero, mul_zero]
   let z := e.inv ⟨(0, c), by
     change res S inf_le_left 0 = res S inf_le_right c
     rw [map_zero, hc]⟩
   let b := res S hcover.ge z
-  have hV : res S (le_top (a := V)) b = 0 := by
-    rw [show res S (le_top (a := V)) b = res S le_sup_left z from
-      TopCat.Presheaf.restrict_restrict (F := S.presheaf) le_top hcover.ge z]
-    exact S.sheaf.objSupIsoProdEqLocus_inv_fst V W _
-  have hW : res S (le_top (a := W)) b = c := by
-    rw [show res S (le_top (a := W)) b = res S le_sup_right z from
-      TopCat.Presheaf.restrict_restrict (F := S.presheaf) le_top hcover.ge z]
-    exact S.sheaf.objSupIsoProdEqLocus_inv_snd V W _
+  have hV : res S (le_top (a := V)) b = 0 :=
+    (res_res S hcover.ge le_top z).trans (S.sheaf.objSupIsoProdEqLocus_inv_fst V W _)
+  have hW : res S (le_top (a := W)) b = c :=
+    (res_res S hcover.ge le_top z).trans (S.sheaf.objSupIsoProdEqLocus_inv_snd V W _)
   refine ⟨b, ?_, hV⟩
   apply S.sheaf.eq_of_locally_eq₂ (homOfLE (le_top (a := V))) (homOfLE (le_top (a := W))) hcover.ge
   · change res S _ (u * b) = res S _ a
@@ -342,34 +325,21 @@ private theorem isClosed_zero_sections (p : ℕ) (X : AnalyticAdicSpace p) :
     @IsClosed _ (X.obj.sectionTopology ⊤) ({0} : Set (X.obj.space.presheaf.obj (op ⊤))) := by
   let _ : TopologicalSpace (X.obj.space.presheaf.obj (op ⊤)) := X.obj.sectionTopology ⊤
   obtain ⟨I, P, M, f, _, hi, _, _, hc⟩ := X.property
-  let ringMap (i : I) := ((f i).val.c.app (op ⊤)).hom
-  have hzero (i : I) : @IsClosed _ (X.obj.sectionTopology ⊤) (ringMap i ⁻¹' {0}) := by
-    let _ : TopologicalSpace ((M i).valued.space.presheaf.obj (op ⊤)) :=
-      (M i).valued.sectionTopology ⊤
-    have hcont := (f i).property.2 ⊤
-    have hiso := (M i).globalRing_symm_continuous
-    have he : ringMap i ⁻¹' ({0} : Set _) =
-        (fun a ↦ (M i).globalRing.symm (ringMap i a)) ⁻¹' {0} := by
-      ext a
-      change (ringMap i a = 0) ↔ (M i).globalRing.symm (ringMap i a) = 0
-      simp
-    rw [he]
-    exact (isClosed_singleton (X := (P i).ring)).preimage (hiso.comp hcont)
-  have he : ({0} : Set (X.obj.space.presheaf.obj (op ⊤))) = ⋂ i, ringMap i ⁻¹' {0} := by
+  let g (i : I) := (M i).globalRing.symm.toRingHom.comp ((f i).val.c.app (op ⊤)).hom
+  have hg (i : I) : Continuous (g i) := by
+    let _ := (M i).valued.sectionTopology ⊤
+    exact (M i).globalRing_symm_continuous.comp ((f i).property.2 ⊤)
+  have he : ({0} : Set (X.obj.space.presheaf.obj (op ⊤))) = ⋂ i, g i ⁻¹' {0} := by
     ext a
     simp only [Set.mem_singleton_iff, Set.mem_iInter, Set.mem_preimage]
     refine ⟨fun h i ↦ h ▸ map_zero _, fun ha ↦ ?_⟩
     apply TopCat.Presheaf.section_ext X.obj.space.toSheafedSpace.sheaf ⊤
     intro x hx
     obtain ⟨i, y, rfl⟩ := hc x
-    have := hi i y
-    apply (ConcreteCategory.bijective_of_isIso ((f i).val.stalkMap y)).1
-    exact (LocallyRingedSpace.stalkMap_germ_apply (f i).val ⊤ y (by trivial) a).trans
-      ((congrArg ((M i).valued.space.presheaf.germ ⊤ y (by trivial))
-        ((ha i).trans (map_zero (ringMap i)).symm)).trans
-        (LocallyRingedSpace.stalkMap_germ_apply (f i).val ⊤ y (by trivial) 0).symm)
+    exact (germ_eq_zero_of_app (f i).val y (hi i y) a
+      ((M i).globalRing.symm.map_eq_zero_iff.mp (ha i))).trans (map_zero _).symm
   rw [he]
-  exact isClosed_iInter hzero
+  exact isClosed_iInter fun i ↦ isClosed_singleton.preimage (hg i)
 
 section
 
@@ -392,8 +362,7 @@ private theorem isClosed_parameter_ideal : @IsClosed _ (Q.space.left.obj.section
   have hc : Continuous (sectionMap p E Q.divisorMap) := Q.divisorMap.left.hom.property.2 ⊤
   exact (isClosed_zero_sections p Q.divisor.left).preimage hc
 
-private theorem parameter_isRegular : IsRegular Q.parameter := by
-  apply (Commute.isRegular_iff (Commute.all _)).2
+private theorem parameter_isLeftRegular : IsLeftRegular Q.parameter := by
   intro a b hab
   apply TopCat.Presheaf.section_ext Q.space.left.obj.space.toSheafedSpace.sheaf ⊤
   intro x hx
@@ -405,7 +374,7 @@ end
 
 private theorem section_eq_zero_of_supported {p : ℕ} {P : TatePair p} (M : AffinoidModel p P)
     (Y : ValuedSpace) (hY : Y = M.valued) (V : Opens Y.space)
-    (t s : Y.space.presheaf.obj (op ⊤)) (ht : IsRegular t)
+    (t s : Y.space.presheaf.obj (op ⊤)) (ht : IsLeftRegular t)
     (hclosed : @IsClosed _ (Y.sectionTopology ⊤) (Ideal.span {t} : Ideal _))
     (hs : res Y.space (le_top (a := V)) s = 0)
     (hdiv : ∀ (c : Y.space.presheaf.obj (op ⊤)) (x : Y.space), x ∉ V →
@@ -415,36 +384,21 @@ private theorem section_eq_zero_of_supported {p : ℕ} {P : TatePair p} (M : Aff
   subst Y
   let e := M.globalRing
   let T := e.symm t
-  have hT : IsRegular T := by
-    apply (Commute.isRegular_iff (Commute.all _)).2
-    intro a b hab
-    apply e.injective
-    apply ht.left
-    simpa [T, e] using congrArg e hab
-  have hcl : IsClosed (Set.range (T * ·)) := by
-    have heq : Set.range (T * ·) = e ⁻¹' (Ideal.span {t} : Ideal _) := by
-      ext y
-      change (∃ x, T * x = y) ↔ e y ∈ Ideal.span {t}
-      rw [Ideal.mem_span_singleton]
-      constructor
-      · rintro ⟨x, rfl⟩
-        exact ⟨e x, by simp [T]⟩
-      · rintro ⟨z, hz⟩
-        exact ⟨e.symm z, e.injective (by simp [T, hz])⟩
-    rw [heq]
+  have hT : IsLeftRegular T := fun a b hab ↦
+    e.injective (ht (by simpa [T, e] using congrArg e hab))
+  have hcl : IsClosed (Ideal.span {T} : Set P.ring) := by
+    have heq : Ideal.span {T} = (Ideal.span {t}).comap e := by
+      rw [← Ideal.map_symm, Ideal.map_span, Set.image_singleton]
     let _ := M.valued.sectionTopology ⊤
-    exact hclosed.preimage M.globalRing_continuous
+    exact heq ▸ hclosed.preimage M.globalRing_continuous
   have hL := P.parameter_nilpotent.eventually_mem
     (P.definition.open_ring.mem_nhds P.definition.ring.zero_mem)
   obtain ⟨k, hkL, hk⟩ := (hL.and (eventually_gt_atTop 0)).exists
   let v := P.parameter ^ k
   have hv : (v : P.ring) ∈ P.definition.ring := hkL
   have hn : IsTopologicallyNilpotent (v : P.ring) := by
-    have hkn : Tendsto (fun n : ℕ ↦ k * n) atTop atTop := tendsto_atTop_mono
-      (fun n ↦ Nat.le_mul_of_pos_left n hk) tendsto_id
-    exact (show Tendsto (fun n : ℕ ↦ ((P.parameter : P.ring) ^ k) ^ n) atTop (𝓝 0) by
-      simp only [← pow_mul]
-      exact P.parameter_nilpotent.comp hkn)
+    simpa [v, IsTopologicallyNilpotent, ← pow_mul, Function.comp_def] using
+      P.parameter_nilpotent.comp (tendsto_id.const_mul_atTop' hk)
   obtain ⟨m, hm⟩ := bounded_division P hv hn T hT hcl
   -- This w is a unit along the divisor and divides every section supported there.
   let c : P.ring := ↑((v ^ (m + 1))⁻¹)
@@ -508,17 +462,10 @@ private theorem chart_restriction_injective (p : ℕ) (E : Type) [Field E]
     apply TopCat.Presheaf.section_ext Y.space.sheaf V
     intro x hx
     obtain ⟨y, rfl⟩ := hx
-    have : IsIso (j.stalkMap y) := Q.puncture.stalk_iso y
-    apply (ConcreteCategory.bijective_of_isIso (j.stalkMap y)).1
-    change j.stalkMap y (Y.space.presheaf.germ V _ _ (res Y.space _ s)) =
-      j.stalkMap y (Y.space.presheaf.germ V _ _ 0)
-    rw [show Y.space.presheaf.germ V _ _ (res Y.space (le_top (a := V)) s) =
-        Y.space.presheaf.germ ⊤ _ (by trivial) s from Y.space.presheaf.germ_res_apply _ _ _ _,
-      LocallyRingedSpace.stalkMap_germ_apply, map_zero, map_zero]
-    change Q.puncture.space.left.obj.space.presheaf.Γgerm y (sectionMap p E Q.puncture.map s) = 0
-    rw [hs, map_zero]
+    exact (Y.space.presheaf.germ_res_apply _ _ _ _).trans
+      ((germ_eq_zero_of_app j y (Q.puncture.stalk_iso y) s hs).trans (map_zero _).symm)
   apply section_eq_zero_of_supported Q.model Y Q.model_same V Q.parameter s
-    (parameter_isRegular p E d U Q) (isClosed_parameter_ideal p E d U Q) hV
+    (parameter_isLeftRegular p E d U Q) (isClosed_parameter_ideal p E d U Q) hV
   have ht : sectionMap p E Q.divisorMap Q.parameter = 0 := by
     change Q.parameter ∈ divisorKernel p E Q.divisorMap ⊤
     rw [divisorKernel_top p E d U Q]

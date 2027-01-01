@@ -129,44 +129,6 @@ favourite remaining woman; she keeps the better of her old holder and the new pr
 The number of proposals strictly grows each step and is bounded by `|M| * |W|`, so after
 `K = |M| * |W| + 1` steps no man can propose; that state yields a stable matching. -/
 
-/-- A nonempty finset has a strictly-least element under a strict total order. -/
-private lemma sto_exists_minimal {α : Type*} (T : StrictTotalOrder α) :
-    ∀ (s : Finset α), s.Nonempty → ∃ x ∈ s, ∀ y ∈ s, x ≠ y → T.lt x y := by
-  classical
-  intro s
-  induction s using Finset.induction
-  case empty =>
-    intro h
-    exact (Finset.not_nonempty_empty h).elim
-  case insert a s _ha ih =>
-    intro h
-    by_cases hs : s.Nonempty
-    · obtain ⟨x, hxs, hmin⟩ := ih hs
-      by_cases hax : a = x
-      · refine ⟨x, Finset.mem_insert_of_mem hxs, fun y hy hne => ?_⟩
-        rcases Finset.mem_insert.mp hy with rfl | hys
-        · exact absurd hax.symm hne
-        · exact hmin y hys hne
-      · rcases T.total hax with hlt | hlt
-        · refine ⟨a, Finset.mem_insert_self a s, fun y hy hne => ?_⟩
-          rcases Finset.mem_insert.mp hy with rfl | hys
-          · exact absurd rfl hne
-          · by_cases hyx : y = x
-            · subst hyx
-              exact hlt
-            · exact T.trans hlt (hmin y hys (Ne.symm hyx))
-        · refine ⟨x, Finset.mem_insert_of_mem hxs, fun y hy hne => ?_⟩
-          rcases Finset.mem_insert.mp hy with rfl | hys
-          · exact hlt
-          · exact hmin y hys hne
-    · have hsempty : s = ∅ :=
-        Finset.eq_empty_iff_forall_notMem.mpr (fun x hx => hs ⟨x, hx⟩)
-      refine ⟨a, Finset.mem_insert_self a s, fun y hy hne => ?_⟩
-      rcases Finset.mem_insert.mp hy with rfl | hys
-      · exact absurd rfl hne
-      · rw [hsempty] at hys
-        exact (Finset.notMem_empty y hys).elim
-
 /-- Deferred-acceptance state. -/
 private structure DAState (M W : Type*) where
   prop : M → Finset W
@@ -184,75 +146,35 @@ private def DAState.CanPropose {M W : Type*} (s : DAState M W) (m : M) : Prop :=
 private def DAState.Done {M W : Type*} (s : DAState M W) : Prop :=
   ∀ m, ¬ s.CanPropose m
 
+open scoped Classical in
 /-- A woman picks between her old holder `o` and a new proposer `m`. -/
-private lemma womanChoice_exists {M : Type*}
-    (T : StrictTotalOrder M) (o : Option M) (m : M) :
-    ∃ mstar : M, (o = none ∧ mstar = m) ∨
-      (∃ m1, o = some m1 ∧ m1 = m ∧ mstar = m) ∨
-      (∃ m1, o = some m1 ∧ m1 ≠ m ∧ T.lt m m1 ∧ mstar = m) ∨
-      (∃ m1, o = some m1 ∧ m1 ≠ m ∧ T.lt m1 m ∧ mstar = m1) := by
-  cases o with
-  | none => exact ⟨m, Or.inl ⟨rfl, rfl⟩⟩
-  | some m' =>
-    by_cases h1 : m' = m
-    · subst m'
-      exact ⟨m, Or.inr (Or.inl ⟨m, rfl, rfl, rfl⟩)⟩
-    · by_cases h2 : T.lt m m'
-      · exact ⟨m, Or.inr (Or.inr (Or.inl ⟨m', rfl, h1, h2, rfl⟩))⟩
-      · have h3 : T.lt m' m := by
-          rcases T.total h1 with h | h
-          · exact h
-          · exact absurd h h2
-        exact ⟨m', Or.inr (Or.inr (Or.inr ⟨m', rfl, h1, h3, rfl⟩))⟩
-
 private noncomputable def womanChoice {M : Type*}
     (T : StrictTotalOrder M) (o : Option M) (m : M) : M :=
-  Classical.choose (womanChoice_exists T o m)
+  match o with
+  | none => m
+  | some old => if T.lt old m then old else m
 
-/-- Case analysis on the woman's choice. -/
+/-- The choice is one of the candidates and is at least as good as each of them. -/
 private lemma womanChoice_spec {M : Type*}
     (T : StrictTotalOrder M) (o : Option M) (m : M) :
-    (o = none ∧ womanChoice T o m = m) ∨
-    (∃ m1, o = some m1 ∧ m1 = m ∧ womanChoice T o m = m) ∨
-    (∃ m1, o = some m1 ∧ m1 ≠ m ∧ T.lt m m1 ∧ womanChoice T o m = m) ∨
-    (∃ m1, o = some m1 ∧ m1 ≠ m ∧ T.lt m1 m ∧ womanChoice T o m = m1) := by
-  unfold womanChoice
-  exact Classical.choose_spec (womanChoice_exists T o m)
-
-/-- Given a strict total preference order `T` on `M`, an optional old holder `o`, and a
-proposer `m : M`, `womanChoice T o m` equals `m` or equals an old holder `m1` with
-`o = some m1`, `m1 ≠ m`, and `T.lt m1 m`. -/
-private lemma womanChoice_eq_proposer_or_preferred_holder {M : Type*}
-    (T : StrictTotalOrder M) (o : Option M) (m : M) :
-    womanChoice T o m = m ∨
-      ∃ m1, o = some m1 ∧ m1 ≠ m ∧ T.lt m1 m ∧ womanChoice T o m = m1 := by
-  rcases womanChoice_spec T o m with
-    ⟨_, hw⟩ | ⟨_, _, _, hw⟩ | ⟨_, _, _, _, hw⟩ | hkeep
-  · exact Or.inl hw
-  · exact Or.inl hw
-  · exact Or.inl hw
-  · exact Or.inr hkeep
+    let c := womanChoice T o m
+    (c = m ∨ o = some c) ∧ (m = c ∨ T.lt c m) ∧
+      ∀ old, o = some old → old = c ∨ T.lt c old := by
+  cases o with
+  | none => simp [womanChoice]
+  | some old =>
+    by_cases h : T.lt old m
+    · simp [womanChoice, h]
+    · have hor : old = m ∨ T.lt m old :=
+        or_iff_not_imp_left.mpr fun hne => (T.total hne).resolve_left h
+      simpa [womanChoice, h] using hor
 
 /-- One proposal step: free man `m0` proposes to `w0`, who keeps the better candidate. -/
 private noncomputable def dostep {M W : Type*} [DecidableEq M] [DecidableEq W]
-    (_mp : MPrefs M W) (wp : WPrefs M W) (s : DAState M W) (m0 : M) (w0 : W) :
-    DAState M W :=
+    (wp : WPrefs M W) (s : DAState M W) (m0 : M) (w0 : W) : DAState M W :=
   { prop := fun m' => if m' = m0 then insert w0 (s.prop m0) else s.prop m',
     hold := fun w' =>
       if w' = w0 then some (womanChoice (wp w0) (s.hold w0) m0) else s.hold w' }
-
-private lemma dostep_prop {M W : Type*} [DecidableEq M] [DecidableEq W]
-    (mp : MPrefs M W) (wp : WPrefs M W) (s : DAState M W) (m0 : M) (w0 : W)
-    (m' : M) :
-    (dostep mp wp s m0 w0).prop m' =
-      (if m' = m0 then insert w0 (s.prop m0) else s.prop m') := rfl
-
-private lemma dostep_hold {M W : Type*} [DecidableEq M] [DecidableEq W]
-    (mp : MPrefs M W) (wp : WPrefs M W) (s : DAState M W) (m0 : M) (w0 : W)
-    (w' : W) :
-    (dostep mp wp s m0 w0).hold w' =
-      (if w' = w0 then some (womanChoice (wp w0) (s.hold w0) m0) else s.hold w') :=
-  rfl
 
 /-- Algorithm invariants: holders exist for proposed-to women; holders were proposed to;
 holders are best among proposers; holders are unique; proposals go in preference order. -/
@@ -269,158 +191,54 @@ private lemma dostep_preserves {M W : Type*} [DecidableEq M] [DecidableEq W]
     (mp : MPrefs M W) (wp : WPrefs M W) (s : DAState M W) (m0 : M) (w0 : W)
     (hfree : s.Free m0)
     (hfav : ∀ y, y ∉ s.prop m0 → w0 ≠ y → (mp m0).lt w0 y)
-    (hinv : DAInv mp wp s) : DAInv mp wp (dostep mp wp s m0 w0) := by
-  obtain ⟨h0, h1, h2, h3, h4⟩ := hinv
-  have hp : ∀ m', (dostep mp wp s m0 w0).prop m' =
-      (if m' = m0 then insert w0 (s.prop m0) else s.prop m') :=
-    fun m' => dostep_prop mp wp s m0 w0 m'
-  have hh : ∀ w', (dostep mp wp s m0 w0).hold w' =
-      (if w' = w0 then some (womanChoice (wp w0) (s.hold w0) m0) else s.hold w') :=
-    fun w' => dostep_hold mp wp s m0 w0 w'
-  have inv0 : (∀ w m', w ∈ (dostep mp wp s m0 w0).prop m' →
-      ∃ m, (dostep mp wp s m0 w0).hold w = some m) := by
-    intro w m' hm'
-    rw [hp] at hm'
-    by_cases he : m' = m0
-    · rw [ite_eq_left he] at hm'
-      by_cases hww : w = w0
-      · rw [hww]
-        refine ⟨womanChoice (wp w0) (s.hold w0) m0, ?_⟩
-        rw [hh, ite_eq_left rfl]
-      · rw [Finset.mem_insert] at hm'
-        rcases hm' with hcontra | hmold
-        · exact absurd hcontra hww
-        · obtain ⟨m, hm⟩ := h0 w m0 hmold
-          exact ⟨m, by rw [hh, ite_eq_right hww]; exact hm⟩
-    · rw [ite_eq_right he] at hm'
-      obtain ⟨m, hm⟩ := h0 w m' hm'
-      by_cases hww : w = w0
-      · rw [hww]
-        refine ⟨womanChoice (wp w0) (s.hold w0) m0, ?_⟩
-        rw [hh, ite_eq_left rfl]
-      · exact ⟨m, by rw [hh, ite_eq_right hww]; exact hm⟩
-  have inv4 : (∀ m w w', w ∈ (dostep mp wp s m0 w0).prop m →
-      w' ∉ (dostep mp wp s m0 w0).prop m → w ≠ w' → (mp m).lt w w') := by
-    intro m w w' hw hw' hne
-    rw [hp] at hw
-    rw [hp] at hw'
+    (hinv : DAInv mp wp s) : DAInv mp wp (dostep wp s m0 w0) := by
+  obtain ⟨hcovered, hproposed, hbest, hunique, horder⟩ := hinv
+  obtain ⟨hfrom, hnew, hold⟩ := womanChoice_spec (wp w0) (s.hold w0) m0
+  -- Both a proposal and a holding after the step are either the new pair or an old pair.
+  have proposed (w : W) (m : M) :
+      w ∈ (dostep wp s m0 w0).prop m ↔ (w = w0 ∧ m = m0) ∨ w ∈ s.prop m := by
+    by_cases h : m = m0 <;> simp [dostep, h]
+  have chosen {m : M} (h : (dostep wp s m0 w0).hold w0 = some m) :
+      womanChoice (wp w0) (s.hold w0) m0 = m := by simpa [dostep] using h
+  have held {w : W} {m : M} (h : (dostep wp s m0 w0).hold w = some m) :
+      (w = w0 ∧ m = m0) ∨ s.hold w = some m := by
+    by_cases hw : w = w0
+    · subst w
+      obtain rfl := chosen h
+      exact hfrom.imp_left fun he => ⟨rfl, he⟩
+    · exact Or.inr (by simpa [dostep, hw] using h)
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro w m hp
+    by_cases hw : w = w0
+    · simp [dostep, hw]
+    · simpa [dostep, hw] using hcovered w m (by simpa [proposed, hw] using hp)
+  · intro w m hm
+    exact (proposed w m).2 ((held hm).imp_right (hproposed w m))
+  · intro w m hm m' hp
+    by_cases hw : w = w0
+    · subst w
+      obtain rfl := chosen hm
+      rcases (proposed w0 m').1 hp with ⟨_, rfl⟩ | hprev
+      · exact hnew
+      obtain ⟨old, ho⟩ := hcovered w0 m' hprev
+      rcases hold old ho with rfl | hlt
+      · exact hbest w0 _ ho m' hprev
+      rcases hbest w0 old ho m' hprev with rfl | hlt'
+      · exact Or.inr hlt
+      · exact Or.inr ((wp w0).trans hlt hlt')
+    · exact hbest w m (by simpa [dostep, hw] using hm) m' (by simpa [proposed, hw] using hp)
+  · intro m w₁ w₂ h₁ h₂
     by_cases he : m = m0
-    · rw [ite_eq_left he] at hw
-      rw [ite_eq_left he] at hw'
-      rw [Finset.mem_insert] at hw
-      rw [Finset.mem_insert, not_or] at hw'
-      obtain ⟨hne0, hout⟩ := hw'
-      rcases hw with hweq | hmold
-      · rw [hweq, he]
-        exact hfav w' hout (Ne.symm hne0)
-      · rw [he]
-        exact h4 m0 w w' hmold hout hne
-    · rw [ite_eq_right he] at hw
-      rw [ite_eq_right he] at hw'
-      exact h4 m w w' hw hw' hne
-  have inv1 : (∀ w m, (dostep mp wp s m0 w0).hold w = some m →
-      w ∈ (dostep mp wp s m0 w0).prop m) := by
-    intro w m hm
-    rw [hh] at hm
-    by_cases hww : w = w0
-    · rw [hww] at hm ⊢
-      rw [ite_eq_left rfl] at hm
-      have hmw : m = womanChoice (wp w0) (s.hold w0) m0 :=
-        (Option.some_injective _ hm).symm
-      subst hmw
-      rcases womanChoice_eq_proposer_or_preferred_holder (wp w0) (s.hold w0) m0 with
-        hw | ⟨m1, ho, hne, _, hw⟩
-      · rw [hw, hp, ite_eq_left rfl]
-        exact Finset.mem_insert_self w0 (s.prop m0)
-      · rw [hw, hp, ite_eq_right hne]
-        exact h1 w0 m1 ho
-    · rw [ite_eq_right hww] at hm
-      have hmem := h1 w m hm
-      rw [hp]
-      by_cases he : m = m0
-      · rw [ite_eq_left he]
-        rw [he] at hmem
-        exact Finset.mem_insert_of_mem hmem
-      · rw [ite_eq_right he]
-        exact hmem
-  have inv2 : (∀ w m, (dostep mp wp s m0 w0).hold w = some m → ∀ m',
-      w ∈ (dostep mp wp s m0 w0).prop m' → m' = m ∨ (wp w).lt m m') := by
-    intro w m hm m' hm'
-    rw [hh] at hm
-    rw [hp] at hm'
-    by_cases hww : w = w0
-    · rw [hww] at hm hm' ⊢
-      rw [ite_eq_left rfl] at hm
-      have hmw : m = womanChoice (wp w0) (s.hold w0) m0 :=
-        (Option.some_injective _ hm).symm
-      subst hmw
-      by_cases he : m' = m0
-      · rw [ite_eq_left he] at hm'
-        subst m'
-        rcases womanChoice_eq_proposer_or_preferred_holder (wp w0) (s.hold w0) m0 with
-          hw | ⟨m1, ho, hne, hlt, hw⟩
-        · rw [hw]
-          exact Or.inl rfl
-        · rw [hw]
-          exact Or.inr hlt
-      · rw [ite_eq_right he] at hm'
-        rcases womanChoice_spec (wp w0) (s.hold w0) m0 with
-          ⟨ho, _⟩ | ⟨m1, ho, hmeq, hw⟩ | ⟨m1, ho, _, hlt, hw⟩ | ⟨m1, ho, _, _, hw⟩
-        · obtain ⟨mx, hmold⟩ := h0 w0 m' hm'
-          rw [ho] at hmold
-          cases hmold
-        · subst m1
-          rw [hw]
-          exact h2 w0 m0 ho m' hm'
-        · rw [hw]
-          rcases h2 w0 m1 ho m' hm' with hme | hlt'
-          · rw [hme]
-            exact Or.inr hlt
-          · exact Or.inr ((wp w0).trans hlt hlt')
-        · rw [hw]
-          exact h2 w0 m1 ho m' hm'
-    · rw [ite_eq_right hww] at hm
-      by_cases he : m' = m0
-      · rw [ite_eq_left he] at hm'
-        rw [Finset.mem_insert] at hm'
-        rcases hm' with hweq | hmold
-        · exact (hww hweq).elim
-        · rw [he]
-          exact h2 w m hm m0 hmold
-      · rw [ite_eq_right he] at hm'
-        exact h2 w m hm m' hm'
-  have inv3 : (∀ m w₁ w₂, (dostep mp wp s m0 w0).hold w₁ = some m →
-      (dostep mp wp s m0 w0).hold w₂ = some m → w₁ = w₂) := by
-    -- `w0` and a different woman `w` never hold the same man
-    have key : ∀ m w, (dostep mp wp s m0 w0).hold w0 = some m → w ≠ w0 →
-        (dostep mp wp s m0 w0).hold w = some m → False := by
-      intro m w h₀ hww h
-      rw [hh, ite_eq_left rfl] at h₀
-      rw [hh, ite_eq_right hww] at h
-      have hmw : m = womanChoice (wp w0) (s.hold w0) m0 :=
-        (Option.some_injective _ h₀).symm
-      rcases womanChoice_eq_proposer_or_preferred_holder (wp w0) (s.hold w0) m0 with
-        hw | ⟨m1, ho, _, _, hw⟩
-      · have hm0 : m = m0 := hmw.trans hw
-        rw [hm0] at h
-        exact hfree w h
-      · have hm1 : m = m1 := hmw.trans hw
-        rw [hm1] at h
-        exact hww (h3 m1 w0 w ho h).symm
-    intro m w₁ w₂ h₁ h₂
-    by_cases hww1 : w₁ = w0
-    · by_cases hww2 : w₂ = w0
-      · exact hww1.trans hww2.symm
-      · rw [hww1] at h₁
-        exact (key m w₂ h₁ hww2 h₂).elim
-    · by_cases hww2 : w₂ = w0
-      · rw [hww2] at h₂
-        exact (key m w₁ h₂ hww1 h₁).elim
-      · rw [hh] at h₁ h₂
-        rw [ite_eq_right hww1] at h₁
-        rw [ite_eq_right hww2] at h₂
-        exact h3 m w₁ w₂ h₁ h₂
-  exact ⟨inv0, inv1, inv2, inv3, inv4⟩
+    · subst m
+      exact ((held h₁).resolve_right (hfree w₁)).1.trans
+        ((held h₂).resolve_right (hfree w₂)).1.symm
+    · exact hunique m w₁ w₂ ((held h₁).resolve_left fun h => he h.2)
+        ((held h₂).resolve_left fun h => he h.2)
+  · intro m w w' hw hw' hne
+    have hnot : w' ∉ s.prop m := fun h => hw' ((proposed w' m).2 (Or.inr h))
+    rcases (proposed w m).1 hw with ⟨rfl, rfl⟩ | hprev
+    · exact hfav w' hnot hne
+    · exact horder m w w' hprev hnot hne
 
 /-- Total number of proposals made so far. -/
 private def DAMeasure {M W : Type*} [Fintype M] (s : DAState M W) : ℕ :=
@@ -428,31 +246,16 @@ private def DAMeasure {M W : Type*} [Fintype M] (s : DAState M W) : ℕ :=
 
 /-- Each proposal step adds exactly one proposal. -/
 private lemma dostep_measure {M W : Type*} [Fintype M] [DecidableEq M] [DecidableEq W]
-    (mp : MPrefs M W) (wp : WPrefs M W) (s : DAState M W) (m0 : M) (w0 : W)
+    (wp : WPrefs M W) (s : DAState M W) (m0 : M) (w0 : W)
     (hnew : w0 ∉ s.prop m0) :
-    DAMeasure (dostep mp wp s m0 w0) = DAMeasure s + 1 := by
-  change (∑ m ∈ Finset.univ, ((dostep mp wp s m0 w0).prop m).card) =
-    (∑ m ∈ Finset.univ, (s.prop m).card) + 1
-  have hp : ∀ m', (dostep mp wp s m0 w0).prop m' =
-      (if m' = m0 then insert w0 (s.prop m0) else s.prop m') :=
-    fun m' => dostep_prop mp wp s m0 w0 m'
-  have e1 : ((dostep mp wp s m0 w0).prop m0).card +
-      ∑ x ∈ Finset.univ.erase m0, ((dostep mp wp s m0 w0).prop x).card =
-      ∑ x ∈ Finset.univ, ((dostep mp wp s m0 w0).prop x).card :=
-    Finset.add_sum_erase Finset.univ
-      (fun x => ((dostep mp wp s m0 w0).prop x).card) (Finset.mem_univ m0)
-  have e2 : (s.prop m0).card + ∑ x ∈ Finset.univ.erase m0, (s.prop x).card =
-      ∑ x ∈ Finset.univ, (s.prop x).card :=
-    Finset.add_sum_erase Finset.univ
-      (fun x => (s.prop x).card) (Finset.mem_univ m0)
-  have e3 : (∑ x ∈ Finset.univ.erase m0, ((dostep mp wp s m0 w0).prop x).card) =
-      ∑ x ∈ Finset.univ.erase m0, (s.prop x).card := by
-    apply Finset.sum_congr rfl
-    intro x hx
-    rw [hp, ite_eq_right (Finset.ne_of_mem_erase hx)]
-  have e4 : ((dostep mp wp s m0 w0).prop m0).card = (s.prop m0).card + 1 := by
-    rw [hp, ite_eq_left rfl, Finset.card_insert_of_notMem hnew]
-  omega
+    DAMeasure (dostep wp s m0 w0) = DAMeasure s + 1 := by
+  unfold DAMeasure
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ m0),
+    ← Finset.sum_erase_add _ (fun m => (s.prop m).card) (Finset.mem_univ m0), Nat.add_assoc]
+  congr 1
+  · refine Finset.sum_congr rfl fun m hm => ?_
+    simp [dostep, Finset.ne_of_mem_erase hm]
+  · simp [dostep, Finset.card_insert_of_notMem hnew]
 
 /-- The measure is bounded by `|M| * |W|`. -/
 private lemma DAMeasure_le {M W : Type*} [Fintype M] [Fintype W]
@@ -464,58 +267,41 @@ private lemma DAMeasure_le {M W : Type*} [Fintype M] [Fintype W]
     _ = Fintype.card M * Fintype.card W := by
         rw [Finset.card_univ, smul_eq_mul]
 
-/-- The remaining-proposal set of the chosen man is nonempty. -/
-private lemma dastepNe {M W : Type*} [Fintype W] [DecidableEq W]
-    (s : DAState M W) (h : ∃ m, s.CanPropose m) :
-    (Finset.univ.filter (fun w => w ∉ s.prop (Classical.choose h))).Nonempty := by
-  obtain ⟨_hmfree, w, hw⟩ := Classical.choose_spec h
-  exact ⟨w, Finset.mem_filter.mpr ⟨Finset.mem_univ w, hw⟩⟩
-
 /-- One algorithm step: the chosen free man proposes to his favourite remaining woman. -/
-private noncomputable def dastep {M W : Type*} [Fintype W] [DecidableEq M] [DecidableEq W]
+private noncomputable def dastep {M W : Type*} [Finite W] [DecidableEq M] [DecidableEq W]
     (mp : MPrefs M W) (wp : WPrefs M W) (s : DAState M W)
     (h : ∃ m, s.CanPropose m) : DAState M W :=
-  dostep mp wp s (Classical.choose h)
-    (Classical.choose (sto_exists_minimal (mp (Classical.choose h))
-      (Finset.univ.filter (fun w => w ∉ s.prop (Classical.choose h)))
-      (dastepNe s h)))
+  let wf := Finite.wellFounded_of_trans_of_irrefl (mp h.choose).lt
+  dostep wp s h.choose (wf.min {w | w ∉ s.prop h.choose} h.choose_spec.2)
 
 /-- Characterisation of the algorithm step. -/
-private lemma dastep_spec {M W : Type*} [Fintype W] [DecidableEq M] [DecidableEq W]
+private lemma dastep_spec {M W : Type*} [Finite W] [DecidableEq M] [DecidableEq W]
     (mp : MPrefs M W) (wp : WPrefs M W) (s : DAState M W)
     (h : ∃ m, s.CanPropose m) :
     ∃ m0 w0, s.Free m0 ∧ w0 ∉ s.prop m0 ∧
       (∀ y, y ∉ s.prop m0 → w0 ≠ y → (mp m0).lt w0 y) ∧
-      dastep mp wp s h = dostep mp wp s m0 w0 := by
-  refine ⟨Classical.choose h,
-    Classical.choose (sto_exists_minimal (mp (Classical.choose h))
-      (Finset.univ.filter (fun w => w ∉ s.prop (Classical.choose h)))
-      (dastepNe s h)), (Classical.choose_spec h).1, ?_, ?_, rfl⟩
-  · exact (Finset.mem_filter.mp
-      (Classical.choose_spec (sto_exists_minimal (mp (Classical.choose h))
-        (Finset.univ.filter (fun w => w ∉ s.prop (Classical.choose h)))
-        (dastepNe s h))).1).2
-  · intro y hy hne
-    exact (Classical.choose_spec (sto_exists_minimal (mp (Classical.choose h))
-      (Finset.univ.filter (fun w => w ∉ s.prop (Classical.choose h)))
-      (dastepNe s h))).2 y
-      (Finset.mem_filter.mpr ⟨Finset.mem_univ y, hy⟩) hne
+      dastep mp wp s h = dostep wp s m0 w0 := by
+  let remaining : Set W := {w | w ∉ s.prop h.choose}
+  have wf := Finite.wellFounded_of_trans_of_irrefl (mp h.choose).lt
+  refine ⟨h.choose, wf.min remaining h.choose_spec.2, h.choose_spec.1,
+    wf.min_mem remaining h.choose_spec.2, fun y hy hne => ?_, rfl⟩
+  exact ((mp h.choose).total hne).resolve_right (wf.not_lt_min remaining (x := y) hy)
 
-private lemma dastep_preserves {M W : Type*} [Fintype W] [DecidableEq M] [DecidableEq W]
+private lemma dastep_preserves {M W : Type*} [Finite W] [DecidableEq M] [DecidableEq W]
     (mp : MPrefs M W) (wp : WPrefs M W) (s : DAState M W)
     (h : ∃ m, s.CanPropose m) (hinv : DAInv mp wp s) :
     DAInv mp wp (dastep mp wp s h) := by
-  obtain ⟨m0, w0, hfree, hnew, hfav, heq⟩ := dastep_spec mp wp s h
+  obtain ⟨m0, w0, hfree, -, hfav, heq⟩ := dastep_spec mp wp s h
   rw [heq]
   exact dostep_preserves mp wp s m0 w0 hfree hfav hinv
 
-private lemma dastep_measure {M W : Type*} [Fintype M] [Fintype W] [DecidableEq M] [DecidableEq W]
+private lemma dastep_measure {M W : Type*} [Fintype M] [Finite W] [DecidableEq M] [DecidableEq W]
     (mp : MPrefs M W) (wp : WPrefs M W) (s : DAState M W)
     (h : ∃ m, s.CanPropose m) :
     DAMeasure (dastep mp wp s h) = DAMeasure s + 1 := by
-  obtain ⟨m0, w0, hfree, hnew, hfav, heq⟩ := dastep_spec mp wp s h
+  obtain ⟨m0, w0, -, hnew, -, heq⟩ := dastep_spec mp wp s h
   rw [heq]
-  exact dostep_measure mp wp s m0 w0 hnew
+  exact dostep_measure wp s m0 w0 hnew
 
 /-- Initial state: no proposals, no holders. -/
 private def dainit {M W : Type*} : DAState M W :=
@@ -523,41 +309,33 @@ private def dainit {M W : Type*} : DAState M W :=
 
 private lemma dainit_inv {M W : Type*}
     (mp : MPrefs M W) (wp : WPrefs M W) : DAInv mp wp dainit := by
-  refine ⟨fun w m' hw => ?_, fun w m hw => ?_, fun w m hw => ?_,
-    fun m w₁ w₂ h₁ h₂ => ?_, fun m w w' hw => ?_⟩
-  · simp [dainit] at hw
-  · simp [dainit] at hw
-  · simp [dainit] at hw
-  · simp [dainit] at h₁
-  · simp [dainit] at hw
+  simp [DAInv, dainit]
 
 private lemma dainit_measure {M W : Type*} [Fintype M] :
     DAMeasure (dainit : DAState M W) = 0 := by
   simp [DAMeasure, dainit]
 
+open scoped Classical in
 /-- Run the algorithm for `n` steps (stopping early once done). -/
-private noncomputable def darun {M W : Type*} [Fintype M] [Fintype W] [DecidableEq M]
-    [DecidableEq W]
+private noncomputable def darun {M W : Type*} [Finite W] [DecidableEq M] [DecidableEq W]
     (mp : MPrefs M W) (wp : WPrefs M W) : ℕ → DAState M W → DAState M W
   | 0, s => s
   | n + 1, s =>
-    @dite _ _ (Classical.propDecidable _) (fun h : ∃ m, s.CanPropose m =>
-      darun mp wp n (dastep mp wp s h)) (fun _ => s)
+    if h : ∃ m, s.CanPropose m then darun mp wp n (dastep mp wp s h) else s
 
-private lemma darun_inv {M W : Type*} [Fintype M] [Fintype W] [DecidableEq M] [DecidableEq W]
+private lemma darun_inv {M W : Type*} [Finite W] [DecidableEq M] [DecidableEq W]
     (mp : MPrefs M W) (wp : WPrefs M W) (n : ℕ) (s : DAState M W)
     (hinv : DAInv mp wp s) : DAInv mp wp (darun mp wp n s) := by
   induction n generalizing s with
-  | zero => simpa [darun] using hinv
+  | zero => exact hinv
   | succ n ih =>
     rw [darun]
     split
     · next h => exact ih _ (dastep_preserves mp wp s h hinv)
     · exact hinv
 
-private lemma darun_grows {M W : Type*} [Fintype M] [Fintype W] [DecidableEq M] [DecidableEq W]
-    (mp : MPrefs M W) (wp : WPrefs M W) (n : ℕ) (s : DAState M W)
-    (hinv : DAInv mp wp s) :
+private lemma darun_grows {M W : Type*} [Fintype M] [Finite W] [DecidableEq M] [DecidableEq W]
+    (mp : MPrefs M W) (wp : WPrefs M W) (n : ℕ) (s : DAState M W) :
     (darun mp wp n s).Done ∨ DAMeasure (darun mp wp n s) ≥ DAMeasure s + n := by
   induction n generalizing s with
   | zero => exact Or.inr (by simp [darun])
@@ -565,11 +343,9 @@ private lemma darun_grows {M W : Type*} [Fintype M] [Fintype W] [DecidableEq M] 
     rw [darun]
     split
     · next h =>
-      have hinv' := dastep_preserves mp wp s h hinv
-      have hmeas := dastep_measure mp wp s h
-      rcases ih _ hinv' with hd | hg
-      · exact Or.inl hd
-      · exact Or.inr (by omega)
+      refine (ih (dastep mp wp s h)).imp_right fun hg => ?_
+      rw [dastep_measure, Nat.add_right_comm] at hg
+      exact hg
     · next h => exact Or.inl (fun m hm => h ⟨m, hm⟩)
 
 /-- **Existence of stable perfect matchings.** Let $M$ and $W$ be finite sets with the same
@@ -584,109 +360,50 @@ theorem gale_shapley_exists_stable_matching_general
     (mp : MPrefs M W) (wp : WPrefs M W) :
     ∃ μ : PerfectMatching M W, IsStable mp wp μ := by
   classical
-  rcases isEmpty_or_nonempty M with hE | hNE
-  · have hW0 : Fintype.card W = 0 := by
-      rw [← hCard]
-      exact @Fintype.card_eq_zero M _ hE
-    have hW : IsEmpty W := Fintype.card_eq_zero_iff.mp hW0
-    refine ⟨@Equiv.equivOfIsEmpty M W hE hW, fun m w => ?_⟩
-    exact (@IsEmpty.false M hE m).elim
-  · have m₀ : M := Classical.choice hNE
-    have hposM : 0 < Fintype.card M := Fintype.card_pos_iff.mpr ⟨m₀⟩
-    have hposW : 0 < Fintype.card W := by omega
-    set K := Fintype.card M * Fintype.card W + 1 with hK
-    set s := darun mp wp K dainit with hs
-    have hinv : DAInv mp wp s := darun_inv mp wp K dainit (dainit_inv mp wp)
-    have hdone : s.Done := by
-      rcases darun_grows mp wp K dainit (dainit_inv mp wp) with hd | hg
-      · exact hd
-      · exfalso
-        have hle := DAMeasure_le (darun mp wp K dainit)
-        rw [dainit_measure] at hg
-        omega
-    obtain ⟨h0, h1, h2, h3, h4⟩ := hinv
-    have hall : ∀ m, ∃ w, s.hold w = some m := by
-      intro m
-      by_contra hc
-      have hfree : s.Free m := fun w hw => hc ⟨w, hw⟩
-      have hfull : ∀ w, w ∈ s.prop m := by
-        intro w
-        by_contra hw
-        exact hdone m ⟨hfree, w, hw⟩
-      choose f hf using fun w => h0 w m (hfull w)
-      have hmaps : Set.MapsTo f (↑(Finset.univ : Finset W)) (↑(Finset.univ.image f)) :=
-        fun w _ => Finset.mem_coe.mpr (Finset.mem_image_of_mem f (Finset.mem_univ w))
-      have hcard : (Finset.univ.image f).card ≤ Fintype.card M - 1 := by
-        have hsub : Finset.univ.image f ⊆ Finset.univ.erase m := by
-          intro x hx
-          obtain ⟨w, _, rfl⟩ := Finset.mem_image.mp hx
-          have h2w := hf w
-          refine Finset.mem_erase.mpr ⟨?_, Finset.mem_univ _⟩
-          intro hcon
-          rw [hcon] at h2w
-          exact hfree w h2w
-        calc (Finset.univ.image f).card ≤ (Finset.univ.erase m).card :=
-              Finset.card_le_card hsub
-          _ = Fintype.card M - 1 := by
-              rw [Finset.card_erase_of_mem (Finset.mem_univ m), Finset.card_univ]
-      obtain ⟨w₁, _, w₂, _, hne, heq⟩ :=
-        Finset.exists_ne_map_eq_of_card_lt_of_maps_to (s := (Finset.univ : Finset W))
-          (t := Finset.univ.image f) (f := f) (by
-            have hWc : (Finset.univ : Finset W).card = Fintype.card W :=
-              Finset.card_univ
-            omega) hmaps
-      have e1 : s.hold w₁ = some (f w₂) := by
-        rw [← heq]
-        exact hf w₁
-      exact hne (h3 (f w₂) w₁ w₂ e1 (hf w₂))
-    choose h hh using hall
-    have hinj : Function.Injective h := by
-      intro m₁ m₂ heq
-      have e1 := hh m₁
-      rw [heq] at e1
-      have e2 := hh m₂
-      rw [e1] at e2
-      exact (Option.some_injective _) e2
-    have himg : (Finset.univ.image h).card = Fintype.card M := by
-      rw [Finset.card_image_of_injective _ hinj, Finset.card_univ]
-    have huniv : Finset.univ.image h = Finset.univ :=
-      Finset.eq_univ_of_card _ (by rw [himg]; exact hCard)
-    have hwall : ∀ w, ∃ m, s.hold w = some m := by
-      intro w
-      have hw : w ∈ Finset.univ.image h := by
-        rw [huniv]
-        exact Finset.mem_univ w
-      obtain ⟨m, _, heq⟩ := Finset.mem_image.mp hw
-      exact ⟨m, by rw [← heq]; exact hh m⟩
-    choose f hf using hwall
-    have hleft : ∀ m, f (h m) = m := by
-      intro m
-      have e1 := hh m
-      have e2 := hf (h m)
-      rw [e1] at e2
-      exact ((Option.some_injective _) e2).symm
-    have hright : ∀ w, h (f w) = w := by
-      intro w
-      exact (h3 (f w) w (h (f w)) (hf w) (hh (f w))).symm
-    refine ⟨⟨h, f, hleft, hright⟩, fun m w hb => ?_⟩
-    rw [show IsBlockingPair mp wp ⟨h, f, hleft, hright⟩ m w ↔
-      (mp m).lt w (h m) ∧ (wp w).lt m (f w) from Iff.rfl] at hb
-    obtain ⟨hb1, hb2⟩ := hb
-    have hmem : w ∈ s.prop m := by
+  -- Enumerate W without repetition to use well-founded minima for proposals.
+  have : Finite W := by
+    let l := (Finset.univ : Finset W).toList
+    refine ⟨(Equiv.ofBijective l.get ⟨(Finset.nodup_toList _).injective_get, ?_⟩).symm⟩
+    exact fun w => List.mem_iff_get.mp (by simp [l])
+  let K := Fintype.card M * Fintype.card W + 1
+  let s := darun mp wp K dainit
+  have hdone : s.Done := by
+    refine (darun_grows mp wp K dainit).resolve_right fun hg => ?_
+    rw [dainit_measure, Nat.zero_add] at hg
+    exact Nat.not_succ_le_self _ (hg.trans (DAMeasure_le s))
+  obtain ⟨hcovered, hproposed, hbest, hunique, horder⟩ :=
+    darun_inv mp wp K dainit (dainit_inv mp wp)
+  -- A free man would have proposed everywhere, so every woman would hold a distinct
+  -- man other than him. This would inject W into a proper subset of M.
+  have hall (m : M) : ∃ w, s.hold w = some m := by
+    by_contra h
+    have hfree : s.Free m := fun w hw => h ⟨w, hw⟩
+    have hfull (w : W) : w ∈ s.prop m := by
       by_contra hw
-      have hwin : h m ∈ s.prop m := h1 (h m) m (hh m)
-      have hne : h m ≠ w := by
-        intro heq
-        rw [heq] at hb1
-        exact (mp m).irrefl w hb1
-      exact (mp m).irrefl (h m) ((mp m).trans (h4 m (h m) w hwin hw hne) hb1)
-    have hne2 : m ≠ f w := by
-      intro heq
-      rw [heq] at hb2
-      exact (wp w).irrefl (f w) hb2
-    rcases h2 w (f w) (hf w) m hmem with heq | hlt
-    · exact hne2 heq
-    · exact (wp w).irrefl (f w) ((wp w).trans hlt hb2)
+      exact hdone m ⟨hfree, w, hw⟩
+    choose f hf using fun w => hcovered w m (hfull w)
+    have hinj : Function.Injective f := by
+      intro a b hab
+      exact hunique (f b) a b (by rw [hf, hab]) (hf b)
+    refine hCard.not_gt (Fintype.card_lt_of_injective_of_notMem f hinj (b := m) ?_)
+    rintro ⟨w, rfl⟩
+    exact hfree w (hf w)
+  choose f hf using hall
+  have hinj : Function.Injective f := by
+    intro a b hab
+    exact Option.some.inj ((hf a).symm.trans ((congrArg s.hold hab).trans (hf b)))
+  have hsurj : Function.Surjective f := by
+    by_contra h
+    exact hCard.not_lt (Fintype.card_lt_of_injective_not_surjective f hinj h)
+  let μ := Equiv.ofBijective f ⟨hinj, hsurj⟩
+  have hμ (m : M) : s.hold (μ m) = some m := hf m
+  refine ⟨μ, fun m w ⟨hm, hw⟩ => ?_⟩
+  have hmem : w ∈ s.prop m := by
+    by_contra h
+    exact asymm hm (horder m (μ m) w (hproposed _ _ (hμ m)) h (ne_of_irrefl' hm))
+  have hold : s.hold w = some (μ.symm w) := by
+    simpa only [μ.apply_symm_apply] using hμ (μ.symm w)
+  exact (hbest w _ hold m hmem).elim (ne_of_irrefl hw) (asymm hw)
 
 
 set_option linter.unusedDecidableInType false in

@@ -22,8 +22,8 @@ example : fderiv ℝ oscillatingMap (0,-3) (2,5) = (1,5) := by
 -- Extract a pair of distinct points with equal images in a prescribed, small ball.
 example : ∃ u ∈ ball ((0,0) : ℝ × ℝ) (1/100), ∃ v ∈ ball ((0,0) : ℝ × ℝ) (1/100),
     oscillatingMap u = oscillatingMap v ∧ u ≠ v := by
-  have H := not_injOn_nhds_axis 0 (ball_mem_nhds (x := ((0,0) : ℝ × ℝ))
-    (show (0 : ℝ) < 1/100 by norm_num))
+  have H := not_injOn_nhds_axis 0 (mem_nhdsWithin_of_mem_nhds (ball_mem_nhds
+    (x := ((0,0) : ℝ × ℝ)) (show (0 : ℝ) < 1/100 by norm_num)))
   simpa only [InjOn, not_forall, exists_prop] using H
 
 -- The obstruction is local at nonzero heights too, and rules out global C¹ regularity.

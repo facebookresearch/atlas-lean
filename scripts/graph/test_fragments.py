@@ -3,6 +3,7 @@ network."""
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -42,6 +43,12 @@ BIB = f"{fragments.BIB_HEADER}\n\n{ENTRY_B}\n\n{ENTRY_A}\n"
 
 def legacy_line(row: dict) -> str:
     return json.dumps(row, ensure_ascii=False)
+
+
+def clone_env() -> dict[str, str]:
+    """The environment of a test's `git clone`: GIT_ENV over this process's environment, less GIT_NO_LAZY_FETCH, whose
+    1 would refuse the lazy fetch by which the checkout of a blobless clone gets HEAD's blobs."""
+    return {name: value for name, value in {**os.environ, **GIT_ENV}.items() if name != "GIT_NO_LAZY_FETCH"}
 
 
 class Repository:
@@ -1614,7 +1621,7 @@ class MissingHistory(Untouched):
     def clone(self, *options: str) -> Path:
         clone = self.temp / "clone"
         subprocess.run(["git", "clone", "-q", *options, f"file://{self.repo.root}", str(clone)], check=True,
-                       env={**os.environ, **GIT_ENV})
+                       env=clone_env())
         return clone
 
     def check(self, clone: Path, *options: str) -> subprocess.CompletedProcess:
@@ -1665,6 +1672,56 @@ class MissingHistory(Untouched):
         self.assertEqual(self.check(clone, "--missing").stdout, "")
         result = self.check(clone)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_clone_of_the_commits_alone(self) -> None:
+        """A clone of the history's commits alone, whose checkout fetched HEAD's trees: check --missing names first, and
+        apart from any file, the root trees of the commits whose files the check compares, the base's, then the
+        merges' and their parents', then the merge base's, and then the files. Fetched in one request a round, each
+        round brings all it names, and the check stops, exit 2, until it has them all."""
+        clone = self.clone("--filter=tree:0", "--no-checkout")
+        for arguments in (("sparse-checkout", "set", "--no-cone", "/scripts/"), ("checkout", "-q", "main")):
+            subprocess.run(["git", "-C", str(clone), *arguments], check=True,
+                           env={**os.environ, **GIT_ENV, "GIT_NO_LAZY_FETCH": "0"})
+        repo = self.repo
+        tree = {name: repo.git("rev-parse", f"{commit}^{{tree}}").strip() for name, commit in (
+            ("head", self.head), ("main", self.main), ("branch", self.branch), ("base", self.base))}
+        self.assertEqual(self.lacks(clone, tree.values()), [tree["main"], tree["branch"], tree["base"]])
+        # HEAD's data files, which this checkout leaves out: all but the ledger's.
+        data = {line.split()[2] for line in repo.git("ls-tree", "-r", "HEAD", "--", "graph/links", "graph/taxonomy",
+                                                     "graph/taxonomy.json", "graph/references").splitlines()}
+        legacy = {line.split()[2] for commit in (self.base, self.branch) for line in repo.git(
+            "ls-tree", commit, "--", "graph/links/", "scripts/taxonomy.json", "docs/references.bib").splitlines()
+            if line.endswith((".jsonl", "scripts/taxonomy.json", "docs/references.bib"))}
+        self.assertTrue(data & {line.split()[2] for line in repo.git("ls-tree", "-r", self.branch).splitlines()})
+        for number, wanted in enumerate(({tree["main"]}, {tree["branch"]}, {tree["base"]}, data | legacy), 1):
+            with self.subTest(round=number):
+                self.assertEqual(self.check(clone).returncode, 2)
+                listed = self.check(clone, "--missing")
+                self.assertEqual((listed.returncode, listed.stderr), (0, ""))
+                self.assertEqual(sorted(listed.stdout.splitlines()), sorted(wanted))
+                self.fetch(clone, listed.stdout)
+        self.assertEqual(self.check(clone, "--missing").stdout, "")
+        result = self.check(clone)
+        self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
+        # With HEAD's files there and the base's, but not the trees of a merge's parent, then not the merge base's, the
+        # check says which it lacks.
+        other = self.temp / "other"
+        subprocess.run(["git", "clone", "-q", "--filter=tree:0", "--no-checkout", f"file://{repo.root}", str(other)],
+                       check=True, env={**os.environ, **GIT_ENV})
+        self.fetch(other, f"{tree['head']}\n{tree['main']}\n")
+        self.fetch(other, "".join(f"{line.split()[2]}\n" for line in repo.git("ls-tree", "-r", "HEAD").splitlines()))
+        checked = fragments.Revision(self.head, other), fragments.Revision(self.main, other)
+        with self.assertRaisesRegex(fragments.MissingObjects, "^" + re.escape(
+                f"this clone lacks 1 of the trees of the merges since {self.main[:12]} and of their parents, the first "
+                f"{tree['branch']}, and nothing here fetches one: fetch them first, as `fragments.py check --missing` "
+                "lists them") + "$"):
+            fragments.check(*checked)
+        self.fetch(other, f"{tree['branch']}\n")
+        with self.assertRaisesRegex(fragments.MissingObjects, "^" + re.escape(
+                f"this clone lacks the tree {tree['base']} of {self.base[:12]}, the merge base of the parents of the "
+                f"merge {self.head[:12]}, and nothing here fetches it: fetch it first, as `fragments.py check "
+                "--missing` lists it") + "$"):
+            fragments.check(*checked)
 
     def test_missing_checks_nothing(self) -> None:
         repo = self.repo
@@ -2153,7 +2210,7 @@ class ValuesInOtherBytes(Untouched):
         repo.git("config", "uploadpack.allowAnySHA1InWant", "true")
         clone = self.temp / "clone"
         subprocess.run(["git", "clone", "-q", "--filter=blob:none", f"file://{repo.root}", str(clone)], check=True,
-                       env={**os.environ, **GIT_ENV})
+                       env=clone_env())
         mains = repo.git("rev-parse", f"{main}:{fragments.link_path(A2)}").strip()
         command = [sys.executable, "-I", str(clone / "scripts/graph/fragments.py"), "check", "--rev", "HEAD", "--base",
                    self.cutover]

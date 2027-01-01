@@ -13,6 +13,7 @@ public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Data.Nat.Digits.Defs
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Ring.Star
+import MathlibExt.NumberTheory.DigitCarryBalance
 
 @[expose] public section
 
@@ -61,54 +62,6 @@ theorem binDigitSum_two_mul_add_one (k : ℕ) :
 theorem binDigitSum_one : binDigitSum 1 = 1 := by
   simpa using binDigitSum_two_mul_add_one 0
 
-private theorem binDigitSum_succ_le (u : ℕ) :
-    binDigitSum (u + 1) ≤ binDigitSum u + 1 := by
-  induction u using Nat.strong_induction_on with
-  | _ u ih =>
-    obtain ⟨t, rfl | rfl⟩ : ∃ t, u = 2 * t ∨ u = 2 * t + 1 := ⟨u / 2, by omega⟩
-    · rw [binDigitSum_two_mul_add_one, binDigitSum_two_mul]
-    · have he : 2 * t + 1 + 1 = 2 * (t + 1) := by omega
-      rw [he, binDigitSum_two_mul, binDigitSum_two_mul_add_one]
-      have iht := ih t (by omega)
-      omega
-
-private theorem binDigitSum_add_le (n a b : ℕ) (hab : a + b = n) :
-    binDigitSum n ≤ binDigitSum a + binDigitSum b := by
-  revert a b hab
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro a b hab
-    rcases eq_or_ne n 0 with hn0 | hn0
-    · subst hn0
-      obtain ⟨rfl, rfl⟩ : a = 0 ∧ b = 0 := by omega
-      simp [binDigitSum_zero]
-    · obtain ⟨r, rfl | rfl⟩ : ∃ t, a = 2 * t ∨ a = 2 * t + 1 := ⟨a / 2, by omega⟩
-      · obtain ⟨t, rfl | rfl⟩ : ∃ t, b = 2 * t ∨ b = 2 * t + 1 := ⟨b / 2, by omega⟩
-        · subst hab
-          have hn : 2 * r + 2 * t = 2 * (r + t) := by omega
-          rw [hn, binDigitSum_two_mul, binDigitSum_two_mul, binDigitSum_two_mul]
-          exact ih _ (by omega) _ _ rfl
-        · subst hab
-          have hn : 2 * r + (2 * t + 1) = 2 * (r + t) + 1 := by omega
-          rw [hn, binDigitSum_two_mul_add_one, binDigitSum_two_mul,
-            binDigitSum_two_mul_add_one]
-          have h := ih (r + t) (by omega) r t rfl
-          omega
-      · obtain ⟨t, rfl | rfl⟩ : ∃ t, b = 2 * t ∨ b = 2 * t + 1 := ⟨b / 2, by omega⟩
-        · subst hab
-          have hn : (2 * r + 1) + 2 * t = 2 * (r + t) + 1 := by omega
-          rw [hn, binDigitSum_two_mul_add_one, binDigitSum_two_mul_add_one,
-            binDigitSum_two_mul]
-          have h := ih (r + t) (by omega) r t rfl
-          omega
-        · subst hab
-          have hn : (2 * r + 1) + (2 * t + 1) = 2 * (r + t + 1) := by omega
-          rw [hn, binDigitSum_two_mul, binDigitSum_two_mul_add_one,
-            binDigitSum_two_mul_add_one]
-          have h := ih (r + t) (by omega) r t rfl
-          have hs := binDigitSum_succ_le (r + t)
-          omega
-
 private theorem transfer_even (k j : ℕ) (hjk : j ≤ k) :
     (binDigitSum (2 * j) + binDigitSum (2 * k - 2 * j) = binDigitSum (2 * k)) ↔
     (binDigitSum j + binDigitSum (k - j) = binDigitSum k) := by
@@ -143,8 +96,12 @@ private theorem odd_not_mem_even (k m : ℕ) (hm : m ≤ 2 * k) (hodd : Odd m) :
     rw [hsub, binDigitSum_two_mul_add_one]
   have h3 : binDigitSum (2 * k) = binDigitSum k := binDigitSum_two_mul k
   have hsplit : r + ((k - r - 1) + 1) = k := by omega
-  have hle := binDigitSum_add_le k r ((k - r - 1) + 1) hsplit
-  have hs := binDigitSum_succ_le (k - r - 1)
+  have hadd : ∀ a b, binDigitSum (a + b) ≤ binDigitSum a + binDigitSum b :=
+    Nat.sum_digits_add_le one_lt_two
+  have hle := hadd r ((k - r - 1) + 1)
+  have hs := hadd (k - r - 1) 1
+  rw [hsplit] at hle
+  rw [binDigitSum_one] at hs
   rw [h1, h2, h3]
   intro hcon
   omega

@@ -87,7 +87,7 @@ example :
     simp only [x, iterate_succ_apply', step]
     norm_num
   have h := single_pulse_gene_flow (1 / 5) (1 / 4) (1 / 2)
-    (by norm_num [Set.mem_Icc]) (by norm_num [Set.mem_Icc]) (by norm_num [Set.mem_Ico])
+    (by norm_num [Set.mem_Icc]) (by norm_num [Set.mem_Ico])
     (fun t => (a t).1) (fun t => (a t).2) (fun t => (x t).1) (fun t => (x t).2)
     ha₀ hx₀ ha hx
   let u : ℝ := (1 - 1 / 2) * (1 - 1 / 4)
@@ -120,6 +120,6 @@ example (t : ℕ) :
       (z (n + 1)).2 = (z n).2 + 2 / 3 * 0 * (z n).1 := by
     simpa only [mul_zero] using ha n
   have h := single_pulse_gene_flow (1 / 5) 0 0
-    (by norm_num [Set.mem_Icc]) (by norm_num [Set.mem_Icc]) (by norm_num [Set.mem_Ico])
+    (by norm_num [Set.mem_Icc]) (by norm_num [Set.mem_Ico])
     (fun n => (z n).1) (fun n => (z n).2) (fun n => (z n).1) (fun n => (z n).2) h₀ h₀ ha hx
   simpa [z] using h.1 t

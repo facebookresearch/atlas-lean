@@ -10,21 +10,29 @@ Here $\xi$ is angular frequency. The $4$ in the equation enters the square root 
 
 - [Classical time derivative](../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md): the initial velocity is the time derivative at fixed position.
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the real cosine integral is absolutely convergent with respect to Lebesgue measure.
+- [The one-dimensional Klein–Gordon equation on the whole line](one-dimensional-klein-gordon-equation.md): with $m=2$; classical solution, initial displacement and initial velocity.
+- [Power series of the exponential function](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): the real exponential.
+- [Complex cosine](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-cosine.md): at real arguments.
+- [Complex sine](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-sine.md): at real arguments.
+- [Real square root](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
-- [Fourier transform of a Gaussian on a real inner product space](../time-frequency-representations/gaussian-fourier-transform.md): the cosine integral of the Gaussian.
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): differentiation under the integral sign.
-- [Finite speed of propagation and domain of dependence for the wave equation](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/finite-speed-of-propagation-for-wave-equation.md): the energy argument on backward cones, for uniqueness.
+- [Uniqueness of classical solutions of the one-dimensional Klein–Gordon equation](uniqueness-for-the-one-dimensional-klein-gordon-equation.md): with $m=2$, so the cosine integral is the classical solution.
+- [Cosine integral of the Gaussian](cosine-integral-of-the-gaussian.md): the initial velocity of the cosine integral.
+- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): differentiation under the integral sign in $x$ and $t$, up to order two.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): continuity in $(x,t)$ of the differentiated integrals.
+- [Gaussian integral](../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md): integrability of $e^{-\xi^2/4}$, which dominates every differentiated integrand up to a constant.
+- [Fréchet derivative of a composition](../../calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md): the chain rule for $\cos(x\xi)$ and $\sin(t\sqrt{\xi^2+4})$.
+- [Complex derivative of sine](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-derivative-of-sine.md)
+- [Complex derivative of cosine](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-derivative-of-cosine.md)
+- [Complex sine on the real axis](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-sine-on-the-real-axis.md): the real sine and its derivative from the complex ones.
+- [Complex cosine on the real axis](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-cosine-on-the-real-axis.md): the real cosine and its derivative from the complex ones.
+- The boundedness of $(1+\xi)^2e^{-\xi^2/4}$ on $[0,\infty)$ (plain text).
 
 ## Expansion
 
-A good expansion links:
-
-- a page for the one-dimensional Klein–Gordon equation $u_{tt}=u_{xx}-m^2u$ on the whole line;
-- uniqueness of twice continuously differentiable solutions of that equation on $\mathbb R^2$ with given initial displacement and initial velocity;
-- differentiation under the integral sign with an integrable bound on the derivative that does not depend on the parameter;
-- the cosine integral of the Gaussian, $\int_0^\infty e^{-\xi^2/2}\cos(x\xi)\,d\xi=\sqrt{\pi/2}\,e^{-x^2/2}$.
+- Check the equation, its mass coefficient and the initial data against Victor Ivrii, *Partial Differential Equations*, §5.3, Problem 5(d), printed p. 207.
 
 ## Sources
 

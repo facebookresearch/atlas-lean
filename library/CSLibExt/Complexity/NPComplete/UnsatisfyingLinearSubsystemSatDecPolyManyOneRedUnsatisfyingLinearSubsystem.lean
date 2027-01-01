@@ -16,7 +16,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import MathlibExt.Computability.TuringMachine.Iteration
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -267,48 +267,6 @@ private theorem feasible_iff {n : ℕ} {es : List (ℕ × ℕ)}
 private def runSteps (step : Bits → Bits) (s : Bits) : Bits :=
   step^[(bitEncode s).length + 1] s
 
-private theorem polyRunSteps {step : Bits → Bits} (hp : IsPolyTime step) (p : Polynomial ℕ)
-    (hsize : ∀ s i, i ≤ (bitEncode s).length + 1 →
-      (bitEncode (step^[i] s)).length ≤ p.eval (bitEncode s).length) :
-    IsPolyTime (runSteps step) := by
-  open Turing Function TM2Iteration TM2Composition Polynomial in
-  change Nonempty (TM2ComputableInPolyTime bitEncode bitEncode step) at hp
-  change Nonempty (TM2ComputableInPolyTime bitEncode bitEncode (runSteps step))
-  obtain ⟨h⟩ := hp
-  let g := glue h h
-  refine ⟨{ tm := iterTM h.tm g
-            inputAlphabet := h.inputAlphabet
-            outputAlphabet := h.outputAlphabet
-            time := C 4 * Polynomial.X + C 2 + (Polynomial.X + 1) *
-              (h.time.comp p + C 4 * p + C 3)
-            outputsFun := fun s => Classical.choice ?_ }⟩
-  let a := inp h s
-  have ha : a.length = (bitEncode s).length := by simp only [a, inp, List.length_map]
-  have hcopy := cnt_loop g a h.tm.initialState none (initList h.tm a).stk [] []
-    (initList_stk_self _)
-  rw [update_initList_stk] at hcopy
-  have hrestore := rst_loop g (a.reverse ++ []) h.tm.initialState none (fun _ => [])
-    (a.reverse ++ [])
-  have hrestored : (a.reverse ++ []).reverse ++
-      (fun _ => ([] : List (TM2Composition.X h.tm))) h.tm.k₀ = a := by simp
-  rw [hrestored, update_nil_eq_initList] at hrestore
-  obtain ⟨t, ht, hrun⟩ := run_loop h (p.eval (bitEncode s).length)
-    (bitEncode s).length s (a.reverse ++ []) (by simpa using ha) (hsize s)
-  refine ⟨⟨⟨t + (2 * (a.reverse ++ []).length + 1) + (2 * a.length + 1), ?_⟩, ?_⟩⟩
-  · change (flip bind (iterTM h.tm g).step)^[_]
-      (some (initList (iterTM h.tm g) a)) =
-        some (haltList (iterTM h.tm g) (out h (runSteps step s)))
-    rw [initList_iterTM (M := h.tm) g a, haltList_iterTM (M := h.tm) g (out h (runSteps step s))]
-    change (flip bind (TM2.step (prog h.tm g)))^[_] _ = _
-    erw [iterate_add_apply (flip bind (TM2.step (prog h.tm g))),
-      iterate_add_apply (flip bind (TM2.step (prog h.tm g))), hcopy, hrestore]
-    exact hrun
-  · simp only [eval_add, eval_mul, eval_C, eval_X, eval_one, eval_comp,
-      List.length_append, List.length_reverse, List.length_nil, Nat.add_zero, ha]
-    change t ≤ ((bitEncode s).length + 1) *
-      (h.time.eval (p.eval (bitEncode s).length) + 4 * p.eval (bitEncode s).length + 3) at ht
-    omega
-
 private theorem polyControlledSteps {step : Bits → Bits} (hp : IsPolyTime step)
     (p : Polynomial ℕ)
     (hcontrol : ∀ s, (firstFrame (step s)).length ≤ (firstFrame s).length)
@@ -326,7 +284,7 @@ private theorem polyControlledSteps {step : Bits → Bits} (hp : IsPolyTime step
       have hm := TM2Composition.eval_mono p ih.1
       rw [Nat.succ_mul]
       exact ⟨hc, by omega⟩
-  refine polyRunSteps hp (Polynomial.X + (Polynomial.X + 1) *
+  refine hp.iterate_of_length_bound (Polynomial.X + (Polynomial.X + 1) *
     (Polynomial.C 3 * p)) fun s i hi => ?_
   simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
     Polynomial.eval_X, Polynomial.eval_one]
@@ -722,20 +680,6 @@ private theorem packedGraph_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
   rw [scan_unary graphStep none _ rfl, delimit_unary]
   simp [scan, graphStep, h, List.append_assoc]
 
-private theorem polyFramedLength : IsPolyTime (fun x : Bits => delimit (bitEncode x.length)) := by
-  open Cslib.Complexity Cslib.Complexity.Karp in
-  open Cslib.Complexity.PolynomialEncoding Turing Function TM2Program in
-  let c := UnaryNat.component true
-  apply Host.isPolyTime_reduction (c := c) (cX := EmitSS.K.A) (cO := EmitSS.K.O)
-    (gX := fun _ => EmitSS.U) (start := .emit .hv) (done := .done) (Equiv.refl Bool)
-    _ (Polynomial.C 708 * Polynomial.X + Polynomial.C 304) rfl
-  intro x
-  let s := update (fun k : EmitSS.K => ([] : List (EmitSS.Γ k))) .A (x.map fun _ => EmitSS.U)
-  obtain ⟨out, hr, ho, _⟩ := UnaryNat.run_framed x.length [] false s
-    (by simp [s, cnt]) (by simp [s]) (by simp [s]) (by simp [s])
-  exact ⟨false, out, by simpa [c, s, UnaryNat.component] using hr,
-    by change out .O = List.map id _; simpa using ho⟩
-
 private def zeroRowBits (x : Bits) : Bits :=
   x.flatMap fun _ => delimit (bitEncode ((0, 0) : EncInt))
 
@@ -829,13 +773,9 @@ private def matrixEncode (s : Bits) : Bits :=
   delimit (bitEncode (firstFrame s).length) ++
     (delimit (matrixBits s) ++ bitEncode (budgetUnary s).length)
 
-private theorem polyMatrixEncode : IsPolyTime matrixEncode := by
-  have hraw : IsPolyTime (fun x : Bits => bitEncode x.length) := by
-    convert polyFramedLength.comp polyFirstFrame using 1
-    funext x
-    simp
-  exact polyAppend (polyFirstFrame.comp polyFramedLength)
-    (polyPack polyMatrixBits (polyBudgetUnary.comp hraw))
+private theorem polyMatrixEncode : IsPolyTime matrixEncode :=
+  polyPack (polyFirstFrame.comp polyLength)
+    (polyPack polyMatrixBits (polyBudgetUnary.comp polyLength))
 
 private theorem matrixEncode_graph (n : ℕ) (es : List (ℕ × ℕ)) :
     matrixEncode (packedGraph (encodeE n es)) = bitEncode (instanceOfGraph n es) := by

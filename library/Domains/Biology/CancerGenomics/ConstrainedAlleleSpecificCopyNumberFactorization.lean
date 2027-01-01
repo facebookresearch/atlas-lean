@@ -140,12 +140,6 @@ private def mixtureOf [NeZero n] (q : (Fin m → Fin n → ℕ) × (Fin m → Fi
       nonneg := fun i => by simpa using (hw p).1 i
       total := by simpa [Finsupp.sum_fintype] using (hw p).2 }
 
-private theorem mixtureOf_weights [NeZero n] (q : (Fin m → Fin n → ℕ) × (Fin m → Fin n → ℕ))
-    (w : Fin k → Fin n → ℝ) (hq : ∀ s, q.1 s 0 = 1 ∧ q.2 s 0 = 1)
-    (hw : ∀ p, (∀ i, 0 ≤ w p i) ∧ ∑ i, w p i = 1) (p : Fin k) (i : Fin n) :
-    ((mixtureOf q w hq hw).u p).weights i = w p i :=
-  rfl
-
 private theorem dcacfObjective_eq_objAt (ℓ : Fin m → ℕ) (FA FB : Matrix (Fin m) (Fin k) ℝ)
     (X : CopyNumberMixture (Fin m) (Fin n) (Fin k)) :
     dcacfObjective ℓ FA FB X = objAt ℓ FA FB (X.a, X.b) (fun p i => (X.u p).weights i) :=

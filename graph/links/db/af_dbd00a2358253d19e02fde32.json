@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/approximation-hardness-of-classical-problems/algorithm.md"}], "id": "af_dbd00a2358253d19e02fde32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.TheoryOfComputation.JohnsonsAlgorithmMaxSAT.algorithm"}}]}

@@ -16,7 +16,7 @@
 - [Condition (etar) on Jacobi symbols of $M_n$](mersenne-eta-condition.md)
 - [Condition (etar) for the seed $37$](mersenne-eta-condition-37.md)
 - [Infinitely many acceptable seeds with the same odd squarefree parts](infinite-acceptable-seeds-same-parts.md)
-- [Order of $2$ modulo a product of coprime odd numbers](order-of-two-mul-coprime.md)
+- [Order of $2$ modulo a product of coprime natural numbers](order-of-two-mul-coprime.md)
 - [A zero Legendre symbol forces $\gcd(n, \Omega) > 1$](one-lt-gcd-mersenne-omega-of-legendre-sy.md)
 - [Condition (etar) fails for some reduced residue when $s_1^- \equiv 3 \pmod 4$](exists-not-mersenne-eta-condition-of-min.md)
 - [Condition (etar) fails for some reduced residue when $s_1^+ \equiv 1 \pmod 4$](exists-not-mersenne-eta-condition-of-plu.md)

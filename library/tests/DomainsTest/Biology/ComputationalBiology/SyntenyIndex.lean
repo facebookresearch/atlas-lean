@@ -67,7 +67,7 @@ example (Ω : Type*) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
     rw [hthr]
     norm_num
   have hthm := synteny_lowTail_le (Ω := Ω) (μ := μ) 3 10 4 (Real.exp (-3)) Z
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) hδ0 hδ1
+    (by norm_num) (by norm_num) hδ0 hδ1
     h_indep hmeas hZ hmean
   obtain ⟨hc1, hc2, hc3, hc4⟩ := hthm
   have h5 : (-Real.log (Real.exp (-3))) / (4 * (1 - singularProb 4 10) ^ 2) ≤

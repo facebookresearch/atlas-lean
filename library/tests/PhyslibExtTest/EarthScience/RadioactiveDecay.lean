@@ -39,11 +39,11 @@ example (t : ℝ) : HasDerivAt (fun t : ℝ => 10 * Real.exp (-(1/2) * t))
 example : (10 : ℝ) * Real.exp (-(1/2) * (Real.log 2 / (1/2))) = 10 / 2 :=
   EarthScience.decay_halfLife_value (1/2) 10 (by norm_num)
 
-/-- Numeric half-life uniqueness: `t ≥ 0` with `N(t) = 5` is the half-life. -/
-example (t : ℝ) (ht : 0 ≤ t)
+/-- Numeric half-life uniqueness: any real `t` with `N(t) = 5` is the half-life. -/
+example (t : ℝ)
     (h : (10 : ℝ) * Real.exp (-(1/2) * t) = 10 / 2) :
     t = Real.log 2 / (1/2) :=
-  EarthScience.decay_halfLife_unique (1/2) 10 t (by norm_num) (by norm_num) ht h
+  EarthScience.decay_halfLife_unique (1/2) 10 t (by norm_num) (by norm_num) h
 
 /-- Boundary case `t = 0`: the inventory is the initial inventory. -/
 example : (10 : ℝ) * Real.exp (-(1/2) * 0) = 10 := by

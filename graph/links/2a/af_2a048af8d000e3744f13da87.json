@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/supergenome-coordinate-systems/color-degree-bounds.md"}], "id": "af_2a048af8d000e3744f13da87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.SupergenomeGraph.colorDegreeBounds"}}]}

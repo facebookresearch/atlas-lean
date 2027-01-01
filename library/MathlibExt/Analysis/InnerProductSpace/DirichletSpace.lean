@@ -89,16 +89,23 @@ open Filter Topology Set
 open scoped _root_.lp _root_.InnerProduct _root_.InnerProductSpace ENNReal
 open scoped ComplexInnerProductSpace
 
-/-- In a topological field `𝕜`, removing the shift from a logarithm-type series:
+/-- In a division ring `𝕜` with a topology making multiplication continuous
+(e.g. a topological field), removing the shift from a logarithm-type series:
 if `∑' n, x^(n+1) / (n + 1)` sums to `s` and `x ≠ 0`, then `∑' n, xⁿ / (n + 1)`
 sums to `s / x`. -/
-private theorem hasSum_div_succ_pow_of_hasSum_shift {𝕜 : Type*} [Field 𝕜]
-    [TopologicalSpace 𝕜] [IsTopologicalRing 𝕜] {x s : 𝕜} (hx : x ≠ 0)
+private theorem hasSum_div_succ_pow_of_hasSum_shift {𝕜 : Type*} [DivisionRing 𝕜]
+    [TopologicalSpace 𝕜] [ContinuousMul 𝕜] {x s : 𝕜} (hx : x ≠ 0)
     (h : HasSum (fun n : ℕ => x ^ (n + 1) / ((n : 𝕜) + 1)) s) :
     HasSum (fun n : ℕ => x ^ n / ((n : 𝕜) + 1)) (s / x) := by
-  apply (h.div_const x).congr_fun
-  intro n
-  rw [pow_succ, ← div_mul_eq_mul_div₀, mul_div_cancel_right₀ _ hx]
+  have h' : HasSum (fun n : ℕ => x ^ (n + 1) / ((n : 𝕜) + 1) * x⁻¹) (s * x⁻¹) :=
+    h.map (AddMonoidHom.mulRight x⁻¹) (continuous_id.mul continuous_const)
+  rw [div_eq_mul_inv s x]
+  refine h'.congr_fun fun n => ?_
+  have hc : Commute x ((n : 𝕜) + 1)⁻¹ :=
+    (((Nat.cast_commute n x).symm).add_right (Commute.one_right x)).inv_right₀
+  symm
+  rw [div_eq_mul_inv, div_eq_mul_inv, pow_succ, mul_assoc (x ^ n) x, hc.eq, mul_assoc,
+    mul_assoc, mul_inv_cancel₀ hx, mul_one]
 
 /-- The power series `∑' n, rⁿ / (n + 1)` sums to `-log (1 - r) / r`
 for `0 < r < 1`: factor `1 / r` out of the logarithm series. -/

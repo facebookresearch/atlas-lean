@@ -174,13 +174,6 @@ theorem HasNonzeroArtinEulerProduct.ne_zero
     (h : HasNonzeroArtinEulerProduct ρ localData s z) : z ≠ 0 :=
   h.2
 
-theorem artinEulerProductOfLocalData_eq_of_hasNonzeroProd
-    (ρ : Representation ℂ G V) [Module.Free ℂ V] [Module.Finite ℂ V]
-    (localData : Nat.Primes → ArtinLocalDatum G) (s z : ℂ)
-    (h : HasNonzeroArtinEulerProduct ρ localData s z) :
-    artinEulerProductOfLocalData ρ localData s = z :=
-  h.hasArtinEulerProduct.tprod_eq
-
 @[simp]
 theorem artinLocalFactorRaw_zero (ρ : Representation ℂ G V)
     [Module.Free ℂ V] [Module.Finite ℂ V] (p : Nat.Primes)

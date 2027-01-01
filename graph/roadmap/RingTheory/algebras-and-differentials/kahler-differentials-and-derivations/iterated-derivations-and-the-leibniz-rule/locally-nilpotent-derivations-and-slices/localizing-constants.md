@@ -10,17 +10,18 @@ Let $B$ be a finitely generated commutative domain over a field $k$ of character
 - [Field](../../../../../Algebra/rings-and-fields/field.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../../Algebra/rings-and-fields/domain.md)
 - [Finitely generated algebra](../../../generators-and-presentations-of-algebras/finitely-generated-algebra.md)
+- [A relative derivation with values in a semimodule](../../differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/relative-derivation.md)
 - [Local nilpotence of a derivation](local-nilpotence.md)
 - [Subring containing the identity](../../../../../Algebra/rings-and-fields/subring-with-identity.md)
 
 ## Proof depends on
 
+- [A relative derivation with values in a semimodule](../../differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/relative-derivation.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../../Algebra/modules/module-localization.md)
+- [A localized linear map acts on numerators](localized-linear-map-on-fractions.md)
 - [Local nilpotence of a derivation](local-nilpotence.md)
-
-## Expansion
-
-The proof requires the formula for differentiating fractions with constant denominator and the criterion for a fraction to vanish. The multiplicative set is contained in the kernel.
+- [When a fraction vanishes in a localization](zero-fraction-criterion.md)
+- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../../Algebra/rings-and-fields/domain.md)
 
 ## Sources
 

@@ -22,3 +22,4 @@ attitude with reaction wheels, and mission resource ledgers.
 - [Aerospace engineering curriculum: aeronautics and astronautics](aerospace-curriculum.md)
 - [Convex trajectory optimization and spacecraft guidance](convex-trajectory-optimization-and-guidance/README.md)
 - [Spacecraft attitude dynamics, topological obstructions, and momentum-exchange control](spacecraft-attitude-dynamics-and-control/README.md)
+- [Control moment gyroscopes](control-moment-gyroscopes/README.md)

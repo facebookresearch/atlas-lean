@@ -293,6 +293,14 @@ end squareful_two_pow_omega_LSeries_eq_zeta_quotient_fifteen
 open squareful_two_pow_omega_LSeries_eq_zeta_quotient_fifteen
 
 open Classical in
+/-- The squareful `2 ^ ω(n)` series converges absolutely for `1 / 2 < re s`. -/
+public lemma SquarefulTwoPowOmegaAsymptotic.Internal.summable_fC {s : ℂ} (hs : 1 / 2 < s.re) :
+    LSeriesSummable (fun n => if Nat.IsKFull 2 n then
+      (2 : ℂ) ^ ArithmeticFunction.cardDistinctFactors n else 0) s := by
+  simp_rw [← squareful_coeff]
+  exact squareful_summable hs
+
+open Classical in
 /-- **Coarse zeta factorization of the squareful $2^{\omega(n)}$ Dirichlet series.** Let
 $\omega(n)$ be the number of distinct prime factors of $n$, call $n$ squareful when $n \ne 0$ and
 $p^2 \mid n$ for every prime $p \mid n$ (that is, $n$ is $2$-full), and let

@@ -128,12 +128,8 @@ private lemma regular_fixture (s : Set (Fin 2)) (hfirst : {j | j.val < 1} ⊆ s)
 -- Client: the theorem recovers an attained optimum on the new boundary with all hypotheses.
 example : ∃ x ∈ feasible (Iic (1 : Fin 2)), IsMaxOn (· 0) (feasible (Iic (1 : Fin 2))) x ∧
     x 0 = 1 := by
-  have hnormal (j : Fin 2) : (fun _ : Fin 1 => (1 : ℝ)) ≠ 0 := by
-    intro he
-    have := congrFun he 0
-    norm_num at this
   have result := dot_product_eq_of_violated_constraint (fun _ _ => 1) bound (fun _ => 1)
-    (i := 1) (by decide) hnormal (point 2)
+    (i := 1) (by decide) (point 2)
   simp only [dot_one] at result
   obtain ⟨x, hx, hmax, htight, _⟩ :=
     result regular_fixture old_endpoint.1 old_endpoint.2.1 (by norm_num [bound, point])

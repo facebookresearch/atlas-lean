@@ -17,5 +17,7 @@ Models of the circadian pacemaker: phase models of coupled clock neurons in the 
 - [First return to a Poincaré section](is-first-return.md)
 - [Stable fixed point of a circle map](stable-fixed-point.md)
 - [Entrainment map of a forced circadian oscillator](entrainment-map-of-a-forced-circadian-oscillator.md)
+- [Processed light in macroscopic circadian clocks](processed-light.md)
+- [First order parameter of the macroscopic circadian clock](first-order-parameter.md)
 - [Macroscopic model of the human circadian clock](macroscopic-model-of-the-human-circadian-clock.md)
 - [Two-population macroscopic model of the human circadian clock](two-population-macroscopic-model-of-the-human-circadian-clock.md)

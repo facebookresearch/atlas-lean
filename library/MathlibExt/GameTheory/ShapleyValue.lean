@@ -13,6 +13,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Module.LinearMap.Basic
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Card
+import Mathlib.Data.Finset.Interval
 import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -230,57 +231,16 @@ private theorem inner_mobius_sum (S R : Finset Player) (hR : R ∈ S.powerset) :
     ∑ T ∈ S.powerset.filter (fun T => R ⊆ T), (-1 : ℝ) ^ (T.card - R.card)
       = (if R = S then 1 else 0) := by
   have hRS : R ⊆ S := Finset.mem_powerset.mp hR
-  have hsum : ∑ T ∈ S.powerset.filter (fun T => R ⊆ T), (-1 : ℝ) ^ (T.card - R.card)
-      = ∑ U ∈ (S \ R).powerset, (-1 : ℝ) ^ U.card := by
-    apply Finset.sum_bij (fun T _ => T \ R)
-    · intro T hT
-      show T \ R ∈ (S \ R).powerset
-      rw [Finset.mem_filter] at hT
-      rw [Finset.mem_powerset]
-      exact Finset.sdiff_subset_sdiff (Finset.mem_powerset.mp hT.1) (fun _ h => h)
-    · intro T₁ hT₁ T₂ hT₂ hEq
-      rw [Finset.mem_filter] at hT₁ hT₂
-      change T₁ \ R = T₂ \ R at hEq
-      have e1 := Finset.sdiff_union_of_subset hT₁.2
-      have e2 := Finset.sdiff_union_of_subset hT₂.2
-      rw [← e1, ← e2, hEq]
-    · intro U hU
-      rw [Finset.mem_powerset] at hU
-      refine ⟨U ∪ R, ?_, ?_⟩
-      · rw [Finset.mem_filter, Finset.mem_powerset]
-        constructor
-        · exact Finset.union_subset (fun x hx => Finset.sdiff_subset (hU hx)) hRS
-        · exact Finset.subset_union_right
-      · show (U ∪ R) \ R = U
-        ext x
-        simp only [Finset.mem_sdiff, Finset.mem_union]
-        have hxR : x ∈ U → x ∉ R := by
-          intro hxU
-          have hxSR := hU hxU
-          rw [Finset.mem_sdiff] at hxSR
-          exact hxSR.2
-        constructor
-        · rintro ⟨hU | hR, hnR⟩
-          · exact hU
-          · exact absurd hR hnR
-        · intro hxU
-          exact ⟨Or.inl hxU, hxR hxU⟩
-    · intro T hT
-      rw [Finset.mem_filter] at hT
-      show (-1 : ℝ) ^ (T.card - R.card) = (-1 : ℝ) ^ (T \ R).card
-      rw [Finset.card_sdiff_of_subset hT.2]
-  have hcard :
-      ∑ U ∈ (S \ R).powerset, (-1 : ℝ) ^ U.card = if S \ R = ∅ then 1 else 0 := by
-    exact_mod_cast Finset.sum_powerset_neg_one_pow_card (x := S \ R)
-  rw [hsum, hcard]
-  have hiff : (S \ R = ∅) ↔ (R = S) := by
-    constructor
-    · intro h
-      exact subset_antisymm hRS (Finset.sdiff_eq_empty_iff_subset.mp h)
-    · intro h
-      subst h
-      exact Finset.sdiff_self R
-  simp only [hiff]
+  have hdisj : ∀ U ∈ (S \ R).powerset, Disjoint R U := fun U hU =>
+    Finset.disjoint_of_subset_right (Finset.mem_powerset.mp hU) Finset.disjoint_sdiff
+  rw [← Finset.Icc_eq_filter_powerset, Finset.Icc_eq_image_powerset hRS, Finset.sum_image
+    fun U hU V hV h => by rw [← Finset.union_sdiff_cancel_left (hdisj U hU), h,
+      Finset.union_sdiff_cancel_left (hdisj V hV)],
+    Finset.sum_congr rfl fun U hU => by
+      rw [Finset.card_union_of_disjoint (hdisj U hU), Nat.add_sub_cancel_left]]
+  have h := congrArg (Int.cast : ℤ → ℝ) (Finset.sum_powerset_neg_one_pow_card (x := S \ R))
+  push_cast at h
+  simpa [Finset.sdiff_eq_empty_iff_subset, hRS.ge_iff_eq] using h
 
 omit [DecidableEq Player] [Fintype Player] in
 /-- **Möbius inversion on the subset lattice.** The worth of a finite coalition `S` is the sum of

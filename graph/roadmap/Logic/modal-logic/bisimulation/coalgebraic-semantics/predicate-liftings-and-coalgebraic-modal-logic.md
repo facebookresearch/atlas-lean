@@ -26,13 +26,16 @@ A set of liftings is *separating* when every element $t \in TX$ is determined by
 
 ## Proof depends on
 
-None.
+- [Image containment and preimages](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/characterising-the-range-of-a-function/image-containment-and-preimages.md): naturality of the box lifting on the covariant powerset functor.
 
 ## Expansion
 
-For axiomatizations, see [rank-one modal axioms](rank-one-modal-axiom.md), [one-step semantics](one-step-semantics.md), [one-step soundness](one-step-soundness.md), and [strong one-step completeness over finite sets](strong-one-step-completeness-finite.md). The one-step definitions take $U_X=TX$ and assign the atom $L(A_1,\ldots,A_n)$ the truth set $[\![L]\!]_X(A_1,\ldots,A_n)$.
-
-Separate naturality checks remain for the box lifting on the covariant powerset functor, the graded threshold liftings on the infinite multiset functor, and the probability threshold liftings on the finitely supported distribution functor.
+- [Rank-one modal axiom](rank-one-modal-axiom.md)
+- [One-step semantics](one-step-semantics.md)
+- [One-step soundness](one-step-soundness.md)
+- [Strong one-step completeness over finite sets](strong-one-step-completeness-finite.md)
+- Naturality of graded threshold liftings on the infinite multiset functor
+- Naturality of probability threshold liftings on finitely supported distributions
 
 ## Sources
 

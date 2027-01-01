@@ -70,7 +70,7 @@ private theorem grid_mem (P : List EncodedPoint) (u v : Fin P.length) :
       (hypercubicLattice 2).Adj (site (P.get u)) (site (P.get v)) := by
   simp [gridEdges, List.mem_flatMap, List.mem_filter, List.mem_map, u.isLt, v.isLt]
 
-private theorem graph_adj (P : List EncodedPoint) (k : ℕ) (u v : Fin P.length) :
+public theorem graph_adj (P : List EncodedPoint) (k : ℕ) (u v : Fin P.length) :
     (DominatingSet.Graph (toDominatingSetInstance (P, k))).Adj u v ↔
       (hypercubicLattice 2).Adj (site (P.get u)) (site (P.get v)) := by
   change (Cslib.Complexity.Karp.edgeGraph P.length (gridEdges P)).Adj u v ↔ _

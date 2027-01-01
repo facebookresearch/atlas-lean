@@ -23,4 +23,4 @@ For $k = 1$ this reads $|\partial_i u(x)| \le \frac{n}{r} \max_{\overline{B}_r(x
 
 ## Sources
 
-- J. K. Hunter, *Notes on Partial Differential Equations*, lecture notes, University of California, Davis (revised 2014), Theorem 2.7 (the case $k = 1$) and Theorem 2.9, §2.2, p. 23, [author's copy](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf).
+- J. K. Hunter, *Notes on Partial Differential Equations*, lecture notes, University of California, Davis (revised 2014), Theorem 2.7 (the case $k = 1$) and Theorem 2.9, §2.2, p. 23.

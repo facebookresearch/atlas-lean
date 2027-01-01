@@ -316,8 +316,8 @@ Boltzmann factor, Eq. (11.17). The closed form `L`, its properties and the cubic
 exact evaluation of the same average, by direct integration, and are not in that section; the
 function is named after P. Langevin, *Sur la théorie du magnétisme*, J. Phys. Théor. Appl. 4 (1905),
 678–693, which was cited for attribution and not consulted. -/
-public theorem langevin_orientation_polarization {N p₀ k T ε₀ : ℝ} (hN : 0 < N)
-    (hp : 0 < p₀) (hk : 0 < k) (hT : 0 < T) (hε : 0 < ε₀) :
+public theorem langevin_orientation_polarization {N p₀ k T ε₀ : ℝ}
+    (hk : 0 < k) (hT : 0 < T) (hε : 0 < ε₀) :
     let L : ℝ → ℝ := fun x => if x = 0 then 0 else cosh x / sinh x - 1 / x
     let avg : ℝ → ℝ := fun E =>
       (∫ θ in (0 : ℝ)..π, cos θ * exp (p₀ * E / (k * T) * cos θ) * sin θ) /

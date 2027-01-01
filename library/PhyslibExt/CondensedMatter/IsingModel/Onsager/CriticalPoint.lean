@@ -32,7 +32,7 @@ critical point `β_c = ½ log (1 + √2)`.
 - `ons_betaC` : the critical inverse temperature
 - `ons_gInt_min` : for `β ≥ 0` the integrand is minimal at `k = 0`
 - `ons_betaC_sinh` : `sinh 2β_c = 1`
-- `ons_betaC_unique` : `β_c` is the only positive solution of `sinh 2β = 1`
+- `ons_betaC_unique` : `β_c` is the unique real solution of `sinh 2β = 1`
 
 ## iii. Table of contents
 
@@ -121,9 +121,9 @@ lemma ons_betaC_pos : 0 < ons_betaC := by
   have hlog : 0 < Real.log (1 + Real.sqrt 2) := Real.log_pos (by linarith)
   linarith
 
-/-- `β_c` is the unique positive inverse temperature with `sinh 2β = 1`, the self-dual point of the
+/-- `β_c` is the unique real number with `sinh 2β = 1`, the self-dual point of the
 Kramers-Wannier duality. -/
-lemma ons_betaC_unique (β : ℝ) (_hβ : 0 < β) :
+lemma ons_betaC_unique (β : ℝ) :
     Real.sinh (2*β) = 1 ↔ β = ons_betaC := by
   constructor
   · intro h

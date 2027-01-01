@@ -526,7 +526,8 @@ theorem tendsto_randomSwitchingRate_atTop {ε m : ℝ} (hm : 0 < m) {μ ν : ℝ
             ∂(μ T) ∂(((ν T).prod (μ T)).map fun p => logRatioFlow m 1 p.2 p.1))) /
         (2 * T)) atTop (𝓝 c) :=
     MathlibExt.Asymptotics.tendsto_div_of_abs_sub_mul_le (C := K)
-      (tendsto_id.const_mul_atTop two_pos) ((eventually_gt_atTop 0).mono key)
+      (tendsto_abs_atTop_atTop.comp (tendsto_id.const_mul_atTop two_pos))
+      ((eventually_gt_atTop 0).mono key)
   have htend : Tendsto (fun T => randomSwitchingRate ε m (μ T) (ν T)) atTop (𝓝 (c - ε)) := by
     refine (hlim.sub_const ε).congr' ?_
     filter_upwards [eventually_gt_atTop 0] with T hT

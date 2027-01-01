@@ -12,10 +12,9 @@ public import CSLibExt.MachineLearning.PACLearning.Occam
 public import Cslib.MachineLearning.PACLearning.VCDimension
 import CSLibExt.MachineLearning.PACLearning.Growth
 import CSLibExt.MachineLearning.PACLearning.RiskBridge
+import CSLibExt.MachineLearning.PACLearning.ShatteringLowerBound
 import MathlibExt.Probability.UniformLaws
 import MathlibExt.Probability.Statistics.Learning.Rademacher
-import MathlibExt.Probability.LearningTheory.NoFreeLunch
-import Mathlib.Probability.UniformOn
 import Mathlib.Data.Nat.Choose.Bounds
 
 /-!
@@ -39,8 +38,8 @@ textbook leaves measurability implicit.
 For the upper bound, index the outputs of a consistent learner by its possible samples. This
 gives a countable class to which the uniform deviation inequality applies. On each sample the
 loss vectors are determined by the traces of `H`, so Sauer–Shelah and Massart bound their
-Rademacher complexity. For the converse, average over all labellings of a finite shattered set
-and all samples drawn uniformly from it.
+Rademacher complexity. The converse is the shattering lower bound
+(`not_isPACLearnable_of_not_hasFiniteVCDim`), which needs no countability.
 
 ## Sources
 
@@ -267,129 +266,13 @@ private theorem pac_of_finite_vc {H : ConceptClass X Bool} (hH : HasFiniteVCDim 
   rw [probReal_compl_eq_one_sub .of_discrete]
   linarith
 
-/-- Enlarge the distinct points of a possibly repeating sample to a list of distinct points.
-A learner can recover its original input by reading the designated positions of this list. -/
-private theorem many_bad_targets {W : Type*} [Fintype W] [DecidableEq W] {m : ℕ}
-    (hW : Fintype.card W = 2 * (m + 1)) (A : Learner W Bool m) (x : Fin m → W) :
-    (Fintype.card (W → Bool) : ℝ) / 7 ≤
-      ∑ f : W → Bool, if (1 / 8 : ℝ) <
-        ((Finset.univ.filter fun w => A (sampleOf x f) w ≠ f w).card : ℝ) / Fintype.card W
-        then (1 : ℝ) else 0 := by
-  classical
-  let s := Finset.univ.image x
-  have hs : s.card ≤ m := by simpa [s] using (Finset.card_image_le (s := Finset.univ) (f := x))
-  obtain ⟨t, hst, _, ht⟩ := Finset.exists_subsuperset_card_eq (Finset.subset_univ s)
-    (show s.card ≤ m + 1 by omega) (show m + 1 ≤ Finset.univ.card (α := W) by
-      rw [Finset.card_univ, hW]; omega)
-  let e := (Finset.equivFinOfCardEq ht).symm
-  let y (i : Fin (m + 1)) : W := e i
-  let j (k : Fin m) := e.symm ⟨x k, hst (Finset.mem_image_of_mem _ (Finset.mem_univ _))⟩
-  have hj (k) : y (j k) = x k := by simp [y, j]
-  let B : Learner W Bool (m + 1) := fun S => A (S ∘ j)
-  have hB (f : W → Bool) : B (sampleOf y f) = A (sampleOf x f) := by
-    unfold B
-    congr 1
-    funext k
-    simp [sampleOf, hj]
-  have hl := nfl_tail B y (Subtype.val_injective.comp e.injective) hW (Nat.succ_pos m)
-  rw [Finset.sum_boole]
-  have hc : Fintype.card (W → Bool) = 2 ^ Fintype.card W := by simp [Fintype.card_pi]
-  rw [hc, Nat.cast_pow, Nat.cast_ofNat, div_eq_inv_mul]
-  refine le_trans (by simpa only [one_div] using hl) (Nat.cast_le.mpr (Finset.card_le_card ?_))
-  intro f hf
-  have herr := (Finset.mem_filter.mp hf).2
-  rw [hB] at herr
-  simp only [one_div]
-  refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, herr.trans_le ?_⟩
-  gcongr
-  exact Finset.card_le_card (fun w hw => Finset.mem_filter.mpr
-    ⟨Finset.mem_univ _, (Finset.mem_filter.mp hw).2.2⟩)
-
-private theorem uniform_real {W : Type*} [MeasurableSpace W] [Fintype W]
-    [MeasurableSingletonClass W] (p : W → Prop) [DecidablePred p] :
-    (uniformOn Set.univ).real {w | p w} =
-      ((Finset.univ.filter p).card : ℝ) / Fintype.card W := by
-  have hs : {w | p w} = (Finset.univ.filter p : Finset W) := by ext; simp
-  rw [measureReal_def, uniformOn_univ, hs, Measure.count_apply_finset]
-  simp
-
+omit [Countable X] in
+-- The converse, from the shattering lower bound: a class that is PAC learnable over its realizable
+-- laws has finite VC dimension.
 private theorem finite_vc_of_pac {H : ConceptClass X Bool}
     (hH : IsPACLearnable H (realizableFamily H)) : HasFiniteVCDim H := by
-  classical
-  let q : Set.Ioo (0 : NNReal) 1 := ⟨1 / 8, by constructor <;> norm_num⟩
-  obtain ⟨m, A, hA⟩ := hH q q
-  apply hasFiniteVCDim_iff.mpr
-  refine ⟨2 * (m + 1), fun U hU => ?_⟩
-  by_contra! hsize
-  obtain ⟨W, hWU, hW⟩ := Finset.exists_subset_card_eq hsize.le
-  have hsh := hU.subset (Finset.coe_subset.mpr hWU)
-  have hcard : Fintype.card W = 2 * (m + 1) := by simpa using hW
-  have : Nonempty W := Fintype.card_pos_iff.mp (by omega)
-  let μ : Measure W := uniformOn Set.univ
-  let L : Learner W Bool m := fun S w => A (fun k => ((S k).1.val, (S k).2)) w.val
-  let bad (f : W → Bool) (x : Fin m → W) : Prop :=
-    (1 / 8 : ℝ) < ((Finset.univ.filter fun w => L (sampleOf x f) w ≠ f w).card : ℝ) /
-      Fintype.card W
-  have hupper (f : W → Bool) : (∑ x : Fin m → W, if bad f x then (1 : ℝ) else 0) ≤
-      Fintype.card (Fin m → W) / 8 := by
-    let label (w : W) : X × Bool := (w.val, f w)
-    let D := μ.map label
-    have hmap : MeasurePreserving label μ D := ⟨.of_discrete, rfl⟩
-    have : IsProbabilityMeasure μ := inferInstanceAs (IsProbabilityMeasure (uniformOn Set.univ))
-    have : IsProbabilityMeasure D := inferInstanceAs (IsProbabilityMeasure (μ.map label))
-    have hrisk (h : X → Bool) : (error D h).toReal =
-        ((Finset.univ.filter fun w : W => h w ≠ f w).card : ℝ) / Fintype.card W := by
-      change (D {p | h p.1 ≠ p.2}).toReal = _
-      rw [← hmap.measure_preimage (MeasurableSet.of_discrete.nullMeasurableSet)]
-      exact uniform_real _
-    have hreal : D ∈ realizableFamily H := by
-      obtain ⟨c, hc, hp⟩ := hsh (Subtype.val '' {w | f w = true})
-        (fun z ⟨w, _, hw⟩ => hw ▸ w.property)
-      have hcf (w : W) : c w = f w := by
-        have he := Set.ext_iff.mp hp w.val
-        apply Bool.eq_iff_iff.mpr
-        constructor
-        · intro hc
-          obtain ⟨z, hz, heq⟩ := he.mp ⟨hc, w.property⟩
-          exact Subtype.val_injective heq ▸ hz
-        · exact fun hf => (he.mpr ⟨w, hf, rfl⟩).1
-      refine ⟨c, hc, ?_⟩
-      change D {p | c p.1 ≠ p.2} = 0
-      rw [← hmap.measure_preimage MeasurableSet.of_discrete.nullMeasurableSet]
-      simp [label, Set.preimage, hcf]
-    let B := {S : LabeledSample X Bool m | (q.val : ℝ≥0∞) < error D (A S)}
-    have hp := hA D hreal
-    rw [optimalError_eq_zero_of_mem_realizableFamily hreal, zero_add] at hp
-    have hpi := measurePreserving_pi (fun _ : Fin m => μ) (fun _ => D) (fun _ => hmap)
-    have hpre : (fun (x : Fin m → W) i => label (x i)) ⁻¹' B = {x | bad f x} := by
-      ext x
-      change (q.val : ℝ≥0∞) < error D _ ↔ _
-      have ht : error D (A (fun i => label (x i))) ≠ ⊤ := measure_ne_top D _
-      rw [← ENNReal.toReal_lt_toReal ENNReal.coe_ne_top ht, hrisk]
-      change (q.val : ℝ≥0∞).toReal < _ ↔ (1 / 8 : ℝ) < _
-      rw [show (q.val : ℝ≥0∞).toReal = 1 / 8 by norm_num [q]]
-      congr!
-    change (Measure.pi fun _ : Fin m => D) B ≤ _ at hp
-    rw [← hpi.measure_preimage MeasurableSet.of_discrete.nullMeasurableSet] at hp
-    change (Measure.pi fun _ : Fin m => μ) ((fun x i => label (x i)) ⁻¹' B) ≤ _ at hp
-    rw [hpre] at hp
-    have hprod : (Measure.pi fun _ : Fin m => μ) = uniformOn Set.univ := by
-      simpa [μ] using (uniformOn_pi (f := fun _ : Fin m => (Set.univ : Set W))).symm
-    rw [hprod] at hp
-    have hpr := ENNReal.toReal_mono ENNReal.coe_ne_top hp
-    change (uniformOn Set.univ).real {x | bad f x} ≤ (q.val : ℝ) at hpr
-    rw [uniform_real] at hpr
-    rw [Finset.sum_boole]
-    have hp' := (div_le_iff₀ (show (0 : ℝ) < Fintype.card (Fin m → W) by positivity)).mp hpr
-    simpa [q, div_eq_mul_inv, mul_comm] using hp'
-  have hlower (x : Fin m → W) : (Fintype.card (W → Bool) : ℝ) / 7 ≤
-      ∑ f : W → Bool, if bad f x then (1 : ℝ) else 0 := many_bad_targets hcard L x
-  have ht := (Finset.sum_le_sum (s := Finset.univ) (fun x _ => hlower x)).trans
-    ((Finset.sum_comm ..).le.trans (Finset.sum_le_sum (s := Finset.univ) (fun f _ => hupper f)))
-  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at ht
-  have hpos : 0 < (Fintype.card (Fin m → W) : ℝ) * (Fintype.card (W → Bool) : ℝ) := by
-    positivity
-  linarith
+  by_contra h
+  exact not_isPACLearnable_of_not_hasFiniteVCDim h hH
 
 end isPACLearnable_realizableFamily_iff_hasFiniteVCDim
 

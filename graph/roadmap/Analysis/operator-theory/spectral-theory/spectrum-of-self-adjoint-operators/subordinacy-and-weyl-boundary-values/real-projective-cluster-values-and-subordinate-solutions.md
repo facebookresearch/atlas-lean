@@ -15,10 +15,8 @@ A zero denominator means the projective point at infinity. This is a subsequence
 ## Proof depends on
 
 - [Two-sided estimate at the matching norm scale](two-sided-estimate-at-the-matching-norm-scale.md): for the real direction represented by $s_\beta$, match the heights using the norms of $s_\beta,c_\beta$. Along these heights, a norm ratio tending to zero is equivalent to $|m_\beta|$ tending to infinity; the angle change then gives the corresponding cluster value of $m_\alpha$.
-
-## Expansion
-
-Attach the reduction to a real solution direction and the fractional-linear angle change (9.72) used in Lemma 9.24; the endpoint quotient for the fixed angle is (9.52).
+- [Boundary-angle representatives of real solution lines](boundary-angle-representatives-of-real-solution-lines.md): choose $\beta$ so that the real solution line under consideration is represented by $s_\beta$, whose endpoint quotient in the $\beta$ coordinate is infinity.
+- [Weyl coefficients under a change of boundary angle](weyl-coefficients-under-a-change-of-boundary-angle.md): transport the infinite limit from the matching-scale estimate to the fixed $\alpha$ coordinate. Conversely, a real projective cluster value in the $\alpha$ coordinate specifies a real solution line by the endpoint quotient; in the angle representing that line, the inverse change gives an infinite limit along the same sequence.
 
 ## Sources
 

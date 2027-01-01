@@ -310,11 +310,6 @@ theorem copyFromDecr_entries_size_of_eq_some {κ ν}
     (copyFrom_entries_size_of_eq_some destination source · dst src)
     (fun _ hresult => by cases hresult; rfl) h
 
-theorem copyIncr_entries_size_of_eq_some {κ ν} (slice : SortSlice κ ν) (dst src : Int)
-    (result : CursorResult κ ν) (h : slice.copyIncr? dst src = some result) :
-    result.slice.entries.size = slice.entries.size := by
-  exact copyFromIncr_entries_size_of_eq_some slice slice dst src result h
-
 theorem copyDecr_entries_size_of_eq_some {κ ν} (slice : SortSlice κ ν) (dst src : Int)
     (result : CursorResult κ ν) (h : slice.copyDecr? dst src = some result) :
     result.slice.entries.size = slice.entries.size := by

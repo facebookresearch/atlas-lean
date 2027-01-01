@@ -32,9 +32,9 @@ example : let s : Fin 4 → ZMod 9 := ![0, 1, 4, 7]
 -- A client obtains the prime-level premise from the public unit-pair existence theorem.
 example : ∃ w₁ w₂ : ZMod (3 ^ 2),
     ¬ HasWeightedZeroSumSubseq (squareSet (3 ^ 2)) ![w₁, w₂, 3 * w₁, 3 * w₂] := by
-  obtain ⟨w₁, w₂, hw₁, hw₂, h⟩ := exists_pair_units_avoiding_prime_squareWeights (3 ^ 2)
+  obtain ⟨w₁, w₂, _, _, h⟩ := exists_pair_units_avoiding_prime_squareWeights (3 ^ 2)
     (by decide) (by decide)
   exact ⟨w₁, w₂, by
     simpa only [one_mul, Nat.cast_ofNat] using
       no_squareWeightedSubseq_fourTerm_pattern 3 2 (by decide)
-        (by decide) ⟨1, rfl⟩ w₁ w₂ 1 hw₁ hw₂ isUnit_one (h 3 (by decide) (by decide))⟩
+        (by decide) ⟨1, rfl⟩ w₁ w₂ 1 isUnit_one (h 3 (by decide) (by decide))⟩

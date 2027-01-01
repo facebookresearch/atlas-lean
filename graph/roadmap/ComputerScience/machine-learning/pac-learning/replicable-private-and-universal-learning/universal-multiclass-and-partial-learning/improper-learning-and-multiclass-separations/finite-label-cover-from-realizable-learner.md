@@ -15,7 +15,7 @@ The probability is over $S$ and the learner's randomness; it need not hold simul
 ## Depends on
 
 - [Proper and improper PAC learners and sample complexity](proper-and-improper-pac-sample-complexity.md)
-- [Learners and agnostic PAC learnability](../../../agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
+- [Learners and proper outputs for a general loss](../../../agnostic-pac-learning-and-uniform-convergence/learners-and-proper-outputs.md)
 
 ## Proof depends on
 

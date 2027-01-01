@@ -7,6 +7,8 @@ A polynomial with integer coefficients takes the value $pq$ at an integer $m$, w
 - [A dominant constant coefficient and a single integer value](dominant-constant.md)
 - [A dominant leading coefficient and a single integer value](dominant-leading.md)
 - [A prime value test for polynomials with coefficients all plus or minus one](coefficients-of-either-sign.md)
+- [Weighted coefficient bounds give a root-free annulus](weighted-root-free-annulus.md) — Compare lower and higher powers with one selected term at opposite boundaries.
+- [The weighted irreducibility criterion for an interior coefficient](weighted-interior-irreducibility.md) — Use adjustable weights to locate a gap in root moduli around the evaluation radius.
 
 ## Related results
 

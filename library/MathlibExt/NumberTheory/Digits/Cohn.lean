@@ -355,74 +355,61 @@ private lemma multiset_prod_lt_prod_of_nonempty_nonneg
             mul_le_mul_of_nonneg_right hx.le htail0
           _ < g x * (s.map g).prod := mul_lt_mul_of_pos_left htail hgx
 
+/-- If `q ∣ P` in `ℤ[X]`, `q` is not a unit and `q(x)` is a unit for some integer `x`, then `q`
+has a complex root, and every complex root of `q` is a complex root of `P`. -/
+private lemma roots_ne_zero_and_isRoot_of_dvd {P q : Polynomial ℤ} (hq : q ∣ P) {x : ℤ}
+    (hu : IsUnit (Polynomial.eval x q)) (hqu : ¬IsUnit q) :
+    (q.map (Int.castRingHom ℂ)).roots ≠ 0 ∧
+      ∀ z ∈ (q.map (Int.castRingHom ℂ)).roots, (P.map (Int.castRingHom ℂ)).IsRoot z := by
+  have hdeg : q.natDegree ≠ 0 := by
+    intro hdeg
+    have hqC := Polynomial.eq_C_of_natDegree_eq_zero hdeg
+    rw [hqC] at hu hqu
+    exact hqu (Polynomial.isUnit_C.mpr (by simpa using hu))
+  constructor
+  · rw [Ne, IsAlgClosed.roots_eq_zero_iff_natDegree_eq_zero,
+      Polynomial.natDegree_map_eq_of_injective Int.cast_injective]
+    exact hdeg
+  · intro z hz
+    exact (Polynomial.isRoot_of_mem_roots hz).dvd (Polynomial.map_dvd (Int.castRingHom ℂ) hq)
+
+/-- For `q : ℤ[X]` and `k : ℤ`, `|q(k)|` equals `|lead q|` times the product of `‖k - z‖` over
+the multiset `(q.map (Int.castRingHom ℂ)).roots`, counted with multiplicity. For `q = 0` this
+multiset is empty and both sides are `0`. -/
+private lemma abs_eval_eq_mul_prod_roots (q : Polynomial ℤ) (k : ℤ) :
+    ((|Polynomial.eval k q| : ℤ) : ℝ) = ((|q.leadingCoeff| : ℤ) : ℝ) *
+      ((q.map (Int.castRingHom ℂ)).roots.map fun z => ‖(k : ℂ) - z‖).prod := by
+  have hlead : (q.map (Int.castRingHom ℂ)).leadingCoeff = (q.leadingCoeff : ℂ) :=
+    Polynomial.leadingCoeff_map_of_injective Int.cast_injective q
+  have h := congrArg norm
+    ((IsAlgClosed.splits (q.map (Int.castRingHom ℂ))).eval_eq_prod_roots (k : ℂ))
+  rw [hlead, norm_mul, Multiset.norm_prod, Multiset.map_map, Polynomial.eval_intCast_map,
+    eq_intCast, Complex.norm_intCast, Complex.norm_intCast] at h
+  push_cast
+  simpa [Function.comp_def] using h
+
 private lemma isUnit_of_dvd_of_all_roots_far
     (P q : Polynomial ℤ) (b : ℕ) (hq : q ∣ P)
     (hu : IsUnit (Polynomial.eval (b : ℤ) q))
     (hroot : ∀ z : ℂ,
       (P.map (Int.castRingHom ℂ)).IsRoot z → 1 < ‖(b : ℂ) - z‖) :
     IsUnit q := by
-  by_cases hdeg : q.natDegree = 0
-  · have hqC := Polynomial.eq_C_of_natDegree_eq_zero hdeg
-    rw [hqC] at hu
-    rw [hqC]
-    exact Polynomial.isUnit_C.mpr (by simpa using hu)
-  have hdegpos : 0 < q.natDegree := Nat.pos_of_ne_zero hdeg
-  let Q : Polynomial ℂ := q.map (Int.castRingHom ℂ)
+  by_contra hqu
+  obtain ⟨hroots, hrootP⟩ := roots_ne_zero_and_isRoot_of_dvd hq hu hqu
   have hq0 : q ≠ 0 := by
-    intro h
-    subst q
+    rintro rfl
     simp at hu
-  have hQ0 : Q ≠ 0 := (Polynomial.map_ne_zero_iff Int.cast_injective).mpr hq0
-  have hQdeg : Q.natDegree = q.natDegree :=
-    Polynomial.natDegree_map_eq_of_injective Int.cast_injective q
-  have hroots : Q.roots ≠ 0 := by
-    intro h
-    have := IsAlgClosed.roots_eq_zero_iff_natDegree_eq_zero.mp h
-    rw [hQdeg] at this
-    exact hdeg this
-  have hrootQ : ∀ z ∈ Q.roots, 1 < ‖(b : ℂ) - z‖ := by
-    intro z hz
-    apply hroot z
-    obtain ⟨r, hr⟩ := hq
-    have hm : Q * r.map (Int.castRingHom ℂ) = P.map (Int.castRingHom ℂ) := by
-      simpa [Q, Polynomial.map_mul] using (congrArg (Polynomial.map (Int.castRingHom ℂ)) hr).symm
-    rw [← hm, Polynomial.IsRoot.def, Polynomial.eval_mul]
-    have hzQ : Q.eval z = 0 := (Polynomial.mem_roots hQ0).mp hz
-    simp [hzQ]
-  have hprod : 1 < (Q.roots.map fun z => ‖(b : ℂ) - z‖).prod := by
+  have hprod : 1 < ((q.map (Int.castRingHom ℂ)).roots.map fun z => ‖(b : ℂ) - z‖).prod := by
     apply one_lt_multiset_prod _ (by simpa using hroots)
     intro x hx
     obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.mp hx
-    exact hrootQ z hz
-  have hlead0 : Q.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hQ0
-  have hlead : 1 ≤ ‖Q.leadingCoeff‖ := by
-    have hleadmap : Q.leadingCoeff = (q.leadingCoeff : ℂ) := by
-      exact Polynomial.leadingCoeff_map_of_injective Int.cast_injective q
-    rw [hleadmap]
-    have hqlead0 : q.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hq0
-    rw [Complex.norm_intCast]
-    exact_mod_cast Int.one_le_abs hqlead0
-  have hformula := (IsAlgClosed.splits Q).eval_eq_prod_roots (b : ℂ)
-  have hnormformula := congrArg norm hformula
-  rw [norm_mul, Multiset.norm_prod, Multiset.map_map] at hnormformula
-  have hnormformula' :
-      ‖Q.eval (b : ℂ)‖ = ‖Q.leadingCoeff‖ *
-        (Q.roots.map fun z => ‖(b : ℂ) - z‖).prod := by
-    simpa [Function.comp_apply] using hnormformula
-  have hevalmap : Q.eval (b : ℂ) = ((Polynomial.eval (b : ℤ) q : ℤ) : ℂ) := by
-    dsimp [Q]
-    rw [Polynomial.eval_map]
-    have hbcast : (b : ℂ) = Int.castRingHom ℂ (b : ℤ) := by norm_num
-    rw [hbcast, Polynomial.eval₂_at_apply]
-    rfl
-  rw [hevalmap] at hnormformula'
-  have hevalnorm : ‖((Polynomial.eval (b : ℤ) q : ℤ) : ℂ)‖ = 1 := by
-    rcases Int.isUnit_iff.mp hu with h | h <;> rw [h] <;> norm_num
-  have : 1 < ‖((Polynomial.eval (b : ℤ) q : ℤ) : ℂ)‖ := by
-    rw [hnormformula']
-    nlinarith [mul_pos (lt_of_lt_of_le zero_lt_one hlead) (lt_trans zero_lt_one hprod)]
-  rw [hevalnorm] at this
-  exact (lt_irrefl 1 this).elim
+    exact hroot z (hrootP z hz)
+  have hlead : (1 : ℝ) ≤ |(q.leadingCoeff : ℝ)| := by
+    exact_mod_cast Int.one_le_abs (Polynomial.leadingCoeff_ne_zero.mpr hq0)
+  have hnorm := abs_eval_eq_mul_prod_roots q b
+  rw [Int.isUnit_iff_abs_eq.mp hu] at hnorm
+  push_cast at hnorm
+  nlinarith [mul_pos (lt_of_lt_of_le zero_lt_one hlead) (lt_trans zero_lt_one hprod)]
 
 private lemma isUnit_of_dvd_of_binary_root_re_lt
     (P q : Polynomial ℤ) (hq : q ∣ P)
@@ -431,35 +418,12 @@ private lemma isUnit_of_dvd_of_binary_root_re_lt
     (hroot : ∀ z : ℂ,
       (P.map (Int.castRingHom ℂ)).IsRoot z → z.re < (3 : ℝ) / 2) :
     IsUnit q := by
-  by_cases hdeg : q.natDegree = 0
-  · have hqC := Polynomial.eq_C_of_natDegree_eq_zero hdeg
-    rw [hqC] at hu
-    rw [hqC]
-    exact Polynomial.isUnit_C.mpr (by simpa using hu)
-  let Q : Polynomial ℂ := q.map (Int.castRingHom ℂ)
+  by_contra hqu
+  obtain ⟨hroots, hrootP⟩ := roots_ne_zero_and_isRoot_of_dvd hq hu hqu
   have hq0 : q ≠ 0 := by
-    intro h
-    subst q
+    rintro rfl
     simp at hu
-  have hQ0 : Q ≠ 0 := (Polynomial.map_ne_zero_iff Int.cast_injective).mpr hq0
-  have hQdeg : Q.natDegree = q.natDegree :=
-    Polynomial.natDegree_map_eq_of_injective Int.cast_injective q
-  have hroots : Q.roots ≠ 0 := by
-    intro h
-    have := IsAlgClosed.roots_eq_zero_iff_natDegree_eq_zero.mp h
-    rw [hQdeg] at this
-    exact hdeg this
-  have hrootQ : ∀ z ∈ Q.roots, z.re < (3 : ℝ) / 2 := by
-    intro z hz
-    apply hroot z
-    obtain ⟨r, hr⟩ := hq
-    have hm : Q * r.map (Int.castRingHom ℂ) = P.map (Int.castRingHom ℂ) := by
-      simpa [Q, Polynomial.map_mul] using
-        (congrArg (Polynomial.map (Int.castRingHom ℂ)) hr).symm
-    rw [← hm, Polynomial.IsRoot.def, Polynomial.eval_mul]
-    have hzQ : Q.eval z = 0 := (Polynomial.mem_roots hQ0).mp hz
-    simp [hzQ]
-  have hdist : ∀ z ∈ Q.roots, ‖(1 : ℂ) - z‖ < ‖(2 : ℂ) - z‖ := by
+  have hdist : ∀ z ∈ (q.map (Int.castRingHom ℂ)).roots, ‖(1 : ℂ) - z‖ < ‖(2 : ℂ) - z‖ := by
     intro z hz
     rw [← sq_lt_sq₀ (norm_nonneg _) (norm_nonneg _), Complex.sq_norm,
       Complex.sq_norm]
@@ -468,52 +432,21 @@ private lemma isUnit_of_dvd_of_binary_root_re_lt
       ((2 : ℂ) - z).re * ((2 : ℂ) - z).re +
         ((2 : ℂ) - z).im * ((2 : ℂ) - z).im
     norm_num
-    nlinarith [hrootQ z hz]
+    nlinarith [hroot z (hrootP z hz)]
   have hprods :
-      (Q.roots.map fun z => ‖(1 : ℂ) - z‖).prod <
-        (Q.roots.map fun z => ‖(2 : ℂ) - z‖).prod := by
-    exact multiset_prod_lt_prod_of_nonempty_nonneg Q.roots _ _ hroots
+      ((q.map (Int.castRingHom ℂ)).roots.map fun z => ‖(1 : ℂ) - z‖).prod <
+        ((q.map (Int.castRingHom ℂ)).roots.map fun z => ‖(2 : ℂ) - z‖).prod := by
+    exact multiset_prod_lt_prod_of_nonempty_nonneg _ _ _ hroots
       (by intros; positivity) hdist
-  have hleadpos : 0 < ‖Q.leadingCoeff‖ := norm_pos_iff.mpr
-    (Polynomial.leadingCoeff_ne_zero.mpr hQ0)
-  have hformula1 := (IsAlgClosed.splits Q).eval_eq_prod_roots (1 : ℂ)
-  have hformula2 := (IsAlgClosed.splits Q).eval_eq_prod_roots (2 : ℂ)
-  have hnorm1 := congrArg norm hformula1
-  have hnorm2 := congrArg norm hformula2
-  rw [norm_mul, Multiset.norm_prod, Multiset.map_map] at hnorm1 hnorm2
-  have hnorm1' :
-      ‖Q.eval (1 : ℂ)‖ = ‖Q.leadingCoeff‖ *
-        (Q.roots.map fun z => ‖(1 : ℂ) - z‖).prod := by
-    simpa [Function.comp_apply] using hnorm1
-  have hnorm2' :
-      ‖Q.eval (2 : ℂ)‖ = ‖Q.leadingCoeff‖ *
-        (Q.roots.map fun z => ‖(2 : ℂ) - z‖).prod := by
-    simpa [Function.comp_apply] using hnorm2
-  have heval_lt : ‖Q.eval (1 : ℂ)‖ < ‖Q.eval (2 : ℂ)‖ := by
-    rw [hnorm1', hnorm2']
+  have hleadpos : (0 : ℝ) < |(q.leadingCoeff : ℝ)| := by
+    exact_mod_cast abs_pos.mpr (Polynomial.leadingCoeff_ne_zero.mpr hq0)
+  have heval_lt : ((|Polynomial.eval 1 q| : ℤ) : ℝ) < ((|Polynomial.eval 2 q| : ℤ) : ℝ) := by
+    rw [abs_eval_eq_mul_prod_roots q 1, abs_eval_eq_mul_prod_roots q 2]
+    push_cast
     exact mul_lt_mul_of_pos_left hprods hleadpos
-  have hevalmap (k : ℤ) :
-      Q.eval (k : ℂ) = ((Polynomial.eval k q : ℤ) : ℂ) := by
-    dsimp [Q]
-    rw [Polynomial.eval_map]
-    have hkcast : (k : ℂ) = Int.castRingHom ℂ k := rfl
-    rw [hkcast, Polynomial.eval₂_at_apply]
-    rfl
-  have hevalmap1 := hevalmap 1
-  have hevalmap2 := hevalmap 2
-  norm_num at hevalmap1 hevalmap2
-  rw [hevalmap1, hevalmap2] at heval_lt
-  have heval2 : ‖((Polynomial.eval (2 : ℤ) q : ℤ) : ℂ)‖ = 1 := by
-    rcases Int.isUnit_iff.mp hu with h | h <;> rw [h] <;> norm_num
-  rw [heval2] at heval_lt
-  have heval1zero : Polynomial.eval (1 : ℤ) q = 0 := by
-    by_contra h
-    have hone : (1 : ℤ) ≤ |Polynomial.eval (1 : ℤ) q| := Int.one_le_abs h
-    rw [Complex.norm_intCast] at heval_lt
-    rw [← Int.cast_abs] at heval_lt
-    have honeR : (1 : ℝ) ≤ (|Polynomial.eval (1 : ℤ) q| : ℤ) := by
-      exact_mod_cast hone
-    exact (not_lt_of_ge honeR) heval_lt
+  rw [Int.isUnit_iff_abs_eq.mp hu] at heval_lt
+  have heval1zero : Polynomial.eval (1 : ℤ) q = 0 :=
+    Int.abs_lt_one_iff.mp (by exact_mod_cast heval_lt)
   obtain ⟨r, hr⟩ := hq
   have hevalP : Polynomial.eval (1 : ℤ) P = 0 := by
     rw [hr, Polynomial.eval_mul, heval1zero, zero_mul]

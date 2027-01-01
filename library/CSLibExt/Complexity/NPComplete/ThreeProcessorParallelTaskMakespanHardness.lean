@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.ThreeProcessorParallelTaskMakespanDefs
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Karp.Partition
 import CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingDefs
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
@@ -199,7 +200,7 @@ the original list admits a balanced partition.
 
 Adapted from `CSLibExt.Computability.Complexity.Karp.BinPacking` (`two_bins`), using the
 sublist description of a full bin and discarding zero entries. -/
-private theorem two_bins (as : List ℕ) :
+public theorem two_bins (as : List ℕ) :
     (∃ a : List ℕ, a.Sublist ((as.map (· * 2)).filter (· != 0)) ∧ a.sum = as.sum) ↔
       PartitionFeasible as := by
   rw [feasible_iff_doubled_sublist]

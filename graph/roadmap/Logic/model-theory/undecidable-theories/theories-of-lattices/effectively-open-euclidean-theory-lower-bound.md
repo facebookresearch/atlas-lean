@@ -17,7 +17,8 @@ where $A\le_m B$ means that there exists a total computable function $g:\mathbb 
 
 ## Proof depends on
 
-- [Effective openness and uniform definability of Euclidean connected components](connected-components-of-effectively-open-euclidean-sets.md)
+- [Connected components of effectively open Euclidean sets are effectively open](components-of-effectively-open-euclidean-sets-are-effectively-open.md)
+- [Uniform first-order definability of connectedness in effectively open Euclidean lattices](uniform-definability-of-connected-components.md)
 
 ## Expansion
 

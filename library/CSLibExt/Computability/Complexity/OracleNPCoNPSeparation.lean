@@ -10,7 +10,7 @@ module
 public import CSLibExt.Computability.Complexity.Classes
 import CSLibExt.Computability.Complexity.FramedCNF.Block
 import Mathlib.Algebra.Polynomial.OfFn
-import Mathlib.Analysis.SpecificLimits.Normed
+import MathlibExt.Analysis.SpecialFunctions.PolynomialExponentialBound
 import Mathlib.Computability.PartrecCode
 import MathlibExt.Computability.TuringMachine.Cleanup
 import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
@@ -427,21 +427,6 @@ private theorem compl_diagonalLanguage_congr (x : Word) {O O' : Oracle}
   refine not_congr (exists_congr fun w => and_congr_right fun hw => ?_)
   rw [h _ (by rw [length_encode_pair]; omega)]
 
-private theorem eventually_eval_lt_pow (p : Polynomial ℕ) :
-    ∀ᶠ n : ℕ in atTop, p.eval n < 2 ^ n := by
-  have h : (fun n : ℕ => ((p.eval n : ℕ) : ℝ)) =o[atTop] (fun n : ℕ => (2 : ℝ) ^ n) := by
-    induction p using Polynomial.induction_on' with
-    | add p q hp hq =>
-      simpa only [Polynomial.eval_add, Nat.cast_add] using hp.add hq
-    | monomial k c =>
-      have hk := isLittleO_pow_const_const_pow_of_one_lt (R := ℝ) k (r := 2) one_lt_two
-      simpa only [Polynomial.eval_monomial, Nat.cast_mul, Nat.cast_pow] using
-        hk.const_mul_left (c : ℝ)
-  filter_upwards [h.def (show (0 : ℝ) < 1 / 2 by norm_num)] with n hn
-  have hpos : 0 < (2 : ℝ) ^ n := by positivity
-  simp only [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg hpos.le] at hn
-  exact_mod_cast (show ((p.eval n : ℕ) : ℝ) < (2 : ℝ) ^ n by linarith)
-
 private theorem exists_unqueried (x : Word) (queries : Finset Word)
     (h : queries.card < 2 ^ (x.length + 1)) :
     ∃ w : Word, w.length = x.length + 1 ∧ bitEncode (x, w) ∉ queries := by
@@ -472,7 +457,7 @@ private theorem diagonalStep (s : Stage) (v : Verifier) :
         ¬ ((diagonalLanguage O)ᶜ x ↔ v.accepts O x) := by
   classical
   obtain ⟨n, hn, hp⟩ := ((eventually_ge_atTop (s.cutoff + 1)).and
-    (eventually_eval_lt_pow v.fuel)).exists
+    (v.fuel.eventually_eval_lt_pow_of_one_lt (b := 2) one_lt_two)).exists
   let x : Word := List.replicate n false
   have hx : x.length = n := List.length_replicate
   have hfresh (w : Word) : s.cutoff < (bitEncode (x, w)).length := by

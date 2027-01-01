@@ -924,6 +924,28 @@ class Lean(Fixture):
                                                                 "theorem g : 1 = 1 := rfl\n\nend MathlibExt.Foo\n"})
         self.assertEqual(self.errors(self.check(head, base=base), "lean"), [])
 
+    def test_a_declaration_is_found_however_many_other_files_hold_its_word(self) -> None:
+        # The change removes a file's private copy of `a`, a word of hundreds of files; the one that declares the `a`
+        # the row credits sorts after them all.
+        others = {f"library/CSLibExt/File{number:03}.lean": "/-- A remark. -/\ntheorem remark : True := trivial\n"
+                  for number in range(250)}
+        lean = BASE["library/MathlibExt/Foo.lean"]
+        base = self.repo.commit({**others, "library/MathlibExt/Zoo.lean": lean.replace("theorem g", "theorem z"),
+                                 "library/MathlibExt/Foo.lean": lean.replace("theorem a", "private theorem a")})
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": lean.replace("theorem a : True", "theorem b : True")})
+        self.assertEqual(self.errors(self.check(head, base=base), "lean"), [])
+        # Once no file declares it, the row's credit is an error.
+        head = self.repo.commit({"library/MathlibExt/Zoo.lean": None})
+        self.assertFound(self.check(head, base=base), "lean", "credits MathlibExt.Foo.a, which the change removes")
+
+    def test_private_copies_in_several_files_do_not_stand_for_a_removed_declaration(self) -> None:
+        # The change takes the public `a` away and leaves private copies in two of its files and one of main's.
+        copy = "namespace MathlibExt.Foo\n\nprivate theorem a : True := trivial\n\nend MathlibExt.Foo\n"
+        base = self.repo.commit({"library/MathlibExt/Zoo.lean": copy})
+        head = self.repo.commit({"library/MathlibExt/Bar.lean": copy, "library/MathlibExt/Foo.lean":
+                                 BASE["library/MathlibExt/Foo.lean"].replace("theorem a", "private theorem a")})
+        self.assertFound(self.check(head, base=base), "lean", "credits MathlibExt.Foo.a, which the change removes")
+
     def test_a_removed_declaration_relinked_passes(self) -> None:
         lines = rows_with(a_md=row("Algebra/a.md", af(3), "MathlibExt.Foo.a'"))
         head = self.repo.commit({"library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"].replace("theorem a :",
@@ -1224,8 +1246,22 @@ class Lean(Fixture):
         self.assertEqual(self.restated(before, alias, "rel", {"library/MathlibExt/Bar.lean": moved}), [])
         restated = self.restated(before, alias, "rel", {"library/MathlibExt/Bar.lean": moved.replace("s = t", "s ≠ t")})
         self.assertRestated(restated, "rel")
-        # Its target in a file the change leaves as it was.
+        # Its target in a file the change leaves as it was, wherever that file sorts among those that hold its name.
+        others = {f"library/CSLibExt/File{number:03}.lean": "/-- `rel`. -/\ntheorem remark : True := trivial\n"
+                  for number in range(250)}
+        restated = moved.replace("s = t", "s ≠ t")
         self.assertEqual(self.restated(before, alias, "rel", base_files={"library/MathlibExt/Bar.lean": moved}), [])
+        # A private copy in another file, which the alias does not see, changes nothing.
+        others["library/MathlibExt/Zoo.lean"] = moved.replace("def rel", "private def rel")
+        self.assertRestated(self.restated(before, alias, "rel",
+                                          base_files={**others, "library/MathlibExt/Bar.lean": restated}), "rel")
+        # Nor does a declaration below the alias that has a nearer name, with or without such a copy.
+        near = "def Bar.rel (S : Type) (s t : S) : Prop := s ≠ t\n"
+        copy = f"namespace MathlibExt.Foo\n\nprivate {near}\nend MathlibExt.Foo\n"
+        for more in ({}, {"library/MathlibExt/Zoo.lean": copy}):
+            with self.subTest(copies=len(more)):
+                self.assertEqual(self.restated(before, alias.replace("MathlibExt.Bar.rel", "Bar.rel") + "\n" + near, "rel",
+                                               base_files={"library/MathlibExt/Bar.lean": moved, **more}), [])
 
     def test_a_docstring_with_a_display_formula_on_its_own_lines_passes(self) -> None:
         # The generator sets the formula apart as a block of its own, so its page pairs every delimiter.

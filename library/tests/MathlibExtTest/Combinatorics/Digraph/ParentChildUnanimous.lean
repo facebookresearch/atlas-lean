@@ -40,20 +40,20 @@ private theorem pairFamily_injective : Function.Injective pairFamily := by
 example : ∃ R : Tree (Fin 3),
     (∀ Q, cost pairFamily univ R ≤ cost pairFamily univ Q) ∧ (0, 1) ∈ R.1 := by
   obtain ⟨R, hopt, hret⟩ :=
-    exists_unanimous_single pairFamily univ (by decide) pairFamily_injective.injOn
+    exists_unanimous_single pairFamily univ (by decide)
   exact ⟨R, hopt, hret (0, 1) (by decide +kernel)⟩
 
 /-- Positive test: clusterwise optimum retains unanimous arcs in each cluster for `k = 1`. -/
 example : ∃ (σ : Clustering (Fin 2) (Fin 1)) (R : Fin 1 → Tree (Fin 3)),
     Optimal pairFamily σ R ∧
       ∀ s, RetainsCommon pairFamily (univ.filter (σ.1 · = s)) (R s) :=
-  exists_unanimous_multiple (by decide) (by decide) pairFamily pairFamily_injective
+  exists_unanimous_multiple (by decide) (by decide) pairFamily
 
 /-- Positive test: clusterwise optimum retains unanimous arcs in each cluster for `k = 2`. -/
 example : ∃ (σ : Clustering (Fin 2) (Fin 2)) (R : Fin 2 → Tree (Fin 3)),
     Optimal pairFamily σ R ∧
       ∀ s, RetainsCommon pairFamily (univ.filter (σ.1 · = s)) (R s) :=
-  exists_unanimous_multiple (by decide) (by decide) pairFamily pairFamily_injective
+  exists_unanimous_multiple (by decide) (by decide) pairFamily
 
 /-- Negative test: without nonemptiness of `A`, `RetainsCommon` is impossible because every
 self-loop is vacuously common while no rooted tree contains a self-loop. -/

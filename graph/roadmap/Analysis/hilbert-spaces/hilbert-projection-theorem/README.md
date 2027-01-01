@@ -1,6 +1,7 @@
 # Hilbert projection theorem
 
 - [Existence and uniqueness of the nearest point](exists-unique-nearest-point-of-complete.md)
+- [Nearest-point criterion on a convex set](nearest-point-criterion-on-a-convex-set.md)
 - [Totalized existence of the convex projection](exists-convex-projection-spec.md)
 - [Nearest-point projection onto a convex set](convex-projection.md)
 - [Defining property of the convex projection](convex-projection-spec.md)
@@ -20,7 +21,9 @@
 - [Orthogonal complement in a Hilbert space](orthogonal-complement.md)
 - [Closed subspaces as ranges of orthogonal projections](closed-subspaces-and-ranges-of-orthogonal-projections.md)
 - [An orthogonal projection determines its subspace](projection-determines-subspace.md)
+- [Jordan's lemma for two orthogonal projections](jordan-s-lemma-for-two-orthogonal-projections.md)
 - [The quadratic form of an orthogonal projection](quadratic-form-of-an-orthogonal-projection.md)
+- [The order of orthogonal projections is inclusion of their ranges](order-of-orthogonal-projections-by-range-inclusion.md)
 - [Projection onto the complementary orthogonal summand](projection-onto-the-complementary-summand.md)
 - [Even and odd projections in $L^2(\mathbb{R})$](even-and-odd-projections-on-the-real-line.md)
 - [Sharp decay for alternating projections onto two parity subspaces](sharp-decay-for-two-parity-projections.md)

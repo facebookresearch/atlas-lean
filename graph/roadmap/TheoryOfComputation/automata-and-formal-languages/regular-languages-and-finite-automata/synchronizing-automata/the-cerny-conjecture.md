@@ -1,7 +1,9 @@
 # The Černý conjecture
 
-Is the reset threshold of every [synchronizing automaton](synchronizing-automata-and-reset-words.md) with $n$ states at most $(n - 1)^2$, that is, is the Černý function
-$C(n)$ equal to $(n - 1)^2$? The [Černý automata](the-cerny-automata.md) show that the bound would be tight.
+The Černý conjecture is the following statement: for every $n \ge 1$, the [reset threshold](reset-threshold.md) of every
+[synchronizing automaton](synchronizing-automata-and-reset-words.md) with $n$ states is at most $(n - 1)^2$. Equivalently, the
+[Černý function](cerny-function.md) satisfies $C(n) = (n - 1)^2$ for every $n \ge 1$, as the
+[Černý automata](the-cerny-automata.md) show that the bound would be tight.
 
 ## Depends on
 
@@ -9,6 +11,20 @@ $C(n)$ equal to $(n - 1)^2$? The [Černý automata](the-cerny-automata.md) show 
 - [Reset threshold](reset-threshold.md)
 - [The Černý function](cerny-function.md)
 - [The Černý automata reach reset threshold $(n-1)^2$](the-cerny-automata.md)
+
+## Related topics
+
+The bound holds for these classes of synchronizing automata:
+
+- [Reset threshold of an automaton with a zero state](reset-threshold-with-a-zero-state.md)
+- [Reset threshold of commutative automata](reset-threshold-of-commutative-automata.md)
+- [Reset threshold of weakly acyclic automata](reset-threshold-of-weakly-acyclic-automata.md)
+- [Automata in which every long word is a reset word](reset-words-of-definite-automata.md)
+- [Reset threshold of automata with balanced transitions](reset-threshold-of-eulerian-automata.md)
+- [A quadratic reset bound for aperiodic automata](aperiodic-reset-bound.md)
+
+For all synchronizing automata the known bounds are cubic:
+[Cubic upper bounds on the reset threshold](cubic-upper-bounds-on-reset-thresholds.md).
 
 ## What would settle it
 

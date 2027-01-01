@@ -11,6 +11,11 @@ This library's maintainers checked the cited formal development independently on
 ## Proof depends on
 
 - [Support of the complex Hattori–Stallings trace, as a statement](complex-bass-trace-support.md), the comparison of the module and matrix traces, and the transfer to characteristic-zero coefficient domains.
+- [Augmentation rank is the sum of the Hattori–Stallings trace coordinates](augmentation-rank-sum-of-hattori-stallings-coordinates.md)
+
+## Expansion
+
+The augmentation-rank lemma identifies the sum of the Hattori–Stallings trace coordinates with the rank induced by augmentation and gives the matrix formula for the identity-class coordinate. The remaining steps are to combine this formula with the support statement to obtain the torsion-free trace–rank equality and to transfer the scalar idempotent conclusion to arbitrary commutative domains of characteristic zero.
 
 ## Sources
 

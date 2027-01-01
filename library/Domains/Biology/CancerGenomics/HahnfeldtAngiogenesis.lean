@@ -186,7 +186,8 @@ noncomputable def inflowSpeed (σ : ℝ × ℝ) : ℝ :=
 
 private theorem one_lt_ratio : 1 < p.c / p.d := (one_lt_div p.d_pos).2 p.d_lt_c
 
-/-- **The angiogenic square is nondegenerate.** `1 < b = (c / d) ^ (3 / 2)`. -/
+/-- **The angiogenic square is nondegenerate.** For `0 < d < c`,
+`1 < b = (c / d) ^ (3 / 2)`. -/
 theorem one_lt_b : 1 < p.b := Real.one_lt_rpow p.one_lt_ratio (by norm_num)
 
 theorem b_pos : 0 < p.b := one_pos.trans p.one_lt_b
@@ -214,8 +215,9 @@ theorem G_corner : p.G (p.b, p.b) = (0, 0) := by
   field_simp [p.d_pos.ne']
   ring
 
-/-- **The stationary tumour of the Hahnfeldt field.** On the open positive quadrant,
-`G(x, θ) = (0, 0)` exactly at `(x, θ) = (b, b)` with `b = (c / d) ^ (3 / 2)`.
+/-- **The stationary tumour of the Hahnfeldt field.** For `a > 0` and `0 < d < c`, on the
+open positive quadrant `G(x, θ) = (0, 0)` exactly at `(x, θ) = (b, b)` with
+`b = (c / d) ^ (3 / 2)`.
 
 Source: S. Benzekry, arXiv:1009.2863 (2010), Section 2.1 and Figure 1 (the point `X* = (b, b)`). -/
 theorem G_eq_zero_iff {z : ℝ × ℝ} (hx : 0 < z.1) (hθ : 0 < z.2) :
@@ -248,8 +250,6 @@ theorem G_eq_zero_iff {z : ℝ × ℝ} (hx : 0 < z.1) (hθ : 0 < z.2) :
 
 /-! ### The square and its boundary -/
 
-theorem isOpen_square : IsOpen p.square := isOpen_Ioo.prod isOpen_Ioo
-
 theorem isCompact_closedSquare : IsCompact p.closedSquare := isCompact_Icc.prod isCompact_Icc
 
 /-- **The closed square is the closure of `Ω`.** -/
@@ -258,7 +258,8 @@ theorem closure_square : closure p.square = p.closedSquare := by
 
 /-- **`Γ` is the frontier of `Ω`.** -/
 theorem frontier_square : frontier p.square = p.boundary := by
-  rw [frontier, p.closure_square, p.isOpen_square.interior_eq, boundary]
+  have hopen : IsOpen p.square := isOpen_Ioo.prod isOpen_Ioo
+  rw [frontier, p.closure_square, hopen.interior_eq, boundary]
 
 theorem isCompact_boundary : IsCompact p.boundary :=
   p.isCompact_closedSquare.of_isClosed_subset
@@ -358,9 +359,10 @@ private theorem mul_rpow_split {x : ℝ} (hx : 0 < x) :
     x = x ^ ((1 : ℝ) / 3) * x ^ ((2 : ℝ) / 3) := by
   rw [← Real.rpow_add hx]; norm_num
 
-/-- **The Hahnfeldt field points strictly inward on the sides of the square.** At every point
-`σ` of `Γ` other than the four corners, `-G(σ) · ν(σ) > 0`: every open side of `Γ` is an inflow
-boundary. (At the corner `(b, b)` the field vanishes, `Params.G_corner`.)
+/-- **The Hahnfeldt field points strictly inward on the sides of the square.** For `a > 0`,
+`0 < d < c` and `b = (c / d) ^ (3 / 2)`, at every point `σ` of `Γ` other than the four corners,
+`-G(σ) · ν(σ) > 0`: every open side of `Γ` is an inflow boundary. (At the corner `(b, b)` the field
+vanishes, `Params.G_corner`.)
 
 Source: S. Benzekry, arXiv:1009.2863 (2010), Section 2.1 (the field points inward along `Γ*`) and
 Section 2.2. -/
@@ -536,8 +538,9 @@ theorem cornerLinearization_eigenvalue_iff (μ : ℝ) :
       · linear_combination (-1 : ℝ) * h
   rw [hchar, hquad, cornerEigenvalueSlow, cornerEigenvalueFast]
 
-/-- **The stationary corner is a stable node.** The two eigenvalues of the linearization at
-`(b, b)` are real, distinct and negative: `μ₋ < μ₊ < 0`. -/
+/-- **The stationary corner is a stable node.** For `a > 0`, `0 < d < c` and
+`b = (c / d) ^ (3 / 2)`, the two eigenvalues of the linearization at `(b, b)` are real, distinct
+and negative: `μ₋ < μ₊ < 0`. -/
 theorem cornerEigenvalue_neg :
     p.cornerEigenvalueFast < p.cornerEigenvalueSlow ∧ p.cornerEigenvalueSlow < 0 := by
   have hpos := p.cornerDiscriminant_pos

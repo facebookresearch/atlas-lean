@@ -6,13 +6,7 @@ $$
 h(P)=\frac{1}{2\pi}\int_0^{2\pi}\log^+\!\left(\frac{|P(e^{it})|}{\sqrt{|a_0|}}\right)\,dt.
 $$
 
-## Depends on
-
-- [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
-- [Normalized Haar measure on the additive circle](../../../../Analysis/harmonic-analysis/fourier-series/fourier-basis-of-the-circle/normalized-haar.md)
+Here $\log$ is the [real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md) and $|z|$ is the [modulus](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md) of $z\in\mathbb C$. The same formula defines $h(P)$ for every complex polynomial $P$. With the convention $x/0=0$, it gives $h(P)=0$ when $P(0)=0$.
 
 ## Sources
 

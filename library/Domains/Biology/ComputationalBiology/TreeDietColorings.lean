@@ -244,9 +244,9 @@ bags whose bags containing each vertex are connected, let `G` be a graph on the 
 the edges `L` of `G` if and only if some `d`-diet-valid coloring of `T` leaves exactly the edges
 `L` of `G` unrealizable, that is, lost by its green tree.
 
-Marchand, Ponty and Bulteau state this for a tree-decomposition `T` of `G` of width `tw` and
-`d = tw - tw'` with `tw' < tw`, as the equivalence of Tree-Diet with finding a `d`-diet-valid
-coloring of `T` with as many realizable edges of `G` as possible.
+Source claims: Proposition 1 of Marchand, Ponty and Bulteau starts from a tree
+decomposition of $G$ of width $w$ and a target width $w' < w$. It recasts Tree-Diet
+as maximizing the number of realizable edges over $(w - w')$-diet-valid colorings.
 
 Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock FPT
 algorithms in RNA bioinformatics", Algorithms for Molecular Biology 17 (2022), article 8,

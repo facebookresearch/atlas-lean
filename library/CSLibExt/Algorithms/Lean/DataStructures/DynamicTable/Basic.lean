@@ -60,31 +60,23 @@ The insertion procedure never consults the contents. -/
 public def contents {α : Type u} (T : Table α) : Array α :=
   (T.slots.extract 0 T.num).filterMap id
 
-private lemma contents_eq_internal {α : Type u} (T : Table α) :
-    contents T = (T.slots.extract 0 T.num).filterMap id :=
-  rfl
-
 /-- **Formula for the contents of a dynamic table.** Let $T$ be a dynamic table with slots
 $s_0, \dots, s_{m-1}$, each empty or holding an item, and item count $n \le m$. The contents of
 $T$ is the array obtained from the prefix $s_0, \dots, s_{n-1}$ by skipping the empty slots and
 keeping the items of the occupied ones, in order. -/
 public theorem contents_eq {α : Type u} (T : Table α) :
     contents T = (T.slots.extract 0 T.num).filterMap id :=
-  contents_eq_internal T
+  by rfl
 
 /-- **Empty dynamic table.** The empty dynamic table is the table with no slots (capacity $0$)
 and item count $0$. It models a table before its first allocation. -/
 public def empty {α : Type u} : Table α := ⟨#[], 0, by simp⟩
 
-private lemma empty_eq_internal {α : Type u} :
-    (empty : Table α) = ⟨#[], 0, by simp⟩ :=
-  rfl
-
 /-- **The empty dynamic table has no slots and no items.** The empty dynamic table has an empty
 slot array, so capacity $0$, and item count $0$. -/
 public theorem empty_eq {α : Type u} :
     (empty : Table α) = ⟨#[], 0, by simp⟩ :=
-  empty_eq_internal
+  by rfl
 
 @[no_expose] private def copyItems {α : Type u} (values : List (Option α))
     (slots : Array (Option α)) (i : Nat) (bound : i + values.length ≤ slots.size) :
@@ -114,122 +106,18 @@ private lemma copyItems_size {α : Type u} (values : List (Option α))
     (copyItems values slots i bound).ret.val.size = slots.size :=
   (copyItems values slots i bound).ret.property
 
-private lemma set_after_prefix {α : Type u} (pre : List α) (a b : α) (n : Nat)
-    (h : pre.length < (pre.toArray ++ Array.replicate (n + 1) b).size) :
-    (pre.toArray ++ Array.replicate (n + 1) b).set pre.length a h =
-      (pre ++ [a]).toArray ++ Array.replicate n b := by
-  apply Array.toList_inj.mp
-  simp only [List.size_toArray, Std.le_refl, Array.set_append_right, Nat.sub_self,
-    Array.toList_append, Array.toList_set, Array.toList_replicate, List.replicate_succ,
-    List.set_cons_zero, List.append_assoc, List.cons_append, List.nil_append]
-
-private lemma set_after_array {α : Type u} (pre : Array α) (a b : α) (n : Nat)
-    (h : pre.size < (pre ++ Array.replicate (n + 1) b).size) :
-    (pre ++ Array.replicate (n + 1) b).set pre.size a h =
-      pre ++ #[a] ++ Array.replicate n b := by
-  apply Array.toList_inj.mp
-  simp only [Std.le_refl, Array.set_append_right, Nat.sub_self,
-    Array.toList_append, Array.toList_set, Array.toList_replicate,
-    List.replicate_succ, List.set_cons_zero,
-    List.append_assoc, List.cons_append, List.nil_append]
-
-private lemma copyItems_congr {α : Type u} (values : List (Option α))
-    (slots slots' : Array (Option α)) (i i' : Nat)
-    (bound : i + values.length ≤ slots.size) (bound' : i' + values.length ≤ slots'.size)
-    (hs : slots = slots') (hi : i = i') :
-    (copyItems values slots i bound).ret.val =
-      (copyItems values slots' i' bound').ret.val := by
-  subst slots'
-  subst i'
-  rfl
-
-private lemma copyItems_prefix {α : Type u} (values pre : List (Option α)) (n : Nat)
-    (bound : pre.length + values.length ≤
-      (pre.toArray ++ Array.replicate (values.length + n) none).size) :
-    (copyItems values (pre.toArray ++ Array.replicate (values.length + n) none)
-      pre.length bound).ret.val = (pre ++ values).toArray ++ Array.replicate n none := by
-  induction values generalizing pre with
-  | nil => simp only [copyItems, TimeM.ret_pure, List.length_nil, Nat.zero_add,
-      List.append_nil]
+private lemma copyItems_toList {α : Type u} (values : List (Option α))
+    (slots : Array (Option α)) (i : Nat) (bound : i + values.length ≤ slots.size) :
+    (copyItems values slots i bound).ret.val.toList =
+      slots.toList.take i ++ values ++ slots.toList.drop (i + values.length) := by
+  induction values generalizing slots i with
+  | nil => simp [copyItems]
   | cons value values ih =>
-    simp only [copyItems, TimeM.ret_bind, TimeM.ret_pure]
-    have hs :
-        (pre.toArray ++ Array.replicate ((value :: values).length + n) none).set
-          pre.length value (by simp only [Array.size_append, List.size_toArray,
-            Array.size_replicate, List.length_cons]; omega) =
-        (pre ++ [value]).toArray ++ Array.replicate (values.length + n) none := by
-      simpa only [List.length_cons, Nat.add_right_comm] using
-        set_after_prefix pre value none (values.length + n) (by
-          simp only [Array.size_append, List.size_toArray, Array.size_replicate]
-          omega)
-    have nextBound : (pre ++ [value]).length + values.length ≤
-        ((pre ++ [value]).toArray ++ Array.replicate (values.length + n) none).size := by
-      simp only [Array.size_append, List.size_toArray, Array.size_replicate]
-      omega
-    calc
-      _ = (copyItems values
-          ((pre ++ [value]).toArray ++ Array.replicate (values.length + n) none)
-          (pre ++ [value]).length nextBound).ret.val :=
-        copyItems_congr values _ _ _ _ _ _ hs (by
-          simp only [List.length_append, List.length_singleton])
-      _ = (pre ++ value :: values).toArray ++ Array.replicate n none := by
-        simpa only [List.append_assoc, List.singleton_append] using
-          ih (pre ++ [value]) nextBound
-
-private lemma copyItems_all {α : Type u} (slots : Array (Option α)) (n : Nat)
-    (bound : 0 + slots.toList.length ≤ (Array.replicate (slots.size + n) none).size) :
-    (copyItems slots.toList (Array.replicate (slots.size + n) none) 0 bound).ret.val =
-      slots ++ Array.replicate n none := by
-  have prefixBound : ([] : List (Option α)).length + slots.toList.length ≤
-      (([] : List (Option α)).toArray ++
-        Array.replicate (slots.toList.length + n) none).size := by
-    simp only [List.length_nil, Nat.zero_add, Array.size_append, List.size_toArray,
-      Array.size_replicate]
-    omega
-  calc
-    _ = (copyItems slots.toList
-        (([] : List (Option α)).toArray ++ Array.replicate (slots.toList.length + n) none)
-        [].length prefixBound).ret.val :=
-      copyItems_congr slots.toList _ _ _ _ _ _ (by
-        simp only [Array.length_toList, Array.empty_append]) rfl
-    _ = slots ++ Array.replicate n none := by
-      simpa only [List.nil_append, Array.toArray_toList] using
-        copyItems_prefix slots.toList [] n prefixBound
-
-private lemma copyItems_double {α : Type u} (slots : Array (Option α))
-    (bound : 0 + slots.toList.length ≤ (Array.replicate (2 * slots.size) none).size) :
-    (copyItems slots.toList (Array.replicate (2 * slots.size) none) 0 bound).ret.val =
-      slots ++ Array.replicate slots.size none := by
-  have hb : 0 + slots.toList.length ≤
-      (Array.replicate (slots.size + slots.size) (none : Option α)).size := by
-    simp only [Nat.zero_add, Array.length_toList, Array.size_replicate]
-    omega
-  calc
-    _ = (copyItems slots.toList (Array.replicate (slots.size + slots.size) none)
-        0 hb).ret.val :=
-      copyItems_congr slots.toList _ _ _ _ _ _ (by congr 1; omega) rfl
-    _ = slots ++ Array.replicate slots.size none := copyItems_all slots slots.size hb
-
-private lemma slots_decompose {α : Type u} (T : Table α) (hT : WellFormed T) :
-    T.slots = T.slots.extract 0 T.num ++ Array.replicate (T.slots.size - T.num) none := by
-  have hb := T.num_le
-  have hp : (T.slots.extract 0 T.num).size = T.num := by
-    simp only [Array.size_extract, Nat.min_eq_left T.num_le, Nat.sub_zero]
-  apply Array.ext
-  · simp only [Array.size_append, hp, Array.size_replicate]
-    omega
-  · intro i hi hj
-    by_cases hn : i < T.num
-    · have he : i < (T.slots.extract 0 T.num).size := by omega
-      rw [Array.getElem_append_left he, Array.getElem_extract]
-      simp only [Nat.zero_add]
-    · have he : (T.slots.extract 0 T.num).size ≤ i := by omega
-      rw [Array.getElem_append_right he, Array.getElem_replicate]
-      cases hv : T.slots[i] with
-      | none => rfl
-      | some value =>
-        have hf := (hT i hi).mp (by simp only [hv, Option.isSome_some])
-        omega
+    simp only [copyItems, TimeM.ret_bind, TimeM.ret_pure, ih, Array.toList_set]
+    have hi : i < slots.toList.length := by simp at bound ⊢; omega
+    rw [List.take_add_one, List.getElem?_set_self hi, List.take_set_of_le (Nat.le_refl i),
+      List.drop_set_of_lt (by omega)]
+    simp [Nat.add_assoc, Nat.add_comm 1]
 
 @[no_expose] private def initialTable {α : Type u} (T : Table α) : Table α :=
   if hz : T.slots.size = 0 then
@@ -308,14 +196,9 @@ public theorem tableInsert_size {α : Type u} (T : Table α) (x : α) :
       else if T.num = T.slots.size then 2 * T.slots.size else T.slots.size := by
   by_cases hz : T.slots.size = 0
   · have hn : T.num = 0 := by have h := T.num_le; omega
-    simp only [tableInsert, initialTable, hz, hn, ↓reduceDIte, ↓reduceIte,
-      Array.size_replicate,
-      Nat.reduceEqDiff, TimeM.ret_bind, TimeM.ret_pure, Array.size_set]
-  · by_cases hf : T.num = T.slots.size
-    · simp only [tableInsert, initialTable, hz, hf, ↓reduceDIte, ↓reduceIte, TimeM.ret_bind,
-        TimeM.ret_pure, Array.size_set, copyItems_size, Array.size_replicate]
-    · simp only [tableInsert, initialTable, hz, hf, ↓reduceDIte, ↓reduceIte, TimeM.ret_bind,
-        TimeM.ret_pure, Array.size_set]
+    simp [tableInsert, initialTable, hz, hn]
+  · by_cases hf : T.num = T.slots.size <;>
+      simp [tableInsert, initialTable, hz, hf, copyItems_size]
 
 /-- **Cost of an insertion.** Let $T$ be a dynamic table with item count $n$ and capacity $m$, and
 let $x$ be an item. Inserting $x$ into $T$ with TABLE-INSERT costs $1 + n$ if $m > 0$ and $n = m$,
@@ -325,18 +208,10 @@ public theorem tableInsert_time {α : Type u} (T : Table α) (x : α) :
       1 + if T.slots.size > 0 ∧ T.num = T.slots.size then T.num else 0 := by
   by_cases hz : T.slots.size = 0
   · have hn : T.num = 0 := by have h := T.num_le; omega
-    simp only [tableInsert, initialTable, hz, hn, ↓reduceDIte, Array.size_replicate,
-      Nat.reduceEqDiff, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure]
-    simp only [Nat.lt_irrefl, false_and, ↓reduceIte, Nat.add_zero]
+    simp [tableInsert, initialTable, hz, hn]
   · have hp : 0 < T.slots.size := by omega
-    by_cases hf : T.num = T.slots.size
-    · simp only [tableInsert, initialTable, hz, hf, hp, ↓reduceDIte,
-        TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, copyItems_time,
-        Array.length_toList, Nat.add_zero, and_self, ↓reduceIte]
-      exact Nat.add_comm T.slots.size 1
-    · simp only [tableInsert, initialTable, hz, hf, hp, ↓reduceDIte,
-        TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, and_false, ↓reduceIte,
-        Nat.add_zero]
+    by_cases hf : T.num = T.slots.size <;>
+      simp [tableInsert, initialTable, hz, hf, hp, copyItems_time, Nat.add_comm]
 
 /-- **Amortized cost of dynamic-table insertion.** For a dynamic table $T$ with item count $n$
 and capacity (number of slots) $m$, let $\Phi(T) = 2n - m$, an integer that may be negative.
@@ -348,16 +223,7 @@ public theorem tableInsert_amortized {α : Type u} (T : Table α) (x : α) :
       (2 * ((tableInsert T x).ret.num : Int) - ((tableInsert T x).ret.slots.size : Int)) -
       (2 * (T.num : Int) - (T.slots.size : Int)) ≤ 3 := by
   rw [tableInsert_time, tableInsert_num, tableInsert_size]
-  by_cases hz : T.slots.size = 0
-  · have hn : T.num = 0 := by have h := T.num_le; omega
-    simp only [hz, hn, Nat.lt_irrefl, false_and, ↓reduceIte]
-    omega
-  · have hp : 0 < T.slots.size := by omega
-    by_cases hf : T.num = T.slots.size
-    · simp only [hz, hf, hp, and_self, ↓reduceIte]
-      omega
-    · simp only [hz, hf, hp, and_false, ↓reduceIte]
-      omega
+  split_ifs <;> omega
 
 /-- **Slots after an insertion.** Let $T$ be a well-formed dynamic table with slots
 $s_0, \dots, s_{m-1}$ and item count $n$, let $x$ be an item, and let $T'$ be the table returned
@@ -369,97 +235,36 @@ public theorem tableInsert_slots {α : Type u} (T : Table α) (x : α) :
         Array.replicate ((tableInsert T x).ret.slots.size - (T.num + 1)) none := by
   intro hT
   rw [tableInsert_size]
+  have hn := T.num_le
   by_cases hz : T.slots.size = 0
-  · have hn : T.num = 0 := by have h := T.num_le; omega
-    apply Array.toList_inj.mp
-    simp only [tableInsert, initialTable, hz, hn, ↓reduceDIte, ↓reduceIte,
-      Array.size_replicate, Nat.reduceEqDiff, TimeM.ret_bind, TimeM.ret_pure,
-      Array.toList_set, Array.toList_replicate, List.replicate_succ,
-      List.replicate_zero, List.set_cons_zero, Array.extract_zero,
-      Array.toList_append, Nat.reduceAdd, Nat.sub_self, List.append_nil,
-      List.nil_append]
-  · have hp : 0 < T.slots.size := by omega
-    by_cases hf : T.num = T.slots.size
-    · have hc : T.slots.size = (T.slots.size - 1) + 1 := by omega
-      have hd : 2 * T.slots.size - (T.slots.size + 1) = T.slots.size - 1 := by omega
-      have hinit : initialTable T = T := by
-        simp only [initialTable, hz, ↓reduceDIte]
-      have hi : (initialTable T).slots.size = T.slots.size :=
-        congrArg (fun t => t.slots.size) hinit
-      have hb : 0 + T.slots.toList.length ≤
-          (Array.replicate (2 * T.slots.size) (none : Option α)).size := by
-        simp only [Nat.zero_add, Array.length_toList, Array.size_replicate]
-        omega
-      have hb' : 0 + T.slots.toList.length ≤
-          (Array.replicate (2 * (initialTable T).slots.size) (none : Option α)).size := by
-        simp only [Nat.zero_add, Array.length_toList, Array.size_replicate, hi]
-        omega
-      have hcopy : (copyItems T.slots.toList
-          (Array.replicate (2 * (initialTable T).slots.size) none) 0 hb').ret.val =
-          T.slots ++ Array.replicate T.slots.size none := by
-        calc
-          _ = (copyItems T.slots.toList
-              (Array.replicate (2 * T.slots.size) none) 0 hb).ret.val :=
-            copyItems_congr T.slots.toList _ _ _ _ _ _
-              (congrArg (fun n => Array.replicate (2 * n) (none : Option α)) hi) rfl
-          _ = T.slots ++ Array.replicate T.slots.size none := copyItems_double T.slots hb
-      apply Array.toList_inj.mp
-      simp only [tableInsert, hinit, hz, hf, ↓reduceDIte, ↓reduceIte,
-        TimeM.ret_bind, TimeM.ret_pure, Array.toList_set,
-        Array.extract_size, hd]
-      rw [hcopy]
-      simpa only [← hc, Array.toList_set] using congrArg Array.toList
-        (set_after_array T.slots (some x) none (T.slots.size - 1) (by
-          simp only [Array.size_append, Array.size_replicate]
-          omega))
-    · have hb := T.num_le
-      have he : (T.slots.extract 0 T.num).size = T.num := by
-        simp only [Array.size_extract, Nat.min_eq_left hb, Nat.sub_zero]
-      have hg : T.slots.size - T.num = (T.slots.size - (T.num + 1)) + 1 := by omega
-      have hs := set_after_array (T.slots.extract 0 T.num) (some x) none
-        (T.slots.size - (T.num + 1)) (by
-          simp only [Array.size_append, Array.size_replicate]
-          omega)
-      have hslots : T.slots.toList =
-          (T.slots.extract 0 T.num ++
-            Array.replicate ((T.slots.size - (T.num + 1)) + 1) none).toList := by
-        rw [← hg]
-        exact congrArg Array.toList (slots_decompose T hT)
-      apply Array.toList_inj.mp
-      simp only [tableInsert, initialTable, hz, hf, ↓reduceDIte, ↓reduceIte,
-        TimeM.ret_bind, TimeM.ret_pure, Array.toList_set]
-      rw [hslots]
-      simpa only [Array.toList_set, he] using congrArg Array.toList hs
+  · have hn : T.num = 0 := by omega
+    simp [tableInsert, initialTable, hz, hn]
+  by_cases hf : T.num = T.slots.size
+  · apply Array.toList_inj.mp
+    obtain ⟨m, hm⟩ := Nat.exists_eq_add_one_of_ne_zero hz
+    simp [tableInsert, initialTable, hf, hz, copyItems_toList]
+    simp [show 2 * T.slots.size - T.slots.size = m + 1 by omega,
+      show 2 * T.slots.size - (T.slots.size + 1) = m by omega, List.replicate_succ]
+  · apply Array.ext
+    · simp [tableInsert, initialTable, hz, hf]
+      omega
+    · intro i hout hrhs
+      have hi : i < T.slots.size := by simpa [tableInsert, initialTable, hz, hf] using hout
+      have hempty (hle : T.num ≤ i) : T.slots[i] = none := by
+        simpa using (hT i hi).not.mpr (Nat.not_lt_of_le hle)
+      simp only [tableInsert, initialTable, hz, hf, ↓reduceDIte, ↓reduceIte, TimeM.ret_bind,
+        TimeM.ret_pure]
+      grind
 
 private lemma wellFormed_of_slots {α : Type u} (T out : Table α) (x : α) (n : Nat)
     (hT : WellFormed T) (hnum : out.num = T.num + 1)
     (hslots : out.slots = T.slots.extract 0 T.num ++ #[some x] ++ Array.replicate n none) :
     WellFormed out := by
-  rcases out with ⟨slots, num, bound⟩
-  dsimp only at hnum hslots
-  subst num
-  subst slots
   have hb := T.num_le
-  have he : (T.slots.extract 0 T.num).size = T.num := by
-    simp only [Array.size_extract, Nat.min_eq_left hb, Nat.sub_zero]
-  have hf : (T.slots.extract 0 T.num ++ #[some x]).size = T.num + 1 := by
-    simp only [Array.size_append, he, Array.size_singleton]
   intro i hi
-  by_cases hn : i < T.num + 1
-  · have hl : i < (T.slots.extract 0 T.num ++ #[some x]).size := by omega
-    rw [Array.getElem_append_left hl]
-    by_cases ho : i < T.num
-    · have hp : i < (T.slots.extract 0 T.num).size := by omega
-      rw [Array.getElem_append_left hp, Array.getElem_extract]
-      simp only [Nat.zero_add]
-      exact ⟨fun _ => hn, fun _ => (hT i (by omega)).mpr ho⟩
-    · have hx : i = T.num := by omega
-      subst i
-      rw [Array.getElem_append_right (by omega)]
-      simp only [he, Nat.sub_self]
-      exact ⟨fun _ => hn, fun _ => rfl⟩
-  · rw [Array.getElem_append_right (by omega), Array.getElem_replicate]
-    exact ⟨fun h => Bool.noConfusion h, fun h => (hn h).elim⟩
+  have hTi := hT i
+  simp only [hslots, hnum]
+  grind
 
 /-- **Insertion preserves well-formedness.** If $T$ is a well-formed dynamic table and $x$ is an
 item, then the table returned by inserting $x$ into $T$ with TABLE-INSERT is well formed. -/
@@ -530,14 +335,7 @@ private lemma insert_load {α : Type u} (T : Table α) (x : α)
     (h : T.slots.size ≤ 2 * T.num) :
     (tableInsert T x).ret.slots.size ≤ 2 * (tableInsert T x).ret.num := by
   rw [tableInsert_num, tableInsert_size]
-  by_cases hz : T.slots.size = 0
-  · simp only [hz, ↓reduceIte]
-    omega
-  · by_cases hf : T.num = T.slots.size
-    · simp only [hz, hf, ↓reduceIte]
-      omega
-    · simp only [hz, hf, ↓reduceIte]
-      omega
+  split_ifs <;> omega
 
 private lemma fold_num {α : Type u} (values : List α) (T : Table α) :
     (values.foldlM (fun t x => tableInsert t x) T).ret.num = T.num + values.length := by
@@ -575,27 +373,16 @@ public theorem tableInsertMany_size_le {α : Type u} (xs : Array α) :
 private lemma insert_pos {α : Type u} (T : Table α) (x : α) :
     0 < (tableInsert T x).ret.slots.size := by
   rw [tableInsert_size]
-  by_cases hz : T.slots.size = 0
-  · simp only [hz, ↓reduceIte]
-    omega
-  · by_cases hf : T.num = T.slots.size
-    · simp only [hz, hf, ↓reduceIte]
-      omega
-    · simp only [hz, hf, ↓reduceIte]
-      omega
+  split_ifs <;> omega
 
 private lemma insert_charge {α : Type u} (T : Table α) (x : α)
     (hp : 0 < T.slots.size) :
     ((tableInsert T x).time : Int) +
       (2 * ((tableInsert T x).ret.num : Int) - ((tableInsert T x).ret.slots.size : Int)) -
       (2 * (T.num : Int) - (T.slots.size : Int)) = 3 := by
-  rw [tableInsert_time, tableInsert_num, tableInsert_size]
-  have hz : T.slots.size ≠ 0 := by omega
-  by_cases hf : T.num = T.slots.size
-  · simp only [hz, hf, hp, and_self, ↓reduceIte]
-    omega
-  · simp only [hz, hf, hp, and_false, ↓reduceIte]
-    omega
+  simp only [tableInsert_time, tableInsert_num, tableInsert_size, hp, true_and,
+    ite_eq_right (Nat.ne_of_gt hp)]
+  split_ifs <;> omega
 
 private lemma fold_charge {α : Type u} (values : List α) (T : Table α)
     (hp : 0 < T.slots.size) :

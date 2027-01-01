@@ -12,6 +12,7 @@ public import CSLibExt.Crypto.Framework.Negligible
 public import CSLibExt.Crypto.Framework.Rewinding
 public import CSLibExt.Crypto.Identification.Sigma
 public import CSLibExt.Crypto.PublicKey.Assumptions
+import CSLibExt.Crypto.Framework.Presampling
 
 /-!
 # Schnorr identification against direct and eavesdropping attacks
@@ -76,32 +77,6 @@ open Cslib.Crypto.Framework Cslib.Crypto.PublicKey Cslib.Crypto.PublicKey.Assump
 open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_map_equiv uniformOfFintype_prod)
 
 /-! ### Probability lemmas -/
-
--- A test that holds whenever another one does succeeds at least as often.
-private theorem winProb_map_le_of_imp {α : Type*} (μ : PMF α) {f f' : α → Bool}
-    (h : ∀ a, f a = true → f' a = true) : winProb (μ.map f) ≤ winProb (μ.map f') := by
-  rw [winProb, winProb]
-  refine ENNReal.toReal_mono (PMF.apply_ne_top _ _) ?_
-  simp only [PMF.map_apply]
-  refine tsum_le_tsum fun a => ?_
-  cases hfa : f a
-  · simp
-  · simp [h a hfa]
-
--- Three independent uniform draws are one uniform draw from the product.
-private theorem bind_bind_map_uniform {α β γ δ : Type*} [Fintype α] [Nonempty α] [Fintype β]
-    [Nonempty β] [Fintype γ] [Nonempty γ] (F : α → β → γ → δ) :
-    ((uniformOfFintype α).bind fun a => (uniformOfFintype β).bind fun b =>
-        (uniformOfFintype γ).map (F a b)) =
-      (uniformOfFintype (α × β × γ)).map fun p => F p.1 p.2.1 p.2.2 := by
-  rw [← uniformOfFintype_prod α (β × γ), PMF.map_bind]
-  congr 1
-  funext a
-  rw [PMF.map_comp, ← uniformOfFintype_prod β γ, PMF.map_bind]
-  congr 1
-  funext b
-  rw [PMF.map_comp]
-  rfl
 
 -- The square root of a negligible function is negligible.
 private theorem negligibleAdv_sqrt {ε : ℕ → ℝ} (h : NegligibleAdv ε) :
@@ -245,20 +220,13 @@ theorem sq_sub_div_card_le_dlogAdvantage_rewindSolver [Fact q.Prime] {g : G} (hg
   have hrw := sq_sub_div_card_le_winProb_rewind (uniformOfFintype (ZMod q × S))
     fun ω (c : C) => directAttackWins hg A ω c
   rw [Fintype.card_coe] at hrw
-  unfold directAttackGame
   refine hrw.trans ?_
-  let e : (ZMod q × S) × C × C ≃ ZMod q × S × C × C :=
-    { toFun := fun p => (p.1.1, p.1.2, p.2)
-      invFun := fun ω => ((ω.1, ω.2.1), ω.2.2)
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  rw [bind_bind_map_uniform, dlogAdvantage, dlogGame, ← uniformOfFintype_map_equiv e,
-    PMF.map_comp]
-  refine winProb_map_le_of_imp _ fun p hp => ?_
-  obtain ⟨⟨x, s⟩, c, c'⟩ := p
+  simp only [dlogAdvantage, dlogGame, uniformOfFintype_map_prod, ← uniformOfFintype_prod (ZMod q) S,
+    PMF.bind_bind, PMF.bind_map, Function.comp_def]
+  simp only [uniformOfFintype_bind_bind]
+  refine winProb_bind_map_mono _ _ fun ⟨x, s, c⟩ _ c' hp => ?_
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hp
   obtain ⟨⟨h₁, h₂⟩, hne⟩ := hp
-  simp only [Function.comp_apply, e, Equiv.coe_fn_mk, rewindSolver]
   exact decide_eq_true (extract_spec hg (gpow_pow_eq_one hg x) (fun h => hne (Subtype.ext h))
     (sigma_verify_eq_true_iff.1 h₁) (sigma_verify_eq_true_iff.1 h₂))
 

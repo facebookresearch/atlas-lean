@@ -26,12 +26,8 @@ example {n : ℕ} (b : Fin n → ℤ) (x : Fin n → ℝ)
     (hx : x ∈ Set.extremePoints ℝ {w : Fin n → ℝ | ∀ i, w i ≤ (b i : ℝ)}) :
     ∀ j, ∃ z : ℤ, x j = z := by
   apply extremePoints_integral_of_isTDI (1 : Matrix (Fin n) (Fin n) ℝ) (fun i ↦ (b i : ℝ))
-    _ _ (isTDI_upperBound _) x
+    _ (isTDI_upperBound _) x
   · simpa only [one_mulVec, Pi.le_def] using hx
-  · intro i j
-    refine ⟨if i = j then 1 else 0, ?_⟩
-    rw [Matrix.one_apply]
-    split <;> norm_num
   · exact fun i ↦ ⟨b i, rfl⟩
 
 -- The endpoint 2/3 of (3/2)x ≤ 1 would have to be integral if this system were TDI.
@@ -54,7 +50,7 @@ example : ¬ IsTDI (fun _ _ : Fin 1 ↦ (3 / 2 : ℝ)) (fun _ ↦ 1) := by
     linarith [mul_lt_mul_of_pos_left h hs, mul_le_mul_of_nonneg_left ((hfeas v).mp hv) ht.le]
   intro hTDI
   obtain ⟨z, hz⟩ := extremePoints_integral_of_isTDI A (fun _ ↦ 1)
-    (fun _ _ ↦ ⟨3 / 2, by norm_num [A]⟩) (fun _ ↦ ⟨1, by simp⟩) hTDI x hx 0
+    (fun _ ↦ ⟨1, by simp⟩) hTDI x hx 0
   change (2 / 3 : ℝ) = z at hz
   have hpos : (0 : ℝ) < z := by linarith
   have hlt : (z : ℝ) < 1 := by linarith

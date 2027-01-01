@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.FlattenedStirlingPermutations
+public import MathlibExt.Combinatorics.Enumerative.FlattenedStirlingPermutationsDowlingEqSum
 public import MathlibExt.Combinatorics.Enumerative.QRWhitneyNumbers
 public import MathlibExt.NumberTheory.QRDowlingPolynomial
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -791,6 +792,35 @@ public theorem flattenedStirlingCount_succ_eq_dowling (n : ℕ) (hn : 1 ≤ n) :
       Fintype.card (TypeB n) := Nat.card_eq_fintype_card
   rw [count_transfer n hn, hc, typeB_card_sum, Nat.cast_sum, qrDowlingNumber_eq_sum]
   exact Finset.sum_congr rfl (fun k _ => rankCount_whitney n k)
+
+/-- **A binomial–Stirling formula for flattened Stirling permutations.** For every natural number
+$n$, the number of flattened Stirling permutations of order $n + 1$ is
+$$
+|\mathrm{flat}(Q_{n+1})| = \sum_{i=0}^{n} \binom{n}{i} \sum_{k=0}^{n-i} 2^{n-i-k} S(n-i, k),
+$$
+where $S(a, k)$ are the Stirling numbers of the second kind, with $S(0, 0) = 1$.
+
+Source: Buck, Elder, Figueroa, Harris, Harry, Simpson, *Flattened Stirling
+Permutations*, INTEGERS 24 (2024), Article A104, Theorem 4. -/
+public theorem flattenedStirlingCount_succ_eq_sum (n : ℕ) :
+    flattenedStirlingCount (n + 1) =
+      ∑ i ∈ Finset.range (n + 1), n.choose i *
+        ∑ k ∈ Finset.range (n - i + 1), 2 ^ (n - i - k) * Nat.stirlingSecond (n - i) k := by
+  by_cases hn : 1 ≤ n
+  · exact Nat.cast_injective (R := ℂ) ((flattenedStirlingCount_succ_eq_dowling n hn).trans
+      (dowling_eq_sum n hn))
+  obtain rfl : n = 0 := by omega
+  suffices flattenedStirlingCount 1 = 1 by simpa using this
+  apply Set.ncard_eq_one.mpr
+  refine ⟨fun _ => 1, ?_⟩
+  ext w
+  change (IsStirlingPermutation 1 w ∧ IsFlattenedWord w) ↔ w = fun _ => 1
+  constructor
+  · rintro ⟨hw, _⟩
+    funext i
+    simpa using hw.1 i
+  · rintro rfl
+    decide +kernel
 
 end
 

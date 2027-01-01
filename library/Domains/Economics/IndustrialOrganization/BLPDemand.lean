@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import MathlibExt.Analysis.Convex.OpenCornerSimplex
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 import Mathlib.Tactic.Positivity
 
@@ -96,8 +97,8 @@ attribute [instance] BLPDemandModel.isProbabilityMeasure_Pν
 
 /-- **The open probability simplex** `Δ_{++}^J`: the vectors `s ∈ (0, 1)^J` with
 `∑_j s_j < 1`. -/
-def openSimplex (J : ℕ) : Set (Fin J → ℝ) :=
-  {s | (∀ j, s j ∈ Set.Ioo 0 1) ∧ ∑ j, s j < 1}
+abbrev openSimplex (J : ℕ) : Set (Fin J → ℝ) :=
+  MathlibExt.Analysis.Convex.openCornerSimplex J
 
 namespace BLPDemandModel
 
@@ -230,12 +231,9 @@ theorem marketShare_mem_openSimplex (θ₂ : Θ) (δ : Fin J → ℝ) :
   have hshare_pos : ∀ j, 0 < M.marketShare θ₂ δ j := fun j =>
     M.integral_pos_of_pos (hint j) fun ν => hpos ν j
   have hlt : ∑ j, M.marketShare θ₂ δ j < 1 := by linarith
-  refine ⟨⟨fun j => ⟨hshare_pos j, ?_⟩, hlt⟩, ?_⟩
-  · have hsingle : M.marketShare θ₂ δ j ≤ ∑ i, M.marketShare θ₂ δ i :=
-      Finset.single_le_sum (fun i _ => (hshare_pos i).le) (Finset.mem_univ j)
-    linarith
-  · simp only [outsideShare]
-    linarith
+  refine ⟨⟨hshare_pos, hlt⟩, ?_⟩
+  simp only [outsideShare]
+  linarith
 
 end BLPDemandModel
 

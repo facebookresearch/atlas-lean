@@ -22,11 +22,22 @@ A Boolean ring requires all elements, not just a chosen family, to be idempotent
 ## Ideals and prime quotients
 
 - [Finitely generated ideals of a Boolean ring are principal](finitely-generated-ideals.md)
-- [A Boolean quotient test for strongly nil-clean rings](strongly-nil-clean-rings.md)
+- [Exchange and unipotent units from commuting sums](exchange-and-unipotent-units-from-commuting-sums.md)
+- [Passing commuting sums to the radical quotient](passing-commuting-sums-to-the-radical-quotient.md)
+- [Semiprimitive exchange rings with unipotent units are Boolean](semiprimitive-exchange-rings-with-unipotent-units.md)
+- [Strong nil cleanness and the Jacobson radical](jacobson-radical-test-for-strong-nil-cleanness.md)
+- [A Boolean ring is a subdirect product of two-element fields](subdirect-product-of-two-element-fields.md)
+- [A Boolean quotient test for strongly nil-clean rings](strong-nil-cleanness-by-field-factors.md)
 - [Idempotents in a monoid with zero and left cancellation away from zero](idempotents-under-cancellation.md)
 - [Two-element commutative rings with identity are isomorphic to Z/2Z](two-element-ring-is-z-mod-2.md)
 - [Prime quotients of Boolean rings are two-element fields](quotient-at-a-prime.md)
-- [A Boolean ring as continuous two-valued functions](continuous-two-valued-functions.md)
+
+## The prime spectrum and two-valued functions
+
+- [The prime spectrum of a Boolean ring is compact and Hausdorff](spectrum-of-a-boolean-ring-is-compact-hausdorff.md)
+- [A Boolean ring as the ring of clopen subsets of its spectrum](boolean-ring-as-ring-of-clopen-sets.md)
+- [Clopen subsets as continuous two-valued functions](clopen-sets-as-two-valued-functions.md)
+- [A Boolean ring as continuous two-valued functions on its spectrum](boolean-ring-as-functions-on-its-spectrum.md)
 
 Burris–Sankappanavar, Theorem 2.3(c), shows that changing structures in both directions recovers the original operations. For the underlying lattice notion, see [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/boolean-algebra.md). For the ring axioms, see [Ring with identity](../ring-with-identity.md).
 

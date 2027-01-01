@@ -241,17 +241,13 @@ private lemma bits_dot (a b x y : ℝ) (h k) :
 private lemma orth : star passKet.vec ⬝ᵥ rejectKet.vec = 0 := by
   change star (equalBits c s _).vec ⬝ᵥ (equalBits (-s) c _).vec = _
   rw [bits_dot, show c * (-s) + s * c = 0 by ring, Complex.ofReal_zero]
-private lemma unit_dot {ι : Type*} [Fintype ι] (u : Ket ι) :
-    star u.vec ⬝ᵥ u.vec = 1 := by
-  classical
-  have h := (MState.pure u).tr'
-  change (vecMulVec u.vec (star u.vec)).trace = 1 at h
-  rwa [trace_vecMulVec, dotProduct_comm] at h
 private lemma orth' : star rejectKet.vec ⬝ᵥ passKet.vec = 0 := by
   change star (equalBits (-s) c _).vec ⬝ᵥ (equalBits c s _).vec = _
   rw [bits_dot, show (-s) * c + c * s = 0 by ring, Complex.ofReal_zero]
 private lemma projection_v : (MState.pure passKet).m *ᵥ passKet.vec = passKet.vec := by
-  change vecMulVec _ (star passKet.vec) *ᵥ _ = _; rw [vecMulVec_mulVec, unit_dot]; simp; rfl
+  change vecMulVec _ (star passKet.vec) *ᵥ _ = _
+  rw [vecMulVec_mulVec, show star passKet.vec ⬝ᵥ passKet.vec = 1 from Braket.dot_self_eq_one _]
+  simp; rfl
 private lemma projection_w : (MState.pure passKet).m *ᵥ rejectKet.vec = 0 := by
   change vecMulVec _ (star passKet.vec) *ᵥ _ = _; rw [vecMulVec_mulVec, orth]; simp
 private lemma effect_v (i : Bool) : effect i *ᵥ passKet.vec = if i then passKet.vec else 0 := by
@@ -287,8 +283,8 @@ public theorem perfect_hedging (i j : Bool) :
     jointProbability phaseFlip i j = if i = j then 0 else 1 / 2 := by
   let v := passKet.vec; let w := rejectKet.vec
   let a := tensor v w; let b := tensor w v
-  have aa : star a ⬝ᵥ a = 1 := by rw [tensor_dot, unit_dot, unit_dot, mul_one]
-  have bb : star b ⬝ᵥ b = 1 := by rw [tensor_dot, unit_dot, unit_dot, mul_one]
+  have aa : star a ⬝ᵥ a = 1 := Braket.dot_self_eq_one (passKet.prod rejectKet)
+  have bb : star b ⬝ᵥ b = 1 := Braket.dot_self_eq_one (rejectKet.prod passKet)
   have ab : star a ⬝ᵥ b = 0 := by rw [tensor_dot, orth, zero_mul]
   have ba : star b ⬝ᵥ a = 0 := by rw [tensor_dot, orth', zero_mul]
   have sm (u : Pair → ℂ) : tensor u (0 : Pair → ℂ) = 0 ∧ tensor (0 : Pair → ℂ) u = 0 :=
@@ -332,7 +328,8 @@ public theorem identity_double_failure :
       (MState.pure (Ket.MES Qubit)).M).symm
   have fail : star u ⬝ᵥ effect false *ᵥ u = (1 - singlePass CPTPMap.id : ℝ) := by
     change star u ⬝ᵥ (1 - P) *ᵥ u = _
-    rw [Matrix.sub_mulVec, one_mulVec, dotProduct_sub, unit_dot, score]; push_cast; rfl
+    rw [Matrix.sub_mulVec, one_mulVec, dotProduct_sub, score,
+      show star u ⬝ᵥ u = 1 from Braket.dot_self_eq_one _]; push_cast; rfl
   have both : jointProbability 1 false false = (1 - singlePass CPTPMap.id) ^ 2 := by
     rw [jointProbability, waveId, tensor_act, tensor_dot, fail, ← Complex.ofReal_mul,
       Complex.ofReal_re, pow_two]

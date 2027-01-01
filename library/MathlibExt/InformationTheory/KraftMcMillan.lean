@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.InformationTheory.Coding.KraftMcMillan
+import Mathlib.InformationTheory.Coding.Kraft
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Ring.Finset
 public import MathlibExt.InformationTheory.PrefixFree
@@ -26,10 +27,8 @@ For a finite code alphabet with at least two symbols, a finite family of
 natural-number lengths is realized by a prefix-free code if and only if its
 Kraft sum is at most one.
 
-* The forward direction goes through unique decodability: a prefix-free code
-  with no empty codeword is uniquely decodable, so pinned Mathlib's
-  `InformationTheory.kraft_mcmillan_inequality` applies. (The empty-codeword
-  case forces a singleton source alphabet, where the sum equals one.)
+* The forward direction applies Mathlib's Kraft inequality to the prefix-free
+  set of codewords. Injectivity of the code lets us sum over source symbols instead.
 * The converse is the classical finite greedy construction, which Mathlib does
   not currently provide: words are chosen length by length, each new word of
   length `n` outside the extensions of previously chosen codewords; the Kraft
@@ -42,106 +41,22 @@ Amplitude-Modulated Pulses*, S.M. thesis, MIT, 1949; B. McMillan,
 DOI 10.1109/TIT.1956.1056818.
 -/
 
-/-- Two words admitting a common extension are comparable by prefix. -/
-private theorem prefix_of_common_extension {β : Type*} (w₁ : List β) :
-    ∀ (w₂ A B : List β), w₁ ++ A = w₂ ++ B → w₁ <+: w₂ ∨ w₂ <+: w₁ := by
-  induction w₁ with
-  | nil => intro w₂ _ _ _; exact Or.inl ⟨w₂, rfl⟩
-  | cons x xs ih =>
-    intro w₂ A B h
-    cases w₂ with
-    | nil => exact Or.inr ⟨x :: xs, rfl⟩
-    | cons y ys =>
-      obtain ⟨hxy, htail⟩ := List.cons_eq_cons.mp h
-      subst hxy
-      rcases ih _ _ _ htail with ⟨t, ht⟩ | ⟨t, ht⟩
-      · exact Or.inl ⟨t, by simp [ht]⟩
-      · exact Or.inr ⟨t, by simp [ht]⟩
-
-/-- A prefix-free code with no empty codeword is uniquely decodable. -/
-private theorem uniquelyDecodable_of_prefixFree {α β : Type*} {code : α → List β}
-    (hPF : IsPrefixFree code) (hempty : ∀ a, code a ≠ []) :
-    InformationTheory.UniquelyDecodable (Set.range code) := by
-  suffices key : ∀ L₁ L₂ : List (List β), (∀ w ∈ L₁, w ∈ Set.range code) →
-      (∀ w ∈ L₂, w ∈ Set.range code) → L₁.flatten = L₂.flatten → L₁ = L₂ from
-    fun L₁ L₂ h₁ h₂ hh => key L₁ L₂ h₁ h₂ hh
-  intro L₁
-  induction L₁ with
-  | nil =>
-    intro L₂ _ h₂ hflat
-    cases L₂ with
-    | nil => rfl
-    | cons w₂ _ =>
-      obtain ⟨a₂, ha₂⟩ := h₂ w₂ (by simp)
-      have hw2nil : w₂ = [] := by
-        cases w₂ with
-        | nil => rfl
-        | cons _ _ => simp at hflat
-      have hcon : code a₂ = [] := by rw [ha₂, hw2nil]
-      exact absurd hcon (hempty a₂)
-  | cons w₁ t₁ ih =>
-    intro L₂ h₁ h₂ hflat
-    cases L₂ with
-    | nil =>
-      obtain ⟨a₁, ha₁⟩ := h₁ w₁ (by simp)
-      have hw1nil : w₁ = [] := by
-        cases w₁ with
-        | nil => rfl
-        | cons _ _ => simp at hflat
-      have hcon : code a₁ = [] := by rw [ha₁, hw1nil]
-      exact absurd hcon (hempty a₁)
-    | cons w₂ t₂ =>
-      obtain ⟨a₁, ha₁⟩ := h₁ w₁ (by simp)
-      obtain ⟨a₂, ha₂⟩ := h₂ w₂ (by simp)
-      have happ : w₁ ++ t₁.flatten = w₂ ++ t₂.flatten := hflat
-      have hweq : w₁ = w₂ := by
-        have heq : a₁ = a₂ := by
-          by_contra hne
-          rcases prefix_of_common_extension w₁ w₂ _ _ happ with hpref | hpref
-          · exact hPF hne (by rw [ha₁, ha₂]; exact hpref)
-          · exact hPF (fun heq => hne heq.symm) (by rw [ha₁, ha₂]; exact hpref)
-        rw [← ha₁, ← ha₂, heq]
-      have htail : t₁.flatten = t₂.flatten := by
-        rw [hweq] at happ
-        exact List.append_cancel_left happ
-      have hteq : t₁ = t₂ :=
-        ih _ (fun w hw => h₁ w (by simp [hw])) (fun w hw => h₂ w (by simp [hw])) htail
-      rw [hweq, hteq]
-
 /-- Forward direction: lengths of a prefix-free code satisfy the Kraft bound. -/
 private theorem forward {α β : Type*} [Fintype α] [Fintype β]
     (l : α → ℕ) (code : α → List β) (hPF : IsPrefixFree code)
     (hlen : ∀ a, (code a).length = l a) (hq : 2 ≤ Fintype.card β) :
     ∑ a : α, (1 : ℝ) / (Fintype.card β : ℝ) ^ (l a) ≤ 1 := by
   classical
-  by_cases em : ∃ a, code a = []
-  · -- An empty codeword forces a singleton source alphabet, so the sum is one.
-    obtain ⟨a₀, ha₀⟩ := em
-    have hsingle : ∀ a, a = a₀ := fun a => hPF.eq_of_mem_nil ha₀ a
-    have hl0 : l a₀ = 0 := by simp [← hlen a₀, ha₀]
-    have hsum : ∑ a : α, (1 : ℝ) / (Fintype.card β : ℝ) ^ (l a)
-        = (1 : ℝ) / (Fintype.card β : ℝ) ^ (l a₀) := by
-      refine Finset.sum_eq_single_of_mem _ (Finset.mem_univ a₀) ?_
-      intro b _ hb
-      exact absurd (hsingle b) hb
-    calc ∑ a : α, (1 : ℝ) / (Fintype.card β : ℝ) ^ (l a) = (1 : ℝ) := by
-            rw [hsum, hl0, pow_zero, div_one]
-      _ ≤ 1 := le_refl 1
-  · -- Otherwise the code is uniquely decodable and Mathlib's inequality applies.
-    have hempty : ∀ a, code a ≠ [] := fun a ha => em ⟨a, ha⟩
-    have hUD := uniquelyDecodable_of_prefixFree hPF hempty
-    have himg : ((Finset.image code Finset.univ : Finset (List β)) : Set (List β))
-        = Set.range code := by
-      ext w
-      simp
-    have hUDS : InformationTheory.UniquelyDecodable
-        ((Finset.image code Finset.univ : Finset (List β)) : Set (List β)) := by
-      rw [himg]
-      exact hUD
-    have hne : Nonempty β := Fintype.card_pos_iff.mp (by omega)
-    have hK := @InformationTheory.kraft_mcmillan_inequality _ _ _ hne hUDS
-    rw [Finset.sum_image (fun x _ y _ hxy => hPF.injective hxy)] at hK
-    simpa [div_pow, one_pow, hlen] using hK
+  have hβ : Nonempty β := Fintype.card_pos_iff.mp (by omega)
+  have hImage : _root_.InformationTheory.IsPrefixFree
+      (Finset.univ.image code : Set (List β)) := by
+    intro x hx y hy hpre
+    obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨b, _, rfl⟩ := Finset.mem_image.mp hy
+    exact congrArg code (hPF.eq_of_isPrefix hpre)
+  have hK := hImage.finsetSum_one_div_card_pow_length_le_one
+  rw [Finset.sum_image hPF.injective.injOn] at hK
+  simpa only [div_pow, one_pow, hlen] using hK
 
 /-- All words of length `n` over `β`, as a finset. -/
 private def words (β : Type*) [Fintype β] [DecidableEq β] : ℕ → Finset (List β)

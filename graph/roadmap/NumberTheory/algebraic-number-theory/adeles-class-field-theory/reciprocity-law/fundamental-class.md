@@ -58,10 +58,11 @@ $C_L = \mathbb{I}_L / L^\times$ its idèle class group. The statements are:
    abelian $L/K$ the inverse of this isomorphism is the global Artin map of $L/K$, because the global and
    local fundamental classes are compatible.
 
-A good expansion has pages for the fundamental exact sequence, with Lemma VIII.4.1 and Corollary
-VIII.4.3; for the global invariant map and the fundamental class with its restriction and inflation
-formulas; and for the reciprocity isomorphism of item 3 with its compatibility with corestriction and with
-the global Artin map.
+## Expansion
+
+Give separate pages for the global invariant map, the fundamental class with its restriction and
+inflation formulas, and the reciprocity isomorphism with its compatibility with corestriction
+and the global Artin map.
 
 ## Depends on
 
@@ -69,6 +70,9 @@ the global Artin map.
 
 ## Proof depends on
 
+- [Least common multiple of the local degrees of a cyclic extension](cyclic-local-degrees.md), for Lemma VIII.4.1 in item 1
+- [Brauer–Hasse–Noether exact sequence](../../../arithmetic-geometry/local-to-global-principles-and-obstructions/hasse-principle-and-brauer-groups/brauer-hasse-noether-exact-sequence.md), for the absolute sequence in item 1
+- [Relative Brauer exact sequence for a Galois extension of number fields](relative-brauer-exact-sequence.md), for the relative sequences in item 1 and the cyclic layers in item 2
 - [Hasse principle for H² of the multiplicative group of a number field](hasse-principle-for-h2.md), for the injectivity in item 1
 - [The local invariants of a global class in H² sum to zero](sum-of-local-invariants.md), for the composite in item 1
 - [Classes in H² of a number field split over cyclic cyclotomic extensions](cyclic-cyclotomic-splitting.md), for the totally complex cyclic cyclotomic extensions of its part 1, in item 1

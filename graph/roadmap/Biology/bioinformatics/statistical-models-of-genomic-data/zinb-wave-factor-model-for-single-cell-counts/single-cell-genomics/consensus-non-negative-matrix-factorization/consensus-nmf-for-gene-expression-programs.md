@@ -1,22 +1,20 @@
 # Consensus NMF for gene expression programs
 
-Let $\tilde C \in \mathbb{R}_{\ge 0}^{N \times H}$ be a normalized expression matrix ($N$ cells, $H$ over-dispersed genes), modelled as $\tilde C \approx U G$ with non-negative usages $U \in \mathbb{R}_{\ge 0}^{N \times K}$ and gene expression programs $G \in \mathbb{R}_{\ge 0}^{K \times H}$. Consensus NMF (cNMF) proceeds as follows.
+Consensus NMF (cNMF) turns nonnegative counts $C_{im}$ of cells $i$ and genes $m$ into gene expression programs and their usages, from supplied outputs of random-seeded NMF and $k$-means.
 
-1. Run NMF $R$ times with random seeds, $U^{(r)} G^{(r)} \approx \tilde C$, normalize every program row to unit $\ell_2$ norm and stack them into an $RK \times H$ matrix $\mathbf{G}$.
-2. With $L = \rho R$ for a fraction $\rho \in (0, 1]$, keep the rows $G_l$ whose mean distance to their $L$ nearest rows, $D(G_l, L) = \frac{1}{L} \sum_{G_n \in N_L(G_l)} \lVert G_l - G_n \rVert_2$, is below a threshold $\tau$.
-3. Cluster the kept rows by $k$-means into $K$ clusters $A_1, \dots, A_K$ and set the consensus program to the gene-wise median $G^{(c)}_{kj} = \operatorname{median}\{G_{lj} : l \in A_k\}$, then normalize each consensus program to unit $\ell_1$ norm, giving $\tilde G^{(c)}$.
-4. Fit usages by non-negative least squares, $\min_{U_{i1}, \dots, U_{iK} \ge 0} \lVert \tilde C_i - \sum_k U_{ik} \tilde G^{(c)}_k \rVert^2$ for each cell $i$, and normalize each cell's usages to sum to $1$.
-5. With these usages fixed, refit each program in transcripts per million over all genes by non-negative least squares per gene.
+1. **Scaled counts.** Choose distinct genes $j$ with positive sample standard deviation $\mathrm{SD}_j$ (the source takes the most over-dispersed genes) and divide their counts by that deviation, without centering: $X_{ij} = C_{ij} / \mathrm{SD}_j$.
+2. **Replicates.** For each of $R$ seeds $s$, the NMF output supplies nonnegative factors $U^{(s)}$ (cells by $K$ programs) and $G^{(s)}$ (programs by genes) with nonzero program rows and squared Frobenius error $\lVert X - U^{(s)} G^{(s)} \rVert_F^2 \le \varepsilon_s$.
+3. **Filtering.** Stack the $RK$ program rows, each normalized to unit $\ell_2$ norm, and keep exactly those whose mean distance to their $L$ nearest other rows is strictly below a threshold $\tau$, where $L = \rho R$ for some $0 < \rho \le 1$ (with $0 < L < RK$). Neighbours exclude the row itself and duplicate rows are kept.
+4. **Consensus programs.** A supplied partition of the kept rows into $K$ nonempty clusters, with arithmetic centroids and every row assigned to a nearest centroid (ties allowed), gives for each cluster the gene-wise midpoint median of its rows (the mean of the two middle values for an even-sized cluster), normalized to unit $\ell_1$ mass; every median row must have positive mass.
+5. **Usages.** For each cell $i$, fit nonnegative usages $U_{i1}, \dots, U_{iK}$ minimizing $\sum_j (X_{ij} - \sum_k U_{ik} P_{kj})^2$ over the nonnegative orthant, $P$ the consensus programs; each cell must overlap some consensus program, $\sum_j X_{ij} P_{kj} > 0$ for some $k$, so that its usages have positive mass, and they are normalized to fractions summing to $1$.
+6. **Refit.** With these fractions $F$ fixed, refit each program on all genes $m$ by nonnegative least squares against transcripts per million, minimizing $\sum_i (\mathrm{TPM}_{im} - \sum_k F_{ik} G_{mk})^2$ over $G_m \ge 0$.
+7. **Rank diagnostics.** For a supplied nearest-centroid partition, as in step 4, of all the stacked rows whose cluster medians have positive mass, and a nonnegative least-squares usage fit for its normalized programs, report the mean silhouette of the rows (undefined outside two or more occupied clusters and fewer clusters than rows) and the Frobenius reconstruction error. These are compared across candidate ranks $K$; no automatic choice of rank is prescribed.
 
-$K$ is chosen by inspecting solution stability (silhouette score of the replicate programs) against the Frobenius reconstruction error as functions of $K$.
+The [result](result.md) consists of the usages, their fractions, the all-gene programs and the two diagnostics. Seeds and solver outputs are inputs: no distribution, convergence, uniqueness or global $k$-means optimum is asserted. The error bounds on the supplied factors and the positive-mass and overlap conditions are assumptions of this formulation, not guarantees of the source's solver, and so are the midpoint median of an even-sized cluster and the conventions for ties and neighbours.
 
-## Depends on
+## Remarks
 
-- [Reconstruction matrix in nonnegative matrix factorization](../../../../../cancer-genomics/mutational-signatures-and-bayesian-nmf/recon.md)
-
-## Expansion
-
-NMF is non-convex, so different initializations converge to different local optima; programs that recur across replicates form tight clusters in the stacked matrix, while idiosyncratic ones are isolated and removed by the nearest-neighbour filter, where $\rho$ is roughly the fraction of replicates in which a program must appear. The gene-wise median is robust to residual outliers, and with programs fixed each usage fit is a convex quadratic program. Because NMF components are additive and non-negative, a cell can use an identity program (its cell type) and activity programs (cell cycle, hypoxia, stimulus responses) simultaneously, which hard clustering cannot represent; in simulations NMF, ICA and LDA recovered such programs whereas principal components were mixtures of them. The procedure adapts the consensus approach used for mutational signature extraction.
+The [existence of both nonnegative least-squares fits](../../exists-consensus-fit.md), when every cluster median has positive mass, is stated on its own page, as are the [unit $\ell_2$ norm of the stacked rows](../../norm-stacked.md) and the invariance of the [nearest-neighbour filter under relabelling and positive rescaling of the replicates' programs](../../density-relabel-rescale.md).
 
 ## Sources
 

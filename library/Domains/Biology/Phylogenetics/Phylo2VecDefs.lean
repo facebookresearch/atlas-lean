@@ -13,10 +13,9 @@ public import MathlibExt.Combinatorics.Enumerative.RootedBinaryTreeCount
 /-!
 # Cherries of labelled planar trees: definitions
 
-The definitions of `WantedExt.Biology.Phylo2VecWanted` that proved modules use: the cherries of a
-planar tree whose leaves carry a label and a cluster, and the cherry with the highest label. They
-are moved here unchanged, with their names, so that proved modules can import them;
-`WantedExt.Biology.Phylo2VecWanted` imports this module.
+The cherries of a planar tree whose leaves carry a label and a cluster, and the cherry with the
+highest label. `Domains.Biology.Phylogenetics.Phylo2Vec` and
+`Domains.Biology.Phylogenetics.HOPMeasure` import this module.
 -/
 
 @[expose] public section

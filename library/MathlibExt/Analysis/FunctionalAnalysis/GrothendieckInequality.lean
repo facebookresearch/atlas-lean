@@ -41,7 +41,7 @@ private noncomputable def radEmbed {d : ℕ} (X : EuclideanSpace ℝ (Fin d))
   ∑ k, radSign k ω * X k
 
 -- N5
-private theorem truncAt_facts {M t : ℝ} (hM : 0 < M) :
+private theorem truncAt_facts {M t : ℝ} (hM : 0 ≤ M) :
     |truncAt M t| ≤ M ∧ (truncAt M t)^2 ≤ t^2 ∧ (t - truncAt M t)^2 * M^2 ≤ t^4 := by
   unfold truncAt
   by_cases h : |t| ≤ M
@@ -53,7 +53,7 @@ private theorem truncAt_facts {M t : ℝ} (hM : 0 < M) :
   · rw [ite_eq_right h]
     have hlt : M < |t| := lt_of_not_ge h
     refine ⟨?_, ?_, ?_⟩
-    · rw [abs_zero]; exact le_of_lt hM
+    · rw [abs_zero]; exact hM
     · simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]
       exact sq_nonneg t
     · simp only [sub_zero]
@@ -61,7 +61,7 @@ private theorem truncAt_facts {M t : ℝ} (hM : 0 < M) :
         have h1 : M ≤ |t| := le_of_lt hlt
         calc M^2 ≤ |t|^2 := by
               apply sq_le_sq.mpr
-              rw [abs_of_pos hM, abs_abs]
+              rw [abs_of_nonneg hM, abs_abs]
               exact h1
           _ = t^2 := sq_abs t
       have ht2 : 0 ≤ t^2 := sq_nonneg t
@@ -141,13 +141,22 @@ private theorem exists_sign_abs_sum_mul_le {ι : Type*} [Fintype ι] {M : ℝ} (
 
 -- N1 (part2)
 private theorem abs_bilinear_le_sq_mul_of_sign_bound
-    {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) {M β : ℝ} (hM : 0 ≤ M)
+    {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) {M β : ℝ}
     (hsign : ∀ (ε : Fin m → ℝ) (δ : Fin n → ℝ),
       (∀ i, ε i = 1 ∨ ε i = -1) → (∀ j, δ j = 1 ∨ δ j = -1) →
       |∑ i : Fin m, ∑ j : Fin n, A i j * ε i * δ j| ≤ β)
     (a : Fin m → ℝ) (b : Fin n → ℝ)
     (ha : ∀ i, |a i| ≤ M) (hb : ∀ j, |b j| ≤ M) :
     |∑ i : Fin m, ∑ j : Fin n, A i j * a i * b j| ≤ M^2 * β := by
+  -- For `m = 0` both sides are trivial; otherwise `0 ≤ |a 0| ≤ M`.
+  rcases Nat.eq_zero_or_pos m with hm | hm
+  · subst hm
+    have hβ : 0 ≤ β := by
+      have h := hsign (fun _ => 1) (fun _ => 1) (fun i => Fin.elim0 i) (fun _ => Or.inl rfl)
+      rwa [Fin.sum_univ_zero, abs_zero] at h
+    rw [Fin.sum_univ_zero, abs_zero]
+    exact mul_nonneg (sq_nonneg M) hβ
+  have hM : 0 ≤ M := (abs_nonneg _).trans (ha ⟨0, hm⟩)
   set c : Fin m → ℝ := fun i => ∑ j, A i j * b j with hc
   obtain ⟨ε, hεsign, hST⟩ := exists_sign_abs_sum_mul_le a c ha
   have hS : (∑ i : Fin m, ∑ j : Fin n, A i j * a i * b j) = ∑ i, a i * c i := by
@@ -457,9 +466,26 @@ private theorem gtBound_nonneg {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : 0 
 -- N8: transfer bound for arbitrary real inner product spaces
 private theorem abs_sum_inner_le_gtBound_mul {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
-    {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t)
-    (a : Fin m → E) (b : Fin n → E) (ha : ∀ i, ‖a i‖ ≤ s) (hb : ∀ j, ‖b j‖ ≤ t) :
+    {s t : ℝ} (a : Fin m → E) (b : Fin n → E) (ha : ∀ i, ‖a i‖ ≤ s) (hb : ∀ j, ‖b j‖ ≤ t) :
     |∑ i, ∑ j, A i j * ⟪a i, b j⟫_ℝ| ≤ gtBound A * s * t := by
+  -- If `m = 0` or `n = 0` then `gtBound A = 0`; otherwise `0 ≤ ‖a 0‖ ≤ s` and `0 ≤ ‖b 0‖ ≤ t`.
+  have hzero : (m = 0 ∨ n = 0) → gtBound A = 0 := by
+    intro hmn
+    refine le_antisymm ?_ (gtBound_nonneg A)
+    unfold gtBound
+    refine csSup_le ⟨0, gtBound_mem_zero A⟩ ?_
+    rintro r ⟨d, x, y, -, -, rfl⟩
+    rcases hmn with rfl | rfl <;> simp
+  rcases Nat.eq_zero_or_pos m with hm | hm
+  · rw [hzero (Or.inl hm)]
+    subst hm
+    simp
+  rcases Nat.eq_zero_or_pos n with hn | hn
+  · rw [hzero (Or.inr hn)]
+    subst hn
+    simp
+  have hs : 0 ≤ s := (norm_nonneg _).trans (ha ⟨0, hm⟩)
+  have ht : 0 ≤ t := (norm_nonneg _).trans (hb ⟨0, hn⟩)
   by_cases hs0 : s = 0
   · subst hs0
     have ha0 : ∀ i, a i = 0 := fun i => norm_le_zero_iff.mp (by simpa using ha i)
@@ -669,7 +695,7 @@ private theorem lowV_norm_le {d : ℕ} (X : EuclideanSpace ℝ (Fin d)) (hX : �
   have hle : (∑ ω, (truncAt 8 (radEmbed X ω))^2) ≤ ∑ ω, (radEmbed X ω)^2 := by
     apply Finset.sum_le_sum
     intro ω _
-    exact (truncAt_facts (show (0:ℝ) < 8 by norm_num)).2.1
+    exact (truncAt_facts (show (0:ℝ) ≤ 8 by norm_num)).2.1
   calc ((2:ℝ)^d)⁻¹ * ∑ ω, (truncAt 8 (radEmbed X ω))^2
         ≤ ((2:ℝ)^d)⁻¹ * ∑ ω, (radEmbed X ω)^2 :=
           mul_le_mul_of_nonneg_left hle (by positivity)
@@ -685,7 +711,7 @@ private theorem highV_norm_le {d : ℕ} (X : EuclideanSpace ℝ (Fin d)) (hX : �
   have htail : ∀ ω : Fin d → Bool,
       (radEmbed X ω - truncAt 8 (radEmbed X ω))^2 ≤ (radEmbed X ω)^4 / 64 := by
     intro ω
-    have h := (truncAt_facts (show (0:ℝ) < 8 by norm_num)
+    have h := (truncAt_facts (show (0:ℝ) ≤ 8 by norm_num)
       (t := radEmbed X ω)).2.2
     have h64 : (8:ℝ)^2 = 64 := by norm_num
     rw [h64] at h
@@ -778,10 +804,10 @@ private theorem low_part_bound {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) {β 
         ≤ 64 * β := by
     intro ω
     have h1 := abs_bilinear_le_sq_mul_of_sign_bound (m := m) (n := n) A (M := 8) (β := β)
-      (by norm_num) hsign
+      hsign
       (fun i => truncAt 8 (radEmbed (X i) ω)) (fun j => truncAt 8 (radEmbed (Y j) ω))
-      (fun i => (truncAt_facts (show (0:ℝ) < 8 by norm_num)).1)
-      (fun j => (truncAt_facts (show (0:ℝ) < 8 by norm_num)).1)
+      (fun i => (truncAt_facts (show (0:ℝ) ≤ 8 by norm_num)).1)
+      (fun j => (truncAt_facts (show (0:ℝ) ≤ 8 by norm_num)).1)
     have e : (8:ℝ)^2 * β = 64 * β := by ring
     rwa [e] at h1
   have hpos : (0:ℝ) ≤ ((2:ℝ)^d)⁻¹ := by positivity
@@ -845,14 +871,14 @@ private theorem euclidean_self_improving_bound {m n : ℕ} (A : Matrix (Fin m) (
     low_part_bound A hsign X Y
   have hS2 : |∑ i, ∑ j, A i j * ⟪highV (X i), fullV (Y j)⟫_ℝ|
       ≤ gtBound A * (1/4) * 1 := by
-    apply abs_sum_inner_le_gtBound_mul A (by norm_num) (by norm_num)
+    apply abs_sum_inner_le_gtBound_mul A
     · intro i
       exact highV_norm_le _ (hX i)
     · intro j
       exact fullV_norm_le _ (hY j)
   have hS3 : |∑ i, ∑ j, A i j * ⟪lowV (X i), highV (Y j)⟫_ℝ|
       ≤ gtBound A * 1 * (1/4) := by
-    apply abs_sum_inner_le_gtBound_mul A (by norm_num) (by norm_num)
+    apply abs_sum_inner_le_gtBound_mul A
     · intro i
       exact lowV_norm_le _ (hX i)
     · intro j
@@ -886,11 +912,13 @@ private theorem gtBound_le {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) {β : �
 -- N15: the Wanted statement, K = 128
 /--
 **Grothendieck's inequality (real case).** There is a constant $K > 0$ such that for all
-$m, n \in \mathbb{N}$, every real $m \times n$ matrix $A = (a_{ij})$, every real Hilbert space $H$
-and all vectors $x_1, \dots, x_m, y_1, \dots, y_n \in H$ of norm at most $1$, there are signs
-$\varepsilon_1, \dots, \varepsilon_m, \delta_1, \dots, \delta_n \in \{1, -1\}$ such that
+$m, n \in \mathbb{N}$, every real $m \times n$ matrix $A = (a_{ij})$, every real inner product
+space $H$ and all vectors $x_1, \dots, x_m, y_1, \dots, y_n \in H$ of norm at most $1$, there are
+signs $\varepsilon_1, \dots, \varepsilon_m, \delta_1, \dots, \delta_n \in \{1, -1\}$ such that
 $\bigl|\sum_{i=1}^{m} \sum_{j=1}^{n} a_{ij} \langle x_i, y_j \rangle\bigr| \le
 K \bigl|\sum_{i=1}^{m} \sum_{j=1}^{n} a_{ij} \varepsilon_i \delta_j\bigr|$.
+Completeness of $H$ is not needed; the classical statement for real Hilbert spaces is the special
+case of a complete $H$.
 
 Proves `Wanted` entry `grothendieck_inequality_real`.
 
@@ -902,7 +930,7 @@ form with `Fin`-indexed unit vectors and `±1` signs, existential universal cons
 theorem grothendieck_inequality_real :
     ∃ K : ℝ, 0 < K ∧
       ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ)
-        (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+        (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H]
         (x : Fin m → H) (y : Fin n → H),
         (∀ i, ‖x i‖ ≤ 1) → (∀ j, ‖y j‖ ≤ 1) →
         ∃ (ε : Fin m → ℝ) (δ : Fin n → ℝ),
@@ -910,7 +938,7 @@ theorem grothendieck_inequality_real :
           (∀ j, δ j = 1 ∨ δ j = -1) ∧
           |∑ i : Fin m, ∑ j : Fin n, A i j * ⟪x i, y j⟫_ℝ| ≤
             K * |∑ i : Fin m, ∑ j : Fin n, A i j * ε i * δ j| := by
-  refine ⟨128, by norm_num, fun m n A H _ _ _ x y hx hy => ?_⟩
+  refine ⟨128, by norm_num, fun m n A H _ _ x y hx hy => ?_⟩
   let σ : Bool → ℝ := fun b => if b then 1 else -1
   have hne : Nonempty ((Fin m → Bool) × (Fin n → Bool)) :=
     ⟨(fun _ => true, fun _ => true)⟩
@@ -938,7 +966,7 @@ theorem grothendieck_inequality_real :
       rw [erew]
       exact hmax ⟨fun i => decide (ε' i = 1), fun j => decide (δ' j = 1)⟩
     have hN8 := abs_sum_inner_le_gtBound_mul (E := H) A (s := 1) (t := 1)
-      (by norm_num) (by norm_num) x y hx hy
+      x y hx hy
     have hN14 := gtBound_le A hsign
     calc |∑ i : Fin m, ∑ j : Fin n, A i j * ⟪x i, y j⟫_ℝ|
           ≤ gtBound A * 1 * 1 := hN8

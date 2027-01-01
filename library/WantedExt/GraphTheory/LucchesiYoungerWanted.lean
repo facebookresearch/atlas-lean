@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Bounds.Defs
-public import WantedExt.GraphTheory.DirectedCutDijoinWanted
+public import MathlibExt.GraphTheory.DirectedCutDijoin
 
 /-!
 # The Lucchesi–Younger theorem

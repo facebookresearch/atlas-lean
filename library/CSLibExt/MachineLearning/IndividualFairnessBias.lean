@@ -389,28 +389,6 @@ private theorem strong_duality_fintype {ι κ : Type*} [Fintype ι] [Fintype κ]
     rw [hpullc, eR] at heq
     exact heq
 
-/-- Dual row selections. -/
-private theorem dual_row_one {V : Type*} [Fintype V] [DecidableEq V]
-    (y : V → ℝ) (x : V) :
-    (∑ v, (if x = v then (1 : ℝ) else 0) * y v) = y x := by
-  have h : ∀ v : V, (if x = v then (1 : ℝ) else 0) * y v
-      = (if x = v then y v else 0) := by
-    intro v
-    by_cases hv : x = v <;> simp [hv]
-  simp_rw [h]
-  exact Fintype.sum_ite_eq x y
-
-/-- Dual negated row selections. -/
-private theorem dual_row_neg {V : Type*} [Fintype V] [DecidableEq V]
-    (y : V → ℝ) (x : V) :
-    (∑ v, (if x = v then (-1 : ℝ) else 0) * y v) = -(y x) := by
-  have h : ∀ v : V, (if x = v then (-1 : ℝ) else 0) * y v
-      = (if x = v then -(y v) else 0) := by
-    intro v
-    by_cases hv : x = v <;> simp [hv]
-  simp_rw [h]
-  exact Fintype.sum_ite_eq x (fun v => -(y v))
-
 /-- A pseudometric is nonnegative. -/
 private theorem pseudo_nonneg {V : Type*} {d : V → V → ℝ}
     (hd₀ : ∀ x, d x x = 0) (hsymm : ∀ x y, d x y = d y x)
@@ -523,68 +501,6 @@ private theorem exists_shift01 {V : Type*} [Fintype V]
     rw [eS, eT]
     ring
 
-/-- Row sums for product-indexed plans. -/
-private theorem row_sum_one' {V : Type*} [Fintype V] [DecidableEq V]
-    (x : V × V → ℝ) (v : V) :
-    (∑ p : V × V, (if p.1 = v then (1 : ℝ) else 0) * x p)
-      = ∑ e, x (v, e) := by
-  rw [Fintype.sum_prod_type]
-  have hinner : ∀ a : V, (∑ e, (if a = v then (1 : ℝ) else 0) * x (a, e))
-      = (if a = v then ∑ e, x (a, e) else 0) := by
-    intro a
-    by_cases h : a = v
-    · simp [h]
-    · simp [h]
-  simp_rw [hinner]
-  exact Fintype.sum_ite_eq' v (fun a => ∑ e, x (a, e))
-
-/-- Negated row sums for product-indexed plans. -/
-private theorem row_sum_neg' {V : Type*} [Fintype V] [DecidableEq V]
-    (x : V × V → ℝ) (v : V) :
-    (∑ p : V × V, (if p.1 = v then (-1 : ℝ) else 0) * x p)
-      = -(∑ e, x (v, e)) := by
-  rw [Fintype.sum_prod_type]
-  have hinner : ∀ a : V, (∑ e, (if a = v then (-1 : ℝ) else 0) * x (a, e))
-      = (if a = v then -(∑ e, x (a, e)) else 0) := by
-    intro a
-    by_cases h : a = v
-    · simp [h, Finset.sum_neg_distrib]
-    · simp [h]
-  simp_rw [hinner]
-  exact Fintype.sum_ite_eq' v (fun a => -(∑ e, x (a, e)))
-
-/-- Column sums for product-indexed plans. -/
-private theorem col_sum_one' {V : Type*} [Fintype V] [DecidableEq V]
-    (x : V × V → ℝ) (v : V) :
-    (∑ p : V × V, (if p.2 = v then (1 : ℝ) else 0) * x p)
-      = ∑ a, x (a, v) := by
-  rw [Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  have h : ∀ e : V, (if e = v then (1 : ℝ) else 0) * x (a, e)
-      = (if e = v then x (a, e) else 0) := by
-    intro e
-    by_cases he : e = v <;> simp [he]
-  simp_rw [h]
-  exact Fintype.sum_ite_eq' v (fun e => x (a, e))
-
-/-- Negated column sums for product-indexed plans. -/
-private theorem col_sum_neg' {V : Type*} [Fintype V] [DecidableEq V]
-    (x : V × V → ℝ) (v : V) :
-    (∑ p : V × V, (if p.2 = v then (-1 : ℝ) else 0) * x p)
-      = -(∑ a, x (a, v)) := by
-  rw [Fintype.sum_prod_type]
-  have h : ∀ a : V, (∑ e, (if e = v then (-1 : ℝ) else 0) * x (a, e))
-      = -(x (a, v)) := by
-    intro a
-    have hpt : ∀ e : V, (if e = v then (-1 : ℝ) else 0) * x (a, e)
-        = (if e = v then -(x (a, e)) else 0) := by
-      intro e
-      by_cases he : e = v <;> simp [he]
-    simp_rw [hpt]
-    exact Fintype.sum_ite_eq' v (fun e => -(x (a, e)))
-  simp_rw [h]
-  rw [Finset.sum_neg_distrib]
-
 /-- **The earthmover distance is at most the maximal bias for pseudometrics bounded by
 `1`.** Let
 `d` be a pseudometric on a finite set of individuals (`d x x = 0`, `d x y = d y x` and
@@ -603,171 +519,60 @@ theorem earthmover_le_maximalBias {V : Type*} [Fintype V] {d : V → V → ℝ}
   have hd : ∀ x y, 0 ≤ d x y := pseudo_nonneg hd₀ hsymm htri
   have hV : Nonempty V := nonempty_of_isDist hS
   -- LP encoding of the earthmover problem.
-  set A : ((V ⊕ V) ⊕ (V ⊕ V)) → (V × V) → ℝ := fun k p =>
+  let A : ((V ⊕ V) ⊕ (V ⊕ V)) → (V × V) → ℝ := fun k p =>
     match k with
     | Sum.inl (Sum.inl v) => if p.1 = v then (1 : ℝ) else 0
     | Sum.inl (Sum.inr v) => if p.1 = v then (-1 : ℝ) else 0
     | Sum.inr (Sum.inl v) => if p.2 = v then (1 : ℝ) else 0
     | Sum.inr (Sum.inr v) => if p.2 = v then (-1 : ℝ) else 0
-    with hA
-  set b : ((V ⊕ V) ⊕ (V ⊕ V)) → ℝ := fun k =>
+  let b : ((V ⊕ V) ⊕ (V ⊕ V)) → ℝ := fun k =>
     match k with
     | Sum.inl (Sum.inl v) => S v
     | Sum.inl (Sum.inr v) => -(S v)
     | Sum.inr (Sum.inl v) => T v
     | Sum.inr (Sum.inr v) => -(T v)
-    with hb
-  set c : (V × V) → ℝ := fun p => -(d p.1 p.2) with hc
-  have hA1 : ∀ (v : V) (p : V × V),
-      A (Sum.inl (Sum.inl v)) p = (if p.1 = v then (1 : ℝ) else 0) :=
-    fun v p => rfl
-  have hA2 : ∀ (v : V) (p : V × V),
-      A (Sum.inl (Sum.inr v)) p = (if p.1 = v then (-1 : ℝ) else 0) :=
-    fun v p => rfl
-  have hA3 : ∀ (v : V) (p : V × V),
-      A (Sum.inr (Sum.inl v)) p = (if p.2 = v then (1 : ℝ) else 0) :=
-    fun v p => rfl
-  have hA4 : ∀ (v : V) (p : V × V),
-      A (Sum.inr (Sum.inr v)) p = (if p.2 = v then (-1 : ℝ) else 0) :=
-    fun v p => rfl
-  have hb1 : ∀ v : V, b (Sum.inl (Sum.inl v)) = S v := fun v => rfl
-  have hb2 : ∀ v : V, b (Sum.inl (Sum.inr v)) = -(S v) := fun v => rfl
-  have hb3 : ∀ v : V, b (Sum.inr (Sum.inl v)) = T v := fun v => rfl
-  have hb4 : ∀ v : V, b (Sum.inr (Sum.inr v)) = -(T v) := fun v => rfl
-  have hc' : ∀ p : V × V, c p = -(d p.1 p.2) := fun p => rfl
-  have hcoup0 : IsCoupling S T (fun x y => S x * T y) :=
-    isCoupling_mul hS hT
+  let c : V × V → ℝ := fun p => -d p.1 p.2
+  -- Each marginal equality is encoded by its two opposite inequalities.
+  have feasible_iff (x : V × V → ℝ) :
+      ((∀ i, 0 ≤ x i) ∧ ∀ j, (∑ i, A j i * x i) ≤ b j) ↔
+        IsCoupling S T (fun u v => x (u, v)) := by
+    simp only [Prod.forall, Sum.forall, A, b, IsCoupling, Fintype.sum_prod_type,
+      ite_mul, zero_mul, neg_mul, one_mul, ← Finset.ite_sum_zero, Fintype.sum_ite_eq',
+      Finset.sum_neg_distrib, neg_le_neg_iff, le_antisymm_iff, forall_and]
   have hfeas : ∃ x : (V × V) → ℝ, (∀ i, 0 ≤ x i) ∧
-      ∀ j, (∑ i, A j i * x i) ≤ b j := by
-    refine ⟨fun p => S p.1 * T p.2, fun p => ?_, fun j => ?_⟩
-    · exact mul_nonneg (hS.1 _) (hT.1 _)
-    · match j with
-      | Sum.inl (Sum.inl v) =>
-        simp only [hA1, hb1, row_sum_one']
-        exact le_of_eq (hcoup0.2.1 v)
-      | Sum.inl (Sum.inr v) =>
-        simp only [hA2, hb2, row_sum_neg']
-        exact le_of_eq (congrArg Neg.neg (hcoup0.2.1 v))
-      | Sum.inr (Sum.inl v) =>
-        simp only [hA3, hb3, col_sum_one']
-        exact le_of_eq (hcoup0.2.2 v)
-      | Sum.inr (Sum.inr v) =>
-        simp only [hA4, hb4, col_sum_neg']
-        exact le_of_eq (congrArg Neg.neg (hcoup0.2.2 v))
+      ∀ j, (∑ i, A j i * x i) ≤ b j :=
+    ⟨fun p => S p.1 * T p.2, (feasible_iff _).mpr (isCoupling_mul hS hT)⟩
   have hbdd : ∃ M : ℝ, ∀ x : (V × V) → ℝ, (∀ i, 0 ≤ x i) →
       (∀ j, (∑ i, A j i * x i) ≤ b j) → (∑ i, c i * x i) ≤ M := by
-    refine ⟨0, fun x hx _ => ?_⟩
-    have e : (∑ i : V × V, c i * x i)
-        = -(∑ i : V × V, d i.1 i.2 * x i) := by
-      rw [← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [hc']
-      ring
-    rw [e]
-    apply neg_nonpos.mpr
-    exact Finset.sum_nonneg (fun i _ => mul_nonneg (hd _ _) (hx i))
-  obtain ⟨x, y, hx, hAx, hy, hAy, heq⟩ :=
+    refine ⟨0, fun x hx _ => Finset.sum_nonpos fun i _ => ?_⟩
+    exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (hd _ _)) (hx i)
+  obtain ⟨x, y, hx, hAx, -, hAy, heq⟩ :=
     strong_duality_fintype A b c hfeas hbdd
   -- The primal optimum is a coupling.
-  set π : V → V → ℝ := fun a e => x (a, e) with hπ
-  have hπ_nn : ∀ a e, 0 ≤ π a e := fun a e => hx _
-  have hπ_row : ∀ v, (∑ e, π v e) = S v := by
-    intro v
-    have h1 := hAx (Sum.inl (Sum.inl v))
-    have h2 := hAx (Sum.inl (Sum.inr v))
-    simp only [hA1, hb1, row_sum_one'] at h1
-    simp only [hA2, hb2, row_sum_neg'] at h2
-    have h3 : (∑ e, π v e) = ∑ e, x (v, e) := rfl
-    rw [h3] at h1 ⊢
-    linarith
-  have hπ_col : ∀ v, (∑ a, π a v) = T v := by
-    intro v
-    have h1 := hAx (Sum.inr (Sum.inl v))
-    have h2 := hAx (Sum.inr (Sum.inr v))
-    simp only [hA3, hb3, col_sum_one'] at h1
-    simp only [hA4, hb4, col_sum_neg'] at h2
-    have h3 : (∑ a, π a v) = ∑ a, x (a, v) := rfl
-    rw [h3] at h1 ⊢
-    linarith
-  have hπcoup : IsCoupling S T π := ⟨hπ_nn, hπ_row, hπ_col⟩
+  let π : V → V → ℝ := fun a e => x (a, e)
+  have hπcoup : IsCoupling S T π := (feasible_iff x).mp ⟨hx, hAx⟩
   -- Dual potentials.
-  set α : V → ℝ := fun v => y (Sum.inl (Sum.inr v)) - y (Sum.inl (Sum.inl v))
-    with hα
-  set β : V → ℝ := fun v => y (Sum.inr (Sum.inr v)) - y (Sum.inr (Sum.inl v))
-    with hβ
-  have hdual_sum : ∀ p : V × V, (∑ j, A j p * y j)
-      = (y (Sum.inl (Sum.inl p.1)) - y (Sum.inl (Sum.inr p.1)))
-        + (y (Sum.inr (Sum.inl p.2)) - y (Sum.inr (Sum.inr p.2))) := by
-    intro p
-    have e : (∑ j : (V ⊕ V) ⊕ (V ⊕ V), A j p * y j)
-        = (∑ v, A (Sum.inl (Sum.inl v)) p * y (Sum.inl (Sum.inl v)))
-          + (∑ v, A (Sum.inl (Sum.inr v)) p * y (Sum.inl (Sum.inr v)))
-          + ((∑ v, A (Sum.inr (Sum.inl v)) p * y (Sum.inr (Sum.inl v)))
-            + (∑ v, A (Sum.inr (Sum.inr v)) p * y (Sum.inr (Sum.inr v)))) := by
-      simp only [Fintype.sum_sum_type]
-    rw [e]
-    simp only [hA1, hA2, hA3, hA4]
-    rw [dual_row_one _ p.1, dual_row_neg _ p.1, dual_row_one _ p.2,
-      dual_row_neg _ p.2]
-    ring
+  let α : V → ℝ := fun v => y (Sum.inl (Sum.inr v)) - y (Sum.inl (Sum.inl v))
+  let β : V → ℝ := fun v => y (Sum.inr (Sum.inr v)) - y (Sum.inr (Sum.inl v))
   have hpair : ∀ u v, α u + β v ≤ d u v := by
     intro u v
+    have hdual_sum : (∑ j, A j (u, v) * y j) = -(α u + β v) := by
+      simp only [Fintype.sum_sum_type, A, ite_mul, zero_mul, neg_mul, one_mul,
+        Fintype.sum_ite_eq, α, β]
+      ring
     have h := hAy (u, v)
-    rw [hc', hdual_sum] at h
-    simp only [hα, hβ] at h ⊢
-    linarith
-  have hcost_eq : (∑ i : V × V, c i * x i) = -(transportCost d π) := by
-    unfold transportCost
-    rw [Fintype.sum_prod_type, ← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    rw [hc']
-    simp only [hπ]
+    rw [hdual_sum] at h
+    exact neg_le_neg_iff.mp h
+  have hcost_eq : (∑ i : V × V, c i * x i) = -transportCost d π := by
+    simp only [Fintype.sum_prod_type, c, neg_mul, Finset.sum_neg_distrib,
+      transportCost, π, mul_comm]
+  have hdual_eq : (∑ j, b j * y j) = -((∑ v, S v * α v) + (∑ v, T v * β v)) := by
+    simp only [Fintype.sum_sum_type, b, α, β, neg_mul, mul_sub, Finset.sum_sub_distrib,
+      Finset.sum_neg_distrib]
     ring
-  have hdual_eq : (∑ j, b j * y j)
-      = -(((∑ v, S v * α v) + (∑ v, T v * β v))) := by
-    have e : (∑ j : (V ⊕ V) ⊕ (V ⊕ V), b j * y j)
-        = (∑ v, S v * y (Sum.inl (Sum.inl v)))
-          + (∑ v, (-(S v)) * y (Sum.inl (Sum.inr v)))
-          + ((∑ v, T v * y (Sum.inr (Sum.inl v)))
-            + (∑ v, (-(T v)) * y (Sum.inr (Sum.inr v)))) := by
-      have h := Fintype.sum_sum_type (fun j : (V ⊕ V) ⊕ (V ⊕ V) => b j * y j)
-      rw [h]
-      congr 1
-      · exact Fintype.sum_sum_type _
-      · exact Fintype.sum_sum_type _
-    rw [e]
-    simp only [hα, hβ]
-    have eS : (∑ v, S v * (y (Sum.inl (Sum.inr v)) - y (Sum.inl (Sum.inl v))))
-        = (∑ v, S v * y (Sum.inl (Sum.inr v)))
-          - (∑ v, S v * y (Sum.inl (Sum.inl v))) := by
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun v _ => ?_
-      ring
-    have eT : (∑ v, T v * (y (Sum.inr (Sum.inr v)) - y (Sum.inr (Sum.inl v))))
-        = (∑ v, T v * y (Sum.inr (Sum.inr v)))
-          - (∑ v, T v * y (Sum.inr (Sum.inl v))) := by
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun v _ => ?_
-      ring
-    have nS : (∑ v, (-(S v)) * y (Sum.inl (Sum.inr v)))
-        = -(∑ v, S v * y (Sum.inl (Sum.inr v))) := by
-      rw [← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl fun v _ => ?_
-      ring
-    have nT : (∑ v, (-(T v)) * y (Sum.inr (Sum.inr v)))
-        = -(∑ v, T v * y (Sum.inr (Sum.inr v))) := by
-      rw [← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl fun v _ => ?_
-      ring
-    rw [nS, nT, eS, eT]
-    ring
-  have hpair_eq : (∑ v, S v * α v) + (∑ v, T v * β v)
-      = transportCost d π := by
-    have h := heq
-    rw [hcost_eq, hdual_eq] at h
-    linarith
+  have hpair_eq : (∑ v, S v * α v) + (∑ v, T v * β v) = transportCost d π := by
+    rw [hcost_eq, hdual_eq] at heq
+    exact neg_inj.mp heq.symm
   have hem_le : earthmover d ⟨S, hS⟩ ⟨T, hT⟩ ≤ transportCost d π :=
     earthmover_le_transportCost hπcoup
   -- Pass to a Lipschitz score via the c-transform.

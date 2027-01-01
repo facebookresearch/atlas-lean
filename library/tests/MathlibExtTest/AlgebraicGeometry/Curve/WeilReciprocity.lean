@@ -126,7 +126,7 @@ example [DecidableEq (RatFunc K)] :
     (placeInfty K).evalAt (isRational_placeInfty K) (algebraMap K[X] (RatFunc K) X) = 0 := by
   have hX : algebraMap K[X] (RatFunc K) X ∉ (placeInfty K).toValuationSubring := fun h => by
     have := (placeInfty K).ord_nonneg_of_mem h
-    rw [ord_placeInfty_algebraMap X_ne_zero, natDegree_X] at this
+    rw [ord_placeInfty_algebraMap, natDegree_X] at this
     omega
   rw [Place.evalAt, dite_eq_right hX]
 

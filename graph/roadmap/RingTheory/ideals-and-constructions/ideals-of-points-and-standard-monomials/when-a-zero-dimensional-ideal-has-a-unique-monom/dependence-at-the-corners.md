@@ -1,6 +1,6 @@
 # A divisor test for uniqueness of a monomial quotient basis
 
-Let $F$ be a field of characteristic zero, $R=F[x_1,\ldots,x_d]$ with $d\ge1$, and $I$ a zero-dimensional ideal of $R$. Let $O$ be a finite set of monomials closed under taking divisors, and suppose their residue classes form an $F$-basis of $R/I$. Such a set $O$ is called a **monomial order quotient basis**. This definition does not choose a term order.
+Let $F$ be a field of characteristic zero, $R=F[x_1,\ldots,x_d]$ with $d\ge1$, and $I$ a zero-dimensional ideal of $R$. Let $O$ be a finite set of monomials closed under taking divisors, and suppose the family of residue classes $(t+I)_{t\in O}$, indexed by the monomials, is an $F$-basis of $R/I$. Such a set $O$ is called a **monomial order quotient basis**. This definition does not choose a term order.
 
 A corner of $O$ is a monomial outside $O$ that is minimal under divisibility among the monomials outside $O$. In particular, $x^\alpha$ is a corner if it is outside $O$ and $x^\alpha/x_i\in O$ whenever $x_i$ divides $x^\alpha$.
 
@@ -24,10 +24,14 @@ is linearly dependent over $F$. The inequalities are coordinatewise, so the test
 - [Initial ideal for a monomial order](../../initial-ideals-of-determinantal-ideals/initial-ideal.md)
 
 Li–Zhang–Dong use standard monomials for those orders to express a corner class in intersecting spans. In the other direction a different divisor-closed basis would contain a corner of $O$ together with all its divisors.
+- [Intersections of spans of independent monomial classes](intersection-of-monomial-spans.md)
+- [Monomials earlier than a corner in every elimination order divide it](common-elimination-predecessors-divide-the-corner.md)
+- [A different monomial quotient basis contains a corner of the first](a-competing-basis-contains-a-corner.md)
 
 ## Expansion
 
-Formalize the corner-dependence equivalence of Li–Zhang–Dong, Proposition 3 (pp. 4–5), using the span intersection in Lemma 2 (pp. 3–4).
+
+The span-intersection lemma and the bound on common elimination-order predecessors supply the two intersection steps in the necessity proof of Proposition 3 (p. 4). The competing-basis lemma supplies the corner and its divisors for the converse (pp. 4–5). The remaining step is to show that, for each elimination order whose standard monomials are $O$, a corner class lies in the span of the members of $O$ that precede it in that order.
 
 ## Related results
 

@@ -1,6 +1,6 @@
 # Mutant fitness heterogeneity suppresses selection
 
-In the large-population limit of the [Moran process with environment-dependent fitness](moran-process-with-environment-dependent-fitness.md), let the mutant rate have distribution $f$ with mean $\bar a$, let the resident mean rate be $\bar b$, and assume $\bar a > \bar b$. Then
+In the large-population limit of the [Moran process with environment-dependent fitness](moran-process-with-environment-dependent-fitness/transition.md), let the mutant rate have distribution $f$ with mean $\bar a$, let the resident mean rate be $\bar b$, and assume $\bar a > \bar b$. Then
 
 $$\rho_A^\infty(f, g) \;\le\; 1 - \frac{\bar b}{\bar a} \;=\; \rho_A^\infty(\bar a, g),$$
 
@@ -14,7 +14,8 @@ so to leading order the loss is proportional to the variance of the mutant rate 
 
 ## Depends on
 
-- [Moran process with environment-dependent fitness](moran-process-with-environment-dependent-fitness.md)
+- [Sites and paired rates in a Moran environment](moran-process-with-environment-dependent-fitness/environment.md)
+- [Moran transitions with environment-dependent fitness](moran-process-with-environment-dependent-fitness/transition.md)
 - [Large-population fixation probability in a heterogeneous environment](large-population-fixation-probability-in-a-heterogeneous-environment.md)
 
 ## Proof depends on

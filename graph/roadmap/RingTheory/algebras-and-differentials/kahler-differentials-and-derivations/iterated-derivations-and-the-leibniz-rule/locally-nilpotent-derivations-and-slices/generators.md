@@ -15,6 +15,9 @@ Let $k$ be a field, $B$ a nonzero commutative $k$-algebra with identity, and $b_
 - [Leibniz rule for iterated derivations](../iterated-leibniz-rule/iterate-mul.md)
 - [Finitely generated algebra](../../../generators-and-presentations-of-algebras/finitely-generated-algebra.md)
 - [Local nilpotence of a derivation](local-nilpotence.md)
+- [Preservation of a binary operation under iteration](../../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/iteration-of-a-self-map/iterates-preserve-a-binary-operation.md)
+- [Applying an iterate at a sum of indices](../../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/iteration-of-a-self-map/applying-an-iterate-at-a-sum-of-indices.md)
+- [Iterates at a fixed point](../../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/iteration-of-a-self-map/iterates-at-a-fixed-point.md)
 
 ## Expansion
 

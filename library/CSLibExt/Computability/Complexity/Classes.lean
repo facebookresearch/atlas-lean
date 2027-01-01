@@ -338,8 +338,11 @@ where $h'$ is $h$ with the pair $(q, O(q))$ appended at the end, and otherwise
 $E_{f+1}(h) = F(x, h)$.
 
 Dummy queries simulate early halting, so a fixed number of queries is without loss of
-generality. At use sites the cap is polynomial in the length of $x$, so polynomial running time
-of $N$ and $F$ on each call gives polynomial total running time in the length of $x$. -/
+generality. Take a run that starts from the empty history, and count each oracle call as one step.
+If the cap, the number of queries and the encoded lengths of the oracle's answers to queries within
+the cap are polynomial in the length of $x$, as in `PWithOracle` and `PWithSharpP`, then polynomial
+running time of $N$ and $F$ on each call gives polynomial total running time in the length of
+$x$. -/
 def evalOracle {α β : Type} (cap : ℕ)
     (nextQ : List Bool × List (List Bool × α) → List Bool)
     (final : List Bool × List (List Bool × α) → β)
@@ -508,9 +511,11 @@ and the prover replies $a = P(t')$, where $t'$ is $t$ extended by $m$. If both $
 length at most $c$, the outcome is that of the game with $k - 1$ rounds and transcript $t$
 extended by $m$ and then $a$; otherwise the outcome is false.
 
-The transcript records only verifier messages and prover replies, so the prover never sees the
-verifier's coins. At use sites the cap is polynomial in $|x|$, so polynomial time for each
-verifier step gives polynomial total time in the original input. -/
+The transcript records only verifier messages and prover replies, so the prover learns about the
+verifier's coins only what the verifier's messages reveal. At use sites the transcript starts empty
+and the cap, the number of rounds and the number of coins are polynomial in $|x|$, so polynomial
+time for each verifier step gives polynomial total time of the verifier in the original input. The
+prover's time is not bounded. -/
 def IPGame (cap : ℕ)
     (Vmsg : List Bool × List Bool × List (List Bool) → List Bool)
     (Vdec : List Bool × List Bool × List (List Bool) → Bool)

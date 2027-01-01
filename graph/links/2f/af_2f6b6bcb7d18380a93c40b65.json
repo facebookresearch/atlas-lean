@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/run-exact.md"}], "id": "af_2f6b6bcb7d18380a93c40b65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Computability.Machines.WordRAM.runExact"}}]}

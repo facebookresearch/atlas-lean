@@ -22,8 +22,8 @@ example : recurrencePeriodMod u 9 = recurrencePeriodMod v 9 ∧
   have hu (n : ℕ) : u (n + 2) = 0 * u (n + 1) + 1 * u n := by simp [u, Nat.add_mod]
   have hv (n : ℕ) : v (n + 2) = 0 * v (n + 1) + 1 * v n := by simp [v, hu]
   let : Fact (Nat.Prime 3) := ⟨by decide⟩
-  exact recurrencePeriodMod_eq_of_isRegularMod hu hv (p := 3) (e := 2) (by decide)
-    (by decide) (by unfold IsRegularMod; decide) (by unfold IsRegularMod; decide)
+  exact recurrencePeriodMod_eq_of_isRegularMod hu hv (p := 3) (e := 2)
+    (by unfold IsRegularMod; decide) (by unfold IsRegularMod; decide)
 
 -- The shift by one is not even a restricted period: u(0)=0 cannot be sent to u(1)=1.
 example : ¬ ∃ M : ℤ, ∀ n, u (n + 1) ≡ M * u n [ZMOD 9] := by

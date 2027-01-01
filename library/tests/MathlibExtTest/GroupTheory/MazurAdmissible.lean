@@ -18,15 +18,15 @@ open MazurAdmissible
 /-- Consumer with the original binders: an admissible chain for a prime
 `q` in a finite additive commutative group has ambient cardinality
 `q ^ filtLength`. -/
-example {M : Type*} [AddCommGroup M] {q : ℕ} (hq : q.Prime) {Φ : OpenAction M}
+example {M : Type*} [AddCommGroup M] {q : ℕ} {Φ : OpenAction M}
     (c : AdmissibleChain q Φ) : Nat.card M = q ^ filtLength c :=
-  c.natCard_eq_pow_filtLength hq
+  c.natCard_eq_pow_filtLength
 
 /-- Higher-universe consumer: the same statement in `Type 1`. -/
-example {M : Type 1} [AddCommGroup M] {q : ℕ} (hq : q.Prime)
+example {M : Type 1} [AddCommGroup M] {q : ℕ}
     {Φ : OpenAction M} (c : AdmissibleChain q Φ) :
     Nat.card M = q ^ filtLength c :=
-  c.natCard_eq_pow_filtLength hq
+  c.natCard_eq_pow_filtLength
 
 /-- `filtLength` is the indexed length `n` of the chain. -/
 example {M : Type*} [AddCommGroup M] {q : ℕ} {Φ : OpenAction M}
@@ -124,8 +124,8 @@ example : Nonempty (AdmissibleChain 0 (trivialAction (ZMod 0))) ∧
 /-- A prime alone is not enough: an admissible chain for `2` would make the order of `ZMod 3` a
 power of `2`, so `ZMod 3` with the trivial action is not Mazur admissible at `2`. -/
 example : ¬ IsMazurAdmissible 2 (trivialAction (ZMod 3)) := by
-  rintro ⟨hp, ⟨c⟩⟩
-  have h := c.natCard_eq_pow_filtLength hp
+  rintro ⟨_, ⟨c⟩⟩
+  have h := c.natCard_eq_pow_filtLength
   rw [Nat.card_zmod, filtLength_eq] at h
   generalize c.n = k at h
   rcases k with _ | k

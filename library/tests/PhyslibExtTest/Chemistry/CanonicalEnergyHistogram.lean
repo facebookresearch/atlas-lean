@@ -55,12 +55,12 @@ example :
     Chemistry.FiniteEnsembles.partitionFunction (distinctEnergy ∘ label) 1 =
       2 + 3 * Real.exp (-1) + Real.exp (-2) := by
   have h := WantedExt.StatisticalMechanics.canonical_probabilities_from_energy_histogram
-    4 (by decide) label distinctEnergy (distinctEnergy ∘ label) (fun _ => rfl) 1 (by norm_num)
+    4 label distinctEnergy (distinctEnergy ∘ label) (fun _ => rfl) 1
   convert h.1 using 1; norm_num [label_count, distinctEnergy, Fin.sum_univ_succ, add_assoc]
 
 example : 0 < Chemistry.FiniteEnsembles.partitionFunction (distinctEnergy ∘ label) 1 := by
   have h := WantedExt.StatisticalMechanics.canonical_probabilities_from_energy_histogram
-    4 (by decide) label distinctEnergy (distinctEnergy ∘ label) (fun _ => rfl) 1 (by norm_num)
+    4 label distinctEnergy (distinctEnergy ∘ label) (fun _ => rfl) 1
   exact h.2.1
 
 example :
@@ -69,7 +69,7 @@ example :
       3 * Real.exp (-1) /
         Chemistry.FiniteEnsembles.partitionFunction (distinctEnergy ∘ label) 1 := by
   have h := WantedExt.StatisticalMechanics.canonical_probabilities_from_energy_histogram
-    4 (by decide) label distinctEnergy (distinctEnergy ∘ label) (fun _ => rfl) 1 (by norm_num)
+    4 label distinctEnergy (distinctEnergy ∘ label) (fun _ => rfl) 1
   simpa [label_count, distinctEnergy] using h.2.2.1 (1 : Fin 4)
 
 example :
@@ -77,7 +77,7 @@ example :
       (3 * Real.exp (-1) + 2 * Real.exp (-2)) /
         Chemistry.FiniteEnsembles.partitionFunction (distinctEnergy ∘ label) 1 := by
   have h := WantedExt.StatisticalMechanics.canonical_probabilities_from_energy_histogram
-    4 (by decide) label distinctEnergy (distinctEnergy ∘ label) (fun _ => rfl) 1 (by norm_num)
+    4 label distinctEnergy (distinctEnergy ∘ label) (fun _ => rfl) 1
   convert h.2.2.2.1 using 1;
     norm_num [label_count, distinctEnergy, Fin.sum_univ_succ]
 
@@ -88,7 +88,7 @@ example :
     ∑ x ∈ Finset.univ.filter (fun x => (distinctEnergy ∘ label) x = 1),
       Chemistry.FiniteEnsembles.boltzmannProb (distinctEnergy ∘ label) 1 x := by
   have h := WantedExt.StatisticalMechanics.canonical_probabilities_from_energy_histogram
-    4 (by decide) label distinctEnergy (distinctEnergy ∘ label) (fun _ => rfl) 1 (by norm_num)
+    4 label distinctEnergy (distinctEnergy ∘ label) (fun _ => rfl) 1
   simpa [distinctEnergy] using h.2.2.2.2.1 distinct_injective (1 : Fin 4)
 
 open scoped Classical in
@@ -100,7 +100,7 @@ example :
     ∑ x ∈ Finset.univ.filter (fun x => label x = 2),
       Chemistry.FiniteEnsembles.boltzmannProb (repeatedEnergy ∘ label) 1 x := by
   have h := WantedExt.StatisticalMechanics.canonical_probabilities_from_energy_histogram
-    4 (by decide) label repeatedEnergy (repeatedEnergy ∘ label) (fun _ => rfl) 1 (by norm_num)
+    4 label repeatedEnergy (repeatedEnergy ∘ label) (fun _ => rfl) 1
   have hlabels : (Finset.univ.filter fun j : Fin 4 => repeatedEnergy j = 1) = {1, 2} := by
     apply Finset.ext
     intro j
@@ -114,7 +114,7 @@ example :
     (∑ x ∈ Finset.univ.filter (fun x => label x = 3),
       Chemistry.FiniteEnsembles.boltzmannProb (repeatedEnergy ∘ label) 1 x) = 0 := by
   have h := WantedExt.StatisticalMechanics.canonical_probabilities_from_energy_histogram
-    4 (by decide) label repeatedEnergy (repeatedEnergy ∘ label) (fun _ => rfl) 1 (by norm_num)
+    4 label repeatedEnergy (repeatedEnergy ∘ label) (fun _ => rfl) 1
   exact h.2.2.2.2.2.2 (3 : Fin 4) (by simpa using label_count (3 : Fin 4))
 
 open scoped Classical in
@@ -122,7 +122,7 @@ example :
     (∑ x ∈ Finset.univ.filter (fun x => (repeatedEnergy ∘ label) x = 3),
       Chemistry.FiniteEnsembles.boltzmannProb (repeatedEnergy ∘ label) 1 x) = 0 := by
   have h := WantedExt.StatisticalMechanics.canonical_probabilities_from_energy_histogram
-    4 (by decide) label repeatedEnergy (repeatedEnergy ∘ label) (fun _ => rfl) 1 (by norm_num)
+    4 label repeatedEnergy (repeatedEnergy ∘ label) (fun _ => rfl) 1
   have hlabels : (Finset.univ.filter fun j : Fin 4 => repeatedEnergy j = 3) = ∅ := by
     apply Finset.ext
     intro j

@@ -20,16 +20,12 @@ public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 /-!
 # Groundwater free-boundary flow and porous convection
 
-Formal target statements for three exact results built on Darcy's law:
+Formal target statements for two exact results built on Darcy's law:
 
 1. **Charny's exact Dupuit discharge** (Charny 1951): the exact free-boundary
    solution of steady unconfined seepage through a rectangular aquifer between two reservoirs
    carries exactly the Dupuit discharge `K (H₁² - H₂²) / (2L)`, with or without a seepage face.
-2. **Theis's confined-aquifer similarity solution** (Theis 1935; Cooper and Jacob 1946): the
-   drawdown `s = Q W(u) / (4πT)`, `u = r² S / (4 T t)`, solves the radial diffusion problem for a
-   constant-rate well, is the unique similarity solution, and the well function has the
-   convergent series `W(u) = -γ - ln u - ∑ (-u)^k / (k k!)`.
-3. **Horton–Rogers–Lapwood porous convection threshold** (Horton and Rogers 1945; Lapwood 1948):
+2. **Horton–Rogers–Lapwood porous convection threshold** (Horton and Rogers 1945; Lapwood 1948):
    normal modes of the Darcy–Boussinesq conduction state have real growth rates
    `σ = Ra a²/(j²π² + a²) - (j²π² + a²)`; the conduction state is linearly stable iff
    `Ra_D ≤ 4π²`, the marginal mode is `j = 1`, `a = π`, and the thermal energy of every
@@ -125,89 +121,6 @@ public theorem_wanted charny_exact_dupuit_seepage_discharge
       -deriv η x * (boundaryGrad L η corners φ (x, η x)).1 +
         (boundaryGrad L η corners φ (x, η x)).2 = 0) :
     ∀ x ∈ Ioo 0 L, darcyDischarge K η φ x = dupuitDischarge K H₁ H₂ L
-
-/-! ## Theis's confined-aquifer similarity solution -/
-
--- Theis well function. $W(u) = \int_u^\infty e^{-y} / y\,dy$.
-private def wellFunction (u : ℝ) : ℝ :=
-  ∫ y in Ioi u, Real.exp (-y) / y
-
--- Theis similarity variable. $u = r^2 S / (4 T t)$.
-private def theisVariable (S T r t : ℝ) : ℝ :=
-  r ^ 2 * S / (4 * T * t)
-
--- Theis drawdown. $s(r, t) = Q\, W(r^2 S / (4 T t)) / (4 \pi T)$.
-private def theisDrawdown (Q S T r t : ℝ) : ℝ :=
-  Q / (4 * Real.pi * T) * wellFunction (theisVariable S T r t)
-
--- Radial derivative $\partial_r s(r, t)$.
-private def radialDeriv (s : ℝ → ℝ → ℝ) (r t : ℝ) : ℝ :=
-  deriv (fun ρ => s ρ t) r
-
--- Second radial derivative $\partial_r^2 s(r, t)$.
-private def radialDeriv2 (s : ℝ → ℝ → ℝ) (r t : ℝ) : ℝ :=
-  deriv (fun ρ => deriv (fun ρ' => s ρ' t) ρ) r
-
--- Time derivative $\partial_t s(r, t)$.
-private def timeDeriv (s : ℝ → ℝ → ℝ) (r t : ℝ) : ℝ :=
-  deriv (fun τ => s r τ) t
-
--- Radial confined-aquifer equation.
--- $S \partial_t s = T (\partial_r^2 s + \frac{1}{r} \partial_r s)$ at every $r > 0$, $t > 0$.
-private def IsRadialAquiferSolution (S T : ℝ) (s : ℝ → ℝ → ℝ) : Prop :=
-  ∀ r t : ℝ, 0 < r → 0 < t →
-    S * timeDeriv s r t = T * (radialDeriv2 s r t + (1 / r) * radialDeriv s r t)
-
-/-- **Theis's nonequilibrium confined-aquifer similarity solution.**
-Let $T, S, Q > 0$. Let $W(u) = \int_u^\infty e^{-y}/y\,dy$, $u(r, t) = r^2 S/(4Tt)$ and
-$s(r, t) = \frac{Q}{4\pi T} W(u(r, t))$. Say that a function $\tilde s(r, t)$ solves the radial
-equation if $S\,\partial_t \tilde s = T(\partial_r^2 \tilde s + \frac{1}{r}\partial_r \tilde s)$ at
-every $r > 0$ and $t > 0$. Then:
-1. $s$ is $C^k$ on $\{(r, t) : r > 0,\ t > 0\}$ for every $k \in \mathbb{N}$ and solves the radial
-   equation; $s(r, t) \to 0$ as $t \to 0^+$ for every $r > 0$; $s(r, t) \to 0$ as $r \to \infty$ for
-   every $t > 0$; and $2\pi T r\,\partial_r s(r, t) \to -Q$ as $r \to 0^+$ for every $t > 0$.
-   Moreover, if $F : \mathbb{R} \to \mathbb{R}$ is $C^2$ on $(0, \infty)$, $F(v) \to 0$ as
-   $v \to \infty$, $(r, t) \mapsto F(u(r, t))$ solves the radial equation, and
-   $2\pi T r\,\partial_r F(u(r, t)) \to -Q$ as $r \to 0^+$ for every $t > 0$, then
-   $F(v) = \frac{Q}{4\pi T} W(v)$ for every $v > 0$.
-2. For every $u > 0$ the series $\sum_{k \ge 1} (-u)^k/(k\,k!)$ converges to
-   $-\gamma - \ln u - W(u)$, where $\gamma$ is the Euler–Mascheroni constant. There is a constant
-   $C$ such that $|W(u) - (-\gamma - \ln u)| \le C u$ for every $0 < u \le 1$.
-
-Sources:
-- C. V. Theis, The relation between the lowering of the piezometric surface and the rate and
-  duration of discharge of a well using ground-water storage, *Transactions, American Geophysical
-  Union* 16 (1935), no. 2, pp. 519-524,
-  [DOI:10.1029/tr016i002p00519](https://doi.org/10.1029/tr016i002p00519), at the derivation of the
-  drawdown formula with the exponential-integral well function $W(u)$ and the series for $W(u)$, for
-  item 1 and the series in item 2 (not read; unverified).
-- H. H. Cooper and C. E. Jacob, A generalized graphical method for evaluating formation constants
-  and summarizing well-field history, *Transactions, American Geophysical Union* 27 (1946), no.
-  4, pp. 526-534, [DOI:10.1029/tr027i004p00526](https://doi.org/10.1029/tr027i004p00526), at the
-  truncation of the series for $W(u)$ to its logarithmic terms for small $u$, for the last
-  sentence of item 2 (not read; unverified). -/
-public theorem_wanted theis_confined_aquifer_similarity_solution
-    (T S Q : ℝ) (hT : 0 < T) (hS : 0 < S) (hQ : 0 < Q) :
-    let s := theisDrawdown Q S T
-    ((∀ k : ℕ, ContDiffOn ℝ k (fun p : ℝ × ℝ => s p.1 p.2)
-        (Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ))) ∧
-      IsRadialAquiferSolution S T s ∧
-      (∀ r : ℝ, 0 < r → Tendsto (fun t => s r t) (𝓝[>] 0) (𝓝 0)) ∧
-      (∀ t : ℝ, 0 < t → Tendsto (fun r => s r t) atTop (𝓝 0)) ∧
-      (∀ t : ℝ, 0 < t →
-        Tendsto (fun r => 2 * Real.pi * T * r * radialDeriv s r t) (𝓝[>] 0) (𝓝 (-Q)))) ∧
-    (∀ F : ℝ → ℝ, ContDiffOn ℝ 2 F (Ioi 0) → Tendsto F atTop (𝓝 0) →
-      IsRadialAquiferSolution S T (fun r t => F (theisVariable S T r t)) →
-      (∀ t : ℝ, 0 < t →
-        Tendsto (fun r => 2 * Real.pi * T * r *
-            radialDeriv (fun r' t' => F (theisVariable S T r' t')) r t)
-          (𝓝[>] 0) (𝓝 (-Q))) →
-      ∀ u : ℝ, 0 < u → F u = Q / (4 * Real.pi * T) * wellFunction u) ∧
-    (∀ u : ℝ, 0 < u →
-      HasSum (fun k : ℕ => (-u) ^ (k + 1) / ((k + 1 : ℝ) * ((k + 1).factorial : ℝ)))
-        (-Real.eulerMascheroniConstant - Real.log u - wellFunction u)) ∧
-    (∃ C : ℝ, ∀ u : ℝ, 0 < u → u ≤ 1 →
-      |wellFunction u - (-Real.eulerMascheroniConstant - Real.log u)| ≤ C * u)
 
 /-! ## Horton–Rogers–Lapwood porous convection threshold -/
 

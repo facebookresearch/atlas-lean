@@ -26,9 +26,8 @@ public import CSLibExt.Complexity.NPComplete.PlanarThreeSatDefs
 /-!
 # PLANAR 3SAT WITH VARIABLE CYCLE: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.PlanarThreeSatVariableCycleWanted` uses, moved here from that
-module so that its proof can import them from `CSLibExt`.
+The theorem `planarThreeSatVariableCycle_npComplete` in
+`CSLibExt.Complexity.NPComplete.PlanarThreeSatVariableCycleNPComplete` uses these definitions.
 
 INSTANCE: a 3-CNF formula `F` over variables `u₀, …, u_{n-1}` (`n ≥ 3`) such that the
 variable-clause incidence graph together with the cycle edges `{uᵢ, uᵢ₊₁}` (indices mod `n`) is

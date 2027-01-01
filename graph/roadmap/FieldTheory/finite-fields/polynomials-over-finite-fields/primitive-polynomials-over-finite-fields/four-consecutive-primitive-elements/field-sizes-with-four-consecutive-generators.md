@@ -23,23 +23,23 @@ The increments denote addition of the field unit, so in characteristics two and 
 
 ## Proof depends on
 
-
-- As Jarso and Trudgian recall from Cohen, Oliveira e Silva and Trudgian (v1, pp. 2, 4), for characteristic at least five the earlier bound leaves only $q\le 3.29\times10^{32}$ with at most 23 distinct prime divisors of $q-1$ to consider.
-- Lemma 2.1 (v1, p. 4) gives a sufficient inequality for a run of four using a divisor $e\mid q-1$ and the positive sieve parameter $1-4\sum_{\ell}1/\ell$, where the sum is over primes dividing $q-1$ but not $e$.
-- Lemma 2.2 (v1, p. 4) sharpens the sieve inequality for $q\equiv3\pmod4$ when $e$ is even, reducing the range that requires a direct search.
-- In the computation of §3 (v1, pp. 4–12), the authors use a prime-divisor tree to narrow the candidates, test multiplicative orders in prime fields, and search extension fields in a polynomial quotient using [Order of the root of a primitive polynomial](../root-order-of.md) to take powers of a generator.
+- The [finite range for exceptions](finite-range.md) bounds both $q$ and the number of distinct prime factors of $q-1$ in characteristic at least five.
+- The [prime-divisor sieve](prime-divisor-sieve.md) and the [sharper sieve for $q\equiv3\pmod4$](sharper-sieve.md) apply with run length four. The second uses an even divisor of $q-1$.
+- [Powers equal to the identity](../../../../../GroupTheory/orders-and-spectra/element-order-divides-exponent.md) relate the power tests on nonzero elements in prime fields to multiplicative order.
+- [Primitive polynomials via primitive roots of unity](../iff-is-primitive-root.md) and [the order of the distinguished root](../root-order-of.md) give the generator used in the polynomial quotient for extension fields.
 - [Characteristics two and three exclude four distinct consecutive generators](four-term-characteristic-obstruction.md)
 - [Congruence-dependent cutoff for the consecutive-generator sieve](consecutive-generator-sieve-cutoff.md)
 - [Four consecutive multiplicative generators modulo 244378083595494144903727940821](four-generators-in-prime-field.md)
 
 ## Expansion
 
-Verify that no field of any size in $E$ contains four distinct consecutive primitive elements. Establish existence for every $q=p^n$ with $p\ge 5$ and $q\notin E$. The sieve cutoff is defined; the existence proof still requires the earlier size and prime-divisor bounds, the implications in Lemmas 2.1 and 2.2, and a proof that the prime-divisor tree covers all candidates. One prime-field candidate has an explicit witness; the remaining prime-field and proper extension-field checks still need to be justified.
+Verify that no field of any size in $E$ contains four distinct consecutive primitive elements. Establish existence for every $q=p^n$ with $p\ge 5$ and $q\notin E$. The sieve cutoff is defined; the existence proof still requires the earlier size and prime-divisor bounds, the implications in Lemmas 2.1 and 2.2, and a proof that the prime-divisor tree covers all candidates. One prime-field candidate has an explicit witness; the remaining prime-field and proper extension-field checks still need to be justified. Cover also the cases where $q-1$ has fewer than three distinct prime divisors: Table 3.1 (Jarso and Trudgian, p. 6) starts at three.
 
 ## Related results
 
-- [Three consecutive primitive elements in a finite field](https://github.com/facebookresearch/atlas-lean/blob/82a60228a3e5f93f4597b3fb26c4b60d9bc98eb1/graph/roadmap/FieldTheory/finite-fields/primitive-polynomials-over-finite-fields/three-consecutive-primitive-elements.md) treats a run of length three and has a different exceptional set.
+- [Three consecutive primitive elements in a finite field](../three-consecutive-primitive-elements.md) treats a run of length three and has a different exceptional set.
 
 ## Sources
 
-- Tamiru Jarso and Tim Trudgian, [*Four consecutive primitive elements in a finite field*](https://doi.org/10.1090/mcom/3716), *Mathematics of Computation* **91** (2022), no. 335, 1521–1532. Locators for [arXiv:2109.11691v1](https://arxiv.org/abs/2109.11691v1): definition of primitive, p. 1; Theorem 1.1, p. 2; sieve criteria, p. 4; computational proof, §3, pp. 4–12.
+- Tamiru Jarso and Tim Trudgian, [*Four consecutive primitive elements in a finite field*](https://doi.org/10.1090/mcom/3716), *Mathematics of Computation* **91** (2022), no. 335, 1521–1532. Locators for [arXiv:2109.11691v1](https://arxiv.org/abs/2109.11691v1): definition of primitive, p. 1; Theorem 1.1 and the prime-field test, p. 2; polynomial representation, §2.1, p. 3; sieve criteria and range, §2.2, p. 4; computational proof, §3, pp. 4–12.
+- The mathlib Community, *mathlib4*, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`IsPrimitiveRoot`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/RootsOfUnity/PrimitiveRoots.lean#L60-L65) and [`IsPrimitiveRoot.iff_orderOf`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/RootsOfUnity/PrimitiveRoots.lean#L231-L232) for the relation to multiplicative order; [`orderOf_eq_of_pow_and_pow_div_prime`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/OrderOfElement.lean#L341-L345) for certifying an order by power tests.

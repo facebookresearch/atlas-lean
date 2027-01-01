@@ -32,7 +32,9 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import Mathlib.NumberTheory.ModularForms.Discriminant
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.FrickeModularity
+import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.FrickeOrbit
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.LevelOneHauptmodul
+import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.MDifferentiableDivMonicRel
 
 /-!
 # Integrality over `ℂ[j]` of holomorphic quotients of Fricke polynomials
@@ -56,131 +58,10 @@ open UpperHalfPlane
 open ModularForm
 open Polynomial
 open Real.Polynomial
-open scoped Topology Manifold MatrixGroups ModularForm
+open scoped Manifold MatrixGroups ModularForm
 
 namespace Aux
 open Aux
-
-section ValuationEngine
-
-private theorem le_meromorphicOrderAt_sum {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-    {ι : Type*} (s : Finset ι) {f : ι → 𝕜 → 𝕜} {x : 𝕜}
-    (hf : ∀ i ∈ s, MeromorphicAt (f i) x) (m : WithTop ℤ)
-    (hm : ∀ i ∈ s, m ≤ meromorphicOrderAt (f i) x) :
-    m ≤ meromorphicOrderAt (∑ i ∈ s, f i) x := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha]
-    calc m ≤ min (meromorphicOrderAt (f a) x) (meromorphicOrderAt (∑ i ∈ s, f i) x) := by
-            refine le_min (hm a (Finset.mem_insert_self a s)) ?_
-            exact ih (fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
-              (fun i hi ↦ hm i (Finset.mem_insert_of_mem hi))
-      _ ≤ meromorphicOrderAt (f a + ∑ i ∈ s, f i) x := by
-            apply meromorphicOrderAt_add (hf a (Finset.mem_insert_self a s))
-            exact MeromorphicAt.sum (fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
-
-private theorem meromorphicOrderAt_le_of_monicRel {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-    {F G : 𝕜 → 𝕜} {c : ℕ → 𝕜 → 𝕜} {n : ℕ} {τ : 𝕜}
-    (hF : AnalyticAt 𝕜 F τ) (hG : AnalyticAt 𝕜 G τ)
-    (hGord : meromorphicOrderAt G τ ≠ ⊤) (hc : ∀ k < n, AnalyticAt 𝕜 (c k) τ)
-    (hrel : F ^ n + (∑ k ∈ Finset.range n, c k * G ^ (n - k) * F ^ k) =ᶠ[𝓝 τ] 0) :
-    meromorphicOrderAt G τ ≤ meromorphicOrderAt F τ := by
-  by_contra hlt
-  rw [not_le] at hlt
-  lift meromorphicOrderAt G τ to ℤ using hGord with m hm
-  have hFord : meromorphicOrderAt F τ ≠ ⊤ := hlt.ne_top
-  lift meromorphicOrderAt F τ to ℤ using hFord with r hr
-  have hrm : r < m := WithTop.coe_lt_coe.mp hlt
-  set S := ∑ k ∈ Finset.range n, c k * G ^ (n - k) * F ^ k with hS
-  have hMerS : ∀ k ∈ Finset.range n, MeromorphicAt (c k * G ^ (n - k) * F ^ k) τ := by
-    intro k hk
-    exact (((hc k (Finset.mem_range.mp hk)).mul ((hG.pow _))).mul (hF.pow _)).meromorphicAt
-  have hsum_ord : (↑(n * r) + 1 : WithTop ℤ) ≤ meromorphicOrderAt S τ := by
-    refine le_meromorphicOrderAt_sum _ hMerS _ ?_
-    intro k hk
-    have hk' : k < n := Finset.mem_range.mp hk
-    have hterm : meromorphicOrderAt (c k * G ^ (n - k) * F ^ k) τ
-        = meromorphicOrderAt (c k) τ + ((n - k : ℕ) * meromorphicOrderAt G τ
-            + k * meromorphicOrderAt F τ) := by
-      rw [meromorphicOrderAt_mul (((hc k hk').mul (hG.pow (n - k))).meromorphicAt)
-            ((hF.pow k).meromorphicAt),
-          meromorphicOrderAt_mul (hc k hk').meromorphicAt ((hG.pow (n - k)).meromorphicAt),
-          meromorphicOrderAt_pow hG.meromorphicAt (n := n - k),
-          meromorphicOrderAt_pow hF.meromorphicAt (n := k), add_assoc]
-    rw [hterm, ← hm, ← hr]
-    have hc_ord : (0 : WithTop ℤ) ≤ meromorphicOrderAt (c k) τ :=
-      (hc k hk').meromorphicOrderAt_nonneg
-    have hnk : ((n - k : ℕ) : ℤ) = (n : ℤ) - k := by omega
-    have key : (↑(n * r) + 1 : WithTop ℤ)
-        ≤ (↑(n - k : ℕ) : WithTop ℤ) * ↑m + ↑k * ↑r := by
-      rw [show ((n - k : ℕ) : WithTop ℤ) = (((n - k : ℕ) : ℤ) : WithTop ℤ) by push_cast; rfl,
-          show ((k : ℕ) : WithTop ℤ) = (((k : ℕ) : ℤ) : WithTop ℤ) by push_cast; rfl,
-          ← WithTop.coe_mul, ← WithTop.coe_mul, ← WithTop.coe_add,
-          ← WithTop.coe_one, ← WithTop.coe_add, WithTop.coe_le_coe, hnk]
-      have h1 : (1 : ℤ) ≤ (n : ℤ) - k := by omega
-      nlinarith [h1, hrm]
-    calc (↑(n * r) + 1 : WithTop ℤ)
-        ≤ (↑(n - k : ℕ) : WithTop ℤ) * ↑m + ↑k * ↑r := key
-      _ = 0 + ((↑(n - k : ℕ) : WithTop ℤ) * ↑m + ↑k * ↑r) := (zero_add _).symm
-      _ ≤ meromorphicOrderAt (c k) τ + ((↑(n - k : ℕ) : WithTop ℤ) * ↑m + ↑k * ↑r) := by
-          gcongr
-  have hFn_ord : meromorphicOrderAt (F ^ n) τ = (↑(n * r) : WithTop ℤ) := by
-    rw [meromorphicOrderAt_pow hF.meromorphicAt, ← hr]; push_cast; ring_nf
-  have hlt2 : meromorphicOrderAt (F ^ n) τ < meromorphicOrderAt S τ := by
-    rw [hFn_ord]
-    refine lt_of_lt_of_le ?_ hsum_ord
-    exact_mod_cast lt_add_one (n * r)
-  have heq : meromorphicOrderAt (F ^ n + S) τ = meromorphicOrderAt (F ^ n) τ :=
-    meromorphicOrderAt_add_eq_left_of_lt
-      (MeromorphicAt.sum (fun i hi ↦ hMerS i hi)) hlt2
-  have hzero : (F ^ n + S) =ᶠ[𝓝[≠] τ] 0 :=
-    hrel.filter_mono nhdsWithin_le_nhds
-  have htop : meromorphicOrderAt (F ^ n + S) τ = ⊤ := by
-    rw [meromorphicOrderAt_eq_top_iff]; exact hzero
-  rw [heq, hFn_ord] at htop
-  exact WithTop.coe_ne_top htop
-
-open WithTop.LinearOrderedAddCommGroup in
-private theorem meromorphicOrderAt_div_nonneg_of_monicRel {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-    {F G : 𝕜 → 𝕜} {c : ℕ → 𝕜 → 𝕜} {n : ℕ} {τ : 𝕜}
-    (hF : AnalyticAt 𝕜 F τ) (hG : AnalyticAt 𝕜 G τ)
-    (hGord : meromorphicOrderAt G τ ≠ ⊤) (hc : ∀ k < n, AnalyticAt 𝕜 (c k) τ)
-    (hrel : F ^ n + (∑ k ∈ Finset.range n, c k * G ^ (n - k) * F ^ k) =ᶠ[𝓝 τ] 0) :
-    0 ≤ meromorphicOrderAt (F / G) τ := by
-  have hle := meromorphicOrderAt_le_of_monicRel hF hG hGord hc hrel
-  rw [meromorphicOrderAt_div hF.meromorphicAt hG.meromorphicAt,
-      ← LinearOrderedAddCommGroupWithTop.sub_self_eq_zero_of_ne_top hGord]
-  exact (LinearOrderedAddCommGroupWithTop.sub_le_sub_iff_left_of_ne_top hGord).mpr hle
-
-end ValuationEngine
-
-section HBridge
-
-private lemma analyticOnNhd_comp_ofComplex {f : ℍ → ℂ} (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f) :
-    AnalyticOnNhd ℂ (f ∘ ofComplex) upperHalfPlaneSet :=
-  (UpperHalfPlane.mdifferentiable_iff.mp hf).analyticOnNhd isOpen_upperHalfPlaneSet
-
-private lemma mdifferentiable_of_analyticOnNhd {f : ℍ → ℂ}
-    (hf : AnalyticOnNhd ℂ (f ∘ ofComplex) upperHalfPlaneSet) :
-    MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f :=
-  UpperHalfPlane.mdifferentiable_iff.mpr hf.differentiableOn
-
-private theorem mdifferentiable_eq_zero_or_eq_zero_of_mul_eq_zero {f g : ℍ → ℂ}
-    (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f) (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g)
-    (hfg : f * g = 0) : f = 0 ∨ g = 0 := by
-  rw [UpperHalfPlane.mdifferentiable_iff] at hf hg
-  have hU : IsOpen {z : ℂ | 0 < z.im} := isOpen_upperHalfPlaneSet
-  have key := AnalyticOnNhd.eq_zero_or_eq_zero_of_mul_eq_zero (hf.analyticOnNhd hU)
-    (hg.analyticOnNhd hU) (fun z hz ↦ by
-      have := congrFun hfg (ofComplex z)
-      simpa using this) (convex_halfSpace_im_gt 0).isPreconnected
-  rcases key with k | k
-  · left; funext τ; simpa [ofComplex_apply] using k (τ : ℂ) τ.im_pos
-  · right; funext τ; simpa [ofComplex_apply] using k (τ : ℂ) τ.im_pos
-
-end HBridge
 
 section JfFacts
 
@@ -373,103 +254,6 @@ variable {I : Type*} [Fintype I] (h : I → ℍ → ℂ) (m : ℕ)
 
 private def orbitCoeff (k : ℕ) : ℍ → ℂ := fun τ => (∏ i, (X - C (h i τ))).coeff k
 
-private lemma coeff_X_sub_C_mul (a : ℂ) (p : Polynomial ℂ) (k : ℕ) :
-    ((X - C a) * p).coeff k = (if k = 0 then 0 else p.coeff (k - 1)) - a * p.coeff k := by
-  rw [sub_mul, Polynomial.coeff_sub, Polynomial.coeff_C_mul]
-  congr 1
-  cases k with
-  | zero => simp [Polynomial.mul_coeff_zero]
-  | succ k' => simp [Polynomial.coeff_X_mul]
-
-omit [Fintype I] in
-private lemma mdiff_orbitCoeff_prod (hhol : ∀ i, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (h i)) (s : Finset I)
-    (k : ℕ) :
-    MDifferentiable 𝓘(ℂ) 𝓘(ℂ) ((fun τ : ℍ => (∏ i ∈ s, (X - C (h i τ))).coeff k) : ℍ → ℂ) := by
-  induction s using Finset.cons_induction generalizing k with
-  | empty =>
-    simp only [Finset.prod_empty, Polynomial.coeff_one]
-    exact mdifferentiable_const
-  | cons a s ha ih =>
-    have hrw : ∀ τ : ℍ, (∏ i ∈ Finset.cons a s ha, (X - C (h i τ))).coeff k =
-        (if k = 0 then 0 else (∏ i ∈ s, (X - C (h i τ))).coeff (k - 1)) -
-          h a τ * (∏ i ∈ s, (X - C (h i τ))).coeff k := by
-      intro τ
-      rw [Finset.prod_cons, coeff_X_sub_C_mul]
-    simp only [hrw]
-    cases k with
-    | zero =>
-      exact mdifferentiable_const.sub ((hhol a).mul (ih 0))
-    | succ k' =>
-      simp only [ite_eq_right (Nat.succ_ne_zero k'), Nat.add_sub_cancel]
-      exact (ih k').sub ((hhol a).mul (ih (k' + 1)))
-
-omit [Fintype I] in
-private lemma bounded_orbitCoeff_prod
-    (hbd : ∀ i, IsBoundedAtImInfty (h i * ⇑CuspForm.discriminant ^ m)) (s : Finset I) (k : ℕ) :
-    IsBoundedAtImInfty (fun τ =>
-      (∏ i ∈ s, (X - C (h i τ))).coeff k * CuspForm.discriminant τ ^ ((s.card - k) * m)) := by
-  induction s using Finset.cons_induction generalizing k with
-  | empty =>
-    simp only [Finset.prod_empty, Polynomial.coeff_one, Finset.card_empty, Nat.zero_sub,
-      Nat.zero_mul, pow_zero, mul_one]
-    exact Filter.const_boundedAtFilter _ _
-  | cons a s ha ih =>
-    have hdeg : ∀ τ : ℍ, (∏ i ∈ s, (X - C (h i τ))).natDegree = s.card := by
-      intro τ
-      rw [natDegree_prod_of_monic _ _ (fun i _ => monic_X_sub_C (h i τ))]
-      simp
-    cases k with
-    | zero =>
-      have hshape : (fun τ : ℍ =>
-          (∏ i ∈ Finset.cons a s ha, (X - C (h i τ))).coeff 0 *
-            CuspForm.discriminant τ ^ (((Finset.cons a s ha).card - 0) * m)) = fun τ : ℍ =>
-          -((h a τ * CuspForm.discriminant τ ^ m) *
-            ((∏ i ∈ s, (X - C (h i τ))).coeff 0 *
-              CuspForm.discriminant τ ^ ((s.card - 0) * m))) := by
-        funext τ
-        rw [Finset.prod_cons, coeff_X_sub_C_mul, ite_eq_left rfl, Finset.card_cons, Nat.sub_zero,
-          Nat.sub_zero, zero_sub, show (s.card + 1) * m = m + s.card * m by ring, pow_add]
-        ring
-      rw [hshape]
-      exact ((hbd a).mul (ih 0)).neg
-    | succ k' =>
-      rcases Nat.lt_or_ge s.card (k' + 1) with hk | hk
-      · have hzero : ∀ τ : ℍ, (∏ i ∈ s, (X - C (h i τ))).coeff (k' + 1) = 0 := fun τ =>
-          coeff_eq_zero_of_natDegree_lt (by rw [hdeg τ]; exact hk)
-        have hshape : (fun τ : ℍ =>
-            (∏ i ∈ Finset.cons a s ha, (X - C (h i τ))).coeff (k' + 1) *
-              CuspForm.discriminant τ ^ (((Finset.cons a s ha).card - (k' + 1)) * m)) =
-            fun τ : ℍ =>
-            (∏ i ∈ s, (X - C (h i τ))).coeff k' *
-              CuspForm.discriminant τ ^ ((s.card - k') * m) := by
-          funext τ
-          rw [Finset.prod_cons, coeff_X_sub_C_mul, ite_eq_right (Nat.succ_ne_zero k'),
-            Nat.add_sub_cancel, hzero τ, mul_zero, sub_zero, Finset.card_cons,
-            Nat.succ_sub_succ]
-        rw [hshape]
-        exact ih k'
-      · have he2 : (s.card - k') * m = m + (s.card - (k' + 1)) * m := by
-          have h1 : s.card - k' = 1 + (s.card - (k' + 1)) := by omega
-          rw [h1]
-          ring
-        have hshape : (fun τ : ℍ =>
-            (∏ i ∈ Finset.cons a s ha, (X - C (h i τ))).coeff (k' + 1) *
-              CuspForm.discriminant τ ^ (((Finset.cons a s ha).card - (k' + 1)) * m)) =
-            fun τ : ℍ =>
-            ((∏ i ∈ s, (X - C (h i τ))).coeff k' *
-              CuspForm.discriminant τ ^ ((s.card - k') * m)) -
-            ((h a τ * CuspForm.discriminant τ ^ m) *
-              ((∏ i ∈ s, (X - C (h i τ))).coeff (k' + 1) *
-                CuspForm.discriminant τ ^ ((s.card - (k' + 1)) * m))) := by
-          funext τ
-          rw [Finset.prod_cons, coeff_X_sub_C_mul, ite_eq_right (Nat.succ_ne_zero k'),
-            Nat.add_sub_cancel, Finset.card_cons, Nat.succ_sub_succ, sub_mul]
-          congr 1
-          rw [he2, pow_add]
-          ring
-        rw [hshape]
-        exact (ih k').sub ((hbd a).mul (ih (k' + 1)))
-
 private theorem orbitCoeff_slash_invariant
     (hperm : ∀ γ : Matrix.SpecialLinearGroup (Fin 2) ℤ,
       ∃ σ : Equiv.Perm I, ∀ i τ, h i (γ • τ) = h (σ i) τ)
@@ -488,6 +272,7 @@ private theorem orbitCoeff_slash_invariant
 
 variable {jf : ℍ → ℂ}
 
+open FrickeOrbit.Aux (mdiff_orbitCoeff_prod bounded_orbitCoeff_prod) in
 private theorem exists_poly_j_orbitCoeff
     (hR3 : ∀ (m' : ℕ) (g : ℍ → ℂ), MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g →
       (∀ γ : Matrix.SpecialLinearGroup (Fin 2) ℤ, g ∣[(0 : ℤ)] γ = g) →
@@ -606,7 +391,7 @@ private theorem exists_monicRel_j_of_mdifferentiable_levelFraction_of_deps
       rw [sub_mul, h2]
       rw [show F (γ • τ) * b τ = F (γ • τ) * b (γ • τ) by rw [hbinv γ hγ τ], h1,
         hainv γ hγ τ, sub_self]
-    rcases mdifferentiable_eq_zero_or_eq_zero_of_mul_eq_zero hdiff hbmd hprod with h | h
+    rcases (UpperHalfPlane.mul_eq_zero_iff hdiff hbmd).mp hprod with h | h
     · funext τ
       have := congrFun h τ
       simpa [sub_eq_zero] using this

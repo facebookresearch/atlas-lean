@@ -380,75 +380,6 @@ private lemma path_le_star (n : ℕ) (r : Fin (n + 1)) :
   rw [star_count_of_center r]
   exact end_le_star _ (isTree_pathGraph_add_one n)
 
-/-- Vertices in one colour class can be sent independently to neighbours of a fixed vertex,
-while all vertices in the other class are sent to that vertex. -/
-private lemma degree_pow_le_end {V : Type} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
-    (c : G.Coloring (Fin 2)) (i : Fin 2) (r : V) :
-    G.degree r ^ Nat.card {x // c x = i} ≤ numEndomorphisms G := by
-  let F (f : {x // c x = i} → G.neighborSet r) : G →g G :=
-    { toFun := fun x ↦ if hx : c x = i then (f ⟨x, hx⟩).val else r
-      map_rel' := by
-        intro u v huv
-        have hne := c.valid huv
-        by_cases hu : c u = i <;> by_cases hv : c v = i
-        · exact (hne (hu.trans hv.symm)).elim
-        · simpa only [dite_eq_left hu, dite_eq_right hv] using (f ⟨u, hu⟩).property.symm
-        · simpa only [dite_eq_right hu, dite_eq_left hv, mem_neighborSet] using (f ⟨v, hv⟩).property
-        · exact (hne (((fin_two_ne_iff _ _).mp hu).trans ((fin_two_ne_iff _ _).mp hv).symm)).elim }
-  have hF : Function.Injective F := by
-    intro f g h
-    funext x
-    apply Subtype.ext
-    have hx : F f x = F g x := congrArg (fun a ↦ a x.val) h
-    simpa only [F, RelHom.coeFn_mk, dite_eq_left x.property] using hx
-  have h := Nat.card_le_card_of_injective F hF
-  rw [Nat.card_fun, Nat.card_eq_fintype_card (α := G.neighborSet r),
-    card_neighborSet_eq_degree] at h
-  exact h
-
-private lemma mul_four_pow_le_six_pow (a : ℕ) : a * 4 ^ a ≤ 6 ^ a := by
-  have aux (b : ℕ) : (b + 2) * 4 ^ (b + 2) ≤ 6 ^ (b + 2) := by
-    induction b with
-    | zero => decide
-    | succ b ih =>
-      change (b + 2 + 1) * 4 ^ (b + 2 + 1) ≤ 6 ^ (b + 2 + 1)
-      calc
-        _ = (4 * (b + 2 + 1)) * 4 ^ (b + 2) := by
-          rw [pow_succ' 4, ← Nat.mul_assoc, Nat.mul_comm (b + 2 + 1)]
-        _ ≤ (6 * (b + 2)) * 4 ^ (b + 2) := Nat.mul_le_mul_right _ (by omega)
-        _ = 6 * ((b + 2) * 4 ^ (b + 2)) := Nat.mul_assoc ..
-        _ ≤ 6 * 6 ^ (b + 2) := Nat.mul_le_mul_left _ ih
-        _ = _ := (pow_succ' 6 (b + 2)).symm
-  cases a with
-  | zero => decide
-  | succ a => cases a with
-    | zero => decide
-    | succ a => exact aux a
-
-private lemma path_le_of_large_degree {k : ℕ} (G : SimpleGraph (Fin (k + 2))) [DecidableRel G.Adj]
-    (hg : G.IsTree) (r : Fin (k + 2)) (hr : 6 ≤ G.degree r) :
-    numEndomorphisms (pathGraph (k + 2)) ≤ numEndomorphisms G := by
-  let c := hg.coloringTwo
-  obtain ⟨i, hi⟩ : ∃ i : Fin 2, k + 2 ≤ 2 * Nat.card {x // c x = i} := by
-    have h : Nat.card {x // c x = (0 : Fin 2)} + Nat.card {x // c x = (0 : Fin 2) + 1} =
-        k + 2 := color_fiber_total c (n := k + 1) 0
-    by_cases h₀ : k + 2 ≤ 2 * Nat.card {x // c x = (0 : Fin 2)}
-    · exact ⟨0, h₀⟩
-    · exact ⟨0 + 1, by omega⟩
-  let a := Nat.card {x // c x = i}
-  have hcount : 2 * ((k + 1) * 2 ^ (k + 1)) ≤ 2 * (a * 4 ^ a) := by
-    calc
-      _ = (k + 1) * 2 ^ (k + 2) := by rw [pow_succ' 2 (k + 1), Nat.mul_left_comm 2]
-      _ ≤ (2 * a) * 2 ^ (2 * a) :=
-        Nat.mul_le_mul ((Nat.le_succ _).trans hi) (pow_le_pow_right' (by decide) hi)
-      _ = _ := by rw [Nat.mul_assoc, pow_mul]; rfl
-  calc
-    _ ≤ (k + 1) * 2 ^ (k + 1) := path_end_le k
-    _ ≤ a * 4 ^ a := by omega
-    _ ≤ 6 ^ a := mul_four_pow_le_six_pow a
-    _ ≤ G.degree r ^ a := Nat.pow_le_pow_left hr _
-    _ ≤ numEndomorphisms G := degree_pow_le_end c i r
-
 private lemma sigma_subtype_ext {A B : Type} {p : A → B → Prop} {x y : Σ a, Subtype (p a)}
     (h₁ : x.1 = y.1) (h₂ : x.2.val = y.2.val) : x = y := by
   rcases x with ⟨x, a⟩
@@ -491,21 +422,6 @@ private def restrictLeaf {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W} {a
       have hx : x.val ≠ a := x.property
       simp [hx]
     · simp
-
-/-- Counting by restriction at a leaf: each partial homomorphism extends in as many ways as
-the degree of the image of the leaf's parent. -/
-private lemma card_hom_remove_leaf {V W : Type} [Finite V] [Fintype W]
-    {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel H.Adj] {a b : V}
-    (hab : G.Adj a b) (ha : ∀ x, G.Adj a x → x = b) :
-    let R := G.induce ({a}ᶜ : Set V)
-    let hb : b ∈ ({a}ᶜ : Set V) := hab.ne'
-    let _ : Fintype (R →g H) := Fintype.ofFinite _
-    Nat.card (G →g H) = ∑ f : R →g H, H.degree (f ⟨b, hb⟩) := by
-  classical
-  let : Fintype (G.induce ({a}ᶜ : Set V) →g H) := Fintype.ofFinite _
-  dsimp only
-  rw [Nat.card_congr (restrictLeaf hab ha), Nat.card_sigma]
-  simp only [Nat.card_eq_fintype_card, card_neighborSet_eq_degree]
 
 /-- A tree of maximum degree two is spanned by any longest path. -/
 private lemma path_iso_of_degree_le_two {n : ℕ} {G : SimpleGraph (Fin (n + 1))}
@@ -1164,6 +1080,33 @@ private lemma leaf_moments {k : ℕ} {G : SimpleGraph (Fin (k + 2))} (hG : G.IsT
     ring
   · simp_rw [hlog, ← Finset.sum_mul, hI]
 
+private lemma path_le_of_leaf_weights {k m : ℕ} {G : SimpleGraph (Fin (k + 2))} (hG : G.IsTree)
+    (hlocal : ∀ v, leafNbrCount G v < degreeCount G v) (hk : m ≤ k) {w : ℝ} (hw : 0 < w)
+    (hcorr : 1 ≤ (1 - Nat.card {v // degreeCount G v = 1} * (1 - w + w * Real.log w)) * 2 ^ m) :
+    let A := fun v ↦ leafFactor (degreeCount G v) w
+    let B := fun v ↦ leafMass (degreeCount G v) (leafNbrCount G v) w
+    0 ≤ ∑ v, A v * B v * (Real.log (B v) - Real.log (A v) - Real.log 2) →
+      numEndomorphisms (pathGraph (k + 2)) ≤ numEndomorphisms G := by
+  classical
+  intro A B hsum
+  have hmean : (∑ v, A v * B v) * Real.log 2 ≤
+      ∑ v, A v * B v * (Real.log (B v) - Real.log (A v)) := by
+    rw [← sub_nonneg, Finset.sum_mul, ← Finset.sum_sub_distrib]
+    simpa only [mul_sub] using hsum
+  have he := end_ge_of_stationary_weights hG (Fintype.card_fin _) A B
+    (fun v ↦ leafFactor_pos _ hw) (fun v ↦ leafMass_pos (hlocal v) hw)
+    (leafFactors_sum w) hmean
+  obtain ⟨hD, hLA⟩ := leaf_moments hG hlocal w
+  rw [hD, hLA] at he
+  -- The correction covers the extra two maps in the sharp path bound already at exponent m.
+  have hpow := pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) hk
+  have hcorr' := hcorr.trans (mul_le_mul_of_nonneg_left hpow
+    (nonneg_of_mul_nonneg_left (zero_le_one.trans hcorr) (by positivity)))
+  have he' : (k : ℝ) * 2 ^ (k + 1) + 2 ≤ (numEndomorphisms G : ℝ) := by
+    rw [pow_succ' 2 k]
+    linarith only [he, hcorr']
+  exact (path_end_le_sharp k).trans (by exact_mod_cast he')
+
 private noncomputable def halfLeafCharge : ℝ := (3 / 2) * (2 * Real.log 2 - Real.log 3)
 
 /-- With half weight on leaves the local log contribution pays one charge per long arm
@@ -1212,11 +1155,6 @@ private lemma path_le_of_two_trivalent {k : ℕ} {G : SimpleGraph (Fin (k + 2))}
     rw [← G.degree_lt_card_sub_one, ← degreeCount_eq_degree, Fintype.card_fin]
     have := hmax v
     omega
-  let A (v : Fin (k + 2)) := leafFactor (degreeCount G v) (1 / 2)
-  let B (v : Fin (k + 2)) := leafMass (degreeCount G v) (leafNbrCount G v) (1 / 2)
-  have hA (v : Fin (k + 2)) : 0 < A v := leafFactor_pos _ (by norm_num)
-  have hB (v : Fin (k + 2)) : 0 < B v := leafMass_pos (hlocal v) (by norm_num)
-  have hAB (v : Fin (k + 2)) : (∑ y : G.neighborSet v, A y) = B v := leafFactors_sum _ _
   have hsumNbr : (∑ v, (leafNbrCount G v : ℝ)) = 4 := by
     rw [sum_leafNbrCount, hleaf]
     norm_num
@@ -1227,39 +1165,11 @@ private lemma path_le_of_two_trivalent {k : ℕ} {G : SimpleGraph (Fin (k + 2))}
       (2 * (if degreeCount G v = 3 then (1 : ℝ) else 0) - (leafNbrCount G v : ℝ))) = 0 := by
     rw [← Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.mul_sum, hsumBranch, hsumNbr]
     ring
-  have hmean : (∑ v, A v * B v) * Real.log 2 ≤
-      ∑ v, A v * B v * (Real.log (B v) - Real.log (A v)) := by
-    have hh := Finset.sum_le_sum (s := Finset.univ)
-      (fun v _ ↦ half_leaf_local (hmax v) (hlocal v))
-    change (∑ v, halfLeafCharge * _) ≤
-      ∑ v, A v * B v * (Real.log (B v) - Real.log (A v) - Real.log 2) at hh
-    rw [hzero] at hh
-    have hterm (v : Fin (k + 2)) :
-        A v * B v * (Real.log (B v) - Real.log (A v) - Real.log 2) =
-          A v * B v * (Real.log (B v) - Real.log (A v)) - A v * B v * Real.log 2 := mul_sub ..
-    simp_rw [hterm, Finset.sum_sub_distrib, ← Finset.sum_mul] at hh
-    exact sub_nonneg.mp hh
-  obtain ⟨hD, hLA⟩ := leaf_moments hG hlocal (1 / 2)
-  change (∑ v, A v * B v) = _ at hD
-  change (∑ v, A v * B v * Real.log (A v)) = _ at hLA
-  rw [hleaf] at hD hLA
-  have hD' : (∑ v, A v * B v) = 2 * (k + 1) - 4 := by rw [hD]; norm_num
-  have hLA' : (∑ v, A v * B v * Real.log (A v)) = -2 * Real.log 2 := by
-    rw [hLA, Real.log_div (by norm_num) (by norm_num), Real.log_one]
-    push_cast
-    ring
-  have he := end_ge_of_stationary_weights hG (Fintype.card_fin _) A B hA hB hAB hmean
-  rw [hD', hLA'] at he
-  have hpow : (16 : ℝ) ≤ 2 ^ k := by
-    have hh := pow_le_pow_right' (a := (2 : ℕ)) (by decide) hk
-    exact_mod_cast hh
-  have he' : (k : ℝ) * 2 ^ (k + 1) + 2 ≤ (numEndomorphisms G : ℝ) := by
-    apply le_trans _ he
-    rw [pow_succ' 2 k]
-    have hh := mul_le_mul_of_nonneg_right seven_twelfths_le_log_two
-      (pow_nonneg (by norm_num : (0 : ℝ) ≤ 2) k)
-    nlinarith only [hh, hpow]
-  exact (path_end_le_sharp k).trans (by exact_mod_cast he')
+  refine path_le_of_leaf_weights hG hlocal hk (w := 1 / 2) (by norm_num) ?_ ?_
+  · rw [hleaf]
+    norm_num [Real.log_div]
+    linarith only [seven_twelfths_le_log_two]
+  · exact hzero.ge.trans (Finset.sum_le_sum fun v _ ↦ half_leaf_local (hmax v) (hlocal v))
 
 private lemma twenty_five_twenty_fourths_le_log_three : (25 / 24 : ℝ) ≤ Real.log 3 := by
   let q : ℝ := 11 / 10
@@ -1302,11 +1212,6 @@ private lemma path_le_of_one_trivalent_long_arms {k : ℕ} {G : SimpleGraph (Fin
   have hlocal (v : Fin (k + 2)) : leafNbrCount G v < degreeCount G v :=
     leafNbrCount_lt_of_nonuniversal hG.connected v (hnon v)
   let I (i : ℕ) (v : Fin (k + 2)) : ℝ := if degreeCount G v = i then 1 else 0
-  let A (v : Fin (k + 2)) := leafFactor (degreeCount G v) (1 / 3)
-  let B (v : Fin (k + 2)) := leafMass (degreeCount G v) (leafNbrCount G v) (1 / 3)
-  have hA (v : Fin (k + 2)) : 0 < A v := leafFactor_pos _ (by norm_num)
-  have hB (v : Fin (k + 2)) : 0 < B v := leafMass_pos (hlocal v) (by norm_num)
-  have hAB (v : Fin (k + 2)) : (∑ y : G.neighborSet v, A y) = B v := leafFactors_sum _ _
   have hsumNbr : (∑ v, (leafNbrCount G v : ℝ)) = 3 := by
     rw [sum_leafNbrCount, hleaf]
     norm_num
@@ -1335,38 +1240,14 @@ private lemma path_le_of_one_trivalent_long_arms {k : ℕ} {G : SimpleGraph (Fin
   have hk : 5 ≤ k := by
     have h : (5 : ℝ) ≤ k := by push_cast at hs; linarith only [hs]
     exact_mod_cast h
-  have hsum : (∑ v, A v * B v * (Real.log (B v) - Real.log (A v) - Real.log 2)) = 0 := by
-    have ht (v : Fin (k + 2)) := third_leaf_local (hmax v) (hlocal v) (hno v)
-    change ∀ v, A v * B v * (Real.log (B v) - Real.log (A v) - Real.log 2) =
-      (Real.log 3 - Real.log 2) * (3 * I 3 v + (1 / 3) * I 1 v - (4 / 3) * leafNbrCount G v) at ht
-    simp_rw [ht, ← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_add_distrib,
-      ← Finset.mul_sum, hI₁, hI₃, hsumNbr]
-    ring
-  have hmean : (∑ v, A v * B v) * Real.log 2 ≤
-      ∑ v, A v * B v * (Real.log (B v) - Real.log (A v)) := by
-    simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul] at hsum ⊢
-    linarith only [hsum]
-  obtain ⟨hD, hLA⟩ := leaf_moments hG hlocal (1 / 3)
-  change (∑ v, A v * B v) = _ at hD
-  change (∑ v, A v * B v * Real.log (A v)) = _ at hLA
-  rw [hleaf] at hD hLA
-  have hD' : (∑ v, A v * B v) = 2 * (k + 1) - 4 := by rw [hD]; norm_num
-  have hLA' : (∑ v, A v * B v * Real.log (A v)) = -Real.log 3 := by
-    rw [hLA, Real.log_div (by norm_num) (by norm_num), Real.log_one]
-    push_cast
-    ring
-  have he := end_ge_of_stationary_weights hG (Fintype.card_fin _) A B hA hB hAB hmean
-  rw [hD', hLA'] at he
-  have hpow : (32 : ℝ) ≤ 2 ^ k := by
-    have hh := pow_le_pow_right' (a := (2 : ℕ)) (by decide) hk
-    exact_mod_cast hh
-  have he' : (k : ℝ) * 2 ^ (k + 1) + 2 ≤ (numEndomorphisms G : ℝ) := by
-    apply le_trans _ he
-    rw [pow_succ' 2 k]
-    have hh := mul_le_mul_of_nonneg_right twenty_five_twenty_fourths_le_log_three
-      (pow_nonneg (by norm_num : (0 : ℝ) ≤ 2) k)
-    nlinarith only [hh, hpow]
-  exact (path_end_le_sharp k).trans (by exact_mod_cast he')
+  refine path_le_of_leaf_weights hG hlocal hk (w := 1 / 3) (by norm_num) ?_ ?_
+  · rw [hleaf]
+    norm_num [Real.log_div]
+    linarith only [twenty_five_twenty_fourths_le_log_three]
+  · dsimp only [I] at hI₁ hI₃
+    simp_rw [fun v ↦ third_leaf_local (hmax v) (hlocal v) (hno v), ← Finset.mul_sum,
+      Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, hI₁, hI₃, hsumNbr]
+    exact le_of_eq (by ring)
 
 /-- The only residual case is a non-star tree with one trivalent vertex and a leaf adjacent
 to it. A residual vertex has one or two leaf neighbours, not three. -/

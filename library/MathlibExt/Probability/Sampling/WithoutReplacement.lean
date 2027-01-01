@@ -186,8 +186,16 @@ private theorem esymm_le (s : Finset ι) (x : ι → ℝ) (hx : ∀ i ∈ s, 0 �
         mul_le_mul_of_nonneg_left (by linarith) (by positivity)
 
 omit [DecidableEq ι] in
-/-- The exponential average bound used by the Chernoff argument. -/
-private theorem avg_exp_le (s : Finset ι) (c : ι → ℝ) {R : ℝ} (hR : 0 < R)
+/-- **The mean of $e^{\theta c_i}$ over a nonempty finite set of numbers in $[0, R]$, $R > 0$, is
+at most $e^{\theta\mu + \theta^2 R^2/8}$, with $\mu$ their mean.** Let $s$ be a nonempty finite set,
+$R > 0$, and $c_i \in [0, R]$ for $i \in s$, with mean $\mu = \frac{1}{|s|}\sum_{i \in s} c_i$.
+Then for every real $\theta$,
+$$\frac{1}{|s|} \sum_{i \in s} e^{\theta c_i} \le e^{\theta \mu + \theta^2 R^2 / 8}.$$
+
+Source: Hoeffding's lemma for the uniform law on the set, from W. Hoeffding, *Probability
+Inequalities for Sums of Bounded Random Variables*, Journal of the American Statistical
+Association 58 (1963). -/
+theorem avg_exp_le (s : Finset ι) (c : ι → ℝ) {R : ℝ} (hR : 0 < R)
     (hc : ∀ i ∈ s, 0 ≤ c i ∧ c i ≤ R) (hs : s.Nonempty) (θ : ℝ) :
     (∑ i ∈ s, Real.exp (θ * c i)) / #s ≤
       Real.exp (θ * ((∑ i ∈ s, c i) / #s) + (θ * R) ^ 2 / 8) := by
@@ -319,5 +327,21 @@ theorem card_sample_tail_le (s : Finset ι) (c : ι → ℝ) {R t : ℝ} (hR : 0
   rw [h5, ← mul_assoc] at h4
   have h6 := le_of_mul_le_mul_right h4 (Real.exp_pos _)
   linarith
+
+omit [DecidableEq ι] in
+/-- **Distinct-label subset weights under independent sampling.** If nonnegative label weights
+sum to one over a finite set of size $n$, the sum of their products over its $k$-element subsets
+is at most $\binom{n}{k}/n^k$. For $k\le n$, Maclaurin's inequality bounds the mean product on
+$k$ distinct labels by the $k$th power of the arithmetic mean of the weights, here $1/n$.
+For $k>n$, there are no such subsets and both sides vanish. Each $k$-element subset has $k!$
+orderings.
+
+Source: Maclaurin's inequality for elementary symmetric means; the [finite nonnegative-weight form](https://github.com/facebookresearch/atlas-lean/blob/21202fb81c1586be10ebe395b84d929ed3101cd8/MathlibExt/Probability/Sampling/WithoutReplacement.lean#L125-L129),
+specializes to the displayed bound when the weights sum to one. -/
+theorem sum_prod_powersetCard_le_of_sum_one (s : Finset ι) (p : ι → ℝ) (hp : ∀ i ∈ s, 0 ≤ p i)
+    (h : ∑ i ∈ s, p i = 1) (k : ℕ) :
+    ∑ t ∈ s.powersetCard k, ∏ i ∈ t, p i ≤ ((s.card.choose k : ℕ) : ℝ) / (s.card : ℝ) ^ k := by
+  classical
+  simpa [h, div_pow, div_eq_mul_inv] using esymm_le s p hp k
 
 end Finset

@@ -20,10 +20,6 @@ then with probability one either $X_n\to\infty$ or $X_n=0$ for all large $n$.
 
 The theorem needs extinction probabilities bounded below given only the current size and the number of past visits to small sizes, not the full history (Jagers' classical theorem conditions on the entire past).
 
-## Expansion
-
-For the key lemma, write $E=E_n\cup(E\cap\overline{E_n})$, so $1-\mathbb P(E)=\mathbb P(\overline E\cap\overline{E_n})\le(1-\epsilon)\mathbb P(\overline{E_n})$; letting $n\to\infty$ gives $1-\mathbb P(E)\le(1-\epsilon)(1-\mathbb P(E))$, hence $\mathbb P(E)=1$. Applying it with $E_n=\{X_r=0\text{ for some }r\le n\}$ gives the bounded-population corollary. For the extended theorem, fix $m$ and consider the event that the population visits $(0,m]$ infinitely often without dying out. Each visit, whatever the number of previous visits, carries a conditional chance at least $\delta_m$ of eventual extinction; by a conditional Borel–Cantelli argument over successive visits, indexed through $\kappa_m$, infinitely many visits force extinction almost surely. Hence on survival the process eventually leaves $(0,m]$ for every $m$, i.e. $X_n\to\infty$. Conditioning only on $X_n\in(0,m]$ loses this, because the history can correlate the visits; the example accompanying the proposition shows the gap is real.
-
 ## Sources
 
 - Mike Steel, "Reflections on the extinction-explosion dichotomy", arXiv (2014). Section 2 (Lemma 1, Corollary 2), Section 3 (Propositions 1 and 2, Example 2), Section 4 (Theorem 3). <https://doi.org/10.48550/arXiv.1409.4713>. Published version: Theoretical Population Biology 101 (2015), 61–66, <https://doi.org/10.1016/j.tpb.2015.03.001>; locators above refer to the arXiv version.

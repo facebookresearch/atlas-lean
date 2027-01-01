@@ -7,7 +7,7 @@ complementation, and whose universality problem is undecidable; deterministic ti
 all Boolean operations. Emptiness is decided by the region construction, in
 [timed and infinite-state verification](../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/README.md).
 
-- [Timed words and timed languages](timed-words-and-timed-languages.md)
+- [Timed words and timed languages](timed-words/README.md)
 - [Timed Büchi automata and timed regular languages](timed-buchi-automata.md)
 - [Timed Muller automata](timed-muller-automata.md)
 - [Timed Büchi and timed Muller automata accept the same timed languages](timed-buchi-and-timed-muller-automata-are-equally-expressive.md)
@@ -20,7 +20,7 @@ all Boolean operations. Emptiness is decided by the region construction, in
 - [Inclusion in the language of a deterministic timed automaton is PSPACE-complete](inclusion-in-a-deterministic-timed-automaton-is-pspace-complete.md)
 - [Zones and difference-bound matrices](zones-and-difference-bound-matrices.md)
 - [Timed games](timed-games.md)
-- [Parameterized model checking of discrete timed networks with a controller is undecidable](parameterized-model-checking-of-discrete-timed-n.md)
+- [Parameterized model checking of discrete timed networks](discrete-timed-networks/README.md)
 - [Decision problems for timed languages](decision-problems-for-timed-languages/README.md)
 - [Higher-dimensional timed automata](higher-dimensional-timed-automata/README.md)
 - [Parametric timed automata](parametric-timed-automata/README.md)
@@ -29,7 +29,8 @@ all Boolean operations. Emptiness is decided by the region construction, in
 - [Quantitative reachability in stochastic timed games is undecidable](quantitative-reachability-in-stochastic-timed-ga.md)
 - [Recursive timed and hybrid automata](recursive-timed-and-hybrid-automata/README.md)
 - [Timed synthesis games](timed-synthesis-games/README.md)
-- [Weak detectability of labeled timed automata is undecidable](weak-detectability-of-labeled-timed-automata.md)
+- [Universality of one-state, one-event timed automata with clock constants 0 and 1 is undecidable](universality-of-one-state-one-event-timed-automata.md)
+- [Weak detectability of labeled timed automata is undecidable](weak-detectability-of-labeled-timed-automata-is-undecidable.md)
 - [Clock Valuation](clock-valuation.md)
 - [Zero](zero.md)
 - [Shift](shift.md)

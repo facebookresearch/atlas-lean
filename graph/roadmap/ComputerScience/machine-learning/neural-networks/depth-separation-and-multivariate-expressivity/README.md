@@ -18,6 +18,10 @@ Multivariate expressivity bounds and depth-width tradeoffs for feedforward netwo
 - [Affine transfer of an ellipsoid approximation to a ball](ellipsoid-to-ball-approximation-transfer.md)
 - [Signed radial shell sums as differences of ball indicators](signed-radial-shell-ball-decomposition.md)
 - [Width and squared error for networks approximating signed radial shells](signed-shell-network-approximation.md)
+- [Fixed-width shallow approximation of polynomials](fixed-width-shallow-polynomial-approximation.md)
+- [Shallow-network approximation rate on the smoothness unit ball](shallow-network-smoothness-rate.md)
+- [Lipschitz continuity of smooth bivariate constituents](bivariate-constituent-lipschitz.md)
+- [Uniform error at one binary composition](binary-composition-error.md)
 
 ## Related topics
 

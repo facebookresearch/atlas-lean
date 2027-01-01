@@ -10,10 +10,10 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.SimpleMaxCutPerfectDefs
+public import MathlibExt.Combinatorics.SimpleGraph.Splittance
 import CSLibExt.Computability.Complexity.Karp.CliqueComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
-import MathlibExt.Combinatorics.SimpleGraph.Splittance
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
@@ -226,8 +226,9 @@ private theorem anchor_mem (n : ℕ) (e : Edge) :
     · exact Or.inl ⟨rfl, h⟩
     · exact Or.inr ⟨v - 1, by omega, rfl, by omega⟩
 
-private theorem target_wf (n k : ℕ) (bs : List Bool) (hl : bs.length = (pairs n).length) :
-    WellFormed (instanceOf k n ((pairs n).zip bs)) := by
+private theorem target_wf_and_split (n k : ℕ) (bs : List Bool) (hl : bs.length = (pairs n).length) :
+    let i := instanceOf k n ((pairs n).zip bs)
+    WellFormed i ∧ (edgeGraph i.1 i.2.1).splittance = 0 := by
   let ps := (pairs n).zip bs
   let inst := instanceOf k n ps
   have keys : ps.map Prod.fst = pairs n := List.map_fst_zip hl.ge
@@ -264,8 +265,9 @@ private theorem target_wf (n k : ℕ) (bs : List Bool) (hl : bs.length = (pairs 
     · intro e he
       obtain ⟨-, h, h'⟩ := edge _ he
       exact ⟨h.trans h', h', h.ne, fun hr => h.not_gt (edge _ hr).2.1⟩
-  refine ⟨wf, ?_, by change 0 < 1 + k + 4 * ps.length; omega⟩
-  apply SimpleGraph.isPerfect_of_splittance_eq_zero
+  suffices hs : (edgeGraph inst.1 inst.2.1).splittance = 0 from
+    ⟨⟨wf, SimpleGraph.isPerfect_of_splittance_eq_zero _ hs,
+      by change 0 < 1 + k + 4 * ps.length; omega⟩, hs⟩
   apply (SimpleGraph.splittance_eq_zero_iff _).mpr
   have between {u v : ℕ} (huv : u < v) (hv : v ≤ n) : (u, v) ∈ inst.2.1 := by
     cases u with
@@ -289,6 +291,10 @@ private theorem target_wf (n k : ℕ) (bs : List Bool) (hl : bs.length = (pairs 
     rcases ((SimpleGraph.fromRel_adj _ _ _).mp ha).2 with h | h
     · exact hx (edge _ h).1
     · exact hy (edge _ h).1
+
+private theorem target_wf (n k : ℕ) (bs : List Bool) (hl : bs.length = (pairs n).length) :
+    WellFormed (instanceOf k n ((pairs n).zip bs)) :=
+  (target_wf_and_split n k bs hl).1
 
 private def Witness (n k : ℕ) (ps : List PairBit) : Prop :=
   ∃ S : Finset ℕ, S ⊆ Finset.range n ∧ S.card = k ∧
@@ -689,15 +695,15 @@ private theorem timeGraphCode : IsPolyTime graphCode := by
   exact polyPack (timeAdd base (timeTimes 3 cm))
     (polyPack (timeCat anchors hrows) (timeAdd (timeAdd (c 1) ck) (timeTimes 4 cm)))
 
-/-- **SAT reduces to SIMPLE MAX CUT for perfect graphs.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [ND16]; Bodlaender and Jansen
-(2000); de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1. -/
-public theorem satDec_polyManyOneRed_simpleMaxCutPerfect :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec simpleMaxCutPerfectDec
-    := by
+/-- **Transferring the SAT reduction on split graphs.** Suppose a decision problem `L` agrees
+with SIMPLE MAX CUT for perfect graphs on every canonically encoded instance with a well-formed
+simple edge list, a positive threshold and a perfect graph of zero splittance (its vertices
+split into a clique and an independent set). Then SAT has a polynomial-time many-one reduction
+to `L` on all bit strings. -/
+public theorem satDec_polyManyOneRed_of_agree_on_split {L : Cslib.Complexity.DecisionProblem}
+    (agree : ∀ i : MaxCutInstance, WellFormed i → (edgeGraph i.1 i.2.1).splittance = 0 →
+      simpleMaxCutPerfectDec (bitEncode i) = L (bitEncode i)) :
+    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec L := by
   let source := flipKG ∘ reduceClique
   refine ⟨graphCode ∘ source, (isPolyTime_reduceClique.comp isPolyTime_flipKG).comp timeGraphCode,
     fun x => ?_⟩
@@ -710,7 +716,19 @@ public theorem satDec_polyManyOneRed_simpleMaxCutPerfect :
         by simp [source, reduceClique, hc, toClique, flipKG], by simp [cliqueBits]⟩
   obtain ⟨k, n, bs, he, hl⟩ := hr
   rw [satDec_eq_cliqueDec_reduceClique, cliqueDec_eq_indSetDec_flipKG]
-  change indSetDec (source x) = simpleMaxCutPerfectDec (graphCode (source x))
+  change indSetDec (source x) = L (graphCode (source x))
   rw [he, graphCode_spec _ _ _ hl, encoded_correct _ _ _ hl]
+  obtain ⟨hw, hs⟩ := target_wf_and_split n k bs hl
+  exact agree _ hw hs
+
+/-- **SAT reduces to SIMPLE MAX CUT for perfect graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND16]; Bodlaender and Jansen
+(2000); de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1. -/
+public theorem satDec_polyManyOneRed_simpleMaxCutPerfect :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutPerfectDec
+    := satDec_polyManyOneRed_of_agree_on_split fun _ _ _ => rfl
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutPerfect

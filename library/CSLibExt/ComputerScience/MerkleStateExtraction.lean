@@ -107,31 +107,40 @@ private theorem collision_of_conflict {D : Type*} [DecidableEq D] (H : D × D �
     simp only [Bool.and_eq_true, decide_eq_true_eq]
     exact ⟨⟨⟨hi, hne⟩, hv⟩, hv'⟩
 
+private theorem conflict_of_not_agrees {D : Type*} [inst : DecidableEq D] (H : D × D → D)
+    (n : ℕ) (default : D) (out : D × List (Fin n × D × List D))
+    (hfail : agrees H n out (extractTable H n default out) ≠ true) :
+    ∃ a ∈ out.2, ∃ o ∈ out.2, a.1 = o.1 ∧ a.2.1 ≠ o.2.1 ∧
+      MerkleTree.verify (Function.curry H) n a.1 a.2.1 a.2.2 out.1 = true ∧
+      MerkleTree.verify (Function.curry H) n o.1 o.2.1 o.2.2 out.1 = true := by
+  by_contra h
+  apply hfail
+  apply List.all_eq_true.mpr
+  intro o ho
+  by_cases hv : MerkleTree.verify (Function.curry H) n o.1 o.2.1 o.2.2 out.1 = true
+  · cases hf : out.2.find? (fun a => decide (a.1 = o.1) &&
+        MerkleTree.verify (Function.curry H) n a.1 a.2.1 a.2.2 out.1) with
+    | none =>
+      have hn := List.find?_eq_none.mp hf o ho
+      simp [hv] at hn
+    | some a =>
+      have ha := List.mem_of_find?_eq_some hf
+      have hp := List.find?_some hf
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at hp
+      have heq : a.2.1 = o.2.1 := by
+        by_contra hne
+        exact h ⟨a, ha, o, ho, hp.1, hne, hp.2, hv⟩
+      simp [hv, extractTable, hf, heq]
+  · simp [hv]
+
 private theorem agreement_or_collision {D : Type*} [DecidableEq D] (H : D × D → D)
     (n : ℕ) (default : D) (out : D × List (Fin n × D × List D)) :
     agrees H n out (extractTable H n default out) = true ∨
       IsCollision H (collisionCandidate H n default out) := by
-  classical
-  by_cases hc : IsCollision H (collisionCandidate H n default out)
-  · exact Or.inr hc
-  · left
-    apply List.all_eq_true.mpr
-    intro o ho
-    by_cases hv : MerkleTree.verify (Function.curry H) n o.1 o.2.1 o.2.2 out.1 = true
-    · cases hf : out.2.find? (fun a => decide (a.1 = o.1) &&
-          MerkleTree.verify (Function.curry H) n a.1 a.2.1 a.2.2 out.1) with
-      | none =>
-        have h := List.find?_eq_none.mp hf o ho
-        simp [hv] at h
-      | some a =>
-        have ha := List.mem_of_find?_eq_some hf
-        have hp := List.find?_some hf
-        simp only [Bool.and_eq_true, decide_eq_true_eq] at hp
-        have heq : a.2.1 = o.2.1 := by
-          by_contra hne
-          exact hc (collision_of_conflict H n default out a o ha ho hp.1 hne hp.2 hv)
-        simp [hv, extractTable, hf, heq]
-    · simp [hv]
+  by_cases ha : agrees H n out (extractTable H n default out) = true
+  · exact Or.inl ha
+  obtain ⟨a, ha', o, ho, hi, hne, hv, hv'⟩ := conflict_of_not_agrees H n default out ha
+  exact Or.inr (collision_of_conflict H n default out a o ha' ho hi hne hv hv')
 
 private theorem failureAdvantage_le {K D R : Type*} [DecidableEq D]
     (H : HashFamily K (D × D) D) (n : ℕ) (default : D) (coins : PMF R)
@@ -178,11 +187,10 @@ stated here. -/
 public theorem stateExtraction {K D R : ℕ → Type*} [∀ s, DecidableEq (D s)]
     [∀ s, Nonempty (D s)] [∀ s, Nonempty (R s)]
     (H : (s : ℕ) → HashFamily (K s) (D s × D s) (D s))
-    (size queries : Polynomial ℕ) (default : (s : ℕ) → D s)
+    (size : Polynomial ℕ) (default : (s : ℕ) → D s)
     (coins : (s : ℕ) → PMF (R s))
     (run : (s : ℕ) → K s → R s →
       D s × List (Fin (size.eval s) × D s × List (D s)))
-    (hqueries : ∀ s k ρ, (run s k ρ).2.length ≤ queries.eval s)
     (Admissible : ((s : ℕ) → CollisionFinder (K s) (D s × D s) (R s)) → Prop)
     (hCR : CollisionResistant H R Admissible)
     (hred : Admissible fun s => reduction (H s) (size.eval s) (default s) (coins s) (run s)) :
@@ -201,7 +209,6 @@ public theorem stateExtraction {K D R : ℕ → Type*} [∀ s, DecidableEq (D s)
     NegligibleAdv (fun s =>
       failureAdvantage (H s) (size.eval s) (default s) (coins s) (run s))
     := by
-  have _hqueries := hqueries
   have hbound := fun s => failureAdvantage_le (H s) (size.eval s) (default s) (coins s) (run s)
   refine ⟨?_, hbound, (hCR _ hred).mono hbound⟩
   intro s k ρ
@@ -213,6 +220,81 @@ public theorem stateExtraction {K D R : ℕ → Type*} [∀ s, DecidableEq (D s)
     have h := List.all_eq_true.mp ha o ho
     simpa [hv] using h
   · exact Or.inr hc
+
+/-- **Merkle extraction across polynomially many runs.** At security parameter `s`, fix an
+arbitrary table length `n s`, a keyed node hash `H s` with key type `K s`, a nonempty digest
+and leaf type `D s` with decidable equality, and a default leaf. Independently of the generated
+key, draw a tape of the nonempty type `R s` from `coins s`. Given both, `prover` outputs one
+root and at most `q.eval s` runs, for a polynomial `q` with natural coefficients. Each run lists
+positions below `n s` chosen by the prover, with claimed leaves and authentication paths. The
+tape covers all runs, so choices may depend on earlier answers. Assume collision resistance of
+`H` against the class `Admissible` and that the prover followed by `reduction` belongs to it.
+This models efficiency separately from the bound on the number of runs.
+
+Except with negligible probability, bounded at each parameter by the reduction's collision
+advantage, `extractTable` on the concatenated runs agrees with every opening that verifies
+against that root, in every run. At each position it takes the first verified value or, if
+none verifies, the default. This completion need not have the claimed root. With no runs or
+no positions, agreement is vacuous. On failure, every table disagrees with some verified
+opening; if the table has the claimed root, `MerkleTree.findCollision` witnesses a collision
+for that opening.
+
+Source: ATLAS, *Extraction from multi-opening Merkle commitments* (statement and proof sketch).
+The run formulation and the failure certificate are derived here. -/
+theorem multiOpeningExtraction {K D R : ℕ → Type*} [dec : ∀ s, DecidableEq (D s)]
+    (H : (s : ℕ) → HashFamily (K s) (D s × D s) (D s)) (n : ℕ → ℕ) (q : Polynomial ℕ)
+    (default : (s : ℕ) → D s) (coins : (s : ℕ) → PMF (R s))
+    (prover : (s : ℕ) → K s → R s →
+      D s × {runs : List (List (Fin (n s) × D s × List (D s))) // runs.length ≤ q.eval s})
+    (Admissible : ((s : ℕ) → CollisionFinder (K s) (D s × D s) (R s)) → Prop)
+    (hCR : @CollisionResistant _ _ _ inferInstance dec H R
+      (fun s => ⟨(default s, default s)⟩) (fun s => (coins s).support_nonempty.to_type)
+      Admissible) :
+    let transcript := fun s (k : K s) (ρ : R s) =>
+      ((prover s k ρ).1, (prover s k ρ).2.val.flatten)
+    let finder := fun s => reduction (H s) (n s) (default s) (coins s) (transcript s)
+    let failure := fun s => failureAdvantage (H s) (n s) (default s) (coins s) (transcript s)
+    Admissible finder →
+    (∀ s k ρ,
+      let out := transcript s k ρ
+      let h := Function.curry ((H s).hash k)
+      let T := extractTable ((H s).hash k) (n s) (default s) out
+      if agrees ((H s).hash k) (n s) out T then
+        ∀ run ∈ (prover s k ρ).2.val, ∀ o ∈ run,
+          MerkleTree.verify h (n s) o.1 o.2.1 o.2.2 out.1 = true → T o.1 = o.2.1
+      else
+        ∀ t : Fin (n s) → D s, ∃ run ∈ (prover s k ρ).2.val, ∃ o ∈ run,
+          MerkleTree.verify h (n s) o.1 o.2.1 o.2.2 out.1 = true ∧ t o.1 ≠ o.2.1 ∧
+          (MerkleTree.root h (List.ofFn t) = some out.1 →
+            ∃ c, MerkleTree.findCollision h (List.ofFn t) o.1 o.2.1 o.2.2 = some c ∧
+              MerkleTree.IsCollision h c)) ∧
+    (∀ s, failure s ≤ collAdvantage (H s) (finder s)) ∧ NegligibleAdv failure := by
+  intro transcript finder failure hred
+  have bound : ∀ s, failure s ≤ collAdvantage (H s) (finder s) := fun s =>
+    failureAdvantage_le (H s) (n s) (default s) (coins s) (transcript s)
+  refine ⟨?_, bound, (hCR finder hred).mono bound⟩
+  intro s k ρ out h T
+  split
+  next ha =>
+    intro run hr o ho hv
+    have hm : o ∈ out.2 := List.mem_flatten.mpr ⟨run, hr, ho⟩
+    have he := List.all_eq_true.mp ha o hm
+    simpa [h, hv] using he
+  next hf =>
+    intro t
+    obtain ⟨a, ha, b, hb, hi, hne, hva, hvb⟩ :=
+      conflict_of_not_agrees ((H s).hash k) (n s) (default s) out hf
+    have mismatch : ∃ o ∈ out.2,
+        MerkleTree.verify h (n s) o.1 o.2.1 o.2.2 out.1 = true ∧ t o.1 ≠ o.2.1 := by
+      by_cases ht : t a.1 = a.2.1
+      · exact ⟨b, hb, hvb, fun he => hne (ht.symm.trans ((congrArg t hi).trans he))⟩
+      · exact ⟨a, ha, hva, ht⟩
+    obtain ⟨o, ho, hv, ht⟩ := mismatch
+    obtain ⟨run, hr, hor⟩ := List.mem_flatten.mp ho
+    refine ⟨run, hr, o, hor, hv, ht, fun hroot => ?_⟩
+    apply (MerkleTree.verify_sound_findCollision h hroot (i := o.1) (x := o.2.1)
+      (p := o.2.2) (by simpa only [List.length_ofFn] using hv)).resolve_left
+    simpa [List.getElem?_ofFn, o.1.isLt] using ht
 
 end Cslib.Crypto.MerkleStateExtraction
 

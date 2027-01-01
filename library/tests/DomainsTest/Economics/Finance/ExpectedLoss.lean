@@ -25,12 +25,11 @@ theorem measure_real_univ_eq_one
 
 theorem expectedLoss_univ
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (EAD LGD : Ω → ℝ)
-    (hInt : IntegrableOn (fun ω => EAD ω * LGD ω) Set.univ μ) :
+    (EAD LGD : Ω → ℝ) :
     expectedLoss μ Set.univ EAD LGD = ∫ ω, EAD ω * LGD ω ∂μ := by
   have hμU : μ Set.univ ≠ 0 := by rw [measure_univ]; exact one_ne_zero
   have hdecomp := expectedLoss_eq_defaultProbability_mul_conditionalExpectedLoss
-    μ MeasurableSet.univ hμU hInt
+    μ MeasurableSet.univ hμU (EAD := EAD) (LGD := LGD)
   have hprob : defaultProbability μ Set.univ = 1 := by
     unfold defaultProbability
     exact measure_real_univ_eq_one μ
@@ -43,9 +42,7 @@ theorem expectedLoss_univ
 theorem expectedLoss_const_univ
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] :
     expectedLoss μ Set.univ (fun _ => 100) (fun _ => 0.4) = 40 := by
-  have hInt : IntegrableOn (fun ω : Ω => (100:ℝ) * 0.4) Set.univ μ :=
-    (MeasureTheory.integrable_const ((100:ℝ) * 0.4)).integrableOn
-  rw [expectedLoss_univ μ (fun _ => 100) (fun _ => 0.4) hInt]
+  rw [expectedLoss_univ μ (fun _ => 100) (fun _ => 0.4)]
   have hval : (∫ ω : Ω, (100:ℝ) * 0.4 ∂μ) = 40 := by
     rw [MeasureTheory.integral_const, measure_real_univ_eq_one μ, one_smul]
     norm_num
@@ -200,7 +197,7 @@ private theorem bool_cond_isProbabilityMeasure :
 private theorem bool_decomposition_check : (10 : ℝ) = (1/4 : ℝ) * 40 := by
   have hdecomp := expectedLoss_eq_defaultProbability_mul_conditionalExpectedLoss
     boolMeasure boolDefault_measurable boolMeasure_default_ne_zero
-    boolIntegrableOn
+    (EAD := boolEAD) (LGD := boolLGD)
   rw [bool_pin_expectedLoss, bool_pin_defaultProbability,
     bool_pin_conditionalExpectedLoss] at hdecomp
   exact hdecomp

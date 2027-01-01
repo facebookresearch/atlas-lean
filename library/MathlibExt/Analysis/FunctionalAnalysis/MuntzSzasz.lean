@@ -45,15 +45,6 @@ private lemma mszGol_monomial (lam j : ℕ) (a : ℝ) :
   unfold mszGol
   exact Polynomial.sum_monomial_index a _ (by simp)
 
-private lemma mszGol_C_mul (lam : ℕ) (c : ℝ) (P : Polynomial ℝ) :
-    mszGol lam (Polynomial.C c * P) = Polynomial.C c * mszGol lam P := by
-  refine Polynomial.induction_on' P ?_ ?_
-  · intro P Q hP hQ
-    rw [mul_add, mszGol_add, mszGol_add, hP, hQ, mul_add]
-  · intro j a
-    rw [Polynomial.C_mul_monomial, mszGol_monomial, mszGol_monomial, mul_div_assoc,
-      ← mul_assoc, Polynomial.C_mul]
-
 private lemma mszGol_coeff (lam : ℕ) (P : Polynomial ℝ) (j : ℕ) (hj : j ≠ lam) :
     (mszGol lam P).coeff j = P.coeff j / ((lam : ℝ) - (j : ℝ)) := by
   refine Polynomial.induction_on' P ?_ ?_

@@ -9,6 +9,7 @@ The comparisons combine two images into the image of one tensor. This direction 
 ## Statements
 
 - [Lax monoidal structures on functors](statement.md) (`CategoryTheory.Functor.LaxMonoidal`)
+- [The oplax monoidal structure on a left adjoint](oplax-monoidal-structure-on-a-left-adjoint.md) (`CategoryTheory.Adjunction.leftAdjointOplaxMonoidal`)
 
 ## In Mathlib
 

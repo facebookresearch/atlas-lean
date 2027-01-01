@@ -18,28 +18,35 @@ Let $(M, \omega)$ be a $2n$-dimensional symplectic manifold ($n \ge 1$) in the e
 
 ## Depends on
 
+
 - [Lagrangian Grassmannian and the Maslov index](../linear-and-local-symplectic-geometry/lagrangian-grassmannian-and-maslov-index.md)
 - [Lagrangian submanifolds and graphs of symplectomorphisms](../linear-and-local-symplectic-geometry/lagrangian-submanifold.md)
 - [Novikov rings and Novikov fields in symplectic topology](novikov-rings-and-novikov-fields.md)
 - [Lagrangian intersection Floer homology](lagrangian-intersection-floer-homology.md)
 - [$A_\infty$-algebras and $A_\infty$-categories](a-infinity-algebras-and-categories.md)
+- [Liouville domains and symplectic completion](../exact-and-wrapped-fukaya-categories/liouville-domain-and-symplectic-completion.md)
 
 ## Proof depends on
 
+
 - [Lagrangian intersection Floer homology](lagrangian-intersection-floer-homology.md)
 - [$A_\infty$-algebras and $A_\infty$-categories](a-infinity-algebras-and-categories.md)
+- [Stable disk moduli with boundary incidence constraints](cut-down-stable-disk-moduli.md)
 
 ## Expansion
 
-Building $\mathcal F(M, \omega)$ rigorously breaks into:
+The construction requires the following steps:
 
-- **Deligne–Mumford–Stasheff moduli spaces of boundary-marked disks** $\overline{\mathcal R}^{d+1}$ and consistent universal choices of strip-like ends and perturbation data (Seidel, §9g–9j);
-- **Transversality and Gromov compactness for perturbed $(d+1)$-gons** (ruling out sphere and disk bubbles in the exact setting; handling constant/nonconstant transversality via inhomogeneous Hamiltonian perturbations);
-- **Coherent orientations** of determinant lines from spin structures on Lagrangians and verification of the exact $A_\infty$-signs (Seidel, §11–12);
-- **Quasi-equivalence independence** of auxiliary perturbation choices and existence of cohomological units;
-- **Closed non-exact extension** over $\Lambda$ via Kuranishi / homotopy-unit / bulk-deformed constructions (Fukaya–Oh–Ohta–Ono 2009; Sheridan 2015).
+- Construct the Deligne–Mumford–Stasheff compactifications $\overline{\mathcal R}^{d+1}$ of boundary-marked disk domains and choose universal strip-like ends and perturbation data compatible with gluing (Seidel, §9g–9j).
+- Prove transversality and Gromov compactness for perturbed polygons, handling constant and nonconstant solutions with inhomogeneous Hamiltonian perturbations and ruling out sphere and disk bubbling in the exact setting.
+- Orient the determinant lines coherently using the Lagrangian spin data and verify the $A_\infty$ signs under gluing (Seidel, §11–12).
+- Prove quasi-equivalence for different auxiliary perturbation choices and construct cohomological units.
+- Construct the closed non-exact category over $\Lambda$ using Kuranishi perturbations, homotopy units, and bulk-deformed operations (Fukaya–Oh–Ohta–Ono 2009; Sheridan 2015). The [stable disk incidence space](cut-down-stable-disk-moduli.md) gives the geometric input for disk operations on a single Lagrangian. The construction still requires coherent oriented virtual chains for these disk spaces and for polygons with several Lagrangian boundary conditions, together with the homotopy units and bulk-deformed operations.
 
 ## Sources
 
+
 - P. Seidel, *Fukaya Categories and Picard–Lefschetz Theory*, Zurich Lectures in Advanced Mathematics, European Mathematical Society, 2008, [doi:10.4171/063](https://doi.org/10.4171/063), Chapter 2, §9–12 (Construction of the exact Fukaya category $\mathcal F(M)$).
 - K. Fukaya, Y.-G. Oh, H. Ohta, and K. Ono, *Lagrangian Intersection Floer Theory: Anomaly and Obstruction*, AMS/IP Studies in Advanced Mathematics 46, American Mathematical Society, 2009, [doi:10.1090/amsip/046.1](https://doi.org/10.1090/amsip/046.1), Chapters 3 and 7 (Filtered $A_\infty$-structures and Fukaya categories of compact Lagrangians).
+- K. Fukaya, Y.-G. Oh, H. Ohta, and K. Ono, “Lagrangian Floer Theory on Compact Toric Manifolds I,” Duke Mathematical Journal 151 (2010), arXiv:0802.1703v3, §3, equation (3.3) and its incidence-space setup (arXiv p. 18).
+

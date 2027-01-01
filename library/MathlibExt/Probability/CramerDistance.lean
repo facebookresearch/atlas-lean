@@ -71,8 +71,12 @@ $\ell_2(\nu_1, \nu_2) =
 noncomputable def cramerDistance (ν₁ ν₂ : ProbabilityMeasure ℝ) : ℝ≥0∞ :=
   eLpNorm (fun t ↦ cdf (ν₁ : Measure ℝ) t - cdf (ν₂ : Measure ℝ) t) 2 volume
 
--- The difference of two distribution functions is measurable.
-private theorem aestronglyMeasurable_cdf_sub (ν₁ ν₂ : ProbabilityMeasure ℝ) :
+/-- **The difference of two distribution functions is measurable.** For Borel probability measures
+$\nu_1, \nu_2$ on $\mathbb{R}$, the function $t \mapsto F_{\nu_1}(t) - F_{\nu_2}(t)$ is almost
+everywhere strongly measurable for Lebesgue measure.
+
+Source: derived here. -/
+theorem aestronglyMeasurable_cdf_sub (ν₁ ν₂ : ProbabilityMeasure ℝ) :
     AEStronglyMeasurable (fun t ↦ cdf (ν₁ : Measure ℝ) t - cdf (ν₂ : Measure ℝ) t) volume :=
   ((cdf (ν₁ : Measure ℝ)).mono.measurable.sub
     (cdf (ν₂ : Measure ℝ)).mono.measurable).aestronglyMeasurable
@@ -89,6 +93,30 @@ theorem cramerDistance_eq_lintegral (ν₁ ν₂ : ProbabilityMeasure ℝ) :
   refine lintegral_congr fun t ↦ ?_
   rw [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofNat,
     ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num), Real.rpow_two, sq_abs]
+
+/-- **The squared Cramér distance is the integral of the squared difference of the distribution
+functions.** For Borel probability measures $\nu_1, \nu_2$ on $\mathbb{R}$ with distribution
+functions $F_{\nu_1}, F_{\nu_2}$, in $[0, \infty]$,
+$\ell_2(\nu_1, \nu_2)^2 = \int_{\mathbb{R}} (F_{\nu_1}(t) - F_{\nu_2}(t))^2 \, dt$.
+
+Source: derived here. -/
+theorem cramerDistance_sq (ν₁ ν₂ : ProbabilityMeasure ℝ) :
+    cramerDistance ν₁ ν₂ ^ 2 =
+      ∫⁻ t, ENNReal.ofReal ((cdf (ν₁ : Measure ℝ) t - cdf (ν₂ : Measure ℝ) t) ^ 2) := by
+  rw [cramerDistance_eq_lintegral, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
+  norm_num
+
+/-- **Two distribution functions differ by at most one.** For Borel probability measures
+$\nu_1, \nu_2$ on $\mathbb{R}$ and every real $t$, $|F_{\nu_1}(t) - F_{\nu_2}(t)| \le 1$.
+
+Source: derived here. -/
+theorem abs_cdf_sub_le (ν₁ ν₂ : ProbabilityMeasure ℝ) (t : ℝ) :
+    |cdf (ν₁ : Measure ℝ) t - cdf (ν₂ : Measure ℝ) t| ≤ 1 := by
+  have h1 := cdf_nonneg (ν₁ : Measure ℝ) t
+  have h2 := cdf_le_one (ν₁ : Measure ℝ) t
+  have h3 := cdf_nonneg (ν₂ : Measure ℝ) t
+  have h4 := cdf_le_one (ν₂ : Measure ℝ) t
+  rw [abs_le]; constructor <;> linarith
 
 /-- **The Cramér distance vanishes on the diagonal.** For every Borel probability measure $\nu$
 on $\mathbb{R}$, $\ell_2(\nu, \nu) = 0$.

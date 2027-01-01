@@ -22,14 +22,6 @@ When fewer than about $20$ replicates are available, the uncertainty is taken as
 
 The source validates the algorithm on synthetic series and on luteinizing-hormone series; its error rates and its conclusions about sampling frequency are empirical. The Nelder–Mead method is not proved to converge in all cases, and the source uses fixed tolerances and an iteration cap.
 
-## Depends on
-
-- [Convolution model of pulsatile hormone secretion](convolution-model-of-pulsatile-hormone-secretion.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page specifies two quantities used by the algorithm; it states no theorem. This page defines $\mathrm{PPI}$ from the variance-of-fit itself, through the source's Eqs. 5–6, and does not adopt the source's displayed formula for the derivative (its Eq. 7). The triage test's weights and threshold are given in the source's section B.3 and are not restated here. The source writes $\mathrm{PPI}(z)$ and does not say at which height $H_z$ the derivative is evaluated: it calls $H_z$ the amplitude of a presumed event, and starts an inserted event's area from the difference between data and current model at its time. This page therefore keeps the trial height as an argument, $\mathrm{PPI}(z;H_z)$. It defines neither the set of candidate times $z$ nor the fitting module and the triage test, so no complete algorithm is defined here.

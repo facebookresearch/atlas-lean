@@ -8,18 +8,23 @@ Equivalently $r=1+n(k-1)$ with the subtraction taken in the integers. This formu
 
 ## Depends on
 
-- [Index of a subgroup](../../group-basics/cosets-index-and-normality/subgroup-index.md), for $[F:H]$
-
 - [Free group](../free-group.md)
+- [A basis specified by a free-group isomorphism](../indexed-free-bases-of-groups/basis-data.md)
 - [Subgroup](../../group-basics/subgroup.md)
+- [Index of a subgroup](../../group-basics/cosets-index-and-normality/subgroup-index.md)
 
 ## Proof depends on
 
-The prerequisites to separate are described under Expansion.
+- [Nielsen–Schreier theorem](../free-groups-and-actions-on-trees/nielsen-schreier-theorem.md), for freeness of $H$
+- [Counting the generator positions outside the coset tree](schreier-bases-and-subgroup-presentations/count-of-schreier-generator-positions.md), for the counts of vertices, labelled edges and edges outside the tree in the right-coset Schreier graph
+- [Reduced-word normal form](../reduced-words-and-normal-forms/normal-form-for-free-groups.md), for the words labelling the tree paths
+- [The free basis associated to a Schreier transversal](schreier-bases-and-subgroup-presentations/explicit-schreier-basis.md), for the basis as a set of nonidentity factors
+- [Recognition and inversion of the Schreier factor map](recognition-and-inversion-of-the-schreier-factor-map.md), for the distinctness of the nonidentity factors at different positions
+- [An alphabet bijection constructed from a free-group isomorphism](../comparing-free-generators-via-abelianization/alphabet-bijection.md), for comparing basis sizes
 
-## Expansion
+## Background
 
-Reuse the [Nielsen–Schreier theorem](../free-groups-and-actions-on-trees/nielsen-schreier-theorem.md) for freeness; separate the count of vertices and edges in the finite-index Schreier graph and the maximal-tree basis count. Avoid truncated natural subtraction at rank zero.
+The covering-graph formulation uses the [maximal-tree basis](schreier-bases-and-subgroup-presentations/maximal-tree-basis-of-a-graph.md) and the [rank of the fundamental group of a finite connected graph](schreier-bases-and-subgroup-presentations/rank-by-vertices-and-edges.md).
 
 ## Sources
 

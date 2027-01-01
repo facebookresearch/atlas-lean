@@ -5,7 +5,8 @@ ML-DSA (CRYSTALS-Dilithium) works over $R_q = \mathbb{Z}_q[X]/(X^{256} + 1)$ wit
 ## Depends on
 
 - [Fiat–Shamir with aborts signatures](../../zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/fiat-shamir-with-aborts/fiat-shamir-with-aborts-signatures.md)
-- [Power2Round, Decompose, HighBits and LowBits](ml-dsa-decompositions.md)
+- [Power2Round on vectors of polynomial classes](../power2-round-vector.md)
+- [Decompose on vectors of polynomial classes](../decompose-vector.md)
 - [MakeHint and UseHint](ml-dsa-hints.md)
 - [Decision Module-LWE](../../../public-key/lattice-and-code-based-cryptography/lattice-problems/decision-module-lwe.md)
 - [The negacyclic ring](../../../public-key/lattice-and-code-based-cryptography/negacyclic-ring.md)

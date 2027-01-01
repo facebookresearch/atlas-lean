@@ -6,7 +6,7 @@
 # Palomar's source types and classification codes.
 #
 # It describes the live ATLAS library: the root Lake package and its libraries.
-# The archived first release, kept in v1/ at revision 618041f2, is outside the
+# The archived first release, kept in v1/ at revision 1b84f128, is outside the
 # root build. Counts and versions are left out on purpose: the library changes
 # daily, and the source tree, lean-toolchain, lake-manifest.json and CI
 # already record them.
@@ -178,7 +178,7 @@ sources:
     relationship: "background"
     note: >-
       Describes AutoformBot and the first ATLAS release, which v1/ at revision
-      618041f2 preserves.
+      1b84f128 preserves.
 
 related_formalizations:
   - id: "Source snapshot maintained at Meta"
@@ -189,19 +189,19 @@ related_formalizations:
       a source snapshot maintained at Meta that includes third-party work. The
       files' headers and module documentation record code provenance and the
       available author credits.
-  - id: "https://github.com/facebookresearch/atlas-lean/tree/b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d/Atlas/StatisticalMechanics"
+  - id: "https://github.com/facebookresearch/atlas-lean/tree/bb5adea35915b2b321b560abdcdc0749c34c828a/Atlas/StatisticalMechanics"
     relationship: "adapts"
     note: >-
       The Kingman, percolation-sharpness and Ising-sharpness results, with the
       modules they depend on, were ported from this archived development to the
       root libraries.
-  - id: "https://github.com/facebookresearch/atlas-lean/tree/257af1d307d1ca9a6b5fe7c96b20d70592305014/Atlas/CPythonListsort"
+  - id: "https://github.com/facebookresearch/atlas-lean/tree/3b2f72bf55da429116bc4f16f2ee8eb1d50a7ef7/Atlas/CPythonListsort"
     relationship: "adapts"
     note: >-
       The CPython listsort development (safety, functional correctness and the
       PowerSort merge-cost bound of the list sort of a pinned CPython commit)
       was ported from this archived development to CSLibExt.
-  - id: "https://github.com/facebookresearch/atlas-lean/tree/58bec24aac8a2424ce558edca81652a2ccb07fd0/Atlas/CDISProbability"
+  - id: "https://github.com/facebookresearch/atlas-lean/tree/68f8c431d26956b71b917bb5a73884ad6bf0a35a/Atlas/CDISProbability"
     relationship: "adapts"
     note: >-
       The CDIS probability development (statements of the probability chapters
@@ -223,11 +223,11 @@ related_formalizations:
     note: >-
       Several hundred MathlibExt files adapt declarations from this project and
       name their source files in attribution headers.
-  - id: "https://github.com/facebookresearch/atlas-lean/tree/618041f21d0137d0fcc8b16141a8d57d2d5ccfb1/v1"
+  - id: "https://github.com/facebookresearch/atlas-lean/tree/1b84f12818c30c05a8719a272515a6495332b925/v1"
     relationship: "other"
     note: >-
       The first ATLAS release, generated with AutoformBot from open-access
-      textbooks, archived in v1/ at revision 618041f2.
+      textbooks, archived in v1/ at revision 1b84f128.
 
 status:
   scope: >-
@@ -240,7 +240,7 @@ status:
     conjectures (the abc conjecture, for example), as Batteries'
     theorem_wanted, def_wanted and instance_wanted placeholders: they neither
     prove nor assume their statements and add no axiom or sorry. The archived
-    v1/ release, kept at revision 618041f2, is outside the root build and
+    v1/ release, kept at revision 1b84f128, is outside the root build and
     outside these counts.
   sorry_count: 0
   sorry_in_definitions: 0

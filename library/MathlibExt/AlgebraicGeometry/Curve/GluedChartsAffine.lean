@@ -35,9 +35,10 @@ public import MathlibExt.AlgebraicGeometry.Curve.GluedChartsProper
 /-!
 # Affine opens of the two-chart model
 
-Let `t` be nonzero with `L` finite over `K(t)`. For `a ∈ K` with `t ≠ a`, the union of the loci
+Let `t` be nonzero with `L` finite over `K(t)`. For every `a ∈ K`, the union of the loci
 `t ≠ a` in the first chart and `1 - a t⁻¹ ≠ 0` in the second chart is an affine open of
-`AlgebraicCurve.CurveModel.glued K t`. Over an infinite field every finite set of points lies in
+`AlgebraicCurve.CurveModel.glued K t` (when `t = a` the second locus is empty and the union is the
+first locus). Over an infinite field every finite set of points lies in
 one of these affine opens (`AlgebraicCurve.CurveModel.finset_subset_affineOpen_glued`).
 -/
 
@@ -90,6 +91,20 @@ private theorem stalkMap_germ_appIso_inv (V : (Spec (CommRingCat.of A)).Opens)
       (Spec (CommRingCat.of A)).presheaf.map (eqToHom (ιA.preimage_image_eq V)).op τ := by
     rw [← CommRingCat.comp_apply, Scheme.Hom.appIso_inv_app]
   rw [this, TopCat.Presheaf.germ_res_apply]
+
+/-- Let `L` be a field extension of `K`, let `A` be a `K`-subalgebra of `L`, and let `t : L` be
+nonzero. Let `ιA : Spec A ⟶ glued K t` be an open immersion, `V` an open of `Spec A` and `τ` a
+section over `V`. Let `f` be a section of the glued scheme over an open `W` containing `ιA(V)`,
+whose restriction to `ιA(V)` is `(ιA.appIso V).inv τ`. Then for every `p ∈ V` the stalk map of
+`ιA` at `p` sends the germ of `f` to the germ of `τ`. -/
+private theorem stalkMap_germ_of_res_eq_appIso_inv (V : (Spec (CommRingCat.of A)).Opens)
+    (τ : Γ(Spec (CommRingCat.of A), V)) {W : (glued K t).Opens} (hVW : ιA ''ᵁ V ≤ W)
+    (f : Γ(glued K t, W)) (hf : (glued K t).presheaf.map (homOfLE hVW).op f = (ιA.appIso V).inv τ)
+    (p : Spec (CommRingCat.of A)) (hp : p ∈ V) :
+    ιA.stalkMap p ((glued K t).presheaf.germ W (ιA.base p) (hVW ⟨p, hp, rfl⟩) f) =
+      (Spec (CommRingCat.of A)).presheaf.germ V p hp τ := by
+  rw [← TopCat.Presheaf.germ_res_apply _ (homOfLE hVW) (ιA.base p) ⟨p, hp, rfl⟩ f, hf]
+  exact stalkMap_germ_appIso_inv K t A ιA V τ p hp
 
 /-- The constant `a`, as a section of the glued scheme over `W`. -/
 def cSec (a : K) (W : (glued K t).Opens) : Γ(glued K t, W) :=
@@ -240,7 +255,7 @@ def V₁ : (glued K t).Opens := ι₀ K t ''ᵁ U₁ K t a
 /-- The image of `U₂` in the glued scheme. -/
 def V₂ : (glued K t).Opens := ιInf K t ''ᵁ U₂ K t a
 
-/-- The open `V₁ ∪ V₂` of the glued scheme, which is affine when `t ≠ a`. -/
+/-- The open `V₁ ∪ V₂` of the glued scheme, which is affine for every `a`. -/
 def Ua : (glued K t).Opens := V₁ K t a ⊔ V₂ K t a
 
 private theorem isAffineOpen_V₁ : IsAffineOpen (V₁ K t a) :=
@@ -285,13 +300,6 @@ private theorem genericPoint_mem_U₂ : genericPoint (XInf K t) ∈ U₂ K t a :
     rw [(Ideal.mem_bot.mp h : gInf K t a = 0)]; rfl
   rwa [coe_gInf] at h'
 
-include ha in
-private theorem genericPoint_mem : genericPoint (glued K t) ∈ V₁ K t a ⊓ V₂ K t a :=
-  ⟨⟨genericPoint (X₀ K t), genericPoint_mem_U₁ K t a ha,
-    genericPoint_eq_of_isOpenImmersion (ι₀ K t)⟩,
-   ⟨genericPoint (XInf K t), genericPoint_mem_U₂ K t a ha,
-    genericPoint_eq_of_isOpenImmersion (ιInf K t)⟩⟩
-
 variable [FiniteDimensional K⟮t⟯ L]
 
 include ha in
@@ -334,10 +342,13 @@ private theorem val_f₂' (hη : genericPoint (glued K t) ∈ V₂ K t a) :
   exact (eq_mul_inv_iff_mul_eq₀ (one_sub_ne_zero K t a ha)).mpr h
 
 include ha in
-private theorem res_f₁'_eq_res_f₂' (W : (glued K t).Opens) (h₁ : W ≤ V₁ K t a) (h₂ : W ≤ V₂ K t a)
-    (hη : genericPoint (glued K t) ∈ W) :
+private theorem res_f₁'_eq_res_f₂' (W : (glued K t).Opens) (h₁ : W ≤ V₁ K t a) (h₂ : W ≤ V₂ K t a) :
     (glued K t).presheaf.map (homOfLE h₁).op (f₁' K t a) =
     (glued K t).presheaf.map (homOfLE h₂).op (f₂' K t a) := by
+  by_cases hη : genericPoint (glued K t) ∈ W
+  swap
+  · exact TopCat.Presheaf.section_ext (glued K t).sheaf W _ _ fun x hx =>
+      absurd ((genericPoint_specializes x).mem_open W.isOpen hx) hη
   apply germ_injective_of_isIntegral (glued K t) (genericPoint (glued K t)) hη
   rw [TopCat.Presheaf.germ_res_apply, TopCat.Presheaf.germ_res_apply]
   apply (gluedFunctionFieldEquiv K t).symm.injective
@@ -351,7 +362,6 @@ include ha in
 private theorem exists_glued_section : ∃ f : Γ(glued K t, Ua K t a),
     (glued K t).presheaf.map (homOfLE (le_sup_left : V₁ K t a ≤ Ua K t a)).op f = f₁' K t a ∧
     (glued K t).presheaf.map (homOfLE (le_sup_right : V₂ K t a ≤ Ua K t a)).op f = f₂' K t a := by
-  have hη := genericPoint_mem K t a ha
   let sf : ∀ b : Bool, Γ(glued K t, cover K t a b) := fun b =>
     match b with
     | true => f₁' K t a
@@ -359,9 +369,8 @@ private theorem exists_glued_section : ∃ f : Γ(glued K t, Ua K t a),
   have hcompat : TopCat.Presheaf.IsCompatible (glued K t).sheaf.1 (cover K t a) sf := by
     rintro (_ | _) (_ | _)
     · rfl
-    · exact (res_f₁'_eq_res_f₂' K t a ha (V₂ K t a ⊓ V₁ K t a) inf_le_right inf_le_left
-        ⟨hη.2, hη.1⟩).symm
-    · exact res_f₁'_eq_res_f₂' K t a ha (V₁ K t a ⊓ V₂ K t a) inf_le_left inf_le_right hη
+    · exact (res_f₁'_eq_res_f₂' K t a ha (V₂ K t a ⊓ V₁ K t a) inf_le_right inf_le_left).symm
+    · exact res_f₁'_eq_res_f₂' K t a ha (V₁ K t a ⊓ V₂ K t a) inf_le_left inf_le_right
     · rfl
   obtain ⟨f, hf, -⟩ := (glued K t).sheaf.existsUnique_gluing' (cover K t a) (Ua K t a)
     (fun b => match b with
@@ -374,7 +383,7 @@ end Values
 
 section Affine
 
-variable [Fact (t ≠ 0)] [FiniteDimensional K⟮t⟯ L] (a : K) (ha : (t - algebraMap K L a) ≠ 0)
+variable [Fact (t ≠ 0)] [FiniteDimensional K⟮t⟯ L] (a : K)
 
 omit [Fact (t ≠ 0)] [FiniteDimensional K⟮t⟯ L] in
 private theorem f₀_appTop_secTop (r : chartRing K ({t} : Set L)) :
@@ -429,28 +438,16 @@ omit [FiniteDimensional K⟮t⟯ L] in
 private theorem stalkMap_germ_f_V₁ (p : X₀ K t) (hp : p ∈ U₁ K t a) :
     (ι₀ K t).stalkMap p ((glued K t).presheaf.germ (Ua K t a) ((ι₀ K t).base p)
         (le_sup_left (α := (glued K t).Opens) ⟨p, hp, rfl⟩) f) =
-      (X₀ K t).presheaf.germ (U₁ K t a) p hp (σ₁ K t a) := by
-  have e : (glued K t).presheaf.germ (V₁ K t a) ((ι₀ K t).base p) ⟨p, hp, rfl⟩
-      ((glued K t).presheaf.map (homOfLE (le_sup_left : V₁ K t a ≤ Ua K t a)).op f) =
-      (glued K t).presheaf.germ (Ua K t a) ((ι₀ K t).base p)
-        (le_sup_left (α := (glued K t).Opens) ⟨p, hp, rfl⟩) f :=
-    TopCat.Presheaf.germ_res_apply (glued K t).presheaf _ _ _ f
-  rw [← e, hf₁]
-  exact stalkMap_germ_appIso_inv K t _ (ι₀ K t) (U₁ K t a) (σ₁ K t a) p hp
+      (X₀ K t).presheaf.germ (U₁ K t a) p hp (σ₁ K t a) :=
+  stalkMap_germ_of_res_eq_appIso_inv K t _ (ι₀ K t) (U₁ K t a) (σ₁ K t a) le_sup_left f hf₁ p hp
 
 include hf₂ in
 omit [FiniteDimensional K⟮t⟯ L] in
 private theorem stalkMap_germ_f_V₂ (q : XInf K t) (hq : q ∈ U₂ K t a) :
     (ιInf K t).stalkMap q ((glued K t).presheaf.germ (Ua K t a) ((ιInf K t).base q)
         (le_sup_right (α := (glued K t).Opens) ⟨q, hq, rfl⟩) f) =
-      (XInf K t).presheaf.germ (U₂ K t a) q hq (σ₂ K t a) := by
-  have e : (glued K t).presheaf.germ (V₂ K t a) ((ιInf K t).base q) ⟨q, hq, rfl⟩
-      ((glued K t).presheaf.map (homOfLE (le_sup_right : V₂ K t a ≤ Ua K t a)).op f) =
-      (glued K t).presheaf.germ (Ua K t a) ((ιInf K t).base q)
-        (le_sup_right (α := (glued K t).Opens) ⟨q, hq, rfl⟩) f :=
-    TopCat.Presheaf.germ_res_apply (glued K t).presheaf _ _ _ f
-  rw [← e, hf₂]
-  exact stalkMap_germ_appIso_inv K t _ (ιInf K t) (U₂ K t a) (σ₂ K t a) q hq
+      (XInf K t).presheaf.germ (U₂ K t a) q hq (σ₂ K t a) :=
+  stalkMap_germ_of_res_eq_appIso_inv K t _ (ιInf K t) (U₂ K t a) (σ₂ K t a) le_sup_right f hf₂ q hq
 
 include hf₁ in
 omit [FiniteDimensional K⟮t⟯ L] in
@@ -473,41 +470,41 @@ private theorem stalkMap_germ_fTwo_V₂ (q : XInf K t) (hq : q ∈ U₂ K t a) :
   rw [stalkMap_germ_cSec K t _ (ιInf K t) (ιInf_gluedToBase K t),
     stalkMap_germ_f_V₂ K t a f hf₂ q hq]
 
+/-- Let `L` be a field extension of `K`, `A` a `K`-subalgebra of `L`, `y` a point of `Spec A` and
+`r s : A` with `r ∉ y.asIdeal`. If a unit `g` of the stalk at `y` satisfies `g * r = s` in the
+stalk, then `s ∉ y.asIdeal`. -/
+private theorem notMem_of_isUnit_mul_algebraMap (A : Subalgebra K L)
+    (y : Spec (CommRingCat.of A)) {r s : A} {g : (Spec (CommRingCat.of A)).presheaf.stalk y}
+    (hr : r ∉ y.asIdeal) (hg : IsUnit g) (h : g * algebraMap A _ r = algebraMap A _ s) :
+    s ∉ y.asIdeal := by
+  have hu := hg.mul ((IsLocalization.AtPrime.isUnit_to_map_iff _ y.asIdeal r).mpr hr)
+  rw [h] at hu
+  exact (IsLocalization.AtPrime.isUnit_to_map_iff _ y.asIdeal s).mp hu
+
 include hf₁ hf₂ in
 omit [FiniteDimensional K⟮t⟯ L] in
 private theorem basicOpen_f : (glued K t).basicOpen f = V₁ K t a := by
   apply le_antisymm
   · intro x hx
-    obtain ⟨hxU, hunit⟩ := (Scheme.mem_basicOpen'' _ _ _).mp hx
-    rcases Opens.mem_sup.mp hxU with h₁ | h₂
+    rcases Opens.mem_sup.mp ((glued K t).basicOpen_le f hx) with h₁ | ⟨q, hq, rfl⟩
     · exact h₁
-    · obtain ⟨q, hq, hqx⟩ := h₂
-      have hq' : q ∈ U₂ K t a := hq
-      have hunit' : IsUnit ((glued K t).presheaf.germ (Ua K t a) ((ιInf K t).base q)
-          (le_sup_right (α := (glued K t).Opens) ⟨q, hq', rfl⟩) f) := by
-        subst hqx; exact hunit
-      have hu := (isUnit_stalkMap_iff K t _ (ιInf K t) q _).mpr hunit'
+    · have hq' : q ∈ U₂ K t a := hq
+      have hu := (isUnit_stalkMap_iff K t _ (ιInf K t) q _).mpr
+        (((glued K t).mem_basicOpen f ((ιInf K t).base q)
+          (le_sup_right (α := (glued K t).Opens) ⟨q, hq', rfl⟩)).mp hx)
       rw [stalkMap_germ_f_V₂ K t a f hf₂ q hq'] at hu
-      have hg : IsUnit (algebraMap (chartRing K ({t⁻¹} : Set L)) ((XInf K t).presheaf.stalk q)
-          (gInf K t a)) :=
-        (IsLocalization.AtPrime.isUnit_to_map_iff ((XInf K t).presheaf.stalk q) q.asIdeal
-          (gInf K t a)).mpr ((mem_U₂_iff K t a q).mp hq')
-      have hu' := hu.mul hg
-      rw [germ_σ₂_mul] at hu'
       have htinv : tInvChart K t ∉ q.asIdeal :=
-        (IsLocalization.AtPrime.isUnit_to_map_iff ((XInf K t).presheaf.stalk q) q.asIdeal _).mp hu'
+        notMem_of_isUnit_mul_algebraMap K _ q ((mem_U₂_iff K t a q).mp hq') hu
+          (germ_σ₂_mul K t a q hq')
       obtain ⟨p, hp⟩ := (ιInf_mem_range_ι₀_iff K t q).mpr htinv
-      rw [← hqx]
       refine ⟨p, ?_, hp⟩
       rw [SetLike.mem_coe, mem_U₁_iff, tma_not_mem_iff K t a p q hp, ← mem_U₂_iff]
       exact hq'
-  · rintro x ⟨p, hp, hpx⟩
+  · rintro x ⟨p, hp, rfl⟩
     have hp' : p ∈ U₁ K t a := hp
-    subst hpx
-    change (ι₀ K t).base p ∈ (glued K t).basicOpen f
-    refine (Scheme.mem_basicOpen'' _ _ _).mpr
-      ⟨le_sup_left (α := (glued K t).Opens) ⟨p, hp', rfl⟩, ?_⟩
-    refine (isUnit_stalkMap_iff K t _ (ι₀ K t) p _).mp ?_
+    refine ((glued K t).mem_basicOpen f ((ι₀ K t).base p)
+      (le_sup_left (α := (glued K t).Opens) ⟨p, hp', rfl⟩)).mpr
+      ((isUnit_stalkMap_iff K t _ (ι₀ K t) p _).mp ?_)
     rw [stalkMap_germ_f_V₁ K t a f hf₁ p hp']
     exact IsUnit.of_mul_eq_one _ (germ_σ₁_mul K t a p hp')
 
@@ -516,36 +513,25 @@ omit [FiniteDimensional K⟮t⟯ L] in
 private theorem basicOpen_fTwo : (glued K t).basicOpen (fTwo K t a f) = V₂ K t a := by
   apply le_antisymm
   · intro x hx
-    obtain ⟨hxU, hunit⟩ := (Scheme.mem_basicOpen'' _ _ _).mp hx
-    rcases Opens.mem_sup.mp hxU with h₁ | h₂
-    · obtain ⟨p, hp, hpx⟩ := h₁
-      have hp' : p ∈ U₁ K t a := hp
-      have hunit' : IsUnit ((glued K t).presheaf.germ (Ua K t a) ((ι₀ K t).base p)
-          (le_sup_left (α := (glued K t).Opens) ⟨p, hp', rfl⟩) (fTwo K t a f)) := by
-        subst hpx; exact hunit
-      have hu := (isUnit_stalkMap_iff K t _ (ι₀ K t) p _).mpr hunit'
+    rcases Opens.mem_sup.mp ((glued K t).basicOpen_le _ hx) with ⟨p, hp, rfl⟩ | h₂
+    · have hp' : p ∈ U₁ K t a := hp
+      have hu := (isUnit_stalkMap_iff K t _ (ι₀ K t) p _).mpr
+        (((glued K t).mem_basicOpen (fTwo K t a f) ((ι₀ K t).base p)
+          (le_sup_left (α := (glued K t).Opens) ⟨p, hp', rfl⟩)).mp hx)
       rw [stalkMap_germ_fTwo_V₁ K t a f hf₁ p hp'] at hu
-      have htma : IsUnit (algebraMap (chartRing K ({t} : Set L)) ((X₀ K t).presheaf.stalk p)
-          (tma K t a)) :=
-        (IsLocalization.AtPrime.isUnit_to_map_iff ((X₀ K t).presheaf.stalk p) p.asIdeal
-          (tma K t a)).mpr ((mem_U₁_iff K t a p).mp hp')
-      have hu' := hu.mul htma
-      rw [add_mul, one_mul, mul_assoc, germ_σ₁_mul, mul_one, ← map_add, tma_add] at hu'
       have htc : tChart K t ∉ p.asIdeal :=
-        (IsLocalization.AtPrime.isUnit_to_map_iff ((X₀ K t).presheaf.stalk p) p.asIdeal _).mp hu'
+        notMem_of_isUnit_mul_algebraMap K _ p ((mem_U₁_iff K t a p).mp hp') hu (by
+          rw [add_mul, one_mul, mul_assoc, germ_σ₁_mul, mul_one, ← map_add, tma_add])
       obtain ⟨q, hq⟩ := (ι₀_mem_range_ιInf_iff K t p).mpr htc
-      rw [← hpx]
       refine ⟨q, ?_, hq⟩
       rw [SetLike.mem_coe, mem_U₂_iff, ← tma_not_mem_iff K t a p q hq.symm, ← mem_U₁_iff]
       exact hp'
     · exact h₂
-  · rintro x ⟨q, hq, hqx⟩
+  · rintro x ⟨q, hq, rfl⟩
     have hq' : q ∈ U₂ K t a := hq
-    subst hqx
-    change (ιInf K t).base q ∈ (glued K t).basicOpen (fTwo K t a f)
-    refine (Scheme.mem_basicOpen'' _ _ _).mpr
-      ⟨le_sup_right (α := (glued K t).Opens) ⟨q, hq', rfl⟩, ?_⟩
-    refine (isUnit_stalkMap_iff K t _ (ιInf K t) q _).mp ?_
+    refine ((glued K t).mem_basicOpen (fTwo K t a f) ((ιInf K t).base q)
+      (le_sup_right (α := (glued K t).Opens) ⟨q, hq', rfl⟩)).mpr
+      ((isUnit_stalkMap_iff K t _ (ιInf K t) q _).mp ?_)
     rw [stalkMap_germ_fTwo_V₂ K t a f hf₂ q hq']
     refine IsUnit.of_mul_eq_one (algebraMap _ ((XInf K t).presheaf.stalk q) (gInf K t a)) ?_
     rw [add_mul, one_mul, mul_assoc, germ_σ₂_mul, ← map_mul, ← map_add, gInf_add, map_one]
@@ -559,8 +545,18 @@ private theorem isAffineOpen_Ua_of : IsAffineOpen (Ua K t a) := by
   · rw [hg, basicOpen_f K t a f hf₁ hf₂]; exact isAffineOpen_V₁ K t a
   · rw [Set.mem_singleton_iff.mp hg, basicOpen_fTwo K t a f hf₁ hf₂]; exact isAffineOpen_V₂ K t a
 
-include ha in
 theorem isAffineOpen_Ua : IsAffineOpen (Ua K t a) := by
+  by_cases ha : t - algebraMap K L a = 0
+  · have hg : gInf K t a = 0 := by
+      apply Subtype.ext
+      rw [coe_gInf, ← sub_eq_zero.mp ha, mul_inv_cancel₀ (Fact.out : t ≠ 0), sub_self]
+      rfl
+    have hU : Ua K t a = V₁ K t a := by
+      refine sup_eq_left.mpr ?_
+      rintro x ⟨q, hq, rfl⟩
+      exact ((mem_U₂_iff K t a q).mp hq (by rw [hg]; exact q.asIdeal.zero_mem)).elim
+    rw [hU]
+    exact isAffineOpen_V₁ K t a
   obtain ⟨f, hf₁, hf₂⟩ := exists_glued_section K t a ha
   exact isAffineOpen_Ua_of K t a f hf₁ hf₂
 
@@ -627,19 +623,12 @@ variable [Infinite K] [Fact (t ≠ 0)] [FiniteDimensional K⟮t⟯ L]
 public theorem finset_subset_affineOpen_glued :
     ∀ F : Finset (glued K t), ∃ U : (glued K t).Opens, IsAffineOpen U ∧ ∀ x ∈ F, x ∈ U := by
   intro F
-  have hfin : ((⋃ x ∈ (F : Set (glued K t)), {a : K | x ∉ Ua K t a}) ∪
-      {a : K | t - algebraMap K L a = 0}).Finite := by
-    refine (F.finite_toSet.biUnion fun x _ => finite_setOf_not_mem_Ua K t x).union ?_
-    refine Set.Subsingleton.finite fun a ha' b hb' => ?_
-    apply (algebraMap K L).injective
-    have ha'' : t - algebraMap K L a = 0 := ha'
-    have hb'' : t - algebraMap K L b = 0 := hb'
-    rw [sub_eq_zero] at ha'' hb''
-    rw [← ha'', ← hb'']
+  have hfin : (⋃ x ∈ (F : Set (glued K t)), {a : K | x ∉ Ua K t a}).Finite :=
+    F.finite_toSet.biUnion fun x _ => finite_setOf_not_mem_Ua K t x
   obtain ⟨a, ha⟩ := hfin.exists_notMem
-  refine ⟨Ua K t a, isAffineOpen_Ua K t a (fun h => ha (Or.inr h)), fun x hx => ?_⟩
+  refine ⟨Ua K t a, isAffineOpen_Ua K t a, fun x hx => ?_⟩
   by_contra h
-  exact ha (Or.inl (Set.mem_iUnion₂.mpr ⟨x, Finset.mem_coe.mpr hx, h⟩))
+  exact ha (Set.mem_iUnion₂.mpr ⟨x, Finset.mem_coe.mpr hx, h⟩)
 
 end Packaging
 

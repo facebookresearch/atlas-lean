@@ -29,15 +29,22 @@ Here $r$ and $\phi$ are polar coordinates about the origin.
 ## Depends on
 
 - [Odd-symmetric disk Euler setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md)
+- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Prove that for the fixed odd-symmetric solution, the Lebesgue area of $\{y \in D^+ : \omega(y, t) = 1\}$ is constant in $t \ge 0$ (stated without proof in Kiselev and Šverák, 2014, Section 3, p. 1213).
-- Prove that among functions $w$ with $0\le w\le 1$ on the sector $\{2\delta\le r\le 1,\ \pi/6\le\phi\le\pi/3\}$ whose set $\{w<1\}$ has area at most $2\delta$, the integral $\int_{2\delta}^{1}\int_{\pi/6}^{\pi/3} w(r,\phi)\,r^{-1}\,d\phi\,dr$ is at least its value for the function equal to $0$ on the part of the sector of area $2\delta$ with the smallest $r$ and to $1$ elsewhere (stated without proof in Kiselev and Šverák, 2014, Section 3, before (3.15), p. 1214).
+- [Odd-symmetric half-disk Biot–Savart law](kiselev-sverak-half-disk-biot-savart-law.md)
+- [Schauder estimates and classical Dirichlet solvability](../../elliptic-equations/weak-solutions-of-elliptic-equations/elliptic-fredholm-regularity-and-maximum-principles/schauder-interior-and-boundary-estimates.md)
+- [Recovery from Dirichlet data and the Laplacian](../../../potential-theory/green-s-identities-and-green-s-functions/dirichlet-green-representation.md)
+- [Divergence theorem for fields continuously differentiable up to the boundary](../../../potential-theory/green-s-identities-and-green-s-functions/divergence-theorem-up-to-the-boundary.md)
+- [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Monotonicity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
+- [The radial factor in the plane integral](../../../real-functions/multivariable-calculus/integration-in-several-variables/integration-in-planar-polar-coordinates/the-radial-factor-in-the-plane-integral.md)
+- [Product integral as an iterated integral](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
+- [Integral affine reciprocal](../../../real-functions/integration/evaluations-of-definite-and-improper-integrals/definite-integrals-of-elementary-functions/integral-affine-reciprocal.md)
 
 ## Sources
 

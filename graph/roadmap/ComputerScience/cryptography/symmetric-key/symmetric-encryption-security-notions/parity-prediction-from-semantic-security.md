@@ -1,14 +1,10 @@
 # Semantic security implies security against parity prediction
 
-Let a cipher with message space $\{0,1\}^{L}$, where $L \ge 1$, be one-time semantically secure. Then every efficient adversary, given the encryption of a uniform message $m$, predicts the parity $\bigoplus_i m_i$ with probability at most $\tfrac12 + \mathrm{SSadv}$ for a comparable semantic-security adversary.
+Let $L \ge 1$, and let a symmetric cipher on the message space $\{0,1\}^{L}$ consist of a key distribution, a probabilistic encryption $\mathrm{Enc}_k$ and a decryption. Let $A$ be an adversary that, given a ciphertext $c$ and random coins $r$ drawn from a fixed distribution, outputs a bit $A(c, r)$. In the *parity experiment*, a uniform message $m \in \{0,1\}^{L}$, a key $k$, a ciphertext $c$ of $m$ under $\mathrm{Enc}_k$ and the coins $r$ are sampled, and $A$ wins when $A(c, r) = \bigoplus_i m_i$.
 
-## Proof sketch
+Let $B$ be the adversary built from $A$ for the one-time semantic-security game: it samples a uniform message $m_0$ of parity $0$, an independent uniform message $m_1$ of parity $1$ and coins $r$ for $A$, submits $(m_0, m_1)$ as its challenge pair, and outputs $A(c, r)$ on the challenge ciphertext $c$. In experiment $b \in \{0, 1\}$ the challenge is an encryption of $m_b$ under a fresh key, and the experiment outputs $B$'s bit. Then $B$ makes no encryption queries, and
 
-Submit a uniform message of parity $0$ and a uniform message of parity $1$ and output the predicted parity; the two challenge distributions together form a uniform message whose parity is the challenge bit.
-
-## Depends on
-
-- [Semantic security with error $\varepsilon$](../../security-games/semantic-security-and-indistinguishability/semantically-secure.md)
+$$\Pr[A \text{ wins the parity experiment}] \le \tfrac12 + \bigl|\Pr[\text{experiment } 0 \text{ outputs } 1] - \Pr[\text{experiment } 1 \text{ outputs } 1]\bigr|.$$
 
 ## Sources
 

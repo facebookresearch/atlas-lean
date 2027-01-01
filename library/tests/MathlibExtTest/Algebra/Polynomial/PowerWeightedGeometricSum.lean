@@ -35,7 +35,7 @@ private theorem overlap_expansions :
 -- The public identity adds both contributions at the overlapping degree.
 example :
     (((1 - X : ℤ[X]) ^ 3 * ∑ n ∈ Icc (1 : ℕ) 1, C ((n : ℤ) ^ 2) * X ^ n).coeff 2) = -3 := by
-  rw [one_sub_X_pow_mul_sum_pow_mul_X_pow 2 1 (by decide) (by decide)]
+  rw [one_sub_X_pow_mul_sum_pow_mul_X_pow 2 1 (by decide)]
   simp only [Nat.reduceAdd, Nat.cast_one, overlap_expansions.2.1, overlap_expansions.2.2]
   norm_num [coeff_add, coeff_sub, coeff_neg, coeff_X, coeff_X_pow, ← C_ofNat, coeff_C_mul]
 

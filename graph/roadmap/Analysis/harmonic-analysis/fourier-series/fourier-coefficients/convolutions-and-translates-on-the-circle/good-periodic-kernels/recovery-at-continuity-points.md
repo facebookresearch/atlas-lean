@@ -25,6 +25,7 @@ $$
 - [Norm of an integral](../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): after subtracting the constant using the unit mass, the error is bounded by the integral of the absolute translation difference against the absolute kernel.
 - [Uniform continuity of a function on a subset](../../../../../../Topology/uniform-spaces/uniform-continuity-real.md): a uniform continuity radius gives the same near-zero error bound for all evaluation points.
 - [Uniform continuity of continuous functions on the circle](uniform-continuity-on-the-circle.md)
+- [Heine–Cantor theorem: continuity on a compact uniform space implies uniform continuity](../../../../../../Topology/uniform-spaces/the-heine-cantor-theorem/continuity-on-a-compact-uniform-space-implies-un.md) (for the uniform conclusion).
 
 ## Sources
 

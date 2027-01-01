@@ -20,7 +20,6 @@ public import MathlibExt.NumberTheory.ModularInverseProductMeanModularProductSum
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Fourier.ZMod
-import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.NumberTheory.LSeries.Nonvanishing
 import MathlibExt.NumberTheory.DivisorCountBound
 import MathlibExt.NumberTheory.RamanujanSum.Identities
@@ -43,67 +42,36 @@ open Complex Finset
 
 section Helpers
 
-private lemma char_conj_unit {n : ℕ} (χ : DirichletCharacter ℂ n) (u : (ZMod n)ˣ) :
-    (starRingEnd ℂ) (χ u) = χ (↑u⁻¹ : ZMod n) := by
-  have h : χ u * (starRingEnd ℂ) (χ u) = 1 := by
-    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, χ.unit_norm_eq_one]
-    norm_num
-  apply mul_left_cancel₀ (MulChar.apply_ne_zero_iff.mpr u.isUnit)
-  rw [h, ← map_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, map_one]
-
-private lemma character_parseval {n : ℕ} [NeZero n] (f : (ZMod n)ˣ → ℂ) :
+/-- Parseval's identity for functions on the units modulo `n` and the Dirichlet characters. -/
+lemma character_parseval {n : ℕ} [NeZero n] (f : (ZMod n)ˣ → ℂ) :
     ∑ χ : DirichletCharacter ℂ n, ‖∑ u : (ZMod n)ˣ, f u * χ u‖ ^ 2 =
       (n.totient : ℝ) * ∑ u : (ZMod n)ˣ, ‖f u‖ ^ 2 := by
   classical
   have horth (u v : (ZMod n)ˣ) :
       ∑ χ : DirichletCharacter ℂ n, χ u * (starRingEnd ℂ) (χ v) =
         if u = v then (n.totient : ℂ) else 0 := by
-    simp_rw [char_conj_unit]
-    have hswap (χ : DirichletCharacter ℂ n) : χ u * χ (↑v⁻¹ : ZMod n) =
-        χ (↑v⁻¹ : ZMod n) * χ u := mul_comm _ _
-    simp_rw [hswap]
-    simp_rw [← map_mul, ← Units.val_mul]
-    rw [DirichletCharacter.sum_characters_eq]
-    have hiff : ((↑(v⁻¹ * u) : ZMod n) = 1) ↔ u = v := by
-      rw [Units.val_eq_one, inv_mul_eq_one, eq_comm]
-    simp only [hiff]
-  have hexpand (χ : DirichletCharacter ℂ n) :
-      (↑‖∑ u : (ZMod n)ˣ, f u * χ u‖ : ℂ) ^ 2 =
-        ∑ u : (ZMod n)ˣ, ∑ v : (ZMod n)ˣ,
-          (f u * (starRingEnd ℂ) (f v)) * (χ u * (starRingEnd ℂ) (χ v)) := by
-    rw [← ofReal_pow, ← Complex.normSq_eq_norm_sq, ← Complex.mul_conj, map_sum, sum_mul_sum]
-    refine sum_congr rfl fun u _ => sum_congr rfl fun v _ => ?_
-    rw [map_mul]
-    ring
+    have h := DirichletCharacter.sum_char_inv_mul_char_eq ℂ v.isUnit (u : ZMod n)
+    simp only [Units.val_inj, eq_comm (a := v)] at h
+    rw [← h]
+    refine sum_congr rfl fun χ _ => ?_
+    rw [mul_comm, starRingEnd_apply, MulChar.star_apply', MulChar.inv_apply,
+      Ring.inverse_unit, ZMod.inv_coe_unit]
   apply ofReal_injective
-  push_cast
-  simp_rw [hexpand]
+  simp only [ofReal_sum, ofReal_mul, ofReal_natCast, ← Complex.normSq_eq_norm_sq,
+    ← Complex.mul_conj, map_sum, map_mul, sum_mul_sum, mul_mul_mul_comm (f _)]
+  rw [sum_comm, mul_sum]
+  refine sum_congr rfl fun u _ => ?_
   rw [sum_comm]
-  calc
-    _ = ∑ u : (ZMod n)ˣ, ∑ v : (ZMod n)ˣ,
-        (f u * (starRingEnd ℂ) (f v)) *
-          (∑ χ : DirichletCharacter ℂ n, χ u * (starRingEnd ℂ) (χ v)) := by
-      refine sum_congr rfl fun u _ => ?_
-      rw [sum_comm]
-      simp only [mul_sum]
-    _ = _ := by
-      simp_rw [horth, mul_ite, mul_zero]
-      simp only [sum_ite_eq, mem_univ, ite_true]
-      rw [mul_sum]
-      refine sum_congr rfl fun u _ => ?_
-      rw [← ofReal_pow, ← Complex.normSq_eq_norm_sq, ← Complex.mul_conj]
-      ring
+  simp only [← mul_sum, horth, mul_ite, mul_zero, sum_ite_eq, mem_univ, ite_true]
+  exact mul_comm _ _
 
 private lemma zmod_sum_natCast {n : ℕ} [NeZero n] (F : ZMod n → ℂ) :
     ∑ a : ZMod n, F a = ∑ a ∈ range n, F (a : ZMod n) := by
   cases n with
   | zero => exact (NeZero.ne 0 rfl).elim
   | succ n =>
-    rw [← (ZMod.finEquiv (n + 1)).toEquiv.sum_comp,
-      ← Fin.sum_univ_eq_sum_range (fun a => F (a : ZMod (n + 1)))]
-    refine sum_congr rfl fun a _ => congrArg F ?_
-    change a = (a.val : ZMod (n + 1))
-    exact (Fin.cast_val_eq_self a).symm
+    rw [← Fin.sum_univ_eq_sum_range (fun a => F (a : ZMod (n + 1)))]
+    exact sum_congr rfl fun a _ => congrArg F (Fin.cast_val_eq_self a).symm
 
 private noncomputable def phase (n k : ℕ) : ℂ :=
   Complex.exp (2 * Real.pi * I * (k : ℂ) / n)
@@ -149,34 +117,20 @@ private lemma sum_over_periods (f h : ℕ) (hh : h ≠ 0) (ψ : DirichletCharact
       (∑ a ∈ range f, ψ (a : ZMod f) * phase (f * h) (a * k)) *
         (if h ∣ k then (h : ℂ) else 0) := by
   let : NeZero h := ⟨hh⟩
-  let F (b : ℕ) := ψ (b : ZMod f) * phase (f * h) (b * k)
-  change ∑ b ∈ range (f * h), F b = _
-  have hreindex : (∑ b ∈ range (f * h), F b) =
-      ∑ j : Fin h, ∑ a : Fin f, F (finProdFinEquiv (j, a) : Fin (h * f)) := by
-    calc
-      _ = ∑ b : Fin (h * f), F b := by
-        rw [Fin.sum_univ_eq_sum_range F, Nat.mul_comm h f]
-      _ = ∑ x : Fin h × Fin f, F (finProdFinEquiv x : Fin (h * f)) :=
-        (Equiv.sum_comp finProdFinEquiv (fun b : Fin (h * f) => F b)).symm
-      _ = _ := Fintype.sum_prod_type _
-  rw [hreindex]
-  have hsplit (j : Fin h) (a : Fin f) :
-      F (finProdFinEquiv (j, a) : Fin (h * f)) =
-        (ψ (a.val : ZMod f) * phase (f * h) (a.val * k)) * phase h (j.val * k) := by
-    change F (a.val + f * j.val) = _
-    unfold F
-    rw [add_mul, phase_add]
-    have hcancel : phase (f * h) (f * j.val * k) = phase h (j.val * k) := by
-      have hf : f ≠ 0 := by
-        intro hf
-        exact Fin.elim0 (hf ▸ a)
-      rw [Nat.mul_comm f h, show f * j.val * k = (j.val * k) * f by ac_rfl]
-      exact phase_mul_cancel h f _ hf
-    rw [hcancel]
-    simp only [Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, zero_mul, add_zero, mul_assoc]
-  simp_rw [hsplit, ← sum_mul]
-  rw [← mul_sum, Fin.sum_univ_eq_sum_range (fun a => ψ (a : ZMod f) * phase (f * h) (a * k)),
-    Fin.sum_univ_eq_sum_range (fun a => phase h (a * k)), sum_phase]
+  have hblocks (F : ℕ → ℂ) (m : ℕ) :
+      ∑ b ∈ range (f * m), F b = ∑ j ∈ range m, ∑ a ∈ range f, F (f * j + a) := by
+    induction m with
+    | zero => simp
+    | succ m ih => rw [Nat.mul_succ, sum_range_add, ih, sum_range_succ]
+  rw [hblocks, ← sum_phase, mul_sum]
+  refine sum_congr rfl fun j _ => ?_
+  rw [sum_mul]
+  refine sum_congr rfl fun a ha => ?_
+  have hf : f ≠ 0 := (Nat.zero_le a).trans_lt (mem_range.mp ha) |>.ne'
+  rw [add_mul, phase_add, show f * j * k = j * k * f by ac_rfl, Nat.mul_comm f h,
+    phase_mul_cancel h f _ hf]
+  simp only [Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, zero_mul, zero_add]
+  ring
 
 private lemma div_sieve (g : ℕ) (hg : g ≠ 0) (a : ℕ) :
     (∑ d ∈ g.divisors with d ∣ a, (ArithmeticFunction.moebius d : ℂ)) =
@@ -192,21 +146,16 @@ private lemma div_sieve (g : ℕ) (hg : g ≠ 0) (a : ℕ) :
 private lemma sum_divisible_range (n d : ℕ) (hd : d ∣ n) (hd0 : 0 < d)
     (F : ℕ → ℂ) :
     (∑ a ∈ range n with d ∣ a, F a) = ∑ b ∈ range (n / d), F (d * b) := by
-  symm
-  refine sum_bij (fun b _ => d * b) ?_ ?_ ?_ (fun _ _ => rfl)
-  · intro b hb
-    exact mem_filter.mpr ⟨mem_range.mpr (by
-      calc
-        d * b < d * (n / d) := Nat.mul_lt_mul_of_pos_left (mem_range.mp hb) hd0
-        _ = n := Nat.mul_div_cancel' hd), dvd_mul_right _ _⟩
-  · intro _ _ _ _ hab
-    exact Nat.eq_of_mul_eq_mul_left hd0 hab
-  · intro a ha
-    obtain ⟨b, rfl⟩ := (mem_filter.mp ha).2
-    refine ⟨b, mem_range.mpr ?_, rfl⟩
-    apply Nat.lt_of_mul_lt_mul_left (a := d)
-    rw [Nat.mul_div_cancel' hd]
-    exact mem_range.mp (mem_filter.mp ha).1
+  obtain ⟨m, rfl⟩ := hd
+  rw [Nat.mul_div_cancel_left m hd0,
+    ← sum_image (f := F) fun _ _ _ _ => Nat.eq_of_mul_eq_mul_left hd0]
+  refine sum_congr (ext fun a => ?_) fun _ _ => rfl
+  simp only [mem_filter, mem_range, mem_image]
+  constructor
+  · rintro ⟨ha, b, rfl⟩
+    exact ⟨b, Nat.lt_of_mul_lt_mul_left ha, rfl⟩
+  · rintro ⟨b, hb, rfl⟩
+    exact ⟨Nat.mul_lt_mul_of_pos_left hb hd0, dvd_mul_right _ _⟩
 
 private lemma conductor_sieve {n : ℕ} [NeZero n] (χ : DirichletCharacter ℂ n) (k : ℕ) :
     charGauss χ k =
@@ -280,31 +229,9 @@ private lemma sieved_gauss_le {n f g d k : ℕ} (hn : f * g = n) (hd : d ∣ g) 
 
 private lemma sum_multiples_weight_le (h K : ℕ) :
     (∑ k ∈ Icc 1 K, if h ∣ k then (h : ℝ) else 0) ≤ K := by
-  by_cases hh : h = 0
-  · subst h
-    simp
-  rw [← sum_filter, sum_const, nsmul_eq_mul]
-  have hcard : ((Icc 1 K).filter (fun k => h ∣ k)).card ≤ K / h := by
-    have hcount : (Icc 1 (K / h)).card = K / h := by simp [Nat.card_Icc]
-    rw [← hcount]
-    refine card_le_card_of_injOn (fun k => k / h) ?_ ?_
-    · intro k hk
-      have hkd := Nat.div_mul_cancel (mem_filter.mp hk).2
-      obtain ⟨hlo, hhi⟩ := mem_Icc.mp (mem_filter.mp hk).1
-      exact mem_Icc.mpr ⟨by
-        change 1 ≤ k / h
-        by_contra! hzero
-        have hz : k / h = 0 := Nat.lt_one_iff.mp hzero
-        rw [hz, zero_mul] at hkd
-        omega, Nat.div_le_div_right hhi⟩
-    · intro a ha b hb hab
-      change a / h = b / h at hab
-      rw [← Nat.div_mul_cancel (mem_filter.mp ha).2, ← Nat.div_mul_cancel (mem_filter.mp hb).2, hab]
-  calc
-    _ ≤ (K / h : ℕ) * (h : ℝ) := by gcongr
-    _ ≤ K := by
-      rw [← Nat.cast_mul]
-      exact_mod_cast Nat.div_mul_le_self K h
+  rw [← sum_filter, sum_const, nsmul_eq_mul, show Icc 1 K = Ioc 0 K from
+    Icc_add_one_left_eq_Ioc 0 K, Nat.Ioc_filter_dvd_card_eq_div]
+  exact_mod_cast Nat.div_mul_le_self K h
 
 private lemma gauss_prefix_bound {n : ℕ} [NeZero n] (χ : DirichletCharacter ℂ n) (K : ℕ) :
     ∑ k ∈ Icc 1 K, ‖charGauss χ k‖ ≤ 2 * (K : ℝ) * Real.sqrt n := by
@@ -352,24 +279,9 @@ private lemma charGauss_eq_units {n : ℕ} [NeZero n] (χ : DirichletCharacter �
   classical
   unfold charGauss gaussSum
   simp only [AddChar.mulShift_apply, mul_comm (k : ZMod n)]
-  have hzero : (∑ a : ZMod n, χ a * ZMod.stdAddChar (a * (k : ZMod n))) =
-      ∑ a : ZMod n with IsUnit a, χ a * ZMod.stdAddChar (a * (k : ZMod n)) := by
-    symm
-    apply sum_filter_of_ne
-    intro a _ ha
-    by_contra h
-    exact ha (by rw [MulChar.map_nonunit χ h, zero_mul])
-  rw [hzero]
-  symm
-  refine sum_bij (fun u _ => (u : ZMod n)) (fun u _ => mem_filter.mpr ⟨mem_univ _, u.isUnit⟩)
-    (fun _ _ _ _ h => Units.ext h) ?_ (fun _ _ => rfl)
-  intro a ha
-  exact ⟨(mem_filter.mp ha).2.unit, mem_univ _, (mem_filter.mp ha).2.unit_spec⟩
-
-private lemma stdAddChar_conj {n : ℕ} [NeZero n] (a : ZMod n) :
-    (starRingEnd ℂ) (ZMod.stdAddChar a) = ZMod.stdAddChar (-a) := by
-  rw [ZMod.stdAddChar_apply, ← Circle.coe_inv_eq_conj, Circle.coe_inv,
-    ← ZMod.stdAddChar_apply, ← AddChar.map_neg_eq_inv]
+  refine (Fintype.sum_of_injective Units.val Units.val_injective _ _ (fun a ha => ?_)
+    fun _ => rfl).symm
+  rw [MulChar.map_nonunit _ fun ⟨u, hu⟩ => ha ⟨u, hu⟩, zero_mul]
 
 private lemma gauss_block_second_moment {n : ℕ} [NeZero n] (s : Finset ℕ) (w : ℕ → ℂ) :
     (∑ χ : DirichletCharacter ℂ n, ‖∑ k ∈ s, w k * charGauss χ k‖ ^ 2) ≤
@@ -397,7 +309,7 @@ private lemma gauss_block_second_moment {n : ℕ} [NeZero n] (s : Finset ℕ) (w
       change w k * ZMod.stdAddChar ((u : ZMod n) * (k : ZMod n)) *
         ((starRingEnd ℂ) (w l) *
           (starRingEnd ℂ) (ZMod.stdAddChar ((u : ZMod n) * (l : ZMod n)))) = _
-      rw [stdAddChar_conj, sub_eq_add_neg, AddChar.map_add_eq_mul]
+      rw [← AddChar.map_neg_eq_conj, sub_eq_add_neg, AddChar.map_add_eq_mul]
       ring
     simp_rw [hu]
     rw [sum_comm]
@@ -429,6 +341,15 @@ private lemma sum_gcd_bound (n M : ℕ) [NeZero n] :
       simpa only [sum_const, nsmul_eq_mul, mul_comm] using
         sum_le_sum (s := n.divisors) (fun d _ => sum_multiples_weight_le d M)
 
+/-- If `g` is injective on `s` with values in `[1, M]`, then for `n ≠ 0` the sum of
+`gcd (n, g l)` over `l ∈ s` is at most `M` times the number of divisors of `n`. -/
+private lemma sum_gcd_comp_bound {n M : ℕ} [NeZero n] {s : Finset ℕ} {g : ℕ → ℕ}
+    (hg : Set.InjOn g s) (hM : ∀ l ∈ s, g l ∈ Icc 1 M) :
+    (∑ l ∈ s, (Nat.gcd n (g l) : ℝ)) ≤ M * n.divisors.card := by
+  rw [← sum_image (f := fun a => (Nat.gcd n a : ℝ)) hg]
+  exact (sum_le_sum_of_subset_of_nonneg (image_subset_iff.mpr hM)
+    fun _ _ _ => by positivity).trans (sum_gcd_bound n M)
+
 private lemma gcd_shift_sum_bound {s : Finset ℕ} {M : ℕ} (hs : s ⊆ Icc 1 M)
     {k : ℕ} (hk : k ∈ s) (n : ℕ) [NeZero n] :
     (∑ l ∈ s, ‖ramanujanSum n ((k : ℤ) - l)‖) ≤ n.totient + 2 * M * n.divisors.card := by
@@ -446,33 +367,24 @@ private lemma gcd_shift_sum_bound {s : Finset ℕ} {M : ℕ} (hs : s ⊆ Icc 1 M
     · have he : ((k : ℤ) - l) = -((l - k : ℕ) : ℤ) := by omega
       simpa [h, h.ne', h.not_gt, he, Int.gcd_def, Nat.gcd_comm] using
         (norm_ramanujanSum_le_gcd (n := n) (-↑(l - k : ℕ) : ℤ))
+  have hrange (l : ℕ) (hl : l ∈ s) : 1 ≤ l ∧ l ≤ M := mem_Icc.mp (hs hl)
   have hforward :
       (∑ l ∈ s with k < l, (Nat.gcd n (l - k) : ℝ)) ≤ M * n.divisors.card := by
-    rw [← sum_image (g := fun l => l - k) (f := fun a => (Nat.gcd n a : ℝ))]
-    · apply (sum_le_sum_of_subset_of_nonneg _ fun _ _ _ => by positivity).trans
-        (sum_gcd_bound n M)
-      intro a ha
-      obtain ⟨l, hl, rfl⟩ := mem_image.mp ha
-      have hl' := mem_Icc.mp (hs (mem_filter.mp hl).1)
-      exact mem_Icc.mpr ⟨by have := (mem_filter.mp hl).2; omega, by omega⟩
-    · intro a ha b hb hab
-      have h₁ := (mem_filter.mp ha).2
-      have h₂ := (mem_filter.mp hb).2
-      dsimp only at hab
+    refine sum_gcd_comp_bound (fun a ha b hb hab => ?_) fun l hl => mem_Icc.mpr ?_
+    · have := (mem_filter.mp ha).2
+      have := (mem_filter.mp hb).2
+      omega
+    · obtain ⟨hl, hkl⟩ := mem_filter.mp hl
+      have := hrange l hl
       omega
   have hbackward :
       (∑ l ∈ s with l < k, (Nat.gcd n (k - l) : ℝ)) ≤ M * n.divisors.card := by
-    rw [← sum_image (g := fun l => k - l) (f := fun a => (Nat.gcd n a : ℝ))]
-    · apply (sum_le_sum_of_subset_of_nonneg _ fun _ _ _ => by positivity).trans
-        (sum_gcd_bound n M)
-      intro a ha
-      obtain ⟨l, hl, rfl⟩ := mem_image.mp ha
-      have hk' := mem_Icc.mp (hs hk)
-      exact mem_Icc.mpr ⟨by have := (mem_filter.mp hl).2; omega, by omega⟩
-    · intro a ha b hb hab
-      have h₁ := (mem_filter.mp ha).2
-      have h₂ := (mem_filter.mp hb).2
-      dsimp only at hab
+    refine sum_gcd_comp_bound (fun a ha b hb hab => ?_) fun l hl => mem_Icc.mpr ?_
+    · have := (mem_filter.mp ha).2
+      have := (mem_filter.mp hb).2
+      omega
+    · have := (mem_filter.mp hl).2
+      have := hrange k hk
       omega
   refine (sum_le_sum fun l _ => hsplit l).trans ?_
   rw [sum_add_distrib, sum_add_distrib, sum_ite_eq', ite_eq_left hk, ← sum_filter, ← sum_filter]
@@ -542,12 +454,6 @@ private lemma gauss_block_fourth_moment {n : ℕ} [NeZero n] {K R : ℕ} (hK : 0
 private noncomputable def linearFourierWeight (n : ℕ) [NeZero n] (k : ℕ) : ℂ :=
   (n : ℂ)⁻¹ * ZMod.dft (fun a : ZMod n => (a.val : ℂ)) (k : ZMod n)
 
-private lemma range_eq_insert_Ico {n : ℕ} (hn : 0 < n) :
-    range n = insert 0 (Ico 1 n) := by
-  ext a
-  simp only [mem_range, mem_insert, mem_Ico]
-  omega
-
 private lemma linearFourierWeight_eq {n k : ℕ} [NeZero n] (hn : 2 ≤ n) (hk : 0 < k)
     (hkn : k < n) :
     linearFourierWeight n k = - (1 - exp (2 * Real.pi * I * (-(k : ℂ)) / n))⁻¹ := by
@@ -562,14 +468,10 @@ private lemma linearFourierWeight_eq {n k : ℕ} [NeZero n] (hn : 2 ≤ n) (hk :
   have hval (a : ℕ) (ha : a ∈ range n) : (a : ZMod n).val = a := by
     rw [ZMod.val_natCast, Nat.mod_eq_of_lt (mem_range.mp ha)]
   rw [sum_congr rfl (fun a ha => by rw [harg, hval a ha, smul_eq_mul, mul_comm])]
-  rw [range_eq_insert_Ico (by omega : 0 < n), sum_insert (by simp),
-    Nat.cast_zero, zero_mul, zero_add]
-  have hset : Ico 1 n = Icc 1 (n - 1) := by
-    ext a
-    simp only [mem_Ico, mem_Icc]
-    omega
+  rw [sum_range_eq_add_Ico _ (by omega : 0 < n), Nat.cast_zero, zero_mul, zero_add]
   have hndvd : ¬n ∣ k := fun h => (Nat.le_of_dvd hk h).not_gt hkn
-  rw [hset, sum_mul_additive_character hn hndvd]
+  rw [show Ico 1 n = Icc 1 (n - 1) by ext; simp only [mem_Ico, mem_Icc]; omega,
+    sum_mul_additive_character hn hndvd]
   rw [div_eq_mul_inv, neg_mul, mul_neg, inv_mul_cancel_left₀ (Nat.cast_ne_zero.mpr (NeZero.ne n))]
 
 private lemma linearFourierWeight_le {n k : ℕ} [NeZero n] (hn : 2 ≤ n) (hk : 0 < k)
@@ -586,21 +488,19 @@ private lemma linearFourierWeight_le {n k : ℕ} [NeZero n] (hn : 2 ≤ n) (hk :
     Real.sin_neg]
   simp only [norm_mul, Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_neg]
   have hsin (j : ℕ) (hj : 2 * j ≤ n) :
-      2 * (j : ℝ) / n ≤ Real.sin (Real.pi * ((j : ℝ) / n)) := by
+      2 * (j : ℝ) / n ≤ |Real.sin (Real.pi * ((j : ℝ) / n))| := by
     have hj' : (j : ℝ) / n ≤ 1 / 2 := by
-      apply (div_le_iff₀ hnR).mpr
-      have hcast : (2 : ℝ) * j ≤ n := by exact_mod_cast hj
-      linarith
-    have hangle : Real.pi * ((j : ℝ) / n) ≤ Real.pi / 2 := by
-      nlinarith [mul_le_mul_of_nonneg_left hj' Real.pi_pos.le]
-    have h := Real.mul_le_sin (by positivity : 0 ≤ Real.pi * ((j : ℝ) / n)) hangle
-    convert h using 1
-    field_simp [Real.pi_ne_zero]
+      rw [div_le_div_iff₀ hnR two_pos]
+      exact_mod_cast (by omega : j * 2 ≤ 1 * n)
+    have h := Real.mul_le_sin (x := Real.pi * ((j : ℝ) / n)) (by positivity)
+      (by nlinarith [Real.pi_pos])
+    rw [← mul_assoc, div_mul_cancel₀ _ Real.pi_ne_zero, ← mul_div_assoc] at h
+    exact h.trans (le_abs_self _)
   have hlower : 2 * (min k (n - k) : ℕ) / (n : ℝ) ≤
       |Real.sin (Real.pi * (k / (n : ℝ)))| := by
     by_cases h : k ≤ n - k
     · rw [min_eq_left h]
-      exact (hsin k (by omega)).trans (le_abs_self _)
+      exact hsin k (by omega)
     · rw [min_eq_right (by omega : n - k ≤ k)]
       have hreflect : Real.pi * ((k : ℝ) / n) =
           Real.pi - Real.pi * (((n - k : ℕ) : ℝ) / n) := by
@@ -608,16 +508,11 @@ private lemma linearFourierWeight_le {n k : ℕ} [NeZero n] (hn : 2 ≤ n) (hk :
         field_simp
         ring
       rw [hreflect, Real.sin_pi_sub]
-      exact (hsin (n - k) (by omega)).trans (le_abs_self _)
+      exact hsin (n - k) (by omega)
   have hm : 0 < min k (n - k) := lt_min hk (Nat.sub_pos_of_lt hkn)
-  have hpos : (0 : ℝ) < (4 * (min k (n - k) : ℕ)) / n := by positivity
-  have hle : (4 : ℝ) * (min k (n - k) : ℕ) / n ≤
-      2 * |Real.sin (Real.pi * (k / (n : ℝ)))| := by
-    calc
-      (4 : ℝ) * (min k (n - k) : ℕ) / n = 2 * (2 * (min k (n - k) : ℕ) / (n : ℝ)) := by ring
-      _ ≤ _ := by linarith
   rw [← inv_div (4 * ((min k (n - k) : ℕ) : ℝ)) (n : ℝ)]
-  exact (inv_le_inv₀ (hpos.trans_le hle) hpos).mpr hle
+  refine inv_anti₀ (by positivity) ?_
+  linarith [show 4 * ((min k (n - k) : ℕ) : ℝ) / n = 2 * (2 * (min k (n - k) : ℕ) / n) by ring]
 
 private lemma linear_sum_fourier {n : ℕ} [NeZero n] (hn : 2 ≤ n)
     (χ : DirichletCharacter ℂ n) (hχ : χ.Odd) :
@@ -627,18 +522,11 @@ private lemma linear_sum_fourier {n : ℕ} [NeZero n] (hn : 2 ≤ n)
   let F (a : ZMod n) := (a.val : ℂ)
   have hsum : (∑ a ∈ Icc 1 n, (a : ℂ) * χ a) = ∑ a : ZMod n, F a * χ a := by
     rw [zmod_sum_natCast]
-    have hval (a : ℕ) (ha : a ∈ range n) : F (a : ZMod n) = (a : ℂ) := by
-      simp only [F, ZMod.val_natCast, Nat.mod_eq_of_lt (mem_range.mp ha)]
-    have hreindex : (∑ a ∈ range n, F (a : ZMod n) * χ a) =
-        ∑ a ∈ range n, (a : ℂ) * χ a :=
-      sum_congr rfl (fun a ha => by rw [hval a ha])
-    rw [hreindex, range_eq_insert_Ico (by omega), sum_insert (by simp), Nat.cast_zero,
-      zero_mul, zero_add]
-    have hset : Icc 1 n = insert n (Ico 1 n) := by
-      ext x
-      simp only [mem_Icc, mem_Ico, mem_insert]
-      omega
-    rw [hset, sum_insert (by simp), ZMod.natCast_self, MulChar.map_zero, mul_zero, zero_add]
+    rw [sum_range_eq_add_Ico _ (by omega), ← Ico_add_one_right_eq_Icc,
+      sum_Ico_succ_top (by omega)]
+    simp only [F, Nat.cast_zero, ZMod.val_zero, zero_add, ZMod.natCast_self, MulChar.map_zero,
+      mul_zero, add_zero]
+    exact sum_congr rfl fun a ha => by rw [ZMod.val_natCast_of_lt (mem_Ico.mp ha).2]
   have hDFT (a : ZMod n) :
       F a = (n : ℂ)⁻¹ * ∑ k : ZMod n, ZMod.stdAddChar (k * a) * (ZMod.dft F k) := by
     have h := congrFun (ZMod.dft.symm_apply_apply F) a
@@ -662,7 +550,7 @@ private lemma linear_sum_fourier {n : ℕ} [NeZero n] (hn : 2 ≤ n)
     simp only [linearFourierWeight, charGauss, gaussSum, AddChar.mulShift_apply, mul_sum]
     exact sum_congr rfl fun a _ => by rw [mul_comm (k : ZMod n) a]; ring
   simp_rw [ht]
-  rw [range_eq_insert_Ico (by omega), sum_insert (by simp), hzero, mul_zero, zero_add]
+  rw [sum_range_eq_add_Ico _ (by omega), hzero, mul_zero, zero_add]
 
 private lemma charGauss_reflect {n k : ℕ} [NeZero n] (hk : k ≤ n)
     (χ : DirichletCharacter ℂ n) (hχ : χ.Odd) :
@@ -706,23 +594,9 @@ private lemma linear_sum_fourier_folded {n : ℕ} [NeZero n] (hn : 2 ≤ n) (hod
     (show n / 2 + 1 ≤ n by omega)]
   have hset : Ico 1 (n / 2 + 1) = Icc 1 (n / 2) := by ext k; simp
   rw [hset]
-  have hreflect : (∑ k ∈ Ico (n / 2 + 1) n, F k) =
-      ∑ k ∈ Icc 1 (n / 2), F (n - k) := by
-    refine sum_bij (fun k _ => n - k) ?_ ?_ ?_ ?_
-    · intro k hk
-      obtain ⟨hl, hu⟩ := mem_Ico.mp hk
-      exact mem_Icc.mpr ⟨by omega, by omega⟩
-    · intro a ha b hb hab
-      have ha' := (mem_Ico.mp ha).2
-      have hb' := (mem_Ico.mp hb).2
-      omega
-    · intro k hk
-      obtain ⟨hl, hu⟩ := mem_Icc.mp hk
-      exact ⟨n - k, mem_Ico.mpr ⟨by omega, by omega⟩, by omega⟩
-    · intro k hk
-      have hkn := (mem_Ico.mp hk).2
-      rw [show n - (n - k) = k by omega]
-  rw [hreflect, ← sum_add_distrib]
+  have hreflect := sum_Ico_reflect F 1 (show n / 2 + 1 ≤ n + 1 by omega)
+  rw [show n + 1 - (n / 2 + 1) = n / 2 + 1 by omega, Nat.add_sub_cancel, hset] at hreflect
+  rw [← hreflect, ← sum_add_distrib]
   refine sum_congr rfl fun k hk => ?_
   have hkn := (mem_Icc.mp hk).2
   simp only [F, foldedWeight, charGauss_reflect (by omega : k ≤ n) χ hχ]
@@ -745,60 +619,40 @@ private lemma sum_frequencyBlock {α : Type*} [AddCommMonoid α] (m J : ℕ) (f 
 
 private lemma sum_inv_sq_succ_le (J : ℕ) :
     (∑ j ∈ range J, ((j : ℝ) + 1)⁻¹ ^ 2) ≤ 2 := by
-  have h (N : ℕ) :
-      (∑ j ∈ range N, ((j : ℝ) + 1)⁻¹ ^ 2) ≤ 2 - 2 / ((N : ℝ) + 1) := by
-    induction N with
-    | zero => norm_num
-    | succ N ih =>
-      rw [sum_range_succ, Nat.cast_succ]
-      have hstep : ((N : ℝ) + 1)⁻¹ ^ 2 ≤
-          2 / ((N : ℝ) + 1) - 2 / ((N : ℝ) + 1 + 1) := by
-        have h₁ : (0 : ℝ) < (N : ℝ) + 1 := by positivity
-        have h₂ : (0 : ℝ) < (N : ℝ) + 1 + 1 := by positivity
-        field_simp
-        nlinarith [Nat.cast_nonneg (α := ℝ) N]
-      linarith
-  exact (h J).trans (sub_le_self _ (by positivity))
+  have h := sum_Ioo_inv_sq_le (α := ℝ) 0 (J + 1)
+  rw [← Ico_add_one_left_eq_Ioo, sum_Ico_eq_sum_range] at h
+  simpa [add_comm] using h
+
+/-- For every real sequence `a`, `(∑ j < J, a j) ^ 2 ≤ 2 * ∑ j < J, ((j + 1) * a j) ^ 2`, by
+Cauchy-Schwarz with the weights `(j + 1)⁻¹`, whose squares have sum at most `2`. -/
+private lemma sq_sum_le_weighted (J : ℕ) (a : ℕ → ℝ) :
+    (∑ j ∈ range J, a j) ^ 2 ≤ 2 * ∑ j ∈ range J, (((j : ℝ) + 1) * a j) ^ 2 := by
+  have he (j : ℕ) : ((j : ℝ) + 1)⁻¹ * (((j : ℝ) + 1) * a j) = a j :=
+    inv_mul_cancel_left₀ (by positivity) _
+  have h := sum_mul_sq_le_sq_mul_sq (range J) (fun j => ((j : ℝ) + 1)⁻¹)
+    (fun j => ((j : ℝ) + 1) * a j)
+  simp only [he] at h
+  exact h.trans (mul_le_mul_of_nonneg_right (sum_inv_sq_succ_le J)
+    (sum_nonneg fun _ _ => sq_nonneg _))
 
 private lemma fourth_power_sum_bound (J : ℕ) (F : ℕ → ℂ) :
     ‖∑ j ∈ range J, F j‖ ^ 4 ≤
       8 * ∑ j ∈ range J, ((j : ℝ) + 1) ^ 6 * ‖F j‖ ^ 4 := by
-  let t (j : ℕ) := (j : ℝ) + 1
-  let A : ℝ := ∑ j ∈ range J, (t j)⁻¹ ^ 2
-  let U : ℝ := ∑ j ∈ range J, (t j * ‖F j‖) ^ 2
-  let V : ℝ := ∑ j ∈ range J, (t j ^ 3 * ‖F j‖ ^ 2) ^ 2
-  have ht (j : ℕ) : t j ≠ 0 := by dsimp [t]; positivity
-  have hA : 0 ≤ A := sum_nonneg fun _ _ => sq_nonneg _
-  have hV : 0 ≤ V := sum_nonneg fun _ _ => sq_nonneg _
-  have hA₂ : A ≤ 2 := sum_inv_sq_succ_le J
-  have h₁ : (∑ j ∈ range J, ‖F j‖) ^ 2 ≤ A * U := by
-    have he (j : ℕ) : (t j)⁻¹ * (t j * ‖F j‖) = ‖F j‖ := by field_simp [ht j]
-    simpa only [he] using
-      sum_mul_sq_le_sq_mul_sq (range J) (fun j => (t j)⁻¹) (fun j => t j * ‖F j‖)
-  have h₂ : U ^ 2 ≤ A * V := by
-    have he (j : ℕ) : (t j)⁻¹ * (t j ^ 3 * ‖F j‖ ^ 2) = (t j * ‖F j‖) ^ 2 := by
-      field_simp [ht j]
-    have hh := sum_mul_sq_le_sq_mul_sq (range J)
-      (fun j => (t j)⁻¹) (fun j => t j ^ 3 * ‖F j‖ ^ 2)
-    simp only [he] at hh
-    exact hh
   calc
-    _ ≤ (∑ j ∈ range J, ‖F j‖) ^ 4 := by
-      exact pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le (range J) F) _
+    _ ≤ (∑ j ∈ range J, ‖F j‖) ^ 4 :=
+      pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le (range J) F) _
     _ = ((∑ j ∈ range J, ‖F j‖) ^ 2) ^ 2 := by ring
-    _ ≤ (A * U) ^ 2 := pow_le_pow_left₀ (sq_nonneg _) h₁ _
-    _ = A ^ 2 * U ^ 2 := mul_pow _ _ _
-    _ ≤ A ^ 2 * (A * V) := by gcongr
-    _ = A ^ 3 * V := by ring
-    _ ≤ 8 * V := by
-      apply mul_le_mul_of_nonneg_right _ hV
-      exact (pow_le_pow_left₀ hA hA₂ 3).trans_eq (by norm_num)
+    _ ≤ (2 * ∑ j ∈ range J, (((j : ℝ) + 1) * ‖F j‖) ^ 2) ^ 2 :=
+      pow_le_pow_left₀ (sq_nonneg _) (sq_sum_le_weighted J _) _
+    _ = 4 * (∑ j ∈ range J, (((j : ℝ) + 1) * ‖F j‖) ^ 2) ^ 2 := by ring
+    _ ≤ 4 * (2 * ∑ j ∈ range J, (((j : ℝ) + 1) * (((j : ℝ) + 1) * ‖F j‖) ^ 2) ^ 2) := by
+      gcongr
+      exact sq_sum_le_weighted J _
     _ = _ := by
-      unfold V
+      rw [← mul_assoc]
       congr 1
-      refine sum_congr rfl fun j _ => ?_
-      dsimp [t]
-      ring
+      · norm_num
+      · exact sum_congr rfl fun j _ => by ring
 
 private lemma frequency_block_bound {n : ℕ} [NeZero n] (hn : 3 ≤ n) (c : ℝ) (hc : 0 < c)
     (hscale : c * n ≤ (n.totient : ℝ) * Real.log (Real.log n)) (j : ℕ) :

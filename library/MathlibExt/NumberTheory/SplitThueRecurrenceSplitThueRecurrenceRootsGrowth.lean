@@ -127,7 +127,13 @@ public theorem gamma_ne_of_pair_ne {d : ℕ} {γ : ℕ → ℝ}
     · have hjd : j = d := by omega
       exact absurd (hid.trans hjd.symm) hij
 
-private theorem max_gt_one_of_pair_ne {d : ℕ} {γ : ℕ → ℝ}
+/-- Let $d \ge 3$ and let $\gamma : \mathbb{N} \to \mathbb{R}$ be strictly increasing on
+$\{1, \dots, d - 1\}$ with $\gamma_{d-1} = \gamma_d$ and $\gamma_i \ge 1$ for every
+$i \in \{1, \dots, d\}$. For distinct $i, j \in \{1, \dots, d\}$ with $\{i, j\} \ne \{d - 1, d\}$,
+$\max(\gamma_i, \gamma_j) > 1$.
+
+Source: derived here. -/
+public theorem max_gt_one_of_pair_ne {d : ℕ} {γ : ℕ → ℝ}
     (hmono : StrictMonoOn γ (Set.Icc 1 (d - 1)))
     (hγeq : γ (d - 1) = γ d)
     (hd : 3 ≤ d)

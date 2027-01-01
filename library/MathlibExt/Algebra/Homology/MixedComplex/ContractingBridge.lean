@@ -51,24 +51,26 @@ theorem contractingBridgeHomotopy_hom (hvu : v ≫ u = 0) (n : ℕ) :
     Homotopy.compRight_hom, Homotopy.compLeft_hom, Pi.add_apply,
     Pi.zero_apply, zero_add, add_zero, contractingBridgeB, Category.assoc]
 
-/-- The other actual zero composite earns the square of the contracted component. -/
-theorem contractingBridgeB_sq (huv : u ≫ v = 0) (n : ℕ) :
+/-- The square of the contracted component in degrees n,n+1 vanishes as soon as the bridge
+composite u≫v vanishes in the single degree n+1. The case of the zero composite u≫v=0 of chain maps
+is the special case used by `ofContractingBridge`. -/
+theorem contractingBridgeB_sq (n : ℕ) (huv : u.f (n + 1) ≫ v.f (n + 1) = 0) :
     contractingBridgeB u v H n ≫ contractingBridgeB u v H (n + 1) = 0 := by
-  have hz : u.f (n + 1) ≫ v.f (n + 1) = 0 := by
-    simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f_apply] using
-      congrArg (fun f => f.f (n + 1)) huv
   calc
     contractingBridgeB u v H n ≫ contractingBridgeB u v H (n + 1) =
         v.f n ≫ H.hom n (n + 1) ≫ (u.f (n + 1) ≫ v.f (n + 1)) ≫
           H.hom (n + 1) (n + 2) ≫ u.f (n + 2) := by
       simp only [contractingBridgeB, Category.assoc]
-    _ = 0 := by rw [hz]; simp only [CategoryTheory.Limits.comp_zero, CategoryTheory.Limits.zero_comp]
+    _ = 0 := by rw [huv]; simp only [CategoryTheory.Limits.comp_zero,
+      CategoryTheory.Limits.zero_comp]
 
 /-- The existing boundary-homotopy API constructs the mixed complex on the original chain complex. -/
 def ofContractingBridge (huv : u ≫ v = 0) (hvu : v ≫ u = 0) : MixedComplex C :=
   ofBoundaryHomotopy L (contractingBridgeHomotopy u v H hvu) (fun n => by
     rw [contractingBridgeHomotopy_hom, contractingBridgeHomotopy_hom]
-    exact contractingBridgeB_sq u v H huv n)
+    exact contractingBridgeB_sq u v H n (by
+      simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f_apply] using
+        congrArg (fun f => f.f (n + 1)) huv))
 
 @[simp]
 theorem ofContractingBridge_underlying (huv : u ≫ v = 0) (hvu : v ≫ u = 0) :

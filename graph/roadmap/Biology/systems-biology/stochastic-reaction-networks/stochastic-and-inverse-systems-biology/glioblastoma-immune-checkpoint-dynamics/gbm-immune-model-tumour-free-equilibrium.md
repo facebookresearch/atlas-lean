@@ -8,7 +8,7 @@ $$\frac{dT}{dt} = \frac{a_T + s_T T C}{1 + \rho T(T + \varepsilon_C C)} - r T M 
 
 $$\frac{dM}{dt} = s_M C + \frac{\alpha C}{q + C} - d_M M.$$
 
-Here $\lambda_C$ and $C_{\max}$ are the tumor growth rate and carrying capacity, $\eta$ the kill rate of tumor cells by T cells, $a_T$ the T-cell activation rate, $s_T$ tumor-stimulated T-cell recruitment, $\rho$ the inhibition of T cells by PD-L1–PD-1 complexes, $\varepsilon_C$ the expression of PD-L1 on tumor cells relative to T cells, $r$ the suppression of T cells by MDSCs, $d_T$, $d_M$ death rates, $s_M$ chemokine-driven (CCL2/CCL7) MDSC recruitment, and $lpha$, $q$ the rate and steepness coefficient of MDSC expansion.
+Here $\lambda_C$ and $C_{\max}$ are the tumor growth rate and carrying capacity, $\eta$ the kill rate of tumor cells by T cells, $a_T$ the T-cell activation rate, $s_T$ tumor-stimulated T-cell recruitment, $\rho$ the inhibition of T cells by PD-L1–PD-1 complexes, $\varepsilon_C$ the expression of PD-L1 on tumor cells relative to T cells, $r$ the suppression of T cells by MDSCs, $d_T$, $d_M$ death rates, $s_M$ chemokine-driven (CCL2/CCL7) MDSC recruitment, and $\alpha$, $q$ the rate and steepness coefficient of MDSC expansion.
 
 **Statement.**
 
@@ -20,7 +20,7 @@ $$\lambda_1 = \lambda_C - \eta T_0^*, \qquad \lambda_2 = -\frac{2a_T\rho T_0^*}{
 
 Hence the tumor-free equilibrium is locally asymptotically stable if $\lambda_C < \eta T_0^*$ and a saddle if $\lambda_C > \eta T_0^*$.
 
-## Proof depends on
+## Informally uses
 
 - [Explicit solution of the logistic equation](../../../../population-dynamics/logistic-and-delayed-growth/logistic-growth-equation/logistic.md)
 

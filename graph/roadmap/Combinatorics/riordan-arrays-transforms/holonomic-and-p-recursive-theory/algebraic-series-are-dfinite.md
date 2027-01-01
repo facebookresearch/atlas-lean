@@ -12,14 +12,6 @@ $$
 
 By induction on $m \in \mathbb{N}$, every higher derivative $y^{(m)}$ belongs to the $d$-dimensional $K(x)$-vector space $K(x, y) = \operatorname{span}_{K(x)}\{1, y, \dots, y^{d - 1}\}$. Therefore the $d + 1$ elements $y, y', \dots, y^{(d)}$ are linearly dependent over $K(x)$, and clearing denominators yields a nontrivial linear ODE $\sum_{j=0}^{d} p_j(x) y^{(j)}(x) = 0$ with $p_j \in K[x]$.
 
-## Depends on
-
-- [D-finite formal power series](d-finite-formal-power-series.md)
-
-## Proof depends on
-
-- [D-finite formal power series](d-finite-formal-power-series.md)
-
 ## Sources
 
 - R. P. Stanley, "Differentiably finite power series," *European J. Combin.* 1 (1980), 175–188 (Theorem 2.1), <https://doi.org/10.1016/S0195-6698(80)80051-5>.

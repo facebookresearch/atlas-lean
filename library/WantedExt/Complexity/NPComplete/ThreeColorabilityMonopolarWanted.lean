@@ -23,11 +23,12 @@ problem 3-Colourability: NP-complete, with the reference to Barbato and Bezzi (2
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.ThreeColorabilityMonopolarSat3DecPolyManyOneRedThreeColorabilityMonopolar
 public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ClusterDeletionWanted
+public import CSLibExt.Complexity.NPComplete.ClusterDeletionDefs
 public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Maps
@@ -68,48 +69,9 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from 3SAT (`Cslib.Complexity.Karp.sat3Dec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `0, …, n - 1`) and edge list. -/
-abbrev ThreeColorabilityMonopolarInstance := ℕ × List (ℕ × ℕ)
-
-/-- The GRAPH COLORING instance with the same graph and bound `K = 3`. -/
-abbrev withThreeColors (i : ThreeColorabilityMonopolarInstance) : GraphColoringInstance :=
-  (i.1, i.2, 3)
-
-/-- `G` is monopolar: its vertex set splits into a stable set `A` and the rest `Aᶜ`, which induces a
-union of vertex-disjoint cliques (a cluster graph). -/
-def IsMonopolar {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ A : Set (Fin n), G.IsIndepSet A ∧ ClusterDeletion.IsClusterGraph (G.induce Aᶜ)
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (GRAPH
-COLORING's well-formedness), and the graph is monopolar. -/
-def WellFormed (i : ThreeColorabilityMonopolarInstance) : Prop :=
-  GraphColoring.WellFormed (withThreeColors i) ∧ IsMonopolar (Graph (withThreeColors i))
-
-/-- The graph is properly 3-colorable. -/
-def ThreeColorabilityMonopolarFeasible (i : ThreeColorabilityMonopolarInstance) : Prop :=
-  GraphColoringFeasible (withThreeColors i)
-
-open Classical in
-/-- 3-COLORABILITY OF MONOPOLAR GRAPHS as a decision problem over bitstrings. -/
-noncomputable def threeColorabilityMonopolarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ThreeColorabilityMonopolarInstance) x with
-  | some i => decide (WellFormed i ∧ ThreeColorabilityMonopolarFeasible i)
-  | none => false
-
 /-- **3-COLORABILITY OF MONOPOLAR GRAPHS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted threeColorabilityMonopolar_mem_NP :
     threeColorabilityMonopolarDec ∈ Cslib.Complexity.NP
-
-/-- **3SAT reduces to 3-COLORABILITY OF MONOPOLAR GRAPHS.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Barbato and Bezzi (2021); Garey and Johnson (1979), [GT4]
-(parent problem); ISGCI, class "monopolar". -/
-public theorem_wanted sat3Dec_polyManyOneRed_threeColorabilityMonopolar :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.Complexity.Karp.sat3Dec threeColorabilityMonopolarDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityMonopolar

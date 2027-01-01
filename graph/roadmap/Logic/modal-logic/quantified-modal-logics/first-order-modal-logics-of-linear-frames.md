@@ -8,15 +8,6 @@ The first-order modal logic of a Kripke frame consists of the first-order modal 
 
 **Logics.** For a frame $\langle W, R\rangle$, $\mathbf{L}(W, R)$ is the set of formulas valid on it, with expanding domains, and $\mathbf{L}_c(W, R)$ the set of formulas true in all models over predicate frames with a constant domain based on it. A formula $\varphi$ is *satisfiable* for a logic $L$ if $\neg\varphi \notin L$. For a propositional modal logic $L$, $\mathbf{Q}L$ is the least predicate modal logic containing classical predicate logic and $L$.
 
-## Depends on
-
-- [Quantified modal logic QL](quantified-modal-logic-ql.md)
-- [Kripke model](../kripke-semantics/kripke-model.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 $\mathbf{L}(W, R) \subseteq \mathbf{L}_c(W, R)$. For linear frames such as $(\mathbb{Q}, \leq)$ the logic is finitely axiomatizable: $\mathbf{QS4.3} = \mathbf{L}(\mathbb{Q}, \leq)$ and $\mathbf{QK4.3.D.X} = \mathbf{L}(\mathbb{Q}, <)$ (Corsi).

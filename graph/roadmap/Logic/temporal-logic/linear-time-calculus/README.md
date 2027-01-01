@@ -8,8 +8,6 @@
 - [Depth of a linear μ-calculus formula](depth.md)
 - [Extending an environment under a binder](extend-env.md)
 
-- [Expressive power and decision problems of the linear-time μ-calculus](expressive-power-and-decision-problems.md)
-
 ## Satisfaction
 
 - [Satisfaction of linear μ-calculus formulas](sat.md)
@@ -55,3 +53,19 @@
 - [Decoding a linear μ-calculus token list to a formula](linear-mu-decode-list.md)
 - [Fuelled parsing inverts linear μ-calculus token encoding](linear-mu-parse-fuel-tokens.md)
 - [Token-list decoding inverts linear μ-calculus token encoding](linear-mu-decode-list-tokens.md)
+
+## Expressive power and decision problems
+
+The linear-time μ-calculus (νTL) extends linear temporal logic with least and greatest fixpoint operators over infinite words. It captures the full class of ω-regular languages (Dam, FSTTCS 1992 and TCS 1994; Bradfield and Stirling, 2007), and its satisfiability and finite-state model-checking problems admit automata-theoretic and local tableau decision procedures, with co-NLOGSPACE-completeness in transition-system size and PSPACE-completeness in specification size for Vardi's μTL and the corresponding upper bounds for future-only νTL (Vardi, POPL 1988; Bradfield, Esparza and Mader, ICALP 1996; background survey in the unrefereed preprint [Liu, Duan and Tian, arXiv:1507.05513v1](https://arxiv.org/abs/1507.05513v1), Section 1).
+
+- [Every finite-state Büchi automaton translates to a linear-time μ-calculus formula](buchi-automaton-to-linear-mu-formula.md)
+- [Greatest and least fixed points of Büchi automata](fixed-point-buchi-automata.md)
+- [Every closed linear-time μ-calculus formula translates to a finite-state Büchi automaton](linear-mu-formula-to-buchi-automaton.md)
+- [The linear-time μ-calculus captures the ω-regular languages](linear-mu-calculus-captures-omega-regular-languages.md)
+- [Adorned pre-models and well-foundedness for the linear-time μ-calculus](adorned-pre-model.md)
+- [Linear-time μ-calculus satisfiability via well-founded adorned pre-models](satisfiability-iff-well-founded-adorned-pre-model.md)
+- [Exponential-size Büchi automaton for a linear-time μ-calculus formula](exponential-buchi-automaton-for-linear-mu-formula.md)
+- [Automata-theoretic decision procedure for linear-time μ-calculus satisfiability](automata-decision-procedure-for-linear-mu-satisfiability.md)
+- [Automata-theoretic model checking of finite transition systems for the linear-time μ-calculus](automata-model-checking-for-linear-mu-calculus.md)
+- [Tableau system for local model checking of the linear-time μ-calculus](tableau-system-for-linear-mu-model-checking.md)
+- [Soundness, completeness and complexity of tableau model checking for the linear-time μ-calculus](tableau-model-checking-for-linear-mu-calculus.md)

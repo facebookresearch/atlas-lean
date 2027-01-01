@@ -14,14 +14,18 @@ public import MathlibExt.Algebra.Homology.SpectralObject.CoefficientChange
 public import MathlibExt.Algebra.Homology.SpectralObject.FilteredComplexNaturality
 public import MathlibExt.Algebra.Homology.ExactFunctorConnecting
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
+public import Mathlib.CategoryTheory.Preadditive.LeftExact
 
 /-!
 # Coefficient change for spectral objects of monomorphic complex diagrams
 
-An additive functor U : C → D preserving homology preserves the quotient sequences of
-a monomorphic cochain diagram F. The preserved-cokernel isomorphisms identify the mapped
-interval complexes with the intervals of the mapped diagram. Combining these with the
-homology comparison gives a spectral-object isomorphism. Its connecting square follows
+A functor U : C → D preserving zero morphisms and homology preserves the quotient sequences
+of a monomorphic cochain diagram F. Additivity is not assumed: it follows from the
+preservation of kernels, so exact additive functors are the special case. The
+preserved-cokernel isomorphisms identify the mapped interval complexes with the intervals
+of the mapped diagram; these interval comparisons need only categories with zero morphisms
+and cokernels and a functor preserving zero morphisms and cokernels. Combining these with
+the homology comparison gives a spectral-object isomorphism. Its connecting square follows
 from the actual quotient-sequence map and the coefficient comparison for a short exact
 sequence; neither the comparison nor its boundary square is an input.
 
@@ -40,17 +44,16 @@ universe uC vC uD vD uI vI
 
 namespace CategoryTheory.Abelian.SpectralObject
 
-variable {C : Type uC} [Category.{vC} C] [Abelian C]
-  {D : Type uD} [Category.{vD} D] [Abelian D]
-  {ι : Type uI} [Category.{vI} ι]
-
 section Quotients
 
-variable (U : C ⥤ D) [U.PreservesZeroMorphisms] [U.PreservesHomology]
+variable {C : Type uC} [Category.{vC} C] [HasZeroMorphisms C] [HasCokernels C]
+  {D : Type uD} [Category.{vD} D] [HasZeroMorphisms D] [HasCokernels D]
+  {ι : Type uI} [Category.{vI} ι]
 
-attribute [local instance] Functor.PreservesHomology.preservesCokernel
+variable (U : C ⥤ D) [U.PreservesZeroMorphisms]
+  [∀ {X Y : C} (f : X ⟶ Y), PreservesColimit (parallelPair f 0) U]
 
-/-- A zero-, kernel- and cokernel-preserving functor U carries the interval quotient
+/-- A functor U preserving zero morphisms and cokernels carries the interval quotient
 functor of a diagram F to the quotient functor of F followed by U. The component is the
 preserved-cokernel isomorphism at the actual interval arrow. -/
 def intervalQuotientFunctorMapIso (F : ι ⥤ C) :
@@ -97,12 +100,14 @@ theorem intervalQuotientFunctorMapIso_naturality {F G : ι ⥤ C} (η : F ⟶ G)
     (G := U) (f := F.map S.hom) (g := G.map S.hom)
     (η.app (S.obj' 0)) (η.app (S.obj' 1)) (η.naturality S.hom)).symm
 
-/-- A natural transformation γ of coefficient functors commutes with the interval
-cokernel comparisons. On the original quotient it is γ at that quotient object; on
-the mapped diagrams it is the quotient map of the actual endpoint components of γ. -/
+/-- A natural transformation γ of zero- and cokernel-preserving coefficient functors
+commutes with the interval cokernel comparisons. On the original quotient it is γ at that
+quotient object; on the mapped diagrams it is the quotient map of the actual endpoint
+components of γ. -/
 @[reassoc]
 theorem intervalQuotientFunctorMapIso_naturality_coefficient
-    {V : C ⥤ D} [V.PreservesZeroMorphisms] [V.PreservesHomology]
+    {V : C ⥤ D} [V.PreservesZeroMorphisms]
+    [∀ {X Y : C} (f : X ⟶ Y), PreservesColimit (parallelPair f 0) V]
     (γ : U ⟶ V) (F : ι ⥤ C) (S : ComposableArrows ι 1) :
     (intervalQuotientFunctorMapIso U F).hom.app S ≫
         (intervalQuotientNatTrans (Functor.whiskerLeft F γ)).app S =
@@ -123,6 +128,11 @@ theorem intervalQuotientFunctorMapIso_naturality_coefficient
   have hγ : pU ≫ γ.app (cokernel f) = γ.app (F.obj (S.obj' 1 (Nat.le_refl 1))) ≫ pV :=
     γ.naturality (cokernel.π f)
   change eU.hom ≫ qγ = γ.app (cokernel f) ≫ eV.hom
+  have : Epi pU := by
+    have h : cokernel.π (U.map f) ≫ eU.inv = pU := by
+      rw [← hpU, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    rw [← h]
+    infer_instance
   apply (cancel_epi pU).1
   calc
     _ = (pU ≫ eU.hom) ≫ qγ := (Category.assoc _ _ _).symm
@@ -135,7 +145,7 @@ theorem intervalQuotientFunctorMapIso_naturality_coefficient
       congrArg (fun q => q ≫ eV.hom) hγ.symm
     _ = _ := Category.assoc _ _ _
 
-/-- If U preserves zero morphisms, kernels and cokernels, applying U to a quotient
+/-- If U preserves zero morphisms and cokernels, applying U to a quotient
 sequence and comparing its three interval objects gives an isomorphism with the quotient
 sequence of the mapped diagram. -/
 def intervalQuotientSequenceMapFunctorIso (F : ι ⥤ C) (S : ComposableArrows ι 2) :
@@ -184,36 +194,51 @@ end Quotients
 
 section Cochain
 
-variable (U : C ⥤ D) [U.Additive] [U.PreservesHomology]
+variable {C : Type uC} [Category.{vC} C] [Abelian C]
+  {D : Type uD} [Category.{vD} D] [Abelian D]
+  {ι : Type uI} [Category.{vI} ι]
+
+variable (U : C ⥤ D) [U.PreservesZeroMorphisms] [U.PreservesHomology]
 
 attribute [local instance] Functor.PreservesHomology.preservesCokernel
 
-/-- The mapped-complex functor of an additive homology-preserving coefficient functor
-preserves homology. Its finite-limit/colimit dictionaries come from the existing native
+/-- The mapped-complex functor of a zero- and homology-preserving coefficient functor
+preserves homology. Additivity of the coefficient functor follows from its preservation of
+kernels, and its finite-limit/colimit dictionaries come from the existing native
 consequences of the original preservation hypothesis. -/
 instance _root_.CategoryTheory.Functor.preservesHomology_mapHomologicalComplex
     {J : Type*} (c : ComplexShape J) :
     (U.mapHomologicalComplex c).PreservesHomology := by
+  have instBinaryProductsCoefficient : PreservesLimitsOfShape (Discrete WalkingPair) U := by
+    have := fun {X Y : C} (f : X ⟶ Y) => Functor.PreservesHomology.preservesKernel U f
+    exact Functor.preservesBinaryProducts_of_preservesKernels U
+  have instBinaryBiproductsCoefficient := preservesBinaryBiproducts_of_preservesBinaryProducts U
+  have instAdditiveCoefficient : U.Additive := Functor.additive_of_preservesBinaryBiproducts U
   let instFiniteLimitsCoefficient : PreservesFiniteLimits U :=
     Functor.preservesFiniteLimits_of_preservesHomology U
   let instFiniteColimitsCoefficient : PreservesFiniteColimits U :=
     Functor.preservesFiniteColimits_of_preservesHomology U
   infer_instance
 
-/-- An additive homology-preserving functor maps a monomorphic cochain diagram to a
+/-- A zero- and homology-preserving functor maps a monomorphic cochain diagram to a
 monomorphic cochain diagram. The mapped chain maps are monomorphisms because the
 coefficient functor preserves finite limits. -/
 theorem mapMonicComplexDiagram_mono (F : ι ⥤ CochainComplex C ℤ)
     (hF : ∀ {i j : ι} (f : i ⟶ j), Mono (F.map f))
     {i j : ι} (f : i ⟶ j) :
     Mono ((F ⋙ U.mapHomologicalComplex (ComplexShape.up ℤ)).map f) := by
+  have instBinaryProductsCoefficient : PreservesLimitsOfShape (Discrete WalkingPair) U := by
+    have := fun {X Y : C} (f : X ⟶ Y) => Functor.PreservesHomology.preservesKernel U f
+    exact Functor.preservesBinaryProducts_of_preservesKernels U
+  have instBinaryBiproductsCoefficient := preservesBinaryBiproducts_of_preservesBinaryProducts U
+  have instAdditiveCoefficient : U.Additive := Functor.additive_of_preservesBinaryBiproducts U
   have := hF f
   change Mono ((U.mapHomologicalComplex (ComplexShape.up ℤ)).map (F.map f))
   infer_instance
 
-/-- If U is additive and preserves homology, mapping an interval complex of a cochain
+/-- If U preserves zero morphisms and homology, mapping an interval complex of a cochain
 diagram by U is canonically isomorphic to the interval complex of the mapped diagram.
-The preserved cokernel supplies this comparison; additivity alone does not. -/
+The preserved cokernel supplies this comparison. -/
 def intervalComplexMapFunctorIso (F : ι ⥤ CochainComplex C ℤ)
     (S : ComposableArrows ι 1) :
     (U.mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -222,7 +247,7 @@ def intervalComplexMapFunctorIso (F : ι ⥤ CochainComplex C ℤ)
         (F ⋙ U.mapHomologicalComplex (ComplexShape.up ℤ))).obj S :=
   (intervalQuotientFunctorMapIso (U.mapHomologicalComplex (ComplexShape.up ℤ)) F).app S
 
-/-- For an additive functor U preserving homology, the degree-n interval comparison
+/-- For a functor U preserving zero morphisms and homology, the degree-n interval comparison
 first compares homology after U with U of homology, then compares the actual mapped
 quotient complex with the mapped diagram's quotient. It is natural in every interval
 arrow. Preservation of the quotient and of cohomology is essential. -/
@@ -296,13 +321,13 @@ theorem intervalHomologyMapFunctorIso_naturality
     ((eH.app ((intervalQuotientFunctor F).obj S)).inv ≫ H.map eF.hom) ≫ H.map ξU
   exact ((CommSq.mk he).vert_comp (H.map_commSq (CommSq.mk hq))).w
 
-/-- A natural transformation between additive homology-preserving coefficient
+/-- A natural transformation between zero- and homology-preserving coefficient
 functors commutes with the interval cohomology comparisons. The source component is
 γ at the original interval cohomology; the target map is cohomology of the quotient
 map of the actual mapped chain transformation. -/
 @[reassoc]
 theorem intervalHomologyMapFunctorIso_naturality_coefficient
-    {V : C ⥤ D} [V.Additive] [V.PreservesHomology] (γ : U ⟶ V)
+    {V : C ⥤ D} [V.PreservesZeroMorphisms] [V.PreservesHomology] (γ : U ⟶ V)
     (F : ι ⥤ CochainComplex C ℤ) (n : ℤ) (S : ComposableArrows ι 1) :
     γ.app (((intervalQuotientFunctor F).obj S).homology n) ≫
         (intervalHomologyMapFunctorIso V F n).hom.app S =
@@ -357,6 +382,11 @@ theorem intervalHomologyMapFunctorIso_δ (F : ι ⥤ CochainComplex C ℤ)
         (intervalQuotientSequence_shortExact
           (F ⋙ U.mapHomologicalComplex (ComplexShape.up ℤ))
           (fun f => mapMonicComplexDiagram_mono U F hF f) S).δ n₀ n₁ hn := by
+  have instBinaryProductsCoefficient : PreservesLimitsOfShape (Discrete WalkingPair) U := by
+    have := fun {X Y : C} (f : X ⟶ Y) => Functor.PreservesHomology.preservesKernel U f
+    exact Functor.preservesBinaryProducts_of_preservesKernels U
+  have instBinaryBiproductsCoefficient := preservesBinaryBiproducts_of_preservesBinaryProducts U
+  have instAdditiveCoefficient : U.Additive := Functor.additive_of_preservesBinaryBiproducts U
   let instFiniteLimitsCoefficient : PreservesFiniteLimits U :=
     Functor.preservesFiniteLimits_of_preservesHomology U
   let instFiniteColimitsCoefficient : PreservesFiniteColimits U :=
@@ -399,7 +429,7 @@ theorem intervalHomologyMapFunctorIso_δ (F : ι ⥤ CochainComplex C ℤ)
     (e₀.inv ≫ HomologicalComplex.homologyMap e.hom.τ₃ n₀) ≫ dT
   exact ((CommSq.mk hMap).vert_comp (CommSq.mk hNat)).w
 
-/-- An additive homology-preserving coefficient functor carries the spectral object
+/-- A zero- and homology-preserving coefficient functor carries the spectral object
 of a monomorphic cochain diagram isomorphically to the spectral object of the mapped
 diagram. All interval components are the actual cokernel/homology comparisons, and
 the connecting square is derived from the quotient sequences. -/
@@ -480,12 +510,12 @@ theorem ofMonicComplexDiagramMapFunctorIso_naturality
           (Functor.whiskerRight η (U.mapHomologicalComplex (ComplexShape.up ℤ)))).app S) n
   exact intervalHomologyMapFunctorIso_naturality U η n S
 
-/-- The spectral-object comparison is natural in a transformation of exact additive
-coefficient functors. The target spectral-object map is constructed from its actual
-chain transformation on the monomorphic diagram. -/
+/-- The spectral-object comparison is natural in a transformation of zero- and
+homology-preserving coefficient functors. The target spectral-object map is constructed
+from its actual chain transformation on the monomorphic diagram. -/
 @[reassoc]
 theorem ofMonicComplexDiagramMapFunctorIso_naturality_coefficient
-    {V : C ⥤ D} [V.Additive] [V.PreservesHomology] (γ : U ⟶ V)
+    {V : C ⥤ D} [V.PreservesZeroMorphisms] [V.PreservesHomology] (γ : U ⟶ V)
     (F : ι ⥤ CochainComplex C ℤ)
     (hF : ∀ {i j : ι} (f : i ⟶ j), Mono (F.map f)) :
     (γ.coefficientChangeSpectralObject ι).app (ofMonicComplexDiagram F hF) ≫

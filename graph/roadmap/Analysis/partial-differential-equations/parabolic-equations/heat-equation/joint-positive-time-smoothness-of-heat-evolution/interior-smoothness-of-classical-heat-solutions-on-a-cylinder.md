@@ -20,11 +20,10 @@ Then $u$ is jointly $C^\infty$ in the interior $U\times(0,T)$. This is an interi
 
 - [The heat kernel solves the heat equation](../heat-kernel-has-deriv-at-time-eq-laplaci.md)
 - [Fundamental solution of the heat equation](../heat-kernel.md)
+- [Cutoffs on backward heat cylinders](cutoffs-on-backward-heat-cylinders.md)
+- [Localized heat-kernel representation of a classical solution](localized-heat-kernel-representation.md)
 - [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): localization keeps the derivatives of the cutoff away from the point where the kernel is singular, allowing differentiation of the resulting integral.
-
-## Expansion
-
-Attach the localized heat-kernel representation after multiplication by the space-time cutoff, including the integration by parts that moves derivatives onto the kernel, as in the proof of Theorem 1.6.1, p. 23.
+- [The derivative criterion for one more order on an open set](../../../../calculus-in-normed-spaces/smooth-maps/derivative-criterion-on-an-open-set.md)
 
 ## Sources
 
@@ -34,3 +33,4 @@ Attach the localized heat-kernel representation after multiplication by the spac
 ## Related topics
 
 - [The heat convolution is smooth at positive time](../heat-convolution-smooth.md): smoothness for a whole-space convolution of bounded data rather than an arbitrary solution on the cylinder.
+- [The heat potential solves the forced equation with zero initial data](heat-potential-zero-initial-data.md) and [bounded whole-space heat solutions with zero initial data vanish](bounded-heat-cauchy-uniqueness.md): the two whole-space facts for diffusivity one.

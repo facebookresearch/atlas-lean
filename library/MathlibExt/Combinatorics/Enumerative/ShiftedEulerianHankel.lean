@@ -161,49 +161,14 @@ private theorem seh_euS_succ (x : ℝ) (n k : ℕ) :
     (k : ℝ) * (euC n (k - 1) m : ℝ) +
       2 * (k + 1 : ℕ) * (euC n k m : ℝ) +
       (k + 2 : ℕ) * (euC n (k + 1) m : ℝ)
-  have hA : A (n + 1) = 0 := by
-    simp [A, seh_euC_above]
-  have hsum := seh_sum_step n (x - 1) A B hA
   have hdecomp : euS x (n + 1) k =
       A 0 * (x - 1) ^ (n + 1) +
         ∑ m ∈ Finset.range (n + 1), (A (m + 1) + B m) * (x - 1) ^ (n - m) := by
-    rw [euS, show n + 1 + 1 = n + 2 by omega, Finset.sum_range_succ']
-    simp only [Nat.sub_zero]
-    rw [seh_euC_succ_zero]
-    change (∑ m ∈ Finset.range (n + 1),
-        (euC (n + 1) k (m + 1) : ℝ) * (x - 1) ^ (n + 1 - (m + 1))) +
-          A 0 * (x - 1) ^ (n + 1) = _
-    rw [add_comm]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro m hm
-    rw [seh_euC_succ_succ]
-    have he : n + 1 - (m + 1) = n - m := by
-      have := Finset.mem_range.mp hm
-      omega
-    rw [he]
-    dsimp only [A, B]
-    ring
-  have hAsum :
-      (∑ m ∈ Finset.range (n + 1), A m * (x - 1) ^ (n - m)) =
-        (k + 1 : ℕ) * euS x n k + (k + 2 : ℕ) * euS x n (k + 1) := by
-    unfold A euS
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro m _
-    ring
-  have hBsum :
-      (∑ m ∈ Finset.range (n + 1), B m * (x - 1) ^ (n - m)) =
-        (k : ℝ) * euS x n (k - 1) +
-          2 * (k + 1 : ℕ) * euS x n k +
-          (k + 2 : ℕ) * euS x n (k + 1) := by
-    unfold B euS
-    rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro m _
-    ring
-  rw [hdecomp, hsum, hAsum, hBsum]
+    rw [euS, Finset.sum_range_succ', add_comm]
+    simp only [Nat.sub_zero, Nat.add_sub_add_right, seh_euC_succ_zero, seh_euC_succ_succ,
+      A, B, add_assoc]
+  rw [hdecomp, seh_sum_step n (x - 1) A B (by simp [A, seh_euC_above])]
+  simp only [A, B, euS, add_mul, mul_assoc, Finset.sum_add_distrib, ← Finset.mul_sum]
   ring
 
 private theorem seh_euM_zero_zero (x : ℝ) : euM x 0 0 = 1 := by
@@ -255,43 +220,6 @@ private theorem seh_alt_pow_eq_factorial_stirling (N K : ℕ) :
   rw [show K + 1 - 1 - j = K - j by omega,
     show K - (K - j) = j by omega, Nat.choose_symm hjle]
 
-private theorem seh_triangle_swap (q : ℕ) (f : ℕ → ℕ → ℝ) :
-    (∑ s ∈ Finset.range (q + 1), ∑ j ∈ Finset.range (q - s + 1), f s j) =
-      ∑ i ∈ Finset.range (q + 1), ∑ s ∈ Finset.range (i + 1), f s (i - s) := by
-  calc
-    _ = ∑ p ∈ (Finset.range (q + 1)).sigma
-          (fun s => Finset.range (q - s + 1)), f p.1 p.2 :=
-      Finset.sum_sigma' _ _ _
-    _ = ∑ p ∈ (Finset.range (q + 1)).sigma
-          (fun i => Finset.range (i + 1)), f p.2 (p.1 - p.2) := by
-      refine Finset.sum_bij'
-        (fun p _ => ⟨p.1 + p.2, p.1⟩)
-        (fun p _ => ⟨p.2, p.1 - p.2⟩) ?_ ?_ ?_ ?_ ?_
-      · rintro ⟨s, j⟩ hp
-        simp only [Finset.mem_sigma, Finset.mem_range] at hp ⊢
-        have hs : s ≤ q := by omega
-        have hsub := Nat.sub_add_cancel hs
-        omega
-      · rintro ⟨i, s⟩ hp
-        simp only [Finset.mem_sigma, Finset.mem_range] at hp ⊢
-        have hi : i ≤ q := by omega
-        have hsub := Nat.sub_le_sub_right hi s
-        omega
-      · rintro ⟨s, j⟩ hp
-        apply Sigma.ext
-        · rfl
-        · simp
-      · rintro ⟨i, s⟩ hp
-        simp only [Finset.mem_sigma, Finset.mem_range] at hp
-        have hs : s ≤ i := by omega
-        apply Sigma.ext
-        · exact Nat.add_sub_of_le hs
-        · simp
-      · rintro ⟨s, j⟩ hp
-        simp
-    _ = _ := (Finset.sum_sigma' (Finset.range (q + 1))
-      (fun i => Finset.range (i + 1)) (fun i s => f s (i - s))).symm
-
 /-- For `f : ℕ → M` with `M` an additive commutative monoid, the sum over `Finset.range n`
 equals the sum over `Finset.range m` (`n ≤ m`) if `f s = 0` whenever `n ≤ s < m`. -/
 private theorem seh_sum_range_eq_of_vanish {M : Type*} [AddCommMonoid M] (f : ℕ → M)
@@ -304,102 +232,41 @@ private theorem seh_hockey_shift (q k i : ℕ) (hi : i ≤ q) :
     (∑ s ∈ Finset.range (i + 1),
         (k + s).choose k * (q - s).choose (i - s)) =
       (q + k + 1).choose i := by
-  have h := Nat.sum_range_choose_mul_choose_sub (q + k) k (q - i)
-  rw [show q + k + 1 = k + (q + 1) by omega, Finset.sum_range_add] at h
-  have hzero :
-      (∑ u ∈ Finset.range k, u.choose k * (q + k - u).choose (q - i)) = 0 := by
-    apply Finset.sum_eq_zero
-    intro u hu
-    rw [Nat.choose_eq_zero_of_lt (Finset.mem_range.mp hu), zero_mul]
-  rw [hzero, zero_add] at h
-  have htail :
-      (∑ s ∈ Finset.range (q + 1),
-          (k + s).choose k * (q - s).choose (q - i)) =
-        (q + k + 1).choose (k + (q - i) + 1) := by
-    calc
-      _ = ∑ s ∈ Finset.range (q + 1),
-          (k + s).choose k * (q + k - (k + s)).choose (q - i) := by
-            apply Finset.sum_congr rfl
-            intro s hs
-            congr 2
-            omega
-      _ = (k + (q + 1)).choose (k + (q - i) + 1) := h
-      _ = _ := by
-        rw [show k + (q + 1) = q + k + 1 by omega]
-  have htrunc :
-      (∑ s ∈ Finset.range (i + 1),
-          (k + s).choose k * (q - s).choose (q - i)) =
-        ∑ s ∈ Finset.range (q + 1),
-          (k + s).choose k * (q - s).choose (q - i) :=
-    seh_sum_range_eq_of_vanish (fun s => (k + s).choose k * (q - s).choose (q - i))
-      (by omega) fun s his hsq => by
-        rw [Nat.choose_eq_zero_of_lt (show q - s < q - i by omega), mul_zero]
-  calc
-    (∑ s ∈ Finset.range (i + 1),
-        (k + s).choose k * (q - s).choose (i - s)) =
-        ∑ s ∈ Finset.range (i + 1),
-          (k + s).choose k * (q - s).choose (q - i) := by
-            apply Finset.sum_congr rfl
-            intro s hs
-            have hsi : s ≤ i := by
-              have := Finset.mem_range.mp hs
-              omega
-            have hsymm := Nat.choose_symm (show i - s ≤ q - s by omega)
-            have he : q - s - (i - s) = q - i := by omega
-            rw [he] at hsymm
-            rw [hsymm]
-    _ = (q + k + 1).choose (k + (q - i) + 1) := htrunc.trans htail
-    _ = (q + k + 1).choose i := by
-      have hsymm := Nat.choose_symm (show i ≤ q + k + 1 by omega)
-      have he : q + k + 1 - i = k + (q - i) + 1 := by omega
-      rwa [he] at hsymm
+  rw [Nat.add_comm q k,
+    Nat.choose_symm_of_eq_add (show k + q + 1 = i + (k + (q - i) + 1) by omega),
+    ← Nat.sum_range_choose_mul_choose_sub]
+  -- The convolution is supported on the image of `s ↦ k + s`, namely `[k, k + i]`.
+  refine Finset.sum_of_injOn (k + ·) (add_right_injective k).injOn ?_ ?_ ?_
+  · intro s hs
+    exact Finset.mem_range_succ_iff.mpr
+      (Nat.add_le_add_left ((Finset.mem_range_succ_iff.mp hs).trans hi) k)
+  · intro u hu hnot
+    have := Finset.mem_range_succ_iff.mp hu
+    rw [mul_eq_zero, Nat.choose_eq_zero_iff, Nat.choose_eq_zero_iff]
+    by_contra! h
+    exact hnot ⟨u - k, Finset.mem_range_succ_iff.mpr (by omega), Nat.add_sub_of_le h.1⟩
+  · intro s hs
+    have := Finset.mem_range_succ_iff.mp hs
+    rw [Nat.add_sub_add_left, Nat.choose_symm_of_eq_add (show q - s = i - s + (q - i) by omega)]
 
 private theorem seh_double_sum_collapse (q k N : ℕ) :
-    (∑ s ∈ Finset.range (q + 1), ∑ j ∈ Finset.range (q - s + 1),
+    (∑ s ∈ Finset.range (q + 1), ∑ j ∈ Finset.range (q + 1 - s),
         (-1 : ℝ) ^ j * ((q - s).choose j : ℝ) *
           (((q - s - j : ℕ) : ℝ) ^ N) * ((k + s).choose k : ℝ) *
           (-1 : ℝ) ^ s) =
       ∑ i ∈ Finset.range (q + 1),
         (-1 : ℝ) ^ i * ((q + k + 1).choose i : ℝ) *
           (((q - i : ℕ) : ℝ) ^ N) := by
-  rw [seh_triangle_swap]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hiq : i ≤ q := by
-    have := Finset.mem_range.mp hi
-    omega
-  calc
-    (∑ s ∈ Finset.range (i + 1),
-        (-1 : ℝ) ^ (i - s) * ((q - s).choose (i - s) : ℝ) *
-          (((q - s - (i - s) : ℕ) : ℝ) ^ N) * ((k + s).choose k : ℝ) *
-          (-1 : ℝ) ^ s) =
-        (-1 : ℝ) ^ i * (((q - i : ℕ) : ℝ) ^ N) *
-          ∑ s ∈ Finset.range (i + 1),
-            ((k + s).choose k : ℝ) * ((q - s).choose (i - s) : ℝ) := by
-              rw [Finset.mul_sum]
-              apply Finset.sum_congr rfl
-              intro s hs
-              have hsi : s ≤ i := by
-                have := Finset.mem_range.mp hs
-                omega
-              have hsign : (-1 : ℝ) ^ (i - s) * (-1 : ℝ) ^ s = (-1 : ℝ) ^ i := by
-                rw [← pow_add]
-                congr 1
-                omega
-              have hsub : q - s - (i - s) = q - i := by omega
-              rw [hsub]
-              calc
-                _ = ((-1 : ℝ) ^ (i - s) * (-1 : ℝ) ^ s) *
-                    ((q - s).choose (i - s) : ℝ) * (((q - i : ℕ) : ℝ) ^ N) *
-                    ((k + s).choose k : ℝ) := by ring
-                _ = _ := by rw [hsign]; ring
-    _ = (-1 : ℝ) ^ i * ((q + k + 1).choose i : ℝ) *
-        (((q - i : ℕ) : ℝ) ^ N) := by
-          rw [show (∑ s ∈ Finset.range (i + 1),
-              ((k + s).choose k : ℝ) * ((q - s).choose (i - s) : ℝ)) =
-              ((q + k + 1).choose i : ℝ) by
-            exact_mod_cast seh_hockey_shift q k i hiq]
-          ring
+  rw [← Finset.sum_range_diag_flip]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [← seh_hockey_shift q k i (Finset.mem_range_succ_iff.mp hi), Nat.cast_sum,
+    Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun s hs => ?_
+  have hsi := Finset.mem_range_succ_iff.mp hs
+  have hsign : (-1 : ℝ) ^ i = (-1 : ℝ) ^ (i - s) * (-1 : ℝ) ^ s := by
+    rw [← pow_add, Nat.sub_add_cancel hsi]
+  rw [Nat.cast_mul, Nat.sub_sub, Nat.add_sub_of_le hsi, hsign]
+  ac_rfl
 
 private theorem seh_stirling_coeff_core (q k : ℕ) :
     (∑ r ∈ Finset.range (q + 1),
@@ -417,7 +284,7 @@ private theorem seh_stirling_coeff_core (q k : ℕ) :
             apply Finset.sum_congr rfl
             intro r hr
             rw [seh_alt_pow_eq_factorial_stirling]
-    _ = ∑ s ∈ Finset.range (q + 1), ∑ j ∈ Finset.range (q - s + 1),
+    _ = ∑ s ∈ Finset.range (q + 1), ∑ j ∈ Finset.range (q + 1 - s),
         (-1 : ℝ) ^ j * ((q - s).choose j : ℝ) *
           (((q - s - j : ℕ) : ℝ) ^ (q + k)) * ((k + s).choose k : ℝ) *
           (-1 : ℝ) ^ s := by
@@ -435,7 +302,7 @@ private theorem seh_stirling_coeff_core (q k : ℕ) :
             have h0 : q + 1 - 1 - s = q - s := by omega
             have h1 : q + k - (q - s) = k + s := by omega
             have h2 : k + s - k = s := by omega
-            rw [h0, h1, h2, Finset.sum_mul, Finset.sum_mul]
+            rw [h0, h1, h2, Nat.sub_add_comm hsle, Finset.sum_mul, Finset.sum_mul]
     _ = _ := seh_double_sum_collapse q k (q + k)
 
 private theorem seh_stirling_coeff_eq_alt (N k : ℕ) (hk : k ≤ N) :

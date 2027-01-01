@@ -14,4 +14,8 @@ Bounded linear maps between normed spaces and their operator norms, norms of bil
 - [Open mapping theorem for Banach spaces](open-mapping-theorem-banach.md)
 - [The operator norm is submultiplicative](operator-norm-submultiplicative.md)
 - [Bounded inverse theorem](bounded-inverse-theorem.md)
+- [Closed graph theorem](closed-graph-theorem.md)
 - [Bounded linear operator between normed spaces, and its operator norm](bounded-linear-operator.md)
+- [Operator norm as a supremum of matrix coefficients](operator-norm-as-a-supremum-of-matrix-coefficients.md)
+- [Method of continuity for bounded linear operators](method-of-continuity.md)
+- [A continuous bilinear map is a bounded bilinear map](continuous-bilinear-maps-are-bounded.md)

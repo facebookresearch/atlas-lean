@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/bosonic-fock-states-and-passive-beam-splitters/fock.md"}], "id": "af_50a9f8d2c7d0f530b7e606ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.BeamSplitterFock.Fock"}}]}

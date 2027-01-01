@@ -297,14 +297,6 @@ private theorem natAbs_sub_eq (m n : ℕ) (h : n ≤ m) :
   have hcast : (((m - n : ℕ)) : ℤ) = (m : ℤ) - (n : ℤ) := Nat.cast_sub h
   rw [← hcast, Int.natAbs_natCast]
 
-private theorem natAbs_sub_eq' (m n : ℕ) (h : m ≤ n) :
-    ((m : ℤ) - (n : ℤ)).natAbs = n - m := by
-  have hcast : (((n - m : ℕ)) : ℤ) = (n : ℤ) - (m : ℤ) := Nat.cast_sub h
-  have hneg : (m : ℤ) - (n : ℤ) = -(((n - m : ℕ)) : ℤ) := by
-    rw [hcast]
-    ring
-  rw [hneg, Int.natAbs_neg, Int.natAbs_natCast]
-
 private theorem sum_PP (B : ℕ) :
     ∑ x ∈ Finset.Icc (1 : ℤ) B, ∑ y ∈ Finset.Icc (1 : ℤ) B,
       (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then

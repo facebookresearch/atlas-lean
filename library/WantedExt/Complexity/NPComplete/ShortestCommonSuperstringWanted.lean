@@ -45,12 +45,8 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
 The polynomial-time many-one reduction is proved and re-exported by the module
-header above; only NP membership remains wanted here.
+header above. Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.ShortestCommonSuperstringMemNP`.
 -/
-
-/-- **SHORTEST COMMON SUPERSTRING belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted shortestCommonSuperstring_mem_NP :
-    shortestCommonSuperstringDec ∈ Cslib.Complexity.NP
 
 end MetaMathlibExt.Complexity.NPComplete.ShortestCommonSuperstring

@@ -19,7 +19,8 @@ What distinguishes a warm event from a cold one? The seasonal oscillator allows 
 
 ## Questions to expand
 
-- [Seasonal ENSO growth and the spring forecast barrier](seasonal-enso-floquet-analysis.md)
+- [Annual return matrix of the zero-anomaly recharge oscillator](annual-return-matrix-of-the-zero-anomaly-recharge-oscillator.md)
+- [Annual stability versus a spring-window perturbation gain](annual-stability-versus-a-spring-window-perturbation-gain.md)
 - [Well-posedness of coupled Zebiak–Cane equations](zebiak-cane-well-posedness.md)
 
 ## Related topics

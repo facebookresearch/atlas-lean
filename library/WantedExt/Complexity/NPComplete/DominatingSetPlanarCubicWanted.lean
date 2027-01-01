@@ -66,13 +66,4 @@ bounded certificate checkable in polynomial time. -/
 public theorem_wanted dominatingSetPlanarCubic_mem_NP :
     dominatingSetPlanarCubicDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to DOMINATING SET on planar cubic graphs.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Johnson (1984), DOMINATING SET [GT2] (Garey and Johnson,
-unpublished; Kikuno and Kakuda, manuscript). -/
-public theorem_wanted satDec_polyManyOneRed_dominatingSetPlanarCubic :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec dominatingSetPlanarCubicDec
-
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetPlanarCubic

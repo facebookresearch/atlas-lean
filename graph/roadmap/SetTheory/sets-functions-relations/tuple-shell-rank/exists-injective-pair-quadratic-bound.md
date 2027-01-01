@@ -5,4 +5,4 @@ whose output at `(x, y)` is at most `100 * max(x, y)^2 + 100`.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The quadratic bound for an injection of natural pairs is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023. The quadratic bound for an injection of natural pairs is proved here.

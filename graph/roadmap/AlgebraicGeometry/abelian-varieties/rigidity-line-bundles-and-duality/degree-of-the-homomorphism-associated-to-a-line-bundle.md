@@ -13,9 +13,7 @@ $$\deg(\varphi_L) = \chi(L)^2, \qquad \chi(L) = \sum_{r \ge 0} (-1)^r \dim_k H^r
 
 ## Expansion
 
-Separate the comparison of the order of the finite kernel with $\chi(L)^2$ from the vanishing
-of $\chi(L)$ for a positive-dimensional kernel. The reduction to an algebraically closed field
-also needs compatibility of $\varphi_L$ and its degree with extension of scalars.
+Check the degree convention against the sources. The universal family identifies $\Lambda(L)$ with the pullback of the normalized Poincaré bundle along $1\times\varphi_L$. This description commutes with field extension. After passage to an algebraic closure, compute $\chi(\Lambda(L))$ in two ways. For a finite kernel, the pullback multiplies the Euler characteristic by the scheme-theoretic order of the kernel. For a positive-dimensional kernel, the map is not dominant and the top intersection vanishes. Compare with the signed square in both cases.
 
 ## Depends on
 
@@ -37,6 +35,13 @@ also needs compatibility of $\varphi_L$ and its degree with extension of scalars
   for the scheme-theoretic order of the kernel in the isogeny case
 - [Standard results of coherent cohomology on projective varieties](../../birational-geometry/standard-results-of-coherent-cohomology.md),
   for finiteness and flat base change in item 2
+- [Euler characteristic of the Mumford bundle](euler-characteristic-of-the-mumford-bundle.md)
+- [Euler characteristic of the normalized Poincaré bundle](euler-characteristic-of-the-normalized-poincare-bundle.md)
+- [Riemann–Roch for a line bundle on an abelian variety](riemann-roch-for-a-line-bundle.md).
+- [Projection formula for intersection numbers](../../birational-geometry/positivity-of-line-bundles/intersection-numbers-of-nef-line-bundles.md), item 5, for arbitrary line bundles, including the case of a drop in dimension.
+- The classifying morphism of the Mumford bundle commutes with extension of the field by the universal property of the dual. Kernel dimension is invariant under field extension, and a finite locally free morphism keeps its rank under base change.
+- [Fibres over closed points of the image are translates of the kernel after scalar extension](isogenies-over-a-field/characterizations-of-isogenies-proof/fibres-are-translates-of-the-kernel.md).
+- [Equidimensional fibres of a homomorphism of abelian varieties](isogenies-over-a-field/characterizations-of-isogenies-proof/equidimensional-fibres-of-a-homomorphism.md), applied at zero to see that a positive-dimensional kernel forces a drop in image dimension.
 
 ## Sources
 

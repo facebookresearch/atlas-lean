@@ -94,32 +94,6 @@ theorem IsFeasibleSchedule.add_sum_map_le {V E : Type*} {tail head : E → V} {d
     rw [htail] at he
     simp only [List.map_cons, List.sum_cons]
     omega
-private theorem isChain_append_singleton {E : Type*} {r : E → E → Prop} {l : List E} {e : E}
-    (hchain : l.IsChain r) (hboundary : ∀ g ∈ l.getLast?, r g e) :
-    (l ++ [e]).IsChain r := by
-  revert hchain hboundary
-  induction l with
-  | nil =>
-    intro hchain hboundary
-    simp only [List.nil_append]
-    exact List.isChain_singleton e
-  | cons f fs ih =>
-    intro hchain hboundary
-    rw [List.cons_append, List.isChain_cons]
-    rw [List.isChain_cons] at hchain
-    obtain ⟨hpw, hch⟩ := hchain
-    refine ⟨?_, ih hch ?_⟩
-    · intro x hx
-      rw [List.head?_append] at hx
-      obtain hx | ⟨hfs, hx⟩ := mem_of_mem_or hx
-      · exact hpw x hx
-      · rw [List.head?_eq_none_iff] at hfs
-        subst hfs
-        simp at hx
-        subst hx
-        exact hboundary f (by rw [List.getLast?_singleton, Option.mem_def])
-    · intro g hg
-      exact hboundary g (by rw [getLast?_cons_or]; exact mem_or_left hg)
 private theorem isChain_middle_singleton {E : Type*} {r : E → E → Prop} {B : List E} {a : E}
     {C : List E} (h : (B ++ a :: C).IsChain r) : (B ++ [a]).IsChain r := by
   revert h

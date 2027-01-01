@@ -10,3 +10,4 @@ Asymptotic expansions of Laplace-type integrals (Watson's lemma), inverse factor
 - [Convolution asymptotics of subexponential functions](convolution-asymptotics-of-subexponential-functi/README.md)
 - [Watson's inverse factorial expansion](watson-inverse-factorial-series.md)
 - [Watson's lemma for Laplace integrals](watson-laplace-integral-asymptotic.md)
+- [Watson's lemma for loop integrals](watson-lemma-for-loop-integrals.md)

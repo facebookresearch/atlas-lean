@@ -51,10 +51,6 @@ private theorem pn_nonneg {x : ℝ} (hx : 0 ≤ x) (N : ℕ) (f : ℂ⟦X⟧) : 
 
 @[scoped simp] private theorem pn_zero (x : ℝ) (f : ℂ⟦X⟧) : pn 0 x f = 0 := by simp [pn]
 
-private theorem pn_succ (N : ℕ) (x : ℝ) (f : ℂ⟦X⟧) :
-    pn (N + 1) x f = pn N x f + ‖PowerSeries.coeff N f‖ * x ^ N := by
-  simp [pn, sum_range_succ]
-
 private theorem pn_add_le {x : ℝ} (hx : 0 ≤ x) (N : ℕ) (f g : ℂ⟦X⟧) :
     pn N x (f + g) ≤ pn N x f + pn N x g := by
   unfold pn
@@ -64,13 +60,8 @@ private theorem pn_add_le {x : ℝ} (hx : 0 ≤ x) (N : ℕ) (f g : ℂ⟦X⟧) 
   exact mul_le_mul_of_nonneg_right (norm_add_le _ _) (pow_nonneg hx k)
 
 private theorem pn_sum_le {x : ℝ} (hx : 0 ≤ x) (N : ℕ) {ι : Type*} (s : Finset ι) (f : ι → ℂ⟦X⟧) :
-    pn N x (∑ i ∈ s, f i) ≤ ∑ i ∈ s, pn N x (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [pn]
-  | insert a s ha ih =>
-    rw [sum_insert ha, sum_insert ha]
-    exact (pn_add_le hx N _ _).trans (by linarith)
+    pn N x (∑ i ∈ s, f i) ≤ ∑ i ∈ s, pn N x (f i) :=
+  le_sum_of_subadditive (pn N x) (by simp [pn]) (pn_add_le hx N) s f
 
 private theorem pn_mono {x : ℝ} (hx : 0 ≤ x) {N M : ℕ} (h : N ≤ M) (f : ℂ⟦X⟧) :
     pn N x f ≤ pn M x f := by
@@ -87,52 +78,25 @@ private theorem norm_coeff_mul_pow_le_pn {x : ℝ} (hx : 0 ≤ x) {n N : ℕ} (h
 private theorem pn_mul_le {x : ℝ} (hx : 0 ≤ x) (N : ℕ) (f g : ℂ⟦X⟧) :
     pn N x (f * g) ≤ pn N x f * pn N x g := by
   unfold pn
-  have h1 : ∀ k ∈ range N, ‖PowerSeries.coeff k (f * g)‖ * x ^ k ≤
-      ∑ i ∈ range (k + 1), (‖PowerSeries.coeff i f‖ * x ^ i) *
-        (‖PowerSeries.coeff (k - i) g‖ * x ^ (k - i)) := by
-    intro k _
-    rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun i j => PowerSeries.coeff i f * PowerSeries.coeff j g)]
-    calc ‖∑ i ∈ range k.succ, PowerSeries.coeff i f * PowerSeries.coeff (k - i) g‖ * x ^ k
-        ≤ (∑ i ∈ range k.succ, ‖PowerSeries.coeff i f * PowerSeries.coeff (k - i) g‖) * x ^ k :=
-          mul_le_mul_of_nonneg_right (norm_sum_le _ _) (pow_nonneg hx k)
-      _ = ∑ i ∈ range (k + 1), (‖PowerSeries.coeff i f‖ * x ^ i) *
-            (‖PowerSeries.coeff (k - i) g‖ * x ^ (k - i)) := by
-          rw [sum_mul]
-          refine sum_congr rfl fun i hi => ?_
-          have hik : i ≤ k := Nat.lt_succ_iff.mp (mem_range.mp hi)
-          rw [norm_mul]
-          have : x ^ k = x ^ i * x ^ (k - i) := by
-            rw [← pow_add, Nat.add_sub_cancel' hik]
-          rw [this]; ring
-  refine (sum_le_sum h1).trans ?_
-  rw [sum_sigma']
-  set F : ℕ → ℝ := fun i => ‖PowerSeries.coeff i f‖ * x ^ i with hF
-  set G : ℕ → ℝ := fun j => ‖PowerSeries.coeff j g‖ * x ^ j with hG
-  set S : Finset (Σ _ : ℕ, ℕ) := (range N).sigma fun k => range (k + 1) with hS
-  have hinj : Set.InjOn (fun p : (Σ _ : ℕ, ℕ) => (p.2, p.1 - p.2)) ↑S := by
-    intro p hp q hq hpq
-    simp only [hS, coe_sigma, Set.mem_sigma_iff, coe_range, Set.mem_Iio] at hp hq
-    simp only [Prod.mk.injEq] at hpq
-    obtain ⟨h1, h2⟩ := hpq
-    have : p.1 = q.1 := by omega
-    exact Sigma.ext this (heq_of_eq h1)
-  have hsub : S.image (fun p : (Σ _ : ℕ, ℕ) => (p.2, p.1 - p.2)) ⊆ range N ×ˢ range N := by
-    intro q hq
-    simp only [hS, mem_image, mem_sigma, mem_range] at hq
-    obtain ⟨⟨k, i⟩, ⟨hk, hi⟩, rfl⟩ := hq
-    simp only [mem_product, mem_range]
-    dsimp only at hk hi ⊢
+  have hd : (↑(range N) : Set ℕ).PairwiseDisjoint antidiagonal := by
+    intro i _ j _ hij
+    exact disjoint_left.mpr fun _ hi hj =>
+      hij ((mem_antidiagonal.mp hi).symm.trans (mem_antidiagonal.mp hj))
+  have hsub : (range N).biUnion antidiagonal ⊆ range N ×ˢ range N := by
+    intro p hp
+    obtain ⟨k, hk, hpk⟩ := mem_biUnion.mp hp
+    rw [mem_antidiagonal] at hpk
+    simp only [mem_product, mem_range] at hk ⊢
     omega
-  calc ∑ p ∈ S, F p.2 * G (p.1 - p.2)
-      = ∑ q ∈ S.image (fun p : (Σ _ : ℕ, ℕ) => (p.2, p.1 - p.2)), F q.1 * G q.2 := by
-        rw [sum_image hinj]
-    _ ≤ ∑ q ∈ range N ×ˢ range N, F q.1 * G q.2 :=
-        sum_le_sum_of_subset_of_nonneg hsub fun q _ _ =>
-          mul_nonneg (mul_nonneg (norm_nonneg _) (pow_nonneg hx _))
-            (mul_nonneg (norm_nonneg _) (pow_nonneg hx _))
-    _ = (∑ i ∈ range N, F i) * ∑ j ∈ range N, G j := by
-        rw [sum_product, sum_mul_sum]
+  rw [sum_mul_sum, ← sum_product']
+  refine le_trans ?_ (sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity))
+  rw [sum_biUnion hd]
+  refine sum_le_sum fun k _ => ?_
+  rw [PowerSeries.coeff_mul]
+  refine (mul_le_mul_of_nonneg_right (norm_sum_le _ _) (pow_nonneg hx k)).trans_eq ?_
+  rw [sum_mul]
+  refine sum_congr rfl fun p hp => ?_
+  rw [norm_mul, ← mem_antidiagonal.mp hp, pow_add, mul_mul_mul_comm]
 
 private theorem pn_one_le (x : ℝ) (N : ℕ) : pn N x (1 : ℂ⟦X⟧) ≤ 1 := by
   cases N with
@@ -144,12 +108,8 @@ private theorem pn_one_le (x : ℝ) (N : ℕ) : pn N x (1 : ℂ⟦X⟧) ≤ 1 :=
 
 private theorem pn_pow_le {x : ℝ} (hx : 0 ≤ x) (N : ℕ) (f : ℂ⟦X⟧) (j : ℕ) :
     pn N x (f ^ j) ≤ pn N x f ^ j := by
-  induction j with
-  | zero => simpa using pn_one_le x N
-  | succ j ih =>
-    rw [pow_succ, pow_succ]
-    exact (pn_mul_le hx N _ _).trans
-      (mul_le_mul_of_nonneg_right ih (pn_nonneg hx N f))
+  simpa using le_prod_of_submultiplicative_of_nonneg (pn N x) (pn_nonneg hx N)
+    (pn_one_le x N) (pn_mul_le hx N) (range j) (fun _ => f)
 
 private theorem pn_succ_X_mul (N : ℕ) (x : ℝ) (f : ℂ⟦X⟧) :
     pn (N + 1) x (PowerSeries.X * f) = x * pn N x f := by
@@ -175,14 +135,11 @@ private theorem pn_coe_le_pabs {x : ℝ} (hx : 0 ≤ x) (N : ℕ) (c : ℂ[X]) :
   unfold pabs
   rcases le_or_gt N (c.natDegree + 1) with h | h
   · exact pn_mono hx h _
-  · suffices H : ∀ M, c.natDegree + 1 ≤ M → pn M x (c : ℂ⟦X⟧) = pn (c.natDegree + 1) x (c : ℂ⟦X⟧) by
-      exact (H N h.le).le
-    intro M hM
-    induction M, hM using Nat.le_induction with
-    | base => rfl
-    | succ M hM ih =>
-      rw [pn_succ, ih, Polynomial.coeff_coe, Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
-      simp
+  · unfold pn
+    refine (sum_subset (range_mono h.le) ?_).ge
+    intro i _ hi
+    have hdeg : c.natDegree < i := not_lt.mp (mt mem_range.mpr hi)
+    simp [Polynomial.coeff_coe, Polynomial.coeff_eq_zero_of_natDegree_lt hdeg]
 
 private theorem pabs_le_pabs_one {x : ℝ} (hx : 0 ≤ x) (hx1 : x ≤ 1) (c : ℂ[X]) :
     pabs c x ≤ pabs c 1 := by
@@ -191,71 +148,57 @@ private theorem pabs_le_pabs_one {x : ℝ} (hx : 0 ≤ x) (hx1 : x ≤ 1) (c : �
   rw [one_pow, mul_one]
   exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ hx hx1)
 
+/-- As a power series, every complex polynomial is $X$ times its quotient by $X$ plus
+its constant term. -/
+private theorem coe_eq_X_mul_divX_add (p : ℂ[X]) :
+    (p : ℂ⟦X⟧) = PowerSeries.X * (p.divX : ℂ⟦X⟧) + PowerSeries.C (p.coeff 0) := by
+  conv_lhs => rw [← X_mul_divX_add p]
+  rw [Polynomial.coe_add, Polynomial.coe_mul, Polynomial.coe_X, Polynomial.coe_C]
+
 private theorem majorant {ψ : ℂ⟦X⟧} {c₀ : ℂ[X]} {d : ℕ} {e : ℕ → ℂ[X]}
     (hψ : ψ = (c₀ : ℂ⟦X⟧) + PowerSeries.X * ∑ j ∈ range d, (e j : ℂ⟦X⟧) * ψ ^ j) :
     ∃ C R : ℝ, ∀ n : ℕ, ‖PowerSeries.coeff n ψ‖ ≤ C * R ^ n := by
-
   set a : ℂ := c₀.coeff 0 with ha
   set c₀' : ℂ[X] := divX c₀ with hc₀'
   set G : ℂ⟦X⟧ := (c₀' : ℂ⟦X⟧) + ∑ j ∈ range d, (e j : ℂ⟦X⟧) * ψ ^ j with hG
   have hψ' : ψ = PowerSeries.C a + PowerSeries.X * G := by
-    have hc : (c₀ : ℂ⟦X⟧) = PowerSeries.C a + PowerSeries.X * (c₀' : ℂ⟦X⟧) := by
-      conv_lhs => rw [← X_mul_divX_add c₀]
-      rw [Polynomial.coe_add, Polynomial.coe_mul, Polynomial.coe_X, Polynomial.coe_C]
-      ring
-    rw [hψ, hc, hG]
+    rw [hψ, coe_eq_X_mul_divX_add c₀, hG, ha, hc₀']
     ring
-
+  -- Reserve one unit above the constant term and choose x so that x * K ≤ 1.
   set ρ : ℝ := ‖a‖ + 1 with hρ
-  let H : ℝ → ℝ → ℝ := fun x y => pabs c₀' x + ∑ j ∈ range d, pabs (e j) x * y ^ j
-  set K : ℝ := H 1 ρ with hK
+  let K := pabs c₀' 1 + ∑ j ∈ range d, pabs (e j) 1 * ρ ^ j
   have hρ0 : 0 ≤ ρ := by positivity
-  have hK0 : 0 ≤ K := by
-    show 0 ≤ pabs c₀' 1 + ∑ j ∈ range d, pabs (e j) 1 * ρ ^ j
-    exact add_nonneg (pabs_nonneg zero_le_one _)
+  have hK0 : 0 ≤ K :=
+    add_nonneg (pabs_nonneg zero_le_one _)
       (sum_nonneg fun j _ => mul_nonneg (pabs_nonneg zero_le_one _) (pow_nonneg hρ0 j))
   set x : ℝ := 1 / (K + 1) with hx
   have hx0 : 0 < x := by rw [hx]; positivity
   have hx1 : x ≤ 1 := by
     rw [hx, div_le_one (by positivity)]
     linarith
-
-  have hHy : ∀ {y y' : ℝ}, 0 ≤ y → y ≤ y' → H x y ≤ H x y' := by
-    intro y y' hy hyy'
-    show pabs c₀' x + ∑ j ∈ range d, pabs (e j) x * y ^ j ≤
-      pabs c₀' x + ∑ j ∈ range d, pabs (e j) x * y' ^ j
-    gcongr with j _
-    exact pabs_nonneg hx0.le _
-  have hHx : H x ρ ≤ K := by
-    show pabs c₀' x + ∑ j ∈ range d, pabs (e j) x * ρ ^ j ≤
-      pabs c₀' 1 + ∑ j ∈ range d, pabs (e j) 1 * ρ ^ j
-    gcongr with j _
-    · exact pabs_le_pabs_one hx0.le hx1 _
-    · exact pabs_le_pabs_one hx0.le hx1 _
-
+  -- Bound each polynomial factor at radius one, independently of the cutoff.
+  have hpoly (N : ℕ) (c : ℂ[X]) : pn N x (c : ℂ⟦X⟧) ≤ pabs c 1 :=
+    (pn_coe_le_pabs hx0.le N c).trans (pabs_le_pabs_one hx0.le hx1 c)
   have key : ∀ N, pn N x ψ ≤ ρ := by
     intro N
     induction N with
     | zero => simp [hρ0]
     | succ N ih =>
-      have hGN : pn N x G ≤ H x (pn N x ψ) := by
-        show pn N x G ≤ pabs c₀' x + ∑ j ∈ range d, pabs (e j) x * pn N x ψ ^ j
-        refine (pn_add_le hx0.le N _ _).trans (add_le_add (pn_coe_le_pabs hx0.le N _) ?_)
+      have hGN : pn N x G ≤ K := by
+        refine (pn_add_le hx0.le N _ _).trans (add_le_add (hpoly N c₀') ?_)
         refine (pn_sum_le hx0.le N _ _).trans (sum_le_sum fun j _ => ?_)
-        exact (pn_mul_le hx0.le N _ _).trans (mul_le_mul (pn_coe_le_pabs hx0.le N _)
-          (pn_pow_le hx0.le N ψ j) (pn_nonneg hx0.le _ _) (pabs_nonneg hx0.le _))
+        have hpow := (pn_pow_le hx0.le N ψ j).trans (pow_le_pow_left₀ (pn_nonneg hx0.le N ψ) ih j)
+        exact (pn_mul_le hx0.le N _ _).trans (mul_le_mul (hpoly N (e j)) hpow
+          (pn_nonneg hx0.le _ _) (pabs_nonneg zero_le_one _))
       calc pn (N + 1) x ψ = pn (N + 1) x (PowerSeries.C a + PowerSeries.X * G) := by rw [← hψ']
         _ ≤ pn (N + 1) x (PowerSeries.C a) + pn (N + 1) x (PowerSeries.X * G) :=
             pn_add_le hx0.le _ _ _
         _ = ‖a‖ + x * pn N x G := by rw [pn_succ_C, pn_succ_X_mul]
-        _ ≤ ‖a‖ + x * K := by
-            gcongr
-            exact hGN.trans ((hHy (pn_nonneg hx0.le _ _) ih).trans hHx)
+        _ ≤ ‖a‖ + x * K := by gcongr
         _ ≤ ‖a‖ + 1 := by
             gcongr
             rw [hx, div_mul_eq_mul_div, one_mul, div_le_one (by positivity)]
             linarith
-
   refine ⟨ρ, K + 1, fun n => ?_⟩
   have h1 : ‖PowerSeries.coeff n ψ‖ * x ^ n ≤ ρ :=
     (norm_coeff_mul_pow_le_pn hx0.le (Nat.lt_succ_self n) ψ).trans (key (n + 1))
@@ -316,25 +259,11 @@ private theorem exists_prepared_tail {φ : ℂ⟦X⟧} {P : ℂ[X][X]} (hP : aev
   classical
   set g : ℂ⟦X⟧ := aeval φ (derivative P) with hg
 
-  have hexa : ∃ n, PowerSeries.coeff n g ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hD (PowerSeries.ext fun n => by simpa using h n)
-  set a : ℕ := Nat.find hexa with ha_def
-  have ha : PowerSeries.coeff a g ≠ 0 := Nat.find_spec hexa
-  have hlt : ∀ i < a, PowerSeries.coeff i g = 0 := fun i hi => by
-    have := Nat.find_min hexa (m := i) (by rwa [← ha_def])
-    simpa using this
-
-  set p : ℂ[X] := trunc (a + 1) φ with hp
-  set ψ : ℂ⟦X⟧ := PowerSeries.mk fun n => PowerSeries.coeff (n + (a + 1)) φ with hψ
-  have hsplit : φ = PowerSeries.X ^ (a + 1) * ψ + (p : ℂ⟦X⟧) := by
-    ext n
-    rw [map_add, PowerSeries.coeff_X_pow_mul', Polynomial.coeff_coe, hp, coeff_trunc]
-    by_cases hn : a + 1 ≤ n
-    · rw [ite_eq_left hn, ite_eq_right (by omega), hψ, PowerSeries.coeff_mk, Nat.sub_add_cancel hn,
-        add_zero]
-    · rw [ite_eq_right hn, ite_eq_left (by omega), zero_add]
+  let a := g.order.toNat
+  let p := trunc (a + 1) φ
+  let ψ := PowerSeries.mk fun n => PowerSeries.coeff (n + (a + 1)) φ
+  have hsplit : φ = PowerSeries.X ^ (a + 1) * ψ + (p : ℂ⟦X⟧) :=
+    φ.eq_X_pow_mul_shift_add_trunc (a + 1)
 
   set T : ℂ[X][X] := taylor p P with hT
   set n : ℕ := P.natDegree + 1 with hn
@@ -367,12 +296,13 @@ private theorem exists_prepared_tail {φ : ℂ⟦X⟧} {P : ℂ[X][X]} (hP : aev
   obtain ⟨u, hu⟩ : Polynomial.X ^ a ∣ q1 := by
     rw [Polynomial.X_pow_dvd_iff]
     intro i hi
-    rw [hq1coeff i (by omega), hlt i hi]
+    rw [hq1coeff i (Nat.lt_succ_of_lt hi)]
+    exact PowerSeries.coeff_of_lt_order_toNat i hi
   have hu0 : u.coeff 0 ≠ 0 := by
     have h1 : q1.coeff a = u.coeff 0 := by
       rw [hu, Polynomial.coeff_X_pow_mul', ite_eq_left le_rfl, Nat.sub_self]
     rw [← h1, hq1coeff a (Nat.lt_succ_self a)]
-    exact ha
+    exact PowerSeries.coeff_order hD
 
   set q0 : ℂ[X] := eval p P with hq0
   set S2 : ℂ⟦X⟧ := ∑ j ∈ range n,
@@ -407,12 +337,7 @@ private theorem exists_prepared_tail {φ : ℂ⟦X⟧} {P : ℂ[X][X]} (hP : aev
 
   set V : ℂ⟦X⟧ := ((divX u : ℂ[X]) : ℂ⟦X⟧) * ψ + S2 with hV
   have hexp4 : (r : ℂ⟦X⟧) + PowerSeries.C (u.coeff 0) * ψ + PowerSeries.X * V = 0 := by
-    rw [← hexp3, hW, hV]
-    have hu' : (u : ℂ⟦X⟧) = PowerSeries.X * ((divX u : ℂ[X]) : ℂ⟦X⟧) +
-        PowerSeries.C (u.coeff 0) := by
-      conv_lhs => rw [← X_mul_divX_add u]
-      rw [Polynomial.coe_add, Polynomial.coe_mul, Polynomial.coe_X, Polynomial.coe_C]
-    rw [hu']
+    rw [← hexp3, hW, hV, coe_eq_X_mul_divX_add u]
     ring
 
   have hkC : PowerSeries.C (u.coeff 0)⁻¹ * PowerSeries.C (u.coeff 0) = (1 : ℂ⟦X⟧) := by
@@ -420,19 +345,11 @@ private theorem exists_prepared_tail {φ : ℂ⟦X⟧} {P : ℂ[X][X]} (hP : aev
   let e : ℕ → ℂ[X] := fun j =>
     if j = 0 then 0 else if j = 1 then -(Polynomial.C (u.coeff 0)⁻¹ * divX u)
       else -(Polynomial.C (u.coeff 0)⁻¹ * T.coeff j * Polynomial.X ^ ((a + 1) * (j - 2)))
-  have he0 : e 0 = 0 := by
-    show (if (0 : ℕ) = 0 then (0 : ℂ[X]) else _) = 0
-    rw [ite_eq_left rfl]
-  have he1 : e 1 = -(Polynomial.C (u.coeff 0)⁻¹ * divX u) := by
-    show (if (1 : ℕ) = 0 then (0 : ℂ[X]) else if (1 : ℕ) = 1 then _ else _) = _
-    rw [ite_eq_right one_ne_zero, ite_eq_left rfl]
-  have he2 : ∀ j : ℕ, e (j + 2) =
+  have he0 : e 0 = 0 := by simp [e]
+  have he1 : e 1 = -(Polynomial.C (u.coeff 0)⁻¹ * divX u) := by simp [e]
+  have he2 (j : ℕ) : e (j + 2) =
       -(Polynomial.C (u.coeff 0)⁻¹ * T.coeff (j + 2) * Polynomial.X ^ ((a + 1) * j)) := by
-    intro j
-    show (if j + 2 = 0 then (0 : ℂ[X]) else if j + 2 = 1 then _
-      else -(Polynomial.C (u.coeff 0)⁻¹ * T.coeff (j + 2) *
-        Polynomial.X ^ ((a + 1) * (j + 2 - 2)))) = _
-    rw [ite_eq_right (by omega), ite_eq_right (by omega), Nat.add_sub_cancel]
+    simp [e]
   have hsum : ∑ j ∈ range (n + 2), (e j : ℂ⟦X⟧) * ψ ^ j =
       -(PowerSeries.C (u.coeff 0)⁻¹ * V) := by
     rw [sum_range_succ', sum_range_succ', he0, Polynomial.coe_zero, zero_mul, add_zero,

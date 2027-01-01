@@ -5,12 +5,21 @@ Coalescent likelihoods often treat unlinked loci as independent. In the fixed-pe
 ## Depends on
 
 - [Genealogies within a fixed pedigree](fixed-pedigree-versus-averaged-genealogy.md)
+- [Regular conditional distribution (kernel form)](../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Independent random variables](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+
+## Proof depends on
+
+- [Independence of measurable functions of independent random variables](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-comp.md)
+- [Joint law of a finite independent family of random variables](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Correlation of unlinked coalescence times under partial selfing](../two-locus-coalescent/linked-coalescence-times-under-partial-selfing/selfing-keeps-unlinked-coalescence-times-correlated.md)
+- [Zero covariance and correlation of independent square-integrable random variables](../../../Probability/moments/variances-and-covariances/covariance-of-random-variables/covariance-correlation-eq-zero-of-indep.md)
 
 ## Expansion
 
-1. Conditional independence of genealogies at unlinked loci given the pedigree, from independent tracing on a common pedigree.
-2. The contrast with applying the coalescent separately to each locus, which corresponds to an independent pedigree per locus.
-3. The consequences for products of single-locus likelihoods.
+1. The genealogy at each locus as a measurable function of the fixed pedigree and the Mendelian choices at that locus.
+2. The correspondence between applying the coalescent separately at each locus and drawing an independent pedigree for each locus.
+3. The multilocus likelihood under a shared random pedigree compared with the product of the separately averaged single-locus likelihoods.
 
 ## Sources
 

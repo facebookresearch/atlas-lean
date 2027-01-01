@@ -1,13 +1,13 @@
 # Border's theorem and BIC–DIC equivalence for ranked items
 
-There are $n$ agents with types drawn independently from a distribution $F$ on $[0, 1]$ with a positive density, and $n$ objects of qualities $0 \le q_1 \le \dots \le q_n = 1$; an allocation gives each agent at most one object, each object to at most one agent, and an agent of type $\theta$ who gets quality $q$ and pays $t$ has utility $\theta q - t$. For a symmetric allocation rule let $\phi$ be the interim expected quality of an agent given his type and $\psi(s) = \phi(F^{-1}(s))$ its quantile form, and let $\psi^\ast(s) = \sum_{k=1}^n q_k \binom{n-1}{k-1} s^{k-1}(1 - s)^{n-k}$ be that of the assortative allocation. Then, with weak majorization as in [majorization](majorization-and-sets-of-mean-preserving-spreads-and-contractions.md):
+There are $n$ agents with types drawn independently from a distribution $F$ on $[0, 1]$ with a positive density, and $n$ objects of qualities $0 \le q_1 \le \dots \le q_n = 1$; an allocation gives each agent at most one object, each object to at most one agent, and an agent of type $\theta$ who gets quality $q$ and pays $t$ has utility $\theta q - t$. For a symmetric allocation rule let $\phi$ be the interim expected quality of an agent given his type and $\psi(s) = \phi(F^{-1}(s))$ its quantile form, and let $\psi^\ast(s) = \sum_{k=1}^n q_k \binom{n-1}{k-1} s^{k-1}(1 - s)^{n-k}$ be that of the assortative allocation. Then, with [weak majorization](weakly-majorizes.md) $\prec_w$:
 
 1. a symmetric non-decreasing interim allocation $\phi$ is induced by some allocation rule if and only if $\psi \prec_w \psi^\ast$;
 2. for every symmetric Bayesian incentive compatible mechanism there is a symmetric dominant-strategy incentive compatible mechanism giving every agent the same interim utility and the same social surplus.
 
 ## Depends on
 
-- [Majorization and sets of mean-preserving spreads and contractions](majorization-and-sets-of-mean-preserving-spreads-and-contractions.md)
+- [Weak majorization of non-decreasing functions on the unit interval](weakly-majorizes.md)
 
 ## Proof depends on
 

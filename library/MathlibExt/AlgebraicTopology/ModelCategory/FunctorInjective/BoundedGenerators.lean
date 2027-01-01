@@ -322,9 +322,8 @@ end BoundedGeneratorData
 
 section Selection
 
-variable [(cofibrations C).RespectsIso] [IsCardinalLocallyPresentable (D ⥤ C) χ]
+variable [IsCardinalLocallyPresentable (D ⥤ C) χ]
 
-omit [(cofibrations C).RespectsIso] in
 /-- Compact original arrows are essentially small through their whole Arrow compactness. -/
 theorem compactCofibrationArrows_essentiallySmall :
     ObjectProperty.EssentiallySmall.{w} (compactCofibrationArrows D C χ) := by
@@ -337,27 +336,25 @@ theorem compactCofibrationArrows_essentiallySmall :
   exact Comma.isCardinalPresentable_mk (F₁ := 𝟭 (D ⥤ C))
     (F₂ := 𝟭 (D ⥤ C)) (κ := χ) p.hom
 
-/-- The actual compact representatives are selected internally on the original functor category. -/
+/-- The actual compact representatives are selected internally on the original functor category.
+  The base cofibrations need not be closed under isomorphisms: the representatives form a small
+  subclass whose isomorphism closure contains the whole compact class. -/
 def boundedGeneratorData : BoundedGeneratorData D C χ := by
-  let _ : ObjectProperty.EssentiallySmall.{w} (compactCofibrationArrows D C χ) :=
+  have _ : ObjectProperty.EssentiallySmall.{w} (compactCofibrationArrows D C χ) :=
     compactCofibrationArrows_essentiallySmall D C χ
-  let h := ObjectProperty.EssentiallySmall.exists_eq_isoClosure_ofObj.{w}
+  have h := ObjectProperty.EssentiallySmall.exists_small_le.{w}
     (compactCofibrationArrows D C χ)
-  let ι := h.choose
-  let f := h.choose_spec.choose
-  have hf := h.choose_spec.choose_spec
-  refine
-    { index := ι
-      arrow := f
-      membership := ?_
-      covers := ?_ }
-  · intro k
-    rw [hf]
-    exact ObjectProperty.le_isoClosure _ _ (ObjectProperty.ofObj_apply f k)
-  · intro p hp
-    rw [hf] at hp
-    obtain ⟨q, ⟨k⟩, ⟨e⟩⟩ := hp
-    exact ⟨k, ⟨e⟩⟩
+  let Q := Classical.choose h
+  have hQ := Classical.choose_spec h
+  have _ : ObjectProperty.Small.{w} Q := Classical.choose hQ
+  have hle := Classical.choose_spec hQ
+  exact
+    { index := Shrink.{w} (Subtype Q)
+      arrow := fun k ↦ ((equivShrink (Subtype Q)).symm k).1
+      membership := fun k ↦ hle.1 _ ((equivShrink (Subtype Q)).symm k).2
+      covers := fun p hp ↦ by
+        obtain ⟨q, hq, ⟨e⟩⟩ := hle.2 p hp
+        exact ⟨equivShrink (Subtype Q) ⟨q, hq⟩, ⟨e.trans (eqToIso (by simp))⟩⟩ }
 
 end Selection
 

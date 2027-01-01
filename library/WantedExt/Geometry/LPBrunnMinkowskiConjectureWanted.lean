@@ -108,7 +108,8 @@ Source: OpenAI, The logarithmic Brunn–Minkowski conjecture, preprint, listed a
 OpenAI Research Catalog (4 December 2026),
 <https://raw.githubusercontent.com/openai/math/refs/heads/main/overview.pdf> (claims a proof of
 the case $p = 0$ in every dimension; unrefereed).
--/
+
+Sources: One of the sources given here is OpenAI's published material, which we have not read, so we have not checked the statement against it. -/
 theorem_wanted statement_holds : statement
 
 end MathlibExt.Geometry.LPBrunnMinkowskiConjectureWanted

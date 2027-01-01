@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.OptimalStopping.FiniteBinomialTree
+import Mathlib.Analysis.Convex.Function
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -79,43 +80,6 @@ theorem stockPrice_down (S₀ u d : ℝ) (s : List Bool) :
   rw [hc1, hc2, pow_succ]
   ring
 
-private theorem max_mix_le {p a b : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) :
-    max (p * a + (1 - p) * b) 0 ≤ p * max a 0 + (1 - p) * max b 0 := by
-  have h1p : 0 ≤ 1 - p := sub_nonneg.mpr hp₁
-  have hnn : 0 ≤ p * max a 0 + (1 - p) * max b 0 :=
-    add_nonneg (mul_nonneg hp₀ (le_max_right _ _)) (mul_nonneg h1p (le_max_right _ _))
-  rcases le_total (p * a + (1 - p) * b) 0 with h | h
-  · rw [max_eq_right h]
-    exact hnn
-  · rw [max_eq_left h]
-    exact add_le_add (mul_le_mul_of_nonneg_left (le_max_left _ _) hp₀)
-      (mul_le_mul_of_nonneg_left (le_max_left _ _) h1p)
-
-private theorem discount_call_le {S K R : ℝ} (hR : 1 ≤ R) (hK : 0 ≤ K) :
-    max (S - K) 0 ≤ R⁻¹ * max (R * S - K) 0 := by
-  have hRpos : 0 < R := lt_of_lt_of_le zero_lt_one hR
-  have hdisc : 0 ≤ R⁻¹ := inv_nonneg.mpr hRpos.le
-  rcases le_total S K with h | h
-  · rw [max_eq_right (sub_nonpos.mpr h)]
-    exact mul_nonneg hdisc (le_max_right _ _)
-  · have hS0 : 0 ≤ S := le_trans hK h
-    have hRS : S ≤ R * S := le_mul_of_one_le_left hS0 hR
-    have h0a : (0:ℝ) ≤ S - K := sub_nonneg.mpr h
-    have h0b : (0:ℝ) ≤ R * S - K := le_trans h0a (sub_le_sub_right hRS K)
-    rw [max_eq_left h0a, max_eq_left h0b]
-    have hRne : R ≠ 0 := ne_of_gt hRpos
-    have hKR : K * R⁻¹ ≤ K := by
-      have hinv : R⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hR
-      calc K * R⁻¹ ≤ K * 1 := mul_le_mul_of_nonneg_left hinv hK
-        _ = K := mul_one K
-    have heq : R⁻¹ * (R * S - K) = S - K * R⁻¹ := by
-      have h1 : R⁻¹ * (R * S) = S := by
-        rw [← mul_assoc, inv_mul_cancel₀ hRne, one_mul]
-      calc R⁻¹ * (R * S - K) = R⁻¹ * (R * S) - R⁻¹ * K := mul_sub _ _ _
-        _ = S - K * R⁻¹ := by rw [h1, mul_comm R⁻¹ K]
-    rw [heq]
-    exact sub_le_sub_left hKR S
-
 /-- Under the risk-neutral (martingale) condition `p u + (1 - p) d = R` with `0 ≤ p ≤ 1`, gross
 interest rate `R ≥ 1`, discount factor `R⁻¹`, and strike `K ≥ 0`, the European
 call value with `k` periods left is at least the immediate exercise value. -/
@@ -153,9 +117,12 @@ theorem callPayoff_le_european {S₀ u d K p R : ℝ} (hp₀ : 0 ≤ p) (hp₁ :
     have hconv : max (R * S - K) 0 ≤
         p * max (S * u - K) 0 + (1 - p) * max (S * d - K) 0 := by
       rw [← hmartS]
-      exact max_mix_le hp₀ hp₁
-    have hdisc2 : max (S - K) 0 ≤ R⁻¹ * max (R * S - K) 0 :=
-      discount_call_le hR hK
+      exact ((convexOn_id convex_univ).sup (convexOn_const 0 convex_univ)).2
+        (Set.mem_univ (S * u - K)) (Set.mem_univ (S * d - K)) hp₀ h1p (add_sub_cancel _ _)
+    have hdisc2 : max (S - K) 0 ≤ R⁻¹ * max (R * S - K) 0 := by
+      rw [mul_max_of_nonneg _ _ hdisc, mul_sub, inv_mul_cancel_left₀ hRpos.ne', mul_zero]
+      gcongr
+      exact mul_le_of_le_one_left hK (inv_le_one_of_one_le₀ hR)
     have hpay : callPayoff S₀ u d K s = max (S - K) 0 := by
       simp only [callPayoff, hS]
     rw [hpay]

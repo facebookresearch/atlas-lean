@@ -22,8 +22,8 @@ addresses; its destination is implicit in its position. The final addresses sele
 and may repeat. The inverse parser rebuilds the native CSLib syntax, not just an equivalent
 Boolean function.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The fixed-shape format is defined here;
 syntactic recovery and the bit bounds are proved here.
 -/
@@ -35,8 +35,8 @@ namespace Cslib.Circuits.NandCode
 /-- **NAND-only circuit syntax.** The gate set has a single operation symbol, with two ordered
 operands and no constant gates. Its intended Boolean operation is negated conjunction.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The constant-free syntax with a single
 binary NAND operation is defined here. -/
 abbrev signature : Signature := ⟨Unit, fun _ ↦ 2⟩
@@ -44,8 +44,8 @@ abbrev signature : Signature := ⟨Unit, fun _ ↦ 2⟩
 /-- **Boolean meaning of the NAND symbol.** For the single two-input gate in the binary NAND
 basis, the result is false precisely when both argument bits are true.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The Boolean interpretation of that operation
 is specified here. -/
 @[expose] def interpretation : Interpretation signature Bool := fun _ x ↦ !(x 0 && x 1)
@@ -129,8 +129,8 @@ output selections. Each address uses $\lceil\log_2(n+s)\rceil$ bits, most signif
 The width is zero for at most one wire. Inputs are numbered first, followed by gates. The
 counts are supplied separately and cost no payload bits.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The payload layout with externally supplied
 dimensions is defined here. -/
 def encode {n m : ℕ} (c : Circuit signature n m) : List Bool :=
@@ -143,8 +143,8 @@ $\lceil\log_2(n+s)\rceil$ (zero for at most one wire). Inputs come before gates 
 numbering. Truncation, surplus bits, and references outside the wires available at a read
 cause decoding to fail.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The shape-indexed checked decoder is defined
 here. -/
 def decode (n s m : ℕ) (bits : List Bool) : Option (Circuit signature n m) := do
@@ -157,8 +157,8 @@ def decode (n s m : ℕ) (bits : List Bool) : Option (Circuit signature n m) := 
 input, gate and output counts recovers that very circuit, with its gate order, both operand
 positions, and even repeated output selections unchanged.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 Exact recovery of the ordered circuit after
 encoding is proved here. -/
 theorem decode_encode {n m : ℕ} (c : Circuit signature n m) :
@@ -174,8 +174,8 @@ theorem decode_encode {n m : ℕ} (c : Circuit signature n m) :
 order, and $m$ output selectors. Two circuits of this shape with identical payloads coincide
 as ordered circuits, not merely as Boolean functions.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 Injectivity of the payload for fixed
 dimensions is proved here. -/
 theorem encode_injective (n s m : ℕ) :
@@ -190,8 +190,8 @@ theorem encode_injective (n s m : ℕ) :
 $m$ designated outputs occupies $(2s + m)\lceil\log_2(n+s)\rceil$ bits in this fixed-shape
 format. The field width is zero if $n+s ≤ 1$; no counts are included in the payload.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The exact length of this payload, excluding
 the dimensions, is proved here. -/
 theorem length_encode {n m : ℕ} (c : Circuit signature n m) :
@@ -203,8 +203,8 @@ circuit with at most $s$ gates, $n ≤ 2s$ inputs and $m ≤ s$ outputs uses at 
 $9s\lceil\log_2 s\rceil$ payload bits. The input count, actual gate count and output count
 are external; unused inputs and repeated outputs are allowed within these bounds.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The payload bound under the stated
 restrictions on circuit arities is proved here. -/
 theorem length_encode_le {n m s : ℕ} (c : Circuit signature n m) (hc : c.size ≤ s) (hs : 2 ≤ s)
@@ -227,8 +227,8 @@ $s ≥ 2$, $n ≤ 2s$, and $m ≤ s$. There is a bit payload of length at most $
 s\rceil$ that, given the input, gate and output counts, decodes to a circuit computing that
 function.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The existence of a short decodable payload
 for the specified bounded circuits is proved here. -/
 theorem exists_short_description {n m s : ℕ} {f : (Fin n → Bool) → Fin m → Bool}

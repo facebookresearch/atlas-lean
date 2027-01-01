@@ -7,27 +7,24 @@ Let $A$ be a normal integral domain, meaning a commutative integral domain integ
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
-- [The elements integral over a commutative ring form a subalgebra](../../algebraic-integers-ring.md)
+- [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
+- [Normal domain](../../krull-cohen-seidenberg-theory/normal-domain.md)
 - [Absolutely integrally closed ring](definition.md)
+- [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md)
 
 ## Proof depends on
 
+- [The canonical map into the field of fractions is injective](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md)
 - [Localizations of absolutely integrally closed rings](localizations.md)
 - [Recovering absolute integral closedness from a localization](descent.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
-
-## Expansion
-
-The missing local inputs are the construction of the field of fractions as a localization, the normal-domain definition, and the equivalence of algebraic closedness and monic splitting for a field.
-
-## Related results
-
-- [Normal domain](https://github.com/facebookresearch/atlas-lean/blob/a128260e9f1199514a1ca5128e81b18d946569ab/graph/roadmap/RingTheory/integral-extensions/krull-cohen-seidenberg-theory/normal-domain.md)
-- [Fraction classes of an integral domain form a field](https://github.com/facebookresearch/atlas-lean/blob/b415e207de8646d11c350e4037de67ec95d97624/graph/roadmap/Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
-- [Four criteria for an algebraically closed field](https://github.com/facebookresearch/atlas-lean/blob/7ca7992c35a8ccfca76315852bcb815cb1e67865/graph/roadmap/FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/criteria-for-an-algebraically-closed-field.md)
+- [A root test for absolute integral closedness](root-test.md)
+- [Monic normalization by the leading coefficient](../../monic-normalization-of-a-polynomial/coefficient-construction.md)
+- [Integral normalization preserves the degree](../../monic-normalization-of-a-polynomial/degree.md)
+- [Integral normalization of a nonzero polynomial is monic](../../monic-normalization-of-a-polynomial/monicity.md)
+- [Evaluating the normalized polynomial at a scaled argument](../../monic-normalization-of-a-polynomial/evaluation.md)
+- [Four criteria for an algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/criteria-for-an-algebraically-closed-field.md)
 
 ## Sources
 
-- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCQ](https://stacks.math.columbia.edu/tag/0DCQ), normal-domain criterion and proof. Separate file citation: `more-algebra.tex`, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (not read; unverified).
+- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCQ](https://stacks.math.columbia.edu/tag/0DCQ), normal-domain criterion and proof (not read; unverified).
 - Rankeya Datta, [*Polygons in Quadratically Closed Rings and Properties of n-adically Closed Rings*](https://arxiv.org/pdf/1209.2220v1), arXiv:1209.2220v1 (2012), §3, Definition 3.1 and Lemma 3.3, pp. 2–3, for the fraction-field and monic-splitting characterizations for domains.

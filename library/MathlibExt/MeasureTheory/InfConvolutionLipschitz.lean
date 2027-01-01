@@ -37,7 +37,6 @@ SOFTWARE.
 module
 
 public import Mathlib.Topology.MetricSpace.Defs
-public import Mathlib.Topology.Semicontinuity.Defs
 
 /-! # Lipschitz regularization by inf-convolution -/
 
@@ -66,11 +65,9 @@ private theorem g_le_add_edist (f : X → ENNReal) (n : ℕ) (x y : X) :
       add_le_add_right (mul_le_mul_right (edist_triangle x y p) _) _
     _ = _ := by rw [mul_add, add_assoc, add_comm ((n : ENNReal) * edist x y)]
 
--- The benchmark includes lower semicontinuity even though the metric estimate holds without it.
-set_option linter.unusedVariables false in
-/-- **The inf-convolution of a lower semicontinuous function is Lipschitz.** Let $X$ be a metric
-space with metric $d$, and let $f : X \to [0,\infty]$ be lower semicontinuous with $f(p) < \infty$
-for at least one $p \in X$. For a natural number $n$ and $x \in X$ let
+/-- **The inf-convolution with a distance penalty is Lipschitz.** Let $X$ be a metric space with
+metric $d$, and let $f : X \to [0,\infty]$ satisfy $f(p) < \infty$ for at least one $p \in X$.
+For a natural number $n$ and $x \in X$ let
 $$
 g_n(x) = \inf\{f(p) + n\,d(x,p) : p \in X\} \in [0,\infty].
 $$
@@ -83,8 +80,10 @@ $f(p) < \infty$, so the difference is one of real numbers.
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level I (Functional analysis; Nonlinear
 functional analysis), `benchmark/level1/ma_proofbench_l1_36.lean` at
 openbmb/ma-proofbench@31bab4c.
+The source assumes $f$ is lower semicontinuous; the general case without lower semicontinuity is
+derived here.
 -/
-theorem abs_toReal_g_sub_le_mul_dist (f : X → ENNReal) (hf : LowerSemicontinuous f)
+theorem abs_toReal_g_sub_le_mul_dist (f : X → ENNReal)
     (hp : ∃ p : X, f p < ⊤)
     (n : ℕ) (x y : X) :
     |(g f n x).toReal - (g f n y).toReal| ≤ n * dist x y := by

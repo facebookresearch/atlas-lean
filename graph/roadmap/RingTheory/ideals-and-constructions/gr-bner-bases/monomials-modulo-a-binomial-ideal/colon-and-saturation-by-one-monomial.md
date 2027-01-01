@@ -20,10 +20,6 @@ Both $I:m$ and $I:m^\infty$ are binomial ideals of $S$: each has a generating se
 
 For $mf\in I$, group the terms of $f$ according to the standard monomial, if any, in the normal form of their product with $m$. In each nonzero group the coefficients cancel, giving binomial relations in the colon. The saturation is the increasing union of the colons by the individual powers.
 
-## Expansion
-
-Formalize the term-cancellation argument for one monomial and the passage to its powers in Eisenbud–Sturmfels, Corollary 1.7(a), p. 7.
-
 ## Related results
 
 - [Colon ideals of monomial ideals are monomial](https://github.com/facebookresearch/atlas-lean/blob/6b544d3b5b647b611090c77289a52e689dd5dd06/graph/roadmap/RingTheory/ideals-and-constructions/gr-bner-bases/monomial-ideals/colon.md)

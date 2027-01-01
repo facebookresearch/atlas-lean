@@ -13,6 +13,10 @@ Robinson's theory R of Tarski, Mostowski and Robinson, whose axioms are infinite
 - [Robinson's theory R is essentially undecidable](robinson-s-theory-r-is-essentially-undecidable.md)
 
 Cobham strengthened the theorem: for a variant of R with a primitive order symbol, every theory in its language that is consistent with it is undecidable (Visser, Theorem 21 with the characterization of Theorem 13, proved in Section 4). The page [There is no interpretability-minimal essentially hereditarily undecidable theory](../no-minimal-essentially-hereditarily-undecidable.md) names R among its examples.
+- [Jeřábek's primitive-order variant of Robinson's theory R](jerabeks-primitive-order-variant-of-r.md)
+- [True Sigma-1 sentences are provable in Jeřábek's variant of R](true-sigma-1-sentences-in-jerabeks-r.md)
+- [The finite bound disjunction in Jeřábek's variant of R](finite-bound-disjunction-in-jerabeks-r.md)
+- [Jeřábek's variant of R represents every partial recursive function by a Sigma-1 formula](partial-recursive-functions-are-represented-in-jerabeks-r.md)
 
 ## Sources
 

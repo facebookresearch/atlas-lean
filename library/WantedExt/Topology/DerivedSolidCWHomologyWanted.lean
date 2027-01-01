@@ -36,6 +36,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib
+public import MathlibExt.Topology.LightSolidification
 
 @[expose] public section
 
@@ -49,18 +50,13 @@ mathematics of Clausen–Scholze in Lean.  The target statement is the compariso
 complex `X`: the homology of the derived solidification of the free light condensed abelian group
 on `X` is integral singular homology.
 
-The non-`sorry` part of this file develops, using only Mathlib, the definition of
-*light solid abelian groups*: a light condensed abelian group `A` is solid if the map
-`1 - shift` on the free light condensed abelian group `P = ℤ[ℕ∪{∞}]/ℤ[∞]` induces an isomorphism
-on internal homs into `A`.  The full subcategory `Solid` of solid objects is closed under limits,
-kernels, cokernels and finite products, hence abelian, and the inclusion into light condensed
-abelian groups is exact, so it induces a functor on derived categories.
+`MathlibExt.Topology.LightSolidification` constructs the solidification functor and its
+adjunction to the inclusion of solid objects, and proves its additivity. Here we show that the
+full subcategory is abelian and the inclusion is exact, so it induces a functor on derived
+categories.
 
-The `sorry`ed declarations (the holes of this multi-hole problem) are:
+The remaining targets are:
 
-* `solidification` — the solidification functor `LightCondAb ⥤ Solid`;
-* `solidification_additive` — additivity of the solidification functor;
-* `solidificationAdjunction` — solidification is left adjoint to the inclusion;
 * `derivedSolidification` — the derived solidification functor
   `DerivedCategory LightCondAb ⥤ DerivedCategory Solid`;
 * `derivedSolidificationCounit` — the comparison map exhibiting `derivedSolidification` as a
@@ -88,196 +84,20 @@ The `sorry`ed declarations (the holes of this multi-hole problem) are:
 * `derivedSolidification_free_CW_derivedIso_eq` — identifies that component with the composite
   of `derivedSolidificationFreeCWFunctorSpec` and `derivedSolidification_free_CW_derivedNatIso`.
 
-All holes must be filled compatibly: the adjunctions and derived functor property pin down
-`solidification` and `derivedSolidification` up to natural isomorphism, so the final derived
+The remaining targets must be filled compatibly: the derived functor property pins down
+`derivedSolidification` up to natural isomorphism, so the final derived
 comparison theorem and its pointwise homology form have their intended mathematical content.
 
 Note that the LeanCondensed project contains significant progress towards some of the earlier holes
 in this challenge.
 -/
 
-open CategoryTheory Limits LightProfinite OnePoint LightCondensed MonoidalCategory MonoidalClosed
+open CategoryTheory Limits MonoidalCategory MonoidalClosed
+open _root_.LightProfinite OnePoint _root_.LightCondensed
 
 noncomputable section
 
-namespace LightProfinite
-
-/-- **The shift map on $\mathbb{N} \cup \{\infty\}$.** Write $\mathbb{N} \cup \{\infty\}$ for the
-one-point compactification of $\mathbb{N}$, viewed as a light profinite set. The shift map is the
-continuous map $\mathbb{N} \cup \{\infty\} \to \mathbb{N} \cup \{\infty\}$ sending $n$ to $n + 1$
-and $\infty$ to $\infty$. -/
-def shift : ℕ∪{∞} ⟶ ℕ∪{∞} := ConcreteCategory.ofHom {
-  toFun
-    | ∞ => ∞
-    | OnePoint.some n => (n + 1 : ℕ)
-  continuous_toFun := by
-    rw [OnePoint.continuous_iff_from_nat, Filter.tendsto_add_atTop_iff_nat, tendsto_atTop_nhds]
-    intro U h hU
-    simp only [isOpen_iff_of_mem h, isClosed_discrete, isCompact_iff_finite, true_and] at hU
-    refine ⟨sSup (Option.some ⁻¹' U)ᶜ + 1, fun n hn ↦ by
-      simpa using! notMem_of_csSup_lt (Nat.succ_le_iff.mp hn) (Set.Finite.bddAbove hU)⟩ }
-
-end LightProfinite
-
 namespace LightCondensed
-
-/-- **Inclusion of the point at infinity.** The morphism of light profinite spaces from the
-one-point space to the one-point compactification $\mathbb{N} \cup \{\infty\}$ of $\mathbb{N}$
-that sends the point to $\infty$. -/
-def ι : LightProfinite.of PUnit.{1} ⟶ ℕ∪{∞} :=
-  ConcreteCategory.ofHom ⟨fun _ ↦ ∞, continuous_const⟩
-
-/-- **Splitting of the inclusion of the point at infinity.** The inclusion of the point at infinity
-into the one-point compactification $\mathbb{N} \cup \{\infty\}$ of $\mathbb{N}$ is a split
-monomorphism of light profinite spaces, with retraction the unique map from
-$\mathbb{N} \cup \{\infty\}$ to the one-point space. -/
-def ι_split : SplitMono ι where
-  retraction := ConcreteCategory.ofHom ⟨fun _ ↦ PUnit.unit, continuous_const⟩
-  id := rfl
-
-/-- **The map ℤ[∞] → ℤ[ℕ ∪ {∞}].** For a light profinite set $S$, let $\mathbb{Z}[S]$ be the free
-light condensed abelian group on $S$, and let $\iota$ be the inclusion of the point $\infty$ into
-$\mathbb{N} \cup \{\infty\}$. This is the morphism
-$\mathbb{Z}[\infty] \to \mathbb{Z}[\mathbb{N} \cup \{\infty\}]$ induced by $\iota$, where
-$\mathbb{Z}[\infty]$ is the free light condensed abelian group on a point. -/
-def P_map :
-    (free ℤ).obj (LightProfinite.of PUnit.{1}).toCondensed ⟶ (free ℤ).obj (ℕ∪{∞}).toCondensed :=
-  (lightProfiniteToLightCondSet ⋙ free ℤ).map ι
-
-/-- **The light condensed abelian group P.** For a light profinite set $S$, let $\mathbb{Z}[S]$ be
-the free light condensed abelian group on $S$, and let $\mathbb{N} \cup \{\infty\}$ be the
-one-point compactification of $\mathbb{N}$. Then
-$P = \mathbb{Z}[\mathbb{N} \cup \{\infty\}]/\mathbb{Z}[\infty]$ is the cokernel of the morphism
-$\mathbb{Z}[\infty] \to \mathbb{Z}[\mathbb{N} \cup \{\infty\}]$ induced by the inclusion of the
-point $\infty$. -/
-def P : LightCondAb := cokernel P_map
-
-/-- **The projection onto P.** Write $\mathbb{Z}[S]$ for the free light condensed abelian group on
-a light profinite set $S$, and let $P = \mathbb{Z}[\mathbb{N} \cup \{\infty\}]/\mathbb{Z}[\infty]$.
-This is the quotient map $\mathbb{Z}[\mathbb{N} \cup \{\infty\}] \to P$, the cokernel projection
-of the map $\mathbb{Z}[\infty] \to \mathbb{Z}[\mathbb{N} \cup \{\infty\}]$ induced by the
-inclusion of the point $\infty$. -/
-def P_proj : (free ℤ).obj (ℕ∪{∞}).toCondensed ⟶ P := cokernel.π _
-
-/-- **The short complex defining $P$.** Write $\mathbb{N} \cup \{\infty\}$ for the one-point
-compactification of $\mathbb{N}$, viewed as a light profinite set, and $\mathbb{Z}[S]$ for the free
-light condensed abelian group on a light profinite set $S$, with $\mathbb{Z}[\infty]$ the one on a
-point. This is the short complex of light condensed abelian groups
-$\mathbb{Z}[\infty] \to \mathbb{Z}[\mathbb{N} \cup \{\infty\}] \to P$ whose first map is induced by
-the inclusion of the point $\infty$ and whose second map is the cokernel projection onto
-$P = \mathbb{Z}[\mathbb{N} \cup \{\infty\}]/\mathbb{Z}[\infty]$. -/
-def PSequence : ShortComplex LightCondAb :=
-  ShortComplex.mk P_map P_proj (cokernel.condition _)
-
-/-- **Short exactness of the sequence defining $P$.** Write $\mathbb{N} \cup \{\infty\}$ for the
-one-point compactification of $\mathbb{N}$, viewed as a light profinite set, and $\mathbb{Z}[S]$ for
-the free light condensed abelian group on a light profinite set $S$, with $\mathbb{Z}[\infty]$ the
-one on a point. The short complex of light condensed abelian groups
-$\mathbb{Z}[\infty] \to \mathbb{Z}[\mathbb{N} \cup \{\infty\}] \to P$, whose first map is induced
-by the inclusion of the point $\infty$ and whose second map is the cokernel projection onto
-$P = \mathbb{Z}[\mathbb{N} \cup \{\infty\}]/\mathbb{Z}[\infty]$, is short exact: the first map is
-a monomorphism, the second map is an epimorphism, and the sequence is exact in the middle. -/
-lemma PSequence_exact : PSequence.ShortExact := by
-  refine ShortComplex.ShortExact.mk' ?_
-    (SplitMono.mono (ι_split.map (lightProfiniteToLightCondSet ⋙ free ℤ)))
-    coequalizer.π_epi
-  erw [ShortComplex.exact_iff_kernel_ι_comp_cokernel_π_zero,
-    ← kernel.condition P_proj]
-  rfl
-
-/-- **A splitting of the sequence defining $P$.** Write $\mathbb{N} \cup \{\infty\}$ for the
-one-point compactification of $\mathbb{N}$, viewed as a light profinite set, and $\mathbb{Z}[S]$ for
-the free light condensed abelian group on a light profinite set $S$, with $\mathbb{Z}[\infty]$ the
-one on a point. Let $f \colon \mathbb{Z}[\infty] \to \mathbb{Z}[\mathbb{N} \cup \{\infty\}]$ be
-induced by the inclusion of the point $\infty$, and let
-$g \colon \mathbb{Z}[\mathbb{N} \cup \{\infty\}] \to P$ be the cokernel projection onto
-$P = \mathbb{Z}[\mathbb{N} \cup \{\infty\}]/\mathbb{Z}[\infty]$. This is a chosen splitting of the
-short exact sequence of light condensed abelian groups
-$\mathbb{Z}[\infty] \xrightarrow{f} \mathbb{Z}[\mathbb{N} \cup \{\infty\}] \xrightarrow{g} P$,
-that is, maps $r \colon \mathbb{Z}[\mathbb{N} \cup \{\infty\}] \to \mathbb{Z}[\infty]$ and
-$s \colon P \to \mathbb{Z}[\mathbb{N} \cup \{\infty\}]$ such that $r \circ f = \mathrm{id}$,
-$g \circ s = \mathrm{id}$ and $f \circ r + s \circ g = \mathrm{id}$, where $r$ is induced by the
-map from $\mathbb{N} \cup \{\infty\}$ to the point. -/
-def PSequence_split : PSequence.Splitting :=
-  ShortComplex.Splitting.ofExactOfRetraction _
-    PSequence_exact.exact _
-    (ι_split.map (lightProfiniteToLightCondSet ⋙ free ℤ)).id
-    coequalizer.π_epi
-
-/-- **P is a retract of ℤ[ℕ ∪ {∞}].** Write $\mathbb{Z}[S]$ for the free light condensed abelian
-group on a light profinite set $S$. The quotient
-$P = \mathbb{Z}[\mathbb{N} \cup \{\infty\}]/\mathbb{Z}[\infty]$ by the image of the map induced by
-the inclusion of the point $\infty$ is a retract of $\mathbb{Z}[\mathbb{N} \cup \{\infty\}]$: the
-short exact sequence
-$0 \to \mathbb{Z}[\infty] \to \mathbb{Z}[\mathbb{N} \cup \{\infty\}] \to P \to 0$ splits, and a
-section of the projection $\mathbb{Z}[\mathbb{N} \cup \{\infty\}] \to P$ from this splitting,
-together with the projection, exhibits the retraction. -/
-def P_retract : Retract P ((free ℤ).obj (ℕ∪{∞}).toCondensed) where
-  i := _
-  r := _
-  retract := PSequence_split.s_g
-
-/-- **Maps out of P.** Write $\mathbb{Z}[S]$ for the free light condensed abelian group on a light
-profinite set $S$, and let $P = \mathbb{Z}[\mathbb{N} \cup \{\infty\}]/\mathbb{Z}[\infty]$ be the
-cokernel of the map $\mathbb{Z}[\infty] \to \mathbb{Z}[\mathbb{N} \cup \{\infty\}]$ induced by the
-inclusion of the point $\infty$. Let $A$ be a light condensed abelian group and let
-$f \colon \mathbb{Z}[\mathbb{N} \cup \{\infty\}] \to A$ be a morphism whose composite with this
-map is zero. Then $f$ factors through the projection
-$\mathbb{Z}[\mathbb{N} \cup \{\infty\}] \to P$, and this is the induced morphism $P \to A$. -/
-def P_homMk (A : LightCondAb) (f : (free ℤ).obj (ℕ∪{∞}).toCondensed ⟶ A)
-    (hf : P_map ≫ f = 0) : P ⟶ A := cokernel.desc _ f hf
-
-/-- **One minus shift on ℤ[ℕ ∪ {∞}].** Let $\mathbb{Z}[\mathbb{N} \cup \{\infty\}]$ be the free
-light condensed abelian group on the light profinite set $\mathbb{N} \cup \{\infty\}$, and let
-$\mathrm{shift}$ be its endomorphism induced by the map $n \mapsto n + 1$, $\infty \mapsto \infty$.
-This is the endomorphism $1 - \mathrm{shift}$ of $\mathbb{Z}[\mathbb{N} \cup \{\infty\}]$. -/
-def oneMinusShift' : (free ℤ).obj (ℕ∪{∞}).toCondensed ⟶ (free ℤ).obj (ℕ∪{∞}).toCondensed :=
-  𝟙 _ - (lightProfiniteToLightCondSet ⋙ free ℤ).map LightProfinite.shift
-
-set_option backward.isDefEq.respectTransparency false in
-/-- **One minus shift on P.** Write $\mathbb{Z}[S]$ for the free light condensed abelian group on
-a light profinite set $S$, let $\mathbb{N} \cup \{\infty\}$ be the one-point compactification of
-$\mathbb{N}$, and let $P = \mathbb{Z}[\mathbb{N} \cup \{\infty\}]/\mathbb{Z}[\infty]$ be the
-cokernel of the map induced by the inclusion of the point $\infty$. Let $\mathrm{shift}$ be the
-endomorphism of $\mathbb{Z}[\mathbb{N} \cup \{\infty\}]$ induced by $n \mapsto n + 1$,
-$\infty \mapsto \infty$. The endomorphism $1 - \mathrm{shift}$ vanishes on $\mathbb{Z}[\infty]$,
-so it factors through a morphism $P \to \mathbb{Z}[\mathbb{N} \cup \{\infty\}]$. Composing this
-morphism with the projection onto $P$ gives the induced endomorphism $1 - \mathrm{shift}$ of
-$P$. -/
-def oneMinusShift : P ⟶ P := by
-  refine P_homMk _ oneMinusShift' ?_ ≫ P_proj
-  rw [oneMinusShift', Preadditive.comp_sub]
-  simp only [sub_eq_zero, P_map, ← Functor.map_comp]
-  rfl
-
-/-- **Solid light condensed abelian groups.** Write $\mathbb{Z}[S]$ for the free light condensed
-abelian group on a light profinite set $S$, let $\mathbb{N} \cup \{\infty\}$ be the one-point
-compactification of $\mathbb{N}$, and let
-$P = \mathbb{Z}[\mathbb{N} \cup \{\infty\}]/\mathbb{Z}[\infty]$ be the cokernel of the map induced
-by the inclusion of the point $\infty$. The shift $n \mapsto n + 1$, $\infty \mapsto \infty$
-induces an endomorphism $1 - \mathrm{shift}$ of $\mathbb{Z}[\mathbb{N} \cup \{\infty\}]$, and
-hence of $P$. A light condensed abelian group $A$ is *solid* if precomposition with this
-endomorphism of $P$ is an isomorphism from the internal hom $\underline{\mathrm{Hom}}(P, A)$ to
-itself. -/
-def isSolid : ObjectProperty LightCondAb :=
-  fun A ↦ IsIso ((MonoidalClosed.pre oneMinusShift).app A)
-
-/-- **The solidity class.** For a light condensed abelian group $A$, the class asserting that $A$
-is solid. -/
-abbrev IsSolid (A : LightCondAb) := isSolid.Is A
-
-/-- **The category of light solid abelian groups.** Write $\mathbb{Z}[S]$ for the free light
-condensed abelian group on a light profinite set $S$, let $\mathbb{N} \cup \{\infty\}$ be the
-one-point compactification of $\mathbb{N}$, viewed as a light profinite set, write $\mathrm{pt}$ for
-the one-point light profinite set, and let $P$ be the cokernel of the map
-$\mathbb{Z}[\mathrm{pt}] \to \mathbb{Z}[\mathbb{N} \cup \{\infty\}]$ induced by the inclusion of
-the point $\infty$. The endomorphism $1 - \mathrm{shift}$ of
-$\mathbb{Z}[\mathbb{N} \cup \{\infty\}]$, where $\mathrm{shift}$ is induced by $n \mapsto n + 1$
-and $\infty \mapsto \infty$, descends to an endomorphism of $P$. A light condensed abelian group
-$A$ is solid when this endomorphism of $P$ induces an isomorphism of internal homs
-$\underline{\mathrm{Hom}}(P, A) \to \underline{\mathrm{Hom}}(P, A)$. The category of light solid
-abelian groups is the full subcategory of light condensed abelian groups on the solid objects. -/
-abbrev Solid : Type _ := isSolid.FullSubcategory
 
 namespace Solid
 
@@ -425,40 +245,6 @@ abbrev DLightCondAb := DerivedCategory LightCondAb
 category of light solid abelian groups. -/
 abbrev DSolid := DerivedCategory Solid
 
-/- **Hole 1.** The solidification functor, left adjoint to the inclusion of solid objects. -/
-/-- **Solidification.** The solidification functor from the category of light condensed abelian
-groups to the category of light solid abelian groups.
-
-This declaration fixes only the functor. Its intended characterization, as left adjoint to the
-inclusion of light solid abelian groups into light condensed abelian groups, is the separate
-solidification adjunction.
-
-Source: https://github.com/dagurtomas/LeanCondensed
-(LeanCondensed/Projects/DerivedSolidCWHomology.lean); D. Clausen and P. Scholze, lectures on
-analytic stacks and light condensed mathematics.; P. Scholze, Lectures on Condensed Mathematics,
-https://arxiv.org/pdf/2605.03658 Via leanprover/lean-eval@38361be, problem
-`derived_solidification_free_CW_homology`. -/
-public def_wanted solidification : LightCondAb ⥤ Solid
-
-/- **Hole 2.** The solidification functor is additive.  (This follows from the adjunction of the
-next hole, but is needed as an instance to state the holes below.) -/
-/-- Source: https://github.com/dagurtomas/LeanCondensed (LeanCondensed/Projects/DerivedSolidCWHomology.lean); D. Clausen and P. Scholze, lectures on analytic stacks and light condensed mathematics.; P. Scholze, Lectures on Condensed Mathematics, https://arxiv.org/pdf/2605.03658 Via leanprover/lean-eval@38361be, problem `derived_solidification_free_CW_homology`. -/
-public instance_wanted solidification_additive : (❰solidification❱).Additive
-
-
-/- **Hole 3.** The solidification adjunction: solidification is left adjoint to the inclusion of
-solid objects in light condensed abelian groups. -/
-/-- **Solidification adjunction.** An adjunction exhibiting the solidification functor from light
-condensed abelian groups to light solid abelian groups as left adjoint to the inclusion of the full
-subcategory of light solid abelian groups into light condensed abelian groups.
-
-Source: https://github.com/dagurtomas/LeanCondensed
-(LeanCondensed/Projects/DerivedSolidCWHomology.lean); D. Clausen and P. Scholze, lectures on
-analytic stacks and light condensed mathematics.; P. Scholze, Lectures on Condensed Mathematics,
-https://arxiv.org/pdf/2605.03658 Via leanprover/lean-eval@38361be, problem
-`derived_solidification_free_CW_homology`. -/
-public def_wanted solidificationAdjunction : ❰solidification❱ ⊣ isSolid.ι
-
 /- **Hole 4.** The derived solidification functor. -/
 /-- **Derived solidification.** A functor from the derived category of light condensed abelian
 groups to the derived category of light solid abelian groups.
@@ -488,7 +274,7 @@ https://arxiv.org/pdf/2605.03658 Via leanprover/lean-eval@38361be, problem
 `derived_solidification_free_CW_homology`. -/
 public def_wanted derivedSolidificationCounit :
     DerivedCategory.Q ⋙ ❰derivedSolidification❱ ⟶
-      (❰solidification❱).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q
+      (solidification).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q
 
 /- **Hole 6.** Derived solidification, together with the comparison map of the previous hole, is
 the total left derived functor of degreewise solidification followed by localization. -/

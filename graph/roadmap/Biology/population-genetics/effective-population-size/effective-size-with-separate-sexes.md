@@ -1,23 +1,20 @@
 # Effective population size with separate sexes
 
-In a diploid population with $N_f \ge 1$ females and $N_m \ge 1$ males in each generation (integers), let
-each of at least two offspring have a mother chosen uniformly among the females and a father chosen
-uniformly among the males, independently of all other offspring, and receive from each parent one of the
-parent's two gene copies with probability $1/2$ each, independently (Mendelian transmission at an
-autosomal locus). Take one gene copy at random from each of two distinct
-offspring. The probability that both are copies of the same gene of the parental generation is exactly
+In each generation a diploid population has $N_f$ females and $N_m$ males, where $N_f$ and $N_m$
+are positive integers. For each offspring, choose a mother uniformly among the females and a
+father uniformly among the males. At an autosomal locus the offspring receives one gene copy
+from each parent, with probability $1/2$ for either copy. Sample one copy uniformly from each
+of two distinct offspring. All choices are independent.
 
-$$c = \frac{1}{8}\Bigl(\frac{1}{N_f} + \frac{1}{N_m}\Bigr):$$
+Let $c$ be the probability that both samples come from the same parental gene copy,
+and let $N^* = 1/(2c)$ be the effective size. Felsenstein's formulas are
 
-with probability $1/4$ both copies are maternal, and they then come from the same mother with
-probability $1/N_f$ and from the same gene of that mother with probability $1/2$; likewise for paternal
-copies; a maternal and a paternal copy never come from the same gene. Defining the effective size by
-$c = 1/(2N^*)$, as for a Wright–Fisher population of $N^*$ diploids, gives
+$$c = \frac{1}{8}\Bigl(\frac{1}{N_f} + \frac{1}{N_m}\Bigr) = \frac{1}{2N^*}$$
 
-$$N^* = \frac{4 N_f N_m}{N_f + N_m} .$$
+and
 
-Since $4 N_f N_m \le (N_f + N_m)^2$, $N^* \le N_f + N_m$, with equality if and only if $N_f = N_m$.
+$$N^* = \frac{4 N_f N_m}{N_f + N_m}.$$
 
 ## Sources
 
-- J. Felsenstein, *Theoretical Evolutionary Genetics* (GENOME 562 course text, University of Washington, version of December 2019), <https://felsenst.github.io/pgbook/pgbook.pdf>, Section VI.6, "Separate sexes", equations (VI-32)–(VI-36), pp. 266–267.
+- J. Felsenstein, *Theoretical Evolutionary Genetics* (GENOME 562 course text, University of Washington, version of December 2019), <https://felsenst.github.io/pgbook/pgbook.pdf>, Section VI.6, "Separate sexes", equations (VI-33)–(VI-35), pp. 266–267 (not read; unverified).

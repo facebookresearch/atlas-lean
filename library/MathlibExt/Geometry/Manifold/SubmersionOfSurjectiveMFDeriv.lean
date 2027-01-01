@@ -13,8 +13,7 @@ public import Mathlib.Geometry.Manifold.Submersion
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
 
 import Mathlib.Algebra.Module.Projective
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
-import Mathlib.Geometry.Manifold.LocalDiffeomorph
+import MathlibExt.Geometry.Manifold.LocalDiffeomorphOfBijectiveMFDeriv
 
 /-!
 # Submersions from surjective manifold derivatives
@@ -81,78 +80,11 @@ private theorem submersionSurj_eventually_contDiffAt_writtenInExtChartAt
   rw [I.range_eq_univ, contDiffWithinAt_univ] at hcharts
   simpa [writtenInExtChartAt] using hcharts
 
-private theorem submersionSurj_eventually_isInvertible_fderiv
-    {𝕜 E F : Type*} [RCLike 𝕜]
-    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
-    [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-    {n : ℕ∞ω} {f : E → F} {a : E} (hn : n ≠ 0)
-    (hf : ContDiffAt 𝕜 n f a) (f' : E ≃L[𝕜] F)
-    (hf' : HasFDerivAt f (f' : E →L[𝕜] F) a) :
-    ∀ᶠ z in 𝓝 a, (fderiv 𝕜 f z).IsInvertible := by
-  have ha : (fderiv 𝕜 f a).IsInvertible := by
-    rw [hf'.fderiv]
-    exact ContinuousLinearMap.isInvertible_equiv
-  exact hf.continuousAt_fderiv hn ha.eventually_nhds
-
-private theorem submersionSurj_partialDiffeomorph_of_hasFDerivAt_equiv
-    {𝕜 : Type*} [RCLike 𝕜] {E F : Type*}
-    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
-    [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-    {n : ℕ∞ω} {f : E → F} {a : E}
-    (hfn : ∀ᶠ z in 𝓝 a, ContDiffAt 𝕜 n f z) (f' : E ≃L[𝕜] F)
-    (hf' : HasFDerivAt f (f' : E →L[𝕜] F) a) (hn : n ≠ 0) :
-    ∃ Φ : PartialDiffeomorph 𝓘(𝕜, E) 𝓘(𝕜, F) E F n,
-      a ∈ Φ.source ∧ Set.EqOn f Φ Φ.source := by
-  have hf : ContDiffAt 𝕜 n f a := hfn.self_of_nhds
-  let e₀ := hf.toOpenPartialHomeomorph f hf' hn
-  have he₀ : (e₀ : E → F) = f := hf.toOpenPartialHomeomorph_coe hf' hn
-  have ha : a ∈ e₀.source := hf.mem_toOpenPartialHomeomorph_source hf' hn
-  have hInv := submersionSurj_eventually_isInvertible_fderiv hn hf f' hf'
-  have hgood : ∀ᶠ z in 𝓝 a,
-      ContDiffAt 𝕜 n f z ∧ (fderiv 𝕜 f z).IsInvertible := hfn.and hInv
-  obtain ⟨U, hU, hUopen, haU⟩ := eventually_nhds_iff.mp hgood
-  let e := e₀.restrOpen U hUopen
-  have hae : a ∈ e.source := by
-    simpa only [e, OpenPartialHomeomorph.restrOpen_source] using ⟨ha, haU⟩
-  have he_contDiff : ContDiffOn 𝕜 n e e.source := by
-    intro z hz
-    have hzU : z ∈ U := by
-      simpa only [e, OpenPartialHomeomorph.restrOpen_source] using hz.2
-    rw [OpenPartialHomeomorph.coe_restrOpen, he₀]
-    exact (hU z hzU).1.contDiffWithinAt
-  have he_symm_contDiff : ContDiffOn 𝕜 n e.symm e.target := by
-    intro y hy
-    have hzs : e.symm y ∈ e.source := e.map_target hy
-    have hzU : e.symm y ∈ U := by
-      simpa only [e, OpenPartialHomeomorph.restrOpen_source] using hzs.2
-    obtain ⟨e', he'⟩ := (hU (e.symm y) hzU).2
-    have hderiv : HasFDerivAt f (e' : E →L[𝕜] F) (e.symm y) := by
-      rw [he']
-      exact ((hU (e.symm y) hzU).1.differentiableAt hn).hasFDerivAt
-    have hderiv_e : HasFDerivAt e (e' : E →L[𝕜] F) (e.symm y) := by
-      rw [OpenPartialHomeomorph.coe_restrOpen, he₀]
-      exact hderiv
-    have he_at : ContDiffAt 𝕜 n e (e.symm y) := by
-      rw [OpenPartialHomeomorph.coe_restrOpen, he₀]
-      exact (hU (e.symm y) hzU).1
-    exact (e.contDiffAt_symm hy hderiv_e he_at).contDiffWithinAt
-  let Φ : PartialDiffeomorph 𝓘(𝕜, E) 𝓘(𝕜, F) E F n := {
-    toPartialEquiv := e.toPartialEquiv
-    open_source := e.open_source
-    open_target := e.open_target
-    contMDiffOn_toFun := he_contDiff.contMDiffOn
-    contMDiffOn_invFun := he_symm_contDiff.contMDiffOn
-  }
-  refine ⟨Φ, hae, ?_⟩
-  intro z hz
-  change f z = e z
-  rw [OpenPartialHomeomorph.coe_restrOpen, he₀]
-
 private theorem submersionSurj_localNormalForm
     {𝕜 E F : Type*} [RCLike 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [FiniteDimensional 𝕜 F]
-    {n : ℕ∞ω} {g : E → F} {a : E} (hn : n ≠ 0)
+    {n : ℕ∞ω} {g : E → F} {a : E} (hn : 1 ≤ n)
     (hgn : ∀ᶠ z in 𝓝 a, ContDiffAt 𝕜 n g z)
     (A : E →L[𝕜] F) (hg' : HasFDerivAt g A a) (hA : Function.Surjective A) :
     ∃ (e : E ≃L[𝕜] F × LinearMap.ker (A : E →ₗ[𝕜] F))
@@ -180,19 +112,11 @@ private theorem submersionSurj_localNormalForm
     filter_upwards [hgn] with z hgz
     dsimp only [q]
     fun_prop
-  obtain ⟨Φ, haΦ, hqΦ⟩ :=
-    submersionSurj_partialDiffeomorph_of_hasFDerivAt_equiv
-      hqn (ContinuousLinearEquiv.refl 𝕜 E) hq' hn
-  refine ⟨e, Φ, haΦ, ?_⟩
+  have hloc := HasFDerivAt.isLocalDiffeomorphAt (f' := .refl 𝕜 E) hn hqn hq'
+  refine ⟨e, hloc.localInverse.symm, hloc.localInverse_mem_target, ?_⟩
   intro z hz
-  have hzs : Φ.symm z ∈ Φ.source := Φ.map_target hz
-  have hqeq := hqΦ hzs
-  have hright := Φ.right_inv hz
-  change g (Φ.symm z) = (e z).1
-  calc
-    g (Φ.symm z) = (e (q (Φ.symm z))).1 := by simp [q]
-    _ = (e (Φ (Φ.symm z))).1 := congrArg (fun w ↦ (e w).1) hqeq
-    _ = (e z).1 := congrArg (fun w ↦ (e w).1) hright
+  change g (hloc.localInverse z) = (e z).1
+  simpa [q] using congrArg (fun w ↦ (e w).1) (hloc.localInverse_right_inv hz)
 
 private def submersionSurj_modelPartialDiffeomorph
     {𝕜 E H : Type*} [NontriviallyNormedField 𝕜]
@@ -338,7 +262,7 @@ theorem of_surjective_mfderiv
     refine ⟨tangentSpaceCastModel I x v, ?_⟩
     simp [A, hv]
   obtain ⟨e, Φ, haΦ, hnormal⟩ :=
-    submersionSurj_localNormalForm hn0 hgn A hg' hA
+    submersionSurj_localNormalForm hn hgn A hg' hA
   exact submersionSurj_mk_of_localNormalForm hfx.continuousAt e Φ haΦ hnormal
 
 end Manifold.IsSubmersionAt

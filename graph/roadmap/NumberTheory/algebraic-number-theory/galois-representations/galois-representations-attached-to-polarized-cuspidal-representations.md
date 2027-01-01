@@ -36,29 +36,20 @@ at $v$, and $\rho = \mathrm{rc}(\sigma \otimes |\det|_v^{(1-a)/2})$.
   $\mathrm{HT}$, and the Weil–Deligne representation that $p$-adic Hodge theory attaches to $r$ at $v$
   is compared with $\rho$ by the three clauses of the second item, and by nothing more.
 
-The classical form of this statement, Theorem 2.1.1 of Barnet-Lamb, Gee, Geraghty and Taylor
-(below), is a comparison with the normalized local Langlands correspondence itself:
-$\iota\mathrm{WD}_v^{F\text{-ss}} \cong \mathrm{rec}(\sigma \otimes |\det|_v^{(1-a)/2})$ at $v \nmid \ell$, and at
-$v \mid \ell$ the same isomorphism, with semistability, under the separate hypothesis that $\sigma$ has a
-vector fixed by an Iwahori subgroup. The form covered here is not that theorem in other notation: it
-quantifies over every map with the laws of a partial correspondence, keeps only the clauses listed,
-and above $\ell$ asserts a comparison of Weil–Deligne representations only in the zero-monodromy
-cases listed. It is held as a node because these clauses are formulated with encodings
-specific to this proof of Weil–Deligne representations, of the $p$-adic Hodge-theoretic conditions at
-the places above $\ell$ (crystalline, de Rham and potentially semistable representations, Hodge–Tate
-jumps for a chosen embedding) and of the normalization of local components; a reviewable statement
-needs these encodings stated and checked first.
-
-A good expansion has a page for the precise statement, once the
-[partial local Langlands correspondence](../../../RepresentationTheory/reductive-groups-over-local-fields/partial-local-langlands-correspondence-for-gl-n.md)
-has one; a page for the published theorem of Barnet-Lamb, Gee, Geraghty and Taylor; and nodes for
-the construction that the proof below follows, through theta lifts and the geometry of the
-varieties they involve.
+The [local–global compatibility theorem for polarized pairs](local-global-compatibility-for-polarized-pairs.md)
+compares with the normalized local Langlands correspondence itself, using Frobenius
+semisimplification. At $v \mid \ell$ its comparison assumes an Iwahori-fixed vector. It does not
+state the assertion here about **every** map with the partial laws. In particular, the comparison
+above $\ell$ in this node uses the two zero-monodromy cases, not the Iwahori condition.
 
 ## Expansion
 
-A good expansion also states and links the following, each as Alpöge's library states it at the
-locators under Sources:
+State the partial-map assertion precisely once the
+[partial local Langlands laws](../../../RepresentationTheory/reductive-groups-over-local-fields/partial-local-langlands-correspondence-for-gl-n.md)
+have been specified. Check the encodings of Weil–Deligne representations, the normalization of
+local components and the $p$-adic Hodge-theoretic conditions, including the jumps at an embedding.
+The construction through theta lifts and geometry also needs the following inputs separated and
+checked in the form described under Sources:
 
 - a geometric realization in weight one, which attaches $\ell$-adic Galois representations to the automorphic representations of definite unitary groups of odd rank over CM fields that satisfy the proof's congruence and sphericity conditions, compatible with the Satake parameters at the spherical places away from $\ell$ and crystalline, with prescribed Hodge–Tate jumps, at the places above $\ell$, for the Galois representations of the statement
 - the existence of theta lifts of automorphic representations from the unitary group of a definite Hermitian space to those of definite skew-Hermitian spaces of every large dimension, under a bound on the weights, for moving to the representations that the geometric realization covers
@@ -67,10 +58,15 @@ locators under Sources:
 
 ## Depends on
 
+- [Polarized automorphic pairs and their weights](polarized-automorphic-pairs-and-weights.md), for the sign at infinity and the conjugate-dual twist in the imaginary CM case
+- [Inertia and tame inertia of a p-adic field](weil-deligne-representations/inertia-and-tame-inertia-of-a-p-adic-field.md), for the tame inertia condition
+- [Weil group of a p-adic field](weil-deligne-representations/weil-group-of-a-p-adic-field.md), for the degree map
+- [Unramified Satake parameters](../../../RepresentationTheory/reductive-groups-over-local-fields/reductive-structure-and-satake-theory/unramified-satake-isomorphism-and-parameters.md), for the spherical condition on the local component
 - [Partial local Langlands correspondence for GLₙ over completions of number fields](../../../RepresentationTheory/reductive-groups-over-local-fields/partial-local-langlands-correspondence-for-gl-n.md), whose laws the local–global compatibility above refers to
 - [Automorphic forms, cusp forms and automorphic representations](../../../RepresentationTheory/automorphic-representations/automorphic-forms-on-reductive-groups/automorphic-forms-and-automorphic-representations.md), for cuspidal automorphic representations of $\mathrm{GL}_a(\mathbb{A}_E)$
 - [Tensor product theorem for automorphic representations](../../../RepresentationTheory/automorphic-representations/automorphic-forms-on-reductive-groups/tensor-product-theorem.md), for their local components
-- [Algebraic automorphic representations and Clozel's purity lemma](../../../RepresentationTheory/automorphic-representations/automorphic-representations-of-gl-n/algebraic-automorphic-representations-and-clozel-purity.md), for regular algebraic representations and their infinitesimal characters
+- [Algebraic and regular automorphic representations of GLₙ](../../../RepresentationTheory/automorphic-representations/automorphic-representations-of-gl-n/algebraic-and-regular-automorphic-representations-of-gl-n.md), for regular algebraic representations
+- [Harish-Chandra modules](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-real-reductive-groups/harish-chandra-modules.md), for the infinitesimal characters of the archimedean components
 - [Weil–Deligne representations](weil-deligne-representations/weil-deligne-representations.md), for Weil–Deligne representations and their monodromy
 - [Weil–Deligne representation of an ℓ-adic representation](weil-deligne-representations/weil-deligne-representation-of-an-l-adic-representation.md), for the Weil–Deligne representations of $r$ at the places away from $\ell$
 - [Crystalline representations](fontaine-period-rings/p-adic-hodge-theory/crystalline-representations.md)

@@ -1,0 +1,25 @@
+# Optimal taxation, second best and social insurance
+
+Flagship mathematical results and companion definitions in optimal taxation, second best and social insurance.
+
+- [Two-type self-selection optimal tax economy](two-type-self-selection-tax-economy.md)
+- [Unemployment insurance problem with hidden search effort](ui-search-effort-problem.md)
+- [Expected-utility income tax evasion problem](tax-evasion-portfolio-problem.md)
+- [Corlett-Hague taxation of leisure complements](corlett-hague-leisure-complement-tax.md)
+- [Lipsey-Lancaster general theory of second best](lipsey-lancaster-second-best.md)
+- [Diamond many-person Ramsey tax rule](diamond-many-person-ramsey-rule.md)
+- [Sadka-Seade zero marginal tax at the top](sadka-seade-zero-top-marginal-rate.md)
+- [Seade nonnegativity of optimal marginal income tax rates](seade-nonnegative-marginal-rates.md)
+- [Stiglitz self-selection and Pareto efficient taxation](stiglitz-self-selection-pareto-tax.md)
+- [Guesnerie Pareto-improving directions of tax reform](guesnerie-direction-of-tax-reform.md)
+- [Feldstein taxable-income elasticity as sufficient statistic](feldstein-taxable-income-elasticity.md)
+- [Shavell-Weiss declining optimal unemployment benefits](shavell-weiss-declining-ui-benefits.md)
+- [Hopenhayn-Nicolini optimal unemployment insurance](hopenhayn-nicolini-optimal-ui.md)
+- [Kaplow-Shavell income tax dominates redistributive legal rules](kaplow-shavell-income-tax-vs-legal-rules.md)
+- [Cremer-Pestieau-Rochet commodity taxes with multidimensional types](cremer-pestieau-rochet-indirect-taxes.md)
+- [Kleven-Kreiner-Saez negative jointness in couple taxation](kleven-kreiner-saez-couples.md)
+- [Farhi-Werning optimal progressive estate subsidies](farhi-werning-progressive-estate-tax.md)
+- [Albanesi-Sleet implementation by wealth and income taxes](albanesi-sleet-wealth-income-taxes.md)
+- [Kocherlakota zero expected wealth taxes](kocherlakota-zero-expected-wealth-tax.md)
+- [Akerlof tagging in optimal income taxation](akerlof-tagging.md)
+- [Allingham-Sandmo comparative statics of tax evasion](allingham-sandmo-tax-evasion.md)

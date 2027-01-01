@@ -17,3 +17,4 @@ OpenAI's preprint (unrefereed): "The assertion DHL[40, 2] holds." (Theorem 1.1) 
 
 - OpenAI, "Improved short gaps between primes", 30 August 2026, Section 1.1, Theorem 1.1 and Corollary 1.2, https://cdn.openai.com/pdf/51126fac-1b68-4128-9666-c908bcc16033/short_gaps.pdf; quoted in the 186 row of teorth/optimizationproblems, `constants/88a.md`. The source is an unrefereed preprint.
 - D. H. J. Polymath, "Variants of the Selberg sieve, and bounded intervals containing many primes", *Research in the Mathematical Sciences* 1 (2014), Paper 12, Claim 15 and Theorem 16(i), p. 9, https://doi.org/10.1186/s40687-014-0012-7.
+- One of the sources given here is OpenAI's published material (OpenAI, "Improved short gaps between primes", 30 August 2026), which we have not read, so we have not checked the statement against it.

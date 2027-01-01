@@ -37,7 +37,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
-- [Adleman's theorem: BPP is contained in P/poly](../../../randomized-and-quantum-complexity/adleman.md)
+- [Adleman's theorem: BPP is contained in P/poly](../../../randomized-and-quantum-complexity/randomized-computation/adleman.md)
 
 ## Sources
 

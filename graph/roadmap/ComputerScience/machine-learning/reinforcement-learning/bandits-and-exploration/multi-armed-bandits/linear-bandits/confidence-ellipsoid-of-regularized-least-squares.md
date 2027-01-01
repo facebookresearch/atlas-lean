@@ -65,23 +65,6 @@ and $\sqrt{\cdot}$ the
    has probability at most $\delta'$. Letting $\delta'$ decrease to $\delta$, it has probability at most $\delta$. Outside
    it, step 2 gives the bound for every $t \le n$.
 
-## Depends on
-
-- [Stochastic linear bandit](stochastic-linear-bandit.md)
-- [Gram matrix of the actions](elliptical-gram.md)
-- [Real logarithm](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
-- [Real square root](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
-- [Sum over a finite set](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
-- [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-
-## Proof depends on
-
-- [Self-normalized bound for vector-valued martingales](../../sample-complexity-and-exploration/structured-function-approximation/self-normalized-bound-for-vector-martingales.md)
-- [The conditional expectation has the integrals of the function over the conditioning σ-field](../../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md)
-- [The conditional expectation is measurable for the conditioning σ-field](../../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/strongly-measurable-cond-exp.md)
-- [Cauchy–Schwarz inequality in an inner product space](../../../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-- [The information matrix is positive definite](../../../../../../Analysis/control-theory/recursive-least-squares/pos-def-rls-information.md)
-
 ## Sources
 
 - T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020 (author copy), Section 20.1:

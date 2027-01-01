@@ -1,8 +1,8 @@
 # Bartlett–Bousquet–Mendelson localized Rademacher fixed-point bound
 
-For an $[a, b]$-valued function class satisfying a linear variance-expectation bound $T(f) \le B \, P f$, every function's expectation is uniformly bounded by $\frac{K}{K-1} P_n f$ plus a fixed-point term $O(K r^* / B)$ and an $O((b - a + B K) x / n)$ confidence term.
+For an $[a, b]$-valued function class with $0 \le a < b$ satisfying a linear variance-expectation bound $T(f) \le B \, P f$, every function's expectation is uniformly bounded by $\frac{K}{K-1} P_n f$ plus a fixed-point term $O(K r^* / B)$ and an $O((b - a + B K) x / n)$ confidence term.
 
-Let $n \ge 1$, let $X_1, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} P$, and let $\mathcal{F}$ be a countable class of measurable functions taking values in $[a, b]$ ($a < b$). Assume $T : \mathcal{F} \to [0, \infty)$ satisfies $\operatorname{Var}(f) \le T(f) \le B \, P f$ for all $f \in \mathcal{F}$ and some $B > 0$ (canonically $T(f) = P f^2$). Write $\mathbb{E} R_n(\mathcal{H}) = \mathbb{E}_{X, \varepsilon}\bigl[\sup_{f \in \mathcal{H}} \frac{1}{n} \sum_{i=1}^n \varepsilon_i f(X_i)\bigr]$, and let $\psi : [0, \infty) \to [0, \infty)$ be a sub-root function with unique positive fixed point $r^*$:
+Let $n \ge 1$, let $X_1, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} P$, and let $\mathcal{F}$ be a countable class of measurable functions taking values in $[a, b]$, where $0 \le a < b$. Assume $T : \mathcal{F} \to [0, \infty)$ satisfies $\operatorname{Var}(f) \le T(f) \le B \, P f$ for all $f \in \mathcal{F}$ and some $B > 0$ (canonically $T(f) = P f^2$). Write $\mathbb{E} R_n(\mathcal{H}) = \mathbb{E}_{X, \varepsilon}\bigl[\sup_{f \in \mathcal{H}} \frac{1}{n} \sum_{i=1}^n \varepsilon_i f(X_i)\bigr]$, and let $\psi : [0, \infty) \to [0, \infty)$ be a sub-root function with unique positive fixed point $r^*$:
 
 1. **Unstarred class (Theorem 3.3, part 1).** If $\psi(r) \ge B \, \mathbb{E} R_n\bigl(\{\,f \in \mathcal{F} : T(f) \le r\,\}\bigr)$ for all $r \ge r^*$, then for every $K > 1$ and $x > 0$, with probability at least $1 - e^{-x}$, every $f \in \mathcal{F}$ satisfies
 
@@ -20,18 +20,20 @@ $$
 
 ## Proof depends on
 
+
 - [Bousquet's concentration inequality for suprema of empirical processes](bousquet-talagrand-empirical-process-inequality.md)
 - [Localized Rademacher complexity of a star-shaped class is sub-root](star-hull-localized-rademacher-is-sub-root.md)
 - [Peeling bound for variance-weighted Rademacher averages](peeling-lemma-localized-empirical-process.md)
 - [Uniform law via Rademacher complexity](../../../../../Probability/high-dimensional-probability/uniform-laws-and-rademacher-complexity/uniform-deviation-le-two-mul-rademacher.md)
+- [Concentration for variance-weighted empirical suprema](concentration-for-variance-weighted-classes.md)
+- [The maximum-weighted class lies in the localized star hull](max-weighted-class-in-local-star-hull.md)
+- [Casewise inversion of a one-sided weighted deviation](weighted-deviation-casewise-inversion.md)
+- [Radius selection for a square-root deviation bound](square-root-envelope-radius.md)
 
 ## Expansion
 
-A complete expansion splits the proof of Bartlett–Bousquet–Mendelson Theorem 3.3 into three lemmas:
-
-1. **Weighted class concentration.** Apply Bousquet's inequality to the variance-weighted class $\mathcal{G}_r = \{\frac{r}{T(f) \vee r} (P f - P_n f) : f \in \mathcal{F}\}$, bounding the wimpy variance by $r$ and range by $b - a$.
-2. **Symmetrization and peeling of the expected weighted supremum.** Bound $\mathbb{E}[V_r^+]$ by $2 \mathbb{E} R_n(\mathcal{G}_r)$ via symmetrization, then apply the geometric peeling bound (or star-hull scaling in part 2 using $T(\alpha f) \le \alpha^2 T(f)$).
-3. **Self-bounding algebraic inversion (Lemma 3.8).** Choose $r \ge r^*$ so that $V_r^+ \le r / (\lambda B K)$ and apply Lemma 3.8 to obtain the multiplicative bound for all $f \in \mathcal{F}$.
+1. **Unstarred complexity estimate.** Apply the one-sided symmetrization bound to the geometrically weighted function class. The linked geometric peeling bound needs $0$ in the class, because the Rademacher suprema are signed, and $\mathcal F$ need not contain it. So the comparison has to be adapted to $\mathcal F$ or replaced. For an example without $0$, take $n=1$, $B=1$ and the two constant functions $12$ and $13$ with $T(12)=0$ and $T(13)=4$. The constant envelope $\psi=\tfrac12$ meets its hypotheses, since $\mathbb E\max(12\varepsilon,13\varepsilon)=\tfrac12$. For $r=3$ and $\lambda=4$ the weighted functions are $12$ and $\tfrac{13}{4}$, with Rademacher average $\tfrac12\bigl(12-\tfrac{13}{4}\bigr)=\tfrac{35}{8}$, which is larger than $5\psi(r)/B=\tfrac52$. In the star-hull branch, the maximum-weighted class lies in the localized star hull, so monotonicity gives the required comparison after symmetrization.
+2. **Uniform inversion and constants.** Once the complexity bound gives a deviation envelope $A\sqrt r+C$, use the radius estimate with $s=\lambda BK$ for geometric weights or $s=BK$ for maximum weights, and check $r\ge r^*$. The casewise inversion yields the multiplicative bound above the threshold $T(f)>r$ and an additive comparison when $T(f)\le r$. Since $a\ge0$ gives $P_nf\ge0$, the additive comparison implies the multiplicative one with the same remainder. Verify the displayed constants in both branches. Without $a\ge0$ the bound is false as displayed: take $n=x=1$, $\mathcal F=\{0,f\}$ with $f(X_1)$ equal to $-1$ or $3$ with probability $\tfrac12$ each, $T=\operatorname{Var}$, $B=4$, $\psi\equiv4$ (so $r^*=4$) and $K=1.0001$. On $f(X_1)=-1$, an event of probability $\tfrac12>e^{-1}$, both right-hand sides are negative while $Pf=1$.
 
 ## Sources
 

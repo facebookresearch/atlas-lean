@@ -43,126 +43,6 @@ open Finset Matrix MathlibExt.Analysis.Approximation.SparseRestrictedIsometry
 
 namespace MathlibExt.Analysis.Approximation.SparseRecoveryRIPWanted
 
-/-- The vector equal to `h` on `W` and zero elsewhere (Candès's `h_W`). -/
-private def restr {ι : Type*} [DecidableEq ι] (h : ι → ℝ) (W : Finset ι) : ι → ℝ :=
-  fun j => if j ∈ W then h j else 0
-
-private lemma restr_of_notMem {ι : Type*} [DecidableEq ι] {h : ι → ℝ} {W : Finset ι}
-    {j : ι} (hj : j ∉ W) :
-    restr h W j = 0 := by
-  simp [restr, hj]
-
-private lemma sum_restr_sq {ι : Type*} [Fintype ι] [DecidableEq ι] (h : ι → ℝ) (W : Finset ι) :
-    ∑ j, restr h W j ^ 2 = ∑ j ∈ W, h j ^ 2 := by
-  simp [restr, ite_pow, sum_ite_mem]
-
-/-- Among the indices of `R`, a set `T` of `min s #R` indices carrying the largest entries of
-`|h|`. -/
-private lemma exists_top {ι : Type*} [DecidableEq ι] (h : ι → ℝ) (R : Finset ι) (s : ℕ) :
-    ∃ T ⊆ R, #T = min s #R ∧ ∀ j ∈ T, ∀ k ∈ R \ T, |h k| ≤ |h j| := by
-  obtain ⟨T, hT, hmax⟩ := (R.powersetCard (min s #R)).exists_max_image
-    (fun T => ∑ j ∈ T, |h j|) (powersetCard_nonempty.mpr (min_le_right _ _))
-  rw [mem_powersetCard] at hT
-  refine ⟨T, hT.1, hT.2, fun j hj k hk => ?_⟩
-  by_contra hlt
-  rw [not_le] at hlt
-  rw [mem_sdiff] at hk
-  have hkT : k ∉ T.erase j := fun h => hk.2 (mem_of_mem_erase h)
-  have hT' : insert k (T.erase j) ∈ R.powersetCard (min s #R) := by
-    rw [mem_powersetCard]
-    refine ⟨insert_subset hk.1 ((erase_subset _ _).trans hT.1), ?_⟩
-    rw [card_insert_of_notMem hkT, card_erase_of_mem hj, hT.2]
-    have := card_pos.mpr ⟨j, hj⟩
-    omega
-  have hle := hmax _ hT'
-  have hsum : ∑ i ∈ insert k (T.erase j), |h i| = ∑ i ∈ T, |h i| - |h j| + |h k| := by
-    rw [sum_insert hkT, ← add_sum_erase T _ hj]
-    ring
-  linarith
-
-/-- The `ℓ₂` norm of `h_W` is at most `M / √s` when `#W ≤ s` and `s |h j| ≤ s t ≤ M` on `W`. -/
-private lemma sqrt_sum_restr_sq_le {ι : Type*} [Fintype ι] [DecidableEq ι] {h : ι → ℝ}
-    {W : Finset ι} {s : ℕ}
-    (hs : 1 ≤ s) (hW : #W ≤ s) {t M : ℝ} (ht : 0 ≤ t) (hbound : ∀ j ∈ W, |h j| ≤ t)
-    (hM : s * t ≤ M) :
-    √(∑ j, restr h W j ^ 2) ≤ M / √s := by
-  have hs0 : (0 : ℝ) < s := by exact_mod_cast hs
-  have hsq : 0 < √(s : ℝ) := Real.sqrt_pos.mpr hs0
-  rw [sum_restr_sq]
-  have h1 : ∑ j ∈ W, h j ^ 2 ≤ s * t ^ 2 := by
-    calc ∑ j ∈ W, h j ^ 2 ≤ ∑ _j ∈ W, t ^ 2 := sum_le_sum fun j hj => by
-          rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hbound j hj) 2
-      _ = #W * t ^ 2 := by rw [sum_const, nsmul_eq_mul]
-      _ ≤ s * t ^ 2 := by gcongr
-  calc √(∑ j ∈ W, h j ^ 2) ≤ √(s * t ^ 2) := Real.sqrt_le_sqrt h1
-    _ = √s * t := by rw [Real.sqrt_mul hs0.le, Real.sqrt_sq ht]
-    _ ≤ M / √s := by
-      rw [le_div_iff₀ hsq, mul_comm, ← mul_assoc, Real.mul_self_sqrt hs0.le]
-      exact hM
-
-/-- The blockwise estimate of Candès (2008), (10) with Lemma 2.1: for `u` supported on `U` with
-`#U ≤ s` and `W` disjoint from `U`, if `|h| ≤ t` on `W` and `s t ≤ M`, then
-`|⟪Φ u, Φ h_W⟫| ≤ δ ‖u‖₂ (M + ‖h_W‖₁) / √s`. Proved by peeling off the `s` largest entries of
-`h` on `W` (Candès's blocks `T₂, T₃, …`). -/
-private lemma abs_dotProduct_restr_le {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ}
-    {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ : ℝ} (hs : 1 ≤ s)
-    (hΦ : HasRIP Φ (s + s) δ) (hδ : 0 ≤ δ) (h u : ι → ℝ) {U : Finset ι} (hU : #U ≤ s)
-    (hu : ∀ j ∉ U, u j = 0) :
-    ∀ (n : ℕ) (W : Finset ι), #W ≤ n → Disjoint U W → ∀ t M : ℝ, 0 ≤ t →
-      (∀ j ∈ W, |h j| ≤ t) → s * t ≤ M →
-      |(Φ *ᵥ u) ⬝ᵥ (Φ *ᵥ restr h W)| ≤
-        δ * √(∑ j, u j ^ 2) * ((M + ∑ j ∈ W, |h j|) / √s) := by
-  have hs0 : (0 : ℝ) < s := by exact_mod_cast hs
-  have hsq : 0 < √(s : ℝ) := Real.sqrt_pos.mpr hs0
-  have hδu : 0 ≤ δ * √(∑ j, u j ^ 2) := mul_nonneg hδ (Real.sqrt_nonneg _)
-  have hW1 : ∀ W : Finset ι, 0 ≤ ∑ j ∈ W, |h j| := fun W => sum_nonneg fun j _ => abs_nonneg _
-  have base : ∀ W : Finset ι, #W ≤ s → Disjoint U W → ∀ t M : ℝ, 0 ≤ t →
-      (∀ j ∈ W, |h j| ≤ t) → s * t ≤ M →
-      |(Φ *ᵥ u) ⬝ᵥ (Φ *ᵥ restr h W)| ≤ δ * √(∑ j, u j ^ 2) * (M / √s) := by
-    intro W hW hUW t M ht hbound hM
-    refine (abs_dotProduct_mulVec_le hΦ hU hW hUW hu fun j hj => restr_of_notMem hj).trans ?_
-    exact mul_le_mul_of_nonneg_left (sqrt_sum_restr_sq_le hs hW ht hbound hM) hδu
-  intro n
-  induction n with
-  | zero =>
-    intro W hW hUW t M ht hbound hM
-    refine (base W (hW.trans (Nat.zero_le _)) hUW t M ht hbound hM).trans ?_
-    gcongr
-    exact le_add_of_nonneg_right (hW1 W)
-  | succ n ih =>
-    intro W hW hUW t M ht hbound hM
-    by_cases hWs : #W ≤ s
-    · refine (base W hWs hUW t M ht hbound hM).trans ?_
-      gcongr
-      exact le_add_of_nonneg_right (hW1 W)
-    rw [not_le] at hWs
-    obtain ⟨T, hTW, hTcard, htop⟩ := exists_top h W s
-    rw [min_eq_left hWs.le] at hTcard
-    have hsplit : restr h W = restr h T + restr h (W \ T) := by
-      funext j
-      by_cases hjT : j ∈ T
-      · simp [restr, hjT, hTW hjT]
-      · by_cases hjW : j ∈ W <;> simp [restr, hjT, hjW]
-    have hT := base T hTcard.le (disjoint_of_subset_right hTW hUW) t M ht
-      (fun j hj => hbound j (hTW hj)) hM
-    have hrest := ih (W \ T) (by rw [card_sdiff_of_subset hTW]; omega)
-      (disjoint_of_subset_right sdiff_subset hUW) ((∑ j ∈ T, |h j|) / s) (∑ j ∈ T, |h j|)
-      (div_nonneg (hW1 T) hs0.le)
-      (fun k hk => by
-        rw [le_div_iff₀ hs0]
-        calc |h k| * s = ∑ _j ∈ T, |h k| := by rw [sum_const, hTcard, nsmul_eq_mul, mul_comm]
-          _ ≤ ∑ j ∈ T, |h j| := sum_le_sum fun j hj => htop j hj k hk)
-      (by rw [mul_div_cancel₀ _ hs0.ne'])
-    have hsum : ∑ j ∈ T, |h j| + ∑ j ∈ W \ T, |h j| = ∑ j ∈ W, |h j| := by
-      rw [add_comm, sum_sdiff hTW]
-    rw [hsplit, mulVec_add, dotProduct_add]
-    refine (abs_add_le _ _).trans ?_
-    calc _ ≤ δ * √(∑ j, u j ^ 2) * (M / √s) +
-          δ * √(∑ j, u j ^ 2) * ((∑ j ∈ T, |h j| + ∑ j ∈ W \ T, |h j|) / √s) :=
-          add_le_add hT hrest
-      _ = δ * √(∑ j, u j ^ 2) * ((M + ∑ j ∈ W, |h j|) / √s) := by
-          rw [hsum]; ring
-
 /-- The cone constraint obtained by comparing the ℓ₁ norms on `S` and its complement. -/
 private lemma sum_abs_sub_compl_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     {x xhat : ι → ℝ} (hle : ∑ j, |xhat j| ≤ ∑ j, |x j|) (S : Finset ι) :
@@ -184,16 +64,27 @@ property and Lemma 2.1 bound the first two blocks by the measurement residual `B
 tail contributes at most the same `ℓ₁` mass divided by `√s`. -/
 private lemma sqrt_sum_sq_le_aux {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ}
     {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ : ℝ} (hs : 1 ≤ s) (hΦ : HasRIP Φ (2 * s) δ)
-    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) {h : ι → ℝ} {B : ℝ} (hB : √(∑ i, (Φ *ᵥ h) i ^ 2) ≤ B)
-    (hB0 : 0 ≤ B) {T₀ : Finset ι} (hT₀ : #T₀ ≤ s) :
+    (hδ1 : δ < 1) {h : ι → ℝ} {B : ℝ} (hB : √(∑ i, (Φ *ᵥ h) i ^ 2) ≤ B)
+    {T₀ : Finset ι} (hT₀ : #T₀ ≤ s) :
     √(∑ j, h j ^ 2) ≤ √(1 + δ) / (1 - δ) * B +
       (1 + √2 * δ / (1 - δ)) * ((∑ j ∈ T₀ᶜ, |h j|) / √s) ∧
       ∑ j ∈ T₀, |h j| ≤ √s * (√(1 + δ) / (1 - δ) * B) +
         (√2 * δ / (1 - δ)) * ∑ j ∈ T₀ᶜ, |h j| := by
+  have hB0 : 0 ≤ B := (Real.sqrt_nonneg _).trans hB
+  have hc : 0 ≤ √(1 + δ) / (1 - δ) * B :=
+    mul_nonneg (div_nonneg (Real.sqrt_nonneg _) (by linarith)) hB0
+  rcases isEmpty_or_nonempty ι with hι | hι
+  · have hT : T₀ᶜ = ∅ := Finset.eq_empty_of_isEmpty _
+    have hT' : T₀ = ∅ := Finset.eq_empty_of_isEmpty _
+    rw [hT, hT']
+    simp only [Finset.univ_eq_empty, Finset.sum_empty, Real.sqrt_zero, zero_div, mul_zero,
+      add_zero]
+    exact ⟨hc, mul_nonneg (Real.sqrt_nonneg _) hc⟩
+  have hδ0 : 0 ≤ δ := hΦ.nonneg (by omega)
   have hs0 : (0 : ℝ) < s := by exact_mod_cast hs
   have hsq : 0 < √(s : ℝ) := Real.sqrt_pos.mpr hs0
   have hΦ' : HasRIP Φ (s + s) δ := by rwa [← two_mul]
-  obtain ⟨T₁, hT₁R, hT₁card, htop⟩ := exists_top h T₀ᶜ s
+  obtain ⟨T₁, hT₁R, hT₁card, htop⟩ := exists_subset_card_eq_min_abs_le h T₀ᶜ s
   set W := T₀ᶜ \ T₁ with hWdef
   set M := ∑ j ∈ T₁, |h j| with hMdef
   have hT₁s : #T₁ ≤ s := hT₁card.trans_le (min_le_left _ _)
@@ -220,10 +111,10 @@ private lemma sqrt_sum_sq_le_aux {ι : Type*} [Fintype ι] [DecidableEq ι] {m :
   have hKL : M + ∑ j ∈ W, |h j| = ∑ j ∈ T₀ᶜ, |h j| := by
     rw [add_comm, hMdef, hWdef, sum_sdiff hT₁R]
   have hK0 : 0 ≤ K := div_nonneg (by rw [hKL]; exact sum_nonneg fun j _ => abs_nonneg _) hsq.le
-  have hb0 := abs_dotProduct_restr_le hs hΦ' hδ0 h (restr h T₀) hT₀
+  have hb0 := abs_dotProduct_restr_le hΦ' h (restr h T₀) hT₀
     (fun j hj => restr_of_notMem hj) _ W le_rfl hdisj0W (M / s) M
     (div_nonneg hM0 hs0.le) hbound (by rw [mul_div_cancel₀ _ hs0.ne'])
-  have hb1 := abs_dotProduct_restr_le hs hΦ' hδ0 h (restr h T₁) hT₁s
+  have hb1 := abs_dotProduct_restr_le hΦ' h (restr h T₁) hT₁s
     (fun j hj => restr_of_notMem hj) _ W le_rfl hdisj1W (M / s) M
     (div_nonneg hM0 hs0.le) hbound (by rw [mul_div_cancel₀ _ hs0.ne'])
   rw [← hK] at hb0 hb1
@@ -546,7 +437,7 @@ theorem sqrt_sum_sq_sub_le_of_hasRIP_of_noisy {ι : Type*} [Fintype ι] [Decidab
             sum_congr rfl fun i _ => by simp only [Pi.sub_apply]; ring]
       _ ≤ ε + ε := add_le_add hfeas hz
       _ = 2 * ε := by ring
-  obtain ⟨hL2, hTbound⟩ := sqrt_sum_sq_le_aux hs hΦ hδ0 hδ1 hres (by linarith) (T₀ := S) hS
+  obtain ⟨hL2, hTbound⟩ := sqrt_sum_sq_le_aux hs hΦ hδ1 hres (T₀ := S) hS
   simp only [Pi.sub_apply] at hL2 hTbound
   have hαeq : √(1 + δ) / (1 - δ) * (2 * ε) = α * ε := by rw [hαdef]; ring
   have hT : ∑ j ∈ S, |xhat j - x j| ≤ √s * (α * ε) + ρ * ∑ j ∈ Sᶜ, |xhat j - x j| := by

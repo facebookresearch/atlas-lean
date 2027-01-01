@@ -256,15 +256,13 @@ end MvPolynomial
 
 namespace MvPolynomial
 
--- The proof does not use the homogeneity hypothesis `_hJ`; it is kept to match the source
--- statement.
 open AlgebraicGeometry.HilbertFunctor MacaulayGrowthAux in
-/-- **Macaulay's bound for graded pieces.** For an ideal `J` of `K[X₀, …, Xₙ]` over a field `K`,
-closed under homogeneous components, and `d ≥ 1`, the dimension of the degree-`(d + 1)` piece of
-`K[X₀, …, Xₙ] ⧸ J` is at most `h^⟨d⟩`, where `h` is the dimension of the degree-`d` piece. -/
+/-- **Macaulay's bound for graded pieces.** For any ideal `J` of `K[X₀, …, Xₙ]` over a field `K`
+(no homogeneity hypothesis on `J` is needed) and `d ≥ 1`, the dimension of the degree-`(d + 1)`
+piece of `K[X₀, …, Xₙ] ⧸ J` is at most `h^⟨d⟩`, where `h` is the dimension of the degree-`d`
+piece. -/
 public theorem finrank_piece_succ_le_macaulayPow
-    (n d : ℕ) (hd : 1 ≤ d) (K : Type*) [Field K] (J : Ideal (MvPolynomial (Fin (n + 1)) K))
-    (_hJ : ∀ p ∈ J, ∀ i : ℕ, homogeneousComponent i p ∈ J) :
+    (n d : ℕ) (hd : 1 ≤ d) (K : Type*) [Field K] (J : Ideal (MvPolynomial (Fin (n + 1)) K)) :
     Module.finrank K (piece J (d + 1)) ≤ Nat.macaulayPow d (Module.finrank K (piece J d)) := by
   classical
   set B : Finset (Fin (n + 1) →₀ ℕ) := Mon n d \ LM n K J d with hB
@@ -361,6 +359,5 @@ theorem macaulay_growth (I : HomogeneousIdeal (homogeneousSubmodule (Fin n) k))
   | succ n =>
     rw [hilbertFunction_eq_finrank_piece, hilbertFunction_eq_finrank_piece]
     exact MvPolynomial.finrank_piece_succ_le_macaulayPow n d hd k I.toIdeal
-      fun _ hp i => homogeneousComponent_mem_of_mem I.isHomogeneous hp i
 
 end MathlibExt.RingTheory.ProjectiveHilbertGrowth

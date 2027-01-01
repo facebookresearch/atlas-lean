@@ -22,12 +22,14 @@ Using $x_e > 0$ on all surviving edges, equality in the first forces $\chi^{\del
 
 ## Depends on
 
-- [Skew-supermodular requirements and the survivable network design LP](skew-supermodular-requirement-and-sndp-lp.md)
+- [Skew-supermodular requirement function](survivable-network-design/is-skew-supermodular.md)
+- [Solutions of the cut-covering linear relaxation](survivable-network-design/is-lp-solution.md)
 - [Basic feasible points are the extreme points](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/basic-feasible-solutions/is-basic-pt-iff-mem-extreme-points.md)
 
 ## Proof depends on
 
-- [Skew-supermodular requirements and the survivable network design LP](skew-supermodular-requirement-and-sndp-lp.md)
+- [Skew-supermodular requirement function](survivable-network-design/is-skew-supermodular.md)
+- [Solutions of the cut-covering linear relaxation](survivable-network-design/is-lp-solution.md)
 - [Basic feasible points are the extreme points](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/basic-feasible-solutions/is-basic-pt-iff-mem-extreme-points.md)
 
 ## Sources

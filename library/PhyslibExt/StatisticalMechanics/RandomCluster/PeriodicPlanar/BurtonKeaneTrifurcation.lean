@@ -133,26 +133,6 @@ def PeriodicGraph.IsTrifurcation (P : PeriodicGraph V)
     ¬ (P.openSubgraph (removeVertex x omega)).Reachable a1 a3 ∧
     ¬ (P.openSubgraph (removeVertex x omega)).Reachable a2 a3
 
-omit [Countable V] in
-lemma PeriodicGraph.measurableSet_openAdj
-    (P : PeriodicGraph V) (x y : V) :
-    MeasurableSet {omega : ConfigSpace (Sym2 V) |
-      (P.openSubgraph omega).Adj x y} := by
-  by_cases hxy : P.graph.Adj x y
-  · have heq : {omega : ConfigSpace (Sym2 V) |
-        (P.openSubgraph omega).Adj x y} =
-      {omega | omega s(x, y) = true} := by
-      ext omega
-      simp [hxy]
-    rw [heq]
-    exact measurableSet_eq_fun (measurable_pi_apply s(x, y)) measurable_const
-  · have heq : {omega : ConfigSpace (Sym2 V) |
-        (P.openSubgraph omega).Adj x y} = ∅ := by
-      ext omega
-      simp [hxy]
-    rw [heq]
-    exact MeasurableSet.empty
-
 /-- The event that `x` is a trifurcation is measurable. -/
 lemma PeriodicGraph.measurableSet_isTrifurcation
     (P : PeriodicGraph V) (x : V) :

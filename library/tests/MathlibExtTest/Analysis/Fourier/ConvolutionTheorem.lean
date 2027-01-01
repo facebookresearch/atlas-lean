@@ -21,7 +21,7 @@ example {f g : ℝ → ℂ} (hf : Integrable f) (hg : Integrable g) (w : ℝ) :
         (f ⋆[ContinuousLinearMap.lsmul ℂ ℂ, volume] g) w =
       Fourier.fourierIntegral Real.fourierChar volume f w *
         Fourier.fourierIntegral Real.fourierChar volume g w := by
-  exact convolution_theorem Real.continuous_fourierChar
+  exact convolution_theorem Real.continuous_fourierChar.stronglyMeasurable
     (fun a => measurePreserving_add_left volume a) hf hg w
 
 end MetaMathlibExt

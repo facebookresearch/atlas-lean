@@ -22,9 +22,10 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 Let G be a monoid with a topology and measurable structure, μ a measure on G, A a nonunital
 complex C-star algebra and α a point-norm action of G on A. For a compactly supported
 continuous coefficient f:G→A, write q(f)=∫ s, ‖f(s)‖ ∂μ. This gauge is nonnegative and
-satisfies q(c•f)=‖c‖q(f) and q(-f)=q(f). If G has its Borel measurable structure and μ is
-finite on compact sets, then q(f+h)≤q(f)+q(h), so q is a complex seminorm on the coefficient
-core. When the integrand is not integrable, the real Bochner integral has value zero.
+satisfies q(c•f)=‖c‖q(f) and q(-f)=q(f). If open sets of G are measurable and μ is finite
+on compact sets, then q(f+h)≤q(f)+q(h), so q is a complex seminorm on the coefficient core;
+the Borel measurable structure is a special case. When the integrand is not integrable, the
+real Bochner integral has value zero.
 -/
 
 @[expose] public section
@@ -101,13 +102,14 @@ the gauge: q(-f)=q(f).
 theorem l1Gauge_neg (f : Carrier μ α) : l1Gauge μ α (-f) = l1Gauge μ α f := by
   rw [← neg_one_smul ℂ f, l1Gauge_smul, norm_neg, norm_one, one_mul]
 
-variable [BorelSpace G] [IsFiniteMeasureOnCompacts μ]
+variable [OpensMeasurableSpace G] [IsFiniteMeasureOnCompacts μ]
 
 omit [Monoid G] in
 /-- **Integrability of the compact coefficient norm.**
 
-Let G be a topological space with its Borel measurable structure, μ a measure finite on
-compact sets and A a nonunital complex C-star algebra. For every compactly supported
+Let G be a topological space with a measurable structure in which open sets are measurable
+(for instance the Borel one), μ a measure finite on compact sets and A a nonunital complex
+C-star algebra. For every compactly supported
 continuous f:G→A, the real-valued function s↦‖f(s)‖ is μ-integrable.
 -/
 private theorem l1NormIntegrable (f : C_c(G, A)) :
@@ -118,7 +120,8 @@ private theorem l1NormIntegrable (f : C_c(G, A)) :
 
 /-- **Triangle inequality for the L¹ gauge.**
 
-Let G be a monoid with a Borel topology, μ a measure finite on compact sets, A a nonunital
+Let G be a monoid with a topology and a measurable structure in which open sets are
+measurable (for instance the Borel one), μ a measure finite on compact sets, A a nonunital
 complex C-star algebra and α a point-norm action of G on A. For a compactly supported
 continuous coefficient f:G→A, write q(f)=∫ s, ‖f(s)‖ ∂μ. For core coefficients f,h,
 q(f+h)≤q(f)+q(h).
@@ -138,7 +141,8 @@ theorem l1Gauge_add_le (f g : Carrier μ α) :
 
 /-- **Complex L¹ seminorm on the coefficient core.**
 
-Let G be a monoid with a Borel topology, μ a measure finite on compact sets, A a nonunital
+Let G be a monoid with a topology and a measurable structure in which open sets are
+measurable (for instance the Borel one), μ a measure finite on compact sets, A a nonunital
 complex C-star algebra and α a point-norm action of G on A. The complex seminorm l1Seminorm μ
 α on Carrier μ α has value q(f)=∫ s, ‖f(s)‖ ∂μ for each compactly supported continuous
 coefficient f.
@@ -148,7 +152,8 @@ def l1Seminorm : Seminorm ℂ (Carrier μ α) :=
 
 /-- **Value of the complex L¹ seminorm.**
 
-Let G be a monoid with a Borel topology, μ a measure finite on compact sets, A a nonunital
+Let G be a monoid with a topology and a measurable structure in which open sets are
+measurable (for instance the Borel one), μ a measure finite on compact sets, A a nonunital
 complex C-star algebra and α a point-norm action of G on A. For every f∈Carrier μ α,
 l1Seminorm μ α f=l1Gauge μ α f=∫ s, ‖f(s)‖ ∂μ.
 -/

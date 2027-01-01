@@ -14,6 +14,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.Complex.RectilinearCycle
 
 /-!
 # Rectangular plastic section
@@ -119,15 +120,6 @@ as an oriented interval integral. It is `0` when the integrand is not integrable
 noncomputable def sectionMoment (b h : ℝ) (σ : ℝ → ℝ) : ℝ :=
   ∫ y in (-h / 2)..(h / 2), y * (b * σ y)
 
-private lemma integral_odd_zero (g : ℝ → ℝ) (a : ℝ) (hg : ∀ x, g (-x) = -g x) :
-    ∫ x in (-a)..a, g x = 0 := by
-  have hcomp : (∫ x in (-a)..a, g (-x)) = ∫ x in (-a)..a, g x := by
-    rw [intervalIntegral.integral_comp_neg, neg_neg]
-  have hneg : (∫ x in (-a)..a, g (-x)) = -(∫ x in (-a)..a, g x) := by
-    rw [← intervalIntegral.integral_neg]
-    exact intervalIntegral.integral_congr (fun x _ => hg x)
-  linarith
-
 /-- The elastic first-yield state carries no axial force: the linear
 distribution is odd in `y`, so its resultant over the symmetric section
 vanishes, consistent with pure bending about the mid-depth axis. Holds for
@@ -178,7 +170,7 @@ lemma sectionForce_fullyPlasticStress (b h σy : ℝ) :
   rw [intervalIntegral.integral_congr_ae hae]
   have hbd : (-h / 2 : ℝ) = -(h / 2) := by ring
   rw [hbd]
-  exact integral_odd_zero _ _ hodd
+  exact Complex.odd_integral_eq_zero hodd (h / 2)
 
 /-- Elastic first-yield moment of the rectangular section:
 `∫ y in (-h / 2)..(h / 2), y * (b * (σy * (2 * y / h))) = σy * b * h ^ 2 / 6`,

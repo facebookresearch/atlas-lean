@@ -109,7 +109,7 @@ private theorem finrank_standard {k : Type*} [Field k] {n r : ℕ}
   exact Module.finrank_eq_nat_card_basis (basisRestrictSupport k S)
 
 
-private theorem finite_leading_cover {k : Type*} [Field k] {n : ℕ}
+private theorem finite_leading_cover {k : Type*} [CommSemiring k] {n : ℕ}
     (m : MonomialOrder (Fin n)) (I : Ideal (MvPolynomial (Fin n) k)) :
     ∃ s : Finset (Fin n →₀ ℕ),
       (∀ d ∈ s, ∃ p ∈ I, p ≠ 0 ∧ m.degree p = d) ∧

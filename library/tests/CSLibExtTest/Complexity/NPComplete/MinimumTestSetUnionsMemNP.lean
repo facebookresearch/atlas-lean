@@ -48,6 +48,10 @@ example : check (three 2) ([3, 1, 0, 2], rows, [[true, true, false], [true, fals
 example : check (three 1) ([0, 1, 2, 3], rows, [[true, true, false], [true, false, true]]) =
     false := by decide
 
+-- The first two masks separate every pair, but the third has only one bit for three tests.
+example : check (three 3) ([0, 1, 2, 3], rows,
+    [[true, true, false], [true, false, true], [true]]) = false := by decide
+
 -- One union leaves the pair `2, 3` together.
 example : check (three 2) ([0, 1, 2, 3], rows, [[true, true, false]]) = false := by decide
 
@@ -63,12 +67,16 @@ example : check (three 2) ([0, 1, 2, 3], [[true, true, false], [false, true, fal
 example : check ((2, [[0, 1], [1, 0]], 1) : MinimumTestSetInstance)
     ([0, 1], [[true, true], [true, true]], [[true, false]]) = false := by decide
 
--- The verifier on encodings.
-example : verify (bitEncode (three 2), bitEncode (([0, 1, 2, 3], rows,
+-- Decode the pair and run `check` as in `mem_NP_of_polyRaw`.
+private def checkEncoded (p : List Bool × List Bool) : Bool :=
+  (bitDecode (α := MinimumTestSetInstance × Certificate) (delimit p.1 ++ p.2)).elim false
+    fun z => check z.1 z.2
+
+example : checkEncoded (bitEncode (three 2), bitEncode (([0, 1, 2, 3], rows,
     [[true, true, false], [true, false, true]]) : Certificate)) = true := by
   decide +kernel
 
-example : verify (bitEncode (three 1), bitEncode (([0, 1, 2, 3], rows,
+example : checkEncoded (bitEncode (three 1), bitEncode (([0, 1, 2, 3], rows,
     [[true, true, false], [true, false, true]]) : Certificate)) = false := by
   decide +kernel
 
@@ -85,13 +93,13 @@ private abbrev certWith (elems : List Bool) : List Bool :=
     List (List Bool) × List (List Bool))
 
 -- The element `2` written as `[false]` is accepted.
-example : verify (bitEncode twoTests,
+example : checkEncoded (bitEncode twoTests,
     certWith (delimit [] ++ delimit [true] ++ delimit [false])) = true := by
   decide +kernel
 
 -- The element `2` written both as `[false, true]` and as `[false]` counts as a repetition, so the
 -- list, which misses `1`, is rejected.
-example : verify (bitEncode twoTests,
+example : checkEncoded (bitEncode twoTests,
     certWith (delimit [] ++ delimit [false, true] ++ delimit [false])) = false := by
   decide +kernel
 

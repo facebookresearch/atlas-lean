@@ -16,11 +16,10 @@ In the range $p>n$, not every member of $W^{1,p}_0(B)$ can be approximated in th
 
 ## Proof depends on
 
-- [Capacity-zero removability for zero boundary values](capacity-zero-removability-for-zero-boundary-values.md): applies to the relatively closed, Lebesgue-null singleton in the ball.
-
-## Expansion
-
-Supply the subcritical, critical and supercritical singleton capacity results from Remark 4.12(2), Remark 4.13 and Lemma 4.14 (pp. 99–101) used in Example 4.39.
+- [Capacity-zero removability for zero boundary values](capacity-zero-removability-for-zero-boundary-values.md): deleting a relatively closed Lebesgue-null set preserves the zero-boundary space exactly when the set has zero Sobolev $p$-capacity.
+- [Power bound for the Sobolev capacity of a ball](../inhomogeneous-sobolev-capacity-balls-and-points/power-bound-for-the-sobolev-capacity-of-a-ball.md): singletons have zero Sobolev $p$-capacity for $1<p<n$.
+- [Logarithmic bound for the critical Sobolev capacity of a ball](../inhomogeneous-sobolev-capacity-balls-and-points/logarithmic-bound-for-the-critical-sobolev-capacity-of-a-ball.md): singletons have zero Sobolev $n$-capacity for $p=n\ge 2$.
+- [Positive point capacity for Sobolev exponents above the dimension](../inhomogeneous-sobolev-capacity-balls-and-points/positive-sobolev-capacity-of-a-point-above-the-dimension.md): singletons have positive Sobolev $p$-capacity for $p>n$.
 
 ## Sources
 

@@ -1,7 +1,9 @@
 # Entire solutions of the Fermat cubic are constant
 
-Let $f$ and $g$ be entire functions
-with $f(z)^3 + g(z)^3 = 1$ for every $z \in \mathbb{C}$. Then $f$ and $g$ are constant.
+Let $f$ be an entire function and
+$g$ a continuous function on $\mathbb{C}$ with $f(z)^3 + g(z)^3 = 1$ for every
+$z \in \mathbb{C}$. Then $f$ and $g$ are constant. The source's statement, with $f$ and $g$ both
+entire, is the special case.
 
 ## Sources
 

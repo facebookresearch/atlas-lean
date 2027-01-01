@@ -15,15 +15,11 @@ The order $k$ refers to the formal derivative of $u$, not to the derivative of $
 
 ## Proof depends on
 
-- [Primitive cosine factors of the polynomial Pell sequence](cosine-factors.md)
+- [Primitive cosine factors of the polynomial Pell sequence](new-pell-part-and-divisor-product.md)
 - [Different Pell indices select disjoint root sets](distinct-new-fibers.md)
 - [Double root criterion in divisibility form](../sq-dvd-iff-eval-and-derivative-eval-eq-z.md)
-
-The double-root test identifies a repeated zero; for its exact order one also needs that differentiation lowers a positive vanishing order by one in characteristic zero.
-
-## Expansion
-
-Compare the order of the unique vanishing fiber factor with the derivative order over $\mathbb C$ in Kalaydzhieva, §2.2, p. 9, after Corollary 2.4.
+- [The factor theorem for a linear polynomial](../../../polynomials/univariate-polynomial-arithmetic/factor-theorem.md)
+- [Root multiplicity after formal differentiation](../root-multiplicity-after-formal-differentiation.md)
 
 ## Related results
 
@@ -31,4 +27,5 @@ Compare the order of the unique vanishing fiber factor with the derivative order
 
 ## Sources
 
-- Nikoleta Kalaydzhieva, [*Properties of solutions to Pell’s equation over the polynomial ring*](https://arxiv.org/pdf/2101.12180v1), Proc. Amer. Math. Soc. 150 (2022), 3771–3785; arXiv:2101.12180v1, §2.2, proof of Theorem 2.3 and the multiplicity paragraph following the proof of Corollary 2.4, pp. 8–9.
+- Nikoleta Kalaydzhieva, [*Properties of solutions to Pell’s equation over the polynomial ring*](https://arxiv.org/pdf/2101.12180v1), arXiv:2101.12180v1, §2.2, proof of Theorem 2.3 and the multiplicity paragraph following the proof of Corollary 2.4, pp. 8–9.
+- Nikoleta Kalaydzhieva, [*Properties of solutions to Pell’s equation over the polynomial ring*](https://doi.org/10.1090/proc/15994), Proc. Amer. Math. Soc. 150 (2022), no. 9, pp. 3771–3785 (not read; unverified).

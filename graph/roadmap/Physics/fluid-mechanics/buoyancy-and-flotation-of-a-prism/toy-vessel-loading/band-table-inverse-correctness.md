@@ -35,4 +35,4 @@ In the two-band example, a draft of 4 cm gives $400\times2+800\times2=2400$ cm³
 ## Sources
 
 - G. Strang and E. Herman, *Calculus Volume 2*, [§2.2, “Determining Volumes by Slicing,” volume as the integral of cross-sectional area](https://openstax.org/books/calculus-volume-2/pages/2-2-determining-volumes-by-slicing), and *Calculus Volume 1*, [§5.2, definition of the definite integral by Riemann sums and Eq. (5.14), splitting a definite integral](https://openstax.org/books/calculus-volume-1/pages/5-2-the-definite-integral). Applying those formulas to constant-area bands yields the expression on each segment.
-- T. Driscoll and R. Braun, *Fundamentals of Numerical Computation*, [§5.2, Eq. (5.2.1), the line segment between consecutive tabulated points](https://fncbook.com/pwlin/). Positive band areas make its coordinate swap single-valued here.
+- T. Driscoll and R. Braun, *Fundamentals of Numerical Computation*, §5.2, Eq. (5.2.1), the line segment between consecutive tabulated points. Positive band areas make its coordinate swap single-valued here.

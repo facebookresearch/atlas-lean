@@ -10,20 +10,34 @@ Let $E$ be an elliptic curve over a field $k$ and let $G\subseteq E(\bar k)$ be 
 
 The curve $E'$, well defined up to isomorphism, is written $E/G$. The isogeny $\varphi$ itself is not unique: $-\varphi=[-1]\circ\varphi$ has the same kernel, and more generally $\iota\circ\varphi$ does for every [automorphism](../endomorphism-rings-and-complex-multiplication/automorphism-group-of-an-elliptic-curve.md) $\iota$ of $E'$, that is, every isomorphism $E'\to E'$ fixing the origin.
 
+## Remarks
+
+Item 2 follows Sutherland, Theorem 5.11, which states uniqueness up to an isomorphism of the target. Galbraith, Theorem 9.6.19, gives existence and says the isogeny is not necessarily unique, and his Exercise 9.6.20 discusses how non-uniqueness arises; De Feo, Proposition 25, states uniqueness without the qualification.
+
 ## Depends on
 
+- [Geometric points of a Weierstrass curve](../../torsion-and-galois-representations/point-top-rep/galois-points.md), for the group $E(\bar k)$ and its $\operatorname{Gal}(\bar k/k)$-action
+- [Subgroup](../../../../GroupTheory/group-basics/subgroup.md), in additive notation, for $G\le E(\bar k)$
+- [Perfect field](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/perfect-field.md), for the hypothesis on $k$ in item 3
+- [Composition of isogenies](comp.md), for $\iota\circ\varphi$ in item 2
 - [Isogeny of elliptic curves](isogeny-of-elliptic-curves.md)
 - [Automorphism groups of elliptic curves](../endomorphism-rings-and-complex-multiplication/automorphism-group-of-an-elliptic-curve.md)
 
 ## Proof depends on
 
-- [The kernel of a nonzero isogeny has order its separable degree](kernel-order-equals-separable-degree.md)
+- [Translations as automorphisms of the function field](../function-field-pullbacks-on-a-weierstrass-curve/trans-equiv-hom.md), for the faithful action of $G$ on $\bar k(E)$ by pullback
+- [Fixed subfield of a monoid action](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md), for the invariant field $\bar k(E)^G$
+- [Artin's degree formula for a fixed field](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/artin-fixed-field-degree.md), for $[\bar k(E):\bar k(E)^G]=\#G$
+- [Quotients of schemes by finite locally free equivalence relations](../../../schemes-and-morphisms/quotients-by-finite-locally-free-relations/exists-quotient-of-finite-locally-free-e.md), for the quotient and its kernel pair when each orbit lies in an affine open
+- [The kernel of a nonzero isogeny has order its separable degree](kernel-order-equals-separable-degree.md), for $\deg\varphi=\#\ker\varphi$ in item 1
+- [Factorization through a separable isogeny](factorization-through-a-separable-isogeny.md), for unique factorization in the equal-kernel case of item 2
 
 ## Expansion
 
-The translations $\tau_P\colon Q\mapsto Q+P$ for $P\in G$ form a finite group of automorphisms of the curve $E$, and the quotient curve $E/G$ comes from the fixed field $\bar k(E)^G$. The quotient map is separable and unramified, so by the Hurwitz genus formula $E/G$ has genus $1$; with the image of $O$ as origin it is an elliptic curve, and the quotient map is an isogeny with kernel the orbit of $O$, namely $G$. Its degree is $\#G$ by the kernel count. For uniqueness, a separable $\psi$ with kernel $G$ has $\psi^*\bar k(E'')$ inside $\bar k(E)^G$ of the same index $\#G$, so the two fields agree; $\iota$ is unique because $\varphi$ is surjective. Vélu's formulas give an explicit construction, which also proves item 3. A good expansion adds pages for the quotient of a curve by a finite group of automorphisms and for the Hurwitz genus formula.
-
-Item 2 follows Sutherland, Theorem 5.11, which states uniqueness up to an isomorphism of the target. Galbraith, Theorem 9.6.19, gives existence and says the isogeny is not necessarily unique, and his Exercise 9.6.20 discusses how non-uniqueness arises; De Feo, Proposition 25, states uniqueness without the qualification.
+- The free action of $G$ by translations on the curve $E_{\bar k}$.
+- The quotient theorem for a finite group acting freely on a smooth projective curve over $\bar k$: a smooth projective quotient with invariant function field and a finite étale projection whose fibres are the orbits.
+- The Riemann–Hurwitz formula for finite étale covers of smooth projective curves.
+- Descent of the quotient curve and map to a perfect field $k$ for a Galois-stable group of translations.
 
 ## Sources
 

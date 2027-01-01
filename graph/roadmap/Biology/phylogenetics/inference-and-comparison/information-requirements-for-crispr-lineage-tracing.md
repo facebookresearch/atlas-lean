@@ -14,6 +14,10 @@ Wang, Zhang, Khodaverdian and Yosef prove (Theorem 1 and Corollary 1) that, for 
 
 This page records a research direction and asserts no theorem or present-status certification.
 
+## Depends on
+
+- [Shared-mutation triplet oracle and logarithmic site complexity under the mutation and dropout model](../splits-and-quartets/exact-recovery-of-crispr-lineage-trees/shared-mutation-triplet-oracle-and-logarithmic-site-complexity.md)
+
 ## Sources
 
 - R. Wang, R. Zhang, A. Khodaverdian and N. Yosef, "Theoretical guarantees for phylogeny inference from single-cell lineage tracing", Proceedings of the National Academy of Sciences USA 120 (2023), e2203352120, Theorems 1 and 2 and Corollary 1. <https://doi.org/10.1073/pnas.2203352120>

@@ -54,7 +54,7 @@ private lemma box_card_bounds (d n : ℕ) (hd : 1 ≤ d) :
       Nat.pow_le_pow_right (by omega) hd
     simp only [pow_one] at h
     exact (show n ≤ 2 * n + 1 by omega).trans h
-  · rw [ecz_boxVerts_card, EdgeCount.boxGraph_edgeCard d n hd]
+  · rw [ecz_boxVerts_card, EdgeCount.boxGraph_edgeCard d n]
     have hpow : (2 * n + 1) ^ d = (2 * n + 1) * (2 * n + 1) ^ (d - 1) := by
       rw [← pow_succ']
       congr 1

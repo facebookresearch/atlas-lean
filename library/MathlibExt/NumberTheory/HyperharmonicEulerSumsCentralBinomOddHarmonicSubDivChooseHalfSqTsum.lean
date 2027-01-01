@@ -137,7 +137,10 @@ private lemma realBeta_integrable (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
         (t : ℂ) ^ ((a : ℂ) - 1) * (1 - (t : ℂ)) ^ ((b : ℂ) - 1)) :=
     (ae_restrict_mem (μ := volume) measurableSet_Ioo).mono (realBeta_cast a b)
   simpa only [IntegrableOn, RCLike.re_eq_complex_re, Complex.ofReal_re] using (h.congr he.symm).re
-private lemma realBeta_integral (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+
+/-- For positive real $a,b$, the integral of $t^{a-1}(1-t)^{b-1}$ over $(0,1)$ equals
+$\Gamma(a)\Gamma(b)/\Gamma(a+b)$. -/
+public lemma realBeta_integral (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     ∫ t in Ioo (0 : ℝ) 1, t ^ (a - 1) * (1 - t) ^ (b - 1) = realBeta a b := by
   apply Complex.ofReal_injective
   have h := Complex.betaIntegral_eq_Gamma_mul_div (a : ℂ) (b : ℂ) ha hb
@@ -195,8 +198,13 @@ public lemma multichoose_beta_hasSum (r a : ℝ) (hr : 0 < r) (hr1 : r < 1) (ha 
     integral_rpow (Or.inl (by linarith : -1 < (n : ℝ) + a - 1)), sub_add_cancel,
     Real.one_rpow, Real.zero_rpow hn.ne', sub_zero, div_eq_mul_inv, one_div]
 
-private noncomputable def realPsi (a : ℝ) : ℝ := deriv Real.Gamma a / Real.Gamma a
-private lemma realBeta_derivative (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+/-- For real $a$, the logarithmic derivative $\Gamma'(a)/\Gamma(a)$, with value zero
+at the poles of the real Gamma function. -/
+@[expose] public noncomputable def realPsi (a : ℝ) : ℝ := deriv Real.Gamma a / Real.Gamma a
+
+/-- At positive real $a,b$, the derivative of $x\mapsto B(x,b)$ at $a$ is
+$B(a,b)(\psi(a)-\psi(a+b))$, where $\psi=\Gamma'/\Gamma$. -/
+public lemma realBeta_derivative (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     HasDerivAt (fun x => realBeta x b) (realBeta a b * (realPsi a - realPsi (a + b))) a := by
   have hGa := (Real.hasDerivAt_Gamma_of_pos ha).differentiableAt.hasDerivAt
   have hGab := ((Real.hasDerivAt_Gamma_of_pos (add_pos ha hb)).differentiableAt.hasDerivAt).comp
@@ -246,7 +254,10 @@ private lemma multichoose_half_sq_tsum (r : ℝ) (hr : 0 < r) (hr1 : r < 1) :
   have hv := (hd.congr_of_eventuallyEq he.symm).unique
     (realBeta_derivative (1 / 2) (1 - r) (by norm_num) (by linarith))
   simpa only [g', tsum_neg, neg_eq_iff_eq_neg] using hv
-private lemma realPsi_complex (a : ℝ) (ha : 0 < a) :
+
+/-- For positive real $a$, the complex digamma function at $a$ equals the real
+logarithmic derivative of Gamma at $a$, viewed in $\mathbb C$. -/
+public lemma realPsi_complex (a : ℝ) (ha : 0 < a) :
     Complex.digamma (a : ℂ) = (realPsi a : ℂ) :=
   Complex.digamma_ofReal_of_pos a ha
 private lemma realPsi_differentiable (a : ℝ) (ha : 0 < a) :
@@ -384,7 +395,10 @@ private lemma base_odd_multichoose_hasSum :
     rw [hv]
     ring
   simpa only [g', hval] using hsum.hasSum
-private lemma multichoose_eq_hyperharmonic (r : ℝ) (n : ℕ) :
+
+/-- For real $r$ and natural $n$, the multichoose coefficient $\binom{r+n-1}{n}$ viewed
+in $\mathbb C$ equals the generalized hyperharmonic number $H_n^{[r]}(0)$. -/
+public lemma multichoose_eq_hyperharmonic (r : ℝ) (n : ℕ) :
     ((Ring.multichoose r n : ℝ) : ℂ) = generalizedHyperharmonic n 0 (r : ℂ) := by
   rw [multichoose_product, generalizedHyperharmonic]
   simp only [Nat.zero_le, ↓reduceIte, Nat.sub_zero,

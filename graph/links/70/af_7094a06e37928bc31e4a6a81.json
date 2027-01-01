@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/quantifier-instantiation/essentially-uninterpreted-clauses/stratified-set-constraints.md"}], "id": "af_7094a06e37928bc31e4a6a81", "object": [{"location": {"declaration": "Cslib.Logic.EssentiallyUninterpreted.IsStratified"}}]}

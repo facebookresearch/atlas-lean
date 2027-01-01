@@ -1,5 +1,7 @@
 # Residues
 
+
+- [Contour integrals with exponential numerators](contour-integrals-with-exponential-numerators/README.md)
 ## Linearity and basic values
 
 - [The residue is additive](residue-add.md)
@@ -20,6 +22,7 @@
 ## Residues at poles
 
 - [Residue at a removable singularity and at a pole of order $n$](residue-at-a-removable-singularity-or-a-pole.md)
+- [Residue at a simple pole as a limit](residue-at-a-simple-pole.md)
 - [Residue of $f/g$ at a simple zero of $g$](residue-of-a-quotient-at-a-simple-zero.md)
 
 ## Harmonic functions on a punctured disc

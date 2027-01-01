@@ -16,9 +16,17 @@ public import MathlibExt.Computability.Complexity
 /-!
 # MINIMUM COMPLETE RESEARCH PROGRAM: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.MinimumCompleteResearchProgramWanted` use, moved here unchanged so
-that their proofs can import them.
+The definitions that both halves of the NP-completeness proof use: membership in NP, proved in
+`CSLibExt.Complexity.NPComplete.MinimumCompleteResearchProgramMemNP`, and the reduction from
+VERTEX COVER, proved in
+`CSLibExt.Complexity.NPComplete.MinimumCompleteResearchProgramHardness`.
+
+INSTANCE: a set `X` of open problems, a partial order `<` on `X`, and a bound `B`.
+QUESTION: is there a subset `X' ⊆ X` with `|X'| ≤ B` and a complexity classification function
+`c : X' → {EASY, HARD}` that would resolve all the open problems, i.e., such that `c` can be
+extended to a well-defined total function on `X` by applying the rules
+(a) `x < y` and `c(x) = HARD` implies `c(y) = HARD`, and
+(b) `x < y` and `c(y) = EASY` implies `c(x) = EASY`?
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 4 (1983), 189-203,

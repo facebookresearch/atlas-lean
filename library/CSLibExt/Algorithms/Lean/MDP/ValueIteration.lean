@@ -281,8 +281,9 @@ theorem abs_policyBellman_sub_le (hM : M.Stochastic) (hγ : 0 ≤ γ) (π : S �
 
 variable {M : MDP S A ℝ} {γ : ℝ}
 
-/-- A pointwise `γ`-contraction in absolute value is `ContractingWith γ` in the sup metric. -/
-private theorem contractingWith_of_abs_le {T : (S → ℝ) → S → ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
+-- A pointwise `γ`-contraction in absolute value is `ContractingWith γ` in the sup metric. Public,
+-- for other operators on value functions.
+theorem contractingWith_of_abs_le {T : (S → ℝ) → S → ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
     (hT : ∀ (V W : S → ℝ) (d : ℝ), (∀ s, |V s - W s| ≤ d) → ∀ s, |T V s - T W s| ≤ γ * d) :
     ContractingWith γ.toNNReal T := by
   refine ⟨Real.toNNReal_lt_one.2 hγ1, LipschitzWith.of_dist_le_mul fun V W => ?_⟩

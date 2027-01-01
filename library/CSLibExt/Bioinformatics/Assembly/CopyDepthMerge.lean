@@ -205,31 +205,13 @@ private theorem gather_spec {n : ℕ} (a : Labels n) (ns : List (Fin n)) (xs : L
     gather a ns = some xs ↔ (∀ j ∈ ns, (a.get j).isSome = true) ∧
       xs = ns.flatMap (fun j => (a.get j).getD []) := by
   induction ns generalizing xs with
-  | nil =>
-    simp only [gather, List.not_mem_nil, IsEmpty.forall_iff, implies_true, true_and,
-      List.flatMap_nil, Option.some.injEq]
-    exact eq_comm
+  | nil => simp [gather]
   | cons j js ih =>
     cases hj : a.get j with
     | none => simp [gather, hj]
     | some front =>
-      simp only [List.forall_mem_cons, hj, Option.isSome_some, true_and, List.flatMap_cons,
-        Option.getD_some]
-      cases ht : gather a js with
-      | none =>
-        have hn : ¬∀ i ∈ js, (a.get i).isSome = true := by
-          intro h
-          have hs := (ih (js.flatMap fun i => (a.get i).getD [])).2 ⟨h, rfl⟩
-          simp [ht] at hs
-        simp only [gather, hj, ht]
-        change none = some xs ↔ _
-        simp [hn]
-      | some tail =>
-        obtain ⟨hl, he⟩ := (ih tail).1 ht
-        simp only [gather, hj, ht]
-        change some (front ++ tail) = some xs ↔ _
-        simp only [Option.some.injEq, he]
-        exact ⟨fun h => ⟨hl, h.symm⟩, fun h => h.2.symm⟩
+      simp [gather, hj, Option.bind_eq_some_iff, ih, and_assoc, exists_and_left,
+        eq_comm (a := xs)]
 
 /-- A slot returns a choice exactly when its target is not assigned, its oriented exclusive
 source list is nonempty and assigned, and its actual concatenated source depths meet the guarded
@@ -246,52 +228,16 @@ theorem candidate_eq_some_iff {n : ℕ} (g : Input n) (margin : ℚ) (a : Labels
       c.target = i ∧ c.side = side ∧
       c.pieces = (sources g i side).flatMap (fun j => (a.get j).getD []) ∧
       c.error = |c.pieces.sum - g.depth i| / g.depth i := by
-  cases c with
-  | mk t e ps err =>
-    cases hi : a.get i with
-    | some l => simp [candidate, hi]
-    | none =>
-      cases hn : sources g i side with
-      | nil => simp [candidate, hi, hn]
-      | cons j js =>
-        cases hx : gather a (j :: js) with
-        | none =>
-          have hnone : ¬∀ x ∈ j :: js, (a.get x).isSome = true := by
-            intro h
-            have hh := (gather_spec a (j :: js) _).2 ⟨h, rfl⟩
-            simp [hx] at hh
-          simp only [candidate, hi, hn, Option.isSome_none, List.isEmpty_cons, Bool.or_false,
-            Bool.false_eq_true, ↓reduceIte, hx]
-          change none = some (⟨t, e, ps, err⟩ : Choice n) ↔ _
-          simp only [reduceCtorEq, hnone, false_and, and_false]
-        | some xs =>
-          obtain ⟨hm, he⟩ := (gather_spec a (j :: js) xs).1 hx
-          simp only [candidate, hi, hn, Option.isSome_none, List.isEmpty_cons, Bool.or_false,
-            Bool.false_eq_true, ↓reduceIte, hx]
-          let errX := |xs.sum - g.depth i| / g.depth i
-          let good := 0 < g.depth i ∧ 0 < xs.sum ∧ errX < margin
-          change (if good then some (⟨i, side, xs, errX⟩ : Choice n) else none) =
-            some ⟨t, e, ps, err⟩ ↔ _
-          by_cases H : good
-          · rw [ite_eq_left H]
-            constructor
-            · simp only [Option.some.injEq, Choice.mk.injEq]
-              rintro ⟨rfl, rfl, rfl, rfl⟩
-              exact ⟨True.intro, List.cons_ne_nil _ _, hm, H.1, H.2.1, H.2.2, rfl, rfl, he, rfl⟩
-            · rintro ⟨-, -, -, -, -, -, rfl, rfl, hps, herr⟩
-              rw [← he] at hps
-              subst ps
-              exact congrArg some (congrArg (Choice.mk t e xs) herr.symm)
-          · rw [ite_eq_right H]
-            constructor
-            · simp
-            · rintro ⟨-, -, -, hd, hs, hmarg, -, -, hps, herr⟩
-              rw [← he] at hps
-              subst ps
-              have hh : errX < margin := by
-                change |xs.sum - g.depth i| / g.depth i < margin
-                rwa [← herr]
-              exact (H ⟨hd, hs, hh⟩).elim
+  simp only [candidate, Option.ite_none_left_eq_some, Bool.or_eq_true, not_or,
+    Option.not_isSome_iff_eq_none, List.isEmpty_iff, Option.bind_eq_bind,
+    Option.bind_eq_some_iff, gather_spec, Option.ite_none_right_eq_some, Option.some.injEq]
+  constructor
+  · rintro ⟨⟨hi, hn⟩, xs, ⟨ha, hp⟩, ⟨hd, hs, hm⟩, rfl⟩
+    exact ⟨hi, hn, ha, hd, hs, hm, rfl, rfl, hp, rfl⟩
+  · rintro ⟨hi, hn, ha, hd, hs, hm, ht, hside, hp, herr⟩
+    refine ⟨⟨hi, hn⟩, c.pieces, ⟨ha, hp⟩, ⟨hd, hs, ?_⟩, ?_⟩
+    · rwa [← herr]
+    · rw [← herr, ← ht, ← hside]
 
 private theorem firstLeast_none {α : Type*} (score : α → ℚ) (xs : List α) :
     firstLeast score xs = none ↔ xs = [] := by
@@ -381,11 +327,6 @@ private theorem choose_target_unassigned {n : ℕ} {g : Input n} {margin : ℚ} 
     {c : Choice n} (h : choose g margin a = some c) : a.get c.target = none :=
   ((candidate_eq_some_iff g margin a c.target c.side c).1 (choose_candidate h)).1
 
-private lemma sum_scale (r : ℚ) (xs : List ℚ) : (xs.map (r * ·)).sum = r * xs.sum := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih => simp [ih, mul_add]
-
 /-- With positive target depth and source sum, rescaling preserves the number of entries and
 makes their sum exactly the target depth. It puts entries in descending order and preserves
 strict positivity whenever the source entries are positive.
@@ -399,10 +340,10 @@ theorem rescale_spec (d : ℚ) (xs : List ℚ) (hd : 0 < d) (hs : 0 < xs.sum) :
   let ys := xs.map ((d / xs.sum) * ·)
   have hperm : (rescale d xs).Perm ys := List.mergeSort_perm _ _
   refine ⟨hperm.length_eq.trans (List.length_map _), ?_, ?_, ?_⟩
-  · rw [hperm.sum_eq]
-    change (xs.map ((d / xs.sum) * ·)).sum = d
-    rw [sum_scale]
-    exact div_mul_cancel₀ d hs.ne'
+  · calc
+      _ = ys.sum := hperm.sum_eq
+      _ = (d / xs.sum) * xs.sum := xs.sum_hom (AddMonoidHom.mulLeft (d / xs.sum))
+      _ = d := div_mul_cancel₀ d hs.ne'
   · unfold rescale
     exact List.pairwise_mergeSort' _ _
   · intro hp y hym

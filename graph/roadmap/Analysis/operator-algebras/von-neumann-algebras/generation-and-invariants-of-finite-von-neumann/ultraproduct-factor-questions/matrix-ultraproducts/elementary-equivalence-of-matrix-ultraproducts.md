@@ -19,10 +19,12 @@ The ultrafilters on $\mathbb N$ are nonprincipal, per the survey’s opening con
 ## Proof depends on
 
 No solution is assumed by this question node. A selected resolution must supply its own proof prerequisites.
+- [Continuum many distinct theories of tracial matrix ultraproducts](continuum-many-distinct-tracial-matrix-ultraproduct-theories.md)
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+For the sequence of all matrix sizes, Alekseev–Thom’s Theorem A (Section 1, p. 1) exhibits a continuum-sized family of pairwise elementarily inequivalent ultraproducts; see [Continuum many distinct theories of tracial matrix ultraproducts](continuum-many-distinct-tracial-matrix-ultraproduct-theories.md). The supporting pages explain how internal diagonal conjugacy and transfer to symmetric groups with the normalized Hamming metric yield this distinction. The result does not give a criterion for when two nonprincipal ultrafilters give the same theory, and it does not address the separate question for $\mathbb{M}_{\mathcal U}$.
 
 ## Sources
 

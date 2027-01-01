@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-cones/sparse-moment-cones/least-squared-distance-semidefinite-constraint.md"}], "id": "af_355f7179157432bfc678b85d", "object": [{"location": {"declaration": "SparseMoment.isLeast_squaredDistance_iff"}}]}

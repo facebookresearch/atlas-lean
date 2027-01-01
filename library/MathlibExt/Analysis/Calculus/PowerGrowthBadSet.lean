@@ -12,12 +12,13 @@ public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
 
 /-!
 # Power-growth exceptional sets
 
-This file proves that the points where a positive monotone smooth real function grows at
-least as fast as a fixed power greater than one form a set of finite Lebesgue measure.
+This file proves that the points where a positive monotone real function grows at least as fast
+as a fixed power greater than one form a set of finite Lebesgue measure.
 -/
 
 @[expose] public section
@@ -34,90 +35,99 @@ $x$, taken to be $0$ where $h$ is not differentiable. -/
 def powerGrowthBadSet (h : ℝ → ℝ) (p x₀ : ℝ) : Set ℝ :=
   {x | x₀ ≤ x ∧ h x ^ p ≤ deriv h x}
 
-/-- **Finite measure of the power-growth exceptional set under positivity, monotonicity and $C^1$
+/-- **Finite measure of the power-growth exceptional set under positivity and monotonicity
 hypotheses.** Let $p > 1$ and $x_0$ be real numbers, and let $h : \mathbb{R} \to \mathbb{R}$ be
-continuously differentiable, with $h(x) > 0$ for all $x \ge x_0$ and $h$ nondecreasing on
-$[x_0, \infty)$. Then the power-growth exceptional set of $h$, the set of $x \ge x_0$ with
-$h(x)^p \le h'(x)$, has finite Lebesgue measure. -/
+nondecreasing on $[x_0, \infty)$ with $h(x_0) > 0$, so that $h(x) > 0$ for all $x \ge x_0$. Then
+the power-growth exceptional set of $h$, the set of $x \ge x_0$ with $h(x)^p \le h'(x)$, has
+finite Lebesgue measure.
+
+No differentiability of $h$ is assumed; $h'(x)$ is taken to be $0$ where $h$ is not
+differentiable. The case of a continuously differentiable $h$ that is positive on all of
+$[x_0, \infty)$ is a special case. -/
 theorem volume_powerGrowthBadSet_lt_top
     (h : ℝ → ℝ) {p x₀ : ℝ} (hp : 1 < p)
-    (hpos : ∀ x, x₀ ≤ x → 0 < h x)
-    (hmono : MonotoneOn h (Ici x₀))
-    (hsmooth : ContDiff ℝ 1 h) :
+    (hpos : 0 < h x₀)
+    (hmono : MonotoneOn h (Ici x₀)) :
     volume (powerGrowthBadSet h p x₀) < ∞ := by
-  let q : ℝ → ℝ := fun x ↦ deriv h x / h x ^ p
+  have hpos_ge : ∀ x, x₀ ≤ x → 0 < h x := fun x hx =>
+    hpos.trans_le (hmono (Set.mem_Ici.mpr le_rfl) hx hx)
   let H : ℝ → ℝ := fun x ↦ h x ^ (1 - p) / (1 - p)
   let C : ℝ := -H x₀
-  have hdiff : Differentiable ℝ h := hsmooth.differentiable (by norm_num)
-  have hderiv_cont : Continuous (deriv h) := hsmooth.continuous_deriv (by norm_num)
-  have hderiv_nonneg {x : ℝ} (hx : x₀ < x) : 0 ≤ deriv h x := by
+  have hdenom : 1 - p < 0 := sub_neg.mpr hp
+  have hHmono : MonotoneOn H (Ici x₀) := by
+    intro x hx y hy hxy
+    have hxpos := hpos_ge x hx
+    have hle : h x ≤ h y := hmono hx hy hxy
+    exact div_le_div_of_nonpos_of_le hdenom.le
+      (Real.rpow_le_rpow_of_nonpos hxpos hle hdenom.le)
+  have hderivH_nonneg {x : ℝ} (hx : x₀ < x) : 0 ≤ deriv H x := by
     have hnhds : Ici x₀ ∈ nhds x :=
       mem_of_superset (Ioi_mem_nhds hx) Ioi_subset_Ici_self
     rw [← derivWithin_of_mem_nhds hnhds]
-    exact hmono.derivWithin_nonneg
-  have hq_continuousOn {b : ℝ} (hxb : x₀ ≤ b) :
-      ContinuousOn q (Icc x₀ b) := by
-    have hhpow : ContinuousOn (fun x ↦ h x ^ p) (Icc x₀ b) :=
-      hsmooth.continuous.continuousOn.rpow_const fun x hx ↦
-        Or.inl (hpos x hx.1).ne'
-    exact hderiv_cont.continuousOn.div hhpow fun x hx ↦
-      (Real.rpow_pos_of_pos (hpos x hx.1) p).ne'
-  have hH_deriv {b : ℝ} (hxb : x₀ ≤ b) :
-      ∀ x ∈ Icc x₀ b, HasDerivAt H (q x) x := by
-    intro x hx
-    have hhx : 0 < h x := hpos x hx.1
-    have hpne : 1 - p ≠ 0 := by linarith
-    have hbase := ((hdiff x).hasDerivAt.rpow_const (p := 1 - p) (Or.inl hhx.ne')).div_const
+    exact hHmono.derivWithin_nonneg
+  have hbad_deriv {x : ℝ} (hx : x ∈ powerGrowthBadSet h p x₀) : 1 ≤ deriv H x := by
+    have hhx : 0 < h x := hpos_ge x hx.1
+    have hrpow_pos : 0 < h x ^ p := Real.rpow_pos_of_pos hhx p
+    have hdpos : 0 < deriv h x := hrpow_pos.trans_le hx.2
+    have hdx : DifferentiableAt ℝ h x := by
+      by_contra hnd
+      rw [deriv_zero_of_not_differentiableAt hnd] at hdpos
+      exact lt_irrefl _ hdpos
+    have hpne : 1 - p ≠ 0 := hdenom.ne
+    have hbase := (hdx.hasDerivAt.rpow_const (p := 1 - p) (Or.inl hhx.ne')).div_const
       (1 - p)
     have hcoeff :
         deriv h x * (1 - p) * h x ^ (1 - p - 1) / (1 - p) =
           deriv h x / h x ^ p := by
-      have hrpow_ne : h x ^ p ≠ 0 := (Real.rpow_pos_of_pos hhx p).ne'
       rw [show 1 - p - 1 = -p by ring, Real.rpow_neg hhx.le]
-      field_simp [hpne, hrpow_ne]
+      field_simp [hpne, hrpow_pos.ne']
     rw [hcoeff] at hbase
-    simpa only [H, q] using hbase
+    have hH : HasDerivAt H (deriv h x / h x ^ p) x := by simpa only [H] using hbase
+    rw [hH.deriv]
+    exact (le_div_iff₀ hrpow_pos).2 (by simpa using hx.2)
   have hfinite_section (b : ℝ) :
       volume (powerGrowthBadSet h p x₀ ∩ Icc x₀ b) ≤ ENNReal.ofReal C := by
     by_cases hxb : x₀ ≤ b
-    · have hqint : IntervalIntegrable q volume x₀ b :=
-        (hq_continuousOn hxb).intervalIntegrable_of_Icc hxb
-      have hqint_Ioc : IntegrableOn q (Ioc x₀ b) volume :=
+    · have hHmono' : MonotoneOn H (uIcc x₀ b) :=
+        hHmono.mono (by rw [uIcc_of_le hxb]; exact Icc_subset_Ici_self)
+      have hqint : IntervalIntegrable (deriv H) volume x₀ b :=
+        hHmono'.intervalIntegrable_deriv
+      have hqint_Ioc : IntegrableOn (deriv H) (Ioc x₀ b) volume :=
         (intervalIntegrable_iff_integrableOn_Ioc_of_le hxb).mp hqint
-      have hindicator : Integrable ((Ioc x₀ b).indicator q) volume :=
+      have hindicator : Integrable ((Ioc x₀ b).indicator (deriv H)) volume :=
         hqint_Ioc.integrable_indicator measurableSet_Ioc
       have hindicator_nonneg :
-          0 ≤ᵐ[volume] (Ioc x₀ b).indicator q := by
+          0 ≤ᵐ[volume] (Ioc x₀ b).indicator (deriv H) := by
         filter_upwards with x
         by_cases hx : x ∈ Ioc x₀ b
         · rw [indicator_of_mem hx]
-          exact div_nonneg (hderiv_nonneg hx.1)
-            (Real.rpow_nonneg (hpos x hx.1.le).le p)
+          exact hderivH_nonneg hx.1
         · simp [Set.indicator_of_notMem hx]
       have hone_le (x : ℝ)
           (hx : x ∈ powerGrowthBadSet h p x₀ ∩ Ioc x₀ b) :
-          1 ≤ (Ioc x₀ b).indicator q x := by
+          1 ≤ (Ioc x₀ b).indicator (deriv H) x := by
         rw [indicator_of_mem hx.2]
-        change 1 ≤ deriv h x / h x ^ p
-        exact (le_div_iff₀ (Real.rpow_pos_of_pos (hpos x hx.1.1) p)).2 (by
-          simpa using hx.1.2)
+        exact hbad_deriv hx.1
       have hmeasure_Ioc :
           volume (powerGrowthBadSet h p x₀ ∩ Ioc x₀ b) ≤
-            ENNReal.ofReal (∫ x, (Ioc x₀ b).indicator q x) :=
+            ENNReal.ofReal (∫ x, (Ioc x₀ b).indicator (deriv H) x) :=
         hindicator.measure_le_integral hindicator_nonneg hone_le
-      have hH_deriv_uIcc :
-          ∀ x ∈ uIcc x₀ b, HasDerivAt H (q x) x := by
-        simpa only [uIcc_of_le hxb] using hH_deriv hxb
-      have hFTC : ∫ x in x₀..b, q x = H b - H x₀ :=
-        intervalIntegral.integral_eq_sub_of_hasDerivAt hH_deriv_uIcc hqint
-      have hintegral_le : ∫ x in x₀..b, q x ≤ C := by
-        rw [hFTC]
-        change H b - H x₀ ≤ -H x₀
-        have hdenom : 1 - p < 0 := sub_neg.mpr hp
+      have hintegral_le : ∫ x in x₀..b, deriv H x ≤ C := by
+        have hmem := hHmono'.intervalIntegral_deriv_mem_uIcc
         have hHb : H b ≤ 0 := by
           change h b ^ (1 - p) / (1 - p) ≤ 0
           exact div_nonpos_of_nonneg_of_nonpos
-            (Real.rpow_nonneg (hpos b hxb).le (1 - p)) hdenom.le
+            (Real.rpow_nonneg (hpos_ge b hxb).le (1 - p)) hdenom.le
+        have hup : ∫ x in x₀..b, deriv H x ≤ max 0 (H b - H x₀) :=
+          (Set.mem_uIcc.mp hmem).elim (fun h => h.2.trans (le_max_right _ _))
+            (fun h => h.2.trans (le_max_left _ _))
+        have hC : 0 ≤ C := by
+          change 0 ≤ -(h x₀ ^ (1 - p) / (1 - p))
+          have := div_nonpos_of_nonneg_of_nonpos
+            (Real.rpow_nonneg hpos.le (1 - p)) hdenom.le
+          linarith
+        refine hup.trans (max_le hC ?_)
+        change H b - H x₀ ≤ -H x₀
         linarith
       have hmeasure_Icc :
           volume (powerGrowthBadSet h p x₀ ∩ Icc x₀ b) ≤

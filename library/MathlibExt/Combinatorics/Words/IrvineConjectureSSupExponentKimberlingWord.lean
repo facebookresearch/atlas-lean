@@ -75,70 +75,33 @@ private theorem start_strictMono : StrictMono start := fun _ _ h ↦ by
   have := start_growth h.le
   omega
 
-private def wordPrefix (i : ℕ) : List Bool := (List.range i).map w
+private theorem word_toNat (i : ℕ) : (w i).toNat = gutkovskiy (i + 1) - gutkovskiy i := by
+  simp only [gutkovskiy_eq_sum_kimberlingWord, Finset.sum_range_succ, Nat.add_sub_cancel_left]
 
-private theorem wordPrefix_succ (i : ℕ) : wordPrefix (i + 1) = wordPrefix i ++ [w i] := by
-  simp [wordPrefix, List.range_succ]
-
-private theorem wordPrefix_prefix {i n : ℕ} (hi : i ≤ (kimberlingBlock n).length) :
-    wordPrefix i <+: kimberlingBlock n := by
-  apply List.prefix_iff_getElem.mpr
-  refine ⟨by simpa [wordPrefix] using hi, ?_⟩
-  intro j hj
-  have hj' : j < (kimberlingBlock n).length :=
-    (show j < i by simpa [wordPrefix] using hj).trans_le hi
-  have h := kimberlingWord_eq_getD hj'
-  simpa [wordPrefix, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj'] using h
-
-private theorem length_image_prefix (i : ℕ) :
-    (morphExtend kimberlingMorphism (wordPrefix i)).length = start i := by
-  induction i with
-  | zero => rfl
-  | succ i ih =>
-    rw [wordPrefix_succ, morphExtend_append, morphExtend_singleton, List.length_append,
-      ih, start_succ]
-    cases w i <;> rfl
-
-private theorem word_at_offset {i d : ℕ} (hd : d < (kimberlingMorphism (w i)).length) :
-    w (start i + d) = (kimberlingMorphism (w i))[d] := by
-  have hi : i + 1 ≤ (kimberlingBlock i).length :=
-    (Nat.lt_pow_self (by decide : 1 < 2)).trans_le (two_pow_le_length_kimberlingBlock i)
-  obtain ⟨rest, hr⟩ := wordPrefix_prefix hi
-  have he : (morphExtend kimberlingMorphism (wordPrefix i) ++ kimberlingMorphism (w i)) ++
-      morphExtend kimberlingMorphism rest = kimberlingBlock (i + 1) := by
-    change _ = morphExtend kimberlingMorphism (kimberlingBlock i)
-    rw [← morphExtend_singleton kimberlingMorphism (w i), ← morphExtend_append,
-      ← wordPrefix_succ, ← morphExtend_append, hr]
-  have hlen := length_image_prefix i
-  have ht : start i + d < (kimberlingBlock (i + 1)).length := by
-    rw [← he, List.length_append, List.length_append, hlen]
-    omega
-  rw [kimberlingWord_eq_getD ht]
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem ht, Option.getD_some]
-  have hleft : start i + d <
-      (morphExtend kimberlingMorphism (wordPrefix i) ++ kimberlingMorphism (w i)).length := by
-    rw [List.length_append, hlen]
-    omega
-  simp only [← he, List.getElem_append_left hleft,
-    List.getElem_append_right (by omega : (morphExtend kimberlingMorphism (wordPrefix i)).length
-      ≤ start i + d)]
-  congr 1
-  omega
+private theorem gutkovskiy_start (i d : ℕ) (hd : d ≤ 2) :
+    gutkovskiy (start i + d) = 2 * i + d := by
+  have hw (b : Bool) : weight 1 b = 2 + b.toNat := by cases b <;> rfl
+  have hs : start i = 2 * i + gutkovskiy i := by
+    simp [start, mass, hw, Finset.sum_add_distrib, gutkovskiy_eq_sum_kimberlingWord, mul_comm]
+  rw [hs, gutkovskiy_at_digit i d hd]
 
 private theorem start_first (i : ℕ) : w (start i) = true := by
-  have h := word_at_offset (i := i) (d := 0) (by cases w i <;> decide)
-  cases hi : w i <;> simpa [hi, kimberlingMorphism] using h
+  have h : gutkovskiy (start i) = 2 * i := gutkovskiy_start i 0 (by decide)
+  rw [← Bool.toNat_eq_one, word_toNat, h, gutkovskiy_start i 1 (by decide), Nat.add_sub_cancel_left]
 
 private theorem start_second (i : ℕ) : w (start i + 1) = true := by
-  have h := word_at_offset (i := i) (d := 1) (by cases w i <;> decide)
-  cases hi : w i <;> simpa [hi, kimberlingMorphism] using h
+  rw [← Bool.toNat_eq_one, word_toNat, Nat.add_assoc, gutkovskiy_start i 2 le_rfl,
+    gutkovskiy_start i 1 (by decide)]
+  omega
 
 private theorem start_third (i : ℕ) : w (start i + 2) = !w i := by
   cases hi : w i
   · rw [← show start (i + 1) = start i + 2 by simp [start_succ, hi]]
     exact start_first _
-  · have h := word_at_offset (i := i) (d := 2) (by rw [hi]; decide)
-    simpa [hi, kimberlingMorphism] using h
+  · apply Bool.toNat_eq_zero.mp
+    have h : gutkovskiy (start (i + 1)) = 2 * (i + 1) := gutkovskiy_start (i + 1) 0 (by decide)
+    rw [word_toNat, show start i + 2 + 1 = start (i + 1) by simp [start_succ, hi],
+      h, gutkovskiy_start i 2 le_rfl, Nat.mul_succ, Nat.sub_self]
 
 private theorem start_last (i : ℕ) : w (start (i + 1) - 1) = !w i := by
   cases hi : w i
@@ -260,19 +223,12 @@ private theorem mass_shift {p i e : ℕ} (h : Agrees p i e) (n d : ℕ) (hd : i 
 private theorem agrees_in_block {a q p t : ℕ} (hs : start (a + q) = start a + p)
     (hw : w a = w (a + q)) (ht : start a ≤ t) (he : t < start (a + 1)) :
     w t = w (t + p) := by
-  let d := t - start a
-  have hd : d < (kimberlingMorphism (w a)).length := by
-    have hstep := start_succ a
-    cases h : w a <;> simp [h, kimberlingMorphism] at hstep ⊢ <;> dsimp [d] <;> omega
-  have hd' : d < (kimberlingMorphism (w (a + q))).length := by rwa [← hw]
-  have h₁ := word_at_offset hd
-  have h₂ := word_at_offset hd'
-  rw [show start a + d = t by dsimp [d]; omega] at h₁
-  rw [show start (a + q) + d = t + p by dsimp [d]; omega] at h₂
-  have hget : (kimberlingMorphism (w a))[d]? = (kimberlingMorphism (w (a + q)))[d]? := by
-    rw [hw]
-  rw [List.getElem?_eq_getElem hd, List.getElem?_eq_getElem hd'] at hget
-  exact h₁.trans ((Option.some.inj hget).trans h₂.symm)
+  rw [start_succ] at he
+  obtain rfl | rfl | rfl : t = start a ∨ t = start a + 1 ∨ t = start a + 2 := by
+    split at he <;> omega
+  · rw [← hs, start_first, start_first]
+  · rw [Nat.add_right_comm, ← hs, start_second, start_second]
+  · rw [Nat.add_right_comm, ← hs, start_third, start_third, hw]
 
 -- A matched zero aligns two blocks. Equality of the final letters then allows the
 -- aligned block boundary to move left until it covers the start of the comparison.

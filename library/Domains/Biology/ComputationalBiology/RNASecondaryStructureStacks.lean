@@ -509,6 +509,14 @@ private theorem ins_del {m n a b : ℕ} (hab : a ≤ b) {P : Finset (ℕ × ℕ)
     rw [sh_us a b p.1 hab h3.1 h3.2.1, sh_us a b p.2 hab h3.2.2.1 h3.2.2.2]
   rw [ins, del, Finset.image_image, key, Finset.insert_erase h2]
 
+private theorem outer_of_mem_stk {m n p q : ℕ} {P : Finset (ℕ × ℕ)} (hP : P ∈ structs m n)
+    (h : (p, q) ∈ stk P) : (p, q) ∈ P ∧ 1 ≤ p ∧ p < q ∧ (p - 1, q - 1 + 2) ∈ P := by
+  simp only [stk, Finset.mem_filter] at h
+  obtain ⟨hpq, hp, hout⟩ := h
+  have hL := (mem_structs_iff.mp hP).1 _ hpq
+  simp only at hL
+  exact ⟨hpq, hp, by omega, by rwa [show q - 1 + 2 = q + 1 by omega]⟩
+
 -- Pairs with a stacked pair marked, on `n + 2` points, correspond to pairs with a pair marked, on
 -- `n` points: remove the outer pair of the stack and its two points.
 private theorem sum_card_stk (m n : ℕ) :
@@ -534,13 +542,7 @@ private theorem sum_card_stk (m n : ℕ) :
   · rintro ⟨P, p, q⟩ hy
     rw [Finset.mem_sigma] at hy ⊢
     obtain ⟨hP, hpq⟩ := hy
-    simp only [stk, Finset.mem_filter] at hpq
-    obtain ⟨hpq, hp1, hout⟩ := hpq
-    have hL := (mem_structs_iff.mp hP).1 _ hpq
-    simp only at hL
-    have hout' : (p - 1, q - 1 + 2) ∈ P := by
-      rw [show q - 1 + 2 = q + 1 by omega]
-      exact hout
+    obtain ⟨hpq, hp1, hpq_lt, hout'⟩ := outer_of_mem_stk hP hpq
     refine ⟨del_mem hP hout', ?_⟩
     simp only [del, Finset.mem_image, Prod.exists]
     refine ⟨p, q, Finset.mem_erase.mpr ⟨?_, hpq⟩, ?_⟩
@@ -558,13 +560,7 @@ private theorem sum_card_stk (m n : ℕ) :
   · rintro ⟨P, p, q⟩ hy
     rw [Finset.mem_sigma] at hy
     obtain ⟨hP, hpq⟩ := hy
-    simp only [stk, Finset.mem_filter] at hpq
-    obtain ⟨hpq, hp1, hout⟩ := hpq
-    have hL := (mem_structs_iff.mp hP).1 _ hpq
-    simp only at hL
-    have hout' : (p - 1, q - 1 + 2) ∈ P := by
-      rw [show q - 1 + 2 = q + 1 by omega]
-      exact hout
+    obtain ⟨-, hp1, hpq_lt, hout'⟩ := outer_of_mem_stk hP hpq
     simp only
     rw [ins_del (by omega) hP hout', Nat.sub_add_cancel hp1, Nat.sub_add_cancel (by omega)]
 
@@ -892,23 +888,17 @@ private theorem norm_choose_le (r : ℂ) (hr : ‖r‖ ≤ 1) (n : ℕ) : ‖Rin
 private def Good {K : Type*} [RCLike K] (ρ : ℝ) (f : K⟦X⟧) : Prop :=
   Summable fun k => ‖coeff k f‖ * ρ ^ k
 
+private theorem good_iff_summable_rescale {K : Type*} [inst : RCLike K] {ρ : ℝ} (hρ : 0 ≤ ρ)
+    {f : K⟦X⟧} : Good ρ f ↔ Summable fun k => ‖coeff k (rescale (ρ : K) f)‖ := by
+  simp only [Good, coeff_rescale, norm_mul, norm_pow, RCLike.norm_ofReal, abs_of_nonneg hρ,
+    mul_comm (ρ ^ _)]
+
 private theorem good_mul {K : Type*} [RCLike K] {ρ : ℝ} (hρ : 0 ≤ ρ) {f g : K⟦X⟧}
     (hf : Good ρ f) (hg : Good ρ g) : Good ρ (f * g) := by
-  have hn : ∀ (h : K⟦X⟧) (k : ℕ), ‖coeff k h * (ρ : K) ^ k‖ = ‖coeff k h‖ * ρ ^ k := by
-    intro h k
-    rw [norm_mul, norm_pow, RCLike.norm_ofReal, abs_of_nonneg hρ]
-  have hf' : Summable fun k => ‖coeff k f * (ρ : K) ^ k‖ := by
-    simp only [hn]; exact hf
-  have hg' : Summable fun k => ‖coeff k g * (ρ : K) ^ k‖ := by
-    simp only [hn]; exact hg
-  have := summable_norm_sum_mul_antidiagonal_of_summable_norm hf' hg'
-  refine this.congr fun n => ?_
-  rw [← hn, coeff_mul, Finset.sum_mul]
-  congr 1
-  refine Finset.sum_congr rfl fun ij hij => ?_
-  rw [Finset.mem_antidiagonal] at hij
-  rw [← hij, pow_add]
-  ring
+  rw [good_iff_summable_rescale hρ] at hf hg ⊢
+  rw [map_mul]
+  refine (summable_norm_sum_mul_antidiagonal_of_summable_norm hf hg).congr fun n => ?_
+  rw [coeff_mul]
 
 private theorem good_one {K : Type*} [RCLike K] (ρ : ℝ) : Good ρ (1 : K⟦X⟧) := by
   apply summable_of_ne_finset_zero (s := {0})
@@ -1008,8 +998,7 @@ private theorem eC_eq_prod (m : ℕ) :
 
 private theorem coe_map_poly {R S : Type*} [CommSemiring R] [CommSemiring S] (f : R →+* S)
     (p : Polynomial R) : PowerSeries.map f (p : R⟦X⟧) = ((p.map f : Polynomial S) : S⟦X⟧) := by
-  ext n
-  simp [Polynomial.coeff_coe]
+  exact Polynomial.polynomial_map_coe.symm
 
 -- `F = ∏_z (1 - X / z)^(1/2)` and `Fi = ∏_z (1 - X / z)^(-1/2)`.
 private noncomputable def fC (m : ℕ) : ℂ⟦X⟧ :=
@@ -1044,35 +1033,27 @@ private theorem constantCoeff_fC (m : ℕ) : constantCoeff (fC m) = 1 := by
 private theorem exists_radius (m : ℕ) :
     ∃ ρ : ℝ, alpha m < ρ ∧ ∀ z ∈ (eC m).roots, ρ < ‖z‖ := by
   classical
-  set T : Finset ℝ := insert (alpha m + 1) ((eC m).roots.toFinset.image fun z => ‖z‖) with hT
-  have hTne : T.Nonempty := ⟨_, Finset.mem_insert_self _ _⟩
-  have hTα : ∀ x ∈ T, alpha m < x := by
-    intro x hx
-    rw [hT, Finset.mem_insert, Finset.mem_image] at hx
-    rcases hx with rfl | ⟨z, hz, rfl⟩
-    · linarith
-    · exact alpha_lt_norm_of_mem_roots m (Multiset.mem_toFinset.mp hz)
-  set μ := T.min' hTne with hμ
-  have hμα : alpha m < μ := hTα μ (Finset.min'_mem T hTne)
-  refine ⟨(alpha m + μ) / 2, by linarith, fun z hz => ?_⟩
-  have : μ ≤ ‖z‖ := Finset.min'_le T _ (by
-    rw [hT, Finset.mem_insert, Finset.mem_image]
-    exact Or.inr ⟨z, Multiset.mem_toFinset.mpr hz, rfl⟩)
-  linarith
+  have h : ∀ᶠ ρ in 𝓝 (alpha m), ∀ z ∈ (eC m).roots.toFinset, ρ < ‖z‖ := by
+    rw [eventually_all_finset]
+    intro z hz
+    exact eventually_lt_nhds (alpha_lt_norm_of_mem_roots m (Multiset.mem_toFinset.mp hz))
+  simp only [Multiset.mem_toFinset] at h
+  have h' : ∀ᶠ ρ in 𝓝[>] (alpha m), alpha m < ρ := self_mem_nhdsWithin
+  exact (h'.and (h.filter_mono nhdsWithin_le_nhds)).exists
+
+private theorem good_bin_prod (m : ℕ) {ρ : ℝ} (hρ : 0 ≤ ρ) (h : ∀ z ∈ (eC m).roots, ρ < ‖z‖)
+    (r : ℂ) (hr : ‖r‖ ≤ 1) : Good ρ ((eC m).roots.map fun z => bin r (-z⁻¹)).prod := by
+  refine good_prod hρ _ fun f hf => ?_
+  obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.mp hf
+  exact good_bin hρ hr (h z hz)
 
 private theorem good_fC (m : ℕ) {ρ : ℝ} (hρ : 0 ≤ ρ) (h : ∀ z ∈ (eC m).roots, ρ < ‖z‖) :
     Good ρ (fC m) := by
-  refine good_prod hρ _ fun f hf => ?_
-  rw [Multiset.mem_map] at hf
-  obtain ⟨z, hz, rfl⟩ := hf
-  exact good_bin hρ (by norm_num) (h z hz)
+  exact good_bin_prod m hρ h (1 / 2) (by norm_num)
 
 private theorem good_fiC (m : ℕ) {ρ : ℝ} (hρ : 0 ≤ ρ) (h : ∀ z ∈ (eC m).roots, ρ < ‖z‖) :
     Good ρ (fiC m) := by
-  refine good_prod hρ _ fun f hf => ?_
-  rw [Multiset.mem_map] at hf
-  obtain ⟨z, hz, rfl⟩ := hf
-  exact good_bin hρ (by norm_num) (h z hz)
+  exact good_bin_prod m hρ h (-1 / 2) (by norm_num)
 
 /-! ### The square roots `(1 - X / α)^(± 1/2)` and `A = √E` over `ℝ` -/
 
@@ -1183,19 +1164,11 @@ private theorem ofScalarsSum_mul {x : ℝ} (hx : 0 ≤ x) {f g : ℝ⟦X⟧} (hf
     FormalMultilinearSeries.ofScalarsSum (E := ℝ) (fun k => coeff k (f * g)) x =
       FormalMultilinearSeries.ofScalarsSum (E := ℝ) (fun k => coeff k f) x *
         FormalMultilinearSeries.ofScalarsSum (E := ℝ) (fun k => coeff k g) x := by
-  simp only [FormalMultilinearSeries.ofScalars_sum_eq, smul_eq_mul]
-  have hn : ∀ (h : ℝ⟦X⟧) (k : ℕ), ‖coeff k h * x ^ k‖ = ‖coeff k h‖ * x ^ k := by
-    intro h k
-    rw [norm_mul, norm_pow, Real.norm_of_nonneg hx]
-  have hf' : Summable fun k => ‖coeff k f * x ^ k‖ := by simp only [hn]; exact hf
-  have hg' : Summable fun k => ‖coeff k g * x ^ k‖ := by simp only [hn]; exact hg
-  rw [tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hf' hg']
-  refine tsum_congr fun n => ?_
-  rw [coeff_mul, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun ij hij => ?_
-  rw [Finset.mem_antidiagonal] at hij
-  rw [← hij, pow_add]
-  ring
+  rw [good_iff_summable_rescale hx] at hf hg
+  simp only [FormalMultilinearSeries.ofScalars_sum_eq, smul_eq_mul, mul_comm _ (x ^ _),
+    ← coeff_rescale]
+  simp only [map_mul, coeff_mul]
+  exact (tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hf hg).symm
 
 private theorem ofScalarsSum_poly (x : ℝ) (p : Polynomial ℝ) :
     FormalMultilinearSeries.ofScalarsSum (E := ℝ) (fun k => coeff k (p : ℝ⟦X⟧)) x = p.eval x := by
@@ -1263,41 +1236,26 @@ private theorem coeff_cS_succ (m k : ℕ) :
   rw [cS, coeff_bin, coeff_bin, choose_succ, pow_succ]
   ring
 
+private theorem binomial_ratio (m : ℕ) (r : ℝ) {f : ℝ⟦X⟧} (hne : ∀ k, coeff k f ≠ 0)
+    (hstep : ∀ k : ℕ, coeff (k + 1) f = coeff k f * (-(alpha m)⁻¹) * (r - k) / (k + 1)) :
+    Tendsto (fun n => coeff (n - 1) f / coeff n f) atTop (𝓝 (alpha m)) := by
+  have hlim := (tendsto_natCast_div_add_atTop (-1 - r)).const_mul (alpha m)
+  rw [mul_one] at hlim
+  apply (tendsto_add_atTop_iff_nat 1).mp
+  refine ((tendsto_add_atTop_iff_nat 1).mpr hlim).congr fun k => ?_
+  rw [Nat.add_sub_cancel, hstep, div_div_eq_mul_div, mul_assoc (coeff k f),
+    mul_div_mul_left _ _ (hne k), Nat.cast_add, Nat.cast_one,
+    show (k : ℝ) + 1 + (-1 - r) = -(r - k) by ring]
+  simp only [div_eq_mul_inv, mul_inv_rev, inv_neg, inv_inv]
+  ring
+
 private theorem dS_ratio (m : ℕ) :
     Tendsto (fun n => coeff (n - 1) (dS m) / coeff n (dS m)) atTop (𝓝 (alpha m)) := by
-  have hα := (alpha_pos m).ne'
-  have hlim := (tendsto_natCast_div_add_atTop (-3 / 2 : ℝ)).const_mul (alpha m)
-  rw [mul_one] at hlim
-  refine hlim.congr' ?_
-  filter_upwards [eventually_ge_atTop 2] with n hn
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  rw [Nat.add_sub_cancel, coeff_dS_succ]
-  have hd := coeff_dS_ne m k
-  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
-  have hk' : (1 / 2 : ℝ) - k ≠ 0 := by linarith
-  have hk3 : (k : ℝ) + 1 ≠ 0 := by linarith
-  have e1 : (k : ℝ) + 1 + -3 / 2 = -((1 / 2 : ℝ) - k) := by ring
-  push_cast
-  rw [e1, div_div_eq_mul_div, mul_div_assoc]
-  field_simp
+  exact binomial_ratio m (1 / 2) (coeff_dS_ne m) (coeff_dS_succ m)
 
 private theorem cS_ratio (m : ℕ) :
     Tendsto (fun n => coeff (n - 1) (cS m) / coeff n (cS m)) atTop (𝓝 (alpha m)) := by
-  have hα := (alpha_pos m).ne'
-  have hlim := (tendsto_natCast_div_add_atTop (-1 / 2 : ℝ)).const_mul (alpha m)
-  rw [mul_one] at hlim
-  refine hlim.congr' ?_
-  filter_upwards [eventually_ge_atTop 2] with n hn
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  rw [Nat.add_sub_cancel, coeff_cS_succ]
-  have hd := coeff_cS_ne m k
-  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
-  have hk' : (-1 / 2 : ℝ) - k ≠ 0 := by linarith
-  have hk3 : (k : ℝ) + 1 ≠ 0 := by linarith
-  have e1 : (k : ℝ) + 1 + -1 / 2 = -((-1 / 2 : ℝ) - k) := by ring
-  push_cast
-  rw [e1, div_div_eq_mul_div, mul_div_assoc]
-  field_simp
+  exact binomial_ratio m (-1 / 2) (coeff_cS_ne m) (coeff_cS_succ m)
 
 /-! ### Values at `α` and the two asymptotic equivalences -/
 
@@ -1347,14 +1305,10 @@ private theorem yS_equiv (m : ℕ) {ρ : ℝ} (hαρ : alpha m < ρ)
       (fun n => aVal m * coeff n (dS m)) := by
   have hα := (alpha_pos m).le
   have hA := good_aS m (hα.trans hαρ.le) hρ
-  have hne : aVal m ≠ 0 := by
-    intro h
-    have := aVal_mul_aiVal m hαρ hρ
-    rw [h, zero_mul] at this
-    exact zero_ne_one this
+  have hne := left_ne_zero_of_mul_eq_one (aVal_mul_aiVal m hαρ hρ)
   have := bender_product_coefficient_asymptotic_general (fun k => coeff k (aS m))
     (fun k => coeff k (dS m)) _ ⟨alpha m, hα⟩ rfl (lt_radius hα hαρ hA)
-    (Eventually.of_forall fun n => coeff_dS_ne m n) (dS_ratio m) hne
+    (fun _ => Eventually.of_forall fun n => coeff_dS_ne m n) (dS_ratio m) hne
   rwa [mk_coeff', mk_coeff', aS_mul_dS] at this
 
 -- `q` and `(1 - X²)((1 - X) q - 2X²)` as polynomials.
@@ -1439,7 +1393,7 @@ private theorem gS_equiv (m : ℕ) {ρ : ℝ} (hαρ : alpha m < ρ)
   have hg : Good ρ (gS m) := good_mul hρ0 (good_of_polynomial ρ _) (good_aiS m hρ0 hρ)
   have := bender_product_coefficient_asymptotic_general (fun k => coeff k (gS m))
     (fun k => coeff k (cS m)) _ ⟨alpha m, hα⟩ rfl (lt_radius hα hαρ hg)
-    (Eventually.of_forall fun n => coeff_cS_ne m n) (cS_ratio m) hG
+    (fun _ => Eventually.of_forall fun n => coeff_cS_ne m n) (cS_ratio m) hG
   rwa [mk_coeff', mk_coeff'] at this
 
 end Domains.Biology.ComputationalBiology.RNASecondaryStructureStacks
@@ -1463,9 +1417,7 @@ theorem tendsto_stacks (m : ℕ) :
   have hρ0 : 0 ≤ ρ := hα.le.trans hαρ.le
   have hAAi := aVal_mul_aiVal m hαρ hρ
   have hAA := aVal_sq m hαρ hρ
-  have hA0 : aVal m ≠ 0 := fun h => by
-    rw [h, zero_mul] at hAAi
-    exact zero_ne_one hAAi
+  have hA0 := left_ne_zero_of_mul_eq_one hAAi
   have hAi : aiVal m = (aVal m)⁻¹ := eq_inv_of_mul_eq_one_right hAAi
   set Gα := FormalMultilinearSeries.ofScalarsSum (E := ℝ) (fun k => coeff k (gS m)) (alpha m)
     with hGα

@@ -111,74 +111,30 @@ private theorem pr_key {Voter : Type*} [Fintype Voter] (D : (Voter → Vote) →
   classical
   induction n with
   | zero =>
-    intro p' hp' hle' hcard hex'
-    exfalso
-    have h0 : (Finset.univ.filter fun i => (p' i : ℤ) < (q i : ℤ)) = ∅ := by
-      rw [← Finset.card_eq_zero]
-      omega
-    obtain ⟨i, hi⟩ := hex'
-    have hmem : i ∈ Finset.univ.filter (fun i => (p' i : ℤ) < (q i : ℤ)) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩
-    rw [h0] at hmem
-    exact Finset.notMem_empty i hmem
+    intro p' _ _ hcard ⟨i, hi⟩
+    exact absurd hcard (Finset.card_pos.mpr ⟨i, by simpa using hi⟩).not_ge
   | succ n ih =>
-    intro p' hp' hle' hcard hex'
-    obtain ⟨i₀, hi₀⟩ := hex'
-    set r : Voter → Vote := Function.update p' i₀ (q i₀) with hr
-    have hr0 : r i₀ = q i₀ := by
-      rw [hr]
-      exact Function.update_self _ _ _
-    have hreq : ∀ i, i ≠ i₀ → r i = p' i := by
-      intro i hi
-      rw [hr]
-      exact Function.update_of_ne hi _ _
-    have hstep : (p' i₀ : ℤ) < (r i₀ : ℤ) := by
-      rw [hr0]
-      exact hi₀
-    have hDr : (D r : ℤ) = 1 := hSingle p' r i₀ hp' hreq hstep
+    intro p' hp' hle' hcard ⟨i₀, hi₀⟩
+    set r : Voter → Vote := Function.update p' i₀ (q i₀)
+    have hr0 : r i₀ = q i₀ := Function.update_self ..
+    have hreq : ∀ i, i ≠ i₀ → r i = p' i := fun _ hi => Function.update_of_ne hi ..
+    have hDr : (D r : ℤ) = 1 := hSingle p' r i₀ hp' hreq (by rwa [hr0])
     by_cases heq : r = q
-    · rw [heq] at hDr
-      exact hDr
-    · have hne : ∃ i, r i ≠ q i := Function.ne_iff.mp heq
-      have hle'' : ∀ i, (r i : ℤ) ≤ (q i : ℤ) := by
-        intro i
-        by_cases hi : i = i₀
-        · subst hi
-          rw [hr0]
-        · rw [hreq i hi]
-          exact hle' i
-      have hex'' : ∃ i, (r i : ℤ) < (q i : ℤ) := by
-        obtain ⟨i, hi⟩ := hne
-        refine ⟨i, ?_⟩
-        have hle_i := hle'' i
-        have hne' : (r i : ℤ) ≠ (q i : ℤ) := fun h => hi (Subtype.ext h)
-        omega
-      have hmemB : i₀ ∈ Finset.univ.filter (fun i => (p' i : ℤ) < (q i : ℤ)) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ i₀, hi₀⟩
-      have hmemA : i₀ ∉ Finset.univ.filter (fun i => (r i : ℤ) < (q i : ℤ)) := by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        rw [hr0]
-        exact lt_irrefl _
-      have hsub : Finset.univ.filter (fun i => (r i : ℤ) < (q i : ℤ))
-          ⊂ Finset.univ.filter (fun i => (p' i : ℤ) < (q i : ℤ)) := by
-        rw [Finset.ssubset_iff_subset_ne]
-        constructor
-        · intro i hi
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-          by_cases hii : i = i₀
-          · subst hii
-            rw [hr0] at hi
-            exact absurd hi (lt_irrefl _)
-          · rw [hreq i hii] at hi
-            exact hi
-        · intro hcon
-          rw [hcon] at hmemA
-          exact hmemA hmemB
-      have hlt : (Finset.univ.filter fun i => (r i : ℤ) < (q i : ℤ)).card
-          < (Finset.univ.filter fun i => (p' i : ℤ) < (q i : ℤ)).card :=
-        Finset.card_lt_card hsub
-      have hDr0 : 0 ≤ (D r : ℤ) := by omega
-      exact ih r hDr0 hle'' (by omega) hex''
+    · exact heq ▸ hDr
+    have hle'' : ∀ i, (r i : ℤ) ≤ (q i : ℤ) := by
+      intro i
+      by_cases hi : i = i₀
+      · rw [hi, hr0]
+      · rw [hreq i hi]
+        exact hle' i
+    obtain ⟨i, hi⟩ := Function.ne_iff.mp heq
+    refine ih r (by omega) hle'' (Nat.le_of_lt_succ <| (Finset.card_lt_card ?_).trans_le hcard)
+      ⟨i, (hle'' i).lt_of_ne fun h => hi (Subtype.ext h)⟩
+    refine (Finset.ssubset_iff_of_subset (Finset.monotone_filter_right _ fun j _ hj => ?_)).mpr
+      ⟨i₀, by simpa using hi₀, by simp [hr0]⟩
+    by_cases hji : j = i₀
+    · rwa [hji]
+    · rwa [← hreq j hji]
 
 /-- May's single-voter positive responsiveness is equivalent, for finitely many voters, to
 the form used by `may_majority_iff`: if the decision at `p` is `0` or `1`, and `q` raises at
@@ -504,21 +460,11 @@ private theorem sum_pairVotes_eq {Alt Voter : Type*} [Fintype Voter]
     ∑ i, (pairVotes P a b i : ℤ)
       = 2 * ((Finset.univ.filter fun i => (P i).lt a b).card : ℤ)
         - (Fintype.card Voter : ℤ) := by
-  classical
-  have hcongr : ∑ i, (pairVotes P a b i : ℤ)
-      = ∑ i, (2 * (if (P i).lt a b then (1 : ℤ) else 0) - 1) := by
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [pairVotes_val]
-    split_ifs with h <;> omega
-  rw [hcongr, Finset.sum_sub_distrib, ← Finset.mul_sum]
-  have hcard : ∑ i, (if (P i).lt a b then (1 : ℤ) else 0)
-      = ((Finset.univ.filter fun i => (P i).lt a b).card : ℤ) := by
-    rw [Finset.card_filter, Nat.cast_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    split_ifs with h <;> simp
-  rw [hcard, Finset.sum_const, nsmul_one, Finset.card_univ]
+  have hcard := Finset.card_filter_add_card_filter_not (s := Finset.univ)
+    fun i : Voter => (P i).lt a b
+  rw [Finset.card_univ] at hcard
+  simp only [pairVotes_val, Finset.sum_ite, Finset.sum_const, nsmul_eq_mul]
+  omega
 
 private noncomputable def orderAB {Alt : Type*} {a b : Alt} (hab : a ≠ b)
     (hAlt : ∀ c, c = a ∨ c = b) : ArrowWanted.StrictTotalOrder Alt :=
@@ -613,23 +559,8 @@ exactly when a strict majority of the voters prefers `b` to `a`. -/
 theorem majority_pairVotes_eq_neg_one_iff [Fintype Voter] {Alt : Type*} {a b : Alt}
     (hab : a ≠ b) (P : ArrowWanted.Profile Alt Voter) :
     (majority (pairVotes P a b) : ℤ) = -1 ↔ CondorcetCycle.MajorityPrefers P b a := by
-  classical
-  have hsum : ∑ i, (pairVotes P b a i : ℤ) = -∑ i, (pairVotes P a b i : ℤ) := by
-    rw [pairVotes_swap hab]
-    exact Finset.sum_neg_distrib (fun i => (pairVotes P a b i : ℤ))
-  have hMP : (0 : ℤ) < ∑ i, (pairVotes P b a i : ℤ)
-      ↔ CondorcetCycle.MajorityPrefers P b a := by
-    have h1 := majority_pairVotes_eq_one_iff (Voter := Voter) P b a
-    rw [coe_majority, Int.sign_eq_one_iff_pos] at h1
-    exact h1
-  rw [coe_majority, Int.sign_eq_neg_one_iff_neg]
-  constructor
-  · intro h
-    rw [← hMP]
-    omega
-  · intro h
-    rw [← hMP] at h
-    omega
+  rw [← majority_pairVotes_eq_one_iff P b a, pairVotes_swap hab, coe_majority, coe_majority]
+  simp only [coe_reverseVotes, Finset.sum_neg_distrib, Int.sign_neg, neg_eq_iff_eq_neg]
 
 /-- With an odd number of voters, simple majority on the votes of a strict profile is never
 indifferent. -/
@@ -682,27 +613,14 @@ theorem pairVotes_injective {Alt : Type*} {a b : Alt} (hAlt : ∀ c, c = a ∨ c
   apply MathlibExt.Order.StrictTotalOrder.ext
   funext c d
   apply propext
-  rcases hAlt c with hc | hc <;> rcases hAlt d with hd | hd
-  · rw [hc, hd]
-    have e1 := (P i).irrefl a
-    have e2 := (Q i).irrefl a
-    simp [e1, e2]
-  · rw [hc, hd]
-    exact hab
-  · rw [hc, hd]
-    by_cases heq : a = b
-    · subst heq
-      have e1 := (P i).irrefl a
-      have e2 := (Q i).irrefl a
-      simp [e1, e2]
-    · have hba : (P i).lt b a ↔ (Q i).lt b a := by
-        rw [← pairVotes_eq_neg_one_iff heq P i, ← pairVotes_eq_neg_one_iff heq Q i,
-          hval]
-      exact hba
-  · rw [hc, hd]
-    have e1 := (P i).irrefl b
-    have e2 := (Q i).irrefl b
-    simp [e1, e2]
+  rcases hAlt c with hc | hc <;> rcases hAlt d with hd | hd <;> rw [hc, hd]
+  · simp only [(P i).irrefl, (Q i).irrefl]
+  · exact hab
+  · by_cases heq : a = b
+    · simpa only [heq] using hab
+    · exact (pairVotes_eq_neg_one_iff heq P i).symm.trans
+        (hval ▸ pairVotes_eq_neg_one_iff heq Q i)
+  · simp only [(P i).irrefl, (Q i).irrefl]
 
 /-- When `a` and `b` are the only alternatives and are distinct, every vote profile without
 indifference is the vote profile of a strict profile. -/

@@ -12,11 +12,6 @@ h|_{Y^0}$, making the square cartesian: the pair $(h|_{Y^0}, j)$ identifies $Y^0
 Kollár works locally with a general linear projection, which needs $k$ to be infinite; he needs no
 other case.
 
-## Depends on
-
-- [Smooth morphisms of schemes](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
-  for the smooth morphisms $h$ and $h_A$
-
 ## Sources
 
 - J. Kollár, "Resolution of singularities – Seattle lecture", arXiv:math/0508332 (version 3),

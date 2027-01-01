@@ -17,8 +17,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 /-!
 # ODD CYCLE TRANSVERSAL: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.OddCycleTransversalWanted`
-use, moved here unchanged so that their proofs can import them.
+These are the definitions of ODD CYCLE TRANSVERSAL: its instances, their graphs,
+well-formedness, feasibility and the decision problem.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), ODD CYCLE TRANSVERSAL

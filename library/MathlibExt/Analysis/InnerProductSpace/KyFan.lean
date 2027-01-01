@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Analysis.Matrix.Hermitian
+import MathlibExt.Analysis.InnerProductSpace.CourantFischer
 
 /-!
 # Ky Fan eigenvalue inequality
@@ -188,44 +189,6 @@ private lemma kyfan_rearrange
     rw [h2]
     exact h
 
-/-- Rayleigh expansion of a single vector in the eigenbasis. -/
-private lemma rayleigh_single
-    (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    [FiniteDimensional ℂ E]
-    (T : E →ₗ[ℂ] E) (hT : T.IsSymmetric) (n : ℕ) (hn : Module.finrank ℂ E = n)
-    (x : E) :
-    inner ℂ x (T x) =
-      ((∑ i : Fin n, hT.eigenvalues hn i *
-        ‖inner ℂ ((hT.eigenvectorBasis hn) i) x‖ ^ 2 : ℝ) : ℂ) := by
-  have hexp : x =
-      ∑ i, inner ℂ ((hT.eigenvectorBasis hn) i) x • (hT.eigenvectorBasis hn) i :=
-    ((hT.eigenvectorBasis hn).sum_repr' x).symm
-  have hTexp : T x =
-      ∑ i, (inner ℂ ((hT.eigenvectorBasis hn) i) x) •
-        ((((hT.eigenvalues hn i : ℝ) : ℂ)) • (hT.eigenvectorBasis hn) i) := by
-    conv_lhs => rw [hexp, map_sum]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    rw [map_smul, hT.apply_eigenvectorBasis hn i]
-    rfl
-  calc inner ℂ x (T x)
-      = ∑ i, (inner ℂ ((hT.eigenvectorBasis hn) i) x) *
-          ((((hT.eigenvalues hn i : ℝ) : ℂ)) *
-        inner ℂ x ((hT.eigenvectorBasis hn) i)) := by
-          rw [hTexp, inner_sum]
-          refine Finset.sum_congr rfl (fun i _ => ?_)
-          rw [inner_smul_right, inner_smul_right]
-    _ = ((∑ i : Fin n, hT.eigenvalues hn i *
-        ‖inner ℂ ((hT.eigenvectorBasis hn) i) x‖ ^ 2 : ℝ) : ℂ) := by
-          rw [Complex.ofReal_sum]
-          refine Finset.sum_congr rfl (fun i _ => ?_)
-          have ci : inner ℂ x ((hT.eigenvectorBasis hn) i) =
-              (starRingEnd ℂ) (inner ℂ ((hT.eigenvectorBasis hn) i) x) :=
-            (inner_conj_symm x ((hT.eigenvectorBasis hn) i)).symm
-          rw [ci, ← mul_assoc,
-            mul_comm (inner ℂ ((hT.eigenvectorBasis hn) i) x) _,
-            mul_assoc, RCLike.mul_conj, Complex.ofReal_mul, Complex.ofReal_pow]
-          rfl
-
 /-- Rayleigh expansion summed over an orthonormal family. -/
 private lemma rayleigh_family
     (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℂ E]
@@ -235,14 +198,10 @@ private lemma rayleigh_family
     (∑ j : Fin k, inner ℂ (v j) (T (v j))) =
       ((∑ i : Fin n, hT.eigenvalues hn i *
         ∑ j : Fin k, ‖inner ℂ ((hT.eigenvectorBasis hn) i) (v j)‖ ^ 2 : ℝ) : ℂ) := by
-  have h4 : ∀ j : Fin k, inner ℂ (v j) (T (v j)) =
-      ((∑ i : Fin n, hT.eigenvalues hn i *
-        ‖inner ℂ ((hT.eigenvectorBasis hn) i) (v j)‖ ^ 2 : ℝ) : ℂ) :=
-    fun j => rayleigh_single E T hT n hn (v j)
   calc (∑ j : Fin k, inner ℂ (v j) (T (v j)))
       = ∑ j : Fin k, ((∑ i : Fin n, hT.eigenvalues hn i *
           ‖inner ℂ ((hT.eigenvectorBasis hn) i) (v j)‖ ^ 2 : ℝ) : ℂ) :=
-        Finset.sum_congr rfl (fun j _ => h4 j)
+        Finset.sum_congr rfl fun j _ => CourantFischer.inner_self_apply_eq_expansion hT hn (v j)
     _ = ((∑ i : Fin n, hT.eigenvalues hn i *
         ∑ j : Fin k, ‖inner ℂ ((hT.eigenvectorBasis hn) i) (v j)‖ ^ 2 : ℝ) : ℂ) := by
         simp only [Complex.ofReal_sum, Complex.ofReal_mul]

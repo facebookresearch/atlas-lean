@@ -10,7 +10,7 @@ Let $\mathrm{Sp}^{\mathbb{N}}(\mathrm{Top}_*)$, $\mathrm{Sp}^{\Sigma}(\mathrm{To
 
 ## Expansion
 
-Break the proof into: (1) construction of the stable model structures on $\mathrm{Sp}^{\mathbb{N}}(\mathrm{Top}_*)$, $\mathrm{Sp}^{\Sigma}(\mathrm{Top}_*)$, and $\mathrm{Sp}^{O}$ via left Bousfield localization of the level model structures; (2) proof that $\mathbb{U}_1$ and $\mathbb{U}_2$ create and detect stable weak equivalences between stably fibrant objects ($\Omega$-spectra); (3) verification of the unit map $X \to \mathbb{U}_i \mathbb{P}_i X$ on the generating cofibrations $F_n(S^{k-1}_+) \to F_n(D^k_+)$ and passage to all cofibrant spectra by cellular induction; and (4) compatibility with the monoidal smash product on cofibrant replacements.
+Break the proof into: (1) construction of the stable model structures on $\mathrm{Sp}^{\mathbb{N}}(\mathrm{Top}_*)$, $\mathrm{Sp}^{\Sigma}(\mathrm{Top}_*)$, and $\mathrm{Sp}^{O}$ via left Bousfield localization of the level model structures; (2) proof that $\mathbb{U}_1$ and $\mathbb{U}_2$ create and detect stable weak equivalences between stably fibrant objects ($\Omega$-spectra); (3) verification of the unit map $X \to \mathbb{U}_2 \mathbb{P}_2 X$ of symmetric spectra on the generating cofibrations $F_n(S^{k-1}_+) \to F_n(D^k_+)$ and passage to all cofibrant spectra by cellular induction (for sequential spectra this is on the page on [the unit of prolongation](unit-of-prolongation-from-sequential-to-orthogonal-spectra.md)); and (4) compatibility with the monoidal smash product on cofibrant replacements.
 
 ## Depends on
 
@@ -21,6 +21,8 @@ Break the proof into: (1) construction of the stable model structures on $\mathr
 
 ## Proof depends on
 
+- [The unit of prolongation from sequential to orthogonal spectra](unit-of-prolongation-from-sequential-to-orthogonal-spectra.md), for the pair $\mathbb{P}_1 \dashv \mathbb{U}_1$ in clause 1, once the model structures are given
+- [Right cancellation of Quillen equivalences](../../../homotopical-algebra/quillen-equivalences-and-their-recognition/cancel-right.md), for clause 2
 - [Orthogonal spectra](orthogonal-spectra.md)
 - [Sequential and symmetric models of spectra](../sequential-spectrum-comparison.md)
 - [Quillen presentation comparisons and coherence](../../../homotopical-algebra/model-category-development/presentation-comparisons.md)

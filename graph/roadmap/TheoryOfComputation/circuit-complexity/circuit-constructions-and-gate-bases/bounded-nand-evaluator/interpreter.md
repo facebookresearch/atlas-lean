@@ -11,4 +11,4 @@ the output word to zero. Such descriptions represent the same wiring as their re
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The data-controlled pure NAND interpreter for a prescribed circuit shape is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The data-controlled pure NAND interpreter for a prescribed circuit shape is defined here.

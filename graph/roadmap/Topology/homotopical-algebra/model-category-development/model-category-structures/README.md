@@ -9,3 +9,4 @@ Factor a map from the initial object to a given object as a cofibration followed
 ## Statements
 
 - [Lifting and factorization for three map classes (`HomotopicalAlgebra.ModelCategory`)](lifting-and-factorization-for-three-map-classes.md)
+- [Cofibrations lift against trivial fibrations](cofibration-trivial-fibration-lifting.md) (`HomotopicalAlgebra.ModelCategory.cm4b`)

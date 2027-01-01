@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/many-to-many-stability/fixed-point-operator-of-many-to-many-matching/stopping.md"}], "id": "af_1e13e3b89233598c4cb712c8", "object": [{"location": {"declaration": "MathlibExt.GameTheory.ManyToManyMatching.Market.StopsAt"}}]}

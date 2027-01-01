@@ -23,19 +23,11 @@ D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algori
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.GraphThicknessWanted
-public import WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted
+public import CSLibExt.Complexity.NPComplete.IndependentSetThicknessHardness
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.IndependentSetThickness
-
-open TriangleFreeIndependentSet (TriangleFreeIndependentSetInstance Graph
-  TriangleFreeIndependentSetFeasible)
 
 /-!
 # INDEPENDENT SET on graphs of thickness at most k is NP-complete
@@ -55,12 +47,11 @@ independence is checked directly and each `Gᵢ` by a polynomial-time planarity 
 
 The instance (vertex count, edge list, bound `K`), the graph (`Cslib.Complexity.Karp.edgeGraph`)
 and the question (`Graph.IsIndepSet` of a `Finset` of size at least `K`) are those of
-`WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`, reused as in
-`IndependentSetK14FreeWanted`; its triangle-freeness restriction is not used. The
+`CSLibExt.Complexity.NPComplete.IndependentSetDefs`; no triangle-freeness is required. The
 well-formedness keeps the simple edge list and `0 < K ≤ |V|` of [GT20] and adds that the graph
 has thickness at most `k`: the question of GRAPH THICKNESS
 (`GraphThickness.GraphThicknessFeasible` from
-`WantedExt.Complexity.NPComplete.GraphThicknessWanted`) holds for the same vertex count and
+`CSLibExt.Complexity.NPComplete.GraphThicknessDefs`) holds for the same vertex count and
 edge list with the bound `k` (`withThickness`): the edges are split into `k` classes, each
 spanning a planar subgraph on all vertices, with the shared straight-line planarity predicate
 `SimpleGraph.IsPlanar` (by Fáry's theorem, planarity for finite simple graphs).
@@ -69,45 +60,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The imported hardness theorem proves a polynomial-time many-one reduction from SAT
+(`Cslib.CookLevin.satDec`). The remaining statement is membership in `Cslib.Complexity.NP`.
 -/
-
-/-- The GRAPH THICKNESS instance with the same vertex count and edge list and the bound `k`. -/
-def withThickness (k : ℕ) (i : TriangleFreeIndependentSetInstance) :
-    GraphThickness.GraphThicknessInstance :=
-  (i.1, i.2.1, k)
-
-/-- Well-formedness of an instance for the fixed thickness bound `k`: the edge list describes a
-simple graph on `Fin n` (no duplicate edges in either orientation, no self-loops, endpoints in
-range), the graph has thickness at most `k`, and `0 < K ≤ |V| = n`. -/
-def WellFormed (k : ℕ) (i : TriangleFreeIndependentSetInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    GraphThickness.GraphThicknessFeasible (withThickness k i) ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- INDEPENDENT SET on graphs of thickness at most `k`, for the fixed `k`, as a decision problem
-over bitstrings. -/
-noncomputable def independentSetThicknessDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TriangleFreeIndependentSetInstance) x with
-  | some i => decide (WellFormed k i ∧ TriangleFreeIndependentSetFeasible i)
-  | none => false
 
 /-- **INDEPENDENT SET on graphs of thickness at most `k` belongs to NP for every fixed `k ≥ 1`.**
 A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted independentSetThickness_mem_NP (k : ℕ) (_hk : 1 ≤ k) :
     independentSetThicknessDec k ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to INDEPENDENT SET on graphs of thickness at most `k` for every fixed `k ≥ 1`.**
-The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT20], comment; Garey, Johnson
-and Stockmeyer (1976); Johnson (1985), Table 1. -/
-public theorem_wanted satDec_polyManyOneRed_independentSetThickness (k : ℕ) (_hk : 1 ≤ k) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (independentSetThicknessDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetThickness

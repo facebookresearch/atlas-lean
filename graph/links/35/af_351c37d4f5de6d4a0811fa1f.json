@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/lcu-qsp-and-qsvt/walk-proj.md"}], "id": "af_351c37d4f5de6d4a0811fa1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.QubitizationWanted.walkProj"}}]}

@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.Ecology.PartialMigrationAllee
+import Domains.Biology.Ecology.PartialMigrationAlleeStability
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -225,5 +226,75 @@ example (z : ℝ) (hz : 0 ≤ z) :
   simp only [id]
   field_simp
   ring
+
+-- The low-density equation clears to a cubic with positive linear coefficient and
+-- negative leading coefficient. Two roots in (0,1) would force its value at 1 below zero.
+private lemma low_root_unique {a b c d x y : ℝ} (hb : 0 < b) (hd : 0 < d)
+    (hone : 0 < a + b + c - d) (hx : x ∈ Ioo (0 : ℝ) 1) (hy : y ∈ Ioo (0 : ℝ) 1)
+    (h₁ : a + b * x + c * x ^ 2 - d * x ^ 3 = 0)
+    (h₂ : a + b * y + c * y ^ 2 - d * y ^ 3 = 0) : x = y := by
+  by_contra hne
+  have hs : b + c * (x + y) - d * (x ^ 2 + x * y + y ^ 2) = 0 := by
+    apply (mul_eq_zero.mp (show (x - y) * _ = 0 from ?_)).resolve_left (sub_ne_zero.mpr hne)
+    linear_combination h₁ - h₂
+  have ht : c - d * (1 + x + y) < 0 := by
+    apply neg_of_mul_neg_right _ (add_nonneg hx.1.le hy.1.le)
+    linarith [mul_pos hd (add_pos hx.1 hy.1), mul_pos hd (mul_pos hx.1 hy.1)]
+  have hv := mul_neg_of_pos_of_neg (mul_pos (sub_pos.mpr hx.2) (sub_pos.mpr hy.2)) ht
+  have he : a + b + c - d = (1 - x) * (1 - y) * (c - d * (1 + x + y)) := by
+    linear_combination h₁ + (1 - x) * hs
+  exact hv.not_ge (he ▸ hone.le)
+
+private lemma low_roots (φ : ℝ) (hφ : φ ∈ Ioo (0 : ℝ) 1) :
+    ∀ x ∈ Ioo 0 (1 / M₀.d₁ φ), ∀ y ∈ Ioo 0 (1 / M₀.d₁ φ),
+      M₀.Q φ x = 1 → M₀.Q φ y = 1 → x = y := by
+  have h₁ : 0 < M₀.d₁ φ := by unfold Model.d₁; dsimp [M₀]; linarith [hφ.1]
+  have h₂ : 0 < M₀.d₂ φ := by unfold Model.d₂; dsimp [M₀]; linarith [hφ.2]
+  let t := M₀.d₂ φ / M₀.d₁ φ
+  have ht : 0 < t := div_pos h₂ h₁
+  have ht' : t ≤ 2 := by
+    apply (div_le_iff₀ h₁).mpr
+    dsimp [Model.d₁, Model.d₂, M₀]
+    linarith [hφ.1]
+  let b := 12 - 7 * φ - 2 * t
+  let c := 6 - 8 * φ + (9 * φ - 4) * t
+  have hb : 0 < b := by unfold b; linarith [hφ.2]
+  have hone : 0 < (6 - 8 * φ) + b + c - 2 * t := by
+    unfold b c
+    linarith [mul_pos (sub_pos.mpr hφ.2) (by linarith : 0 < 24 - 8 * t),
+      mul_pos hφ.1 (by linarith : 0 < 1 + t)]
+  have root (x : ℝ) (hx : x ∈ Ioo 0 (1 / M₀.d₁ φ)) (h : M₀.Q φ x = 1) :
+      let z := M₀.d₁ φ * x
+      z ∈ Ioo (0 : ℝ) 1 ∧ (6 - 8 * φ) + b * z + c * z ^ 2 - 2 * t * z ^ 3 = 0 := by
+    intro z
+    have hz : 0 < z := mul_pos h₁ hx.1
+    refine ⟨⟨hz, (mul_comm _ _).trans_lt ((lt_div_iff₀ h₁).mp hx.2)⟩, ?_⟩
+    have he : M₀.d₂ φ * x = t * z := by
+      unfold t z
+      rw [← mul_assoc, div_mul_cancel₀ _ h₁.ne']
+    unfold Model.Q at h
+    rw [he] at h
+    change φ * (1 / 2) * (9 * z / (1 + z) ^ 2) + (1 - φ) * (1 / 2) * (8 / (1 + t * z)) = 1 at h
+    field_simp at h
+    unfold b c
+    linarith
+  intro x hx y hy hqx hqy
+  obtain ⟨hx', h₃⟩ := root x hx hqx
+  obtain ⟨hy', h₄⟩ := root y hy hqy
+  exact mul_left_cancel₀ h₁.ne' (low_root_unique hb (by positivity) hone hx' hy' h₃ h₄)
+
+-- The interior fraction is both ideal free and evolutionarily stable, not just a candidate.
+example (φ : ℝ) : (M₀.IsEvolutionarilyStable φ ↔ φ = 1 / 5) ∧ (M₀.IsIdealFree φ ↔ φ = 1 / 5) := by
+  have h := Model.evolutionarily_stable_fraction_of_migrants_under_a_migrant_allee_effect
+    assumptions (by
+      refine ContDiffOn.div (by fun_prop) (by fun_prop) fun z hz => ?_
+      exact (pow_pos (by linarith [mem_Ici.mp hz] : (0 : ℝ) < 1 + z) 2).ne')
+    ⟨1, by norm_num, by norm_num [M₀]⟩ (by
+      refine ContDiffOn.div (by fun_prop) (by fun_prop) fun z hz => ?_
+      exact (by linarith [mem_Ici.mp hz] : (0 : ℝ) < 1 + z).ne')
+    (by norm_num [M₀]) (by norm_num [M₀]) low_roots
+  obtain ⟨-, -, -, -, -, -, -, he, hi⟩ := h.2 hq hp
+  rw [← essFraction_M₀]
+  exact ⟨he φ, hi φ⟩
 
 end DomainsTest.Biology.Ecology.PartialMigrationAllee

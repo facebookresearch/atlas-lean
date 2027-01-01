@@ -15,3 +15,7 @@ self-intersection of the dualizing sheaf.
 - [Noether's formula for curves over $\overline{\mathbb{Q}}$](noether-formula.md)
 - [Proof of Noether's formula](noether-formula-proof/README.md)
 - [Faltings' bounds for the self-intersection of the dualizing sheaf](faltings-self-intersection-bounds.md)
+- [Merkl's comparison of cutoff logarithms on overlaps](merkl-cutoff-logarithms-on-overlaps.md)
+- [Merkl's chart-chain bound for the two-point potential](merkl-chart-chain-bound.md)
+- [Integral bound for a Merkl cutoff logarithm](merkl-cutoff-logarithm-integral-bound.md)
+- [Merkl's bound for the averaged Green potential](merkl-averaged-green-potential-bound.md)

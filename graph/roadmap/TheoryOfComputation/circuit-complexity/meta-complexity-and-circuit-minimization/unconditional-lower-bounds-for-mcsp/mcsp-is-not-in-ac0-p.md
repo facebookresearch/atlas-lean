@@ -12,20 +12,23 @@ The *coin problem* with bias $\varepsilon$ asks to distinguish $N$ independent b
 
 ## Expansion
 
-Take $t=\lceil 2^{0.49n}\rceil$ and biases $p_i=0.01+0.49\,i/t$ for $0\le i\le t$, with product distributions $\mu_i$ and expected circuit sizes $s_i$. Lupanov's estimates give $s_t\ge0.9\cdot2^n/n$ and $s_0\le0.1\cdot2^n/n$, so some consecutive pair has $s_{i+1}-s_i\ge\Omega(2^{0.51n}/n)$, far above the concentration window $\sqrt{N}\,n^2$. With threshold $s^*=(s_i+s_{i+1})/2$, $\mathrm{MCSP}(\cdot,s^*)$ separates $\mu_i$ from $\mu_{i+1}$ with constant advantage. Randomly zeroing coordinates turns this into a coin-problem solver of the same size and depth with $\varepsilon=\Theta(N^{-0.49})$, and the coin-problem lower bound finishes the proof.
+The [Bernoulli hybrid](mcsp-bernoulli-hybrid.md) fixes $t=\lceil N^{0.49}\rceil$ and interpolates between $p_0=0.01$ and $p_t=1/2$. The endpoint estimates give $s_t-s_0\ge 0.8N/n$. The [adjacent-gap lemma](mcsp-hybrid-adjacent-mean-gap.md) then gives a gap of order at least $N^{0.51}/n$, which exceeds $2\sqrt{N}\,n^2$ for sufficiently large $n$. At the integer threshold $k=\lfloor(s_i+s_{i+1})/2\rfloor$, the [threshold separation lemma](mcsp-hybrid-threshold-separation.md) uses concentration to give constant distinguishing advantage. Fix the threshold input to $k$ to obtain a circuit computing $F$ and apply the [coin-bias translation lemma](coin-bias-translation-by-restriction.md) with $a=p_{i+1}$, $b=1/2$, and $\eta=1-p_i/p_{i+1}$. Since $a(1-\eta)=p_i$ and $a\le p_t=b$, the lemma applies with $\Delta_a(F)=\Pr_{X\sim\mu_i}[F(X)=1]-\Pr_{X\sim\mu_{i+1}}[F(X)=1]\ge 1-2^{1-n}$. The resulting circuit distinguishes bias $1/2-\varepsilon$ from $1/2$, where $\varepsilon=\eta/2=\Theta(N^{-0.49})$. Fixing inputs costs no additional gates or depth. The depth-sensitive coin-problem bound then gives the claimed size lower bound for $d\ge 2$.
 
-- Define, for $N=2^n$, $t=\lceil 2^{0.49n}\rceil$ and $p_i=0.01+0.49\,i/t$ for $0\le i\le t$, the product distribution $\mu_i$ on $\{0,1\}^N$ in which each bit is $1$ with probability $p_i$, and $s_i$ the expected size of a smallest circuit computing a truth table drawn from $\mu_i$ (Golovnev et al., 2019, proof of Theorem 4.1).
+Remaining proof prerequisites:
+
+- The uniform endpoint estimate $s_t\ge 0.9N/n$ for large $n$, from the typical circuit-size lower bound quoted as Theorem 2.1. The worst-case upper bound in the same theorem also ensures that $k\le N$ for large $n$.
+- The biased endpoint estimate $s_0\le 0.1N/n$ for large $n$. Apply the weight concentration argument under $\mu_0$, not $\mu_t$: the weight is typically between a positive constant fraction of $N$ and $0.011N$. The upper bound quoted as Theorem 2.2 applies on this range, and the worst-case bound from Theorem 2.1 controls the contribution from the exceptional weights.
+- The depth-$d$ $\mathrm{AC}^0[p]$ lower bound for distinguishing the fair coin from bias $1/2-\varepsilon$ with constant advantage, quoted as Theorem 2.6. Its proof is not given in this article.
+
+The endpoint and circuit estimates needed in these steps are:
+
 - Prove that, for all sufficiently large $n$, all but an $o(1)$ fraction of functions $\{0,1\}^n\to\{0,1\}$ have circuit size at least $\frac{2^n}{n}(1-o(1))$ (used without proof in Golovnev et al., 2019, Theorem 2.1, citing O. B. Lupanov, *On the synthesis of switching circuits*, 1958).
 - Prove that, for all sufficiently large $n$, the expected circuit size $s_t$ satisfies $s_t\ge 0.9\cdot 2^n/n$ (stated without proof in Golovnev et al., 2019, proof of Theorem 4.1).
 - Prove that, with probability $1-o(1)$, a truth table drawn from $\mu_0$ has at most $0.011\cdot N$ ones (stated without proof in Golovnev et al., 2019, proof of Theorem 4.1).
 - Prove that, for all sufficiently large $n$, every function $f:\{0,1\}^n\to\{0,1\}$ that takes the value $1$ on $k\le 2^{n-1}$ inputs, with $k\in\Omega(2^n)$, has circuit size at most $\frac{\log\binom{2^n}{k}}{\log\log\binom{2^n}{k}}+O\!\left(\frac{2^n\log n}{n^2}\right)$ (used without proof in Golovnev et al., 2019, Theorem 2.2, citing O. B. Lupanov, *On a certain approach to the synthesis of control systems — the principle of local coding*, 1965).
 - Prove that $s_0\le H(0.011)\cdot 2^n/n+o(2^n/n)$, where $H$ is the binary entropy function (stated without proof in Golovnev et al., 2019, proof of Theorem 4.1).
 - Prove that the expected circuit size $s_0$ satisfies $s_0\le 0.1\cdot 2^n/n$ (stated without proof in Golovnev et al., 2019, proof of Theorem 4.1).
-- Prove that some $0\le i<t$ has $s_{i+1}\ge s_i+\Omega(2^{0.51n}/n)$ (stated without proof in Golovnev et al., 2019, proof of Theorem 4.1).
-- Prove that, for such $i$ and $s^*=(s_i+s_{i+1})/2$, the function $x\mapsto\mathrm{MCSP}(x,s^*)$ distinguishes $\mu_i$ from $\mu_{i+1}$ with constant probability (stated without proof in Golovnev et al., 2019, proof of Theorem 4.1).
-- Prove that, for $0<p\le q<1$ and $\varepsilon>0$, if a circuit of size $S$ solves the $p(1-\varepsilon)$ versus $p$ coin problem on $N$-bit inputs with advantage $\alpha$, then a circuit of size at most $S$, obtained by fixing some inputs to $0$, solves the $q(1-\varepsilon)$ versus $q$ coin problem with advantage at least $\alpha$ (Golovnev et al., 2019, Claim 2.4).
 - Prove that every depth-$d$ $\mathrm{AC}^0[p]$ circuit that distinguishes, with constant probability, uniformly random $N$-bit strings from $N$-bit strings whose bits are independently $1$ with probability $1/2-\varepsilon$ has size at least $\exp(\Omega((1/\varepsilon)^{1/(d-1)}))$ (used without proof in Golovnev et al., 2019, Theorem 2.6, citing N. Limaye, K. Sreenivasaiah, S. Srinivasan, U. Tripathi and S. Venkitesh, *The Coin Problem in Constant Depth: Sample Complexity and Parity Gates*, 2018).
-- Prove that $\varepsilon=1-p_i/p_{i+1}=\Theta(N^{-0.49})$ (stated without proof in Golovnev et al., 2019, proof of Theorem 4.1).
 
 ## Depends on
 
@@ -36,6 +39,10 @@ Take $t=\lceil 2^{0.49n}\rceil$ and biases $p_i=0.01+0.49\,i/t$ for $0\le i\le t
 
 - [Concentration of circuit complexity under product distributions](concentration-of-circuit-complexity.md)
 - [Shannon: most Boolean functions need exponential circuits](../../shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
+- [Bernoulli truth-table hybrid for MCSP](mcsp-bernoulli-hybrid.md)
+- [An adjacent mean gap in the MCSP hybrid](mcsp-hybrid-adjacent-mean-gap.md)
+- [An MCSP threshold separates adjacent hybrid distributions](mcsp-hybrid-threshold-separation.md)
+- [Translating coin biases by fixing inputs to zero](coin-bias-translation-by-restriction.md)
 
 ## Sources
 

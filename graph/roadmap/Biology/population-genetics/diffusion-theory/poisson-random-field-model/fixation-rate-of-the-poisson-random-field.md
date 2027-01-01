@@ -10,23 +10,9 @@ $$R_N \to \frac{\theta}{2} K_\sigma = \frac{\theta \sigma}{1 - e^{-2\sigma}} \qu
 
 where $K_\sigma$ is the [slope constant](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-slope.md). By the [probability current of the Poisson random field density](current-prf-density.md), the limiting rate $\theta K_\sigma/2$ is the current $\sigma F(x) - \frac{1}{2} F'(x)$ of the [Poisson random field density](prf-density.md) $\varphi_{\theta,\sigma}$ at every $x \in (0, 1)$, where $F(y) = y(1 - y)\, \varphi_{\theta,\sigma}(y)$.
 
-## Depends on
-
-- [Martingale problem for the Wright–Fisher diffusion](../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md)
-- [Kimura's fixation probability, process form](../fixation-and-absorption-in-the-wright-fisher-dif/measure-real-fixation.md)
-- [Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md)
-- [Slope constant of Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-slope.md)
-- [Sawyer–Hartl Poisson random field density](prf-density.md)
-- [Probability current of the Poisson random field density](current-prf-density.md)
-
-## Proof depends on
-
-- [Scaled new-mutant limit at fixed α, closed-form version](../fixation-and-absorption-in-the-wright-fisher-dif/tendsto-nat-cast-mul-one-div-of-kimura-f.md)
-- [Neutral fixation probability equals the initial frequency](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-neutral.md)
-
 ## Remarks
 
-Per generation the flux is $R_N/(2N) = \mu \cdot 2N\,u_\sigma(1/(2N))$, with $\theta = 4N\mu$: the [selected origination flux](../../../molecular-evolution/substitution-rate-with-selection.md) with $u = \mu$ and $S = 2\sigma$, whose neutral case is the [neutral origin flux](../../../molecular-evolution/neutral-substitution-expected-eventual-fixer-ori.md).
+Per generation the flux is $R_N/(2N) = \mu \cdot 2N\,u_\sigma(1/(2N))$, with $\theta = 4N\mu$: the [selected origination flux](../../../molecular-evolution/selected-origination-flux/finite-size-correction.md) with $u = \mu$ and $S = 2\sigma$, whose neutral case is the [neutral origin flux](../../../molecular-evolution/neutral-substitution-expected-eventual-fixer-ori.md).
 
 Sawyer and Hartl obtain the corresponding limit for independent discrete Wright–Fisher chains of a haploid population of $N$ genes started at $1/N$ (their Theorem 2, with their (7) for the chain's fixation probability, which replaces $u_\sigma(1/N)$); their mutation rate $\mu$ is $\theta/2$ here, their $\gamma$ is $\sigma$, and their unit of $N$ generations is the unit of $2N$ generations here. Durrett obtains the same rate, (7.63), by introducing mutations at a frequency $\delta$ and letting $\delta \to 0$. Sawyer and Hartl multiply the rate by $2t_{\mathrm{div}}$, under the assumptions stated before their (13), to approximate the expected number of fixed differences between two species that diverged $t_{\mathrm{div}}$ time units ago. That the number of sites fixed by a given time is asymptotically Poisson is stated in the Moran scaling on [Time-inhomogeneous Poisson random field with legacy polymorphisms](time-dependent-poisson-random-fields/time-inhomogeneous-poisson-random-field-with-legacy-polymorphisms.md) (its theorem on fixations). The reading of the current as mass carried through $(0, 1)$ to fixation is on [Probability current and boundary mass](../../../../Probability/stochastic-calculus/fokker-planck-equation/probability-current-and-boundary-mass.md).
 

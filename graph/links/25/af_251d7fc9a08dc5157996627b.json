@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/first-passage-under-signal-inactivation/conditional-mean.md"}], "id": "af_251d7fc9a08dc5157996627b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ConditionalFirstPassageTimeWanted.conditionalMean"}}]}

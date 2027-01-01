@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.RowStochastic
 public import CSLibExt.Algorithms.Lean.MDP.ValueIteration
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
@@ -57,11 +58,6 @@ namespace Cslib.Algorithms.Lean.MarkovDecision
 variable {S A : Type*} [Fintype S] [Fintype A]
 
 /-! ## Row-stochastic matrices, stochastic policies and the induced chain -/
-
-/-- A row-stochastic matrix: nonnegative entries, each row summing to `1`. A stationary stochastic
-policy is a row-stochastic `π : S → A → ℝ`. -/
-def IsRowStochastic {X Y : Type*} [Fintype Y] (P : X → Y → ℝ) : Prop :=
-  (∀ x y, 0 ≤ P x y) ∧ ∀ x, ∑ y, P x y = 1
 
 /-- The deterministic policy `π` as a stochastic policy. -/
 def detPolicy [DecidableEq A] (π : S → A) : S → A → ℝ :=
@@ -291,11 +287,16 @@ theorem sum_occupancy [DecidableEq S] {μ : S → ℝ} (hμ : ∑ s, μ s = 1) :
   simp_rw [occupancy, ← Finset.mul_sum, hπ.2, mul_one]
   exact sum_chainOccupancy _ hγ0 hγ1 hμ
 
-/-- Let `S` and `A` be finite, `S` with decidable equality, `M` a stochastic MDP, `π` a
-row-stochastic policy and `0 ≤ γ < 1`. For arbitrary weights `μ : S → ℝ` and any reward
-`g : S × A → ℝ`, the `μ`-weighted chain value of `π` for the state reward
-`s ↦ ∑ a, π s a * g (s, a)` equals `(1 - γ)⁻¹` times the occupancy-weighted sum of `g`. -/
-private theorem sum_mul_chainValue_stateKernel [DecidableEq S] (μ : S → ℝ) (g : S × A → ℝ) :
+/-- **For a stochastic MDP with finitely many states and actions, a row-stochastic policy $\pi$ and
+$0 \le \gamma < 1$, the $\mu$-weighted chain value of the policy-averaged reward is
+$(1 - \gamma)^{-1}$ times the occupancy-weighted sum.** For arbitrary weights $\mu$ on the states
+and any reward $g$ on state-action pairs,
+$\sum_s \mu(s) V_g(s) = (1 - \gamma)^{-1} \sum_{(s, a)} d^\pi_\mu(s, a) g(s, a)$, where $V_g$ is the
+value of the chain of $\pi$ for the state reward $s \mapsto \sum_a \pi(s, a) g(s, a)$ and
+$d^\pi_\mu$ is the occupancy measure of $\pi$ from $\mu$.
+
+Source: derived here. -/
+theorem sum_mul_chainValue_stateKernel [DecidableEq S] (μ : S → ℝ) (g : S × A → ℝ) :
     ∑ s, μ s * chainValue (stateKernel M π) (isRowStochastic_stateKernel hM hπ) γ hγ0 hγ1
         (fun s => ∑ a, π s a * g (s, a)) s =
       (1 - γ)⁻¹ * ∑ p : S × A, occupancy M γ hM hγ0 hγ1 π hπ μ p * g p := by

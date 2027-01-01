@@ -1,6 +1,7 @@
 # Geometric degrees as integrals of first Chern forms
 
-This node is still to be broken down: the statement is precise, but its proof is not.
+For a singular subvariety, the proof must establish convergence near the singular locus as
+well as the value of the integral. The comparison steps under Expansion remain to be proved.
 
 Let $V$ be a projective complex variety, possibly singular, $Z \subseteq V$ an integral closed
 subvariety of dimension $k$, and $\bar L_1, \dots, \bar L_k$ holomorphic line bundles on $V$ with
@@ -24,36 +25,66 @@ Fubini–Study curvature of total mass $1$ and a nonconstant $u$ of mean zero, i
 degree is $1$. A constant $u = t$ gives $t \deg(c_1(L_1) \cdots c_1(L_k) \mid Z)$, which is the
 effect of a constant rescaling of a metric on an arithmetic intersection number.
 
-A good expansion proves the identity by pulling back to a smooth projective resolution $\tilde Z \to
-Z$, which leaves both sides unchanged (proper birational push-forward gives the same cycle and the
-same integral, and the integrand is integrable by local ambient smoothness and compactness); on
-$\tilde Z$, by the Chern–Weil theorem that $c_1(\bar L)$ represents the first Chern class of $L$ in
-de Rham cohomology (Demailly, Chapter V, Theorem 9.5) and the compatibility of algebraic and
-topological first Chern classes, or by induction on $k$ with divisors of sections and the
-Poincaré–Lelong formula, and the projection formula in degree one. On a singular ambient $V$ the
-fundamental class of $Z$ is a homology class, or the current $[Z]$ of integration over
-$Z_{\mathrm{reg}}$, closed and positive of locally finite mass by Lelong's theorem, not a cohomology
-class of $V$.
-
 ## Depends on
 
 - [Arithmetic varieties and hermitian vector bundles](arithmetic-variety.md), for metrics smooth in
   the sense of local ambient extensions
+- [First Chern form of a smooth metric on a complex variety](../adelic-metrics-and-heights/first-chern-form-on-a-complex-variety.md),
+  for the local description of smooth forms on a singular space and the curvature convention
+  to compare with the real first Chern form
+- [Geometric degrees by divisors of sections](../../intersection-theory/geometric-degrees-by-divisors-of-sections.md),
+  for the intersection number on the right, including the case $k=0$
 
 ## Proof depends on
 
-- [Resolution of singularities of quasi-projective varieties](../../birational-geometry/resolution-of-singularities/resolution-of-singularities-of-quasi-projective-varieties.md),
-  for the resolution $\tilde Z \to Z$
 - [Currents of integration and the support theorems](../../birational-geometry/l2-extension-and-currents/currents-of-integration.md),
-  for Lelong's theorem on $[Z]$
-- [Poincaré–Lelong formula](../../birational-geometry/l2-extension-and-currents/poincare-lelong-formula.md), for the induction by
-  divisors of sections
+  for local finiteness of the volume of the regular locus near the singular locus in an ambient
+  manifold
+- [Signed measure of a complex cycle and smooth metrized line bundles](../adelic-metrics-and-heights/chern-measure-of-a-complex-cycle.md),
+  for the mixed product with the integration current in the algebraic line bundle setting
+- [Standard results of coherent cohomology on projective varieties](../../birational-geometry/standard-results-of-coherent-cohomology.md),
+  item 2 (GAGA), for comparing holomorphic bundles on the projective variety with algebraic ones
+- [Resolution of singularities of quasi-projective varieties](../../birational-geometry/resolution-of-singularities/resolution-of-singularities-of-quasi-projective-varieties.md),
+  for a projective resolution $\pi\colon\widetilde Z\to Z$ that is an isomorphism over
+  $Z_{\mathrm{reg}}$
+- [Chern classes via Chern–Weil theory](../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-classes-via-chern-weil.md),
+  for the de Rham representatives on the smooth resolution
+- [Exponential sheaf sequence and the first Chern class](../../hodge-theory/algebraic-cycles-and-lefschetz/exponential-sheaf-sequence-and-first-chern-class.md),
+  items 1 and 2, for the curvature form and divisor class of a holomorphic line bundle
+- [Integral cycle class map and Hodge classes](../../hodge-theory/algebraic-cycles-and-lefschetz/integral-cycle-class-map-and-hodge-classes.md),
+  for compatibility of intersection and cup products on a smooth projective variety
+- [Poincaré–Lelong formula](../../birational-geometry/l2-extension-and-currents/poincare-lelong-formula.md) and its
+  [integrated form](../../birational-geometry/l2-extension-and-currents/integrated-poincare-lelong-formula.md), for the
+  alternative approach by divisors of sections on a compact complex manifold
+
+## Expansion
+
+1. **Integrability.** Relate the local ambient extensions of the metrics to smooth forms on
+   $Z$. Compare integration over $Z_{\mathrm{reg}}$ with the signed measure above, keeping track
+   of the factor $(2\pi i)^{-k}$ in its integration current. Prove absolute integrability on
+   the regular locus, not just on compact subsets of that locus.
+2. **Passage to a resolution.** Compare the integral with the one for the pulled-back metrics
+   on $\widetilde Z$, accounting for the exceptional locus. Separately prove invariance of the
+   geometric degree under this pullback. The geometric projection formula occurs as item 5 of
+   [intersection numbers of nef line bundles](../../birational-geometry/positivity-of-line-bundles/intersection-numbers-of-nef-line-bundles.md);
+   it needs a proof independent of the curvature criterion for nefness.
+3. **Comparison on the smooth variety.** Match evaluation of the cup product of first Chern
+   classes on the fundamental class of $\widetilde Z$ with the degree of the algebraic
+   zero-cycle. Alternatively, compare the integrated divisor formula with the geometric
+   recursion (2.6.1), including the multiplicities of the divisor and the closed-point case.
+   Neither approach should require Poincaré duality on the singular ambient variety $V$.
 
 ## Sources
 
-- A. Chambert-Loir, "Arakelov geometry, heights, equidistribution, and the Bogomolov conjecture",
-  arXiv:1904.05630v3 (2020), <https://arxiv.org/abs/1904.05630v3>: 2.3 (smooth metrics on singular
-  complex spaces) and Theorem (2.5), with (2.5.1), pp. 2–4.
+- A. Chambert-Loir, *Arakelov geometry, heights, equidistribution, and the Bogomolov conjecture*,
+  Grenoble lecture notes, [arXiv:1904.05630v3](https://arxiv.org/abs/1904.05630v3) (2020),
+  §2.3, pp. 2–3 (smoothness); Theorem (2.5), in particular (2.5.1), pp. 3–4 (the weighted
+  arithmetic recursion); Remark (2.6), p. 4 (the geometric recursion). Neither recursion
+  states the unweighted integral identity above.
+- J. I. Burgos Gil, P. Philippon and M. Sombra, *Arithmetic geometry of toric varieties. Metrics,
+  measures and heights*, Astérisque 360 (2014), [arXiv:1105.5584v3](https://arxiv.org/abs/1105.5584v3),
+  §1.1, pp. 15–17, from the description of smooth forms to the signed measure just before
+  Remark 1.1.5 (algebraic line bundles on complex varieties).
 - J.-P. Demailly, *Complex Analytic and Differential Geometry*, version of 21 June 2012,
   <https://www-fourier.univ-grenoble-alpes.fr/~demailly/manuscripts/agbook.pdf>: Chapter III,
   (2.5)–(2.7) (currents of integration on analytic sets), p. 140; Chapter V, Theorem 9.5

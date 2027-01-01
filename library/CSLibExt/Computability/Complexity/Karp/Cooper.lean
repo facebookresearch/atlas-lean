@@ -880,39 +880,21 @@ theorem good_append_andNode {t : CoopSt} (ht : t.Good) (a b : ℕ)
       List.getElem_append_left h
     exact ⟨hlt, by rw [hget]; exact heq⟩
 
+private lemma good_clauseStart {s : CoopSt} (hs : s.Good) :
+    let t : CoopSt := { s with nodes := s.nodes ++ [constNode false] }
+    t.Good ∧ ∃ h : s.nodes.length < t.nodes.length, t.nodes[s.nodes.length] ≠ rootNode := by
+  dsimp only
+  refine ⟨good_append_constNode_false hs, by simp, ?_⟩
+  rw [coop_append_get_last]
+  decide
+
 theorem good_coopClause (C : CNFClause) {s : CoopSt} (hs : s.Good) :
     (coopClause C s).Good := by
-  have hs0 := good_append_constNode_false hs
-  have ho0 : s.nodes.length <
-      ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).nodes.length := by
-    show s.nodes.length < (s.nodes ++ [constNode false]).length
-    simp only [List.length_append, List.length_singleton]
-    omega
-  have hnode0 : ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).nodes[s.nodes.length]'ho0 ≠
-      rootNode := by
-    show (s.nodes ++ [constNode false])[s.nodes.length]'ho0 ≠ rootNode
-    have hget : (s.nodes ++ [constNode false])[s.nodes.length]'ho0 = constNode false :=
-      coop_append_get_last s.nodes (constNode false)
-    rw [hget]
-    decide
+  obtain ⟨hs0, ho0, hnode0⟩ := good_clauseStart hs
   obtain ⟨hr, h2, _⟩ := good_coopLits C.reverse hs0 ho0 hnode0
-  have hacc : s.acc <
-      (coopLits C.reverse s.nodes.length { s with nodes := s.nodes ++ [constNode false] }).1.nodes.length := by
-    have hle := coopLits_nodes_length_le C.reverse s.nodes.length
-      { s with nodes := s.nodes ++ [constNode false] }
-    have hlen : ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).nodes.length =
-        s.nodes.length + 1 := by
-      show (s.nodes ++ [constNode false]).length = s.nodes.length + 1
-      simp
-    have halt := hs.acc_lt
-    omega
-  have hne : s.acc ≠
-      (coopLits C.reverse s.nodes.length { s with nodes := s.nodes ++ [constNode false] }).2 := by
-    have ho_le := coopLits_o_le C.reverse s.nodes.length
-      { s with nodes := s.nodes ++ [constNode false] } ho0
-    have halt := hs.acc_lt
-    omega
-  exact good_append_andNode hr _ _ hacc h2 hne
+  have hlt := hs.acc_lt.trans_le (coopLits_o_le C.reverse s.nodes.length
+    { s with nodes := s.nodes ++ [constNode false] } ho0)
+  exact good_append_andNode hr _ _ (hlt.trans h2) h2 hlt.ne
 
 theorem good_coopSt (φ : CNF) : (coopSt φ).Good := by
   have h : ∀ (l : List CNFClause) (s : CoopSt),
@@ -1294,53 +1276,26 @@ theorem coop_nodup_coopLits (ls : List (ℕ × Bool)) (o : ℕ) (s : CoopSt)
 theorem coop_nodup_coopClause (C : CNFClause) (s : CoopSt) (hs : s.Good)
     (hnd : (s.roots.map Prod.snd).Nodup) :
     (((coopClause C s).roots.map Prod.snd).Nodup) := by
-  have hs0 : ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).Good :=
-    good_append_constNode_false hs
-  have ho0 : s.nodes.length <
-      ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).nodes.length := by
-    show s.nodes.length < (s.nodes ++ [constNode false]).length
-    simp only [List.length_append, List.length_singleton]
-    omega
-  have hnode0 : ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).nodes[s.nodes.length] ≠
-      rootNode := by
-    show (s.nodes ++ [constNode false])[s.nodes.length]'ho0 ≠ rootNode
-    have hget : (s.nodes ++ [constNode false])[s.nodes.length]'ho0 = constNode false :=
-      coop_append_get_last s.nodes (constNode false)
-    rw [hget]
-    decide
-  have hnd0 : ((({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).roots.map Prod.snd).Nodup) :=
-    hnd
+  obtain ⟨hs0, ho0, hnode0⟩ := good_clauseStart hs
   exact coop_nodup_coopLits C.reverse s.nodes.length
-    { s with nodes := s.nodes ++ [constNode false] } hs0 hnd0 ho0 hnode0
+    { s with nodes := s.nodes ++ [constNode false] } hs0 hnd ho0 hnode0
+
+private lemma evalList_getD_append_singleton {s : CoopSt} (hs : s.Good) (σ : ℕ → Bool)
+    (v : RatNode) :
+    (({ s with nodes := s.nodes ++ [v] } : CoopSt).evalList σ).getD s.nodes.length false =
+      forcedVal (s.evalList σ) v := by
+  have hfind := coop_find?_eq_none_of_all_lt s.roots s.nodes.length
+    (fun p hp => (hs.roots_ok p hp).1)
+  rw [evalList_append_singleton, hfind, ← evalList_length s σ,
+    List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self]
+  rfl
 
 theorem coop_eval_coopLit (l : ℕ × Bool) (o : ℕ) (s : CoopSt) (σ : ℕ → Bool)
     (hs : s.Good) (hnd : (s.roots.map Prod.snd).Nodup) (ho : o < s.nodes.length) :
     (((coopLit l o s).1.evalList σ).getD (coopLit l o s).2 false) =
       (((s.evalList σ).getD o false) || ((σ l.1) == l.2)) := by
   obtain ⟨hrg, -, -⟩ := good_coopRoot l.1 hs
-  have hfind : (coopRoot l.1 s).1.roots.find?
-      (fun p => p.2 == (coopRoot l.1 s).1.nodes.length) = none := by
-    apply coop_find?_eq_none_of_all_lt
-    intro p hp
-    obtain ⟨hlt, -⟩ := hrg.roots_ok p hp
-    exact hlt
-  have happ := evalList_append_singleton (coopRoot l.1 s).1 σ
-    (orNode o (coopRoot l.1 s).2 l.2)
-  have hgoal : ((coopLit l o s).1.evalList σ)
-      = (((coopRoot l.1 s).1.evalList σ) ++
-        [match (coopRoot l.1 s).1.roots.find? (fun p => p.2 == (coopRoot l.1 s).1.nodes.length) with
-          | some p => σ p.1
-          | none => forcedVal ((coopRoot l.1 s).1.evalList σ)
-              (orNode o (coopRoot l.1 s).2 l.2)]) := happ
-  have hacc : (coopLit l o s).2 = (coopRoot l.1 s).1.nodes.length := rfl
-  rw [hgoal, hacc, hfind]
-  dsimp only
-  have hlen := evalList_length (coopRoot l.1 s).1 σ
-  rw [← hlen, List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self]
-  have h0 : ([forcedVal ((coopRoot l.1 s).1.evalList σ)
-      (orNode o (coopRoot l.1 s).2 l.2)].getD 0 false)
-      = forcedVal ((coopRoot l.1 s).1.evalList σ) (orNode o (coopRoot l.1 s).2 l.2) := by simp
-  rw [h0]
+  refine (evalList_getD_append_singleton hrg σ (orNode o (coopRoot l.1 s).2 l.2)).trans ?_
   simp only [orNode, forcedVal_gateNode]
   have hstab := coop_evalList_getD_coopRoot l.1 o s σ ho
   rw [hstab]
@@ -1401,110 +1356,21 @@ theorem coop_eval_coopClause_nodup (C : CNFClause) (s : CoopSt) (σ : ℕ → Bo
     (hs : s.Good) (hnd : (s.roots.map Prod.snd).Nodup) :
     (((coopClause C s).evalList σ).getD (coopClause C s).acc false) =
       ((((s.evalList σ).getD s.acc false) && (clauseVal σ C))) := by
-  have hs0 : ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).Good :=
-    good_append_constNode_false hs
-  have ho0 : s.nodes.length <
-      ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).nodes.length := by
-    show s.nodes.length < (s.nodes ++ [constNode false]).length
-    simp only [List.length_append, List.length_singleton]
-    omega
-  have hnode0 : ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).nodes[s.nodes.length] ≠
-      rootNode := by
-    show (s.nodes ++ [constNode false])[s.nodes.length]'ho0 ≠ rootNode
-    have hget : (s.nodes ++ [constNode false])[s.nodes.length]'ho0 = constNode false :=
-      coop_append_get_last s.nodes (constNode false)
-    rw [hget]
-    decide
-  have hnd0 : ((({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).roots.map Prod.snd).Nodup) :=
-    hnd
-  obtain ⟨hr, h2, hne2⟩ :=
-    good_coopLits C.reverse hs0 ho0 hnode0
-  have hndR := coop_nodup_coopLits C.reverse s.nodes.length
-    { s with nodes := s.nodes ++ [constNode false] } hs0 hnd0 ho0 hnode0
-  have hfind : (coopLits C.reverse s.nodes.length
-      { s with nodes := s.nodes ++ [constNode false] }).1.roots.find?
-        (fun p => p.2 == (coopLits C.reverse s.nodes.length
-          { s with nodes := s.nodes ++ [constNode false] }).1.nodes.length) = none := by
-    apply coop_find?_eq_none_of_all_lt
-    intro p hp
-    obtain ⟨hlt, -⟩ := hr.roots_ok p hp
-    exact hlt
-  have happ := evalList_append_singleton
-    (coopLits C.reverse s.nodes.length { s with nodes := s.nodes ++ [constNode false] }).1 σ
-    (andNode s.acc (coopLits C.reverse s.nodes.length
-      { s with nodes := s.nodes ++ [constNode false] }).2)
-  have hgoal : ((coopClause C s).evalList σ)
-      = (((coopLits C.reverse s.nodes.length { s with nodes := s.nodes ++ [constNode false] }).1.evalList σ) ++
-        [match (coopLits C.reverse s.nodes.length { s with nodes := s.nodes ++ [constNode false] }).1.roots.find?
-          (fun p => p.2 == (coopLits C.reverse s.nodes.length
-            { s with nodes := s.nodes ++ [constNode false] }).1.nodes.length) with
-          | some p => σ p.1
-          | none => forcedVal ((coopLits C.reverse s.nodes.length
-              { s with nodes := s.nodes ++ [constNode false] }).1.evalList σ)
-              (andNode s.acc (coopLits C.reverse s.nodes.length
-                { s with nodes := s.nodes ++ [constNode false] }).2)]) := happ
-  have hacc : (coopClause C s).acc
-      = (coopLits C.reverse s.nodes.length { s with nodes := s.nodes ++ [constNode false] }).1.nodes.length :=
+  let s₀ : CoopSt := { s with nodes := s.nodes ++ [constNode false] }
+  let r := coopLits C.reverse s.nodes.length s₀
+  obtain ⟨hs0, ho0, hnode0⟩ := good_clauseStart hs
+  have hr : r.1.Good := (good_coopLits C.reverse hs0 ho0 hnode0).1
+  refine (evalList_getD_append_singleton hr σ (andNode s.acc r.2)).trans ?_
+  rw [andNode, forcedVal_gateNode]
+  have hstab : (r.1.evalList σ).getD s.acc false = (s.evalList σ).getD s.acc false :=
+    (coop_evalList_getD_coopLits C.reverse s.nodes.length s₀ σ s.acc (hs.acc_lt.trans ho0)).trans
+      (coop_evalList_getD_append s σ [constNode false] s.acc hs.acc_lt)
+  have hstart : (s₀.evalList σ).getD s.nodes.length false = false :=
+    (evalList_getD_append_singleton hs σ (constNode false)).trans (forcedVal_constNode _ _)
+  have hclause : (r.1.evalList σ).getD r.2 false = clauseVal σ C := by
+    refine (coop_eval_coopLits C.reverse s.nodes.length s₀ σ hs0 hnd ho0 hnode0).trans ?_
+    rw [hstart, Bool.false_or, coop_any_reverse]
     rfl
-  rw [hgoal, hacc, hfind]
-  dsimp only
-  have hlen := evalList_length
-    (coopLits C.reverse s.nodes.length { s with nodes := s.nodes ++ [constNode false] }).1 σ
-  rw [← hlen, List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self]
-  have h0 : ([forcedVal ((coopLits C.reverse s.nodes.length
-      { s with nodes := s.nodes ++ [constNode false] }).1.evalList σ)
-      (andNode s.acc (coopLits C.reverse s.nodes.length
-        { s with nodes := s.nodes ++ [constNode false] }).2)].getD 0 false)
-      = forcedVal ((coopLits C.reverse s.nodes.length
-        { s with nodes := s.nodes ++ [constNode false] }).1.evalList σ)
-        (andNode s.acc (coopLits C.reverse s.nodes.length
-          { s with nodes := s.nodes ++ [constNode false] }).2) := by simp
-  rw [h0]
-  simp only [andNode, forcedVal_gateNode]
-  have hsacc0 : s.acc < ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).nodes.length := by
-    show s.acc < (s.nodes ++ [constNode false]).length
-    have halt := hs.acc_lt
-    simp only [List.length_append, List.length_singleton]
-    omega
-  have e1 := coop_evalList_getD_coopLits C.reverse s.nodes.length
-    { s with nodes := s.nodes ++ [constNode false] } σ s.acc hsacc0
-  have e2 := coop_evalList_getD_append s σ [constNode false] s.acc hs.acc_lt
-  have hstab : (((coopLits C.reverse s.nodes.length
-      { s with nodes := s.nodes ++ [constNode false] }).1.evalList σ).getD s.acc false)
-      = ((s.evalList σ).getD s.acc false) := by
-    rw [e2] at e1
-    exact e1
-  have hlits := coop_eval_coopLits C.reverse s.nodes.length
-    { s with nodes := s.nodes ++ [constNode false] } σ hs0 hnd0 ho0 hnode0
-  have hstart : ((({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).evalList σ).getD
-      s.nodes.length false) = false := by
-    have g0 : (({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).evalList σ)
-        = (s.evalList σ) ++ [forcedVal (s.evalList σ) (constNode false)] := by
-      have g0a := evalList_append_singleton s σ (constNode false)
-      have gfind : s.roots.find? (fun p => p.2 == s.nodes.length) = none := by
-        apply coop_find?_eq_none_of_all_lt
-        intro p hp
-        obtain ⟨hlt, -⟩ := hs.roots_ok p hp
-        exact hlt
-      rw [gfind] at g0a
-      dsimp only at g0a
-      exact g0a
-    rw [g0]
-    have hlen0 := evalList_length s σ
-    rw [← hlen0, List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self]
-    have h0a : ([forcedVal (s.evalList σ) (constNode false)].getD 0 false)
-        = forcedVal (s.evalList σ) (constNode false) := by simp
-    rw [h0a]
-    exact forcedVal_constNode _ _
-  have hclause : (((coopLits C.reverse s.nodes.length
-      { s with nodes := s.nodes ++ [constNode false] }).1.evalList σ).getD
-      (coopLits C.reverse s.nodes.length { s with nodes := s.nodes ++ [constNode false] }).2 false)
-      = clauseVal σ C := by
-    rw [hlits, hstart]
-    have hany := coop_any_reverse C (fun l => (σ l.1) == l.2)
-    simp only [clauseVal]
-    rw [hany]
-    simp
   rw [hstab, hclause]
 
 /-- **The built network evaluates the formula.** Under assignment `σ`, the accumulator
@@ -1808,20 +1674,8 @@ theorem wellShaped_append_andNode {t : CoopSt} (htw : t.WellShaped) (a b : ℕ) 
 
 theorem wellShaped_coopClause (C : CNFClause) {s : CoopSt} (hs : s.Good)
     (hws : s.WellShaped) : (coopClause C s).WellShaped := by
-  have hs0 := good_append_constNode_false hs
+  obtain ⟨hs0, ho0, hnode0⟩ := good_clauseStart hs
   have hws0 := wellShaped_append_constNode_false hws
-  have ho0 : s.nodes.length <
-      ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).nodes.length := by
-    show s.nodes.length < (s.nodes ++ [constNode false]).length
-    simp only [List.length_append, List.length_singleton]
-    omega
-  have hnode0 : ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).nodes[s.nodes.length]'ho0 ≠
-      rootNode := by
-    show (s.nodes ++ [constNode false])[s.nodes.length]'ho0 ≠ rootNode
-    have hget : (s.nodes ++ [constNode false])[s.nodes.length]'ho0 = constNode false :=
-      coop_append_get_last s.nodes (constNode false)
-    rw [hget]
-    exact constNode_ne_rootNode _
   have hwr := wellShaped_coopLits C.reverse s.nodes.length
     { s with nodes := s.nodes ++ [constNode false] } hs0 hws0 ho0 hnode0
   exact wellShaped_append_andNode hwr _ _
@@ -1909,13 +1763,47 @@ theorem coop_evalList_getD_take_succ (s : CoopSt) (σ : ℕ → Bool) (k : ℕ)
     simp
   rw [hfold, List.getD_append_right _ _ _ _ hlek, hlen, Nat.sub_self, h0]
 
+private lemma eval_of_ne_root {s : CoopSt} (hs : s.Good) (σ : ℕ → Bool)
+    (k : Fin s.nodes.length) (hroot : s.nodes[k] ≠ rootNode) (x : Fin s.nodes.length → Bool)
+    (hprev : ∀ j : Fin s.nodes.length, j.val < k.val → x j = s.eval σ j) :
+    s.eval σ k = decide ((s.nodes.get k).prob (RatNet.parentVals s.nodes k x) = 1) := by
+  have hfind : s.roots.find? (fun p => p.2 == k.val) = none := by
+    apply List.find?_eq_none.mpr
+    intro q hq heq
+    rw [beq_iff_eq] at heq
+    obtain ⟨_, hqroot⟩ := hs.roots_ok q hq
+    simp only [heq] at hqroot
+    exact hroot hqroot
+  have hparents : RatNet.parentVals s.nodes k x = (s.nodes.get k).1.map (fun j =>
+      (({ s with nodes := s.nodes.take k.val } : CoopSt).evalList σ).getD j false) := by
+    apply List.map_eq_map_iff.mpr
+    intro j hj
+    have hjlt := (hs.nodes_wf k.val k.isLt).2.1 j hj
+    have hjlen := hjlt.trans k.isLt
+    rw [dite_eq_left hjlen, hprev ⟨j, hjlen⟩ hjlt]
+    exact coop_evalList_getD_take_eq s σ k.val j hjlt k.isLt.le
+  refine (coop_evalList_getD_take_eq s σ (k.val + 1) k.val (Nat.lt_succ_self _) k.isLt).trans ?_
+  rw [coop_evalList_getD_take_succ s σ k.val k.isLt hfind, hparents]
+  rfl
+
+private lemma prob_eq_zero_or_one_of_ne_root {s : CoopSt} (hs : s.Good) (hws : s.WellShaped)
+    (k : Fin s.nodes.length) (hroot : s.nodes[k] ≠ rootNode) (u : List Bool) :
+    (s.nodes.get k).prob u = 0 ∨ (s.nodes.get k).prob u = 1 := by
+  unfold RatNode.prob
+  cases hfind : (s.nodes.get k).2.find? (fun row => row.1 == u) with
+  | none => exact Or.inl rfl
+  | some row =>
+    have hmem := List.mem_of_find?_eq_some hfind
+    have hden := (hws.1 k.val k.isLt).resolve_left hroot row hmem
+    obtain ⟨-, -, hle⟩ := (hs.nodes_wf k.val k.isLt).2.2.2.2 row hmem
+    have hnum : row.2.1 = 0 ∨ row.2.1 = 1 := by omega
+    rcases hnum with h | h <;> simp [hden, h]
+
 theorem ratJoint_factor_eval {s : CoopSt} (hs : s.Good) (hws : s.WellShaped) (σ : ℕ → Bool)
     (k : Fin s.nodes.length) :
     (if s.eval σ k then (s.nodes.get k).prob (RatNet.parentVals s.nodes k (s.eval σ))
       else 1 - (s.nodes.get k).prob (RatNet.parentVals s.nodes k (s.eval σ))) =
     if s.nodes[k] = rootNode then (1 / 2 : ℚ) else 1 := by
-  have hwf : RatNode.WellFormed k.val (s.nodes.get k) := hs.nodes_wf k.val k.isLt
-  obtain ⟨-, hlt, _, _, hrows⟩ := hwf
   by_cases hroot : s.nodes[k] = rootNode
   · have hget : s.nodes.get k = rootNode := hroot
     have hpv : RatNet.parentVals s.nodes k (s.eval σ) = [] := by
@@ -1931,71 +1819,10 @@ theorem ratJoint_factor_eval {s : CoopSt} (hs : s.Good) (hws : s.WellShaped) (σ
       norm_num
     · simp
   · rw [ite_eq_right hroot]
-    have hfindnone : s.roots.find? (fun p => p.2 == k.val) = none := by
-      apply List.find?_eq_none.mpr
-      intro q hq hcon
-      rw [beq_iff_eq] at hcon
-      have hmem := hs.roots_ok q hq
-      obtain ⟨_hqk, hqroot⟩ := hmem
-      simp only [hcon] at hqroot
-      exact hroot hqroot
-    have hbridge : RatNet.parentVals s.nodes k (s.eval σ) =
-        (s.nodes.get k).1.map (fun j =>
-          ((({ s with nodes := s.nodes.take k.val } : CoopSt).evalList σ)).getD j false) := by
-      unfold RatNet.parentVals
-      apply List.map_eq_map_iff.mpr
-      intro j hj
-      have hjlt : j < k.val := hlt j hj
-      have hjlen : j < s.nodes.length := lt_trans hjlt k.isLt
-      simp only [dite_eq_left hjlen]
-      exact coop_evalList_getD_take_eq s σ k.val j hjlt (le_of_lt k.isLt)
-    have heval : s.eval σ k = forcedVal
-        ((({ s with nodes := s.nodes.take k.val } : CoopSt).evalList σ)) (s.nodes.get k) := by
-      have hstep := coop_evalList_getD_take_succ s σ k.val k.isLt hfindnone
-      have hagree2 := coop_evalList_getD_take_eq s σ (k.val + 1) k.val
-        (Nat.lt_succ_self k.val) (by have h := k.isLt; omega)
-      exact hagree2.trans hstep
-    have hforced : forcedVal ((({ s with nodes := s.nodes.take k.val } : CoopSt).evalList σ))
-          (s.nodes.get k) =
-        decide ((s.nodes.get k).prob (RatNet.parentVals s.nodes k (s.eval σ)) = 1) := by
-      unfold forcedVal
-      rw [← hbridge]
-    rw [heval, hforced]
-    set u : List Bool := RatNet.parentVals s.nodes k (s.eval σ) with hu
-    have hcases : (s.nodes.get k).prob u = 0 ∨ (s.nodes.get k).prob u = 1 := by
-      match hfind : (s.nodes.get k).2.find? (fun row => row.1 == u) with
-      | none =>
-        left
-        unfold RatNode.prob
-        rw [hfind]
-      | some row =>
-        have hmem : row ∈ (s.nodes.get k).2 := List.mem_of_find?_eq_some hfind
-        obtain ⟨-, -, hnumle⟩ := hrows row hmem
-        have hws_k : s.nodes.get k = rootNode ∨
-            ∀ row_ ∈ (s.nodes.get k).2, row_.2.2 = 1 := hws.1 k.val k.isLt
-        rcases hws_k with hroot2 | hden1
-        · exact absurd hroot2 hroot
-        · have hden : row.2.2 = 1 := hden1 row hmem
-          rw [hden] at hnumle
-          have hprob_eq : (s.nodes.get k).prob u = (row.2.1 : ℚ) := by
-            simp only [RatNode.prob, hfind, hden, Nat.cast_one, div_one]
-          have h01 : row.2.1 = 0 ∨ row.2.1 = 1 := by omega
-          rcases h01 with h0 | h1
-          · left
-            rw [hprob_eq, h0]
-            simp
-          · right
-            rw [hprob_eq, h1]
-            simp
-    rcases hcases with hp0 | hp1
-    · rw [hp0]
-      by_cases hdec : (0 : ℚ) = 1
-      · norm_num at hdec
-      · simp [hdec]
-    · rw [hp1]
-      by_cases hdec : (1 : ℚ) = 1
-      · simp
-      · simp at hdec
+    have heval := eval_of_ne_root hs σ k hroot (s.eval σ) (fun _ _ => rfl)
+    rw [heval]
+    rcases prob_eq_zero_or_one_of_ne_root hs hws k hroot
+        (RatNet.parentVals s.nodes k (s.eval σ)) with hp | hp <;> rw [hp] <;> simp
 
 theorem ratJoint_eval {s : CoopSt} (hs : s.Good) (hws : s.WellShaped) (σ : ℕ → Bool) :
     RatNet.ratJoint s.nodes (s.eval σ) = (1 / 2 : ℚ) ^ s.roots.length := by
@@ -2133,8 +1960,6 @@ theorem eval_eq_of_ratJoint_ne {s : CoopSt} (hs : s.Good) (hws : s.WellShaped)
       exact False.elim (Nat.not_lt_zero k.val hkm)
     | succ m ih =>
       intro k hkm
-      have hwf : RatNode.WellFormed k.val (s.nodes.get k) := hs.nodes_wf k.val k.isLt
-      obtain ⟨-, hlt, -, -, hrows⟩ := hwf
       by_cases hroot : s.nodes[k] = rootNode
       · obtain ⟨v, hmem⟩ := hws.2.2.2 k.val k.isLt hroot
         have hlook : s.roots.lookup v = some k.val :=
@@ -2144,81 +1969,22 @@ theorem eval_eq_of_ratJoint_ne {s : CoopSt} (hs : s.Good) (hws : s.WellShaped)
         have heval : s.eval σ k = σ v := eval_root σ k.isLt hfind
         have hσv : σ v = x k := hσ_of_lookup v k.val k.isLt hlook
         rw [heval, hσv]
-      · have hfindnone : s.roots.find? (fun p => p.2 == k.val) = none := by
-          apply List.find?_eq_none.mpr
-          intro q hq hcon
-          rw [beq_iff_eq] at hcon
-          obtain ⟨_, hqroot⟩ := hs.roots_ok q hq
-          simp only [hcon] at hqroot
-          exact hroot hqroot
-        have heval : s.eval σ k = forcedVal
-            ((({ s with nodes := s.nodes.take k.val } : CoopSt).evalList σ))
-            (s.nodes.get k) := by
-          have hstep := coop_evalList_getD_take_succ s σ k.val k.isLt hfindnone
-          have hagree := coop_evalList_getD_take_eq s σ (k.val + 1) k.val
-            (Nat.lt_succ_self k.val) (by have h := k.isLt; omega)
-          exact hagree.trans hstep
-        have hbridge : RatNet.parentVals s.nodes k x =
-            (s.nodes.get k).1.map (fun j =>
-              ((({ s with nodes := s.nodes.take k.val } : CoopSt).evalList σ)).getD
-                j false) := by
-          unfold RatNet.parentVals
-          apply List.map_eq_map_iff.mpr
-          intro j hj
-          have hjlt : j < k.val := hlt j hj
-          have hjlen : j < s.nodes.length := lt_trans hjlt k.isLt
-          simp only [dite_eq_left hjlen]
-          have hIH := ih ⟨j, hjlen⟩ (by show j < m; omega)
-          have htake := coop_evalList_getD_take_eq s σ k.val j hjlt (le_of_lt k.isLt)
-          rw [hIH]
-          exact htake
-        have hforced : forcedVal
-              ((({ s with nodes := s.nodes.take k.val } : CoopSt).evalList σ))
-              (s.nodes.get k) =
-            decide ((s.nodes.get k).prob (RatNet.parentVals s.nodes k x) = 1) := by
-          unfold forcedVal
-          rw [← hbridge]
-        have hcases : (s.nodes.get k).prob (RatNet.parentVals s.nodes k x) = 0 ∨
-            (s.nodes.get k).prob (RatNet.parentVals s.nodes k x) = 1 := by
-          match hfind : (s.nodes.get k).2.find?
-              (fun row => row.1 == RatNet.parentVals s.nodes k x) with
-          | none =>
-            left
-            unfold RatNode.prob
-            rw [hfind]
-          | some row =>
-            have hmem : row ∈ (s.nodes.get k).2 := List.mem_of_find?_eq_some hfind
-            obtain ⟨-, -, hnumle⟩ := hrows row hmem
-            have hws_k : s.nodes.get k = rootNode ∨
-                ∀ row_ ∈ (s.nodes.get k).2, row_.2.2 = 1 := hws.1 k.val k.isLt
-            rcases hws_k with hroot2 | hden1
-            · exact absurd hroot2 hroot
-            · have hden : row.2.2 = 1 := hden1 row hmem
-              rw [hden] at hnumle
-              have hprob_eq : (s.nodes.get k).prob (RatNet.parentVals s.nodes k x) =
-                  (row.2.1 : ℚ) := by
-                simp only [RatNode.prob, hfind, hden, Nat.cast_one, div_one]
-              have h01 : row.2.1 = 0 ∨ row.2.1 = 1 := by omega
-              rcases h01 with h0 | h1
-              · left
-                rw [hprob_eq, h0]
-                simp
-              · right
-                rw [hprob_eq, h1]
-                simp
+      · have heval := eval_of_ne_root hs σ k hroot x
+          (fun j hj => ih j (by omega))
+        have hcases := prob_eq_zero_or_one_of_ne_root hs hws k hroot (RatNet.parentVals s.nodes k x)
         cases hxkk : x k with
         | true =>
           have hfacT : (s.nodes.get k).prob (RatNet.parentVals s.nodes k x) ≠ 0 := by
             simpa [hxkk] using hfac k
           rcases hcases with hp0 | hp1
           · exact absurd hp0 hfacT
-          · rw [heval, hforced, hp1]
+          · rw [heval, hp1]
             simp
         | false =>
           have hfacF : 1 - (s.nodes.get k).prob (RatNet.parentVals s.nodes k x) ≠ 0 := by
             simpa [hxkk] using hfac k
           rcases hcases with hp0 | hp1
-          · rw [heval, hforced, hp0]
+          · rw [heval, hp0]
             simp
           · rw [hp1] at hfacF
             norm_num at hfacF
@@ -2558,62 +2324,34 @@ theorem encodeBound_init : encodeBound ⟨[constNode true], [], 0⟩ := by
   simp
   omega
 
+private lemma encodeBound_append {s : CoopSt} (hs : encodeBound s) (v : RatNode)
+    (hv : (encodeRatNode v).length ≤ 2 * (s.nodes.length + 1) + 41) :
+    encodeBound ({ s with nodes := s.nodes ++ [v] } : CoopSt) := by
+  intro w hw
+  simp only [List.length_append, List.length_singleton]
+  rcases List.mem_append.mp hw with h | h
+  · exact (hs w h).trans (by omega)
+  · exact (List.mem_singleton.mp h).symm ▸ hv
+
 theorem encodeBound_coopRoot (x : ℕ) (s : CoopSt) (hs : encodeBound s) :
     encodeBound (coopRoot x s).1 := by
   unfold coopRoot
-  cases hlook : List.lookup x s.roots with
-  | some v =>
-    dsimp only
-    exact hs
+  cases List.lookup x s.roots with
+  | some v => exact hs
   | none =>
-    dsimp only
-    intro w hw
-    have hmem : w ∈ s.nodes ∨ w ∈ [rootNode] := by
-      simpa using hw
-    rcases hmem with hOld | hNew
-    · have hle := hs w hOld
-      have hlen : (s.nodes ++ [rootNode]).length = s.nodes.length + 1 := by simp
-      have hgoal : (encodeRatNode w).length ≤ 2 * (s.nodes ++ [rootNode]).length + 41 := by
-        omega
-      exact hgoal
-    · have heq : w = rootNode := by simpa using hNew
-      subst heq
-      rw [encodeRatNode_rootNode_eq]
-      have hlen : (s.nodes ++ [rootNode]).length = s.nodes.length + 1 := by simp
-      have hgoal : 9 ≤ 2 * (s.nodes ++ [rootNode]).length + 41 := by
-        omega
-      exact hgoal
+    refine encodeBound_append hs rootNode ?_
+    rw [encodeRatNode_rootNode_eq]
+    omega
 
 theorem encodeBound_coopLit (l : ℕ × Bool) (o : ℕ) (s : CoopSt)
     (hs : encodeBound s) (hg : s.Good) (ho : o < s.nodes.length) :
     encodeBound (coopLit l o s).1 := by
   obtain ⟨_, hv, _⟩ := good_coopRoot l.1 hg
   have hrBound := encodeBound_coopRoot l.1 s hs
-  have hmono := coopRoot_nodes_length_le l.1 s
-  have ho_lt : o < (coopRoot l.1 s).1.nodes.length := by omega
-  unfold coopLit
-  dsimp only
-  intro w hw
-  have hmem : w ∈ (coopRoot l.1 s).1.nodes ∨
-      w ∈ [orNode o (coopRoot l.1 s).2 l.2] := by
-    simpa using hw
-  rcases hmem with hOld | hNew
-  · have hle := hrBound w hOld
-    have hlen : ((coopRoot l.1 s).1.nodes ++ [orNode o (coopRoot l.1 s).2 l.2]).length =
-        (coopRoot l.1 s).1.nodes.length + 1 := by simp
-    have hgoal : (encodeRatNode w).length ≤
-        2 * ((coopRoot l.1 s).1.nodes ++ [orNode o (coopRoot l.1 s).2 l.2]).length + 41 := by
-      omega
-    exact hgoal
-  · have heq : w = orNode o (coopRoot l.1 s).2 l.2 := by simpa using hNew
-    subst heq
-    rw [encodeRatNode_orNode_eq]
-    have hlen : ((coopRoot l.1 s).1.nodes ++ [orNode o (coopRoot l.1 s).2 l.2]).length =
-        (coopRoot l.1 s).1.nodes.length + 1 := by simp
-    have hgoal : o + (coopRoot l.1 s).2 + 45 ≤
-        2 * ((coopRoot l.1 s).1.nodes ++ [orNode o (coopRoot l.1 s).2 l.2]).length + 41 := by
-      omega
-    exact hgoal
+  have ho_lt := coopRoot_o_lt l.1 o ho
+  refine encodeBound_append hrBound (orNode o (coopRoot l.1 s).2 l.2) ?_
+  rw [encodeRatNode_orNode_eq]
+  omega
 
 theorem encodeBound_coopLits (ls : List (ℕ × Bool)) (o : ℕ) (s : CoopSt)
     (hs : encodeBound s) (hg : s.Good)
@@ -2629,96 +2367,24 @@ theorem encodeBound_coopLits (ls : List (ℕ × Bool)) (o : ℕ) (s : CoopSt)
 
 theorem encodeBound_append_constFalse (s : CoopSt) (hs : encodeBound s) :
     encodeBound ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt) := by
-  intro w hw
-  have hmem : w ∈ s.nodes ∨ w ∈ [constNode false] := by
-    simpa using hw
-  rcases hmem with hOld | hNew
-  · have hle := hs w hOld
-    have hlen : (s.nodes ++ [constNode false]).length = s.nodes.length + 1 := by simp
-    have hgoal : (encodeRatNode w).length ≤ 2 * (s.nodes ++ [constNode false]).length + 41 := by
-      omega
-    exact hgoal
-  · have heq : w = constNode false := by simpa using hNew
-    subst heq
-    have hle := encodeRatNode_constNode_le false
-    have hlen : (s.nodes ++ [constNode false]).length = s.nodes.length + 1 := by simp
-    have hgoal : (encodeRatNode (constNode false)).length ≤
-        2 * (s.nodes ++ [constNode false]).length + 41 := by
-      omega
-    exact hgoal
+  refine encodeBound_append hs (constNode false) ?_
+  exact (encodeRatNode_constNode_le false).trans (by omega)
 
 theorem encodeBound_coopClause (C : CNFClause) (s : CoopSt)
     (hs : encodeBound s) (hg : s.Good) :
     encodeBound (coopClause C s) := by
+  let s₀ : CoopSt := { s with nodes := s.nodes ++ [constNode false] }
+  let r := coopLits C.reverse s.nodes.length s₀
   have hs0 := encodeBound_append_constFalse s hs
-  have hg0 := good_append_constNode_false hg
-  have ho0 : s.nodes.length <
-      ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).nodes.length := by
-    show s.nodes.length < (s.nodes ++ [constNode false]).length
-    simp only [List.length_append, List.length_singleton]
-    omega
-  have hnode0 : ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).nodes[s.nodes.length]'ho0 ≠
-      rootNode := by
-    show (s.nodes ++ [constNode false])[s.nodes.length]'ho0 ≠ rootNode
-    have hget : (s.nodes ++ [constNode false])[s.nodes.length]'ho0 = constNode false :=
-      coop_append_get_last s.nodes (constNode false)
-    rw [hget]
-    decide
-  have hrBound := encodeBound_coopLits C.reverse s.nodes.length
-    ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt) hs0 hg0 ho0 hnode0
-  obtain ⟨hrGood, h2, _⟩ := good_coopLits C.reverse hg0 ho0 hnode0
-  have hacc : s.acc <
-      (coopLits C.reverse s.nodes.length
-        { s with nodes := s.nodes ++ [constNode false] }).1.nodes.length := by
-    have hle := coopLits_nodes_length_le C.reverse s.nodes.length
-      { s with nodes := s.nodes ++ [constNode false] }
-    have hlen : ({ s with nodes := s.nodes ++ [constNode false] } : CoopSt).nodes.length =
-        s.nodes.length + 1 := by
-      show (s.nodes ++ [constNode false]).length = s.nodes.length + 1
-      simp
-    have halt := hg.acc_lt
-    omega
-  unfold coopClause
-  dsimp only
-  intro w hw
-  have hmem : w ∈ (coopLits C.reverse s.nodes.length
-      { s with nodes := s.nodes ++ [constNode false] }).1.nodes ∨
-      w ∈ [andNode s.acc (coopLits C.reverse s.nodes.length
-      { s with nodes := s.nodes ++ [constNode false] }).2] := by
-    simpa using hw
-  rcases hmem with hOld | hNew
-  · have hle := hrBound w hOld
-    have hlen : ((coopLits C.reverse s.nodes.length
-        { s with nodes := s.nodes ++ [constNode false] }).1.nodes ++
-        [andNode s.acc (coopLits C.reverse s.nodes.length
-        { s with nodes := s.nodes ++ [constNode false] }).2]).length =
-        (coopLits C.reverse s.nodes.length
-        { s with nodes := s.nodes ++ [constNode false] }).1.nodes.length + 1 := by simp
-    have hgoal : (encodeRatNode w).length ≤ 2 *
-        ((coopLits C.reverse s.nodes.length
-        { s with nodes := s.nodes ++ [constNode false] }).1.nodes ++
-        [andNode s.acc (coopLits C.reverse s.nodes.length
-        { s with nodes := s.nodes ++ [constNode false] }).2]).length + 41 := by
-      omega
-    exact hgoal
-  · have heq : w = andNode s.acc (coopLits C.reverse s.nodes.length
-      { s with nodes := s.nodes ++ [constNode false] }).2 := by simpa using hNew
-    subst heq
-    rw [encodeRatNode_andNode_eq]
-    have hlen : ((coopLits C.reverse s.nodes.length
-        { s with nodes := s.nodes ++ [constNode false] }).1.nodes ++
-        [andNode s.acc (coopLits C.reverse s.nodes.length
-        { s with nodes := s.nodes ++ [constNode false] }).2]).length =
-        (coopLits C.reverse s.nodes.length
-        { s with nodes := s.nodes ++ [constNode false] }).1.nodes.length + 1 := by simp
-    have hgoal : s.acc + (coopLits C.reverse s.nodes.length
-        { s with nodes := s.nodes ++ [constNode false] }).2 + 43 ≤ 2 *
-        ((coopLits C.reverse s.nodes.length
-        { s with nodes := s.nodes ++ [constNode false] }).1.nodes ++
-        [andNode s.acc (coopLits C.reverse s.nodes.length
-        { s with nodes := s.nodes ++ [constNode false] }).2]).length + 41 := by
-      omega
-    exact hgoal
+  obtain ⟨hg0, ho0, hnode0⟩ := good_clauseStart hg
+  have hrBound : encodeBound r.1 :=
+    encodeBound_coopLits C.reverse s.nodes.length s₀ hs0 hg0 ho0 hnode0
+  obtain ⟨_, h2, _⟩ := good_coopLits C.reverse hg0 ho0 hnode0
+  change r.2 < r.1.nodes.length at h2
+  have hacc : s.acc < r.2 := hg.acc_lt.trans_le (coopLits_o_le C.reverse s.nodes.length s₀ ho0)
+  refine encodeBound_append hrBound (andNode s.acc r.2) ?_
+  rw [encodeRatNode_andNode_eq]
+  omega
 
 theorem encodeBound_fold (l : List CNFClause) (s : CoopSt)
     (hs : encodeBound s) (hg : s.Good) :
@@ -3038,159 +2704,16 @@ theorem outProb_cooperEx : (cooperNet cooperEx).outProb = 5 / 8 := by
   rw [hcard]
   norm_num
 
+private lemma outProb_eq_zero_of_unsat {φ : CNF} (h : ¬ CNFSat φ) :
+    (cooperNet φ).outProb = 0 := by
+  refine le_antisymm (not_lt.mp (mt (cnfSat_iff_outProb_pos φ).mpr h)) ?_
+  rw [outProb_coopSt_acc]
+  exact Finset.sum_nonneg fun x _ => (cooperNet φ).toBayesNet.toChain.joint_nonneg _ x
+
 /-- **Instance evaluation on the unsatisfiable control.** -/
 theorem outProb_cooperUnsat : (cooperNet cooperUnsat).outProb = 0 := by
-  have hnet : cooperNet cooperUnsat = [constNode true, constNode false, rootNode,
-      orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode,
-      orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true,
-      andNode 9 11] := rfl
-  have hwf : (cooperNet cooperUnsat).WellFormed := cooperNet_wellFormed _
-  rw [hnet] at hwf ⊢
-  have h0len : (0:ℕ) < [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length := by decide
-  have h1len : (1:ℕ) < [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length := by decide
-  have h2len : (2:ℕ) < [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length := by decide
-  have h3len : (3:ℕ) < [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length := by decide
-  have h4len : (4:ℕ) < [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length := by decide
-  have h5len : (5:ℕ) < [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length := by decide
-  have h6len : (6:ℕ) < [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length := by decide
-  have h7len : (7:ℕ) < [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length := by decide
-  have h8len : (8:ℕ) < [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length := by decide
-  have h9len : (9:ℕ) < [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length := by decide
-  have h10len : (10:ℕ) < [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length := by decide
-  have h11len : (11:ℕ) < [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length := by decide
-  have h12len : (12:ℕ) < [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length := by decide
-  have hget1 : [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].get ⟨1, h1len⟩ = constNode false := rfl
-  have hget3 : [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].get ⟨3, h3len⟩ = orNode 1 2 false := rfl
-  have hget4 : [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].get ⟨4, h4len⟩ = andNode 0 3 := rfl
-  have hget5 : [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].get ⟨5, h5len⟩ = constNode false := rfl
-  have hget6 : [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].get ⟨6, h6len⟩ = orNode 5 2 true := rfl
-  have hget8 : [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].get ⟨8, h8len⟩ = orNode 6 7 false := rfl
-  have hget9 : [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].get ⟨9, h9len⟩ = andNode 4 8 := rfl
-  have hget10 : [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].get ⟨10, h10len⟩ = constNode false := rfl
-  have hget11 : [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].get ⟨11, h11len⟩ = orNode 10 7 true := rfl
-  have hget12 : [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].get ⟨12, h12len⟩ = andNode 9 11 := rfl
-  have hpv1 : ∀ x : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length → Bool, RatNet.parentVals [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11] ⟨1, h1len⟩ x = [] :=
-    fun x => rfl
-  have hpv3 : ∀ x : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length → Bool, RatNet.parentVals [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11] ⟨3, h3len⟩ x =
-      [x ⟨1, h1len⟩, x ⟨2, h2len⟩] := fun x => rfl
-  have hpv4 : ∀ x : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length → Bool, RatNet.parentVals [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11] ⟨4, h4len⟩ x =
-      [x ⟨0, h0len⟩, x ⟨3, h3len⟩] := fun x => rfl
-  have hpv5 : ∀ x : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length → Bool, RatNet.parentVals [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11] ⟨5, h5len⟩ x = [] :=
-    fun x => rfl
-  have hpv6 : ∀ x : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length → Bool, RatNet.parentVals [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11] ⟨6, h6len⟩ x =
-      [x ⟨5, h5len⟩, x ⟨2, h2len⟩] := fun x => rfl
-  have hpv8 : ∀ x : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length → Bool, RatNet.parentVals [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11] ⟨8, h8len⟩ x =
-      [x ⟨6, h6len⟩, x ⟨7, h7len⟩] := fun x => rfl
-  have hpv9 : ∀ x : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length → Bool, RatNet.parentVals [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11] ⟨9, h9len⟩ x =
-      [x ⟨4, h4len⟩, x ⟨8, h8len⟩] := fun x => rfl
-  have hpv10 : ∀ x : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length → Bool, RatNet.parentVals [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11] ⟨10, h10len⟩ x = [] :=
-    fun x => rfl
-  have hpv11 : ∀ x : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length → Bool, RatNet.parentVals [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11] ⟨11, h11len⟩ x =
-      [x ⟨10, h10len⟩, x ⟨7, h7len⟩] := fun x => rfl
-  have hpv12 : ∀ x : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length → Bool, RatNet.parentVals [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11] ⟨12, h12len⟩ x =
-      [x ⟨9, h9len⟩, x ⟨11, h11len⟩] := fun x => rfl
-  have hConstF : RatNode.prob (constNode false) [] = 0 := by simp [RatNode.prob, constNode]
-  have hAndFF : ∀ i j, RatNode.prob (andNode i j) [false, false] = 0 := by
-    intro i j; simp [RatNode.prob, andNode, gateNode]
-  have hAndFT : ∀ i j, RatNode.prob (andNode i j) [false, true] = 0 := by
-    intro i j; simp [RatNode.prob, andNode, gateNode]
-  have hAndTF : ∀ i j, RatNode.prob (andNode i j) [true, false] = 0 := by
-    intro i j; simp [RatNode.prob, andNode, gateNode]
-  have hOrTFF : ∀ o v, RatNode.prob (orNode o v true) [false, false] = 0 := by
-    intro o v; simp [RatNode.prob, orNode, gateNode]
-  have hOrFFT : ∀ o v, RatNode.prob (orNode o v false) [false, true] = 0 := by
-    intro o v; simp [RatNode.prob, orNode, gateNode]
-  show probTrue (RatNet.toBayesNet [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11]) ⟨12, h12len⟩ = 0
-  unfold probTrue
-  apply Finset.sum_eq_zero
-  intro x hx
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
-  rw [RatNet.joint_toBayesNet _ hwf]
-  rw [Rat.cast_eq_zero]
-  unfold RatNet.ratJoint
-  by_cases h2 : x ⟨2, h2len⟩ = true
-  · by_cases h7 : x ⟨7, h7len⟩ = true
-    · by_cases h1 : x ⟨1, h1len⟩ = true
-      · refine Finset.prod_eq_zero (i := (⟨1, h1len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-        simp only [hget1, hpv1, hConstF, h1, ite_true]
-      · have h1f : x ⟨1, h1len⟩ = false := Bool.eq_false_of_ne_true h1
-        by_cases h3 : x ⟨3, h3len⟩ = true
-        · refine Finset.prod_eq_zero (i := (⟨3, h3len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-          simp only [hget3, hpv3, h1f, h2, h3, hOrFFT, ite_true]
-        · have h3f : x ⟨3, h3len⟩ = false := Bool.eq_false_of_ne_true h3
-          by_cases h4 : x ⟨4, h4len⟩ = true
-          · refine Finset.prod_eq_zero (i := (⟨4, h4len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-            simp only [hget4, hpv4, h4, h3f, ite_true]
-            cases hx0 : x ⟨0, h0len⟩
-            · exact hAndFF _ _
-            · exact hAndTF _ _
-          · have h4f : x ⟨4, h4len⟩ = false := Bool.eq_false_of_ne_true h4
-            by_cases h9 : x ⟨9, h9len⟩ = true
-            · refine Finset.prod_eq_zero (i := (⟨9, h9len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-              simp only [hget9, hpv9, h9, h4f, ite_true]
-              cases hx8 : x ⟨8, h8len⟩
-              · exact hAndFF _ _
-              · exact hAndFT _ _
-            · have h9f : x ⟨9, h9len⟩ = false := Bool.eq_false_of_ne_true h9
-              refine Finset.prod_eq_zero (i := (⟨12, h12len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-              simp only [hget12, hpv12, hx, h9f, ite_true]
-              cases hx11 : x ⟨11, h11len⟩
-              · exact hAndFF _ _
-              · exact hAndFT _ _
-    · have h7f : x ⟨7, h7len⟩ = false := Bool.eq_false_of_ne_true h7
-      by_cases h10 : x ⟨10, h10len⟩ = true
-      · refine Finset.prod_eq_zero (i := (⟨10, h10len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-        simp only [hget10, hpv10, hConstF, h10, ite_true]
-      · have h10f : x ⟨10, h10len⟩ = false := Bool.eq_false_of_ne_true h10
-        by_cases h11 : x ⟨11, h11len⟩ = true
-        · refine Finset.prod_eq_zero (i := (⟨11, h11len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-          simp only [hget11, hpv11, h10f, h7f, h11, hOrTFF, ite_true]
-        · have h11f : x ⟨11, h11len⟩ = false := Bool.eq_false_of_ne_true h11
-          refine Finset.prod_eq_zero (i := (⟨12, h12len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-          simp only [hget12, hpv12, hx, h11f, ite_true]
-          cases hx9 : x ⟨9, h9len⟩
-          · exact hAndFF _ _
-          · exact hAndTF _ _
-  · have h2f : x ⟨2, h2len⟩ = false := Bool.eq_false_of_ne_true h2
-    by_cases h7 : x ⟨7, h7len⟩ = true
-    · by_cases h5 : x ⟨5, h5len⟩ = true
-      · refine Finset.prod_eq_zero (i := (⟨5, h5len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-        simp only [hget5, hpv5, hConstF, h5, ite_true]
-      · have h5f : x ⟨5, h5len⟩ = false := Bool.eq_false_of_ne_true h5
-        by_cases h6 : x ⟨6, h6len⟩ = true
-        · refine Finset.prod_eq_zero (i := (⟨6, h6len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-          simp only [hget6, hpv6, h5f, h2f, h6, hOrTFF, ite_true]
-        · have h6f : x ⟨6, h6len⟩ = false := Bool.eq_false_of_ne_true h6
-          by_cases h8 : x ⟨8, h8len⟩ = true
-          · refine Finset.prod_eq_zero (i := (⟨8, h8len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-            simp only [hget8, hpv8, h6f, h7, h8, hOrFFT, ite_true]
-          · have h8f : x ⟨8, h8len⟩ = false := Bool.eq_false_of_ne_true h8
-            by_cases h9 : x ⟨9, h9len⟩ = true
-            · refine Finset.prod_eq_zero (i := (⟨9, h9len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-              simp only [hget9, hpv9, h9, h8f, ite_true]
-              cases hx4 : x ⟨4, h4len⟩
-              · exact hAndFF _ _
-              · exact hAndTF _ _
-            · have h9f : x ⟨9, h9len⟩ = false := Bool.eq_false_of_ne_true h9
-              refine Finset.prod_eq_zero (i := (⟨12, h12len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-              simp only [hget12, hpv12, hx, h9f, ite_true]
-              cases hx11 : x ⟨11, h11len⟩
-              · exact hAndFF _ _
-              · exact hAndFT _ _
-    · have h7f : x ⟨7, h7len⟩ = false := Bool.eq_false_of_ne_true h7
-      by_cases h10 : x ⟨10, h10len⟩ = true
-      · refine Finset.prod_eq_zero (i := (⟨10, h10len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-        simp only [hget10, hpv10, hConstF, h10, ite_true]
-      · have h10f : x ⟨10, h10len⟩ = false := Bool.eq_false_of_ne_true h10
-        by_cases h11 : x ⟨11, h11len⟩ = true
-        · refine Finset.prod_eq_zero (i := (⟨11, h11len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-          simp only [hget11, hpv11, h10f, h7f, h11, hOrTFF, ite_true]
-        · have h11f : x ⟨11, h11len⟩ = false := Bool.eq_false_of_ne_true h11
-          refine Finset.prod_eq_zero (i := (⟨12, h12len⟩ : Fin [constNode true, constNode false, rootNode, orNode 1 2 false, andNode 0 3, constNode false, orNode 5 2 true, rootNode, orNode 6 7 false, andNode 4 8, constNode false, orNode 10 7 true, andNode 9 11].length)) (Finset.mem_univ _) ?_
-          simp only [hget12, hpv12, hx, h11f, ite_true]
-          cases hx9 : x ⟨9, h9len⟩
-          · exact hAndFF _ _
-          · exact hAndTF _ _
+  apply outProb_eq_zero_of_unsat
+  simp +contextual [CNFSat, cooperUnsat, or_and_right, exists_or]
 
 theorem noBN_wellFormed : noBN.WellFormed := by
   show RatNet.WellFormed [constNode false]
@@ -3309,39 +2832,7 @@ theorem outProb_cooperNet_nil : (cooperNet []).outProb = 1 := by
 
 /-- The empty clause gives a constant-false clause output. -/
 theorem outProb_cooperNet_emptyClause : (cooperNet [[]]).outProb = 0 := by
-  have hnet : cooperNet [[]] = [constNode true, constNode false, andNode 0 1] := rfl
-  have hwf : (cooperNet [[]]).WellFormed := cooperNet_wellFormed _
-  rw [hnet] at hwf ⊢
-  have h0len : (0:ℕ) < [constNode true, constNode false, andNode 0 1].length := by decide
-  have h1len : (1:ℕ) < [constNode true, constNode false, andNode 0 1].length := by decide
-  have h2len : (2:ℕ) < [constNode true, constNode false, andNode 0 1].length := by decide
-  show probTrue (RatNet.toBayesNet [constNode true, constNode false, andNode 0 1]) ⟨2, h2len⟩ = 0
-  unfold probTrue
-  apply Finset.sum_eq_zero
-  intro x hx
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
-  rw [RatNet.joint_toBayesNet _ hwf]
-  rw [Rat.cast_eq_zero]
-  have hget1 : [constNode true, constNode false, andNode 0 1].get ⟨1, h1len⟩ = constNode false := rfl
-  have hpv1 : ∀ x : Fin [constNode true, constNode false, andNode 0 1].length → Bool,
-      RatNet.parentVals [constNode true, constNode false, andNode 0 1] ⟨1, h1len⟩ x = [] :=
-    fun x => rfl
-  have hprob1 : RatNode.prob (constNode false) [] = 0 := by simp [RatNode.prob, constNode]
-  have hget2 : [constNode true, constNode false, andNode 0 1].get ⟨2, h2len⟩ = andNode 0 1 := rfl
-  have hpv2 : ∀ x : Fin [constNode true, constNode false, andNode 0 1].length → Bool,
-      RatNet.parentVals [constNode true, constNode false, andNode 0 1] ⟨2, h2len⟩ x =
-        [x ⟨0, h0len⟩, x ⟨1, h1len⟩] := fun x => rfl
-  have hprobFF : RatNode.prob (andNode 0 1) [false, false] = 0 := by simp [RatNode.prob, andNode, gateNode]
-  have hprobTF : RatNode.prob (andNode 0 1) [true, false] = 0 := by simp [RatNode.prob, andNode, gateNode]
-  unfold RatNet.ratJoint
-  by_cases h1 : x ⟨1, h1len⟩ = true
-  · refine Finset.prod_eq_zero (i := (⟨1, h1len⟩ : Fin [constNode true, constNode false, andNode 0 1].length)) (Finset.mem_univ _) ?_
-    simp only [hget1, hpv1, hprob1, h1, ite_true]
-  · have h1f : x ⟨1, h1len⟩ = false := Bool.eq_false_of_ne_true h1
-    refine Finset.prod_eq_zero (i := (⟨2, h2len⟩ : Fin [constNode true, constNode false, andNode 0 1].length)) (Finset.mem_univ _) ?_
-    simp only [hget2, hpv2, hx, ite_true, h1f]
-    cases hx0 : x ⟨0, h0len⟩
-    · exact hprobFF
-    · exact hprobTF
+  apply outProb_eq_zero_of_unsat
+  simp [CNFSat]
 
 end Cslib.Complexity.Cooper

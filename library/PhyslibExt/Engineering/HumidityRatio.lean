@@ -97,27 +97,6 @@ theorem humidityRatio_nonneg {mVapor mDryAir : ℝ}
 
 /-! ## B. Total ratio over one interval -/
 
-/-- Total humidity ratio over one inventory interval, from
-the shared stock balance (supplied as `hbalance`): the
-updated total ratio is the initial total ratio plus external
-additions minus retirements, all over the same constant
-dry-air mass. -/
-private lemma totalHumidityRatio_update_of {V : Type*} [Fintype V]
-    [DecidableEq V] {E : Type*} [Fintype E] [DecidableEq E]
-    (hbalance : ∀ (tail head : E → V) (F : E → ℝ)
-        {m m' s r : V → ℝ},
-      m' = m + (incidenceMatrix tail head).mulVec F + s - r →
-      ∑ v, m' v = ∑ v, m v + ∑ v, s v - ∑ v, r v)
-    (tail head : E → V) (F : E → ℝ) {m m' s r : V → ℝ}
-    (h : m' = m + (incidenceMatrix tail head).mulVec F + s - r)
-    {mDryAir : ℝ} (_hda : 0 < mDryAir) :
-    humidityRatio (∑ v, m' v) mDryAir
-      = humidityRatio (∑ v, m v) mDryAir
-        + ((∑ v, s v) - (∑ v, r v)) / mDryAir := by
-  have htot := hbalance tail head F h
-  unfold humidityRatio
-  rw [htot, sub_div, add_div, sub_div, add_sub_assoc]
-
 /-- Total humidity ratio over one inventory interval: the
 updated total ratio is the initial total ratio plus external
 additions minus retirements, all over the same constant
@@ -129,8 +108,8 @@ lemma totalHumidityRatio_update {V : Type*} [Fintype V]
     {mDryAir : ℝ} (_hda : 0 < mDryAir) :
     humidityRatio (∑ v, m' v) mDryAir
       = humidityRatio (∑ v, m v) mDryAir
-        + ((∑ v, s v) - (∑ v, r v)) / mDryAir :=
-  totalHumidityRatio_update_of stock_level_arc_balance
-    tail head F h _hda
+        + ((∑ v, s v) - (∑ v, r v)) / mDryAir := by
+  rw [humidityRatio, div_eq_iff _hda.ne', add_mul, ← vaporMass_eq_humidityRatio_mul _hda,
+    div_mul_cancel₀ _ _hda.ne', stock_level_arc_balance tail head F h, add_sub_assoc]
 
 end Engineering.HumidityRatio

@@ -23,6 +23,7 @@ Let $P_\psi$ be the orthogonal projection onto the initial line $\mathbb C\psi$.
 
 ## Proof depends on
 
+- [A tail criterion for sublinear loss of the cosine transform](cosine-loss-and-probability-tails.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../../Analysis/operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Fatou's lemma](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md)
 - [Layer-cake formula for powers](../../../../MeasureTheory/integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md)
@@ -30,13 +31,12 @@ Let $P_\psi$ be the orthogonal projection onto the initial line $\mathbb C\psi$.
 
 ## Expansion
 
-A good expansion links:
+Check the domain and transition probability conventions against the sources. The remaining steps are:
 
 - The survival amplitude as a Fourier transform: $\langle\psi,e^{-itA}\psi\rangle=\int e^{-it\lambda}\,d\mu(\lambda)$.
 - Domain and moments from the spectral measure: $\psi\in D(A)$ exactly when $\int\lambda^2\,d\mu<\infty$ (Teschl, §3.1, (3.26), pp. 103–104), and then $\|A\psi\|^2=\int\lambda^2\,d\mu$ and $\langle\psi,A\psi\rangle=\int\lambda\,d\mu$.
 - The survival probability through the difference distribution: $p(t)=\int\cos(td)\,d\nu(d)$, where $\nu$ is the law of $\lambda-\lambda'$ under $\mu\otimes\mu$.
 - Tails of the difference distribution: $R\,\mu(\{|\lambda|>R\})\to0$ exactly when $R\,\nu(\{|d|>R\})\to0$.
-- A tail criterion for characteristic functions: for a probability measure $\nu$ on $\mathbb R$, $\int(1-\cos(td))\,d\nu(d)=o(|t|)$ exactly when $R\,\nu(\{|d|>R\})\to0$.
 - The spectral measure of a multiplication operator: multiplication by $x$ on $L^2(\mathbb R,m)$ has spectral projections given by multiplication by indicator functions.
 
 ## Sources

@@ -17,12 +17,6 @@ The relation neglects viscous losses, which in a tube of uniform cross-section a
 turbulence. It is not a model of the circulation as a whole, where pressure falls along the vessels as energy is
 dissipated; it describes only the local exchange between pressure and speed across a short change of cross-section.
 
-## Depends on
-
-- [The Bernoulli head is constant along a streamline](../../../Physics/fluid-mechanics/bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md), for Bernoulli's equation along the flow
-
-## Proof depends on
-
 ## Sources
 
 - W. Moebs, S. J. Ling and J. Sanny, *University Physics Volume 1*, OpenStax, 2016: Section 14.5, Fluid Dynamics, equation of continuity $A_1 v_1 = A_2 v_2$ for an incompressible fluid, <https://openstax.org/books/university-physics-volume-1/pages/14-5-fluid-dynamics>.

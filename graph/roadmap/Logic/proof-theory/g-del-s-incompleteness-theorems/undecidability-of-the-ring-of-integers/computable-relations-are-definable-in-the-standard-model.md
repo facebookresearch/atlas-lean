@@ -18,13 +18,12 @@ Koenigsmann's survey uses the result for functions in the language of rings $\{+
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The source proves the theorem in one sentence, from the representability in Robinson's arithmetic $\mathbf{Q}$ of every computable relation and from $\mathfrak{N} \models \mathbf{Q}$. A good expansion adds pages, each resting on a source that proves it, for: the representability in $\mathbf{Q}$ of every computable relation, in $\mathcal{L}_A$ and for the eight axioms of $\mathbf{Q}$ of Section 35.1 (p. 556), whose last defines $<$ (the source's Theorem 35.29, p. 571, with Theorem 35.27, p. 570, for functions); and the passage from a formula that represents a relation in $\mathbf{Q}$ to a formula that defines it in $\mathfrak{N}$, which uses that $\mathfrak{N}$ is a model of $\mathbf{Q}$ (p. 558). The graph has [Robinson's arithmetic Q](../../../first-order-logic/peano-arithmetic-and-robinson-s-q/qtheory.md) and [The natural numbers are a model of Q](../../../first-order-logic/peano-arithmetic-and-robinson-s-q/nat-models-q.md) in the language $\{0, S, +, \cdot\}$ with seven axioms and no symbol $<$; the expansion states the steps in that language or adds the translation. Another lead is the [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md), which gives every recursively enumerable set of natural numbers a Diophantine definition.
+- [Multi-stack decidable predicates are exactly the computable predicates](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
+- [Computable relations are representable in Q](computable-relations-are-representable-in-q.md)
+- [A formula representing a relation in Q defines it in the standard model](representation-in-q-gives-definability.md)
 
 ## Sources
 
+- The Open Logic Project, *The Open Logic Text*, release `17052d6` (2026), CC BY 4.0, text sources: [representability of computable relations](https://github.com/OpenLogicProject/OpenLogic/blob/17052d6/content/incompleteness/representability-in-q/representing-relations.tex#L24-L56), lines 24–27 and 38–56; [definability in the standard model and the proof of the first lemma](https://github.com/OpenLogicProject/OpenLogic/blob/17052d6/content/incompleteness/incompleteness-provability/tarski-thm.tex#L22-L44), lines 22–44.
 - The Open Logic Project, *The Open Logic Text*, complete build, release 17052d6 (2026-11-30), <https://builds.openlogicproject.org/open-logic-complete.pdf>, CC BY 4.0: Section 37.9, Definition 37.11 and Lemma 37.12 with its proof, p. 597; the language of arithmetic and Definition 33.2, Section 33.2, pp. 527–528; numerals and the axioms of $\mathbf{Q}$, Section 35.1, p. 556; computable relations, Section 30.1, p. 451, and Definition 30.7, p. 458; Theorems 35.27 and 35.29, pp. 570–571.
 - Jochen Koenigsmann, "Undecidability in Number Theory", in *Model Theory in Algebra, Analysis and Arithmetic*, Lecture Notes in Mathematics 2111, Springer, 2014, pp. 159–195, <https://doi.org/10.1007/978-3-642-54936-6_5>; read as arXiv:1309.0441v1, <https://arxiv.org/abs/1309.0441v1>, its only arXiv version, since the published copy could not be read: Section 1.3, p. 8.

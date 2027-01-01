@@ -206,7 +206,7 @@ private theorem freeGroup_finiteSeparation (g : F₂) (hg : g ≠ 1) :
   exact he.symm
 
 -- A word starting at level n uses the alphabets at n, n + 1, and so on.
-private inductive Word (X : ℕ → Type) : ℕ → Type
+inductive Word (X : ℕ → Type) : ℕ → Type
   | nil {n} : Word X n
   | cons {n} : X n → Word X (n + 1) → Word X n
 
@@ -221,7 +221,7 @@ private def Word.prefix : {n : ℕ} → Word X n → Word X n → Prop
   | _, .cons _ _, .nil => False
   | _, .cons x v, .cons y w => x = y ∧ v.prefix w
 
-private def wreath {n : ℕ} (p : Equiv.Perm (X n))
+def wreath {n : ℕ} (p : Equiv.Perm (X n))
     (f : X n → Equiv.Perm (Word X (n + 1))) : Equiv.Perm (Word X n) where
   toFun
     | .nil => .nil
@@ -248,7 +248,7 @@ private def wreath {n : ℕ} (p : Equiv.Perm (X n))
     (f : X n → Equiv.Perm (Word X (n + 1))) (x : X n) (w : Word X (n + 1)) :
     wreath p f (.cons x w) = .cons (p x) (f x w) := rfl
 
-@[simp] private theorem wreath_one (n : ℕ) :
+@[simp] theorem wreath_one (n : ℕ) :
     wreath (X := X) (n := n) 1 (fun _ => 1) = 1 := by
   ext w
   cases w <;> rfl
@@ -265,7 +265,7 @@ private theorem wreath_inv {n : ℕ} (p : Equiv.Perm (X n))
   ext w
   cases w <;> rfl
 
-private def atRoot {n : ℕ} : Equiv.Perm (X n) →* Equiv.Perm (Word X n) where
+def atRoot {n : ℕ} : Equiv.Perm (X n) →* Equiv.Perm (Word X n) where
   toFun p := wreath p fun _ => 1
   map_one' := wreath_one n
   map_mul' p q := by simp [wreath_mul]
@@ -308,14 +308,14 @@ private theorem atRoot_conj_atFirst {n : ℕ} (p : Equiv.Perm (X n)) (x : X n)
     rw [Equiv.Perm.inv_def, p.apply_symm_apply, ← p.apply_eq_iff_eq, p.apply_symm_apply]
 
 open Classical in
-private def directedFun (o a : ∀ n, X n) (p : ∀ n, Equiv.Perm (X n)) :
+def directedFun (o a : ∀ n, X n) (p : ∀ n, Equiv.Perm (X n)) :
     {n : ℕ} → Word X n → Word X n
   | _, .nil => .nil
   | n, .cons x w =>
     .cons x (if x = o n then directedFun o a p w else
       if x = a n then atRoot (p (n + 1)) w else w)
 
-private theorem directedFun_mul (o a : ∀ n, X n) (p q : ∀ n, Equiv.Perm (X n))
+theorem directedFun_mul (o a : ∀ n, X n) (p q : ∀ n, Equiv.Perm (X n))
     {n : ℕ} (w : Word X n) :
     directedFun o a p (directedFun o a q w) = directedFun o a (p * q) w := by
   induction w with
@@ -328,13 +328,13 @@ private theorem directedFun_mul (o a : ∀ n, X n) (p q : ∀ n, Equiv.Perm (X n
       simp [directedFun, hx, Equiv.Perm.mul_apply]
     · simp only [directedFun, hx, hy, ↓reduceIte]
 
-private theorem directedFun_one (o a : ∀ n, X n) {n : ℕ} (w : Word X n) :
+theorem directedFun_one (o a : ∀ n, X n) {n : ℕ} (w : Word X n) :
     directedFun o a 1 w = w := by
   induction w with
   | nil => rfl
   | cons x w ih => simp [directedFun, ih]
 
-private def directed (o a : ∀ n, X n) (n : ℕ) :
+def directed (o a : ∀ n, X n) (n : ℕ) :
     (∀ j, Equiv.Perm (X j)) →* Equiv.Perm (Word X n) where
   toFun p :=
     { toFun := directedFun o a p
@@ -413,29 +413,29 @@ private theorem isolate_directed (o a : ∀ n, X n) (n : ℕ) (h : o n ≠ a n)
     simp [h₁, h₂, h.symm]
   · simp [hx, hy]
 
-private structure BranchData (X : ℕ → Type) (I Q : Type) [Group Q] where
+structure BranchData (X : ℕ → Type) (I Q : Type) [Group Q] where
   spine : ∀ n, X n
   side : ∀ n, X n
   action : ∀ n, I → Q →* Equiv.Perm (X n)
 
 variable {I Q : Type} [Group Q]
 
-private def BranchData.rootGroup (D : BranchData X I Q) (n : ℕ) :
+def BranchData.rootGroup (D : BranchData X I Q) (n : ℕ) :
     Subgroup (Equiv.Perm (X n)) :=
   Subgroup.closure (Set.range fun t : I × Q => D.action n t.1 t.2)
 
-private def BranchData.directedHom (D : BranchData X I Q) (n : ℕ) (i : I) :
+def BranchData.directedHom (D : BranchData X I Q) (n : ℕ) (i : I) :
     Q →* Equiv.Perm (Word X n) :=
   (directed D.spine D.side n).comp
     { toFun := fun q j => D.action j i q
       map_one' := funext fun j => map_one (D.action j i)
       map_mul' := fun x y => funext fun j => map_mul (D.action j i) x y }
 
-private def BranchData.generators (D : BranchData X I Q) (n : ℕ) :
+def BranchData.generators (D : BranchData X I Q) (n : ℕ) :
     D.rootGroup n ⊕ (I × Q) → Equiv.Perm (Word X n) :=
   Sum.elim (fun p => atRoot p.1) (fun t => D.directedHom n t.1 t.2)
 
-private def BranchData.group (D : BranchData X I Q) (n : ℕ) :
+def BranchData.group (D : BranchData X I Q) (n : ℕ) :
     Subgroup (Equiv.Perm (Word X n)) :=
   Subgroup.closure (Set.range (D.generators n))
 
@@ -754,7 +754,7 @@ private def wordVertex {m : ℕ → ℕ} (e : ∀ n, X n ≃ Fin (m n)) :
   left_inv w := decode_encodeWord e w
   right_inv v := Subtype.ext (encode_decodeWord e 0 v.1 _)
 
-private theorem BranchData.isBranchGroup [∀ n, Finite (X n)] (D : BranchData X I Q)
+theorem BranchData.isBranchGroup [∀ n, Finite (X n)] (D : BranchData X I Q)
     (perfect : commutator Q = ⊤)
     (htrans : ∀ n (x y : X n), ∃ p ∈ D.rootGroup n, p x = y)
     (hmove : ∀ n, ∃ p ∈ D.rootGroup n, p (D.spine n) = D.spine n ∧ p (D.side n) ≠ D.side n)
@@ -942,7 +942,7 @@ private theorem witnessData_movesSide (n : ℕ) :
   · have h : a.1 4 ≠ 4 := by decide
     exact fun he => h (congrArg Prod.fst he)
 
-private theorem directed_eq_one_sections (o a : ∀ n, X n) (n : ℕ) (hne : o n ≠ a n)
+theorem directed_eq_one_sections (o a : ∀ n, X n) (n : ℕ) (hne : o n ≠ a n)
     (p : ∀ j, Equiv.Perm (X j)) (hp : directed o a n p = 1) :
     directed o a (n + 1) p = 1 ∧ p (n + 1) = 1 := by
   rw [directed_eq_wreath] at hp

@@ -79,16 +79,29 @@ noncomputable def residueRemainderConst (M : ℝ) (Ψ' : ℂ → ℂ) (η η' : 
       ∫ x in (1 - η)..1, ‖(fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s * ((s - 1) ^ 3)⁻¹)
         (x + η' * I)‖)
 
--- A segment integral bounded through a pointwise bound by `‖v‖ B`.
-private lemma norm_intervalIntegral_le_mul {u v : ℝ → ℂ} {a b B : ℝ} (hab : a ≤ b)
-    (hu : ContinuousOn u (Icc a b)) (hv : ContinuousOn v (Icc a b))
-    (hb : ∀ x ∈ Icc a b, ‖u x‖ ≤ ‖v x‖ * B) :
-    ‖∫ x in a..b, u x‖ ≤ (∫ x in a..b, ‖v x‖) * B := by
-  rw [← intervalIntegral.integral_mul_const]
-  refine (intervalIntegral.norm_integral_le_integral_norm hab).trans
-    (integral_mono_on hab ?_ ?_ hb)
-  · exact (hu.norm).intervalIntegrable_of_Icc hab
-  · exact (hv.norm.mul continuousOn_const).intervalIntegrable_of_Icc hab
+private lemma mem_indentedPath_tail {η η' t : ℝ} (ht : η' ≤ |t|) :
+    ((1 : ℝ) : ℂ) + t * I ∈ indentedPath η η' :=
+  Or.inl (Or.inl ⟨by simp, by simpa using ht⟩)
+
+private lemma mapsTo_indentedPath_horizontal {η η' y : ℝ} (hy : y ∈ ({-η', η'} : Set ℝ)) :
+    MapsTo (fun x : ℝ => (x : ℂ) + y * I) (Icc (1 - η) 1) (indentedPath η η') := by
+  intro x hx
+  left; right
+  rw [Complex.mem_reProdIm]
+  exact ⟨by simpa using hx, by simpa using hy⟩
+
+private lemma mapsTo_indentedPath_vertical {η η' : ℝ} :
+    MapsTo (fun y : ℝ => ((1 - η : ℝ) : ℂ) + y * I) (Icc (-η') η') (indentedPath η η') := by
+  intro y hy
+  right
+  rw [Complex.mem_reProdIm]
+  simpa using hy
+
+private lemma intervalIntegrable_segment {η η' a b : ℝ} {g : ℂ → ℂ} {p : ℝ → ℂ}
+    (hg : ContinuousOn g (indentedPath η η')) (hab : a ≤ b)
+    (hp : MapsTo p (Icc a b) (indentedPath η η')) (hc : Continuous p) :
+    IntervalIntegrable (fun x => ‖g (p x)‖) volume a b :=
+  (hg.comp hc.continuousOn hp).norm.intervalIntegrable_of_Icc hab
 
 -- A half-line integral bounded through a pointwise bound by `‖v‖ B`.
 private lemma norm_setIntegral_le_mul {u v : ℝ → ℂ} {S : Set ℝ} {B : ℝ} (hS : MeasurableSet S)
@@ -115,12 +128,6 @@ private lemma indentedPath_facts {η η' : ℝ} (hη : 0 < η) (hη' : 0 < η') 
     refine ⟨fun h => ?_, h1.ge, by linarith⟩
     rw [h] at h1; simp at h1; linarith
 
--- `Γ` is continuous on the right half-plane.
-private lemma continuousAt_Gamma_of_re_pos {s : ℂ} (hs : 0 < s.re) : ContinuousAt Gamma s :=
-  (differentiableAt_Gamma s fun m h => by
-    have := congrArg re h; simp at this; linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
-    ).continuousAt
-
 -- The kernel `γ(s) Ψ(s) (s - 1)^{-3}` of `c₃` is continuous on `Δ`.
 private lemma continuousOn_residueKernel {M : ℝ} (hM : 0 < M) {η η' : ℝ} (hη : 0 < η)
     (hη4 : η ≤ 1 / 4) (hη' : 0 < η') {V : Set ℂ} {Ψ' : ℂ → ℂ} (hΔ : indentedPath η η' ⊆ V)
@@ -130,8 +137,8 @@ private lemma continuousOn_residueKernel {M : ℝ} (hM : 0 < M) {η η' : ℝ} (
   have hM0 : (M : ℂ) ≠ 0 := by exact_mod_cast hM.ne'
   have hΔpt := indentedPath_facts hη hη'
   refine (((continuous_id.const_cpow (Or.inl hM0)).continuousOn.mul
-    (fun s hs => ((continuousAt_Gamma_of_re_pos
-      (by linarith [(hΔpt s hs).2.1])).pow 2).continuousWithinAt)).mul
+    (fun s hs => ((hasDerivAt_Gamma_of_re_pos
+      (by linarith [(hΔpt s hs).2.1])).continuousAt.pow 2).continuousWithinAt)).mul
     (hΨ'.continuousOn.mono hΔ)).mul ?_
   exact ((continuous_id.sub continuous_const).pow 3).continuousOn.inv₀ fun s hs =>
     pow_ne_zero 3 (sub_ne_zero.2 (hΔpt s hs).1)
@@ -164,43 +171,15 @@ theorem norm_residueRemainder_le
   set g : ℂ → ℂ := fun s => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s * ((s - 1) ^ 3)⁻¹ with hg
   set G := partialEuler α β α' β' U
   have hM0 : (M : ℂ) ≠ 0 := by exact_mod_cast hM.ne'
-  -- points of `Δ`
-  have hΔpt : ∀ s ∈ indentedPath η η', s ≠ 1 ∧ 1 / 2 < s.re ∧ s.re ≤ 1 := fun s hs =>
-    have h := indentedPath_facts hη hη' s hs
-    ⟨h.1, by linarith [h.2.1], h.2.2⟩
-  have hGamma : ∀ s : ℂ, 0 < s.re → ContinuousAt Gamma s := fun _ hs =>
-    continuousAt_Gamma_of_re_pos hs
   have hgc : ContinuousOn g (indentedPath η η') :=
     continuousOn_residueKernel hM hη hη4 hη' hΔ hΨ'
-  have hGc : ContinuousOn G (indentedPath η η') :=
-    (partialEuler_holomorphic hC2 U).1.continuousOn.mono fun s hs => (hΔpt s hs).2.1
-  have hfc : ContinuousOn (residueIntegrand d M Ψ' G) (indentedPath η η') := by
-    have h1 : ContinuousOn (fun s : ℂ => (d : ℂ) ^ (s - 1)) (indentedPath η η') :=
-      ((continuous_id.sub continuous_const).const_cpow
-        (Or.inl (by exact_mod_cast (by linarith : (0 : ℝ) < d).ne'))).continuousOn
-    have e : residueIntegrand d M Ψ' G = fun s => (d : ℂ) ^ (s - 1) * G s * g s := by
-      funext s; simp only [residueIntegrand, hg]; ring
-    rw [e]
-    exact (h1.mul hGc).mul hgc
-  -- the pointwise bound on `Δ`
-  have hpt : ∀ B : ℝ, (∀ s ∈ indentedPath η η', ‖G s‖ ≤ B) → ∀ s ∈ indentedPath η η',
-      ‖residueIntegrand d M Ψ' G s‖ ≤ ‖g s‖ * B := by
-    intro B hB s hs
-    have hdpow : ‖(d : ℂ) ^ (s - 1)‖ ≤ 1 := by
-      rw [norm_cpow_eq_rpow_re_of_pos (by linarith)]
-      exact Real.rpow_le_one_of_one_le_of_nonpos hd (by simp; linarith [(hΔpt s hs).2.2])
-    have e : residueIntegrand d M Ψ' G s = (d : ℂ) ^ (s - 1) * G s * g s := by
-      simp only [residueIntegrand, hg]; ring
-    rw [e, norm_mul, norm_mul]
-    have := hB s hs
-    calc ‖(d : ℂ) ^ (s - 1)‖ * ‖G s‖ * ‖g s‖ ≤ 1 * B * ‖g s‖ := by gcongr
-      _ = ‖g s‖ * B := by ring
   -- integrability of `‖g‖` on the half-lines
   have hline : Continuous fun t : ℝ => (M : ℂ) ^ (((1 : ℝ) : ℂ) + t * I) *
       Gamma (((1 : ℝ) : ℂ) + t * I) ^ 2 * Ψ' (((1 : ℝ) : ℂ) + t * I) := by
     refine ((continuous_line 1).const_cpow (Or.inl hM0)).mul ?_ |>.mul ?_
     · exact continuous_iff_continuousAt.2 fun t =>
-        ((hGamma _ (by simp)).comp (continuous_line 1).continuousAt).pow 2
+        ((hasDerivAt_Gamma_of_re_pos (by simp)).continuousAt.comp
+          (continuous_line 1).continuousAt).pow 2
     · exact hΨ'.continuousOn.comp_continuous (continuous_line 1) fun t => hsub (by simp)
   obtain ⟨C, T, hCT⟩ := hdec 2 1 1 (by simp)
   have hint := integrable_of_decay hline fun t ht => hCT 1 ⟨le_rfl, le_rfl⟩ t ht
@@ -210,82 +189,69 @@ theorem norm_residueRemainder_le
     refine (hint.norm.const_mul (η' ^ 3)⁻¹).integrableOn.mono' ?_
       ((ae_restrict_iff' hS).2 (ae_of_all _ fun t ht => ?_))
     · refine ContinuousOn.aestronglyMeasurable ?_ hS
-      refine ContinuousOn.norm (hgc.comp (continuous_line 1).continuousOn fun t ht => ?_)
-      left; left
-      exact ⟨by simp, by simpa using hSt t ht⟩
-    · have ht' := hSt t ht
-      have hpos : 0 < |t| := lt_of_lt_of_le hη' ht'
-      simp only [norm_norm, hg, norm_mul, norm_inv, norm_pow]
-      have hn : ‖((1 : ℝ) : ℂ) + t * I - 1‖ = |t| := by
-        simp [Complex.norm_I]
-      rw [hn]
-      have h3 : (|t| ^ 3)⁻¹ ≤ (η' ^ 3)⁻¹ :=
-        inv_anti₀ (by positivity) (pow_le_pow_left₀ hη'.le ht' 3)
-      rw [mul_comm ((η' ^ 3)⁻¹)]
-      exact mul_le_mul_of_nonneg_left h3 (by positivity)
-  have hIic := hhalf (Iic (-η')) measurableSet_Iic fun t ht => by
-    rw [abs_of_neg (by linarith [mem_Iic.1 ht])]; linarith [mem_Iic.1 ht]
-  have hIci := hhalf (Ici η') measurableSet_Ici fun t ht => (mem_Ici.1 ht).trans (le_abs_self t)
+      exact (hgc.comp (continuous_line 1).continuousOn fun t ht =>
+        mem_indentedPath_tail (hSt t ht)).norm
+    · simp only [norm_norm, hg, norm_mul, norm_inv, norm_pow]
+      have hn : ‖((1 : ℝ) : ℂ) + t * I - 1‖ = |t| := by simp
+      rw [hn, mul_comm ((η' ^ 3)⁻¹)]
+      exact mul_le_mul_of_nonneg_left
+        (inv_anti₀ (by positivity) (pow_le_pow_left₀ hη'.le (hSt t ht) 3)) (by positivity)
+  have hlo : ∀ t ∈ Iic (-η'), η' ≤ |t| := fun t ht => by
+    linarith [mem_Iic.mp ht, neg_le_abs t]
+  have hhi : ∀ t ∈ Ici η', η' ≤ |t| := fun t ht => (mem_Ici.mp ht).trans (le_abs_self t)
+  have hIic := hhalf _ measurableSet_Iic hlo
+  have hIci := hhalf _ measurableSet_Ici hhi
   refine ⟨hIic, hIci, fun B hB => ?_⟩
-  have hp := hpt B hB
-  -- membership of the parametrized pieces in `Δ`
-  have m1 : ∀ t ∈ Iic (-η'), ((1 : ℝ) : ℂ) + t * I ∈ indentedPath η η' := fun t ht => by
-    left; left
-    refine ⟨by simp, ?_⟩
-    simp only [add_im, ofReal_im, mul_im, ofReal_re, I_im, mul_one, I_re, mul_zero, zero_add,
-      add_zero]
-    rw [abs_of_neg (by linarith [mem_Iic.1 ht])]; linarith [mem_Iic.1 ht]
-  have m2 : ∀ t ∈ Ici η', ((1 : ℝ) : ℂ) + t * I ∈ indentedPath η η' := fun t ht => by
-    left; left
-    refine ⟨by simp, ?_⟩
-    simpa using (mem_Ici.1 ht).trans (le_abs_self t)
-  have m3 : ∀ y ∈ ({-η', η'} : Set ℝ), ∀ x ∈ Icc (1 - η) 1, (x : ℂ) + y * I ∈ indentedPath η η' :=
-    fun y hy x hx => by
-      left; right
-      rw [Complex.mem_reProdIm]
-      exact ⟨by simpa using hx, by simpa using hy⟩
-  have m4 : ∀ y ∈ Icc (-η') η', ((1 - η : ℝ) : ℂ) + y * I ∈ indentedPath η η' := fun y hy => by
-    right
-    rw [Complex.mem_reProdIm]
-    simpa using hy
-  have hseg : ∀ (p : ℝ → ℂ) (a b : ℝ), a ≤ b → Continuous p →
-      (∀ x ∈ Icc a b, p x ∈ indentedPath η η') →
-      ‖∫ x in a..b, residueIntegrand d M Ψ' G (p x)‖ ≤ (∫ x in a..b, ‖g (p x)‖) * B :=
-    fun p a b hab hpc hpm => norm_intervalIntegral_le_mul hab
-      (hfc.comp hpc.continuousOn hpm) (hgc.comp hpc.continuousOn hpm) fun x hx => hp _ (hpm x hx)
-  have e1 := norm_setIntegral_le_mul (u := fun t : ℝ => residueIntegrand d M Ψ' G
-    (((1 : ℝ) : ℂ) + t * I)) measurableSet_Iic hIic fun t ht => hp _ (m1 t ht)
-  have e2 := norm_setIntegral_le_mul (u := fun t : ℝ => residueIntegrand d M Ψ' G
-    (((1 : ℝ) : ℂ) + t * I)) measurableSet_Ici hIci fun t ht => hp _ (m2 t ht)
-  have e3 := hseg (fun x : ℝ => (x : ℂ) + ((-η' : ℝ) : ℂ) * I) (1 - η) 1 (by linarith)
-    (by fun_prop) fun x hx => m3 (-η') (by simp) x hx
-  have e4 := hseg (fun y : ℝ => ((1 - η : ℝ) : ℂ) + y * I) (-η') η' (by linarith)
-    (by fun_prop) m4
-  have e5 := hseg (fun x : ℝ => (x : ℂ) + η' * I) (1 - η) 1 (by linarith)
-    (by fun_prop) fun x hx => m3 η' (by simp) x hx
+  -- Factor out the kernel for both continuity and the pointwise bound.
+  have hΔpt := indentedPath_facts hη hη'
+  have hd0 : 0 < d := zero_lt_one.trans_le hd
+  have hfactor (s : ℂ) : residueIntegrand d M Ψ' G s = g s * ((d : ℂ) ^ (s - 1) * G s) := by
+    simp only [residueIntegrand, hg]; ring
+  have hfc : ContinuousOn (residueIntegrand d M Ψ' G) (indentedPath η η') := by
+    rw [funext hfactor]
+    refine hgc.mul (ContinuousOn.mul ?_ ?_)
+    · exact ((continuous_id.sub continuous_const).const_cpow
+        (Or.inl (by exact_mod_cast hd0.ne'))).continuousOn
+    · exact (partialEuler_holomorphic hC2 U).1.continuousOn.mono fun s hs => by
+        change 1 / 2 < s.re
+        linarith [(hΔpt s hs).2.1]
+  have hp (s : ℂ) (hs : s ∈ indentedPath η η') : ‖residueIntegrand d M Ψ' G s‖ ≤ ‖g s‖ * B := by
+    have hdpow : ‖(d : ℂ) ^ (s - 1)‖ ≤ 1 := by
+      rw [norm_cpow_eq_rpow_re_of_pos hd0]
+      exact Real.rpow_le_one_of_one_le_of_nonpos hd (by simp; linarith [(hΔpt s hs).2.2])
+    rw [hfactor, norm_mul, norm_mul ((d : ℂ) ^ (s - 1))]
+    exact mul_le_mul_of_nonneg_left
+      ((mul_le_of_le_one_left (norm_nonneg _) hdpow).trans (hB s hs)) (norm_nonneg _)
+  have htail {S : Set ℝ} (hS : MeasurableSet S) (ht : ∀ t ∈ S, η' ≤ |t|) :
+      ‖∫ t in S, residueIntegrand d M Ψ' G (((1 : ℝ) : ℂ) + t * I)‖ ≤
+        (∫ t in S, ‖g (((1 : ℝ) : ℂ) + t * I)‖) * B :=
+    norm_setIntegral_le_mul hS (hhalf S hS ht) fun t h => hp _ (mem_indentedPath_tail (ht t h))
+  have hseg {a b : ℝ} {p : ℝ → ℂ} (hab : a ≤ b) (hm : MapsTo p (Icc a b) (indentedPath η η'))
+      (hc : Continuous p) :
+      ‖∫ x in a..b, residueIntegrand d M Ψ' G (p x)‖ ≤ (∫ x in a..b, ‖g (p x)‖) * B := by
+    rw [← intervalIntegral.integral_mul_const]
+    exact (intervalIntegral.norm_integral_le_integral_norm hab).trans
+      (integral_mono_on hab (intervalIntegrable_segment hfc hab hm hc)
+        ((intervalIntegrable_segment hgc hab hm hc).mul_const B) fun x hx => hp _ (hm hx))
   simp only [residueRemainder, residueRemainderConst, RectilinearRectangle.indentedPathIntegral]
   rw [norm_mul, norm_inv, norm_mul, norm_mul, norm_I, mul_one, Complex.norm_real,
     Real.norm_of_nonneg (by positivity), Complex.norm_two]
-  have hpos : (0 : ℝ) < (2 * Real.pi)⁻¹ := by positivity
   rw [mul_assoc]
-  refine mul_le_mul_of_nonneg_left ?_ hpos.le
-  have hsum := norm_add_le (I * ((∫ t in Iic (-η'), residueIntegrand d M Ψ' G
-      (((1 : ℝ) : ℂ) + t * I)) + ∫ t in Ici η', residueIntegrand d M Ψ' G
-      (((1 : ℝ) : ℂ) + t * I)))
-    (-(∫ x in (1 - η)..1, residueIntegrand d M Ψ' G (x + ((-η' : ℝ) : ℂ) * I)) +
-      I * (∫ y in (-η')..η', residueIntegrand d M Ψ' G (((1 - η : ℝ) : ℂ) + y * I)) +
-      ∫ x in (1 - η)..1, residueIntegrand d M Ψ' G (x + η' * I))
-  have h1 := norm_add_le (∫ t in Iic (-η'), residueIntegrand d M Ψ' G (((1 : ℝ) : ℂ) + t * I))
-    (∫ t in Ici η', residueIntegrand d M Ψ' G (((1 : ℝ) : ℂ) + t * I))
-  have h2 := norm_add₃_le (a := -(∫ x in (1 - η)..1, residueIntegrand d M Ψ' G
-      (x + ((-η' : ℝ) : ℂ) * I)))
-    (b := I * (∫ y in (-η')..η', residueIntegrand d M Ψ' G (((1 - η : ℝ) : ℂ) + y * I)))
-    (c := ∫ x in (1 - η)..1, residueIntegrand d M Ψ' G (x + η' * I))
-  rw [norm_mul, norm_I, one_mul] at hsum
-  rw [norm_neg, norm_mul, norm_I, one_mul] at h2
-  simp only [hg] at e1 e2 e3 e4 e5 ⊢
-  have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB _ (m2 η' (mem_Ici.2 le_rfl)))
-  nlinarith [e1, e2, e3, e4, e5, hsum, h1, h2]
+  refine mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans ?_) (by positivity)
+  -- Group the two half-lines and the three segments as in the path integral.
+  simp only [add_mul]
+  rw [add_assoc (_ + _) _ _, add_assoc (_ + _) _ _]
+  refine add_le_add ?_ ?_
+  · rw [norm_mul, norm_I, one_mul]
+    exact (norm_add_le _ _).trans (add_le_add (htail measurableSet_Iic hlo)
+      (htail measurableSet_Ici hhi))
+  · rw [← add_assoc]
+    refine (norm_add₃_le ..).trans ?_
+    rw [norm_neg, norm_mul, norm_I, one_mul]
+    exact add_le_add (add_le_add
+      (hseg (sub_le_self _ hη.le) (mapsTo_indentedPath_horizontal (by simp)) (by fun_prop))
+      (hseg (neg_le_self hη'.le) mapsTo_indentedPath_vertical (by fun_prop)))
+      (hseg (sub_le_self _ hη.le) (mapsTo_indentedPath_horizontal (by simp)) (by fun_prop))
 
 /-- **Oesterlé's bound for `J₁(U)`, supremum form.** Let `d ≥ 1` and `M > 0`, let
 `α_p, β_p, α'_p, β'_p` be complex numbers with `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p` for every prime
@@ -324,31 +290,17 @@ theorem norm_residueRemainder_le_sSup
   obtain ⟨hIic, hIci, hle⟩ := norm_residueRemainder_le hC2 U hd hM hη hη4 hη' hsub hΔ hΨ' hdec
   have hΔpt := indentedPath_facts hη hη'
   have hgc := continuousOn_residueKernel hM hη hη4 hη' hΔ hΨ'
-  have hseg : ∀ (p : ℝ → ℂ) (a b : ℝ), a ≤ b → Continuous p →
-      (∀ x ∈ Icc a b, p x ∈ indentedPath η η') →
-      IntervalIntegrable (fun x => ‖(fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s *
-        ((s - 1) ^ 3)⁻¹) (p x)‖) volume a b :=
-    fun p a b hab hpc hpm => (hgc.comp hpc.continuousOn hpm).norm.intervalIntegrable_of_Icc hab
-  have m3 : ∀ y ∈ ({-η', η'} : Set ℝ), ∀ x ∈ Icc (1 - η) 1, (x : ℂ) + y * I ∈ indentedPath η η' :=
-    fun y hy x hx => by
-      left; right
-      rw [Complex.mem_reProdIm]
-      exact ⟨by simpa using hx, by simpa using hy⟩
-  have m4 : ∀ y ∈ Icc (-η') η', ((1 - η : ℝ) : ℂ) + y * I ∈ indentedPath η η' := fun y hy => by
-    right
-    rw [Complex.mem_reProdIm]
-    simpa using hy
   obtain ⟨B, hB⟩ := (partialEuler_holomorphic hC2 U).2.2 (3 / 4) (by norm_num)
   have hbdd : BddAbove ((fun s => ‖partialEuler α β α' β' U s‖) '' indentedPath η η') := by
     refine ⟨B, ?_⟩
     rintro _ ⟨s, hs, rfl⟩
     exact hB s (by linarith [(hΔpt s hs).2.1])
   refine ⟨hIic, hIci,
-    hseg (fun x : ℝ => (x : ℂ) + ((-η' : ℝ) : ℂ) * I) (1 - η) 1 (by linarith) (by fun_prop)
-      fun x hx => m3 (-η') (by simp) x hx,
-    hseg (fun y : ℝ => ((1 - η : ℝ) : ℂ) + y * I) (-η') η' (by linarith) (by fun_prop) m4,
-    hseg (fun x : ℝ => (x : ℂ) + η' * I) (1 - η) 1 (by linarith) (by fun_prop)
-      fun x hx => m3 η' (by simp) x hx,
+    intervalIntegrable_segment hgc (sub_le_self _ hη.le)
+      (mapsTo_indentedPath_horizontal (by simp)) (by fun_prop),
+    intervalIntegrable_segment hgc (neg_le_self hη'.le) mapsTo_indentedPath_vertical (by fun_prop),
+    intervalIntegrable_segment hgc (sub_le_self _ hη.le)
+      (mapsTo_indentedPath_horizontal (by simp)) (by fun_prop),
     hbdd, hle _ fun s hs => le_csSup hbdd ⟨s, hs, rfl⟩⟩
 
 /-- **The bound for `J₁(U)`.** Let `-d` be a fundamental discriminant with `d > 4`, let `M > 0`,

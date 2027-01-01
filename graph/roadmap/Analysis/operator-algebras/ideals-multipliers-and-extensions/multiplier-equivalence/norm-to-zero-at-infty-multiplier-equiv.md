@@ -1,6 +1,4 @@
-# Norm to Zero At Infty Multiplier Equiv
+# Star-algebra equivalences between C*-algebras preserve norms
 
-Let `X` be a regular locally compact topological space. The coefficient algebra is `C₀(X,ℂ)`
-with its supremum norm, and its multipliers are bounded complex-linear double centralizers.
-
-Existing complex C-star equivalence theory preserves these exact existing norms.
+Let $A$ and $B$ be complex C*-algebras, $\varphi \colon A \simeq_\star B$ a star-algebra
+equivalence, and $a \in A$. Then $\|\varphi(a)\| = \|a\|$.

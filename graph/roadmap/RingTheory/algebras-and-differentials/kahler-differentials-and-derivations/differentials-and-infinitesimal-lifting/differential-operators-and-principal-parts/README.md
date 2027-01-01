@@ -3,11 +3,14 @@
 What replaces a linear map when multiplication by a scalar need not commute with the map? Differential order measures this failure by successive commutators. Principal parts turn that order bound into an ordinary linear factorization. The two tensor factors play different roles: the first acts on the output, while the second acts on the input.
 - [The left first jet module of a module](first-jet-module.md)
 - [First principal parts in jet coordinates](principal-parts-jet-comparison.md)
+- [Module principal parts as a tensor product](principal-parts-as-tensor.md)
+- [Localization of the module of principal parts](localizing-module-principal-parts.md)
 
 ## Order and representation
 
 - [Order of a differential operator between modules](order.md)
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
+- [Diagonal differences span the multiplication kernel](diagonal-ideal-span.md)
 - [Universal values generate the module of principal parts](universal-values.md)
 - [Principal parts represent differential operators of bounded order](representation.md)
 - [Testing differential order by annihilation with the diagonal ideal](diagonal-annihilation.md)
@@ -15,12 +18,15 @@ What replaces a linear map when multiplication by a scalar need not commute with
 
 ## Changing the order
 
+- [Transition maps between module quotients by ideal powers](ideal-power-transitions.md)
+- [Composition of quotient maps for nested submodules](quotient-map-composition.md)
 - [Truncating principal parts preserves universal values](truncation.md)
 - [The first-order principal-parts sequence of a module](first-order-sequence.md)
 - [First-order operators on the ring and derivations](first-order-derivation.md)
 
 ## Changing rings
 
+- [Adding a nilpotent element preserves units](unit-plus-nilpotent.md)
 - [Base change of the tensor square and its multiplication map](tensor-square-and-multiplication.md)
 - [The diagonal ideal after extension of scalars](extended-diagonal-ideal.md)
 - [Tensoring an algebra with a quotient ring](affine-infinitesimal-neighbourhood.md)
@@ -32,6 +38,9 @@ What replaces a linear map when multiplication by a scalar need not commute with
 ## Related results
 
 [Module of Kähler differentials](../module-of-kahler-differentials.md) identifies the differential module from the diagonal ideal.
+- [The residue-field diagonal ideal](residue-field-diagonal-ideal.md)
+- [Residue-field diagonal quotients and prime-power quotients](residue-field-diagonal-quotients.md)
+- [A diagonal difference acts by a commutator](diagonal-difference-commutator.md)
 
 ## Sources
 

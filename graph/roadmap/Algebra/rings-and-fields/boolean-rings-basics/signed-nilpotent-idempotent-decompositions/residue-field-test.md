@@ -14,23 +14,34 @@ In terms of the decomposition property alone, $R$ is weakly nil clean exactly wh
 
 - [Weakly nil clean decompositions in a commutative ring](signed-decompositions.md)
 - [Boolean ring](../boolean-ring.md)
+- [Prime ideals](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md) and [maximal ideals](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md) of a commutative ring
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md)
 - [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Krull dimension of a commutative semiring](../../../../RingTheory/local-rings/krull-dimension/krull-dimension.md), for the condition on chains of prime ideals.
-- [Radical of an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md), for the nilradical, the radical of zero.
-- [Units characterization of the Jacobson radical of a commutative ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/jacobson-radical-unit-characterization.md), for the Jacobson radical, the intersection of the maximal ideals.
+- [Field](../../field.md)
+- [Nilradical of a commutative ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md), for $N$ and elementwise nilpotence.
+- [Jacobson radical of a commutative ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/jacobson-radical.md), for $J$ as the intersection of the maximal ideals.
 
 ## Proof depends on
 
 - [Weak nil cleanness across a nil ideal](nil-quotients.md)
-- [Reduced rings in which every element is a signed idempotent](reduced-rings.md)
+- [Weak nil cleanness in a reduced commutative ring](weak-nil-cleanness-in-a-reduced-ring.md)
 - [Chinese remainder theorem as an algebra isomorphism](../../../../RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md), for the quotient onto the product of the residue fields at two distinct maximal ideals.
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md), applied to zero; when every prime is maximal, it identifies the nilradical with the intersection of the maximal ideals.
+- [Distinct maximal ideals are pairwise comaximal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/operations-on-ideals/distinct-maximal-ideals-are-comaximal.md)
+- [Prime ideals and integral domain quotients](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal-iff-quotient-domain.md)
+- [Idempotents under cancellation away from zero](../idempotents-under-cancellation.md), for the idempotents of an integral domain.
+- [Every maximal ideal of a commutative ring is prime](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal-is-prime.md)
+- [The nilradical is the intersection of the prime ideals](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical-intersection-of-primes.md)
+- [First isomorphism theorem for commutative rings](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/operations-on-ideals/first-isomorphism-theorem-for-rings.md), for the image of the map to the product of all residue fields at maximal ideals.
+- [Subring containing the identity](../../subring-with-identity.md), for the subring structure on that image.
 - The proof of Theorem 1.17, pp. 415–416, uses the residue-field embedding of the reduced quotient and the fact that the signed-idempotent condition passes to subrings of a reduced weakly nil clean ring. Two distinct three-element residue fields are ruled out by Proposition 1.9(ii).
 
 ## Expansion
 
-Formalize the equivalences in Danchev–McGovern, Theorem 1.17 and Corollary 1.18 (pp. 415–416).
+- The cardinality bound $|D|\le 3$ for a weakly nil clean integral domain $D$.
+- Equality of $N$ and $J$ when every prime ideal of $R$ is maximal.
+- The signed-idempotent condition for a product of any number of two-element fields and at most one three-element field, including the empty product.
+- Inheritance of the signed-idempotent condition by unital subrings.
 
 ## Related results
 

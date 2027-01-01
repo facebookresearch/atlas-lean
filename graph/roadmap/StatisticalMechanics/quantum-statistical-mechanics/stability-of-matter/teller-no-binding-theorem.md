@@ -22,6 +22,8 @@ and in fact $E_\gamma^{\mathrm{TF}}(R, Z)$ is strictly greater than $\sum_j E_\g
 
 By strict convexity of $\mathcal{E}_\gamma^{\mathrm{TF}}$, a unique neutral minimizer $\rho^{\mathrm{TF}}$ with $\int \rho^{\mathrm{TF}} = \sum_j Z_j$ exists, and subharmonicity of the Thomas–Fermi potential $\phi(x) = \sum_j Z_j/|x - R_j| - \rho^{\mathrm{TF}} * |\cdot|^{-1}$ shows that nuclear repulsion strictly dominates any electronic energy gain upon bringing nuclei together.
 
+One proof of the strict inequality uses the derivative $\partial E_\gamma^{\mathrm{TF}}/\partial Z_K = \lim_{x \to R_K} \big(\phi(x) - Z_K/|x - R_K|\big)$: by a comparison principle for the Thomas–Fermi equation $\phi$ is strictly increasing in each nuclear charge, so integrating over the last charge from $0$ to $Z_K$ gives an energy difference larger than $E_\gamma^{\mathrm{atom}}(Z_K)$, and induction on $K$ finishes the proof.
+
 ## Depends on
 
 - [Thomas–Fermi energy functional](thomas-fermi-energy-functional.md): Thomas–Fermi energy functional $\mathcal{E}_\gamma^{\mathrm{TF}}$

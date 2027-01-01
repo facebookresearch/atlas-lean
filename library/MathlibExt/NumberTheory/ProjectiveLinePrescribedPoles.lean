@@ -35,8 +35,7 @@ and positivity of the $r_i$ are the source's hypotheses; the proof does not use 
 
 Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf), I, Example 4.6, p. 31. The basis spells out the numerator description there. -/
 public theorem projective_line_prescribed_poles_numerator_basis {k : Type*} [Field k]
-    [IsAlgClosed k] {ι : Type*} [Fintype ι] (a : ι → k) (_ha : Function.Injective a)
-    (r : ι → ℕ) (_hr : ∀ i, 0 < r i) :
+    [IsAlgClosed k] {ι : Type*} [Fintype ι] (a : ι → k) (r : ι → ℕ) :
     let D : k[X] := ∏ i, (Polynomial.X-Polynomial.C (a i))^(r i)
     let d := ∑ i, r i; let Q := algebraMap k[X] (RatFunc k) D
     ∃ S : Submodule k (RatFunc k),

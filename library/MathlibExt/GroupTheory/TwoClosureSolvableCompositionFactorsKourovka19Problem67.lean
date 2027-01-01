@@ -102,8 +102,6 @@ private def singer : Linear where
 private def affine (b : V) (l : Linear) : Affine :=
   AffineEquiv.constVAdd (ZMod 2) V b * l.toAffineEquiv
 
-private theorem affine_apply (b : V) (l : Linear) (x : V) : affine b l x = b + l x := rfl
-
 private theorem affine_linear (q : Affine) (x : V) : q x = q 0 + q.linear x := by
   simpa [add_comm] using q.map_vadd 0 x
 

@@ -15,7 +15,6 @@ public import MathlibExt.LinearAlgebra.Matrix.PerronFrobenius
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -24,6 +23,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Zero
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.Topology.Algebra.Monoid
+import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
 
 /-!
 # The Perron root of an irreducible Metzler matrix and the linear system it drives
@@ -450,47 +450,6 @@ theorem IsSupportIrreducible.isHurwitz_sub [DecidableEq ι] [Nonempty ι]
 
 /-! ### The linear system `x' = W x` -/
 
--- Solutions of a linear system whose matrix is Hurwitz tend to zero, by Lyapunov's indirect
--- method applied to the solution scaled into the basin it guarantees.
-private theorem tendsto_zero_of_isHurwitz [DecidableEq ι] {M : Matrix ι ι ℝ} (hM : M.IsHurwitz)
-    {y : ℝ → ι → ℝ} (hy : ∀ t, 0 ≤ t → HasDerivAt y (M *ᵥ y t) t) :
-    Tendsto y atTop (𝓝 0) := by
-  have hfA : HasFDerivAt (fun x : ι → ℝ => M *ᵥ x)
-      (LinearMap.toContinuousLinearMap (Matrix.toLin' M)) 0 := by
-    have : (fun x : ι → ℝ => M *ᵥ x) = LinearMap.toContinuousLinearMap (Matrix.toLin' M) := by
-      funext x
-      simp [Matrix.toLin'_apply]
-    rw [this]
-    exact ContinuousLinearMap.hasFDerivAt _
-  obtain ⟨δ, C, α, hδ, -, hα, hdecay⟩ :=
-    MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt
-      (Matrix.mulVec_zero M) hfA hM
-  set ε : ℝ := δ / (2 * (‖y 0‖ + 1))
-  have hε : 0 < ε := by positivity
-  have hsol : ∀ t, 0 ≤ t → HasDerivAt (fun s => ε • y s) (M *ᵥ (ε • y t)) t := by
-    intro t ht
-    rw [Matrix.mulVec_smul]
-    exact (hy t ht).const_smul ε
-  have hsmall : ‖ε • y 0 - 0‖ < δ := by
-    rw [sub_zero, norm_smul, Real.norm_of_nonneg hε.le]
-    have h0 := norm_nonneg (y 0)
-    have h1 : ε * (2 * (‖y 0‖ + 1)) = δ := by
-      simp only [ε]
-      field_simp
-    nlinarith
-  have hb := hdecay (fun s => ε • y s) hsol hsmall
-  have hlim : Tendsto (fun s => ε • y s) atTop (𝓝 0) := by
-    rw [tendsto_zero_iff_norm_tendsto_zero]
-    have hexp : Tendsto (fun t : ℝ => C * Real.exp (-(α * t)) * ‖ε • y 0 - 0‖) atTop (𝓝 0) := by
-      have := ((Real.tendsto_exp_neg_atTop_nhds_zero.comp
-        (tendsto_id.const_mul_atTop hα)).const_mul C).mul_const ‖ε • y 0 - 0‖
-      simpa [Function.comp_def] using this
-    refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ hexp
-    filter_upwards [eventually_ge_atTop 0] with t ht
-    simpa using hb t ht
-  have := hlim.const_smul ε⁻¹
-  simpa [smul_smul, inv_mul_cancel₀ hε.ne'] using this
-
 /-- **Long-term behaviour of `x' = W x`.** Let `W` be a real square matrix on a nonempty finite
 index type whose off-diagonal entries are nonnegative and whose off-diagonal support is strongly
 connected, and let `u`, `v` have positive entries with `W v = r v` and `uᵀ W = r uᵀ`. Then every
@@ -540,8 +499,8 @@ theorem IsSupportIrreducible.tendsto_exp_neg_mul_smul [Nonempty ι]
     simp only [y, dotProduct_sub, dotProduct_smul, smul_eq_mul, hs t ht, κ]
     field_simp
     ring
-  have hy : ∀ t, 0 ≤ t → HasDerivAt y
-      ((W - r • (1 : Matrix ι ι ℝ) - (u ⬝ᵥ v)⁻¹ • Matrix.vecMulVec v u) *ᵥ y t) t := by
+  let M := W - r • (1 : Matrix ι ι ℝ) - (u ⬝ᵥ v)⁻¹ • Matrix.vecMulVec v u
+  have hy : ∀ t, 0 ≤ t → HasDerivAt y (M *ᵥ y t) t := by
     intro t ht
     have h := (hz t ht).sub_const (κ • v)
     convert h using 1
@@ -551,7 +510,14 @@ theorem IsSupportIrreducible.tendsto_exp_neg_mul_smul [Nonempty ι]
       simp only [y, Matrix.mulVec_sub, Matrix.mulVec_smul, hWr, smul_zero, sub_zero]
     rw [hzy, Matrix.sub_mulVec _ _ (y t), Matrix.smul_mulVec, Matrix.vecMulVec_mulVec,
       op_smul_eq_smul, huy t ht, zero_smul, smul_zero, sub_zero]
-  have hy0 := tendsto_zero_of_isHurwitz (hirr.isHurwitz_sub hW hu hv hWv huW) hy
+  obtain ⟨C, α, -, hα, hdecay⟩ :=
+    MathlibExt.Analysis.ODE.LinearizedStability.linear_globalSolution_decay
+      (hirr.isHurwitz_sub hW hu hv hWv huW)
+  have hexp : Tendsto (fun t => C * Real.exp (-(α * t)) * ‖y 0‖) atTop (𝓝 0) := by
+    simpa using ((Real.tendsto_exp_neg_atTop_nhds_zero.comp
+      (tendsto_id.const_mul_atTop hα)).const_mul C).mul_const ‖y 0‖
+  have hy0 : Tendsto y atTop (𝓝 0) :=
+    squeeze_zero_norm' ((eventually_ge_atTop 0).mono (hdecay y hy)) hexp
   have := hy0.add_const (κ • v)
   simpa [y] using this
 

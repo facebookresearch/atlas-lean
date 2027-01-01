@@ -495,7 +495,8 @@ private lemma cell_recurrence {α : Type u} [BEq α] (source target : Array α)
     Array.getElem_toList, Array.getElem_toList]
   simp [referenceDistance]
 
-private lemma reconstruct_correct {α : Type u} [BEq α] [LawfulBEq α]
+-- Only execution needs lawful equality: the cost and timing hold for any Boolean test.
+private lemma reconstruct_correct {α : Type u} [BEq α]
     (source target : Array α) (table : Table source.size target.size)
     (ho : ∀ p q (hp : p ≤ source.size) (hq : q ≤ target.size),
       cell table p q hp hq = referenceDistance (source.toList.take p).reverse
@@ -504,37 +505,44 @@ private lemma reconstruct_correct {α : Type u} [BEq α] [LawfulBEq α]
     (accumulator : EditScript α) :
     ∃ script,
       (editDistance.reconstruct diagonalCost diagonalStep cell source target table
-        i j hi hj accumulator).ret =
-        script ++ accumulator ∧
-      Executes script (source.toList.take i) (target.toList.take j) ∧
+        i j hi hj accumulator).ret = script ++ accumulator ∧
+      (LawfulBEq α → Executes script (source.toList.take i) (target.toList.take j)) ∧
       EditScript.cost script = cell table i j hi hj ∧
-      script.length ≤ i + j := by
+      script.length ≤ i + j ∧
+      (editDistance.reconstruct diagonalCost diagonalStep cell source target table
+        i j hi hj accumulator).time = ⟨0, script.length⟩ := by
+  have tickTime (n : Nat) : (⟨0, 1⟩ : EditDistanceCost) + ⟨0, n⟩ = ⟨0, n + 1⟩ :=
+    congrArg (EditDistanceCost.mk 0) (Nat.add_comm 1 n)
   fun_induction editDistance.reconstruct with
   | case1 hi hj accumulator =>
-      refine ⟨[], by simp, Executes.nil, ?_, by simp⟩
+      refine ⟨[], by simp, fun _ => Executes.nil, ?_, by simp, rfl⟩
       rw [ho]
       simp [EditScript.cost, referenceDistance]
   | case2 j hi hj accumulator _ _ ih =>
-      obtain ⟨script, hret, hexec, hcost, hlength⟩ := ih
-      refine ⟨script ++ [.insert target[j]], ?_, ?_, ?_, ?_⟩
+      obtain ⟨script, hret, hexec, hcost, hlength, htime⟩ := ih
+      refine ⟨script ++ [.insert target[j]], ?_, ?_, ?_, ?_, ?_⟩
       · simpa [List.append_assoc] using hret
-      · have hyj : j < target.toList.length := by
+      · intro hlaw
+        have hyj : j < target.toList.length := by
           simpa using (show j < target.size from by omega)
         rw [List.take_succ_eq_append_getElem hyj, Array.getElem_toList]
-        exact hexec.append (Executes.insert Executes.nil)
+        exact (hexec hlaw).append (Executes.insert Executes.nil)
       · rw [EditScript.cost_append, hcost]
         rw [cell_zero_left source target table ho j (by omega),
           cell_zero_left source target table ho (j + 1) hj]
         simp [EditScript.cost, EditStep.cost]
       · simp only [List.length_append, List.length_singleton]
         omega
+      · simp only [editDistance.reconstruct, TimeM.time_bind, TimeM.time_tick, htime,
+          tickTime, List.length_append, List.length_singleton]
   | case3 i hi hj accumulator _ _ ih =>
-      obtain ⟨script, hret, hexec, hcost, hlength⟩ := ih
-      refine ⟨script ++ [.delete source[i]], ?_, ?_, ?_, ?_⟩
+      obtain ⟨script, hret, hexec, hcost, hlength, htime⟩ := ih
+      refine ⟨script ++ [.delete source[i]], ?_, ?_, ?_, ?_, ?_⟩
       · simpa [List.append_assoc] using hret
-      · have hxi : i < source.toList.length := by
+      · intro hlaw
+        have hxi : i < source.toList.length := by
           simpa using (show i < source.size from by omega)
-        have hstep := hexec.append
+        have hstep := (hexec hlaw).append
           (Executes.delete (value := source[i]) Executes.nil)
         simpa only [List.take_zero, List.append_nil,
           List.take_succ_eq_append_getElem hxi, Array.getElem_toList] using hstep
@@ -544,6 +552,8 @@ private lemma reconstruct_correct {α : Type u} [BEq α] [LawfulBEq α]
         simp [EditScript.cost, EditStep.cost]
       · simp only [List.length_append, List.length_singleton]
         omega
+      · simp only [editDistance.reconstruct, TimeM.time_bind, TimeM.time_tick, htime,
+          tickTime, List.length_append, List.length_singleton]
   | case4 i j hi hj accumulator _ _ ihDiagonal ihDelete ihInsert =>
       simp only [editDistance.reconstruct, TimeM.ret_bind]
       let sourceValue := source[i]'(by omega)
@@ -555,37 +565,40 @@ private lemma reconstruct_correct {α : Type u} [BEq α] [LawfulBEq α]
       have hrecurrence := cell_recurrence source target table ho i j hi hj
       split
       · rename_i hchoose
-        obtain ⟨script, hret, hexec, hcost, hlength⟩ := ihDiagonal
+        obtain ⟨script, hret, hexec, hcost, hlength, htime⟩ := ihDiagonal
         refine ⟨script ++ [diagonalStep sourceValue targetValue],
-          ?_, ?_, ?_, ?_⟩
+          ?_, ?_, ?_, ?_, ?_⟩
         · simpa [List.append_assoc, sourceValue, targetValue] using hret
-        · have hxi : i < source.toList.length := by
+        · intro hlaw
+          have hxi : i < source.toList.length := by
             simpa using (show i < source.size from by omega)
           have hyj : j < target.toList.length := by
             simpa using (show j < target.size from by omega)
           rw [List.take_succ_eq_append_getElem hxi,
             List.take_succ_eq_append_getElem hyj, Array.getElem_toList,
             Array.getElem_toList]
-          exact hexec.append (diagonalStep_executes sourceValue targetValue)
+          exact (hexec hlaw).append (diagonalStep_executes sourceValue targetValue)
         · rw [EditScript.cost_append, hcost]
           have hcurrent : cell table (i + 1) (j + 1) hi hj = diagonal := by
             rw [hrecurrence]
             simp only [diagonal, diagonalCost,
               sourceValue, targetValue] at hchoose ⊢
             omega
-          rw [hcurrent]
-          rw [diagonalStep_cost]
+          rw [hcurrent, diagonalStep_cost]
         · simp only [List.length_append, List.length_singleton]
           omega
+        · simp only [TimeM.time_bind, TimeM.time_tick, htime,
+            tickTime, List.length_append, List.length_singleton]
       · rename_i hnotDiagonal
         split
         · rename_i hchooseDelete
-          obtain ⟨script, hret, hexec, hcost, hlength⟩ := ihDelete
-          refine ⟨script ++ [.delete sourceValue], ?_, ?_, ?_, ?_⟩
+          obtain ⟨script, hret, hexec, hcost, hlength, htime⟩ := ihDelete
+          refine ⟨script ++ [.delete sourceValue], ?_, ?_, ?_, ?_, ?_⟩
           · simpa [List.append_assoc, sourceValue] using hret
-          · have hxi : i < source.toList.length := by
+          · intro hlaw
+            have hxi : i < source.toList.length := by
               simpa using (show i < source.size from by omega)
-            have hstep := hexec.append
+            have hstep := (hexec hlaw).append
               (Executes.delete (value := sourceValue) Executes.nil)
             simpa only [sourceValue, Nat.add_one, List.append_nil,
               List.take_succ_eq_append_getElem hxi, Array.getElem_toList] using hstep
@@ -598,13 +611,16 @@ private lemma reconstruct_correct {α : Type u} [BEq α] [LawfulBEq α]
             simp [EditScript.cost, EditStep.cost, deletion]
           · simp only [List.length_append, List.length_singleton]
             omega
+          · simp only [TimeM.time_bind, TimeM.time_tick, htime,
+              tickTime, List.length_append, List.length_singleton]
         · rename_i hnotDelete
-          obtain ⟨script, hret, hexec, hcost, hlength⟩ := ihInsert
-          refine ⟨script ++ [.insert targetValue], ?_, ?_, ?_, ?_⟩
+          obtain ⟨script, hret, hexec, hcost, hlength, htime⟩ := ihInsert
+          refine ⟨script ++ [.insert targetValue], ?_, ?_, ?_, ?_, ?_⟩
           · simpa [List.append_assoc, targetValue] using hret
-          · have hyj : j < target.toList.length := by
+          · intro hlaw
+            have hyj : j < target.toList.length := by
               simpa using (show j < target.size from by omega)
-            have hstep := hexec.append
+            have hstep := (hexec hlaw).append
               (Executes.insert (value := targetValue) Executes.nil)
             simpa only [targetValue, Nat.add_one, List.append_nil,
               List.take_succ_eq_append_getElem hyj, Array.getElem_toList] using hstep
@@ -617,122 +633,8 @@ private lemma reconstruct_correct {α : Type u} [BEq α] [LawfulBEq α]
             simp [EditScript.cost, EditStep.cost, insertion]
           · simp only [List.length_append, List.length_singleton]
             omega
-
-private lemma reconstruct_metrics {α : Type u} [BEq α]
-    (source target : Array α) (table : Table source.size target.size)
-    (ho : ∀ p q (hp : p ≤ source.size) (hq : q ≤ target.size),
-      cell table p q hp hq = referenceDistance (source.toList.take p).reverse
-        (target.toList.take q).reverse)
-    (i j : Nat) (hi : i ≤ source.size) (hj : j ≤ target.size)
-    (accumulator : EditScript α) :
-    ∃ script,
-      (editDistance.reconstruct diagonalCost diagonalStep cell source target table
-        i j hi hj accumulator).ret = script ++ accumulator ∧
-      EditScript.cost script = cell table i j hi hj ∧
-      script.length ≤ i + j ∧
-      (editDistance.reconstruct diagonalCost diagonalStep cell source target table
-        i j hi hj accumulator).time = ⟨0, script.length⟩ := by
-  fun_induction editDistance.reconstruct with
-  | case1 hi hj accumulator =>
-      refine ⟨[], by simp, ?_, by simp, by rfl⟩
-      rw [ho]
-      simp [EditScript.cost, referenceDistance]
-  | case2 j hi hj accumulator _ _ ih =>
-      obtain ⟨script, hret, hcost, hlength, htime⟩ := ih
-      refine ⟨script ++ [.insert target[j]], ?_, ?_, ?_, ?_⟩
-      · simpa [List.append_assoc] using hret
-      · rw [EditScript.cost_append, hcost]
-        rw [cell_zero_left source target table ho j (by omega),
-          cell_zero_left source target table ho (j + 1) hj]
-        simp [EditScript.cost, EditStep.cost]
-      · simp only [List.length_append, List.length_singleton]
-        omega
-      · simp only [editDistance.reconstruct, TimeM.time_bind, TimeM.time_tick, htime,
-          List.length_append, List.length_singleton]
-        change EditDistanceCost.mk (0 + 0) (1 + script.length) =
-          EditDistanceCost.mk 0 (script.length + 1)
-        congr 1; omega
-  | case3 i hi hj accumulator _ _ ih =>
-      obtain ⟨script, hret, hcost, hlength, htime⟩ := ih
-      refine ⟨script ++ [.delete source[i]], ?_, ?_, ?_, ?_⟩
-      · simpa [List.append_assoc] using hret
-      · rw [EditScript.cost_append, hcost]
-        rw [cell_zero_right source target table ho i (by omega),
-          cell_zero_right source target table ho (i + 1) hi]
-        simp [EditScript.cost, EditStep.cost]
-      · simp only [List.length_append, List.length_singleton]
-        omega
-      · simp only [editDistance.reconstruct, TimeM.time_bind, TimeM.time_tick, htime,
-          List.length_append, List.length_singleton]
-        change EditDistanceCost.mk (0 + 0) (1 + script.length) =
-          EditDistanceCost.mk 0 (script.length + 1)
-        congr 1; omega
-  | case4 i j hi hj accumulator _ _ ihDiagonal ihDelete ihInsert =>
-      simp only [editDistance.reconstruct, TimeM.ret_bind]
-      let sourceValue := source[i]'(by omega)
-      let targetValue := target[j]'(by omega)
-      let diagonal := cell table i j (by omega) (by omega) +
-        diagonalCost sourceValue targetValue
-      let deletion := cell table i (j + 1) (by omega) hj + 1
-      let insertion := cell table (i + 1) j hi (by omega) + 1
-      have hrecurrence := cell_recurrence source target table ho i j hi hj
-      split
-      · rename_i hchoose
-        obtain ⟨script, hret, hcost, hlength, htime⟩ := ihDiagonal
-        refine ⟨script ++ [diagonalStep sourceValue targetValue], ?_, ?_, ?_, ?_⟩
-        · simpa [List.append_assoc, sourceValue, targetValue] using hret
-        · rw [EditScript.cost_append, hcost]
-          have hcurrent : cell table (i + 1) (j + 1) hi hj = diagonal := by
-            rw [hrecurrence]
-            simp only [diagonal, diagonalCost,
-              sourceValue, targetValue] at hchoose ⊢
-            omega
-          rw [hcurrent, diagonalStep_cost]
-        · simp only [List.length_append, List.length_singleton]
-          omega
-        · simp only [TimeM.time_bind, TimeM.time_tick, htime,
-            List.length_append, List.length_singleton]
-          change EditDistanceCost.mk (0 + 0) (1 + script.length) =
-            EditDistanceCost.mk 0 (script.length + 1)
-          congr 1; omega
-      · rename_i hnotDiagonal
-        split
-        · rename_i hchooseDelete
-          obtain ⟨script, hret, hcost, hlength, htime⟩ := ihDelete
-          refine ⟨script ++ [.delete sourceValue], ?_, ?_, ?_, ?_⟩
-          · simpa [List.append_assoc, sourceValue] using hret
-          · rw [EditScript.cost_append, hcost]
-            have hcurrent : cell table (i + 1) (j + 1) hi hj = deletion := by
-              rw [hrecurrence]
-              simp only [deletion, diagonalCost] at hnotDiagonal hchooseDelete ⊢
-              omega
-            rw [hcurrent]
-            simp [EditScript.cost, EditStep.cost, deletion]
-          · simp only [List.length_append, List.length_singleton]
-            omega
           · simp only [TimeM.time_bind, TimeM.time_tick, htime,
-              List.length_append, List.length_singleton]
-            change EditDistanceCost.mk (0 + 0) (1 + script.length) =
-              EditDistanceCost.mk 0 (script.length + 1)
-            congr 1; omega
-        · rename_i hnotDelete
-          obtain ⟨script, hret, hcost, hlength, htime⟩ := ihInsert
-          refine ⟨script ++ [.insert targetValue], ?_, ?_, ?_, ?_⟩
-          · simpa [List.append_assoc, targetValue] using hret
-          · rw [EditScript.cost_append, hcost]
-            have hcurrent : cell table (i + 1) (j + 1) hi hj = insertion := by
-              rw [hrecurrence]
-              simp only [insertion, diagonalCost] at hnotDiagonal hnotDelete ⊢
-              omega
-            rw [hcurrent]
-            simp [EditScript.cost, EditStep.cost, insertion]
-          · simp only [List.length_append, List.length_singleton]
-            omega
-          · simp only [TimeM.time_bind, TimeM.time_tick, htime,
-              List.length_append, List.length_singleton]
-            change EditDistanceCost.mk (0 + 0) (1 + script.length) =
-              EditDistanceCost.mk 0 (script.length + 1)
-            congr 1; omega
+              tickTime, List.length_append, List.length_singleton]
 
 private lemma editDistance_value [BEq α] (source target : List α) :
     (editDistance source target).ret.distance =
@@ -741,34 +643,9 @@ private lemma editDistance_value [BEq α] (source target : List α) :
   simpa using buildTable_correct source.toArray target.toArray source.toArray.size (by omega)
     source.toArray.size target.toArray.size (by omega) (by omega)
 
-private lemma editDistance_script_facts [BEq α] [LawfulBEq α]
-    (source target : List α) :
-    Executes (editDistance source target).ret.script source target ∧
-      (editDistance source target).ret.script.cost =
-        (editDistance source target).ret.distance ∧
-      (editDistance source target).ret.script.length ≤ source.length + target.length := by
-  simp only [editDistance, TimeM.ret_bind, TimeM.ret_pure]
-  let table := (editDistance.buildTable source.toArray target.toArray
-    source.toArray.size (by omega)).ret
-  have ho := buildTable_correct source.toArray target.toArray source.toArray.size (by omega)
-  obtain ⟨script, hret, hexec, hcost, hlength⟩ := reconstruct_correct
-    source.toArray target.toArray table ho source.toArray.size target.toArray.size
-    (by omega) (by omega) []
-  change Executes
-      (editDistance.reconstruct diagonalCost diagonalStep cell source.toArray target.toArray table
-        source.toArray.size target.toArray.size (by omega) (by omega) []).ret source target ∧
-    (editDistance.reconstruct diagonalCost diagonalStep cell source.toArray target.toArray table
-          source.toArray.size target.toArray.size (by omega) (by omega) []).ret.cost =
-      cell table source.toArray.size target.toArray.size (by omega) (by omega) ∧
-    (editDistance.reconstruct diagonalCost diagonalStep cell source.toArray target.toArray table
-          source.toArray.size target.toArray.size (by omega) (by omega) []).ret.length ≤
-      source.length + target.length
-  rw [hret]
-  simpa [table] using And.intro hexec (And.intro hcost hlength)
-
-private lemma editDistance_script_metrics [BEq α] (source target : List α) :
-    (editDistance source target).ret.script.cost =
-        (editDistance source target).ret.distance ∧
+private lemma editDistance_script_facts [BEq α] (source target : List α) :
+    (LawfulBEq α → Executes (editDistance source target).ret.script source target) ∧
+      (editDistance source target).ret.script.cost = (editDistance source target).ret.distance ∧
       (editDistance source target).ret.script.length ≤ source.length + target.length ∧
       let sourceArray := source.toArray
       let targetArray := target.toArray
@@ -780,21 +657,17 @@ private lemma editDistance_script_metrics [BEq α] (source target : List α) :
   let table := (editDistance.buildTable source.toArray target.toArray
     source.toArray.size (by omega)).ret
   have ho := buildTable_correct source.toArray target.toArray source.toArray.size (by omega)
-  obtain ⟨script, hret, hcost, hlength, htime⟩ := reconstruct_metrics
+  obtain ⟨script, hret, hexec, hcost, hlength, htime⟩ := reconstruct_correct
     source.toArray target.toArray table ho source.toArray.size target.toArray.size
     (by omega) (by omega) []
-  change (editDistance.reconstruct diagonalCost diagonalStep cell source.toArray target.toArray table
-          source.toArray.size target.toArray.size (by omega) (by omega) []).ret.cost =
-      cell table source.toArray.size target.toArray.size (by omega) (by omega) ∧
-    (editDistance.reconstruct diagonalCost diagonalStep cell source.toArray target.toArray table
-          source.toArray.size target.toArray.size (by omega) (by omega) []).ret.length ≤
-      source.length + target.length ∧
-    (editDistance.reconstruct diagonalCost diagonalStep cell source.toArray target.toArray table
-          source.toArray.size target.toArray.size (by omega) (by omega) []).time =
-      ⟨0, (editDistance.reconstruct diagonalCost diagonalStep cell source.toArray target.toArray table
-        source.toArray.size target.toArray.size (by omega) (by omega) []).ret.length⟩
+  let run := editDistance.reconstruct diagonalCost diagonalStep cell source.toArray target.toArray
+    table source.toArray.size target.toArray.size (by omega) (by omega) []
+  change (LawfulBEq α → Executes run.ret source target) ∧
+    run.ret.cost = cell table source.toArray.size target.toArray.size (by omega) (by omega) ∧
+    run.ret.length ≤ source.length + target.length ∧ run.time = ⟨0, run.ret.length⟩
+  change run.ret = script ++ [] at hret
   rw [hret]
-  simpa [table] using And.intro hcost (And.intro hlength htime)
+  simpa [run, table] using And.intro hexec (And.intro hcost (And.intro hlength htime))
 
 private lemma buildInitialRow_time (n j : Nat) (hj : j ≤ n) :
     (editDistance.buildInitialRow n j hj).time = ⟨j + 1, 0⟩ := by
@@ -851,7 +724,7 @@ private lemma editDistance_time_spec [BEq α] (source target : List α) :
   let table := (editDistance.buildTable source.toArray target.toArray
     source.toArray.size (by omega)).ret
   have htable := buildTable_time source.toArray target.toArray source.toArray.size (by omega)
-  have hreconstruct := (editDistance_script_metrics source target).2.2
+  have hreconstruct := (editDistance_script_facts source target).2.2.2
   rw [← hresultLength] at hreconstruct
   change (editDistance.buildTable source.toArray target.toArray source.toArray.size
       (by omega)).time +
@@ -891,7 +764,7 @@ equality test agrees with equality, the edit script returned by the edit distanc
 $s$ and $t$ transforms $s$ into $t$. -/
 theorem editDistance_script_applies [BEq α] [LawfulBEq α] (source target : List α) :
     (editDistance source target).ret.script.Transforms source target := by
-  exact executes_apply (editDistance_script_facts source target).1
+  exact executes_apply ((editDistance_script_facts source target).1 inferInstance)
 
 /-- **The returned edit script realizes the distance.** For lists $s$ and $t$ over a type with a
 Boolean equality test, the unit cost of the edit script returned by the edit distance algorithm
@@ -899,7 +772,7 @@ on $s$ and $t$ equals the distance it returns. -/
 theorem editDistance_script_cost [BEq α] (source target : List α) :
     (editDistance source target).ret.script.cost =
       (editDistance source target).ret.distance :=
-  (editDistance_script_metrics source target).1
+  (editDistance_script_facts source target).2.1
 
 /-- **Minimality of the computed edit distance.** Let $s$ and $t$ be lists over a type whose
 Boolean equality test agrees with equality. Every edit script that transforms $s$ into $t$ has
@@ -946,7 +819,7 @@ theorem editDistance_eq_zero_iff [BEq α] [LawfulBEq α] (source target : List �
     (editDistance source target).ret.distance = 0 ↔ source = target := by
   constructor
   · intro hzero
-    exact (editDistance_script_facts source target).1.eq_of_cost_zero
+    exact ((editDistance_script_facts source target).1 inferInstance).eq_of_cost_zero
       ((editDistance_script_cost source target).trans hzero)
   · rintro rfl
     exact editDistance_self source
@@ -974,7 +847,7 @@ steps charged by the edit distance algorithm on $s$ and $t$ is at most $|s| + |t
 theorem editDistance_reconstructionSteps_le [BEq α] (source target : List α) :
     (editDistance source target).time.reconstructionSteps ≤ source.length + target.length := by
   rw [editDistance_reconstructionSteps]
-  exact (editDistance_script_metrics source target).2.1
+  exact (editDistance_script_facts source target).2.2.1
 
 /-- **Running time of the edit distance algorithm.** For lists $s$ and $t$ over a type with a
 Boolean equality test, the total number of events charged by the edit distance algorithm on $s$

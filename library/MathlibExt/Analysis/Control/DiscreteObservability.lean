@@ -123,7 +123,7 @@ and for $N = 0$ both sides of part 1 say $n = 0$.
 Source: [E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*
 (Section 6.2, the matrices (6.6), Corollary 6.2.4(a) and Theorem 23, p. 271, and the dualization
 remarks at the top of p. 272)][sontag1998mathematical] (not read; unverified). -/
-theorem discrete_observability (hp : 1 ≤ p) :
+theorem discrete_observability :
     (∀ (N : ℕ) (u : ℕ → Fin m → K),
         Function.Injective (fun x : Fin n → K => fun k : Fin N => C *ᵥ traj u x k) ↔
           (Ob N).rank = n) ∧
@@ -176,7 +176,7 @@ theorem discrete_observability (hp : 1 ≤ p) :
   -- Duality with reachability.
   have hdual : ∀ N : ℕ, (Ob N)ᴴ = reachabilityMatrix Aᴴ Cᴴ N := fun N =>
     observabilityMatrix_conjTranspose A C N
-  have hR := discrete_reachability_and_null_controllability Aᴴ Cᴴ hp
+  have hR := discrete_reachability_and_null_controllability Aᴴ Cᴴ
   -- The kernel of the observability matrix is the annihilator of the column span of the dual
   -- reachability matrix.
   have hkerspan : ∀ (N : ℕ) (x : Fin n → K), x ∈ LinearMap.ker (Ob N).mulVecLin ↔

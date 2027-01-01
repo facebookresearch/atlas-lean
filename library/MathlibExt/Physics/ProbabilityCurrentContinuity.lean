@@ -99,15 +99,26 @@ public noncomputable def current {d : ℕ} (m ℏ q : ℝ)
   (starRingEnd ℂ (ψ p) *
     (-Complex.I * (ℏ : ℂ) * spatialPartial ψ j p - ((q * A p j : ℝ) : ℂ) * ψ p)).re / m
 
+/-- The current in coordinate `j`, with the spatial derivative written as a line derivative. -/
+public theorem current_apply {d : ℕ} (m ℏ q : ℝ)
+    (A : ℝ × (Fin d → ℝ) → Fin d → ℝ) (ψ : ℝ × (Fin d → ℝ) → ℂ)
+    (p : ℝ × (Fin d → ℝ)) (j : Fin d) :
+    current m ℏ q A ψ p j =
+      (starRingEnd ℂ (ψ p) *
+        (-Complex.I * (ℏ : ℂ) * lineDeriv ℝ (fun x => ψ (p.1, x)) p.2 (Pi.single j 1) -
+          ((q * A p j : ℝ) : ℂ) * ψ p)).re / m := by
+  rw [current, spatialPartial]
+
 end ProbabilityCurrentContinuity
 
 open ProbabilityCurrentContinuity
 
 /-- **Local conservation of probability for a charged Schrödinger field.**
-Let $I$ be an open time interval and $U\subseteq\mathbb R^3$ open, and let
-$m,\hbar>0$ and $q\in\mathbb R$. On $I\times U$ the real scalar potential $\varphi$ and
-real vector potential $A$ are continuous, and all first spatial partials of $A$ are continuous.
-The complex field $\psi$ has continuous first time, first spatial and second spatial partials.
+Let $U\subseteq\mathbb R^3$ and $I\subseteq\mathbb R$ be arbitrary sets, and let
+$m,\hbar>0$ and $q\in\mathbb R$. Let $\varphi:I\times U\to\mathbb R$ be any real scalar
+potential, let $A:I\times U\to\mathbb R^3$ have first spatial partial derivatives on $I\times U$,
+and let $\psi:I\times U\to\mathbb C$ have first time, first spatial, and second spatial partial
+derivatives on $I\times U$.
 Suppose $i\hbar\partial_t\psi=(2m)^{-1}D\cdot D\psi+q\varphi\psi$, where
 $D=-i\hbar\nabla-qA$. With $\rho=|\psi|^2$ and the current
 $J=m^{-1}\operatorname{Re}(\overline\psi D\psi)$, $\partial_t\rho+\nabla\cdot J=0$ on $I\times U$.
@@ -117,28 +128,23 @@ Vol. III, New Millennium Edition, §§21-1–21-3, equations (21.3), (21.7), (21
 §21-1, Eq. (21.3); §21-2, Eqs. (21.7), (21.11), (21.12): from the Schrödinger equation the
 source derives the continuity equation for the probability density and current, and reads it
 as local conservation of probability. This statement
-assumes in addition the continuity and differentiability hypotheses on $\varphi$, $A$ and
-$\psi$ stated above, which the source leaves implicit. -/
+assumes only the pointwise partial-derivative hypotheses on $A$ and $\psi$ on $I \times U$
+(no openness of $I, U$, interval connectivity of $I$, or continuity of $\varphi$, $A$, or the
+derivatives is needed). -/
 public theorem probability_current_continuity
-    (U : Set (Fin 3 → ℝ)) (hU : IsOpen U) (I : Set ℝ) (hI : IsOpen I)
-    (hInterval : I.OrdConnected) (m ℏ q : ℝ) (hm : 0 < m) (hℏ : 0 < ℏ)
+    (U : Set (Fin 3 → ℝ)) (I : Set ℝ)
+    (m ℏ q : ℝ) (hm : 0 < m) (hℏ : 0 < ℏ)
     (φ : ℝ × (Fin 3 → ℝ) → ℝ) (A : ℝ × (Fin 3 → ℝ) → Fin 3 → ℝ)
     (ψ : ℝ × (Fin 3 → ℝ) → ℂ)
-    (hφ : ContinuousOn φ (I ×ˢ U)) (hA : ContinuousOn A (I ×ˢ U))
     (hASpace : ∀ j p, p ∈ I ×ˢ U →
       HasLineDerivAt ℝ (fun x => A (p.1, x)) (spatialPartial A j p) p.2 (Pi.single j 1))
-    (hASpaceCont : ∀ j, ContinuousOn (spatialPartial A j) (I ×ˢ U))
     (hψTime : ∀ p ∈ I ×ˢ U,
       HasDerivAt (fun t => ψ (t, p.2)) (timePartial ψ p) p.1)
-    (hψTimeCont : ContinuousOn (timePartial ψ) (I ×ˢ U))
     (hψSpace : ∀ j p, p ∈ I ×ˢ U →
       HasLineDerivAt ℝ (fun x => ψ (p.1, x)) (spatialPartial ψ j p) p.2 (Pi.single j 1))
-    (hψSpaceCont : ∀ j, ContinuousOn (spatialPartial ψ j) (I ×ˢ U))
     (hψSpaceSpace : ∀ j k p, p ∈ I ×ˢ U →
       HasLineDerivAt ℝ (fun x => spatialPartial ψ k (p.1, x))
         (spatialPartial (spatialPartial ψ k) j p) p.2 (Pi.single j 1))
-    (hψSpaceSpaceCont : ∀ j k,
-      ContinuousOn (spatialPartial (spatialPartial ψ k) j) (I ×ˢ U))
     (hSchrodinger : ∀ p ∈ I ×ˢ U,
       Complex.I * (ℏ : ℂ) * timePartial ψ p =
         kineticOperator ℏ q A ψ p / ((2 * m : ℝ) : ℂ) + ((q * φ p : ℝ) : ℂ) * ψ p) :
@@ -146,14 +152,6 @@ public theorem probability_current_continuity
     let J := current m ℏ q A ψ
     let divJ := fun p => ∑ j, spatialPartial (fun r => J r j) j p
     ∀ p ∈ I ×ˢ U, timePartial ρ p + divJ p = 0 := by
-  have _ := hI.prod hU
-  have _ := hInterval
-  have _ := hφ
-  have _ := hA
-  have _ := hASpaceCont
-  have _ := hψTimeCont
-  have _ := hψSpaceCont
-  have _ := hψSpaceSpaceCont
   dsimp only
   intro p hp
   have htime := hψTime p hp

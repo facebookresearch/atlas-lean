@@ -17,9 +17,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # GRAPH ISOMORPHISM WITH RESTRICTIONS: definitions
 
-These are the definitions that the statements of
-`WantedExt.Complexity.NPComplete.GraphIsomorphismWithRestrictionsWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+The NP membership proof and the reduction from SAT use the same instance encoding and
+notion of feasibility defined below.
 
 INSTANCE: graphs `X₁ = (V, E₁)` and `X₂ = (V, E₂)` and a set `R ⊆ V × V` of forbidden pairs.
 QUESTION: is there an isomorphism `π` from `X₁` to `X₂` with `π(i) ≠ j` for all `(i, j) ∈ R`?

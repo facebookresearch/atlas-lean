@@ -127,11 +127,7 @@ public theorem gaussianInt_prime_associated (z : GaussianInt) (hz : Prime z) :
     rcases hpG.dvd_or_dvd hdvd_prod with h1 | h2
     · exact ⟨p, hp, hp3, (hpG.irreducible.associated_of_dvd hz.irreducible h1).symm⟩
     · have h1 : (↑p : GaussianInt) ∣ z := by
-        have h3 := map_dvd (starRingEnd GaussianInt) h2
-        change star (↑p : GaussianInt) ∣ star (star z) at h3
-        rw [star_star] at h3
-        have hsp : star (↑p : GaussianInt) = ↑p := by ext <;> simp
-        rwa [hsp] at h3
+        simpa using (dvd_map_symm (starMulAut (R := GaussianInt)) (b := z)).mp h2
       exact ⟨p, hp, hp3, (hpG.irreducible.associated_of_dvd hz.irreducible h1).symm⟩
   · obtain ⟨a, b, hab⟩ := @Nat.Prime.sq_add_sq p ⟨hp⟩ hp3
     obtain ⟨hπ, hπ_neg⟩ := prime_mk_of_sq_add_sq hp hab
@@ -170,12 +166,7 @@ public theorem gaussianInt_prime_associated (z : GaussianInt) (hz : Prime z) :
         exact ⟨a, b, p, hp, mod_four_eq_one_of_prime_of_ne_two hp hp2 hp3, hab,
           Or.inl hassoc⟩
     · have h3 : (⟨(a : ℤ), -(b : ℤ)⟩ : GaussianInt) ∣ z := by
-        have h3 := map_dvd (starRingEnd GaussianInt) h2
-        change star (⟨(a : ℤ), (b : ℤ)⟩ : GaussianInt) ∣ star (star z) at h3
-        rw [star_star] at h3
-        have hstar : star (⟨(a : ℤ), (b : ℤ)⟩ : GaussianInt) = ⟨(a : ℤ), -(b : ℤ)⟩ := by
-          ext <;> simp
-        rwa [hstar] at h3
+        simpa using (dvd_map_symm (starMulAut (R := GaussianInt)) (b := z)).mp h2
       have hassoc := (hπ_neg.irreducible.associated_of_dvd hz.irreducible h3).symm
       by_cases hp2 : p = 2
       · right; right

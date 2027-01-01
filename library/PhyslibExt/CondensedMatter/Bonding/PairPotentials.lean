@@ -86,91 +86,36 @@ namespace PairPotentials
 
 /-! ## A. Lennard-Jones pair potential -/
 
--- `(2 ^ (1/6)) ^ 6 = 2`.
-
-private lemma rpow_two_one_six_pow_six : ((2:ℝ) ^ (1/6 : ℝ)) ^ 6 = 2 := by
-  have h6 : ((6 : ℕ) : ℝ) = 6 := by norm_num
-  rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0:ℝ) ≤ 2), h6]
-  have h16 : (1/6 : ℝ) * 6 = 1 := by norm_num
-  rw [h16, Real.rpow_one]
-
--- `(2 ^ (1/6)) ^ 2 = 2 ^ (1/3)`.
-
-private lemma rpow_two_one_six_sq : ((2:ℝ) ^ (1/6 : ℝ)) ^ 2 = (2:ℝ) ^ (1/3 : ℝ) := by
-  have h2 : ((2 : ℕ) : ℝ) = 2 := by norm_num
-  rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0:ℝ) ≤ 2), h2]
-  have h13 : (1/6 : ℝ) * 2 = 1/3 := by norm_num
-  rw [h13]
-
--- `r₀ ^ 6 = 2 * σ ^ 6`.
-
-private lemma lj_r0_pow_six (σ r₀ : ℝ) (hr₀ : r₀ = Real.rpow 2 (1 / 6) * σ) :
-    r₀ ^ 6 = 2 * σ ^ 6 := by
-  have hr₀' : r₀ = (2:ℝ) ^ (1/6 : ℝ) * σ := hr₀
-  rw [hr₀', mul_pow, rpow_two_one_six_pow_six]
-
--- `r₀ ^ 2 = 2 ^ (1/3) * σ ^ 2`.
-
-private lemma lj_r0_pow_two (σ r₀ : ℝ) (hr₀ : r₀ = Real.rpow 2 (1 / 6) * σ) :
-    r₀ ^ 2 = Real.rpow 2 (1/3) * σ ^ 2 := by
-  have hr₀' : r₀ = (2:ℝ) ^ (1/6 : ℝ) * σ := hr₀
-  have hB : Real.rpow 2 (1/3) = (2:ℝ) ^ (1/3 : ℝ) := rfl
-  rw [hr₀', mul_pow, rpow_two_one_six_sq, ← hB]
-
--- `r₀ > 0`.
-
-private lemma lj_r0_pos (σ r₀ : ℝ) (hσ : 0 < σ)
-    (hr₀ : r₀ = Real.rpow 2 (1 / 6) * σ) : 0 < r₀ := by
-  rw [hr₀]
-  exact mul_pos (Real.rpow_pos_of_pos (by norm_num) _) hσ
-
 -- `(σ / r₀) ^ 6 = 1 / 2`.
 
 private lemma lj_upow_six (σ r₀ : ℝ) (hσ : 0 < σ)
     (hr₀ : r₀ = Real.rpow 2 (1 / 6) * σ) : (σ / r₀) ^ 6 = 1 / 2 := by
-  rw [div_pow, lj_r0_pow_six σ r₀ hr₀]
-  rw [div_eq_iff (mul_ne_zero (by norm_num) (pow_ne_zero 6 (ne_of_gt hσ)))]
-  ring
-
--- `(σ / r₀) ^ 12 = 1 / 4`.
-
-private lemma lj_upow_twelve (σ r₀ : ℝ) (hσ : 0 < σ)
-    (hr₀ : r₀ = Real.rpow 2 (1 / 6) * σ) : (σ / r₀) ^ 12 = 1 / 4 := by
-  have h12 : (σ / r₀) ^ 12 = ((σ / r₀) ^ 6) ^ 2 := by ring
-  rw [h12, lj_upow_six σ r₀ hσ hr₀]
+  change r₀ = (2 : ℝ) ^ (1 / 6 : ℝ) * σ at hr₀
+  rw [div_pow, hr₀, mul_pow, ← Real.rpow_mul_natCast (by norm_num : (0 : ℝ) ≤ 2)]
   norm_num
+  field_simp
 
-/-- Lennard-Jones energy at its minimum: for `ε > 0`, `σ > 0` and `r₀ = 2^(1/6) σ`, the
+/-- Lennard-Jones energy at the stationary spacing `r₀` (a minimum for `ε > 0`):
+for real `ε`, `σ > 0` and `r₀ = 2^(1/6) σ`, the
 potential `φ(r) = 4ε((σ/r)^12 - (σ/r)^6)` has `φ(r₀) = -ε`. -/
 
 lemma lennardJones_eq_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
     (hr₀ : r₀ = Real.rpow 2 (1 / 6) * σ) :
     4 * ε * ((σ / r₀) ^ 12 - (σ / r₀) ^ 6) = -ε := by
-  rw [lj_upow_twelve σ r₀ hσ hr₀, lj_upow_six σ r₀ hσ hr₀]
+  rw [show 12 = 6 * 2 from rfl, pow_mul, lj_upow_six σ r₀ hσ hr₀]
   ring
 
-/-- For `r ≠ 0`, the map `r ↦ σ / r` has derivative `(0 * r - σ * 1) / r ^ 2` at `r`
-(the form produced by `HasDerivAt.div`). -/
-private lemma hasDerivAt_sigma_div (σ r : ℝ) (hr : r ≠ 0) :
-    HasDerivAt (fun r => σ / r) ((0 * r - σ * 1) / r ^ 2) r :=
-  (hasDerivAt_const r σ).div (hasDerivAt_id' r) hr
-
--- First-derivative helper with the exact combinator-produced value.
-private lemma lj_hasDerivAt (ε σ r : ℝ) (hr : r ≠ 0) :
-    HasDerivAt (fun r => 4 * ε * ((σ / r) ^ 12 - (σ / r) ^ 6))
-      ((4 * ε) * ((((12 : ℕ) : ℝ) * (σ / r) ^ 11 * ((0 * r - σ * 1) / r ^ 2)) -
-        (((6 : ℕ) : ℝ) * (σ / r) ^ 5 * ((0 * r - σ * 1) / r ^ 2)))) r := by
-  have hbase := hasDerivAt_sigma_div σ r hr
-  exact ((hbase.pow 12).sub (hbase.pow 6)).const_mul (4 * ε)
-
-/-- Lennard-Jones equilibrium condition: for `ε > 0`, `σ > 0` and `r₀ = 2^(1/6) σ`, the
+/-- Lennard-Jones equilibrium condition: for real `ε`, `σ > 0` and `r₀ = 2^(1/6) σ`, the
 potential `φ(r) = 4ε((σ/r)^12 - (σ/r)^6)` has `φ'(r₀) = 0`. -/
 
 lemma lennardJones_deriv_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
     (hr₀ : r₀ = Real.rpow 2 (1 / 6) * σ) :
     HasDerivAt (fun r => 4 * ε * ((σ / r) ^ 12 - (σ / r) ^ 6)) 0 r₀ := by
-  have hr0 : r₀ ≠ 0 := ne_of_gt (lj_r0_pos σ r₀ hσ hr₀)
-  have h := lj_hasDerivAt ε σ r₀ hr0
+  have hr0 : r₀ ≠ 0 := by
+    rw [hr₀]
+    exact ne_of_gt (mul_pos (Real.rpow_pos_of_pos (by norm_num) _) hσ)
+  have hd := (hasDerivAt_const r₀ σ).div (hasDerivAt_id' r₀) hr0
+  have h := ((hd.pow 12).sub (hd.pow 6)).const_mul (4 * ε)
   have hD : ((4 * ε) * ((((12 : ℕ) : ℝ) * (σ / r₀) ^ 11 * ((0 * r₀ - σ * 1) / r₀ ^ 2)) -
       (((6 : ℕ) : ℝ) * (σ / r₀) ^ 5 * ((0 * r₀ - σ * 1) / r₀ ^ 2)))) = 0 := by
     have hu6 := lj_upow_six σ r₀ hσ hr₀
@@ -178,27 +123,18 @@ lemma lennardJones_deriv_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
     rw [hu11, hu6]
     push_cast
     ring
-  rw [hD] at h
-  exact h
+  exact h.congr_deriv hD
 
-/-- Product rule for a Lennard-Jones term: for `r ≠ 0` and `F` with derivative `F'` at `r`,
-the map `r ↦ c * (σ / r) ^ k * F r` has derivative
-`c * (k * (σ / r) ^ (k - 1) * ((0 * r - σ * 1) / r ^ 2)) * F r + c * (σ / r) ^ k * F'` at `r`. -/
-private lemma lj_term_hasDerivAt (σ r : ℝ) (hr : r ≠ 0) (c : ℝ) (k : ℕ) {F : ℝ → ℝ} {F' : ℝ}
-    (hF : HasDerivAt F F' r) :
-    HasDerivAt (fun r => c * (σ / r) ^ k * F r)
-      (c * ((k : ℝ) * (σ / r) ^ (k - 1) * ((0 * r - σ * 1) / r ^ 2)) * F r +
-        c * (σ / r) ^ k * F') r :=
-  (((hasDerivAt_sigma_div σ r hr).pow k).const_mul c).mul hF
-
-/-- Lennard-Jones stiffness: for `ε > 0`, `σ > 0` and `r₀ = 2^(1/6) σ`, the potential
+/-- Lennard-Jones stiffness: for real `ε`, `σ > 0` and `r₀ = 2^(1/6) σ`, the potential
 `φ(r) = 4ε((σ/r)^12 - (σ/r)^6)` has bond stiffness `S₀ = φ''(r₀) = 72 ε / (2^(1/3) σ²)`. -/
 
 lemma lennardJones_second_deriv_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
     (hr₀ : r₀ = Real.rpow 2 (1 / 6) * σ) :
     HasDerivAt (deriv (fun r => 4 * ε * ((σ / r) ^ 12 - (σ / r) ^ 6)))
       (72 * ε / (Real.rpow 2 (1 / 3) * σ ^ 2)) r₀ := by
-  have hr0pos := lj_r0_pos σ r₀ hσ hr₀
+  have hr0pos : 0 < r₀ := by
+    rw [hr₀]
+    exact mul_pos (Real.rpow_pos_of_pos (by norm_num) _) hσ
   have hr0 : r₀ ≠ 0 := ne_of_gt hr0pos
   have hr02 : r₀ ^ 2 ≠ 0 := pow_ne_zero 2 hr0
   -- Step 1: differentiate the explicit first-derivative function at r₀.
@@ -216,15 +152,16 @@ lemma lennardJones_second_deriv_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
         (((0 * 1 - 0) * r₀ ^ 2 - (0 * r₀ - σ * 1) * ((((2 : ℕ) : ℝ)) * r₀ ^ (2 - 1) * 1)) /
           (r₀ ^ 2) ^ 2) r₀ :=
       hN.div hDden hr02
-
-    have h_T1 := lj_term_hasDerivAt σ r₀ hr0 ((12 : ℕ) : ℝ) 11 hF
-    have h_T2 := lj_term_hasDerivAt σ r₀ hr0 ((6 : ℕ) : ℝ) 5 hF
+    have hd := (hasDerivAt_const r₀ σ).div (hasDerivAt_id' r₀) hr0
+    have h_T1 := ((hd.pow 11).const_mul ((12 : ℕ) : ℝ)).mul hF
+    have h_T2 := ((hd.pow 5).const_mul ((6 : ℕ) : ℝ)).mul hF
     refine ((h_T1.sub h_T2).const_mul (4 * ε)).congr_deriv ?_
     have hu6 := lj_upow_six σ r₀ hσ hr₀
     have hu10 : (σ / r₀) ^ 10 = (σ / r₀) ^ 4 * (σ / r₀) ^ 6 := by ring
     have hu11 : (σ / r₀) ^ 11 = (σ / r₀) ^ 5 * (σ / r₀) ^ 6 := by ring
     trans 144 * ε * ((σ / r₀) ^ 4 * ((0 * r₀ - σ * 1) / r₀ ^ 2) ^ 2)
-    · push_cast
+    · simp only [Pi.pow_apply, Pi.div_apply]
+      push_cast
       rw [hu10, hu11, hu6]
       ring
     have hF0simp : ((0 * r₀ - σ * 1) / r₀ ^ 2) = -σ / r₀ ^ 2 := by
@@ -237,9 +174,11 @@ lemma lennardJones_second_deriv_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
       have e2 : (4 + 4 : ℕ) = 8 := rfl
       rw [div_mul_div_comm, ← pow_add, ← pow_add, e1, e2]
     have hr08 : r₀ ^ 8 = 2 * Real.rpow 2 (1 / 3) * σ ^ 8 := by
-      have e : r₀ ^ 8 = r₀ ^ 6 * r₀ ^ 2 := by ring
-      rw [e, lj_r0_pow_six σ r₀ hr₀, lj_r0_pow_two σ r₀ hr₀]
-      ring
+      change r₀ = (2 : ℝ) ^ (1 / 6 : ℝ) * σ at hr₀
+      rw [hr₀, mul_pow, ← Real.rpow_mul_natCast (by norm_num : (0 : ℝ) ≤ 2),
+        show (1 / 6 : ℝ) * (8 : ℕ) = 1 + 1 / 3 by norm_num,
+        Real.rpow_add (by norm_num : (0 : ℝ) < 2), Real.rpow_one]
+      rfl
     have hBpos : 0 < Real.rpow 2 (1 / 3) := Real.rpow_pos_of_pos (by norm_num) _
     have hσ' : σ ≠ 0 := ne_of_gt hσ
     have hBσ2 : Real.rpow 2 (1 / 3) * σ ^ 2 ≠ 0 :=
@@ -259,7 +198,9 @@ lemma lennardJones_second_deriv_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
       (fun r => (4 * ε) * ((((12 : ℕ) : ℝ) * (σ / r) ^ 11 * ((0 * r - σ * 1) / r ^ 2)) -
         (((6 : ℕ) : ℝ) * (σ / r) ^ 5 * ((0 * r - σ * 1) / r ^ 2)))) := by
     have hpos : ∀ᶠ r in nhds r₀, (0 : ℝ) < r := eventually_gt_nhds hr0pos
-    exact hpos.mono fun r hr => HasDerivAt.deriv (lj_hasDerivAt ε σ r (ne_of_gt hr))
+    refine hpos.mono fun r hr => ?_
+    have hd := (hasDerivAt_const r σ).div (hasDerivAt_id' r) (ne_of_gt hr)
+    exact (((hd.pow 12).sub (hd.pow 6)).const_mul (4 * ε)).deriv
   exact hD1.congr_of_eventuallyEq heq
 
 /-! ## B. One-dimensional Madelung constant -/
@@ -277,12 +218,15 @@ lemma madelung_one_dim :
 spacing `r₀` (with `S₀ / 0 = 0`); a model estimate, not a theorem about real solids. -/
 noncomputable def bondModulusEstimate (S₀ r₀ : ℝ) : ℝ := S₀ / r₀
 
-/-- For `ε > 0` and `σ > 0`, the bond-model estimate at the Lennard-Jones stiffness
-`S₀ = 72 ε / (2^(1/3) σ²)` and spacing `r₀ = 2^(1/6) σ` equals `72 ε / (√2 σ³)`. -/
+/-- For real `ε` and `σ > 0`, the bond-model estimate at the Lennard-Jones stiffness
+`S₀ = 72 ε / (2^(1/3) σ²)` and spacing `r₀ = 2^(1/6) σ` equals `72 ε / (√2 σ³)` (`σ > 0` is
+retained as the model's positivity hypothesis; the identity also holds at `σ = 0`, where both
+sides are `0` by Lean's division-by-zero convention). -/
 
 lemma bondModulusEstimate_lennardJones (ε σ : ℝ) (hσ : 0 < σ) :
     bondModulusEstimate (72 * ε / (Real.rpow 2 (1 / 3) * σ ^ 2)) (Real.rpow 2 (1 / 6) * σ) =
       72 * ε / (Real.sqrt 2 * σ ^ 3) := by
+  clear hσ
   have hBA : Real.rpow 2 (1 / 3) * Real.rpow 2 (1 / 6) = Real.sqrt 2 := by
     have h : (2 : ℝ) ^ (1 / 3 : ℝ) * (2 : ℝ) ^ (1 / 6 : ℝ) = (2 : ℝ) ^ (1 / 2 : ℝ) := by
       have h13 : (1 / 3 : ℝ) + (1 / 6 : ℝ) = 1 / 2 := by norm_num

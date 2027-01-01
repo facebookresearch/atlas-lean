@@ -25,12 +25,23 @@ Lebesgue transition density is a separate residual claim.
 ## Depends on
 
 - [Gegenbauer eigenfunctions of the neutral generator without mutation](../../wright-fisher-diffusion-with-mutation/gegenbauer-eigenfunctions-without-mutation.md)
+- [Recursive definition of consecutive Gegenbauer polynomials](../../../../../Analysis/special-functions/elementary-transcendental-functions/shifted-jacobi-and-gegenbauer-polynomials/gegenbauer-pair.md)
 
 ## Proof depends on
 
 - [Canonical Jacobi normalization and Gegenbauer norms](../transition-densities-of-wright-fisher-diffusions/jacobi-and-gegenbauer-polynomials-on-0-1.md)
+- [Three-term recurrence for Gegenbauer polynomials](../../../../../Analysis/special-functions/elementary-transcendental-functions/shifted-jacobi-and-gegenbauer-polynomials/gegenbauer-two-add.md)
+- [Cauchy's root test for convergence](../../../../../Analysis/sequences-and-series/convergence/convergence-tests/root-test/summable-of-root-test-tendsto-lt-one.md)
+- [Weierstrass M-test for uniform convergence on a set](../../../../../Analysis/sequences-and-series/convergence/uniform-convergence/uniform-convergence-from-a-summable-majorant/the-weierstrass-bound-for-an-indexed-family.md)
+- [Interchange of limits and derivatives at interior points of a real interval](../../../../../Analysis/real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md)
 
 ## Expansion
+
+The remaining estimates on $[t_0,\infty)\times[0,1]^2$ for $t_0>0$ are:
+
+- A uniform summable majorant for each fixed mixed derivative of the summands.
+- A uniform summable majorant for the terms with $i\ge2$ and the common
+  factor $g(x)e^{-3t}$ omitted.
 
 The norm follows from the $a=b=2$ identity on the linked page.
 The coefficient is $h_i^{-1}$: a series expressed relative to the

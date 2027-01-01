@@ -38,17 +38,30 @@ and transitive relation has `C(A)` as its set of maximal elements of every nonem
 
 namespace MathlibExt.Economics.Preference.MenuDependentChoice
 
--- The three alternatives `x`, `y` and `z`.
+/-- **The alternatives of the example.** The set $X = \{x, y, z\}$ of three alternatives.
+
+Source: as defined on the repository page `menu-dependent-choice-is-not-rationalizable.md` in the
+folder `preference-relations-and-choice/` of `graph/roadmap/Economics/choice-and-utility/`, which
+credits A. Rubinstein, *Lecture Notes in Microeconomic Theory*, Princeton University Press
+(Lecture 3 (Choice), "Violation of condition ∗" (second-best procedure)) (not read; unverified). -/
 inductive Alt where
   | x
   | y
   | z
   deriving DecidableEq
 
--- The choice correspondence `C` of the example: `C {x, y, z} = {x}`, `C {x, y} = {y}`,
--- `C {x, z} = {x}`, `C {y, z} = {y}` and `C {w} = {w}` for each alternative `w`. The empty menu,
--- the one menu left, is sent to `∅`.
 open Classical in
+/-- **The choice correspondence of the example.** On the nonempty subsets of $X = \{x, y, z\}$, the
+choice correspondence $C$ with $C(\{x, y, z\}) = \{x\}$, $C(\{x, y\}) = \{y\}$,
+$C(\{x, z\}) = \{x\}$, $C(\{y, z\}) = \{y\}$ and $C(\{w\}) = \{w\}$ for each singleton.
+
+Allowing the empty menu, which is sent to $\emptyset$, is introduced here; the nonempty menus are
+the intended ones.
+
+Source: as defined on the repository page `menu-dependent-choice-is-not-rationalizable.md` in the
+folder `preference-relations-and-choice/` of `graph/roadmap/Economics/choice-and-utility/`, which
+credits A. Rubinstein, *Lecture Notes in Microeconomic Theory*, Princeton University Press
+(Lecture 3 (Choice), "Violation of condition ∗" (second-best procedure)) (not read; unverified). -/
 noncomputable def menuChoice (A : Set Alt) : Set Alt :=
   if A = {.x, .y, .z} then {.x}
   else if A = {.x, .y} then {.y}

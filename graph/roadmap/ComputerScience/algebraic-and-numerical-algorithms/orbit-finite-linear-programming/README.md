@@ -4,7 +4,8 @@ Systems of linear inequalities whose rows and unknowns are indexed by orbit-fini
 
 - [Orbit-finite systems of linear inequalities](orbit-finite-systems-of-linear-inequalities.md)
 - [Counter machines with simultaneous updates and zero tests](simultaneous-counter-instructions.md)
-- [Configuration reachability with simultaneous updates and zero tests is undecidable](zero-test-configuration-reachability.md)
+- [One-hot control in simultaneous counter instructions](one-hot-control-in-simultaneous-counter-instructions.md)
+- [Undecidability of reachability for simultaneous zero-test instructions](undecidability-of-reachability-for-simultaneous-zero-test-instructions.md)
 - [The degree constraints on atoms give a path and disjoint cycles](degree-constraints-on-atoms.md)
 - [Undecidability of finitary integer solvability over equality atoms](finitary-integer-solvability.md)
 

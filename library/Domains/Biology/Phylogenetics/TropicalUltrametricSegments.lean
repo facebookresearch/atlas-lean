@@ -117,9 +117,10 @@ theorem mem_tropicalPolytope_iff {ι : Type*} {U : ι → X → X → ℝ} {x : 
 functions $X \times X \to \mathbb R$, a point $x : X \times X \to \mathbb R$ and a pair of
 distinct leaves $(i, j)$, the set $Q_{ij}$ of the indices $l$ for which $(U_l)_{ij} - x_{ij}$ is
 the largest of the values $(U_l)_{i'j'} - x_{i'j'}$ over the pairs of distinct leaves
-$(i', j')$. The type of $x$ is the family $(Q_{ij})_{i \ne j}$; the points of the tropical
-polytope spanned by $U$ with a common type form a cell of it. The definition also accepts $i = j$;
-the type uses only the pairs of distinct leaves.
+$(i', j')$. The type of $x$ is the family $(Q_{ij})_{i \ne j}$; for a finite family $U$ on a finite
+set of leaves, the points of the tropical polytope spanned by $U$ with a common type form a
+(relatively open) cell of it. The definition also accepts $i = j$; the type uses only the pairs of
+distinct leaves.
 
 Source: [R. Yoshida and S. Cox, *Tree Topologies along a Tropical Line Segment* (§2.2,
 Definition 4)][yoshidacox2021tropical], which defines it for a finite set of points. -/

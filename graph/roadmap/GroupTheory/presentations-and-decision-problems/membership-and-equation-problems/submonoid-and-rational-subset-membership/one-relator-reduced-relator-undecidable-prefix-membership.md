@@ -11,15 +11,21 @@ Whether the problem is decidable for every cyclically reduced relator is open (a
 - [Prefix membership problem of a group presentation](prefix-membership-problem.md)
 - [Group](../../../group-basics/group.md)
 - [One-relator group](../../coherence-of-one-relator-groups/one-relator-group.md)
+- [Reduced-word normal form of an element of a free group](../../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md), for the definition of a reduced word.
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [A one-relator group with a fixed finitely generated submonoid of undecidable membership](one-relator-group-with-undecidable-submonoid.md)
+- [A one-relator group with a fixed finitely generated submonoid of undecidable membership](one-relator-group-with-undecidable-submonoid.md), for Gray's group $H$ and its fixed submonoid $M$ with undecidable membership.
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-Let $H = \langle a, b \mid abab^{-1}a^{-1}ba^{-1}b^{-1} = 1 \rangle$; by Gray's work a fixed finitely generated submonoid of $H$ has undecidable membership. The source builds a reduced word $w$ from conjugates of this relator and its cyclic shift, interleaved with the submonoid generators, so that the prefix monoid of $\langle X \mid w = 1 \rangle$ encodes membership in that submonoid. For $E$-unitary one-relator special inverse monoids, prefix membership is tied to the word problem (Ivanov, Margolis and Meakin).
+- **Reduced-relator encoding of membership in $M$.** The existence of a finite alphabet $X$, a freely reduced word $w$ over $X \cup X^{-1}$ and a computable map $f$ from signed words on the generators of $H$ to signed words on $X$ such that, for every input word $u$, $u$ represents an element of $M$ in $H$ if and only if $f(u)$ represents an element of the prefix monoid of $\langle X \mid w = 1 \rangle$.
+
+## Related results
+
+- [A quasi-positive one-relator presentation with undecidable prefix membership problem](quasi-positive-undecidable-prefix-membership.md), for a freely reduced relator of the form $uv^{-1}$ with $u$ and $v$ positive.
 
 ## Sources
 

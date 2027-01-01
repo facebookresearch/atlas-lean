@@ -23,4 +23,7 @@
 - [Q-learning converges with steps supported on a strictly increasing schedule](ae-tendsto-optimal-q-of-update-times.md)
 - [TD(0) policy evaluation converges](ae-tendsto-policy-value.md)
 - [TD(0) policy evaluation converges with steps supported on a strictly increasing schedule](ae-tendsto-policy-value-of-update-times.md)
+- [SARSA(λ) action values after an episode](sarsa-lambda-episode.md)
+- [SARSA(λ) temporal-difference errors of an episode](sarsa-lambda-errors.md)
+- [SARSA(λ) action values after a trial](sarsa-lambda-trial.md)
 - [Without trace decay a step updates its own pair only](sarsa-lambda-episode-cons-zero.md)

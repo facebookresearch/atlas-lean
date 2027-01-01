@@ -9,10 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.CanonicalLineInterlacing
-import Mathlib.RingTheory.Polynomial.Pochhammer
-import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -37,103 +34,6 @@ open scoped BigOperators
 
 @[expose] public noncomputable section
 
-private theorem bBasis_eval_nat (d j n : ℕ) (hn : j ≤ n) :
-    (bBasis d j).eval (n : ℂ) = (d.factorial : ℂ) * ((n + d - j).choose d : ℂ) := by
-  have harg : ((n + d - j : ℕ) : ℂ) = (n : ℂ) + d - j := by
-    rw [Nat.cast_sub (by omega), Nat.cast_add]
-  have hprod : (bBasis d j).eval (n : ℂ) =
-      (descPochhammer ℂ d).eval (n + d - j : ℂ) := by
-    rw [descPochhammer_eval_eq_prod_range]
-    simp only [bBasis, eval_prod, eval_add, eval_X, eval_C,
-      Int.cast_sub, Int.cast_natCast]
-    apply Finset.prod_congr rfl
-    intro i _
-    ring
-  rw [hprod, ← harg, descPochhammer_eval_eq_descFactorial,
-    Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
-private theorem bBasis_eval_nat_zero (d j n : ℕ) (hj : j ≤ d) (hn : n < j) :
-    (bBasis d j).eval (n : ℂ) = 0 := by
-  rw [bBasis, eval_prod]
-  apply Finset.prod_eq_zero (Finset.mem_range.mpr (show n + d - j < d by omega))
-  simp only [eval_add, eval_X, eval_C, Int.cast_sub, Int.cast_natCast,
-    Nat.cast_sub (show j ≤ n + d by omega), Nat.cast_add, Int.cast_add]
-  ring
-private theorem hStar_samples (f : Polynomial ℂ) (n : ℕ) :
-    f.eval (n : ℂ) = ∑ j ∈ Finset.range (n + 1),
-      hStarCoeff f j * ((f.natDegree + (n - j)).choose f.natDegree : ℂ) := by
-  let F : PowerSeries ℂ := PowerSeries.mk fun k => f.eval (k : ℂ)
-  let H : PowerSeries ℂ := (1 - PowerSeries.X) ^ (f.natDegree + 1) * F
-  have hcoeff (j : ℕ) : PowerSeries.coeff j H = hStarCoeff f j := by
-    have hbase : (1 - PowerSeries.X : PowerSeries ℂ) ^ (f.natDegree + 1) =
-        PowerSeries.rescale (-1) (((1 + X : Polynomial ℂ) ^
-          (f.natDegree + 1)).toPowerSeries) := by
-      simp [sub_eq_add_neg]
-    simp only [H, hbase, PowerSeries.coeff_mul]
-    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    simp only [PowerSeries.coeff_rescale, Polynomial.coeff_coe,
-      coeff_one_add_X_pow, F, PowerSeries.coeff_mk, hStarCoeff]
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [Nat.cast_sub (Nat.le_of_lt_succ (Finset.mem_range.mp hi))]
-  have hrec : (PowerSeries.invOneSubPow ℂ (f.natDegree + 1)).val * H = F := by
-    dsimp only [H]
-    rw [← mul_assoc, ← PowerSeries.invOneSubPow_inv_eq_one_sub_pow,
-      Units.val_inv, one_mul]
-  have h := congrArg (PowerSeries.coeff n) hrec
-  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at h
-  simp only [PowerSeries.invOneSubPow_val_succ_eq_mk_add_choose,
-    PowerSeries.coeff_mk, hcoeff, F] at h
-  rw [← Finset.sum_range_reflect] at h
-  simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel] at h
-  rw [← h]
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [Nat.sub_sub_self (Nat.le_of_lt_succ (Finset.mem_range.mp hi)), mul_comm]
-
-private theorem bBasis_natDegree (d j : ℕ) : (bBasis d j).natDegree = d := by
-  rw [bBasis, natDegree_prod_of_monic _ _ (fun _ _ => monic_X_add_C _)]
-  simp only [natDegree_X_add_C, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one]
-private theorem hStar_expansion (f : Polynomial ℂ) :
-    f = ∑ j ∈ Finset.range (f.natDegree + 1),
-      C (hStarCoeff f j / (f.natDegree.factorial : ℂ)) * bBasis f.natDegree j := by
-  let d := f.natDegree
-  let Q : Polynomial ℂ := ∑ j ∈ Finset.range (d + 1),
-    C (hStarCoeff f j / (d.factorial : ℂ)) * bBasis d j
-  have hQ : Q.natDegree ≤ d := by
-    apply natDegree_sum_le_of_forall_le
-    intro j _
-    exact (natDegree_C_mul_le _ _).trans (bBasis_natDegree d j).le
-  apply eq_of_natDegree_lt_card_of_eval_eq f Q
-    (f := fun i : Fin (d + 1) => (i.val : ℂ))
-  · intro i j h
-    exact Fin.ext (Nat.cast_injective h)
-  · intro i
-    have hi : i.val ≤ d := Nat.le_of_lt_succ i.isLt
-    rw [eval_finsetSum]
-    have hsum : (∑ j ∈ Finset.range (d + 1),
-        (C (hStarCoeff f j / (d.factorial : ℂ)) * bBasis d j).eval (i.val : ℂ)) =
-        ∑ j ∈ Finset.range (i.val + 1),
-          hStarCoeff f j * ((d + (i.val - j)).choose d : ℂ) := by
-      symm
-      apply Finset.sum_subset_zero_on_sdiff (Finset.range_mono (by omega))
-      · intro j hj
-        obtain ⟨hjd, hji⟩ := Finset.mem_sdiff.mp hj
-        have hjd : j ≤ d := Nat.le_of_lt_succ (Finset.mem_range.mp hjd)
-        have hji : i.val < j := by
-          have h := hji
-          simp only [Finset.mem_range, not_lt] at h
-          omega
-        rw [eval_mul, bBasis_eval_nat_zero d j i.val hjd hji, mul_zero]
-      · intro j hj
-        have hjn : j ≤ i.val := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-        rw [eval_mul, eval_C, bBasis_eval_nat d j i.val hjn,
-          show i.val + d - j = d + (i.val - j) by omega]
-        have hfact : (d.factorial : ℂ) ≠ 0 := by exact_mod_cast d.factorial_ne_zero
-        field_simp
-    rw [hsum]
-    exact hStar_samples f i.val
-  · simpa only [Fintype.card_fin] using
-      (show max f.natDegree Q.natDegree < d + 1 from Nat.lt_succ_of_le (max_le le_rfl hQ))
 private theorem snn_height_le (f : Polynomial ℂ) (hf : IsSNN f) (d : ℕ)
     (hd : f.natDegree = d) (hd2 : 2 ≤ d) (b t : ℝ) (hb : 0 < b)
     (hphase : (∑ i ∈ Finset.range d, Real.arctan (((i : ℝ) + 1 / 2) / b)) =
@@ -160,7 +60,7 @@ private theorem snn_height_le (f : Polynomial ℂ) (hf : IsSNN f) (d : ℕ)
       · exact le_antisymm hle hre
       · exact him
     apply hf.1
-    rw [hStar_expansion f, hd]
+    rw [eq_sum_hStarCoeff_mul_bBasis f, hd]
     apply Finset.sum_eq_zero
     intro j hj
     rw [hz j hj]
@@ -178,7 +78,7 @@ private theorem snn_height_le (f : Polynomial ℂ) (hf : IsSNN f) (d : ℕ)
     · exact ⟨k, hk, mul_pos (div_pos hkpos hfact) (hv k hk)⟩
   have heq : ((-Complex.I) ^ d * f.eval ⟨-(1 / 2), t⟩).re =
       ∑ j ∈ Finset.range (d + 1), (hStarCoeff f j).re / (d.factorial : ℝ) * v j := by
-    conv_lhs => rw [hStar_expansion f]
+    conv_lhs => rw [eq_sum_hStarCoeff_mul_bBasis f]
     rw [hd, eval_finsetSum, Finset.mul_sum, Complex.re_sum]
     apply Finset.sum_congr rfl
     intro j hj

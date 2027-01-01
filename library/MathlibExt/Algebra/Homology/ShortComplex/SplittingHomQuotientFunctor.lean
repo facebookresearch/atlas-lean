@@ -16,7 +16,9 @@ public import MathlibExt.Algebra.Homology.ShortComplex.SplittingHomFunctorNatura
 
 The mapped Hom quotient reader sends a functor image of a class to the functor image of
 its endpoint. Faithfulness reflects representative equality because it reflects equality of
-the endpoint maps.
+the endpoint maps. Additivity of H is used only where s_H appears: representative equality is
+retained and reflected by any (faithful) functor, and the first-image criterion needs only
+preservation of zero morphisms.
 
 Let C be preadditive and let S₁ → S₂ → S₃ be a short complex with splitting s.
 Write f : S₁ → S₂, g : S₂ → S₃, r : S₂ → S₁ and σ : S₃ → S₂ for its maps,
@@ -46,9 +48,12 @@ variable {C : Type uC} [Category.{vC} C] [Preadditive C]
   {D : Type uD} [Category.{vD} D] [Preadditive D]
   {S : ShortComplex C} (s : S.Splitting) (H : C ⥤ D) [H.Additive] (P : C)
 
-/-- Additive functor maps retain Hom-quotient representative equality.
+omit [H.Additive] in
+/-- Functor maps retain Hom-quotient representative equality.
 
 \([x]=[y]\Longrightarrow[H(x)]=[H(y)]\).
+
+This holds for every functor H; additivity is not needed. The additive case is a special case.
 
 Source: derived here. -/
 theorem homQuotient_map_respects
@@ -58,9 +63,9 @@ theorem homQuotient_map_respects
     (QuotientAddGroup.mk (H.map x) :
       (H.obj P ⟶ H.obj S.X₂) ⧸ ((Preadditive.rightComp (H.obj P) (H.map S.g))).ker) =
       QuotientAddGroup.mk (H.map y) := by
-  apply (homQuotient_mk_eq_iff (S := S.map H)
-    (P := H.obj P) (H.map x) (H.map y)).mpr
   have he := (homQuotient_mk_eq_iff (S := S) x y).mp h
+  apply (QuotientAddGroup.kerLift_injective
+    (Preadditive.rightComp (H.obj P) (H.map S.g)))
   change H.map x ≫ H.map S.g = H.map y ≫ H.map S.g
   simpa only [H.map_comp] using congrArg H.map he
 
@@ -89,9 +94,13 @@ theorem homQuotient_map_section (x : P ⟶ S.X₃) :
         (H.obj P ⟶ H.obj S.X₂) ⧸ ((Preadditive.rightComp (H.obj P) (H.map S.g))).ker) := by
   rw [homQuotientEquiv_symm, H.map_comp] <;> rfl
 
-/-- Faithful additive functors reflect Hom quotient representative equality.
+omit [H.Additive] in
+/-- Faithful functors reflect Hom quotient representative equality.
 
 \([H(x)]=[H(y)]\Longleftrightarrow[x]=[y]\quad\text{if }H\text{ is faithful}\).
+
+This holds for every faithful functor H; additivity is not needed. The additive case is a
+special case.
 
 Source: derived here. -/
 theorem homQuotient_map_eq_iff [H.Faithful]
@@ -101,22 +110,26 @@ theorem homQuotient_map_eq_iff [H.Faithful]
         QuotientAddGroup.mk (H.map y) ↔
       (QuotientAddGroup.mk x : (P ⟶ S.X₂) ⧸ ((Preadditive.rightComp P S.g)).ker) =
         QuotientAddGroup.mk y := by
-  refine Iff.trans
-    (homQuotient_mk_eq_iff (S := S.map H)
-      (P := H.obj P) (H.map x) (H.map y)) ?_
+  refine Iff.trans (QuotientAddGroup.kerLift_injective
+    (Preadditive.rightComp (H.obj P) (H.map S.g))).eq_iff.symm ?_
   refine Iff.trans ?_ (homQuotient_mk_eq_iff (S := S) x y).symm
   change H.map x ≫ H.map S.g = H.map y ≫ H.map S.g ↔ x ≫ S.g = y ≫ S.g
   rw [← H.map_comp, ← H.map_comp]
   exact Functor.map_injective_iff H _ _
 
+omit [H.Additive] in
 include s in
-/-- The quotient reader detects first-map image membership after a faithful functor.
+/-- The quotient reader detects first-map image membership after a faithful functor that
+preserves zero morphisms.
 
 \(H(x)\star H(g)=0\Longleftrightarrow\exists a,\ a\star f=x\quad\text{if }H\text{ is
-faithful}\).
+faithful and preserves zero morphisms}\).
+
+Additivity is not needed, only preservation of zero morphisms; additive functors are the special
+case.
 
 Source: derived here. -/
-theorem hom_first_image_map_iff [H.Faithful] (x : P ⟶ S.X₂) :
+theorem hom_first_image_map_iff [H.PreservesZeroMorphisms] [H.Faithful] (x : P ⟶ S.X₂) :
     H.map x ≫ H.map S.g = 0 ↔ ∃ a : P ⟶ S.X₁, a ≫ S.f = x := by
   calc
     H.map x ≫ H.map S.g = 0 ↔ x ≫ S.g = 0 := by

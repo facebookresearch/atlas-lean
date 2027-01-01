@@ -17,3 +17,5 @@ Sources:
 
 - [Quotient of the word monoid by defining relations](quotient-of-the-word-monoid-by-defining-relations.md)
 - [The generator images generate the presented monoid](the-generator-images-generate-the-presented-monoid.md)
+- [Word map to a presented monoid](word-map-to-a-presented-monoid.md)
+- [Defining relations hold in the presented monoid](defining-relations-hold-in-the-presented-monoid.md)

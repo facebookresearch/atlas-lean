@@ -17,6 +17,7 @@ import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Redu
 import CSLibExt.Computability.Complexity.Karp.CardinalitySubsetSum
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FlatMapRange
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
+import CSLibExt.Computability.Complexity.SatVerifierTM
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import MathlibExt.Computability.TuringMachine.Composition
@@ -408,5 +409,24 @@ public theorem satDec_polyManyOneRed_haplotypeInferencePureParsimony :
   apply cliqueDec_polyManyOneRed_indSetDec.trans
   apply indSetDec_polyManyOneRed_vertexCoverDec.trans
   exact ⟨reduce, polyReduce, correct⟩
+
+/-- **HAPLOTYPE INFERENCE BY PURE PARSIMONY is NP-complete.** The decision problem on
+bitstrings belongs to NP, and every problem in NP reduces to it by a polynomial-time
+many-one reduction.
+
+Source: G. Lancia, M. C. Pinotti, and R. Rizzi, "Haplotyping populations by pure parsimony:
+complexity of exact and approximation algorithms", INFORMS Journal on Computing 16 (2004),
+348-359, doi:10.1287/ijoc.1040.0085.
+
+Source: R. Sharan, B. V. Halldórsson, and S. Istrail, "Islands of tractability for parsimony
+haplotyping", IEEE/ACM Transactions on Computational Biology and Bioinformatics 3 (2006),
+303-311, doi:10.1109/TCBB.2006.40 (NP-hardness, crediting the first proof to E. Hubbell,
+unpublished). -/
+public theorem haplotypeInferencePureParsimony_npComplete :
+    Cslib.Complexity.NPComplete haplotypeInferencePureParsimonyDec :=
+  Cslib.Complexity.NPComplete.mk haplotypeInferencePureParsimony_mem_NP
+    (Cslib.Complexity.NPHard.of_polyManyOneRed
+      Cslib.Complexity.SatVerifier.Machine.cook_levin_SAT_np_complete.2
+      satDec_polyManyOneRed_haplotypeInferencePureParsimony)
 
 end MetaMathlibExt.Complexity.NPComplete.HaplotypeInferencePureParsimony

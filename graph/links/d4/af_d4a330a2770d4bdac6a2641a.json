@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/extremal-volume-and-area-bounds/ehrhart-volume-inequality/normalized-volume-of-the-centered-simplex.md"}], "id": "af_d4a330a2770d4bdac6a2641a", "object": [{"location": {"declaration": "MathlibExt.Geometry.CenteredSimplex.volume_real_centeredSimplex"}}]}

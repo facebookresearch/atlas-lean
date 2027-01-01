@@ -247,26 +247,6 @@ public theorem sentinelInsert_payload {α : Type u} {n : Nat}
   simp only [ret_eq_listInsert]
   exact listInsert_payload store x y z hx hy hs
 
-private lemma lastD_fallback {α : Type u} (l : List α) (h : l ≠ []) (a b : α) :
-    l.getLastD a = l.getLastD b := by
-  cases l with
-  | nil => exact False.elim (h rfl)
-  | cons x xs => simp only [List.getLastD_cons]
-
-private lemma lastD_append {α : Type u} (l r : List α) (s : α) (hr : r ≠ []) :
-    (l ++ r).getLastD s = r.getLastD s := by
-  induction l generalizing s with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.cons_append, List.getLastD_cons, ih]
-    exact lastD_fallback r hr a s
-
-private lemma headD_append {α : Type u} (l r : List α) (s : α) (hl : l ≠ []) :
-    (l ++ r).headD s = l.headD s := by
-  cases l with
-  | nil => exact False.elim (hl rfl)
-  | cons x xs => rfl
-
 private lemma circular_next_boundary {α : Type u} {n : Nat}
     (store : Vector (Option (Node α (Fin n))) n) (s : Fin n)
     (before after : List (Fin n))
@@ -282,34 +262,31 @@ private lemma circular_next_boundary {α : Type u} {n : Nat}
       (by rw [h]; simp only [List.append_assoc, List.singleton_append])
     exact ⟨node, hn, hnext⟩
 
+/-- Suppose `a` does not occur in `m`. Take the first element of `m ++ r`, or `s` if that list is
+empty, and replace it by `x` when the last element of `a :: m` equals `a`. The result is the
+first element of `m ++ x :: r`. Below, `a` is the sentinel or a data cell. -/
+private lemma next_boundary {α : Type u} [DecidableEq α] {a : α} {m : List α}
+    (h : a ∉ m) (r : List α) (s x : α) :
+    (if m.getLastD a = a then some x else some ((m ++ r).headD s)) =
+      some ((m ++ x :: r).headD s) := by
+  cases m with
+  | nil => simp
+  | cons b t =>
+    have he : (b :: t).getLast (by simp) ≠ a := fun e => h (e ▸ List.getLast_mem _)
+    simp [List.getLast?_eq_some_getLast (show b :: t ≠ [] by simp), he]
 
-private lemma headD_mem {α : Type u} (l : List α) (s : α) (h : l ≠ []) :
-    l.headD s ∈ l := by
-  cases l with
-  | nil => exact False.elim (h rfl)
-  | cons a l => exact List.mem_cons_self
-
-private lemma lastD_mem {α : Type u} (l : List α) (s : α) (h : l ≠ []) :
-    l.getLastD s ∈ l := by
-  cases l with
-  | nil => exact False.elim (h rfl)
-  | cons a l => simpa only [List.getLastD_cons] using (@List.getLastD_mem_cons α l a)
-
-private lemma headD_eq_default {α : Type u} (l : List α) (s : α) (h : s ∉ l) :
-    l.headD s = s ↔ l = [] := by
-  constructor
-  · intro he
-    by_contra hl
-    exact h (he ▸ headD_mem l s hl)
-  · rintro rfl; rfl
-
-private lemma lastD_eq_default {α : Type u} (l : List α) (s : α) (h : s ∉ l) :
-    l.getLastD s = s ↔ l = [] := by
-  constructor
-  · intro he
-    by_contra hl
-    exact h (he ▸ lastD_mem l s hl)
-  · rintro rfl; rfl
+/-- Suppose `a` does not occur in `m`. Take the last element of `l ++ m`, or `s` if that list is
+empty, and replace it by `x` when the first element of `m ++ [a]` equals `a`. The result is the
+last element of `l ++ x :: m`. Below, `a` is the sentinel or a data cell. -/
+private lemma prev_boundary {α : Type u} [DecidableEq α] {a : α} {m : List α}
+    (h : a ∉ m) (l : List α) (s x : α) :
+    (if some (m.headD a) = some a then some x else some ((l ++ m).getLastD s)) =
+      some ((l ++ x :: m).getLastD s) := by
+  cases m with
+  | nil => simp
+  | cons b t =>
+    have hba : b ≠ a := by grind
+    simp [hba]
 
 private lemma existing_get {α : Type u} {n : Nat}
     (store : Vector (Option (Node α (Fin n))) n) (x y a : Fin n)
@@ -345,52 +322,17 @@ private lemma insert_split_cases {α : Type u} (before after left right : List �
     (a = x ∧ left = before ∧ right = after) ∨
       (∃ middle, before = left ++ a :: middle ∧ right = middle ++ x :: after) ∨
       (∃ middle, left = before ++ x :: middle ∧ after = middle ++ a :: right) := by
-  rcases List.append_eq_append_iff.mp h with ⟨m, hl, hr⟩ | ⟨m, hl, hr⟩
-  · cases m with
-    | nil =>
-      simp only [List.append_nil] at hl
-      simp only [List.nil_append, List.cons.injEq] at hr
-      exact Or.inl ⟨hr.1.symm, hl, hr.2.symm⟩
-    | cons b middle =>
-      simp only [List.cons_append, List.cons.injEq] at hr
-      obtain ⟨rfl, hr⟩ := hr
-      exact Or.inr (Or.inr ⟨middle, hl, hr⟩)
-  · cases m with
-    | nil =>
-      simp only [List.append_nil] at hl
-      simp only [List.nil_append, List.cons.injEq] at hr
-      exact Or.inl ⟨hr.1, hl.symm, hr.2⟩
-    | cons b middle =>
-      simp only [List.cons_append, List.cons.injEq] at hr
-      obtain ⟨rfl, hr⟩ := hr
-      exact Or.inr (Or.inl ⟨middle, hl, hr⟩)
-
+  rcases List.append_eq_append_iff.mp h with ⟨m, hl, hr⟩ | ⟨m, hl, hr⟩ <;>
+    cases m <;> simp_all
 
 private lemma headD_ne {α : Type u} (l : List α) (s a : α)
     (hs : s ≠ a) (ha : a ∉ l) : l.headD s ≠ a := by
-  by_cases hl : l = []
-  · simpa only [hl, List.headD_nil] using hs
-  · intro he
-    exact ha (he ▸ headD_mem l s hl)
+  cases l <;> grind
 
 private lemma lastD_ne {α : Type u} (l : List α) (s a : α)
     (hs : s ≠ a) (ha : a ∉ l) : l.getLastD s ≠ a := by
-  by_cases hl : l = []
-  · simpa only [hl, List.getLastD_nil] using hs
-  · intro he
-    exact ha (he ▸ lastD_mem l s hl)
-
-private lemma nodup_insert_split {α : Type u} (before after : List α) (x : α)
-    (h : (before ++ after).Nodup) (hx : x ∉ before ++ after) :
-    (before ++ x :: after).Nodup := by
-  rw [List.nodup_append] at h ⊢
-  simp only [List.mem_append, not_or] at hx
-  refine ⟨h.1, List.nodup_cons.mpr ⟨hx.2, h.2.1⟩, ?_⟩
-  intro a ha b hb
-  rcases List.mem_cons.mp hb with rfl | hb
-  · intro he; exact hx.1 (he ▸ ha)
-  · exact h.2.2 a ha b hb
-
+  have := List.getLastD_mem_cons (l := l) (a := s)
+  grind
 
 /-- **Sentinel insertion preserves the circular list.** Let $S$ be a store of $n$ cells, each
 empty or holding a node, in which the cells $x$ and $y$ are allocated, the next pointer of $y$ is
@@ -421,7 +363,7 @@ public theorem sentinelInsert_circular {α : Type u} {n : Nat}
     Option.some.inj ((Option.some_get hy).trans hPrevious)
   have hNextEq : ((store.get (before.getLastD s)).get hy).next =
       some (after.headD s) := by rw [hPreviousGet]; exact hNext
-  refine ⟨nodup_insert_split before after x hc.1 hFreshData, ?_, ?_, ?_⟩
+  refine ⟨List.nodup_middle.mpr (List.nodup_cons.mpr ⟨hFreshData, hc.1⟩), ?_, ?_, ?_⟩
   · simp only [List.mem_append, List.mem_cons, not_or]
     exact ⟨hsBefore, hFreshSentinel.symm, hsAfter⟩
   · obtain ⟨node, hNode, hNodeNext, hNodePrev⟩ := hc.2.2.1
@@ -429,28 +371,8 @@ public theorem sentinelInsert_circular {α : Type u} {n : Nat}
       hFreshSentinel
     rw [hNextEq] at hg
     refine ⟨_, hg, ?_, ?_⟩
-    · change (if before.getLastD s = s then some x else node.next) =
-        some ((before ++ x :: after).headD s)
-      rw [hNodeNext]
-      by_cases hb : before = []
-      · subst before
-        simp only [List.getLastD_nil, ite_true, List.nil_append, List.headD_cons]
-      · have hbS : before.getLastD s ≠ s :=
-          fun he => hb ((lastD_eq_default before s hsBefore).mp he)
-        simp only [hbS, ite_false]
-        rw [headD_append before after s hb, headD_append before (x :: after) s hb]
-    · change (if some (after.headD s) = some s then some x else node.prev) =
-        some ((before ++ x :: after).getLastD s)
-      rw [hNodePrev]
-      by_cases ha : after = []
-      · subst after
-        simp only [List.headD_nil, ite_true, List.getLastD_concat]
-      · have haS : after.headD s ≠ s :=
-          fun he => ha ((headD_eq_default after s hsAfter).mp he)
-        simp only [Option.some.injEq, haS, ite_false]
-        rw [lastD_append before after s ha,
-          lastD_append before (x :: after) s (List.cons_ne_nil x after),
-          List.getLastD_cons, lastD_fallback after ha x s]
+    · simpa only [hNodeNext] using next_boundary hsBefore after s x
+    · simpa only [hNodePrev] using prev_boundary hsAfter before s x
   · intro left a right hCut
     rcases insert_split_cases before after left right x a hCut with
       ⟨hax, hleft, hright⟩ | ⟨middle, hBefore, hRight⟩ | ⟨middle, hLeft, hAfter⟩
@@ -468,75 +390,36 @@ public theorem sentinelInsert_circular {α : Type u} {n : Nat}
       subst right
       obtain ⟨node, hNode, hPrev, hSucc⟩ := hc.2.2.2 left a (middle ++ after)
         (by simp only [List.append_assoc, List.cons_append])
-      have hxa : x ≠ a := by
-        intro he; apply hFreshData; simp only [he, List.mem_append, List.mem_cons]; tauto
-      have hsa : s ≠ a := by
-        intro he; apply hc.2.1; simp only [he, List.mem_append, List.mem_cons]; tauto
-      have haAfter : a ∉ after := by
-        intro ha
-        exact (List.disjoint_of_nodup_append hc.1)
-          (by simp only [List.mem_append, List.mem_cons]; tauto) ha
-      have hza := headD_ne after s a hsa haAfter
+      have hd := List.nodup_middle.mp (show (left ++ a :: (middle ++ after)).Nodup by
+        simpa only [List.append_assoc, List.cons_append] using hc.1)
+      have ha := (List.nodup_cons.mp hd).1
+      have hxa : x ≠ a := by grind
+      have hza := headD_ne after s a (by grind) (by grind)
       have hg := existing_get store x ((left ++ a :: middle).getLastD s) a hx hy hn hs
         node hNode hxa
       rw [hNextEq] at hg
       refine ⟨_, hg, ?_, ?_⟩
-      · change (if some (after.headD s) = some a then some x else node.prev) =
-          some (left.getLastD s)
-        simp only [Option.some.injEq, hza, ite_false, hPrev]
-      · change (if (left ++ a :: middle).getLastD s = a then some x else node.next) =
-          some ((middle ++ x :: after).headD s)
-        by_cases hm : middle = []
-        · subst middle
-          simp only [List.getLastD_concat, ite_true, List.nil_append, List.headD_cons]
-        · have haMiddle : a ∉ middle := by
-            intro ha
-            have hnd : (left ++ a :: (middle ++ after)).Nodup := by
-              simpa only [List.append_assoc, List.cons_append] using hc.1
-            exact (List.nodup_cons.mp hnd.of_append_right).1
-              (List.mem_append_left after ha)
-          have hya : (left ++ a :: middle).getLastD s ≠ a := by
-            rw [lastD_append left (a :: middle) s (List.cons_ne_nil a middle),
-              List.getLastD_cons, lastD_fallback middle hm a s]
-            exact lastD_ne middle s a hsa haMiddle
-          simp only [hya, ite_false, hSucc]
-          rw [headD_append middle after s hm, headD_append middle (x :: after) s hm]
+      · simp only [hza, Option.some.injEq, ↓reduceIte, hPrev]
+      · have hm : a ∉ middle := by grind
+        have he : (left ++ a :: middle).getLastD s = middle.getLastD a := by
+          simp [List.getLast?_cons]
+        simpa only [he, hSucc] using next_boundary hm after s x
     · subst left
       subst after
       obtain ⟨node, hNode, hPrev, hSucc⟩ := hc.2.2.2 (before ++ middle) a right
         (by simp only [List.append_assoc])
-      have hxa : x ≠ a := by
-        intro he; apply hFreshData; simp only [he, List.mem_append, List.mem_cons]; tauto
-      have hsa : s ≠ a := by
-        intro he; apply hc.2.1; simp only [he, List.mem_append, List.mem_cons]; tauto
-      have haBefore : a ∉ before := by
-        intro ha
-        exact (List.disjoint_of_nodup_append hc.1)
-          ha (by simp only [List.mem_append, List.mem_cons]; tauto)
-      have hya := lastD_ne before s a hsa haBefore
+      have hd := List.nodup_middle.mp (show ((before ++ middle) ++ a :: right).Nodup by
+        simpa only [List.append_assoc] using hc.1)
+      have ha := (List.nodup_cons.mp hd).1
+      have hxa : x ≠ a := by grind
+      have hya := lastD_ne before s a (by grind) (by grind)
       have hg := existing_get store x (before.getLastD s) a hx hy hn hs node hNode hxa
       rw [hNextEq] at hg
       refine ⟨_, hg, ?_, ?_⟩
-      · change (if some ((middle ++ a :: right).headD s) = some a then some x
-          else node.prev) = some ((before ++ x :: middle).getLastD s)
-        by_cases hm : middle = []
-        · subst middle
-          simp only [List.nil_append, List.headD_cons, ite_true, List.getLastD_concat]
-        · have haMiddle : a ∉ middle := by
-            intro ha
-            have hnd : ((before ++ middle) ++ a :: right).Nodup := by
-              simpa only [List.append_assoc] using hc.1
-            exact (List.disjoint_of_nodup_append hnd)
-              (List.mem_append_right before ha) List.mem_cons_self
-          have hza : (middle ++ a :: right).headD s ≠ a := by
-            rw [headD_append middle (a :: right) s hm]
-            exact headD_ne middle s a hsa haMiddle
-          simp only [Option.some.injEq, hza, ite_false, hPrev]
-          rw [lastD_append before middle s hm,
-            lastD_append before (x :: middle) s (List.cons_ne_nil x middle),
-            List.getLastD_cons, lastD_fallback middle hm x s]
-      · change (if before.getLastD s = a then some x else node.next) = some (right.headD s)
-        simp only [hya, ite_false, hSucc]
+      · have hm : a ∉ middle := by grind
+        have he : (middle ++ a :: right).headD s = middle.headD a := by cases middle <;> rfl
+        simpa only [he, hPrev] using prev_boundary hm before s x
+      · simp only [hya, ↓reduceIte, hSucc]
 
 
 /-- **Sentinel insertion preserves a disjoint circular list.** Let $S$ be a store of $n$

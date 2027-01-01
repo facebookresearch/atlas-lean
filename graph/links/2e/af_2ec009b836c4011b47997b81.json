@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/nonlocal-taxis-and-its-local-limit/nonlocal-fisher-kpp-equation/nonlocal-term.md"}], "id": "af_2ec009b836c4011b47997b81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NonlocalFisherKPPStationaryWanted.nonlocalTerm"}}]}

@@ -1,12 +1,10 @@
 # Algebraic holomorphic germs
 
-A holomorphic germ $f$ at $a\in\mathbb C$ is algebraic if a nonzero $P\in\mathbb C[z,y]$ satisfies $P(z,f(z))=0$ on a neighbourhood on which $f$ is represented. Its algebraic degree is the least $y$-degree of such a $P$. A branch on a simply connected domain is a specified single-valued holomorphic solution of the relation there, not the set of all solutions of $P=0$.
+A [holomorphic germ](../../../../../Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/holomorphic-germs-at.md) $f$ at $a\in\mathbb C$ is **algebraic** if there are a nonzero polynomial $P\in\mathbb C[z,y]$ and a holomorphic representative $F$ of $f$ such that $P(z,F(z))=0$ on a neighbourhood of $a$. Its **algebraic degree** is the least degree in $y$ among all such polynomials. If no such polynomial exists, the germ has no algebraic degree.
 
-The formal condition on $A\in\mathbb C[[z]]$ is instead the identity $P(z,A)=0$ in the formal series ring.
+A formal series $A\in\mathbb C[[z]]$ is **algebraic** if some nonzero $P\in\mathbb C[z,y]$ satisfies $P(z,A)=0$ in the formal series ring, with $z$ the formal indeterminate. No convergence is required.
 
-## Depends on
-
-- [Holomorphic Germs At](../../../../../Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/holomorphic-germs-at.md)
+For a nonzero $P\in\mathbb C[z,y]$ and a nonempty, open, simply connected set $U\subseteq\mathbb C$, a **branch** of $P=0$ on $U$ is a specified single-valued function $F:\mathbb C\to\mathbb C$ that is holomorphic on $U$ and satisfies $P(z,F(z))=0$ for every $z\in U$. Its values outside $U$ are unrestricted.
 
 ## Sources
 

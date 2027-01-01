@@ -14,9 +14,6 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 /-!
 # PARTITION INTO PATHS OF LENGTH 2: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.PartitionIntoP3sWanted` use,
-moved here so that their proofs can import them.
-
 An undirected graph. The question is whether the vertices can be partitioned into triples, each
 containing a path on three vertices: two consecutive edges of the triple. The path need not be
 induced: a triangle triple qualifies, using two of its three edges.

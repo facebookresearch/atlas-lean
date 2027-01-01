@@ -24,7 +24,9 @@ then the input is nonnegative and $B$ remains forward invariant.
 
 ## Expansion
 
-The control enters $\dot S_k$, so $I_k$ has relative degree two: $\ddot I_k = L_f^2 h_k + L_{g_k}L_f h_k\,\theta_k$ with $L_{g_k}L_f h_k = -p_k\lambda S_k\sum_j M_{kj}I_j/N_j$, which is invertible exactly on $\mathcal{D}$. Assigning a Hurwitz second-order dynamics to each $I_k$ gives the exponential bound. Nonnegativity of $\theta_k$ follows from choosing $\alpha^k_2$ large enough that the required correction always removes susceptibles rather than adding them. The invariance lemma (a box with $\tilde S_k \le (\gamma_{R_k} + \gamma_{D_k})\tilde I_k/(\lambda\sum_j M_{kj})$ is forward invariant for any nonnegative input) justifies switching the control off once susceptibles are depleted.
+The control enters $\dot S_k$. The output $I_k$ has relative degree two: $\ddot I_k = L_f^2 h_k + L_{g_k}L_f h_k\,\theta_k$ with $L_{g_k}L_f h_k = -p_k\lambda S_k\sum_j M_{kj}I_j/N_j$, which is invertible exactly on $\mathcal{D}$. The box $S_k \le \tilde S_k$, $I_k \le \tilde I_k$ with $\lambda (\sum_j M_{kj})\tilde S_k \le (\gamma_{R_k} + \gamma_{D_k})\tilde I_k$ in every class is forward invariant for any nonnegative input.
+
+Prerequisites: [forward existence](vaccination-and-decay-in-age-structured-sird/sird-input-exists.md), [positive invariance](vaccination-and-decay-in-age-structured-sird/sird-input-invariance.md), [pointwise attraction](vaccination-and-decay-in-age-structured-sird/sird-feedback-attraction.md), [relative degree two](vaccination-and-decay-in-age-structured-sird/sird-relative-degree-two.md), [local existence under the quotient law](vaccination-and-decay-in-age-structured-sird/sird-linearizing-local-solution.md), [linearized infection dynamics](vaccination-and-decay-in-age-structured-sird/sird-linearized-infections.md), [exponential decay](vaccination-and-decay-in-age-structured-sird/sird-exponential-decay.md), [nonnegativity and invariance under the gain prescription](vaccination-and-decay-in-age-structured-sird/sird-gain-invariance.md), [threshold invariance](vaccination-and-decay-in-age-structured-sird/sird-threshold-invariance.md).
 
 ## Sources
 

@@ -32,6 +32,8 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.StronglyChordalSplitHamiltonianPathWanted
 public import CSLibExt.Complexity.NPComplete.MaxCutDefs
+public import CSLibExt.Complexity.NPComplete.SimpleMaxCutStronglyChordalDefs
+public import CSLibExt.Complexity.NPComplete.SimpleMaxCutStronglyChordalHardness
 
 @[expose] public section
 
@@ -70,40 +72,16 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states membership in `Cslib.Complexity.NP`, one of the two halves of NP-completeness
+described in `WantedExt/README.md`. The other half, the polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), is proved in
+`CSLibExt.Complexity.NPComplete.SimpleMaxCutStronglyChordalHardness`, and the definitions are in
+`CSLibExt.Complexity.NPComplete.SimpleMaxCutStronglyChordalDefs`.
 -/
-
-/-- Well-formedness of an instance: a well-formed MAXIMUM CUT instance (a simple edge list on
-`Fin n`) whose graph is strongly chordal, and `0 < K`. -/
-def WellFormed (i : MaxCutInstance) : Prop :=
-  MaxCut.WellFormed i ∧
-    StronglyChordalSplitHamiltonianPath.IsStronglyChordal
-      (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1) ∧
-    0 < i.2.2
-
-open Classical in
-/-- SIMPLE MAX CUT for strongly chordal graphs as a decision problem over bitstrings. -/
-noncomputable def simpleMaxCutStronglyChordalDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MaxCutInstance) x with
-  | some i => decide (WellFormed i ∧ MaxCutFeasible i)
-  | none => false
 
 /-- **SIMPLE MAX CUT for strongly chordal graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted simpleMaxCutStronglyChordal_mem_NP :
     simpleMaxCutStronglyChordalDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to SIMPLE MAX CUT for strongly chordal graphs.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Johnson (1985), Table 1; de Figueiredo, de Melo, Sasaki and
-Silva (2022); Sucupira, Faria and Klein (2013); Adhikary, Bose, Mukherjee and Roy (2023). -/
-public theorem_wanted satDec_polyManyOneRed_simpleMaxCutStronglyChordal :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec simpleMaxCutStronglyChordalDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutStronglyChordal

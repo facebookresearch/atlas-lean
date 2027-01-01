@@ -7,4 +7,4 @@ for open $U$ these are the functions of $C^\infty_c(U)$ (written $C^\infty_0(\Om
 ## Sources
 
 - M. Schmidt, *Partial Differential Equations*, lecture notes, Universität Mannheim, HWS 2025, [Chapter 2 (General concepts)](https://www.wim.uni-mannheim.de/media/Lehrstuehle/wim/schmidt/HWS2025/chapter_2.pdf), §2.4.
-- J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, [Chapter 3 (Sobolev spaces)](https://www.math.ucdavis.edu/~hunter/pdes/ch3.pdf), Definition 3.1, where these are the functions tested against.
+- J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, Chapter 3 (Sobolev spaces), Definition 3.1, where these are the functions tested against.

@@ -11,47 +11,44 @@ module
 import all CSLibExt.Complexity.NPComplete.ChainsSerialBatchingCompletionTimeMemNP
 
 /-!
-# Serial batching: checks on raw certificates
+# Serial batching: checks on decoded certificates
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.ChainsSerialBatchingCompletionTimeMemNP
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.ChainsSerialBatchingCompletionTime
 
 example : chainsSerialBatchingCompletionTimeDec ∈ Cslib.Complexity.NP :=
   chainsSerialBatchingCompletionTime_mem_NP
 
-private abbrev Witness := ℕ × List ℕ × List ℕ × List ℕ × List (List ℕ × List ℕ) × ℕ
-
 -- With a set-up of two and jobs of lengths one and two, distinct batches finish at 3 and 7.
-private def input (k : ℕ) := bitEncode (([1, 2], [(0, 1)], 2, k) : Inst)
+private def input (k : ℕ) : Inst := ([1, 2], [(0, 1)], 2, k)
 
-private def separate := bitEncode ((2, [0, 1], [1, 2], [3, 7],
-  [([2], [1, 0]), ([2, 2], [1, 2])], 10) : Witness)
-
-example : verify (input 10, separate) = true := by decide +kernel
-example : verify (input 9, separate) = false := by decide +kernel
+example : check (input 10, [1, 2]) = true := by decide +kernel
+example : check (input 9, [1, 2]) = false := by decide +kernel
 
 -- Both jobs may also complete together at 5, despite the precedence edge.
-example : verify (input 10, bitEncode ((2, [0, 1], [1, 1], [5, 5],
-    [([2], [1, 2]), ([2], [1, 2])], 10) : Witness)) = true := by decide +kernel
+example : check (input 10, [1, 1]) = true := by decide +kernel
 
 -- The reversed order meets this bound, but violates precedence.
-example : verify (input 11, bitEncode ((2, [0, 1], [2, 1], [7, 4],
-    [([2, 2], [1, 2]), ([2], [0, 2])], 11) : Witness)) = false := by decide +kernel
+example : check (input 11, [2, 1]) = false := by decide +kernel
 
--- Omitting job 1 from the enumeration cannot hide a failed check.
-example : indexCheck (bitEncode ([0, 0] : List ℕ)) (bitEncode (2 : ℕ)) = false := by decide
+-- A missing batch number counts as zero, and zero is not a batch number.
+example : check (([1, 2], [], 2, 10), [1]) = false := by decide +kernel
+example : check (([1, 2], [], 2, 10), [0, 0]) = false := by decide +kernel
 
--- Two immediate successors do not form a chain.
-example : chains (bitEncode ([0, 1, 2] : List ℕ))
-    (bitEncode ([(0, 1), (0, 2)] : List (ℕ × ℕ))) (bitEncode ([0, 0, 0] : List ℕ)) = false := by
-  decide
+-- Numbers beyond the last job are ignored.
+example : check (input 10, [1, 2, 7]) = true := by decide +kernel
 
-example : verify ([true], separate) = false := by decide
+-- A chain of three jobs needs all three of its pairs.
+example : check (([0, 0, 0], [(0, 1), (0, 2), (1, 2)], 0, 0), [1, 1, 1]) = true := by
+  decide +kernel
+example : check (([0, 0, 0], [(0, 1), (1, 2)], 0, 0), [1, 1, 1]) = false := by decide +kernel
 
-example : verify (bitEncode (([], [], 0, 0) : Inst),
-    bitEncode ((0, [], [], [], [], 0) : Witness)) = true := by decide +kernel
+-- Two immediate successors do not form a chain, and neither do two immediate predecessors.
+example : check (([0, 0, 0], [(0, 1), (0, 2)], 0, 0), [1, 1, 1]) = false := by decide +kernel
+example : check (([0, 0, 0], [(0, 2), (1, 2)], 0, 0), [1, 1, 1]) = false := by decide +kernel
+
+example : check (([], [], 0, 0), []) = true := by decide +kernel
 
 end CSLibExtTest.Complexity.NPComplete.ChainsSerialBatchingCompletionTimeMemNP

@@ -12,6 +12,7 @@ Factorization of polynomials over a unique factorization domain and its field of
 - [Irreducible elements of the polynomial ring over a unique factorization domain](irreducible-elements-of-the-polynomial-ring.md)
 - [The polynomial ring over a unique factorization domain is a unique factorization domain](polynomial-ring-over-a-ufd-is-a-ufd.md)
 - [Polynomial rings in any set of variables over a unique factorization domain are unique factorization domains](polynomials-in-several-variables-over-a-field.md)
+- [A polynomial of odd degree has an irreducible factor of odd degree](odd-degree-irreducible-factor.md)
 - [Rational root theorem](rational-root-theorem.md)
 - [Eisenstein's criterion over a unique factorization domain](eisenstein-criterion.md)
 - [Reduction modulo a prime as a test for irreducibility over the rationals](reduction-modulo-a-prime.md)

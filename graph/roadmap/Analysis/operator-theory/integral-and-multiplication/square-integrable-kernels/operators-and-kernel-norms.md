@@ -1,39 +1,75 @@
 # Operators determined by square-integrable kernels
 
-Let $(X,\mu)$ and $(Y,\nu)$ be σ-finite measure spaces. Each $K\in L^2(X\times Y,\mu\otimes\nu;\mathbb C)$ determines a compact operator $T_K:L^2(Y,\nu;\mathbb C)\to L^2(X,\mu;\mathbb C)$ by
+Let $(X,\mu)$ and $(Y,\nu)$ be σ-finite measure spaces. Write $H_X=L^2(X,\mu;\mathbb C)$ and
+$H_Y=L^2(Y,\nu;\mathbb C)$. Each $K\in L^2(X\times Y,\mu\otimes\nu;\mathbb C)$ determines a
+bounded complex-linear operator $T_K:H_Y\to H_X$ as follows.
 
-$$(T_K f)(x)=\int_Y K(x,y)f(y)\,d\nu(y) \qquad(\mu\text{-almost every }x).$$
+For any product-measurable representative $k$ of $K$, the row $k_x:y\mapsto k(x,y)$ is
+square-integrable for $\mu$-almost every $x$. With $\|k_x\|_2=\infty$ on the exceptional rows,
 
-The assignment is linear in $K$. It is norm-decreasing for the operator norm and isometric for the Hilbert–Schmidt norm: $\|T_K\|_{\mathrm{op}}\leq \|T_K\|_{\mathrm{HS}}=\|K\|_2$. In particular, two square-integrable kernels give the same operator exactly when they are equal as product-measure classes.
+$$\int_X\|k_x\|_2^2\,d\mu(x)=\|K\|_2^2.$$
 
-## Expansion
+For every $f\in H_Y$ and every measurable representative $g$ of $f$, the following integral
+converges absolutely on each square-integrable row:
 
-- Choose a product-measurable representative of $K$. Its rows belong to $L^2(Y,\nu)$ for $\mu$-almost every $x$, and $\int_X\|K(x,\cdot)\|_2^2\,d\mu(x)=\|K\|_2^2$.
-- For each measurable representative of $f\in L^2(Y,\nu)$, the displayed integral converges absolutely on the square-integrable rows and is bounded there in modulus by $\|K(x,\cdot)\|_2\|f\|_2$. With value zero on the exceptional rows it gives a measurable representative. Changing either $K$ or $f$ on a null set of its own measure leaves the output class unchanged.
-- The formula defines a bounded complex-linear map with $\|T_K\|_{\mathrm{op}}\leq\|K\|_2$. The constant is optimal: the kernel $1$ on the square of a one-point probability space induces the identity.
-- Finite sums of separated kernels $a(x)b(y)$ are dense in the product $L^2$. To see this, exhaust $X$ and $Y$ by increasing sets of finite measure. On each resulting product block, the closed span of rectangle indicators contains every measurable-set indicator: it contains indicators of finite disjoint unions of rectangles, and the sets whose indicators it contains form a monotone class. Indeed, for nested sets in the block the squared $L^2$ distance of their indicators is the measure of their difference. The rectangle algebra generates the product σ-algebra. For a set of finite product measure, its indicator is the $L^2$ limit of its restrictions to these blocks. Density of simple functions now gives the claim. Each separated kernel gives a map of rank at most one, so the operator-norm bound yields finite-rank approximations to $T_K$ and hence compactness.
-- For any Hilbert basis $(e_i)_{i\in I}$ of the input space, $\sum_{i\in I}\|T_K e_i\|_2^2=\|K\|_2^2$, with the sum interpreted as the supremum of finite subsums. Write $h(T)$ for the square root of this sum. For finite $F\subset I$, the sum of $|(T_K e_i)(x)|^2$ over $F$ is the squared norm of the projection of $\overline{K(x,\cdot)}$ onto the span of those basis vectors, for almost every $x$. It is at most $\|K(x,\cdot)\|_2^2$. Integrate this **finite** sum and then take the supremum to get $h(T_K)\leq\|K\|_2$.
+$$u(x)=\int_Y k(x,y)g(y)\,d\nu(y),\qquad |u(x)|\leq\|k_x\|_2\|f\|_2.$$
 
-    For the reverse bound, first write a finite separated sum as $S(x,y)=\sum_{j=1}^m u_j(x)\overline{v_j(y)}$ with the $u_j$ orthonormal, by choosing an orthonormal basis for the span of the output factors. Thus $\|S\|_2^2=\sum_j\|v_j\|_2^2$. With $\langle v,f\rangle=\int_Y\overline v f\,d\nu$, the coefficient of $u_j$ in $T_S e_i$ is $\langle v_j,e_i\rangle$. Finite coordinate projections approximate each $v_j$ in norm because the basis has dense span. Parseval therefore gives $\sum_i|\langle v_j,e_i\rangle|^2=\|v_j\|_2^2$. There are only finitely many $j$, so summing yields $h(T_S)=\|S\|_2$. The triangle inequality for $h$ follows from the finite sums defining it. Consequently $|h(T_K)-h(T_S)|\leq h(T_{K-S})\leq\|K-S\|_2$. Taking separated sums tending to $K$ proves the identity for the integral operator already constructed, without assuming that $I$ is countable. Applying the identity to a difference proves uniqueness of the kernel class.
+Setting $u(x)=0$ on the other rows gives a measurable representative of $T_K f$.
+Its class is independent of both $k$ and $g$.
+
+The operator $T_K$ is compact: the image of the closed unit ball has compact closure.
+There are finite sums $S_n$ of kernels $a(x)\overline{b(y)}$, with $a\in H_X$ and $b\in H_Y$,
+such that $S_n\to K$ in product $L^2$ and $T_{S_n}\to T_K$ in operator norm. Each such
+product induces an operator of rank at most one, and each $T_{S_n}$ has finite rank.
+
+The map $K\mapsto T_K$ is complex-linear. For every Hilbert basis $(e_i)_{i\in I}$ of $H_Y$,
+that is, an orthonormal family with dense linear span, the operator and Hilbert–Schmidt norms satisfy
+
+$$\|T_K\|_{\mathrm{op}}\leq\|T_K\|_{\mathrm{HS}}
+=\left(\sup_{F\in\mathcal F(I)}\sum_{i\in F}\|T_K e_i\|_2^2\right)^{1/2}=\|K\|_2.$$
+
+Here $\mathcal F(I)$ consists of all finite subsets of $I$, including the empty set. There is no
+countability assumption on $I$. The constant $1$ in the operator-norm bound is optimal over all
+such measure spaces. Two kernels give the same operator if and only if they agree
+$(\mu\otimes\nu)$-almost everywhere.
 
 ## Depends on
 
 - [σ-finite measures](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md)
+- [Product σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/product-sigma-algebras-and-sections/coordinate-product.md)
+- [Product measure by vertical sections](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-measure-vertical.md)
+- [Measurable functions](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 - [The space of almost-everywhere classes with finite $L^p$ norm](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Hilbert spaces](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Bounded linear operators and the operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
+- [Finite-rank operators as sums of rank-one maps](../../compact-and-fredholm/finite-rank-closure/finite-rank-submodule.md)
+- [Compact subsets](../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
 ## Proof depends on
 
-- [Density of simple functions](../../../../MeasureTheory/lp-spaces/density-of-simple-functions-in-lp/lp-simple-functions-dense.md): for $p=2$ it suffices to approximate indicators of sets of finite product measure.
-- [Continuity of measures from below and above](../../../../MeasureTheory/measures/measures-and-countable-additivity/continuity-of-measures/measure-continuity.md): nested indicators converge in $L^2$ on each finite block, and the block restrictions exhaust a set of finite measure.
-- [Finite coordinate projections as sums of rank-one projections](../../compact-and-fredholm/basis-approximation/proj-eq-sum-rank-one.md): the squared norm of a finite projection is the corresponding finite sum of squared coefficients.
-- [Contractivity of finite coordinate projections](../../compact-and-fredholm/basis-approximation/proj-bounds.md): bound those sums by the squared norm of the projected vector before integrating.
-- [Compactness of a norm limit of sums of rank-one maps](../../compact-and-fredholm/finite-rank-closure/topological-closure-finite-rank-submodul.md): each separated kernel gives a map of rank at most one, and the target $L^2$ space is complete.
-- [Hölder's inequality for nonnegative functions](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): the case $p=q=2$ bounds the row integral.
-- [A product integral as an iterated integral](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md): apply it to $|K|^2$ to recover the kernel norm from row norms.
+- [Measurability of sections of a measurable set](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/product-sigma-algebras-and-sections/sections-measurable.md)
+- [Measurability of vertical section measures](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/vertical-section-measures.md)
+- [Approximation of nonnegative measurable functions by simple functions](../../../../MeasureTheory/integration/approximation-by-simple-functions/exists-monotone-tendsto.md)
+- [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md)
+- [A nonnegative function with integral zero vanishes almost everywhere](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md)
+- [A product integral as an iterated integral](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
+- [Hölder's inequality for nonnegative functions](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
+- [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
+- [Measure of a rectangle](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/rectangle-product-measure.md)
+- [Continuity of measures from below and above](../../../../MeasureTheory/measures/measures-and-countable-additivity/continuity-of-measures/measure-continuity.md)
+- [The monotone class generated by finite unions of measurable rectangles](../../../../MeasureTheory/measurable-spaces/monotone-class-theorem/generate-monotone-class-finite-unions-me.md)
+- [Density of simple functions in $L^p$](../../../../MeasureTheory/lp-spaces/density-of-simple-functions-in-lp/lp-simple-functions-dense.md)
+- [Completeness of $L^p$ for $1\leq p\leq\infty$](../../../../MeasureTheory/lp-spaces/completeness-of-lp-spaces/inst-complete-space.md)
+- [Compactness of a norm limit of sums of rank-one maps](../../compact-and-fredholm/finite-rank-closure/topological-closure-finite-rank-submodul.md)
+- [Finite coordinate projections as sums of rank-one projections](../../compact-and-fredholm/basis-approximation/proj-eq-sum-rank-one.md)
+- [Contractivity of finite coordinate projections](../../compact-and-fredholm/basis-approximation/proj-bounds.md)
+- [Orthonormal bases in finite dimensions](../../../hilbert-spaces/orthonormal-basis-existence-finite-dimensional.md)
+- [Parseval’s identity for a Hilbert basis](../../../hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/parseval-for-a-hilbert-basis.md)
 
 ## Sources
 
 - Frédéric Paulin, [*Compléments de théorie spectrale et d’analyse harmonique*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf), 2018–2019, §1.4, example (3), pp. 36–37 (row estimate, boundedness and compactness).
 - Paul Garrett, [*Operators on Hilbert spaces*](https://www-users.cse.umn.edu/~garrett/m/real/notes_2016-17/08a-ops_on_Hsp.pdf), 24 February 2017, §§6.1–6.6, pp. 6–9 (two measure spaces, Hilbert bases, the two norms, finite-rank approximation and completion of the product measure).
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), Graduate Studies in Mathematics 99, AMS, 2009, §6.3, pp. 139–140, (6.8)–(6.17) (finite-rank approximation and the norm identity for operators on one $L^2$ space).
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/MIRA.pdf), Springer, online version of 12 June 2026, §5A, 5.13 and 5.17, pp. 121–123 (rectangle algebra and monotone class theorem); §5B, 5.28 and 5.32, pp. 129–132 (sections and iterated integrals); §7A, exercise 17, p. 200 (simple-function density); §8C, 8.57 and 8.63(c), pp. 241–245 (Bessel and Parseval for an arbitrary index set).
+- Sheldon Axler, *Measure, Integration & Real Analysis*, Springer, online version of 12 June 2026, §5A, 5.13 and 5.17, pp. 121–123 (rectangle algebra and monotone class theorem); §5B, 5.28 and 5.32, pp. 129–132 (sections and iterated integrals); §7A, exercise 17, p. 200 (simple-function density); §8C, 8.57 and 8.63(c), pp. 241–245 (Bessel and Parseval for an arbitrary index set).

@@ -58,14 +58,6 @@ private def elS : Matrix.SpecialLinearGroup (Fin 2) ℚ :=
 private def elH : Matrix.SpecialLinearGroup (Fin 2) ℚ :=
   ⟨!![2, 0; 0, 1 / 2], by norm_num [Matrix.det_fin_two_of]⟩
 
-/-- The element `[[1,1/4],[0,1]]`. -/
-private def elR : Matrix.SpecialLinearGroup (Fin 2) ℚ :=
-  ⟨!![1, 1 / 4; 0, 1], by norm_num [Matrix.det_fin_two_of]⟩
-
-/-- The element `[[1,0],[1/4,1]]`. -/
-private def elC : Matrix.SpecialLinearGroup (Fin 2) ℚ :=
-  ⟨!![1, 0; 1 / 4, 1], by norm_num [Matrix.det_fin_two_of]⟩
-
 /-- The central element `-I`. -/
 private def elNeg : Matrix.SpecialLinearGroup (Fin 2) ℚ :=
   ⟨!![-1, 0; 0, -1], by norm_num [Matrix.det_fin_two_of]⟩
@@ -74,14 +66,6 @@ private theorem id_S_U : elS * elU * elS⁻¹ = elV⁻¹ := by
   apply Subtype.ext
   change (!![0, -1; 1, 0] * !![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) ℚ) *
       Matrix.adjugate !![0, -1; 1, 0] = Matrix.adjugate !![1, 0; 1, 1]
-  rw [Matrix.adjugate_fin_two_of, Matrix.adjugate_fin_two_of]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-private theorem id_S_V : elS * elV * elS⁻¹ = elU⁻¹ := by
-  apply Subtype.ext
-  change (!![0, -1; 1, 0] * !![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) ℚ) *
-      Matrix.adjugate !![0, -1; 1, 0] = Matrix.adjugate !![1, 1; 0, 1]
   rw [Matrix.adjugate_fin_two_of, Matrix.adjugate_fin_two_of]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
@@ -97,34 +81,6 @@ private theorem id_H_U : elH * elU * elH⁻¹ = elU ^ 4 := by
   change (!![2, 0; 0, 1 / 2] * !![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) ℚ) *
       Matrix.adjugate !![2, 0; 0, 1 / 2] = !![1, 1; 0, 1] ^ 4
   rw [Matrix.adjugate_fin_two_of]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
-
-private theorem id_H_V : elH * elV * elH⁻¹ = elC := by
-  apply Subtype.ext
-  change (!![2, 0; 0, 1 / 2] * !![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) ℚ) *
-      Matrix.adjugate !![2, 0; 0, 1 / 2] = !![1, 0; 1 / 4, 1]
-  rw [Matrix.adjugate_fin_two_of]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]; norm_num
-
-private theorem id_Hinv_U : elH⁻¹ * elU * elH = elR := by
-  apply Subtype.ext
-  change (Matrix.adjugate !![2, 0; 0, 1 / 2] * !![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) ℚ) *
-      !![2, 0; 0, 1 / 2] = !![1, 1 / 4; 0, 1]
-  rw [Matrix.adjugate_fin_two_of]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]; norm_num
-
-private theorem id_R_pow : elR ^ 4 = elU := by
-  apply Subtype.ext
-  change (!![1, 1 / 4; 0, 1] : Matrix (Fin 2) (Fin 2) ℚ) ^ 4 = !![1, 1; 0, 1]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
-
-private theorem id_C_pow : elC ^ 4 = elV := by
-  apply Subtype.ext
-  change (!![1, 0; 1 / 4, 1] : Matrix (Fin 2) (Fin 2) ℚ) ^ 4 = !![1, 0; 1, 1]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
 
@@ -170,12 +126,6 @@ private theorem ne_neg_one : elNeg ≠ 1 := by
     (A : Matrix (Fin 2) (Fin 2) ℚ) 0 0) h
   simp [elNeg] at h2
   norm_num at h2
-
-private theorem ne_U_one : elU ≠ 1 := by
-  intro h
-  have h2 := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) ℚ =>
-    (A : Matrix (Fin 2) (Fin 2) ℚ) 0 1) h
-  simp [elU] at h2
 
 private theorem elU_pow_mat (k : ℕ) :
     ((elU ^ k : Matrix.SpecialLinearGroup (Fin 2) ℚ) : Matrix (Fin 2) (Fin 2) ℚ) =
@@ -267,31 +217,12 @@ private theorem trace_eq {D : Type} [DivisionRing D]
   have hWU : f elS * f elU * (f elS)⁻¹ = (f elV)⁻¹ := by
     have h := congrArg f id_S_U
     simpa [map_mul, map_inv] using h
-  have hWV : f elS * f elV * (f elS)⁻¹ = (f elU)⁻¹ := by
-    have h := congrArg f id_S_V
-    simpa [map_mul, map_inv] using h
   have hWS : (f elS) ^ 2 = f elNeg := by
     have h := congrArg f id_S_sq
     simpa [map_pow] using h
   set x : D := ((f elU : Dˣ) : D) with hx
   set y : D := ((f elV : Dˣ) : D) with hy
   set w : D := ((f elS : Dˣ) : D) with hw
-  have hx0 : x ≠ 0 := by rw [hx]; exact Units.ne_zero _
-  have hy0 : y ≠ 0 := by rw [hy]; exact Units.ne_zero _
-  have hw0 : w ≠ 0 := by rw [hw]; exact Units.ne_zero _
-  have hw2 : w ^ 2 = -1 := by
-    have h := congrArg (fun u : Dˣ => (u : D)) hWS
-    rw [neg_val f hf] at h
-    rw [hw]
-    simpa using h
-  have hwx : w * x * w⁻¹ = y⁻¹ := by
-    have h := congrArg (fun u : Dˣ => (u : D)) hWU
-    rw [hx, hy, hw]
-    simpa using h
-  have hwy : w * y * w⁻¹ = x⁻¹ := by
-    have h := congrArg (fun u : Dˣ => (u : D)) hWV
-    rw [hx, hy, hw]
-    simpa using h
   have hexp1 : (w * x) ^ 2 = -(y⁻¹ * x) := by
     have hg : (f elS * f elU) ^ 2 = (f elV)⁻¹ * f elNeg * f elU := by
       rw [show (f elS * f elU) ^ 2
@@ -554,14 +485,6 @@ private theorem cheb4 {D : Type} [DivisionRing D] {a : D} (ha : a ≠ 0) :
     exact h
   rw [hfinal, hb2, hc2]
 
-private theorem id_Hinv_V : elH⁻¹ * elV * elH = elV ^ 4 := by
-  apply Subtype.ext
-  change (Matrix.adjugate !![2, 0; 0, 1 / 2] * !![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) ℚ) *
-      !![2, 0; 0, 1 / 2] = !![1, 0; 1, 1] ^ 4
-  rw [Matrix.adjugate_fin_two_of]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
-
 /-- Conjugation distributes over multiplication. -/
 private theorem conj_mul {D : Type} [DivisionRing D] {u a b : D} (hu : u ≠ 0) :
     u * (a * b) * u⁻¹ = (u * a * u⁻¹) * (u * b * u⁻¹) := by
@@ -600,21 +523,6 @@ private theorem rho_forward {D : Type} [DivisionRing D] {a d : D} (ha : a ≠ 0)
   have e5 : (a - 1) ^ 2 * a⁻¹ = (a + a⁻¹) - 2 := (z_form ha).symm
   rw [e1, e2, e3, e4, e5]
 
-/-- Conjugation by an inverse distributes over addition. -/
-private theorem conj_add_inv {D : Type} [DivisionRing D] {u a b : D} :
-    u⁻¹ * (a + b) * u = u⁻¹ * a * u + u⁻¹ * b * u := by noncomm_ring
-
-/-- Conjugation by an inverse distributes over subtraction. -/
-private theorem conj_sub_inv {D : Type} [DivisionRing D] {u a b : D} :
-    u⁻¹ * (a - b) * u = u⁻¹ * a * u - u⁻¹ * b * u := by noncomm_ring
-
-/-- Conjugation by an inverse fixes the scalar `2`. -/
-private theorem conj_two_inv {D : Type} [DivisionRing D] {u : D} (hu : u ≠ 0) :
-    u⁻¹ * (2 : D) * u = 2 := by
-  calc u⁻¹ * (2 : D) * u = (2 : D) * (u⁻¹ * u) := by
-        rw [show u⁻¹ * (2 : D) = (2 : D) * u⁻¹ from by rw [mul_two, two_mul], mul_assoc]
-    _ = 2 := by rw [inv_mul_cancel₀ hu, mul_one]
-
 /-- Conjugation of the polynomial `P(t) = t² (t + 2)`. -/
 private theorem conj_Pp {D : Type} [DivisionRing D] {u t : D} (hu : u ≠ 0) :
     u * (t ^ 2 * (t + 2)) * u⁻¹ = (u * t * u⁻¹) ^ 2 * ((u * t * u⁻¹) + 2) := by
@@ -626,18 +534,6 @@ private theorem conj_Pp {D : Type} [DivisionRing D] {u t : D} (hu : u ≠ 0) :
   have h3 : u * (t + 2) * u⁻¹ = (u * t * u⁻¹) + 2 := by
     rw [conj_add, conj_two hu]
   rw [conj_mul hu, h2, h3]
-
-private theorem ne_V_one : elV ≠ 1 := by
-  intro h
-  have h2 := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) ℚ =>
-    (A : Matrix (Fin 2) (Fin 2) ℚ) 1 0) h
-  simp [elV] at h2
-
-private theorem ne_R_one : elR ≠ 1 := by
-  intro h
-  have h2 := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) ℚ =>
-    (A : Matrix (Fin 2) (Fin 2) ℚ) 0 1) h
-  simp [elR] at h2
 
 /-- A positive power of the image of `U` is never `1`. -/
 private theorem pow_x_ne_one {D : Type} [DivisionRing D]
@@ -843,227 +739,67 @@ private theorem powSeq_succ {G : Type} [Group G] (u : G) (n : ℕ) :
 private theorem powSeq_zero {G : Type} [Group G] (u : G) : powSeq u 0 = u := by
   simp [powSeq]
 
-/-- The root rho identity: conjugating `Z` by `d⁻¹` divides it by `P(t_r)`. -/
-private theorem rho_root {D : Type} [DivisionRing D] {a r d : D} (ha : a ≠ 0) (hr : r ≠ 0)
-    (hd : d ≠ 0) (hZ : (a + a⁻¹) - 2 ≠ 0)
-    (h_r : d⁻¹ * (a + a⁻¹) * d = r + r⁻¹) (h_r4 : r ^ 4 = a) :
-    d⁻¹ * ((a + a⁻¹) - 2) * d
-      = ((a + a⁻¹) - 2) * ((r + r⁻¹) ^ 2 * ((r + r⁻¹) + 2))⁻¹ := by
-  have e1 : d⁻¹ * ((a + a⁻¹) - 2) * d = (r + r⁻¹) - 2 := by
-    rw [conj_sub_inv, h_r, conj_two_inv hd]
-  have e2 : (r + r⁻¹) - 2 = (r - 1) ^ 2 * r⁻¹ := z_form hr
-  have e3 : (a + a⁻¹) - 2
-      = ((r - 1) ^ 2 * r⁻¹) * ((r + r⁻¹) ^ 2 * ((r + r⁻¹) + 2)) := by
-    have h := rho_eq hr
-    rw [h_r4] at h
-    exact (z_form ha).trans h
-  have hPp_ne : (r + r⁻¹) ^ 2 * ((r + r⁻¹) + 2) ≠ 0 := by
-    intro hcon
-    have h0 : (a + a⁻¹) - 2 = 0 := by rw [e3, hcon, mul_zero]
-    exact hZ h0
-  calc d⁻¹ * ((a + a⁻¹) - 2) * d = (r + r⁻¹) - 2 := e1
-    _ = (r - 1) ^ 2 * r⁻¹ := e2
-    _ = ((a + a⁻¹) - 2) * ((r + r⁻¹) ^ 2 * ((r + r⁻¹) + 2))⁻¹ := by
-        rw [e3, mul_assoc, mul_inv_cancel₀ hPp_ne, mul_one]
-
 /-- In a division ring, conjugation commutes with inversion: `u a⁻¹ u⁻¹ = (u a u⁻¹)⁻¹`. -/
 private theorem conj_inv_eq {D : Type} [DivisionRing D] (u a : D) :
     u * a⁻¹ * u⁻¹ = (u * a * u⁻¹)⁻¹ := by
   rw [_root_.mul_inv_rev, _root_.mul_inv_rev, inv_inv, mul_assoc]
 
-/-- The rho product identity in a division ring: let `a, r, d, w` be nonzero with
-`t = a + a⁻¹`, `t - 2 ≠ 0`, `d a d⁻¹ = a⁴`, `d a⁻¹ d⁻¹ = (a⁴)⁻¹`, `d⁻¹ t d = r + r⁻¹` and
-`r⁴ = a`, and suppose `w d w⁻¹ = d⁻¹` and `w t w⁻¹ = t`. Then `P(t) P(r + r⁻¹) = 1`, where
-`P(s) = s² (s + 2)`. -/
-private theorem rho_pair_prod {D : Type} [DivisionRing D] {w d a r : D} (ha : a ≠ 0)
-    (hr : r ≠ 0) (hd : d ≠ 0) (hw : w ≠ 0) (hwd : w * d * w⁻¹ = d⁻¹)
-    (hwt : w * (a + a⁻¹) * w⁻¹ = a + a⁻¹) (hZ : (a + a⁻¹) - 2 ≠ 0)
-    (h_a : d * a * d⁻¹ = a ^ 4) (h_ai : d * a⁻¹ * d⁻¹ = (a ^ 4)⁻¹)
-    (h_r : d⁻¹ * (a + a⁻¹) * d = r + r⁻¹) (h_r4 : r ^ 4 = a) :
-    ((a + a⁻¹) ^ 2 * ((a + a⁻¹) + 2)) * ((r + r⁻¹) ^ 2 * ((r + r⁻¹) + 2)) = 1 := by
+/-- In a division ring let $d,w$ be nonzero and let $t$ satisfy $t-2\ne 0$. Write
+$P(s)=s^2(s+2)$. If $wdw^{-1}=d^{-1}$, $wtw^{-1}=t$ and
+$d(t-2)d^{-1}=(t-2)P(t)$, then $P(t)P(dtd^{-1})=1$. -/
+private theorem rho_pair_prod {D : Type} [DivisionRing D] {w d t : D} (hd : d ≠ 0) (hw : w ≠ 0)
+    (hwd : w * d * w⁻¹ = d⁻¹) (hwt : w * t * w⁻¹ = t) (hZ : t - 2 ≠ 0)
+    (hforward : d * (t - 2) * d⁻¹ = (t - 2) * (t ^ 2 * (t + 2))) :
+    (t ^ 2 * (t + 2)) * ((d * t * d⁻¹) ^ 2 * (d * t * d⁻¹ + 2)) = 1 := by
+  -- Conjugating the forward identity by w replaces d by its inverse but fixes (t - 2)P(t).
   have hwd_inv : w * d⁻¹ * w⁻¹ = d := by rw [conj_inv_eq, hwd, inv_inv]
-  have hwZ : w * ((a + a⁻¹) - 2) * w⁻¹ = (a + a⁻¹) - 2 := by
-    rw [conj_sub, hwt, conj_two hw]
-  have hwP : w * ((a + a⁻¹) ^ 2 * ((a + a⁻¹) + 2)) * w⁻¹
-      = (a + a⁻¹) ^ 2 * ((a + a⁻¹) + 2) := by
-    rw [conj_Pp hw, hwt]
-  -- Conjugation by `w` swaps `d (t - 2) d⁻¹` and `d⁻¹ (t - 2) d`.
-  have hswap : w * (d * ((a + a⁻¹) - 2) * d⁻¹) * w⁻¹ = d⁻¹ * ((a + a⁻¹) - 2) * d := by
-    rw [mul_assoc d, conj_mul hw, conj_mul hw, hwd, hwZ, hwd_inv, mul_assoc]
-  -- So the forward identity also holds for `d⁻¹`; compare it with the root identity.
-  have hback : d⁻¹ * ((a + a⁻¹) - 2) * d
-      = ((a + a⁻¹) - 2) * ((a + a⁻¹) ^ 2 * ((a + a⁻¹) + 2)) := by
-    rw [← hswap, rho_forward ha hd h_a h_ai, conj_mul hw, hwZ, hwP]
-  have hPr_ne : (r + r⁻¹) ^ 2 * ((r + r⁻¹) + 2) ≠ 0 := by
-    intro hcon
-    have h := rho_eq hr
-    rw [h_r4] at h
-    rw [z_form ha, h, hcon, mul_zero] at hZ
-    exact hZ rfl
-  have hP : (a + a⁻¹) ^ 2 * ((a + a⁻¹) + 2) = ((r + r⁻¹) ^ 2 * ((r + r⁻¹) + 2))⁻¹ :=
-    mul_left_cancel₀ hZ (hback.symm.trans (rho_root ha hr hd hZ h_r h_r4))
-  rw [hP, inv_mul_cancel₀ hPr_ne]
-
+  have hback : d⁻¹ * (t - 2) * d = (t - 2) * (t ^ 2 * (t + 2)) := by
+    calc
+      d⁻¹ * (t - 2) * d = w * (d * (t - 2) * d⁻¹) * w⁻¹ := by
+        rw [conj_mul hw, conj_mul hw, hwd, hwd_inv, conj_sub, hwt, conj_two hw]
+      _ = (t - 2) * (t ^ 2 * (t + 2)) := by
+        rw [hforward, conj_mul hw, conj_sub, conj_two hw, conj_Pp hw, hwt]
+  -- Conjugate the backward identity by d and cancel t - 2 on the left.
+  apply mul_left_cancel₀ hZ
+  rw [mul_one, ← mul_assoc, ← hforward, ← conj_Pp hd, ← conj_mul hd, ← hback,
+    mul_assoc d⁻¹, mul_inv_cancel_left₀ hd, mul_inv_cancel_right₀ hd]
 
 /-- The main impossibility: no injective homomorphism `SL(2, ℚ) → Dˣ` exists. -/
 private theorem no_embedding {D : Type} [DivisionRing D]
     (f : Matrix.SpecialLinearGroup (Fin 2) ℚ →* Dˣ) (hf : Function.Injective f) :
     False := by
-  have hWU : f elS * f elU * (f elS)⁻¹ = (f elV)⁻¹ := by
-    have h := congrArg f id_S_U
-    simpa [map_mul, map_inv] using h
-  have hWV : f elS * f elV * (f elS)⁻¹ = (f elU)⁻¹ := by
-    have h := congrArg f id_S_V
-    simpa [map_mul, map_inv] using h
-  have hWS : (f elS) ^ 2 = f elNeg := by
-    have h := congrArg f id_S_sq
-    simpa [map_pow] using h
   have hHU : f elH * f elU * (f elH)⁻¹ = (f elU) ^ 4 := by
     have h := congrArg f id_H_U
     simpa [map_mul, map_inv, map_pow] using h
-  have hHV : f elH * f elV * (f elH)⁻¹ = f elC := by
-    have h := congrArg f id_H_V
-    simpa [map_mul, map_inv] using h
-  have hHinvU : (f elH)⁻¹ * f elU * f elH = f elR := by
-    have h := congrArg f id_Hinv_U
-    simpa [map_mul, map_inv] using h
-  have hHinvV : (f elH)⁻¹ * f elV * f elH = (f elV) ^ 4 := by
-    have h := congrArg f id_Hinv_V
-    simpa [map_mul, map_inv, map_pow] using h
-  have hSH : f elS * f elH * (f elS)⁻¹ = (f elH)⁻¹ := by
-    have h := congrArg f id_S_H
-    simpa [map_mul, map_inv] using h
-  have hRpow : (f elR) ^ 4 = f elU := by
-    have h := congrArg f id_R_pow
-    simpa [map_pow] using h
-  have hCpow : (f elC) ^ 4 = f elV := by
-    have h := congrArg f id_C_pow
-    simpa [map_pow] using h
   set x : D := ((f elU : Dˣ) : D) with hx
   set y : D := ((f elV : Dˣ) : D) with hy
   set w : D := ((f elS : Dˣ) : D) with hw
   set dd : D := ((f elH : Dˣ) : D) with hd
-  set rr : D := ((f elR : Dˣ) : D) with hr
-  set cc : D := ((f elC : Dˣ) : D) with hc
   have hx0 : x ≠ 0 := by rw [hx]; exact Units.ne_zero _
-  have hy0 : y ≠ 0 := by rw [hy]; exact Units.ne_zero _
   have hw0 : w ≠ 0 := by rw [hw]; exact Units.ne_zero _
   have hd0 : dd ≠ 0 := by rw [hd]; exact Units.ne_zero _
-  have hr0 : rr ≠ 0 := by rw [hr]; exact Units.ne_zero _
-  have hc0 : cc ≠ 0 := by rw [hc]; exact Units.ne_zero _
   have hconj_x : dd * x * dd⁻¹ = x ^ 4 := by
     have h := congrArg (fun u : Dˣ => (u : D)) hHU
     rw [hx, hd]
     simpa using h
-  have hconj_y : dd * y * dd⁻¹ = cc := by
-    have h := congrArg (fun u : Dˣ => (u : D)) hHV
-    rw [hy, hc, hd]
-    simpa using h
-  have hconj_xr : dd⁻¹ * x * dd = rr := by
-    have h := congrArg (fun u : Dˣ => (u : D)) hHinvU
-    rw [hx, hr, hd]
-    simpa using h
-  have hconj_y4 : dd⁻¹ * y * dd = y ^ 4 := by
-    have h := congrArg (fun u : Dˣ => (u : D)) hHinvV
-    rw [hy, hd]
-    simpa using h
-  have hconj_w_dd : w * dd * w⁻¹ = dd⁻¹ := by
-    have h := congrArg (fun u : Dˣ => (u : D)) hSH
-    rw [hw, hd]
-    simpa using h
-  have hconj_rr : rr ^ 4 = x := by
-    have h := congrArg (fun u : Dˣ => (u : D)) hRpow
-    rw [hr, hx]
-    simpa using h
-  have hconj_cc : cc ^ 4 = y := by
-    have h := congrArg (fun u : Dˣ => (u : D)) hCpow
-    rw [hc, hy]
-    simpa using h
   have hconj_xinv : dd * x⁻¹ * dd⁻¹ = (x ^ 4)⁻¹ := by
     rw [conj_inv_eq, hconj_x]
-  have hconj_yinv : dd * y⁻¹ * dd⁻¹ = cc⁻¹ := by
-    rw [conj_inv_eq, hconj_y]
-  have hconj_xinv_r : dd⁻¹ * x⁻¹ * dd = rr⁻¹ := by
-    have e := conj_inv_eq dd⁻¹ x
-    rw [inv_inv, hconj_xr] at e
-    exact e
-  have hconj_yinv4 : dd⁻¹ * y⁻¹ * dd = (y ^ 4)⁻¹ := by
-    have e := conj_inv_eq dd⁻¹ y
-    rw [inv_inv, hconj_y4] at e
-    exact e
+  have hconj_w_dd : w * dd * w⁻¹ = dd⁻¹ := by
+    simpa [hw, hd] using congrArg (fun g => (f g : D)) id_S_H
   have hwx : w * x * w⁻¹ = y⁻¹ := by
-    have h := congrArg (fun u : Dˣ => (u : D)) hWU
-    rw [hx, hy, hw]
-    simpa using h
+    simpa [hx, hy, hw] using congrArg (fun g => (f g : D)) id_S_U
   have hwx_inv : w * x⁻¹ * w⁻¹ = y := by
     rw [conj_inv_eq, hwx, inv_inv]
   set T : D := x + x⁻¹ with hTdef
-  have hTy : T = y + y⁻¹ := by
-    rw [hTdef]
-    exact trace_eq f hf
   set Z : D := T - 2 with hZdef
   have hxne1 : x ≠ 1 := by
-    intro hcon
-    have h1 : f elU = 1 := by
-      have h2 : ((f elU : Dˣ) : D) = 1 := hcon
-      exact Units.ext_iff.mpr (by rw [Units.val_one]; exact h2)
-    exact ne_U_one (hf (by rw [h1, map_one]))
-  have hyne1 : y ≠ 1 := by
-    intro hcon
-    have h1 : f elV = 1 := by
-      have h2 : ((f elV : Dˣ) : D) = 1 := hcon
-      exact Units.ext_iff.mpr (by rw [Units.val_one]; exact h2)
-    exact ne_V_one (hf (by rw [h1, map_one]))
-  have hrne1 : rr ≠ 1 := by
-    intro hcon
-    have h1 : f elR = 1 := by
-      have h2 : ((f elR : Dˣ) : D) = 1 := hcon
-      exact Units.ext_iff.mpr (by rw [Units.val_one]; exact h2)
-    exact ne_R_one (hf (by rw [h1, map_one]))
+    simpa [hx] using pow_x_ne_one f hf (k := 1) Nat.one_pos
   have hZne : Z ≠ 0 := by
     rw [hZdef, hTdef, z_form hx0]
     exact mul_ne_zero (pow_ne_zero 2 (sub_ne_zero.mpr hxne1)) (inv_ne_zero hx0)
-  have hTdd : dd * T * dd⁻¹ = x ^ 4 + (x ^ 4)⁻¹ := by
-    rw [hTdef, conj_add, hconj_x, hconj_xinv]
-  have hTr : dd⁻¹ * T * dd = rr + rr⁻¹ := by
-    rw [hTdef, conj_add_inv, hconj_xr, hconj_xinv_r]
-  have hTc : dd * T * dd⁻¹ = cc + cc⁻¹ := by
-    rw [hTy, conj_add, hconj_y, hconj_yinv]
   have hTw : w * T * w⁻¹ = T := by
     rw [hTdef, conj_add, hwx, hwx_inv, add_comm y⁻¹ y]
     exact (trace_eq f hf).symm
-  have hWdd_inv : w * dd⁻¹ * w⁻¹ = dd := by
-    rw [conj_inv_eq, hconj_w_dd, inv_inv]
-  have hEqStar : (T ^ 2 * (T + 2)) * ((rr + rr⁻¹) ^ 2 * ((rr + rr⁻¹) + 2)) = 1 :=
-    rho_pair_prod hx0 hr0 hd0 hw0 hconj_w_dd hTw hZne hconj_x hconj_xinv hTr hconj_rr
-  have hEqStarB : (T ^ 2 * (T + 2)) * ((cc + cc⁻¹) ^ 2 * ((cc + cc⁻¹) + 2)) = 1 := by
-    -- The same identity for the conjugator `dd⁻¹`, the element `y` and its fourth root `cc`.
-    have hWdd_inv' : w * dd⁻¹ * w⁻¹ = (dd⁻¹)⁻¹ := by
-      rw [inv_inv]
-      exact hWdd_inv
-    have hTw_y : w * (y + y⁻¹) * w⁻¹ = y + y⁻¹ := by
-      rw [← hTy]
-      exact hTw
-    have hZne_y : (y + y⁻¹) - 2 ≠ 0 := by
-      rw [← hTy]
-      exact hZne
-    have hconj_y4' : dd⁻¹ * y * (dd⁻¹)⁻¹ = y ^ 4 := by
-      rw [inv_inv]
-      exact hconj_y4
-    have hconj_yinv4' : dd⁻¹ * y⁻¹ * (dd⁻¹)⁻¹ = (y ^ 4)⁻¹ := by
-      rw [inv_inv]
-      exact hconj_yinv4
-    have hTc' : (dd⁻¹)⁻¹ * (y + y⁻¹) * (dd⁻¹) = cc + cc⁻¹ := by
-      rw [inv_inv, conj_add, hconj_y, hconj_yinv]
-    rw [hTy]
-    exact rho_pair_prod hy0 hc0 (inv_ne_zero hd0) hw0 hWdd_inv' hTw_y hZne_y
-      hconj_y4' hconj_yinv4' hTc' hconj_cc
-  have hTcCheb : cc + cc⁻¹ = T ^ 4 - 4 * T ^ 2 + 2 := by
-    have h1 : cc + cc⁻¹ = x ^ 4 + (x ^ 4)⁻¹ := by
-      rw [← hTc]
-      exact hTdd
-    rw [h1]
-    exact (cheb4 hx0).symm
   -- The conjugate sequence and its Chebyshev recursion.
   have hTn_step : ∀ n, dd * conjSeq dd T n * dd⁻¹ = conjSeq dd T (n + 1) := by
     intro n
@@ -1118,13 +854,8 @@ private theorem no_embedding {D : Type} [DivisionRing D]
     intro n
     induction n with
     | zero =>
-      have e0 : conjSeq dd T 0 = T := by simp [conjSeq]
-      have e1 : conjSeq dd T 1 = cc + cc⁻¹ := by
-        have hstep := hTn_step 0
-        rw [e0] at hstep
-        exact hstep.symm.trans hTc
-      rw [e0, e1]
-      exact hEqStarB
+      have hforward := rho_forward hx0 hd0 hconj_x hconj_xinv
+      simpa [conjSeq] using rho_pair_prod hd0 hw0 hconj_w_dd hTw hZne hforward
     | succ n ih =>
       have h := congrArg (fun z : D => dd * z * dd⁻¹) ih
       rw [conj_mul hd0, conj_Pp hd0, conj_Pp hd0, hTn_step n, hTn_step (n + 1),

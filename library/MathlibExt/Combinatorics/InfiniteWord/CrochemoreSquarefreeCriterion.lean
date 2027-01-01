@@ -153,19 +153,6 @@ private theorem croch_letter_image_squarefree {T : Type*}
     IsSquareFreeWord (f a) := by
   simpa using htest [a] (by simp) (croch_squarefree_singleton a)
 
-private theorem croch_eq_of_image_prefix {T : Type*}
-    (f : TernaryAlphabet → List T) (hne : ∀ a, f a ≠ [])
-    (htest : ∀ w : List TernaryAlphabet, w.length ≤ 5 →
-      IsSquareFreeWord w → IsSquareFreeWord (w.flatMap f))
-    {a b : TernaryAlphabet} (hp : (f a).IsPrefix (f b)) : a = b := by
-  by_contra hab
-  obtain ⟨r, hr⟩ := hp
-  have hout := htest [a, b] (by simp) (croch_squarefree_pair hab)
-  have hsq : (f a ++ f a).IsInfix ([a, b].flatMap f) :=
-    ⟨[], r, by simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      List.nil_append, List.append_assoc, hr]⟩
-  exact hout (f a ++ f a) hsq ⟨f a, hne a, rfl⟩
-
 private theorem croch_eq_of_image_suffix {T : Type*}
     (f : TernaryAlphabet → List T) (hne : ∀ a, f a ≠ [])
     (htest : ∀ w : List TernaryAlphabet, w.length ≤ 5 →
@@ -255,34 +242,6 @@ private theorem croch_no_image_overlap {T : Type*}
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil]
     rw [← List.append_assoc, hl, List.append_assoc, hr]
   · exact ⟨s, hsne, rfl⟩
-
-private theorem croch_suffix_factor {T : Type*} {p q x : List T}
-    (hp : p.IsSuffix x) (hq : q.IsSuffix x) (hlen : p.length ≤ q.length) :
-    ∃ d, q = d ++ p := by
-  obtain ⟨u, hu⟩ := hp
-  obtain ⟨v, hv⟩ := hq
-  have heq : u ++ p = v ++ q := hu.trans hv.symm
-  rcases List.append_eq_append_iff.mp heq with ⟨d, huv, hq'⟩ | ⟨d, hvu, hp'⟩
-  · have hdlen := congrArg List.length hq'
-    simp only [List.length_append] at hdlen
-    have : d = [] := List.length_eq_zero_iff.mp (by omega)
-    subst d
-    exact ⟨[], by simpa using hq'.symm⟩
-  · exact ⟨d, hp'⟩
-
-private theorem croch_prefix_factor {T : Type*} {p q x : List T}
-    (hp : p.IsPrefix x) (hq : q.IsPrefix x) (hlen : p.length ≤ q.length) :
-    ∃ d, q = p ++ d := by
-  obtain ⟨u, hu⟩ := hp
-  obtain ⟨v, hv⟩ := hq
-  have heq : p ++ u = q ++ v := hu.trans hv.symm
-  rcases List.append_eq_append_iff.mp heq with ⟨d, hpq, -⟩ | ⟨d, hqp, hp'⟩
-  · exact ⟨d, hpq⟩
-  · have hdlen := congrArg List.length hqp
-    simp only [List.length_append] at hdlen
-    have : d = [] := List.length_eq_zero_iff.mp (by omega)
-    subst d
-    exact ⟨[], by simpa using hqp.symm⟩
 
 private theorem croch_prefix_parse {A T : Type*} (g : A → List T)
     (hne : ∀ a, g a ≠ []) (hinj : ∀ {a b}, (g a).IsPrefix (g b) → a = b)
@@ -440,25 +399,6 @@ private theorem croch_prefix_cover {A T : Type*} (f : A → List T)
         · simp [hw]
         · rw [hzt, htp]
           simp [List.append_assoc]
-
-private theorem croch_prefix_cover_or_tail {A T : Type*} (f : A → List T)
-    (hne : ∀ a, f a ≠ []) {z : List T} (hz : z ≠ []) (w : List A) (C : List T)
-    (hp : z.IsPrefix (w.flatMap f ++ C)) :
-    (∃ l a r p s, w = l ++ a :: r ∧ f a = p ++ s ∧
-      z = l.flatMap f ++ p ∧ p ≠ []) ∨
-      ∃ p s, C = p ++ s ∧ z = w.flatMap f ++ p ∧ p ≠ [] := by
-  by_cases hlen : z.length ≤ (w.flatMap f).length
-  · exact Or.inl (croch_prefix_cover f hne hz ((List.isPrefix_append_of_length hlen).mp hp))
-  · right
-    obtain ⟨q, hq⟩ := hp
-    rcases List.append_eq_append_iff.mp hq with ⟨s, hws, -⟩ | ⟨t, hzt, hC⟩
-    · have hwlen := congrArg List.length hws
-      simp only [List.length_append] at hwlen
-      omega
-    · refine ⟨t, q, hC, hzt, ?_⟩
-      rintro rfl
-      simp only [List.append_nil] at hzt
-      exact hlen (le_of_eq (congrArg List.length hzt))
 
 private theorem croch_proper_prefix_cut_or_tail {A T : Type*} (f : A → List T)
     (w : List A) (C : List T) {z q : List T} (hq : q ≠ [])
@@ -649,6 +589,38 @@ private theorem croch_ne_of_pair_infix {α : Type*} {a b : α} {w : List α}
   subst b
   exact hw [a, a] hab ⟨[a], by simp, rfl⟩
 
+/-- Overlap bound behind the endpoint bounds. Assume that `f` sends every squarefree word of length
+at most five to a squarefree word, that the words `U γ` and `β V` are squarefree, and that `U` and
+`V` are not both empty. If `S` is a suffix of `f β`, `P` is a prefix of `f γ`, and
+`A ++ f(U) ++ P = S ++ f(V) ++ C`, then `S` is at most as long as `A ++ f(U)`. -/
+private theorem croch_split_bound {T : Type*} (f : TernaryAlphabet → List T)
+    (htest : ∀ w : List TernaryAlphabet, w.length ≤ 5 →
+      IsSquareFreeWord w → IsSquareFreeWord (w.flatMap f))
+    {β γ : TernaryAlphabet} {U V : List TernaryAlphabet} {A P S C : List T}
+    (hUγ : IsSquareFreeWord (U ++ [γ])) (hβV : IsSquareFreeWord (β :: V))
+    (hlen : 0 < U.length + V.length) (hS : S.IsSuffix (f β)) (hP : P.IsPrefix (f γ))
+    (heq : A ++ U.flatMap f ++ P = S ++ V.flatMap f ++ C) :
+    S.length ≤ (A ++ U.flatMap f).length := by
+  by_contra hshort
+  obtain ⟨d, rfl⟩ : (A ++ U.flatMap f).IsPrefix S :=
+    List.prefix_of_prefix_length_le ⟨P, heq⟩ ⟨V.flatMap f ++ C, by simp⟩ (by omega)
+  have hd : d ≠ [] := by
+    rintro rfl
+    simp at hshort
+  obtain rfl : P = d ++ V.flatMap f ++ C := by simpa [List.append_assoc] using heq
+  rcases List.eq_nil_or_concat' U with rfl | ⟨U, z, rfl⟩
+  · cases V with
+    | nil => simp at hlen
+    | cons z V =>
+      exact croch_no_prefix_overlap f htest (z := z)
+        (croch_ne_of_pair_infix hβV ⟨[], V, by simp⟩) hd
+        ((List.suffix_append _ _).trans hS)
+        (List.IsPrefix.trans ⟨V.flatMap f ++ C, by simp⟩ hP)
+  · exact croch_no_suffix_overlap f htest (z := z)
+      (croch_ne_of_pair_infix hUγ ⟨U, [], by simp⟩) hd
+      (List.IsPrefix.trans ⟨V.flatMap f ++ C, by simp⟩ hP)
+      (List.IsSuffix.trans ⟨A ++ U.flatMap f, by simp⟩ hS)
+
 private theorem croch_endpoint_bounds {T : Type*} (f : TernaryAlphabet → List T)
     (htest : ∀ w : List TernaryAlphabet, w.length ≤ 5 →
       IsSquareFreeWord w → IsSquareFreeWord (w.flatMap f))
@@ -658,116 +630,16 @@ private theorem croch_endpoint_bounds {T : Type*} (f : TernaryAlphabet → List 
     (hfc : f c = C ++ sc) (hx₁ : x = A ++ U.flatMap f ++ P)
     (hx₂ : x = S ++ V.flatMap f ++ C) :
     S.length + P.length ≤ x.length ∧ A.length + C.length ≤ x.length := by
+  have hS := croch_split_bound f htest (hq.of_isInfix ⟨[a], V ++ [c], by simp⟩)
+    (hq.of_isInfix ⟨a :: U, [c], by simp⟩) (by omega) ⟨P, hfb.symm⟩ ⟨S, hfb.symm⟩
+    (hx₁.symm.trans hx₂)
+  have hA := croch_split_bound f htest (hq.of_isInfix ⟨a :: U ++ [b], [], by simp⟩)
+    (hq.of_isInfix ⟨[], b :: V ++ [c], by simp⟩) (by omega) ⟨pa, hfa.symm⟩ ⟨sc, hfc.symm⟩
+    (hx₂.symm.trans hx₁)
   have hx₁len := congrArg List.length hx₁
   have hx₂len := congrArg List.length hx₂
-  simp only [List.length_append] at hx₁len hx₂len
-  constructor
-  · by_contra hbound
-    have hshort : (A ++ U.flatMap f).length < S.length := by
-      simp only [List.length_append]
-      omega
-    have heq : (A ++ U.flatMap f) ++ P = S ++ (V.flatMap f ++ C) := by
-      calc
-        (A ++ U.flatMap f) ++ P = x := hx₁.symm
-        _ = S ++ (V.flatMap f ++ C) := by simpa [List.append_assoc] using hx₂
-    rcases List.append_eq_append_iff.mp heq with ⟨d, hS, hP⟩ | ⟨d, hAU, -⟩
-    · have hd : d ≠ [] := by
-        apply List.length_pos_iff.mp
-        have hdlen := congrArg List.length hS
-        simp only [List.length_append] at hdlen
-        omega
-      by_cases hU : U = []
-      · subst U
-        have hV : V ≠ [] := by intro h; subst V; simp at hlen
-        cases V with
-        | nil => exact (hV rfl).elim
-        | cons z V =>
-          have hbz : b ≠ z := croch_ne_of_pair_infix hq ⟨[a], V ++ [c], by simp⟩
-          have hds : d.IsSuffix (f b) := by
-            apply List.IsSuffix.trans (l₂ := S)
-            · exact ⟨A, by simpa using hS.symm⟩
-            · exact ⟨P, hfb.symm⟩
-          have hdp : (d ++ f z).IsPrefix (f b) := by
-            refine ⟨V.flatMap f ++ C ++ S, ?_⟩
-            rw [hfb, hP]
-            simp [List.append_assoc]
-          exact croch_no_prefix_overlap f htest hbz hd hds hdp
-      · let z := U.getLast hU
-        have hflat : U.flatMap f = U.dropLast.flatMap f ++ f z := by
-          rw [← List.dropLast_append_getLast hU]
-          simp [z]
-        have hzb : z ≠ b := by
-          apply croch_ne_of_pair_infix hq
-          refine ⟨a :: U.dropLast, V ++ [c], ?_⟩
-          rw [← List.dropLast_append_getLast hU]
-          simp [z, List.append_assoc]
-        have hdp : d.IsPrefix (f b) := by
-          refine ⟨(V.flatMap f ++ C) ++ S, ?_⟩
-          rw [hfb, hP]
-          simp [List.append_assoc]
-        have hzds : (f z ++ d).IsSuffix (f b) := by
-          apply List.IsSuffix.trans (l₂ := S)
-          · refine ⟨A ++ U.dropLast.flatMap f, ?_⟩
-            rw [hS, hflat]
-            simp [List.append_assoc]
-          · exact ⟨P, hfb.symm⟩
-        exact croch_no_suffix_overlap f htest hzb hd hdp hzds
-    · have hlen' := congrArg List.length hAU
-      simp only [List.length_append] at hlen'
-      omega
-  · by_contra hbound
-    have hshort : (S ++ V.flatMap f).length < A.length := by
-      simp only [List.length_append]
-      omega
-    have heq : A ++ (U.flatMap f ++ P) = (S ++ V.flatMap f) ++ C := by
-      calc
-        A ++ (U.flatMap f ++ P) = x := by simpa [List.append_assoc] using hx₁.symm
-        _ = (S ++ V.flatMap f) ++ C := hx₂
-    rcases List.append_eq_append_iff.mp heq with ⟨d, hSV, -⟩ | ⟨d, hA, hC⟩
-    · have hlen' := congrArg List.length hSV
-      simp only [List.length_append] at hlen'
-      omega
-    · have hd : d ≠ [] := by
-        apply List.length_pos_iff.mp
-        have hdlen := congrArg List.length hA
-        simp only [List.length_append] at hdlen
-        omega
-      by_cases hV : V = []
-      · subst V
-        have hU : U ≠ [] := by intro h; subst U; simp at hlen
-        cases U with
-        | nil => exact (hU rfl).elim
-        | cons z U =>
-          have haz : a ≠ z := croch_ne_of_pair_infix hq ⟨[], U ++ b :: [c], by simp⟩
-          have hds : d.IsSuffix (f a) := by
-            apply List.IsSuffix.trans (l₂ := A)
-            · exact ⟨S, by simpa using hA.symm⟩
-            · exact ⟨pa, hfa.symm⟩
-          have hdp : (d ++ f z).IsPrefix (f c) := by
-            refine ⟨U.flatMap f ++ P ++ sc, ?_⟩
-            rw [hfc, hC]
-            simp [List.append_assoc]
-          exact croch_no_prefix_overlap f htest haz hd hds hdp
-      · let z := V.getLast hV
-        have hflat : V.flatMap f = V.dropLast.flatMap f ++ f z := by
-          rw [← List.dropLast_append_getLast hV]
-          simp [z]
-        have hzc : z ≠ c := by
-          apply croch_ne_of_pair_infix hq
-          refine ⟨a :: U ++ b :: V.dropLast, [], ?_⟩
-          rw [← List.dropLast_append_getLast hV]
-          simp [z, List.append_assoc]
-        have hdp : d.IsPrefix (f c) := by
-          refine ⟨(U.flatMap f ++ P) ++ sc, ?_⟩
-          rw [hfc, hC]
-          simp [List.append_assoc]
-        have hzds : (f z ++ d).IsSuffix (f a) := by
-          apply List.IsSuffix.trans (l₂ := A)
-          · refine ⟨S ++ V.dropLast.flatMap f, ?_⟩
-            rw [hA, hflat]
-            simp [List.append_assoc]
-          · exact ⟨pa, hfa.symm⟩
-        exact croch_no_suffix_overlap f htest hzc hd hdp hzds
+  simp only [List.length_append] at hS hA hx₁len hx₂len
+  omega
 
 private theorem croch_midpoint_cover_prefix {T : Type*}
     (f : TernaryAlphabet → List T) (hne : ∀ a, f a ≠ [])
@@ -813,84 +685,6 @@ private theorem croch_midpoint_cover_prefix {T : Type*}
       · simpa [List.flatMap_cons, hfb, List.append_assoc] using hx₂
   · exact ⟨U, b, V, P, S, hmid, hfb, hx₁, hx₂, hP⟩
 
-private theorem croch_long_final_prefix {T : Type*}
-    (f : TernaryAlphabet → List T)
-    (htest : ∀ w : List TernaryAlphabet, w.length ≤ 5 →
-      IsSquareFreeWord w → IsSquareFreeWord (w.flatMap f))
-    {a b c : TernaryAlphabet} {U V : List TernaryAlphabet}
-    {pa A P S C sc x : List T}
-    (hq : IsSquareFreeWord (a :: U ++ b :: V ++ [c]))
-    (hlen : 3 ≤ U.length + V.length) (hfa : f a = pa ++ A)
-    (hfc : f c = C ++ sc)
-    (hx₁ : x = A ++ U.flatMap f ++ P) (hx₂ : x = S ++ V.flatMap f ++ C)
-    (hlong : (U.flatMap f ++ P).length < C.length) : False := by
-  have hLP : (U.flatMap f ++ P).IsSuffix x :=
-    ⟨A, by simpa [List.append_assoc] using hx₁.symm⟩
-  have hC : C.IsSuffix x := ⟨S ++ V.flatMap f, by simpa [List.append_assoc] using hx₂.symm⟩
-  obtain ⟨d, hCd⟩ := croch_suffix_factor hLP hC (Nat.le_of_lt hlong)
-  have hd : d ≠ [] := by
-    intro hd
-    subst d
-    simp only [List.nil_append] at hCd
-    have := congrArg List.length hCd
-    omega
-  have hAeq : A = S ++ V.flatMap f ++ d := by
-    apply (List.append_left_inj (U.flatMap f ++ P)).mp
-    calc
-      A ++ (U.flatMap f ++ P) = x := by simpa [List.append_assoc] using hx₁.symm
-      _ = (S ++ V.flatMap f) ++ C := hx₂
-      _ = (S ++ V.flatMap f ++ d) ++ (U.flatMap f ++ P) := by
-        rw [hCd]
-        simp [List.append_assoc]
-  have hds : d.IsSuffix (f a) := by
-    apply List.IsSuffix.trans (l₂ := A)
-    · exact ⟨S ++ V.flatMap f, hAeq.symm⟩
-    · exact ⟨pa, hfa.symm⟩
-  have hdp : d.IsPrefix (f c) := by
-    apply List.IsPrefix.trans (l₂ := C)
-    · exact ⟨U.flatMap f ++ P, hCd.symm⟩
-    · exact ⟨sc, hfc.symm⟩
-  have hac : a = c := by
-    by_contra hac
-    exact croch_no_image_overlap f htest hac hd hds hdp
-  subst c
-  by_cases hU : U = []
-  · subst U
-    have hV : V ≠ [] := by intro h; subst V; simp at hlen
-    let z := V.getLast hV
-    have hflat : V.flatMap f = V.dropLast.flatMap f ++ f z := by
-      rw [← List.dropLast_append_getLast hV]
-      simp [z]
-    have hza : z ≠ a := by
-      apply croch_ne_of_pair_infix hq
-      refine ⟨a :: b :: V.dropLast, [], ?_⟩
-      rw [← List.dropLast_append_getLast hV]
-      simp [z, List.append_assoc]
-    have hzds : (f z ++ d).IsSuffix (f a) := by
-      apply List.IsSuffix.trans (l₂ := A)
-      · refine ⟨S ++ V.dropLast.flatMap f, ?_⟩
-        rw [hAeq, hflat]
-        simp [List.append_assoc]
-      · exact ⟨pa, hfa.symm⟩
-    exact croch_no_suffix_overlap f htest hza hd hdp hzds
-  · cases U with
-    | nil => exact (hU rfl).elim
-    | cons z U =>
-      have haz : a ≠ z := croch_ne_of_pair_infix hq ⟨[], U ++ b :: V ++ [a], by simp⟩
-      have hdp' : (d ++ f z).IsPrefix (f a) := by
-        apply List.IsPrefix.trans (l₂ := C)
-        · refine ⟨U.flatMap f ++ P, ?_⟩
-          rw [hCd]
-          simp [List.append_assoc]
-        · exact ⟨sc, hfc.symm⟩
-      exact croch_no_prefix_overlap f htest haz hd hds hdp'
-
-private theorem croch_minimal_square {T : Type*} {W x y : List T}
-    (hmin : ∀ {z : List T}, z ≠ [] → (z ++ z).IsInfix W → x.length ≤ z.length)
-    (hy : y ≠ []) (hyy : (y ++ y).IsInfix W) (hyx : y.length < x.length) : False := by
-  have := hmin hy hyy
-  omega
-
 /-- If `f a = pa ++ A`, `f b = P ++ S`, `f c = C ++ sc`, `x = A ++ f(U) ++ P` and
 `x = S ++ f(V) ++ C`, then the image of the word `a U b V c` is `pa ++ (x ++ x) ++ sc`. -/
 private theorem croch_image_eq_square {T : Type*} (f : TernaryAlphabet → List T)
@@ -906,6 +700,41 @@ private theorem croch_image_eq_square {T : Type*} (f : TernaryAlphabet → List 
           rw [hfa, hfb, hfc]
           simp [List.append_assoc]
     _ = pa ++ (x ++ x) ++ sc := by rw [← hx₁, ← hx₂]
+
+/-- Assume that every `f a` is nonempty, that `f` sends every squarefree word of length at most five
+to a squarefree word, and that `V` is squarefree. If the nonempty word `d` is a suffix of `f(V)` and
+`f γ = d ++ E ++ R` with `E` nonempty, then `f(V) ++ E ++ R` contains a square `t ++ t` with `t`
+nonempty and shorter than `f(V)`. -/
+private theorem croch_square_of_suffix_overlap {T : Type*}
+    (f : TernaryAlphabet → List T) (hne : ∀ a, f a ≠ [])
+    (htest : ∀ w : List TernaryAlphabet, w.length ≤ 5 →
+      IsSquareFreeWord w → IsSquareFreeWord (w.flatMap f))
+    {γ : TernaryAlphabet} {V : List TernaryAlphabet} {d E R : List T}
+    (hV : IsSquareFreeWord V) (hd : d ≠ []) (hE : E ≠ [])
+    (hdV : d.IsSuffix (V.flatMap f)) (hγ : f γ = d ++ E ++ R) :
+    ∃ t : List T, t ≠ [] ∧ t.length < (V.flatMap f).length ∧
+      (t ++ t).IsInfix (V.flatMap f ++ E ++ R) := by
+  obtain ⟨V₀, z, D, t, s, rfl, hfz, rfl, hsne⟩ := croch_suffix_cover f hne hd hdV
+  cases D with
+  | cons y D =>
+    exact (croch_no_prefix_overlap f htest (z := y) (γ := γ)
+      (croch_ne_of_pair_infix hV ⟨V₀, D, by simp⟩) hsne ⟨t, hfz.symm⟩
+      ⟨D.flatMap f ++ E ++ R, by simp [hγ]⟩).elim
+  | nil =>
+    simp only [List.flatMap_nil, List.append_nil] at hγ
+    obtain rfl : z = γ := by
+      by_contra hzγ
+      exact croch_no_image_overlap f htest hzγ hsne ⟨t, hfz.symm⟩ ⟨E ++ R, by simp [hγ]⟩
+    have hrel : t ++ s = s ++ E ++ R := hfz.symm.trans hγ
+    have hlen := congrArg List.length hrel
+    have hspos := List.length_pos_iff.mpr hsne
+    have hEpos := List.length_pos_iff.mpr hE
+    simp only [List.length_append] at hlen
+    refine ⟨t, List.length_pos_iff.mp (by omega), ?_, V₀.flatMap f, s, ?_⟩
+    · simp only [List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.length_append,
+        hfz]
+      omega
+    · simpa [hfz] using hrel
 
 private theorem croch_short_final_prefix {T : Type*}
     (f : TernaryAlphabet → List T) (hne : ∀ a, f a ≠ [])
@@ -924,116 +753,26 @@ private theorem croch_short_final_prefix {T : Type*}
     ⟨A ++ U.flatMap f, by simpa [List.append_assoc] using hx₁.symm⟩
   have hC : C.IsSuffix x :=
     ⟨S ++ V.flatMap f, by simpa [List.append_assoc] using hx₂.symm⟩
-  obtain ⟨d, hPd⟩ := croch_suffix_factor hC hP (Nat.le_of_lt hshort)
+  obtain ⟨d, rfl⟩ := List.suffix_of_suffix_length_le hC hP (Nat.le_of_lt hshort)
   have hd : d ≠ [] := by
-    intro hd
-    subst d
-    simp only [List.nil_append] at hPd
-    have := congrArg List.length hPd
-    omega
-  have hcancel : A ++ U.flatMap f ++ d = S ++ V.flatMap f := by
-    apply (List.append_left_inj C).mp
-    calc
-      (A ++ U.flatMap f ++ d) ++ C = A ++ U.flatMap f ++ P := by
-        rw [hPd]
-        simp [List.append_assoc]
-      _ = x := hx₁.symm
-      _ = (S ++ V.flatMap f) ++ C := hx₂
+    rintro rfl
+    simp at hshort
   have hbound := (croch_endpoint_bounds f htest hq hlen hfa hfb hfc hx₁ hx₂).1
-  have hxlen := congrArg List.length hx₁
+  have hxlen := congrArg List.length hx₂
   simp only [List.length_append] at hxlen hbound
-  have hSlen : S.length ≤ (A ++ U.flatMap f).length := by
-    simp only [List.length_append]
-    omega
-  have hSpre : S.IsPrefix x :=
-    ⟨V.flatMap f ++ C, by simpa [List.append_assoc] using hx₂.symm⟩
-  have hALpre : (A ++ U.flatMap f).IsPrefix x :=
-    ⟨P, by simpa [List.append_assoc] using hx₁.symm⟩
-  obtain ⟨v, hAL⟩ := croch_prefix_factor hSpre hALpre hSlen
-  have hVeq : V.flatMap f = v ++ d := by
-    apply (List.append_right_inj S).mp
-    calc
-      S ++ V.flatMap f = A ++ U.flatMap f ++ d := hcancel.symm
-      _ = (S ++ v) ++ d := by rw [hAL]
-      _ = S ++ (v ++ d) := by simp [List.append_assoc]
-  have hdsuf : d.IsSuffix (V.flatMap f) := ⟨v, hVeq.symm⟩
-  obtain ⟨V₀, z, D, t, s, hV, hfz, hds, hsne⟩ := croch_suffix_cover f hne hd hdsuf
-  by_cases hD : D = []
-  · subst D
-    simp only [List.flatMap_nil, List.append_nil] at hds
-    subst s
-    have hdp : d.IsPrefix (f b) := by
-      apply List.IsPrefix.trans (l₂ := P)
-      · exact ⟨C, hPd.symm⟩
-      · exact ⟨S, hfb.symm⟩
-    have hzs : d.IsSuffix (f z) := ⟨t, hfz.symm⟩
-    have hzb : z = b := by
-      by_contra hzb
-      exact croch_no_image_overlap f htest hzb hd hzs hdp
-    subst z
-    have hfb' : f b = d ++ C ++ S := by rw [hfb, hPd]
-    have htne : t ≠ [] := by
-      intro ht
-      subst t
-      simp only [List.nil_append] at hfz
-      have hlenfb := congrArg List.length (hfz.symm.trans hfb')
-      simp only [List.length_append] at hlenfb
-      have : C = [] := List.length_eq_zero_iff.mp (by omega)
-      exact hCne this
-    have himage := croch_image_eq_square f hfa hfb hfc hx₁ hx₂
-    have hxdecomp : x = S ++ V₀.flatMap f ++ t ++ d ++ C := by
-      rw [hx₂, hV]
-      simp only [List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil]
-      rw [hfz]
-      simp [List.append_assoc]
-    have hsq : (t ++ t).IsInfix ((a :: U ++ b :: V ++ [c]).flatMap f) := by
-      refine ⟨pa ++ S ++ V₀.flatMap f, d ++ V.flatMap f ++ C ++ sc, ?_⟩
-      have hrel : t ++ d = d ++ C ++ S := hfz.symm.trans hfb'
-      have hboundary : t ++ d ++ C ++ S = t ++ t ++ d := by
-        calc
-          t ++ d ++ C ++ S = t ++ (d ++ C ++ S) := by simp [List.append_assoc]
-          _ = t ++ (t ++ d) := by rw [← hrel]
-          _ = t ++ t ++ d := by simp [List.append_assoc]
-      have hboundary' := congrArg
-        (fun z => z ++ (V.flatMap f ++ C ++ sc)) hboundary.symm
-      calc
-        (pa ++ S ++ V₀.flatMap f) ++ (t ++ t) ++
-            (d ++ V.flatMap f ++ C ++ sc) = pa ++ S ++ V₀.flatMap f ++
-              ((t ++ t ++ d) ++ (V.flatMap f ++ C ++ sc)) := by
-                simp [List.append_assoc]
-        _ = pa ++ S ++ V₀.flatMap f ++
-              ((t ++ d ++ C ++ S) ++ (V.flatMap f ++ C ++ sc)) := by rw [hboundary']
-        _ = pa ++ ((S ++ V₀.flatMap f ++ t ++ d ++ C) ++
-              (S ++ V.flatMap f ++ C)) ++ sc := by simp [List.append_assoc]
-        _ = pa ++ (x ++ x) ++ sc := by rw [← hxdecomp, ← hx₂]
-        _ = (a :: U ++ b :: V ++ [c]).flatMap f := himage.symm
-    have htblen : (f b).length ≤ x.length := by
-      have : (f b).IsInfix x := by
-        refine ⟨S ++ V₀.flatMap f, C, ?_⟩
-        rw [hx₂, hV]
-        simp [List.append_assoc]
-      exact this.length_le
-    have htlen := congrArg List.length hfz
-    simp only [List.length_append] at htlen
-    have hdpos : 0 < d.length := List.length_pos_iff.mpr hd
-    exact croch_minimal_square hmin htne (hsq.trans hqW) (by omega)
-  · cases D with
-    | nil => exact (hD rfl).elim
-    | cons y D =>
-      have hzy : z ≠ y := by
-        apply croch_ne_of_pair_infix hq
-        refine ⟨a :: U ++ b :: V₀, D ++ [c], ?_⟩
-        rw [hV]
-        simp [List.append_assoc]
-      have hsp : (s ++ f y).IsPrefix (f b) := by
-        apply List.IsPrefix.trans (l₂ := d)
-        · refine ⟨D.flatMap f, ?_⟩
-          rw [hds]
-          simp [List.append_assoc]
-        · apply List.IsPrefix.trans (l₂ := P)
-          · exact ⟨C, hPd.symm⟩
-          · exact ⟨S, hfb.symm⟩
-      exact croch_no_prefix_overlap f htest hzy hsne ⟨t, hfz.symm⟩ hsp
+  have hdV : d.IsSuffix (V.flatMap f) := by
+    refine List.suffix_of_suffix_length_le (l₃ := S ++ V.flatMap f) ⟨A ++ U.flatMap f, ?_⟩
+      (List.suffix_append _ _) (by omega)
+    apply (List.append_left_inj C).mp
+    simpa [List.append_assoc] using hx₁.symm.trans hx₂
+  obtain ⟨t, ht, htlen, htt⟩ := croch_square_of_suffix_overlap f hne htest
+    (hq.of_isInfix ⟨a :: U ++ [b], [c], by simp⟩) hd hCne hdV hfb
+  have hin : (V.flatMap f ++ C ++ S).IsInfix ((a :: U ++ b :: V ++ [c]).flatMap f) := by
+    refine ⟨pa ++ S, V.flatMap f ++ C ++ sc, ?_⟩
+    rw [croch_image_eq_square f hfa hfb hfc hx₁ hx₂, hx₂]
+    simp [List.append_assoc]
+  have := hmin ht ((htt.trans hin).trans hqW)
+  omega
 
 private theorem croch_middle_final_prefix {T : Type*}
     (f : TernaryAlphabet → List T) (hne : ∀ a, f a ≠ [])
@@ -1052,19 +791,12 @@ private theorem croch_middle_final_prefix {T : Type*}
     ⟨A ++ U.flatMap f, by simpa [List.append_assoc] using hx₁.symm⟩
   have hC : C.IsSuffix x :=
     ⟨S ++ V.flatMap f, by simpa [List.append_assoc] using hx₂.symm⟩
-  obtain ⟨d, hCd⟩ := croch_suffix_factor hP hC hmiddle.1
+  obtain ⟨d, rfl⟩ := List.suffix_of_suffix_length_le hP hC hmiddle.1
   have hUP : (U.flatMap f ++ P).IsSuffix x :=
     ⟨A, by simpa [List.append_assoc] using hx₁.symm⟩
-  obtain ⟨e, hUPe⟩ := croch_suffix_factor hC hUP hmiddle.2
-  have hUde : U.flatMap f = e ++ d := by
-    apply (List.append_left_inj P).mp
-    calc
-      U.flatMap f ++ P = e ++ C := hUPe
-      _ = (e ++ d) ++ P := by rw [hCd]; simp [List.append_assoc]
   by_cases hd : d = []
   · subst d
-    simp only [List.nil_append] at hCd
-    subst C
+    simp only [List.nil_append] at hfc hx₂
     have hcancel : A ++ U.flatMap f = S ++ V.flatMap f := by
       apply (List.append_left_inj P).mp
       calc
@@ -1107,80 +839,18 @@ private theorem croch_middle_final_prefix {T : Type*}
         simp
       · exact ⟨P, hPne, rfl⟩
     · exact hAne hextra.2.1
-  · have hdsuf : d.IsSuffix (U.flatMap f) := ⟨e, hUde.symm⟩
-    obtain ⟨U₀, z, D, t, s, hU, hfz, hds, hsne⟩ :=
-      croch_suffix_cover f hne hd hdsuf
-    cases D with
-    | cons y D =>
-      have hzy : z ≠ y := by
-        apply croch_ne_of_pair_infix hq
-        refine ⟨a :: U₀, D ++ b :: V ++ [c], ?_⟩
-        rw [hU]
-        simp [List.append_assoc]
-      have hsp : (s ++ f y).IsPrefix (f c) := by
-        apply List.IsPrefix.trans (l₂ := d)
-        · refine ⟨D.flatMap f, ?_⟩
-          rw [hds]
-          simp [List.append_assoc]
-        · apply List.IsPrefix.trans (l₂ := C)
-          · exact ⟨P, hCd.symm⟩
-          · exact ⟨sc, hfc.symm⟩
-      exact croch_no_prefix_overlap f htest hzy hsne ⟨t, hfz.symm⟩ hsp
-    | nil =>
-      simp only [List.flatMap_nil, List.append_nil] at hds
-      subst s
-      have hdp : d.IsPrefix (f c) := by
-        apply List.IsPrefix.trans (l₂ := C)
-        · exact ⟨P, hCd.symm⟩
-        · exact ⟨sc, hfc.symm⟩
-      have hzs : d.IsSuffix (f z) := ⟨t, hfz.symm⟩
-      have hzc : z = c := by
-        by_contra hzc
-        exact croch_no_image_overlap f htest hzc hd hzs hdp
-      subst z
-      have hrel : t ++ d = d ++ P ++ sc := by
-        calc
-          t ++ d = f c := hfz.symm
-          _ = C ++ sc := hfc
-          _ = d ++ P ++ sc := by rw [hCd]
-      have htne : t ≠ [] := by
-        intro ht
-        subst t
-        simp only [List.nil_append] at hrel
-        have hlen := congrArg List.length hrel
-        simp only [List.length_append] at hlen
-        have hPzero : P.length = 0 := by omega
-        exact hPne (List.length_eq_zero_iff.mp hPzero)
-      have himage := croch_image_eq_square f hfa hfb hfc hx₁ hx₂
-      have hxdecomp : x = A ++ U₀.flatMap f ++ t ++ d ++ P := by
-        rw [hx₁, hU]
-        simp only [List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil]
-        rw [hfz]
-        simp [List.append_assoc]
-      have hboundary : t ++ t ++ d = t ++ d ++ P ++ sc := by
-        calc
-          t ++ t ++ d = t ++ (t ++ d) := by simp [List.append_assoc]
-          _ = t ++ (d ++ P ++ sc) := by rw [hrel]
-          _ = t ++ d ++ P ++ sc := by simp [List.append_assoc]
-      have hsq : (t ++ t).IsInfix ((a :: U ++ b :: V ++ [c]).flatMap f) := by
-        refine ⟨pa ++ x ++ A ++ U₀.flatMap f, d, ?_⟩
-        calc
-          (pa ++ x ++ A ++ U₀.flatMap f) ++ (t ++ t) ++ d =
-              pa ++ x ++ (A ++ U₀.flatMap f ++ (t ++ t ++ d)) := by
-                simp [List.append_assoc]
-          _ = pa ++ x ++ (A ++ U₀.flatMap f ++ (t ++ d ++ P ++ sc)) := by
-                rw [hboundary]
-          _ = pa ++ (x ++ x) ++ sc := by rw [hxdecomp]; simp [List.append_assoc]
-          _ = (a :: U ++ b :: V ++ [c]).flatMap f := himage.symm
-      have hfcin : (f c).IsInfix x := by
-        refine ⟨A ++ U₀.flatMap f, P, ?_⟩
-        rw [hx₁, hU]
-        simp [hfz, List.append_assoc]
-      have htlen := congrArg List.length hfz
-      simp only [List.length_append] at htlen
-      have hdpos : 0 < d.length := List.length_pos_iff.mpr hd
-      exact croch_minimal_square hmin htne (hsq.trans hqW)
-        (by have := hfcin.length_le; omega)
+  · have hdU : d.IsSuffix (U.flatMap f) :=
+      List.suffix_append_self_iff.mp (List.suffix_of_suffix_length_le hC hUP hmiddle.2)
+    obtain ⟨t, ht, htlen, htt⟩ := croch_square_of_suffix_overlap f hne htest
+      (hq.of_isInfix ⟨[a], b :: V ++ [c], by simp⟩) hd hPne hdU hfc
+    have hin : (U.flatMap f ++ P ++ sc).IsInfix ((a :: U ++ b :: V ++ [c]).flatMap f) := by
+      refine ⟨pa ++ x ++ A, [], ?_⟩
+      rw [croch_image_eq_square f hfa hfb hfc hx₁ hx₂, hx₁]
+      simp [List.append_assoc]
+    have := hmin ht ((htt.trans hin).trans hqW)
+    have hxlen := congrArg List.length hx₁
+    simp only [List.length_append] at hxlen
+    omega
 
 private theorem croch_synchronize_minimal_square {T : Type*}
     (f : TernaryAlphabet → List T) (hne : ∀ a, f a ≠ [])
@@ -1203,10 +873,11 @@ private theorem croch_synchronize_minimal_square {T : Type*}
   by_cases hshort : C.length < P.length
   · exact croch_short_final_prefix f hne htest hq hqW hmin hlen hCne
       hfa hfb hfc hx₁ hx₂ hshort
-  by_cases hlong : (U.flatMap f ++ P).length < C.length
-  · exact croch_long_final_prefix f htest hq hlen hfa hfc hx₁ hx₂ hlong
-  · exact croch_middle_final_prefix f hne htest hq hqW hmin hAne hPne
-      hfa hfb hfc hx₁ hx₂ ⟨Nat.le_of_not_gt hshort, Nat.le_of_not_gt hlong⟩
+  have hbound := (croch_endpoint_bounds f htest hq hlen hfa hfb hfc hx₁ hx₂).2
+  have hxlen := congrArg List.length hx₁
+  simp only [List.length_append] at hxlen
+  exact croch_middle_final_prefix f hne htest hq hqW hmin hAne hPne
+    hfa hfb hfc hx₁ hx₂ ⟨Nat.le_of_not_gt hshort, by rw [List.length_append]; omega⟩
 
 /-- **Crochemore's square-freeness test.** Let $f$ map each letter of the three-letter alphabet
 $\{a, b, c\}$ to a finite word over a set $T$, and extend $f$ to words by concatenation,

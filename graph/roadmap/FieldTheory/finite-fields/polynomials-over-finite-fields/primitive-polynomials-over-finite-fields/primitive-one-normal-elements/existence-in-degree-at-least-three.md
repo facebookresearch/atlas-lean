@@ -17,15 +17,16 @@ There exists an $\alpha\in E^\times$ that is both primitive and 1-normal over $\
 
 ## Proof depends on
 
-- [Orders on Frobenius-stable lines](orders-on-frobenius-lines.md), for the rank-one obstruction in the cubic case of the sieve.
+- [No primitive element lies on a Frobenius-stable line](cyclic-group-of-frobenius-stable-lines.md), for the rank-one obstruction in the cubic case of the sieve.
 - [Frobenius annihilators and conjugate spans](frobenius-annihilator.md), for the dimension test.
 - [A joint sieve for a prescribed Frobenius annihilator](primitive-hyperplane-sieve.md), for a generator with annihilator $(X^n-1)/(X-1)$ outside the table on that page.
+- [Primitive 1-normal elements for the exceptional pairs of the sieve](witnesses-for-the-exceptional-pairs.md), for the 19 pairs in that table.
 - [Quotient rings](../../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md), [powers equal to the identity](../../../../../GroupTheory/orders-and-spectra/element-order-divides-exponent.md) and [the tower law for dimensions](../../../../../LinearAlgebra/bases-and-dimension/tower-law.md), for the order and rank tests in the remaining cases.
 - [Subfields of a finite field](../../../structure-of-finite-fields/subfields-correspond-to-divisors.md) and [isomorphism of finite fields of equal size over a common base](../../../nonempty-alg-equiv-of-card-eq.md), for transferring witnesses.
 
 ## Expansion
 
-The sieve separates the squarefree and repeated-factor cases according to whether the characteristic divides $n$. For each of the 19 pairs in its table the remaining check needs a single element with both the specified order and the specified rank, not separate witnesses for the two conditions.
+The pairs outside the table of the sieve are covered by the sieve, and the 19 pairs in it by explicit witnesses on [their own page](witnesses-for-the-exceptional-pairs.md), each with the required order and rank at once. It remains to compare the statement with Theorem 1.3 of the cited article.
 
 ## Related results
 

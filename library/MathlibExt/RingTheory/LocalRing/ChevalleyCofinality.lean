@@ -34,7 +34,7 @@ public import Mathlib.RingTheory.Artinian.Module
 public import Mathlib.RingTheory.Filtration
 public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
 
-import Mathlib.RingTheory.HopkinsLevitzki
+import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
 
 @[expose] public section
 
@@ -46,57 +46,12 @@ section Helpers
 
 variable {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
 
-private theorem iInf_sup_pow_eq (K : Ideal A) :
-    (⨅ t : ℕ, K ⊔ maximalIdeal A ^ t) = K := by
-  refine le_antisymm ?_ (le_iInf fun t => le_sup_left)
-  intro x hx
-  rw [Submodule.mem_iInf] at hx
-  have hK : ∀ t : ℕ, K.mkQ x ∈ (maximalIdeal A ^ t • ⊤ : Submodule A (A ⧸ K)) := fun t => by
-    have hmt : Submodule.map K.mkQ (maximalIdeal A ^ t) =
-        (maximalIdeal A ^ t • ⊤ : Submodule A (A ⧸ K)) := by
-      have h1 : (maximalIdeal A ^ t : Ideal A) = maximalIdeal A ^ t • (⊤ : Submodule A A) := by
-        rw [Ideal.smul_eq_mul, Ideal.mul_top]
-      conv_lhs => rw [h1]
-      rw [Submodule.map_smul'', Submodule.map_top, Submodule.range_mkQ]
-    have h := Submodule.mem_map_of_mem (f := K.mkQ) (hx t)
-    rwa [Submodule.map_sup, Submodule.mkQ_map_self, bot_sup_eq, hmt] at h
-  have h0 : K.mkQ x ∈ (⨅ t : ℕ, maximalIdeal A ^ t • ⊤ : Submodule A (A ⧸ K)) :=
-    (Submodule.mem_iInf _).2 hK
-  have hKr : (⨅ t : ℕ, maximalIdeal A ^ t • ⊤ : Submodule A (A ⧸ K)) = ⊥ :=
-    Ideal.iInf_pow_smul_eq_bot_of_isLocalRing (I := maximalIdeal A) (M := A ⧸ K)
-      (maximalIdeal.isMaximal A).ne_top
-  rw [hKr, Submodule.mem_bot, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at h0
-  exact h0
-
-private theorem isArtinianRing_quotient_pow (n : ℕ) (hn : 0 < n) :
-    IsArtinianRing (A ⧸ maximalIdeal A ^ n) := by
-  set 𝔞 : Ideal A := maximalIdeal A ^ n with h𝔞
-  have h𝔞le : 𝔞 ≤ maximalIdeal A := Ideal.pow_le_self (Nat.pos_iff_ne_zero.1 hn)
-  have h𝔞top : 𝔞 ≠ ⊤ := fun h => (maximalIdeal.isMaximal A).ne_top (top_le_iff.1 (h ▸ h𝔞le))
-  haveI : Nontrivial (A ⧸ 𝔞) := Ideal.Quotient.nontrivial_iff.2 h𝔞top
-  haveI : IsLocalRing (A ⧸ 𝔞) :=
-    IsLocalRing.of_surjective' (Ideal.Quotient.mk 𝔞) Ideal.Quotient.mk_surjective
-  haveI : IsNoetherianRing (A ⧸ 𝔞) :=
-    isNoetherianRing_of_surjective A (A ⧸ 𝔞) (Ideal.Quotient.mk 𝔞)
-      Ideal.Quotient.mk_surjective
-  rw [isArtinianRing_iff_isNilpotent_maximalIdeal]
-  refine ⟨n, ?_⟩
-  have hle : maximalIdeal (A ⧸ 𝔞) ≤ (maximalIdeal A).map (Ideal.Quotient.mk 𝔞) := by
-    intro x hx
-    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-    refine Ideal.mem_map_of_mem _ ?_
-    by_contra hxm
-    exact (IsLocalRing.mem_maximalIdeal _).1 hx
-      ((IsLocalRing.notMem_maximalIdeal.1 hxm).map (Ideal.Quotient.mk 𝔞))
-  rw [Submodule.zero_eq_bot, ← le_bot_iff]
-  calc maximalIdeal (A ⧸ 𝔞) ^ n ≤ ((maximalIdeal A).map (Ideal.Quotient.mk 𝔞)) ^ n :=
-        Ideal.pow_right_mono hle n
-    _ = (maximalIdeal A ^ n).map (Ideal.Quotient.mk 𝔞) := (Ideal.map_pow _ _ n).symm
-    _ = ⊥ := by rw [← h𝔞, Ideal.map_quotient_self]
-
 private theorem exists_stable (K : ℕ → Ideal A) (hK : Antitone K) (n : ℕ) (hn : 0 < n) :
     ∃ w₀ : ℕ, ∀ w : ℕ, w₀ ≤ w → K w ⊔ maximalIdeal A ^ n = K w₀ ⊔ maximalIdeal A ^ n := by
-  haveI := isArtinianRing_quotient_pow (A := A) n hn
+  have : IsArtinianRing (A ⧸ maximalIdeal A ^ n) := by
+    apply quotient_artinian_of_mem_minimalPrimes_of_isLocalRing
+    rw [← Ideal.radical_minimalPrimes, Ideal.radical_pow _ hn.ne', Ideal.radical_minimalPrimes,
+      Ideal.minimalPrimes_eq_subsingleton_self, Set.mem_singleton_iff]
   set π := Ideal.Quotient.mk (maximalIdeal A ^ n) with hπ
   let f : ℕ →o (Ideal (A ⧸ maximalIdeal A ^ n))ᵒᵈ :=
     ⟨fun w => OrderDual.toDual ((K w ⊔ maximalIdeal A ^ n).map π), fun w w' hww' =>
@@ -147,8 +102,12 @@ public theorem exists_le_maximalIdeal_pow_of_antitone_of_iInf_eq_bot
   have hiii : (⨅ t, L t) = ⊥ := by
     rw [← le_bot_iff, ← hinf]
     refine le_iInf fun w => ?_
-    rw [← iInf_sup_pow_eq (K w)]
+    rw [← (K w).ker_mkQ, ← Submodule.comap_bot,
+      ← Ideal.iInf_pow_smul_eq_bot_of_isLocalRing (maximalIdeal A) (M := A ⧸ K w)
+        (maximalIdeal.isMaximal A).ne_top, Submodule.comap_iInf]
     refine le_iInf fun t => (iInf_le L t).trans ?_
+    rw [Submodule.comap_smul_top_of_surjective _ _ (K w).mkQ_surjective, Submodule.ker_mkQ,
+      Ideal.smul_eq_mul, Ideal.mul_top, sup_comm]
     rw [hLdef, ← hws t (max w (ws t)) (le_max_right _ _)]
     exact sup_le_sup (hK (le_max_left _ _)) (Ideal.pow_le_pow_right (Nat.le_add_left t N))
   suffices hL0 : L 0 ≤ maximalIdeal A ^ N by

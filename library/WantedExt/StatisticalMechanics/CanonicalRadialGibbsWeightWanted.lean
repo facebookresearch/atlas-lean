@@ -82,7 +82,11 @@ bounded potentials.
 Sources: the definitions in `ComparatorChallenges/ContinuumTransition.lean`, lines 10–45,
 `ComparatorChallenges/RadialDensityInterval.lean`, lines 12–55, and
 `ComparatorChallenges/RadialTransition.lean`, lines 12–55, in
-https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/lean . -/
+https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/lean .
+
+Sources: The only source given for this statement is OpenAI's published material (the openai/math
+repository at revision 3344da59), which we have not read; we have not checked the statement against
+a source. -/
 def_wanted canonicalRadialGibbsWeight :
     { M : (d : ℕ) → CanonicalRadialGibbsData d //
       (∀ (d : ℕ) (φ : ℝ≥0 → WithTop ℝ) (N : ℕ)

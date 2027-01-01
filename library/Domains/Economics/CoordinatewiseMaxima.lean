@@ -37,31 +37,6 @@ open MathlibExt.GameTheory.PotentialGame
 
 namespace MathlibExt.GameTheory.PotentialGameWanted
 
-section Helpers
-
-variable {ι : Type*} [DecidableEq ι]
-
-/-- Coercing a unilateral update of a profile of subtype strategies to real coordinates. -/
-private theorem coe_update {S : ι → Set ℝ} (x : ∀ i, ↥(S i)) (i : ι) (a : ↥(S i)) :
-    (fun j => ((Function.update x i a j : ↥(S j)) : ℝ)) =
-      Function.update (fun j => (x j : ℝ)) i (a : ℝ) := by
-  funext j
-  by_cases h : j = i
-  · subst h
-    simp
-  · simp [Function.update_of_ne h]
-
-/-- A unilateral update differs from the profile by a single-coordinate vector. -/
-private theorem update_sub_eq_single (x : ι → ℝ) (i : ι) (t : ℝ) :
-    Function.update x i t - x = Pi.single i (t - x i) := by
-  funext j
-  by_cases h : j = i
-  · subst h
-    simp
-  · simp [h]
-
-end Helpers
-
 /-- **Coordinatewise maxima of a concave potential.** For finitely many players with
 nonempty convex real strategy sets, an exact payoff potential that is concave on the
 feasible product and extends to a continuously differentiable function on an open
@@ -105,7 +80,7 @@ public theorem isPureNash_iff_forall_potential_le
       have h1 := hNash i a
       have h2 := hExact x i a
       have h3 := hRestrict (Function.update x i a)
-      rw [coe_update, ← hx'] at h3
+      rw [funext (Function.apply_update (fun j (y : ↥(S j)) => (y : ℝ)) x i a), ← hx'] at h3
       simp only at h1 h2
       linarith
     have hdiff : DifferentiableAt ℝ F x' :=
@@ -169,8 +144,9 @@ public theorem isPureNash_iff_forall_potential_le
     set y' : ι → ℝ := fun i => (y i : ℝ)
     have hy'mem : y' ∈ Set.pi Set.univ S := fun i _ => (y i).2
     have hsum : y' - x' = ∑ i, (Function.update x' i (y' i) - x') := by
-      simp_rw [update_sub_eq_single]
-      exact (Finset.univ_sum_single (y' - x')).symm
+      rw [← Finset.univ_sum_single (y' - x')]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Pi.sub_apply, Pi.single, ← sub_self x', Function.update_sub, Function.update_eq_self]
     have hnonneg : 0 ≤ (-fderiv ℝ F x') (y' - x') := by
       rw [hsum, map_sum]
       exact Finset.sum_nonneg fun i _ => hdir i (y' i) (y i).2

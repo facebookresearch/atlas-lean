@@ -18,12 +18,21 @@ Earlier undecidability results for membership let the size of the correlation gr
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Homogeneous solution group of a binary linear system](homogeneous-solution-group.md)
+- [Perfect correlations for a homogeneous binary linear system](perfect-homogeneous-system-correlations.md)
+- [Finite intersection is decidable exactly when single-correlation membership is decidable](finite-intersection-membership-equivalence.md)
+- [Padding preserves quantum-approximate and commuting-operator membership](padding-preserves-correlation-membership.md)
+- [Containments C_q in C_qs in C_qa in C_qc and closedness of C_qc](containments-and-closedness-of-correlation-sets.md)
 
 ## Expansion
 
-The proof fixes a Minsky (counter) machine $\mathcal{M}$ with an undecidable halting problem, and goes through the groups of Kharlampovich, Myasnikov and Sapir associated with such machines. For each input $n$ it writes down a finite set $F_n$ of correlations with $F_n \cap C_{qa} \neq \emptyset$ if $\mathcal{M}$ does not accept $n$, and $F_n \cap C_{qc} = \emptyset$ otherwise. Each correlation in $F_n$ has two parts. The first is built from $\mathcal{M}$ with Slofstra's embedding method and does not depend on $n$. The second encodes $n$ with a dihedral-group construction of Fu that keeps the numbers of measurements and outcomes fixed. So all correlations in all $F_n$ have one size depending only on $\mathcal{M}$. Since $C_{qa} \subseteq C_{qc}$, a decision procedure for membership in either set at that size would decide whether $\mathcal{M}$ accepts $n$.
+Fix a Minsky counter machine $\mathcal M$ with an undecidable acceptance problem on positive-integer inputs. The machine-to-group step requires the associated Kharlampovich–Myasnikov–Sapir groups and the quotient properties that detect acceptance. Slofstra's effective embedding then supplies a homogeneous solution group independent of the input; the embedding and the passage from perfect correlations to representations of that group are separate proof obligations. The input-dependent part requires a computable choice of primes and Fu's dihedral correlations, whose construction encodes the input without increasing the number of measurements or outcomes. The two parts must be combined effectively into a finite set $F_n$ of correlations of a single size $(N,N,8,8)$, with $N$ independent of $n$. The two required implications are $F_n\cap C_{qa}\ne\varnothing$ when $\mathcal M$ does not accept $n$, and $F_n\cap C_{qc}=\varnothing$ when it accepts $n$. Given these implications, the containment $C_{qa}\subseteq C_{qc}$ makes nonempty intersection with either set equivalent to nonacceptance. The decidability equivalence supplies a finite-intersection decider from a single-correlation membership decider, so computing and testing $F_n$ would decide acceptance. Padding carries the argument to larger sizes.
 
 ## Sources
 
+
 - H. Fu, C. A. Miller and W. Slofstra, "The membership problem for constant-sized quantum correlations is undecidable", *Communications in Mathematical Physics* 406(5), article 96, 2025, doi:[10.1007/s00220-024-05229-7](https://doi.org/10.1007/s00220-024-05229-7). Numbering of the version read, arXiv:2101.11087v5: Theorem 1.1, the problem $\mathrm{Membership}(n_A, n_B, m_A, m_B)_{t,\mathbb{K}}$ stated before it, the discussion of upper bounds following it, and the paper overview in Section 1.
+- H. Fu, C. A. Miller and W. Slofstra, "The membership problem for constant-sized quantum correlations is undecidable", Communications in Mathematical Physics 406(5), article 96, 2025, doi:10.1007/s00220-024-05229-7, arXiv:2101.11087v5, Definitions 4.1–4.2, Proposition 7.1, and Section 7 proof of Theorem 1.1.
+

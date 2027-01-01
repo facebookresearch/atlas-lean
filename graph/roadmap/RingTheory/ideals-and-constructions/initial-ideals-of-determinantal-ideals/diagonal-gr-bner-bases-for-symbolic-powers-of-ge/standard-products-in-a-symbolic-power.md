@@ -23,17 +23,21 @@ A $K$-vector-space basis of $I_t^{(k)}$ consists of the standard bitableaux $\Si
 
 - [Membership in the saturation](../../localization-of-rings-and-modules/localization-of-ideals-and-submodules/mem-localized-at.md), for recovering membership after inverting a non-zero-divisor modulo the ideal.
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
-- [The straightening law for standard bitableaux](straightening-law.md)
+- [The straightening law for standard bitableaux](straightening-standard-products.md)
 - [Straightening does not decrease shape](straightening-does-not-decrease-shape.md)
 - [Induction by inverting the corner entry](induction-lemma-inverting-corner.md)
 - [The symbolic valuation of a generic minor](gamma-t-value-on-a-minor.md)
 
-Bruns–Conca use straightening and its control of shapes (Theorems 1.1 and 1.5), and induction on minor size after inverting the corner entry (Lemma 1.9). These inputs identify the span of the indicated standard products with the contracted power.
+Bruns–Conca use straightening and its control of shapes (Theorems 1.1 and 1.5), and, for $t>1$, induction on minor size after inverting the corner entry (Lemma 1.9). These inputs identify the span of the indicated standard products with the contracted power. For $t=1$ no induction is needed: $\gamma_1$ is the ordinary degree, $I_1^{(k)}=I_1^k$ is spanned by the monomials of degree at least $k$, and the standard bitableaux of degree at least $k$ form a basis of it by the straightening law.
+- [Multiplying a standard bitableau by the corner entry](multiplying-by-the-corner-entry.md)
+- [The corner entry is a non-zero-divisor modulo the weighted sum of determinantal products](corner-entry-non-zero-divisor.md)
 
 ## Expansion
 
-- Prove that $X_{mn}$ is a non-zero-divisor modulo $\sum_\sigma I^\sigma$ (stated without proof in Bruns and Conca, 2003, proof of Proposition 2.2).
-- Prove that multiplication by $X_{mn}$ maps standard bitableaux to standard bitableaux without changing their $\gamma_t$-values (stated without proof in Bruns and Conca, 2003, proof of Proposition 2.2).
+
+The corner-entry lemmas establish weight preservation on standard bitableaux and injectivity modulo the weighted sum of determinantal products. To complete the proof, use the total-degree case $t=1$ as the base case, spell out how inverting $X_{mn}$ reduces the ideal comparison to size $t-1$ when $t>1$, and then contract the two localized ideals back to $R$.
+
+For $t=1$ both corner-entry lemmas fail: the added factor of size one raises $\gamma_1$ by one, and $X_{mn}$ takes $X_{mn}^{k-1}\notin I_1^k$ into $I_1^k$. Prove this case by ordinary degree instead. Here $\gamma_1(\Delta)$ is the degree of $\Delta$, and $I_1^{(k)}=I_1^k$ consists of the polynomials without terms of degree below $k$. So the claim follows from the basis of $R$ by standard bitableaux, which are homogeneous.
 
 ## Related results
 
@@ -42,4 +46,5 @@ Bruns–Conca use straightening and its control of shapes (Theorems 1.1 and 1.5)
 
 ## Sources
 
-- Winfried Bruns and Aldo Conca, [*Gröbner bases and determinantal ideals*](https://arxiv.org/pdf/math/0302058v3), arXiv:math/0302058v3 (11 August 2003), §1, pp. 3–4 (order on minors and standard products); §2, pp. 11–13, especially Proposition 2.2, p. 13. Published in *Commutative Algebra, Singularities and Computer Algebra* (2003), 9–66.
+- Winfried Bruns and Aldo Conca, [*Gröbner bases and determinantal ideals*](https://arxiv.org/pdf/math/0302058v3), arXiv:math/0302058v3 (11 August 2003), §1, pp. 3–4 (order on minors and standard products); §2, pp. 11–13, especially Proposition 2.2, p. 13.
+- Book chapter: [*Commutative Algebra, Singularities and Computer Algebra* (2003), 9–66](https://doi.org/10.1007/978-94-007-1092-4_2) (not read; unverified).

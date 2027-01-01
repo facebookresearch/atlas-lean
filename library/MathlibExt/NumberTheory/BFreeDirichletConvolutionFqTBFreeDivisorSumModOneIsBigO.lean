@@ -53,20 +53,6 @@ public noncomputable def bFreeDivisorSumMod {F : Type*} [Field F] (κ : F[X] →
 
 section Helpers
 
-private theorem monicDivisorCount_one_local {F : Type*} [Field F] {f : F[X]} (hf : f.Monic) :
-    monicDivisorCount 1 f = 1 := by
-  let e : {v : Fin 1 → F[X] // (∀ i, (v i).Monic) ∧ ∏ i, v i = f} ≃ Unit :=
-    { toFun := fun _ => ()
-      invFun := fun _ => ⟨fun _ => f, fun _ => hf, by simp⟩
-      left_inv := by
-        intro v
-        apply Subtype.ext
-        funext i
-        have hv : v.val 0 = f := by simpa using v.property.2
-        simpa [Fin.eq_zero i] using hv.symm
-      right_inv := fun _ => rfl }
-  exact (Nat.card_congr e).trans (by simp)
-
 private theorem bFreeDivisorSumMod_eq_card {F : Type*} [Field F] [Finite F]
     (κ : F[X] → ℕ) (N : ℕ) (a m : F[X]) :
     bFreeDivisorSumMod κ 1 N a m =
@@ -78,12 +64,7 @@ private theorem bFreeDivisorSumMod_eq_card {F : Type*} [Field F] [Finite F]
   change _ = Nat.card {f : F[X] | f.Monic ∧ f.natDegree ≤ N ∧ IsBFree κ f ∧ m ∣ f - a}
   rw [Nat.card_eq_card_finite_toFinset hS]
   simpa using Finset.sum_congr rfl (fun f hf =>
-    monicDivisorCount_one_local ((hS.mem_toFinset.mp hf).1))
-
-private theorem monic_count_real {F : Type*} [Field F] [Fintype F] (N : ℕ) :
-    (Nat.card {f : F[X] // f.Monic ∧ f.natDegree ≤ N} : ℝ) =
-      ((Fintype.card F : ℝ) ^ (N + 1) - 1) / (Fintype.card F - 1) := by
-  exact_mod_cast monic_count_natDegree_le (F := F) N
+    monicDivisorCount_one_left ((hS.mem_toFinset.mp hf).1))
 
 private abbrev SievePrime {F : Type*} [Field F] (m : F[X]) :=
   {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m}
@@ -277,7 +258,7 @@ private theorem progression_count {F : Type*} [Field F] [Fintype F] {b r : F[X]}
               (add_comm _ _).trans (congrArg (· + b * (f.val.val /ₘ b)) (hrem f.val).symm)
             _ = f.val.val := modByMonic_add_div _ _)) }
     rw [← Nat.card_congr e]
-    exact monic_count_real _
+    exact_mod_cast monic_count_natDegree_le (F := F) (N - b.natDegree)
   · rw [ite_eq_right hd]
     have : IsEmpty High := ⟨fun f => hd (f.property.trans f.val.property.2.1)⟩
     simp
@@ -431,49 +412,6 @@ private theorem bFreeDivisorSumMod_eq_sieve {F : Type*} [Field F] [Finite F] {m 
   · have hz : multipleCount (subsetProduct κ t) a m N = 0 :=
       multipleCount_eq_zero (by rwa [subsetProduct_degree])
     simp [ht, hz]
-
-private theorem sieveTerm_error_le {q s : ℝ} (hq : 1 < q) (hs0 : 0 < s) (hs1 : s < 1)
-    (N d : ℕ) :
-    |(if d ≤ N then (q ^ (N - d + 1) - 1) / (q - 1) else 0) -
-        q ^ N / (1 - 1 / q) * q ^ (-(d : ℝ))| ≤
-      q / (q - 1) * q ^ (s * (N : ℝ)) * q ^ (-s * (d : ℝ)) := by
-  have hq0 : 0 < q := lt_trans zero_lt_one hq
-  have hq1 : 0 < q - 1 := sub_pos.mpr hq
-  have hden : 1 - 1 / q = (q - 1) / q := by field_simp
-  have hmain : q ^ N / (1 - 1 / q) * q ^ (-(d : ℝ)) =
-      q / (q - 1) * q ^ ((N : ℝ) - d) := by
-    rw [hden, div_div_eq_mul_div, ← Real.rpow_natCast, Real.rpow_sub hq0,
-      Real.rpow_neg hq0.le]
-    ring
-  have hweight : q ^ (s * (N : ℝ)) * q ^ (-s * (d : ℝ)) =
-      q ^ (s * ((N : ℝ) - d)) := by
-    rw [← Real.rpow_add hq0]
-    congr 1
-    ring
-  rw [hmain, mul_assoc, hweight]
-  by_cases hd : d ≤ N
-  · rw [ite_eq_left hd]
-    have hpow : q ^ (N - d + 1) = q * q ^ ((N : ℝ) - d) := by
-      rw [← Real.rpow_natCast, Nat.cast_add, Nat.cast_one, Nat.cast_sub hd,
-        Real.rpow_add hq0, Real.rpow_one]
-      ring
-    rw [hpow]
-    have hcancel : (q * q ^ ((N : ℝ) - d) - 1) / (q - 1) -
-        q / (q - 1) * q ^ ((N : ℝ) - d) = -(1 / (q - 1)) := by ring
-    rw [hcancel, abs_neg, abs_of_pos (one_div_pos.mpr hq1)]
-    have hge : 1 ≤ q ^ (s * ((N : ℝ) - d)) := by
-      apply Real.one_le_rpow hq.le
-      have hd' : (d : ℝ) ≤ N := by exact_mod_cast hd
-      exact mul_nonneg hs0.le (sub_nonneg.mpr hd')
-    have hqdiv : 1 / (q - 1) ≤ q / (q - 1) :=
-      div_le_div_of_nonneg_right hq.le hq1.le
-    exact hqdiv.trans (le_mul_of_one_le_right (div_nonneg hq0.le hq1.le) hge)
-  · rw [ite_eq_right hd, zero_sub, abs_neg,
-      abs_of_nonneg (mul_nonneg (div_nonneg hq0.le hq1.le) (Real.rpow_nonneg hq0.le _))]
-    apply mul_le_mul_of_nonneg_left _ (div_nonneg hq0.le hq1.le)
-    apply Real.rpow_le_rpow_of_exponent_le hq.le
-    have hd' : (N : ℝ) < d := by exact_mod_cast Nat.lt_of_not_ge hd
-    nlinarith
 
 private theorem multipleCount_error_le {F : Type*} [Field F] [Fintype F]
     {D a m : F[X]} (hD : D.Monic) (hm : m ≠ 0) (hc : IsCoprime D m)
@@ -635,23 +573,7 @@ public theorem bFreeDivisorSumMod_one_isBigO {F : Type*} [Field F] [Fintype F]
             (1 - 1 / fqNorm (P : F[X]) ^ κ P))
       =O[atTop] fun N : ℕ => (Fintype.card F : ℝ) ^ ((1 / (kappaMin κ : ℝ) + ε) * N)
     := by
-  have hk : (2 : ℝ) ≤ kappaMin κ := by exact_mod_cast kappaMin_ge_two κ hκ
-  have hk0 : (0 : ℝ) < kappaMin κ := by linarith
-  have hrec_le : 1 / (kappaMin κ : ℝ) ≤ 1 / 2 := by
-    apply (div_le_iff₀ hk0).mpr
-    linarith
-  let δ := min ε (1 / 2)
-  have hδ : 0 < δ := lt_min hε (by norm_num)
-  let s := 1 / (kappaMin κ : ℝ) + δ / 2
-  have hs0 : 0 < s := add_pos (div_pos zero_lt_one hk0) (by positivity)
-  have hs1 : s < 1 := by
-    have hδle : δ ≤ 1 / 2 := min_le_right _ _
-    dsimp [s]
-    linarith
-  have hsk : 1 < s * (kappaMin κ : ℝ) := by
-    have hrec := one_div_mul_cancel hk0.ne'
-    dsimp [s]
-    nlinarith [mul_pos hδ hk0]
+  obtain ⟨s, hs0, hs1, hsk, hsle⟩ := exists_sieve_exponent κ hκ hε
   refine (bFreeDivisorSumMod_error_isBigO κ hκ hm ham hs0 hs1 hsk).trans (IsBigO.of_bound 1 ?_)
   filter_upwards [] with N
   rw [one_mul, Real.norm_eq_abs, Real.norm_eq_abs,
@@ -659,10 +581,6 @@ public theorem bFreeDivisorSumMod_one_isBigO {F : Type*} [Field F] [Fintype F]
     abs_of_nonneg (Real.rpow_nonneg (by positivity) _)]
   apply Real.rpow_le_rpow_of_exponent_le (by
     exact_mod_cast (Fintype.one_lt_card (α := F)).le)
-  have hsle : s ≤ 1 / (kappaMin κ : ℝ) + ε := by
-    have hδle : δ ≤ ε := min_le_left _ _
-    dsimp [s]
-    linarith
   exact mul_le_mul_of_nonneg_right hsle (Nat.cast_nonneg N)
 
 

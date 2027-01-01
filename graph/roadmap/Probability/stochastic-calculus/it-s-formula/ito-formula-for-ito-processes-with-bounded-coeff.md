@@ -17,16 +17,24 @@ For $b=0$, $\sigma=1$ and $X_0=0$ this is [Itô's formula for $f(t,B_t)$](ito-fo
 ## Proof depends on
 
 - [Itô's formula for $f(t,B_t)$ with bounded derivatives](ito-formula-for-f-t-b-t-with-bounded-derivatives.md)
+- [Left-point sums against an Itô integral](left-point-sums-against-an-ito-integral.md)
+- [Weighted quadratic variation of a continuous path](weighted-quadratic-variation-of-a-continuous-path.md)
+- [Convergence in probability via subsequential a.s. convergence](../../convergence-of-measures/convergence-in-probability/convergence-in-probability-iff-subsequen.md)
+- [Left-point Riemann sums of a continuous function](tendsto-sum-riemann-uniform.md)
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Continuity on a compact uniform space implies uniform continuity](../../../Topology/uniform-spaces/the-heine-cantor-theorem/continuity-on-a-compact-uniform-space-implies-un.md)
+- [Itô isometry for progressive integrands](../it-integral/lintegral-ito-integral-sq-of-is-progress.md)
+- [Martingale property for progressive integrands](../it-integral/martingale-ito-integral-of-is-progressiv.md)
 
 ## Expansion
 
 A full proof page must establish the following.
 
-- Left-point approximation: telescope over partitions of $[0,t]$ and expand each increment to second order.
-- The weighted quadratic-variation limit $\sum_kg(t_k)\bigl(\int_{t_k}^{t_{k+1}}\sigma\,dB\bigr)^2\to\int_0^tg(s)\sigma_s^2\,ds$ in probability for bounded continuous adapted $g$, using the Itô isometry and the bound $|\sigma|\le C$.
-- Convergence of the first-order stochastic terms by the isometry, of the drift terms pathwise, and vanishing of the remainder by uniform continuity.
-- Checks: the case $b=0$, $\sigma=1$; and for deterministic $\sigma$ with $b=0$, $X_0=0$, the formula applied to $x^2$ (after truncation) gives $\mathbb EX_t^2=\int_0^t\sigma_s^2\,ds$.
+- Telescope over partitions of $[0,t]$, separating the time increment from the second-order expansion in space. Control the total remainder by uniform continuity of $\partial_t f$ and $\partial_{xx}f$ on compact rectangles containing the path.
+- For the weighted limit with bounded continuous adapted weights, pass from convergence in probability of the quadratic sums of $M_s=\int_0^s\sigma_r\,dB_r$ at each $s$ to almost sure convergence simultaneously for $0\le s\le t$ along a further subsequence of every subsequence.
+- For deterministic $\sigma$ with $b=0$ and $X_0=0$, justify applying the formula to $x^2$ by truncation to recover $\mathbb EX_t^2=\int_0^t\sigma_s^2\,ds$.
 
 ## Sources
 
+- A. Eberle, [*Introduction to Stochastic Analysis*](https://wt.iam.uni-bonn.de/fileadmin/WT/Inhalt/people/Andreas_Eberle/IntroStoAn1516/IntroStochAnalysis2015.pdf), University of Bonn lecture notes, February 23, 2016, §6.1, Remarks (2)–(3), pp. 187–188 (left-point sums for the drift), §6.2, Lemma 6.3, pp. 193–194 (pathwise weighting), and §8.1, proof of Theorem 8.1(1), p. 250 (square-integrable case of the first-order stochastic limit).
 - I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., Graduate Texts in Mathematics 113, Springer (1991), <https://link.springer.com/book/10.1007/978-1-4612-0949-2>, Itô's rule for continuous semimartingales (statement and proof).

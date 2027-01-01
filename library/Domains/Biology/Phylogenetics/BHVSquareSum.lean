@@ -262,13 +262,9 @@ private structure PathClock (k : ℕ) where
 
 private theorem PathClock.lt {k : ℕ} (c : PathClock k) {u v : ℕ}
     (huv : u < v) (hv : v ≤ k) : c.time u < c.time v := by
-  induction v generalizing u with
-  | zero => omega
-  | succ v ih =>
-    by_cases h : u = v
-    · subst u
-      exact c.lt_succ v (by omega)
-    · exact (ih (by omega) (by omega)).trans (c.lt_succ v (by omega))
+  have h : StrictMonoOn c.time (Iic k) :=
+    strictMonoOn_of_lt_succ ordConnected_Iic fun j _ _ hj => c.lt_succ j hj
+  exact h (huv.le.trans hv) hv huv
 
 private theorem PathClock.le {k : ℕ} (c : PathClock k) {u v : ℕ}
     (huv : u ≤ v) (hv : v ≤ k) : c.time u ≤ c.time v := by
@@ -626,6 +622,10 @@ private theorem scheduledCoord_enter_pos {n : ℕ} {x y : TreeSpace n}
   by_contra! h
   simp [scheduledCoord, i.2, max_eq_right (sub_nonpos.mpr h)] at hp
 
+private theorem zero_of_incompatible {n : ℕ} {x : TreeSpace n} {a b : Split n}
+    (ha : 0 < x.1 a) (hab : ¬ Compatible a b) : x.1 b = 0 :=
+  le_antisymm (le_of_not_gt fun hb => hab (x.2.2.2 a b ha hb)) (x.2.1 b)
+
 private theorem scheduledCoord_compatible {n : ℕ} {x y : TreeSpace n}
     (q : Schedule x y) {u v : ℝ} (huv : u ≤ v)
     (hnocross : ∀ i j, IncompatiblePair i j → ¬ (u < q.leave i ∧ q.enter j < v))
@@ -635,12 +635,8 @@ private theorem scheduledCoord_compatible {n : ℕ} {x y : TreeSpace n}
   have he (a b : Split n) (hxa : 0 < x.1 a) (hyb : 0 < y.1 b) (hab : ¬ Compatible a b)
       (ha : 0 < scheduledCoord q u a ∨ 0 < scheduledCoord q v a)
       (hb : 0 < scheduledCoord q u b ∨ 0 < scheduledCoord q v b) : False := by
-    have hya : y.1 a = 0 := le_antisymm
-      (le_of_not_gt fun hh => hab (y.2.2.2 a b hh hyb)) (y.2.1 a)
-    have hxb : x.1 b = 0 := le_antisymm
-      (le_of_not_gt fun hh => hab (x.2.2.2 a b hxa hh)) (x.2.1 b)
-    let i : Leaves x y := ⟨a, hxa, hya⟩
-    let j : Enters x y := ⟨b, hyb, hxb⟩
+    let i : Leaves x y := ⟨a, hxa, zero_of_incompatible hyb fun h => hab h.symm⟩
+    let j : Enters x y := ⟨b, hyb, zero_of_incompatible hxa hab⟩
     exact hnocross i j hab
       ⟨ha.elim (scheduledCoord_leave_pos q i)
           (fun hh => huv.trans_lt (scheduledCoord_leave_pos q i hh)),
@@ -780,6 +776,11 @@ private theorem exists_scheduled_path {n : ℕ} {x y : TreeSpace n} (q : Schedul
     · exact ⟨(q.leave_pos i).le, q.leave_le i⟩
     · exact ⟨q.enter_nonneg j, (q.enter_lt j).le⟩
   obtain ⟨k, c, hIcc, hgap⟩ := exists_breakpoint_clock B (by simp [B]) (by simp [B]) hB
+  have sides (j : ℕ) (hj : j < k) {t : ℝ} (ht : t ∈ B) :
+      (t ≤ c.time j ∧ t ≤ c.time (j + 1)) ∨ (c.time j ≤ t ∧ c.time (j + 1) ≤ t) := by
+    rcases le_or_gt t (c.time j) with h | h
+    · exact Or.inl ⟨h, h.trans (c.lt_succ j hj).le⟩
+    · exact Or.inr ⟨h.le, le_of_not_gt fun h' => hgap j hj t ht ⟨h, h'⟩⟩
   let p : SegmentedPath x y := ⟨k, fun j => scheduledPoint q (c.time j) (hIcc j), by
       simp only [c.start, scheduledPoint_zero], by simp only [c.finish, scheduledPoint_one], by
       intro j hj
@@ -792,96 +793,66 @@ private theorem exists_scheduled_path {n : ℕ} {x y : TreeSpace n} (q : Schedul
   let f (j : ℕ) := scheduledCoord q (c.time j) s
   have h0 : f 0 = x.1 s := congrArg (fun z : TreeSpace n => z.1 s) p.start
   have h1 : f k = y.1 s := congrArg (fun z : TreeSpace n => z.1 s) p.finish
+  have energy (σ : ℝ) (hstep : ∀ j < k, f (j + 1) - f j = 0 ∨
+      f (j + 1) - f j = σ * (c.time (j + 1) - c.time j)) :
+      coordEnergy p c s = σ * (y.1 s - x.1 s) := by
+    rw [← h0, ← h1]
+    exact coord_energy_from_slope c f σ hstep
   unfold scheduleTerm
-  by_cases ha : 0 < x.1 s ∧ y.1 s = 0
-  · rw [dite_eq_left ha]
+  split
+  · rename_i ha
     let i : Leaves x y := ⟨s, ha⟩
-    have hstep (j : ℕ) (hj : j < k) : f (j + 1) - f j = 0 ∨
-        f (j + 1) - f j = (-x.1 s / q.leave i) * (c.time (j + 1) - c.time j) := by
-      dsimp only [f, scheduledCoord]
-      rw [dite_eq_left ha, dite_eq_left ha]
-      by_cases hp : q.leave i ≤ c.time j
-      · left
-        change x.1 s * max (q.leave i - c.time (j + 1)) 0 / q.leave i -
-          x.1 s * max (q.leave i - c.time j) 0 / q.leave i = 0
-        rw [max_eq_right (sub_nonpos.mpr (hp.trans (c.lt_succ j hj).le)),
-          max_eq_right (sub_nonpos.mpr hp), mul_zero, zero_div, sub_self]
-      · have hs : c.time (j + 1) ≤ q.leave i :=
-          le_of_not_gt fun h => hgap j hj _ (hl i) ⟨lt_of_not_ge hp, h⟩
-        right
-        rw [max_eq_left (sub_nonneg.mpr hs),
-          max_eq_left (sub_nonneg.mpr ((c.lt_succ j hj).le.trans hs))]
-        ring
-    change _ = (x.1 s) ^ 2 / q.leave i
-    rw [show coordEnergy p c s = _ by exact coord_energy_from_slope c f _ hstep,
-      h0, h1, ha.2]
-    ring
-  · rw [dite_eq_right ha]
-    by_cases hb : 0 < y.1 s ∧ x.1 s = 0
-    · rw [dite_eq_left hb]
-      let i : Enters x y := ⟨s, hb⟩
-      have hstep (j : ℕ) (hj : j < k) : f (j + 1) - f j = 0 ∨
-          f (j + 1) - f j = (y.1 s / (1 - q.enter i)) * (c.time (j + 1) - c.time j) := by
-        dsimp only [f, scheduledCoord]
-        rw [dite_eq_right ha, dite_eq_left hb, dite_eq_right ha, dite_eq_left hb]
-        by_cases hp : c.time (j + 1) ≤ q.enter i
-        · left
-          change y.1 s * max (c.time (j + 1) - q.enter i) 0 / (1 - q.enter i) -
-            y.1 s * max (c.time j - q.enter i) 0 / (1 - q.enter i) = 0
-          rw [max_eq_right (sub_nonpos.mpr hp),
-            max_eq_right (sub_nonpos.mpr ((c.lt_succ j hj).le.trans hp)),
-            mul_zero, zero_div, sub_self]
-        · have hs : q.enter i ≤ c.time j :=
-            le_of_not_gt fun h => hgap j hj _ (hr i) ⟨h, lt_of_not_ge hp⟩
-          right
-          rw [max_eq_left (sub_nonneg.mpr (hs.trans (c.lt_succ j hj).le)),
-            max_eq_left (sub_nonneg.mpr hs)]
-          ring
-      change _ = (y.1 s) ^ 2 / (1 - q.enter i)
-      rw [show coordEnergy p c s = _ by exact coord_energy_from_slope c f _ hstep,
-        h0, h1, hb.2]
+    rw [energy (-x.1 s / q.leave i)]
+    · rw [ha.2]
       ring
-    · rw [dite_eq_right hb]
-      have hstep (j : ℕ) (_ : j < k) : f (j + 1) - f j = 0 ∨
-          f (j + 1) - f j = (y.1 s - x.1 s) * (c.time (j + 1) - c.time j) := by
-        right
-        simp only [f, scheduledCoord, dite_eq_right ha, dite_eq_right hb]
+    intro j hj
+    simp only [f, scheduledCoord, dite_eq_left ha]
+    rcases sides j hj (hl i) with ⟨hu, hv⟩ | ⟨hu, hv⟩
+    · left
+      rw [max_eq_right (sub_nonpos.mpr hv), max_eq_right (sub_nonpos.mpr hu), sub_self]
+    · right
+      rw [max_eq_left (sub_nonneg.mpr hv), max_eq_left (sub_nonneg.mpr hu)]
+      ring
+  · rename_i ha
+    split
+    · rename_i hb
+      let i : Enters x y := ⟨s, hb⟩
+      rw [energy (y.1 s / (1 - q.enter i))]
+      · rw [hb.2]
         ring
-      rw [show coordEnergy p c s = _ by exact coord_energy_from_slope c f _ hstep, h0, h1]
+      intro j hj
+      simp only [f, scheduledCoord, dite_eq_right ha, dite_eq_left hb]
+      rcases sides j hj (hr i) with ⟨hu, hv⟩ | ⟨hu, hv⟩
+      · right
+        rw [max_eq_left (sub_nonneg.mpr hv), max_eq_left (sub_nonneg.mpr hu)]
+        ring
+      · left
+        rw [max_eq_right (sub_nonpos.mpr hv), max_eq_right (sub_nonpos.mpr hu), sub_self]
+    · rename_i hb
+      rw [energy (y.1 s - x.1 s)]
+      · exact (pow_two _).symm.trans (sub_sq_comm _ _)
+      intro j _
+      right
+      simp only [f, scheduledCoord, dite_eq_right ha, dite_eq_right hb]
       ring
 
 
 private theorem sum_over_subtype {ι : Type*} [Fintype ι] (P : ι → Prop) [DecidablePred P]
     (f : Subtype P → ℝ) :
     ∑ i : Subtype P, f i = ∑ i : ι, if h : P i then f ⟨i, h⟩ else 0 := by
-  classical
-  let g (i : ι) := if h : P i then f ⟨i, h⟩ else 0
-  let e : Subtype P ↪ ι := Function.Embedding.subtype P
-  have he : (Finset.univ : Finset (Subtype P)).map e = Finset.univ.filter P := by
-    ext i
-    constructor
-    · intro hi
-      obtain ⟨j, _, rfl⟩ := Finset.mem_map.mp hi
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, j.2⟩
-    · intro hi
-      have hp := (Finset.mem_filter.mp hi).2
-      exact Finset.mem_map.mpr ⟨⟨i, hp⟩, Finset.mem_univ _, rfl⟩
-  change _ = ∑ i : ι, g i
-  calc
-    ∑ i : Subtype P, f i = ∑ i ∈ (Finset.univ : Finset (Subtype P)).map e, g i := by
-      rw [Finset.sum_map]
-      apply Finset.sum_congr rfl
-      intro i _
-      simp [e, g, i.2]
-    _ = _ := by
-      rw [he, Finset.sum_filter]
-      apply Finset.sum_congr rfl
-      intro i _
-      by_cases hi : P i <;> simp [g, hi]
+  refine Fintype.sum_of_injective Subtype.val Subtype.val_injective _ _ ?_ ?_
+  · exact fun i hi => dite_eq_right fun h => hi ⟨⟨i, h⟩, rfl⟩
+  · intro i
+    rw [dite_eq_left i.property]
 
 private noncomputable def oddsWeights {n : ℕ} (x y : TreeSpace n) :
     Leaves x y ⊕ Enters x y → ℝ :=
   Sum.elim (fun i => (x.1 i.1) ^ 2) (fun j => (y.1 j.1) ^ 2)
+
+private theorem div_eq_add_odds (a : ℝ) {t : ℝ} (ht : 0 < t) :
+    a / t = a + a * ((1 - t) / t) := by
+  field_simp
+  ring
 
 private theorem scheduleEnergy_eq_cost {n : ℕ} {x y : TreeSpace n} (q : Schedule x y) :
     scheduleEnergy q = (∑ s : Split n, (x.1 s - y.1 s) ^ 2) +
@@ -899,19 +870,12 @@ private theorem scheduleEnergy_eq_cost {n : ℕ} {x y : TreeSpace n} (q : Schedu
   · have hb : ¬ (0 < y.1 s ∧ x.1 s = 0) := by simp [ha.2]
     have hd : (x.1 s - y.1 s) ^ 2 = x.1 s ^ 2 := by rw [ha.2, sub_zero]
     rw [dite_eq_left ha, dite_eq_left ha, dite_eq_right hb, hd, add_zero]
-    let t := q.leave ⟨s, ha⟩
-    have hp : t ≠ 0 := (q.leave_pos ⟨s, ha⟩).ne'
-    change x.1 s ^ 2 / t = x.1 s ^ 2 + x.1 s ^ 2 * ((1 - t) / t)
-    field_simp
-    ring
+    exact div_eq_add_odds _ (q.leave_pos _)
   · by_cases hb : 0 < y.1 s ∧ x.1 s = 0
     · have hd : (x.1 s - y.1 s) ^ 2 = y.1 s ^ 2 := by rw [hb.2, zero_sub, neg_sq]
       rw [dite_eq_right ha, dite_eq_right ha, dite_eq_left hb, dite_eq_left hb, hd, zero_add]
-      let t := q.enter ⟨s, hb⟩
-      have hp : 1 - t ≠ 0 := (sub_pos.mpr (q.enter_lt ⟨s, hb⟩)).ne'
-      change y.1 s ^ 2 / (1 - t) = y.1 s ^ 2 + y.1 s ^ 2 * (t / (1 - t))
-      field_simp
-      ring
+      simpa only [sub_sub_cancel] using
+        div_eq_add_odds (y.1 s ^ 2) (sub_pos.mpr (q.enter_lt ⟨s, hb⟩))
     · simp only [dite_eq_right ha, dite_eq_right hb, add_zero]
 
 private theorem scheduleEnergy_nonneg {n : ℕ} {x y : TreeSpace n} (q : Schedule x y) :
@@ -1055,12 +1019,7 @@ private theorem derivative_variedTerm {n : ℕ} {x y : TreeSpace n}
       (2 * (x.1 s - y.1 s + x.1 s * ((1 - t) / t))) (x.1 s)
     have hd : HasDerivAt (fun u : ℝ => u ^ 2) (2 * x.1 s) (x.1 s) := by
       simpa using (hasDerivAt_id (x.1 s)).fun_pow 2
-    have hEq : 2 * (x.1 s - y.1 s + x.1 s * ((1 - t) / t)) = (2 * x.1 s) / t := by
-      have hd : t ≠ 0 := (q.leave_pos ⟨s, h⟩).ne'
-      rw [h.2, sub_zero]
-      field_simp
-      ring
-    rw [hEq]
+    rw [h.2, sub_zero, ← div_eq_add_odds _ (q.leave_pos ⟨s, h⟩), ← mul_div_assoc]
     exact hd.div_const t
   · simp only [dite_eq_right h, add_zero]
     simpa using ((hasDerivAt_id (x.1 s)).sub_const (y.1 s)).fun_pow 2
@@ -1210,13 +1169,9 @@ private theorem sample_load_balance {n r : ℕ} (μ : TreeSpace n) (sample : Fin
       by_cases hbad : ∃ a ∈ meanSplits μ, ¬ Compatible a s
       · obtain ⟨a, ha, hac⟩ := hbad
         have ha' : 0 < μ.1 a := (Finset.mem_filter.mp ha).2
-        have hx : μ.1 s = 0 := le_antisymm
-          (le_of_not_gt fun hh => hac (μ.2.2.2 a s ha' hh)) (μ.2.1 s)
-        have hy : T.1 a = 0 := le_antisymm
-          (le_of_not_gt fun hh => hac (T.2.2.2 a s hh hp)) (T.2.1 a)
-        have hv : 0 < T.1 s ∧ μ.1 s = 0 := ⟨hp, hx⟩
+        have hv : 0 < T.1 s ∧ μ.1 s = 0 := ⟨hp, zero_of_incompatible ha' hac⟩
         have hn : ∃ a' : Leaves μ T, IncompatiblePair a' (⟨s, hv⟩ : Enters μ T) :=
-          ⟨⟨a, ha', hy⟩, hac⟩
+          ⟨⟨a, ha', zero_of_incompatible hp fun h => hac h.symm⟩, hac⟩
         have hbad' : ∃ a ∈ meanSplits μ, ¬ Compatible a s := ⟨a, ha, hac⟩
         simp [dite_eq_left hv, hn, hsamp, hbad', T]
       · by_cases hv : 0 < T.1 s ∧ μ.1 s = 0

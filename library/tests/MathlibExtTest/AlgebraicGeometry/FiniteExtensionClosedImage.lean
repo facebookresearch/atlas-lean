@@ -20,9 +20,6 @@ noncomputable section
 
 variable (K E : Type) [Field K] [Field E] [Algebra K E] [FiniteDimensional K E]
 
-local instance : LocallyOfFiniteType (Over.mk (𝟙 (Spec (.of K)))).hom :=
-  inferInstanceAs (LocallyOfFiniteType (𝟙 (Spec (.of K))))
-
 private def toBase : ExtensionPoint (K := K) (E := E) (Over.mk (𝟙 (Spec (.of K)))) :=
   Over.homMk (fieldPoint (K := K) (E := E)).hom (Category.comp_id _)
 

@@ -304,13 +304,14 @@ private theorem exists_of_mem_intModel {w : WallpaperType} {g : AffineGroup 2}
   refine ⟨A, hA, i, j, ?_⟩
   rw [cocycle_eq, halfVec_add]
 
+/-- The integer vector `(p, q)` satisfies `(p, q) + M (p, q) = 0`. -/
+private abbrev AddMulEqZero (M : Matrix (Fin 2) (Fin 2) ℤ) (p q : ℤ) : Prop :=
+  p + (M 0 0 * p + M 0 1 * q) = 0 ∧ q + (M 1 0 * p + M 1 1 * q) = 0
+
 /-- When an integral affine map with half-integer translation part is an involution. -/
 private theorem affOfInt_mul_self_eq_one {A : GL (Fin 2) ℤ} {p q : ℤ} :
-    affOfInt A (halfVec p q) * affOfInt A (halfVec p q) = 1 ↔ A * A = 1 ∧
-      (p + ((A : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * p +
-          (A : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * q) = 0 ∧
-        q + ((A : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * p +
-          (A : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * q) = 0) := by
+    affOfInt A (halfVec p q) * affOfInt A (halfVec p q) = 1 ↔
+      A * A = 1 ∧ AddMulEqZero A p q := by
   rw [affOfInt_mul, intLinear_halfVec, halfVec_add, ← affOfInt_one_zero]
   constructor
   · intro h
@@ -335,17 +336,9 @@ private theorem hasLinear_intModel_iff (w : WallpaperType) (k : Fin 4) :
     rw [linear_affOfInt, linPred_intLinear] at hQ
     exact ⟨A, hA, hQ⟩
   · rintro ⟨M, hM, hQ⟩
-    obtain ⟨N, hN, hMN⟩ := w.pointGroupClass.exists_mul_eq_one M hM
-    obtain ⟨N', -, hNN'⟩ := w.pointGroupClass.exists_mul_eq_one N hN
-    have hN' : N' = M := by
-      calc N' = M * N * N' := by rw [hMN, one_mul]
-        _ = M := by rw [mul_assoc, hNN', mul_one]
-    subst hN'
-    let A : GL (Fin 2) ℤ := ⟨N', N, hMN, hNN'⟩
-    refine ⟨affOfInt A (halfVec ((w.glideAt A).1 + 2 * 0) ((w.glideAt A).2 + 2 * 0)),
-      affOfInt_halfVec_mem w hM 0 0, ?_⟩
-    rw [linear_affOfInt, linPred_intLinear]
-    exact hQ
+    obtain ⟨N, -, hMN⟩ := w.pointGroupClass.exists_mul_eq_one M hM
+    let A : GL (Fin 2) ℤ := ⟨M, N, hMN, mul_eq_one_comm.1 hMN⟩
+    exact ⟨_, affOfInt_halfVec_mem w (A := A) hM 0 0, (linPred_intLinear k A).2 hQ⟩
 
 /-- The point-group signature of a class: which of the four linear predicates it realizes. -/
 private def _root_.MathlibExt.Geometry.Wallpaper.PointGroupClass.sig (c : PointGroupClass) :
@@ -366,25 +359,17 @@ private theorem sig_eq_of_affConj {w w' : WallpaperType} (h : AffConj w.intModel
 /-- A criterion for `HasTrueRefl` on an integral model. -/
 private theorem hasTrueRefl_of (w : WallpaperType) (M : Matrix (Fin 2) (Fin 2) ℤ)
     (hM : M ∈ w.pointGroupClass.elements) (h2 : M ^ 2 = 1) (h1 : M ≠ 1) (hn : M ≠ -1) (i j : ℤ)
-    (h : ((w.glideAt M).1 + 2 * i) + (M 0 0 * ((w.glideAt M).1 + 2 * i) +
-        M 0 1 * ((w.glideAt M).2 + 2 * j)) = 0 ∧
-      ((w.glideAt M).2 + 2 * j) + (M 1 0 * ((w.glideAt M).1 + 2 * i) +
-        M 1 1 * ((w.glideAt M).2 + 2 * j)) = 0) :
+    (h : AddMulEqZero M ((w.glideAt M).1 + 2 * i) ((w.glideAt M).2 + 2 * j)) :
     HasTrueRefl w.intModel := by
   obtain ⟨A, rfl⟩ := exists_gl_of_sq_eq_one h2
-  refine ⟨_, affOfInt_halfVec_mem w hM i j, ?_, ?_⟩
-  · rw [linear_affOfInt, isRefl_intLinear_iff]
-    exact ⟨h2, h1, hn⟩
-  · rw [affOfInt_mul_self_eq_one]
-    exact ⟨Units.ext (by rw [Units.val_mul, Units.val_one, ← sq]; exact h2), h⟩
+  exact ⟨_, affOfInt_halfVec_mem w hM i j, (isRefl_intLinear_iff A).2 ⟨h2, h1, hn⟩,
+    affOfInt_mul_self_eq_one.2 ⟨Units.ext (by rwa [Units.val_mul, Units.val_one, ← sq]), h⟩⟩
 
 /-- A criterion for the failure of `HasTrueRefl` on an integral model. -/
 private theorem not_hasTrueRefl_of (w : WallpaperType) (L : List (Matrix (Fin 2) (Fin 2) ℤ))
     (hL : ∀ M ∈ w.pointGroupClass.elements, M ^ 2 = 1 → M ≠ 1 → M ≠ -1 → M ∈ L)
-    (h : ∀ M ∈ L, ∀ i j : ℤ, ¬(((w.glideAt M).1 + 2 * i) + (M 0 0 * ((w.glideAt M).1 + 2 * i) +
-        M 0 1 * ((w.glideAt M).2 + 2 * j)) = 0 ∧
-      ((w.glideAt M).2 + 2 * j) + (M 1 0 * ((w.glideAt M).1 + 2 * i) +
-        M 1 1 * ((w.glideAt M).2 + 2 * j)) = 0)) :
+    (h : ∀ M ∈ L, ∀ i j : ℤ,
+      ¬AddMulEqZero M ((w.glideAt M).1 + 2 * i) ((w.glideAt M).2 + 2 * j)) :
     ¬HasTrueRefl w.intModel := by
   rintro ⟨g, hg, hr, hsq⟩
   obtain ⟨A, hA, i, j, rfl⟩ := exists_of_mem_intModel hg
@@ -395,20 +380,14 @@ private theorem not_hasTrueRefl_of (w : WallpaperType) (L : List (Matrix (Fin 2)
 /-- A criterion for `HasGlideOnlyRefl` on an integral model. -/
 private theorem hasGlideOnlyRefl_of (w : WallpaperType) (M : Matrix (Fin 2) (Fin 2) ℤ)
     (hM : M ∈ w.pointGroupClass.elements) (h2 : M ^ 2 = 1) (h1 : M ≠ 1) (hn : M ≠ -1)
-    (h : ∀ i j : ℤ, ¬(((w.glideAt M).1 + 2 * i) + (M 0 0 * ((w.glideAt M).1 + 2 * i) +
-        M 0 1 * ((w.glideAt M).2 + 2 * j)) = 0 ∧
-      ((w.glideAt M).2 + 2 * j) + (M 1 0 * ((w.glideAt M).1 + 2 * i) +
-        M 1 1 * ((w.glideAt M).2 + 2 * j)) = 0)) :
+    (h : ∀ i j : ℤ, ¬AddMulEqZero M ((w.glideAt M).1 + 2 * i) ((w.glideAt M).2 + 2 * j)) :
     HasGlideOnlyRefl w.intModel := by
   obtain ⟨A, rfl⟩ := exists_gl_of_sq_eq_one h2
-  refine ⟨_, affOfInt_halfVec_mem w hM 0 0, ?_, fun g hg hlin hsq ↦ ?_⟩
-  · rw [linear_affOfInt, isRefl_intLinear_iff]
-    exact ⟨h2, h1, hn⟩
-  · obtain ⟨B, -, i, j, rfl⟩ := exists_of_mem_intModel hg
-    rw [linear_affOfInt, linear_affOfInt] at hlin
-    obtain rfl : B = A := intLinearHom_injective hlin
-    rw [affOfInt_mul_self_eq_one] at hsq
-    exact h i j hsq.2
+  refine ⟨_, affOfInt_halfVec_mem w hM 0 0, (isRefl_intLinear_iff A).2 ⟨h2, h1, hn⟩,
+    fun g hg hlin hsq ↦ ?_⟩
+  obtain ⟨B, -, i, j, rfl⟩ := exists_of_mem_intModel hg
+  obtain rfl : B = A := intLinearHom_injective hlin
+  exact h i j (affOfInt_mul_self_eq_one.1 hsq).2
 
 /-- A split integral model has no glide-only reflection. -/
 private theorem not_hasGlideOnlyRefl_of (w : WallpaperType) (hw : w.glide = (0, 0)) :
@@ -432,19 +411,18 @@ private theorem hasPrimitiveRefl_of (w : WallpaperType) (M : Matrix (Fin 2) (Fin
     (he : Even (1 + M 0 0) ∧ Even (M 0 1) ∧ Even (M 1 0) ∧ Even (1 + M 1 1)) :
     HasPrimitiveRefl w.intModel := by
   obtain ⟨A, rfl⟩ := exists_gl_of_sq_eq_one h2
-  refine ⟨_, affOfInt_halfVec_mem w hM 0 0, ?_, fun v hv ↦ ?_⟩
-  · rw [linear_affOfInt, isRefl_intLinear_iff]
-    exact ⟨h2, h1, hn⟩
-  · rw [constVAdd_mem_intModel_iff] at hv
-    obtain ⟨a, b, rfl⟩ := eq_halfVec_of_mem hv
-    obtain ⟨⟨r₁, hr₁⟩, ⟨r₂, hr₂⟩, ⟨r₃, hr₃⟩, ⟨r₄, hr₄⟩⟩ := he
-    refine ⟨halfVec (2 * (r₁ * a + r₂ * b)) (2 * (r₃ * a + r₄ * b)), ?_, ?_⟩
-    · rw [constVAdd_mem_intModel_iff]
-      exact halfVec_mem_intLattice (even_two_mul _) (even_two_mul _)
-    · rw [linear_affOfInt, intLinear_halfVec, halfVec_add, halfVec_add, halfVec_inj]
-      constructor
-      · linear_combination (2 * a) * hr₁ + (2 * b) * hr₂
-      · linear_combination (2 * a) * hr₃ + (2 * b) * hr₄
+  refine ⟨_, affOfInt_halfVec_mem w hM 0 0, (isRefl_intLinear_iff A).2 ⟨h2, h1, hn⟩,
+    fun v hv ↦ ?_⟩
+  rw [constVAdd_mem_intModel_iff] at hv
+  obtain ⟨a, b, rfl⟩ := eq_halfVec_of_mem hv
+  obtain ⟨⟨r₁, hr₁⟩, ⟨r₂, hr₂⟩, ⟨r₃, hr₃⟩, ⟨r₄, hr₄⟩⟩ := he
+  refine ⟨halfVec (2 * (r₁ * a + r₂ * b)) (2 * (r₃ * a + r₄ * b)), ?_, ?_⟩
+  · rw [constVAdd_mem_intModel_iff]
+    exact halfVec_mem_intLattice (even_two_mul _) (even_two_mul _)
+  · rw [linear_affOfInt, intLinear_halfVec, halfVec_add, halfVec_add, halfVec_inj]
+    constructor
+    · linear_combination (2 * a) * hr₁ + (2 * b) * hr₂
+    · linear_combination (2 * a) * hr₃ + (2 * b) * hr₄
 
 /-- A criterion for the failure of `HasPrimitiveRefl` on an integral model. -/
 private theorem not_hasPrimitiveRefl_of (w : WallpaperType)
@@ -462,32 +440,18 @@ private theorem not_hasPrimitiveRefl_of (w : WallpaperType)
   rw [linear_affOfInt, intLinear_halfVec, halfVec_add, halfVec_add, halfVec_inj] at huv
   exact h _ hA hr.1 hr.2.1 hr.2.2 ⟨⟨a, by omega⟩, ⟨b, by omega⟩⟩
 
-/-- The integer vectors `(a, b)` with `3 ∣ a + b`. -/
-private def triLattice : AddSubgroup (E 2) where
-  carrier := {v | v ∈ intLattice ∧ ∃ k : ℤ, v 0 + v 1 = 3 * k}
-  add_mem' := by
-    rintro v w ⟨hv, k, hk⟩ ⟨hw, l, hl⟩
-    refine ⟨add_mem hv hw, k + l, ?_⟩
-    simp only [PiLp.add_apply]
-    push_cast
-    linarith
-  zero_mem' := ⟨zero_mem _, 0, by simp⟩
-  neg_mem' := by
-    rintro v ⟨hv, k, hk⟩
-    refine ⟨neg_mem hv, -k, ?_⟩
-    simp only [PiLp.neg_apply]
-    push_cast
-    linarith
+/-- The vectors `(x, y)` of the plane for which `x + y` is an integer multiple of `3`. -/
+private def triLattice : AddSubgroup (E 2) :=
+  (AddSubgroup.zmultiples (3 : ℝ)).comap
+    ((EuclideanSpace.proj 0 + EuclideanSpace.proj 1 : E 2 →L[ℝ] ℝ) : E 2 →+ ℝ)
 
-/-- `(x, y)` lies in `triLattice` when `3 ∣ x + y`. -/
-private theorem halfVec_two_mul_mem_triLattice {x y : ℤ} (h : 3 ∣ x + y) :
-    halfVec (2 * x) (2 * y) ∈ triLattice := by
-  obtain ⟨k, hk⟩ := h
-  refine ⟨halfVec_mem_intLattice (even_two_mul _) (even_two_mul _), k, ?_⟩
-  rw [halfVec_apply_zero, halfVec_apply_one]
-  have : ((x + y : ℤ) : ℝ) = ((3 * k : ℤ) : ℝ) := by rw [hk]
-  push_cast at this ⊢
-  linarith
+/-- `(p / 2, q / 2)` lies in `triLattice` exactly when `6 ∣ p + q`. -/
+private theorem halfVec_mem_triLattice {p q : ℤ} : halfVec p q ∈ triLattice ↔ 6 ∣ p + q := by
+  have h (k : ℤ) : (k : ℝ) * 3 = (p : ℝ) / 2 + (q : ℝ) / 2 ↔ p + q = 6 * k := by
+    rw [← @Int.cast_inj ℝ]
+    push_cast
+    constructor <;> intro h <;> linarith
+  exact exists_congr fun k ↦ by rw [← h k, ← zsmul_eq_mul]; rfl
 
 /-- A criterion for `HasProperCoinvariantSubgroup` on an integral model. -/
 private theorem hasProperCoinvariantSubgroup_of (w : WallpaperType)
@@ -498,25 +462,11 @@ private theorem hasProperCoinvariantSubgroup_of (w : WallpaperType)
     rw [constVAdd_mem_intModel_iff] at hv
     obtain ⟨a, b, rfl⟩ := eq_halfVec_of_mem hv
     obtain ⟨⟨k, hk⟩, ⟨l, hl⟩⟩ := h _ hA
-    rw [linear_affOfInt, intLinear_halfVec, halfVec_sub]
-    have e : halfVec ((A : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * (2 * a) +
-        (A : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * (2 * b) - 2 * a)
-        ((A : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * (2 * a) +
-        (A : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * (2 * b) - 2 * b) =
-        halfVec (2 * ((A : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * a +
-          (A : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * b - a))
-        (2 * ((A : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * a +
-          (A : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * b - b)) := by
-      rw [halfVec_inj]
-      constructor <;> ring
-    rw [e]
-    exact halfVec_two_mul_mem_triLattice ⟨k * a + l * b, by linear_combination a * hk + b * hl⟩
+    rw [linear_affOfInt, intLinear_halfVec, halfVec_sub, halfVec_mem_triLattice]
+    exact ⟨k * a + l * b, by linear_combination 2 * a * hk + 2 * b * hl⟩
   · rw [constVAdd_mem_intModel_iff]
     exact halfVec_mem_intLattice even_two ⟨0, rfl⟩
-  · rintro ⟨-, k, hk⟩
-    rw [halfVec_apply_zero, halfVec_apply_one] at hk
-    have : ((1 : ℤ) : ℝ) = ((3 * k : ℤ) : ℝ) := by push_cast at hk ⊢; linarith
-    have h1 : (1 : ℤ) = 3 * k := by exact_mod_cast this
+  · rw [halfVec_mem_triLattice]
     omega
 
 /-- An integral model containing `[[0, -1], [-1, 0]]` and `[[0, -1], [1, -1]]` has no proper
@@ -528,38 +478,18 @@ private theorem not_hasProperCoinvariantSubgroup_of (w : WallpaperType) {A B : G
     (hBm : (B : Matrix (Fin 2) (Fin 2) ℤ) ∈ w.pointGroupClass.elements) :
     ¬HasProperCoinvariantSubgroup w.intModel := by
   rintro ⟨K, hK, v, hv, hvK⟩
-  have mem : ∀ C : GL (Fin 2) ℤ, (C : Matrix (Fin 2) (Fin 2) ℤ) ∈ w.pointGroupClass.elements →
-      ∀ a b : ℤ, intLinear C (halfVec (2 * a) (2 * b)) - halfVec (2 * a) (2 * b) ∈ K := by
-    intro C hC a b
-    have := hK _ (affOfInt_halfVec_mem w hC 0 0) (halfVec (2 * a) (2 * b)) (by
-      rw [constVAdd_mem_intModel_iff]
-      exact halfVec_mem_intLattice (even_two_mul _) (even_two_mul _))
-    rwa [linear_affOfInt] at this
-  have e2 : halfVec 0 2 ∈ K := by
-    have := sub_mem (mem A hAm 1 0) (mem B hBm 0 1)
-    convert this using 1
-    rw [intLinear_halfVec, intLinear_halfVec, hA, hB, halfVec_sub, halfVec_sub, halfVec_sub,
-      halfVec_inj]
-    norm_num
-  have e1' : halfVec (-2) 0 ∈ K := by
-    have := add_mem (mem A hAm 1 0) e2
-    convert this using 1
-    rw [intLinear_halfVec, hA, halfVec_sub, halfVec_add, halfVec_inj]
-    norm_num
-  have e1 : halfVec 2 0 ∈ K := by
-    have := neg_mem e1'
-    rwa [show -halfVec (-2) 0 = halfVec 2 0 by
-      rw [neg_eq_iff_add_eq_zero, halfVec_add, halfVec_eq_zero_iff]
-      norm_num] at this
   rw [constVAdd_mem_intModel_iff] at hv
   obtain ⟨a, b, rfl⟩ := eq_halfVec_of_mem hv
+  have mem (x y : ℤ) := (constVAdd_mem_intModel_iff w _).2
+    (halfVec_mem_intLattice (even_two_mul x) (even_two_mul y))
+  -- `(a, b) = (A x - x) + (B y - y)` with `x = (b - 2 a, 0)` and `y = (0, a - b)`.
+  have := add_mem (hK _ (affOfInt_halfVec_mem w hAm 0 0) _ (mem (b - 2 * a) 0))
+    (hK _ (affOfInt_halfVec_mem w hBm 0 0) _ (mem 0 (a - b)))
   refine hvK ?_
-  have : halfVec (2 * a) (2 * b) = a • halfVec 2 0 + b • halfVec 0 2 := by
-    refine PiLp.ext (Fin.forall_fin_two.2 ⟨?_, ?_⟩) <;>
-      simp only [PiLp.add_apply, PiLp.smul_apply, zsmul_eq_mul, halfVec_apply_zero,
-        halfVec_apply_one] <;> push_cast <;> ring
-  rw [this]
-  exact add_mem (zsmul_mem e1 a) (zsmul_mem e2 b)
+  convert this using 1
+  rw [linear_affOfInt, linear_affOfInt, intLinear_halfVec, intLinear_halfVec, hA, hB, halfVec_sub,
+    halfVec_sub, halfVec_add, halfVec_inj]
+  constructor <;> simp <;> ring
 
 end WallpaperType
 
@@ -606,16 +536,18 @@ theorem WallpaperType.eq_of_affConj_intModel {w w' : WallpaperType}
     intro M hM i j
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hM
     subst hM
-    norm_num [glideAt, glide]
+    norm_num [AddMulEqZero, glideAt, glide]
     omega)
   have f5pgg := not_hasTrueRefl_of pgg [!![1, 0; 0, -1], !![-1, 0; 0, 1]] (by decide +kernel) (by
     intro M hM i j
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hM
-    rcases hM with rfl | rfl <;> norm_num [glideAt, glide] <;> omega)
+    rcases hM with rfl | rfl <;> norm_num [AddMulEqZero, glideAt, glide] <;> omega)
   have t6pmg := hasGlideOnlyRefl_of pmg !![1, 0; 0, -1] (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by intro i j; norm_num [glideAt, glide]; omega)
+    (by decide +kernel) (by decide +kernel)
+    (by intro i j; norm_num [AddMulEqZero, glideAt, glide]; omega)
   have t6p4g := hasGlideOnlyRefl_of p4g !![1, 0; 0, -1] (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by intro i j; norm_num [glideAt, glide]; omega)
+    (by decide +kernel) (by decide +kernel)
+    (by intro i j; norm_num [AddMulEqZero, glideAt, glide]; omega)
   have f6pmm := not_hasGlideOnlyRefl_of pmm rfl
   have f6cmm := not_hasGlideOnlyRefl_of cmm rfl
   have f6p4m := not_hasGlideOnlyRefl_of p4m rfl

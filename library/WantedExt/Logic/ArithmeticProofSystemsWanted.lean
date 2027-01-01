@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Logic.ArithmeticProofSystemsPfProvesIffPolyEq
 public import CSLibExt.Logics.ArithmeticProofSystems
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Algebra.Polynomial.Eval.Defs
@@ -46,18 +47,6 @@ lines is an equation between circuits and $F = G$ is its last line.
 namespace Cslib.Logic.ArithmeticProofSystems
 
 universe u v
-
-/-- **Soundness and completeness of $\mathbb P_f(\mathbb F)$.** For every field $\mathbb F$, every
-type $V$ of variables and all formulas $F, G$ over $\mathbb F$ with variables in $V$,
-$\mathbb P_f(\mathbb F)$ proves $F = G$ if and only if $\widehat F = \widehat G$.
-
-Source: Pavel Hrubeš and Iddo Tzameret, "Short Proofs for the Determinant Identities",
-*SIAM Journal on Computing*, 2015 (conference version STOC 2012),
-https://doi.org/10.1137/130917788; numbering as in arXiv:1112.6265v2 (Section 1.1,
-Proposition 1). -/
-public theorem_wanted pfProves_iff_poly_eq {𝔽 : Type u} [Field 𝔽] {V : Type v}
-    (F G : PreCircuit 𝔽 V) (hF : F.IsFormula) (hG : G.IsFormula) :
-    PfProves F G ↔ F.poly = G.poly
 
 /-- **Soundness and completeness of $\mathbb P_c(\mathbb F)$.** For every field $\mathbb F$, every
 type $V$ of variables and all circuits $F, G$ over $\mathbb F$ with variables in $V$,

@@ -210,9 +210,8 @@ $r$. Then the interval $(-\varepsilon, \varepsilon)$ is contained in the interio
 This is the form of hypothesis used to identify a distribution from its moment generating
 function on such an interval. -/
 theorem Ioo_subset_interior_integrableExpSet_gammaMeasure {a r ε : ℝ}
-    (ha : 0 < a) (hr : 0 < r) (hε : 0 < ε) (hεr : ε < r) :
+    (ha : 0 < a) (hr : 0 < r) (hεr : ε < r) :
     Ioo (-ε) ε ⊆ interior (integrableExpSet id (gammaMeasure a r)) := by
-  have _ : 0 < ε := hε
   have hIio := isOpen_Iio.subset_interior_iff.mpr
     (Iio_subset_integrableExpSet_gammaMeasure ha hr (r := r))
   intro t ht

@@ -12,7 +12,6 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.GaussianBetaEnsemble
 public import MathlibExt.Probability.LDPSpeed
 public import MathlibExt.Probability.SampleEmpiricalMeasure
-public import MathlibExt.Probability.Distributions.Semicircle
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 
@@ -78,12 +77,5 @@ theorem_wanted benArousGuionnet_ldp {β : ℝ} (hβ : 0 < β)
         (fun N => (betaEnsemble β hβ N).map (spectralEmpiricalMeasure N))
         (benArousGuionnetRate β) ∧
       IsGoodRateFunction (benArousGuionnetRate β)
-
-/-- **The semicircle law is the unique zero of the Ben Arous–Guionnet rate function** (Guionnet,
-*Probability Surveys* 1 (2004), Theorem 3.1(1e); Anderson, Guionnet and Zeitouni (manuscript
-numbering), Lemma 2.6.2(e)).
-For `β > 0`, `I_β(μ) = 0` if and only if `μ` is the semicircle law on `[-2, 2]`. -/
-theorem_wanted benArousGuionnetRate_eq_zero_iff {β : ℝ} (hβ : 0 < β) (μ : ProbabilityMeasure ℝ) :
-    benArousGuionnetRate β μ = 0 ↔ (μ : Measure ℝ) = ProbabilityTheory.semicircleReal
 
 end MathlibExt.Probability.BenArousGuionnetWanted

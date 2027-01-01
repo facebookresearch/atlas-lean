@@ -18,3 +18,4 @@ Formal multilinear series and their radius of convergence, analytic maps between
 - [Taylor expansion on the ball of convergence](taylor-expansion-on-the-ball-of-convergence/README.md)
 - [Uniqueness of analytic continuation](uniqueness-of-analytic-continuation/README.md)
 - [Termwise derivatives of real power series](real-termwise-derivatives/README.md)
+- [Two-sided power bounds at finite analytic order](two-sided-power-bounds-at-finite-analytic-order.md)

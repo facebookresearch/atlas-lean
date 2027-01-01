@@ -43,8 +43,8 @@ into disjoint subsets `R₁, R₂, …, Rₘ` such that, if `p(Rᵢ) = ∑_{r �
 of `p(Rᵢ) · p(Rⱼ) · d(i, j)` is at most `K`?
 
 This is EXPECTED RETRIEVAL COST (`MetaMathlibExt.Complexity.NPComplete.ExpectedRetrievalCost`)
-with the number of sectors a constant `m` of the problem rather than part of the instance; one
-`theorem_wanted` states NP-completeness for every fixed `m ≥ 2`. The allocation (a surjective map
+with the number of sectors a constant `m` of the problem rather than part of the instance. The
+`theorem_wanted` asks for NP-hardness for every fixed `m ≥ 2`. The allocation (a surjective map
 `f : R → Fin m`, `Rᵢ = f⁻¹(i)`, so every block of the partition is nonempty) and its cost
 (`retrievalCost`) are the parent's.
 
@@ -67,15 +67,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The remaining NP-hardness statement asks for a polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`). The membership proof is
+in `CSLibExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectorsMemNP`.
 -/
-
-/-- **EXPECTED RETRIEVAL COST with a fixed number `m ≥ 2` of sectors belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted expectedRetrievalCostFixedSectors_mem_NP (m : ℕ) (_hm : 2 ≤ m) :
-    expectedRetrievalCostFixedSectorsDec m ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to EXPECTED RETRIEVAL COST with a fixed number `m ≥ 2` of sectors.** The
 reduction is polynomial-time and preserves the decision on every bit string.

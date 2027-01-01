@@ -15,3 +15,4 @@ The order of the extrema is part of the definition. Both the center and the dire
 ## Sources
 
 - OpenAI, [closed finite-codimensional subspaces and the two extrema](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/ForestSpace/Moduli.lean#L15-L50), [explicit comparison constants for an equivalent norm](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/ForestSpace/Moduli.lean#L54-L63).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

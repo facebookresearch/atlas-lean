@@ -20,6 +20,9 @@ public import CSLibExt.Crypto.Signatures.ECDSA
 * Key generation and verification are those the statement of `ecdsa` fixes.
 * With random nonces, signing never returns the failure `none`, and when every nonce gives a
   signature, signing is the nonce law mapped through the attempt.
+* Correctness: a successful attempt verifies under any field, conversion and message map; with a
+  deterministic nonce, a successful attempt verifies through the scheme, and with random nonces
+  the scheme is `SigScheme.Correct`.
 -/
 
 namespace Cslib.Crypto.Signatures.ECDSATests
@@ -108,5 +111,50 @@ example (nonces : Scalar n → M → PMF (Scalar n))
   congr 1
   ext k
   simp [hall]
+
+-- Correctness of a successful attempt needs only a prime order for `G`: no condition on the
+-- field, the conversion or the message map.
+example {K M : Type*} [Field K] [DecidableEq K] (E : WeierstrassCurve K) (G : E.toAffine.Point)
+    (n : ℕ) (hn : n.Prime) (hOrder : addOrderOf G = n) (convert : K → ℕ) (e : M → ℕ)
+    (d k : Scalar n) (message : M) (r s : ℕ)
+    (h : signAttempt E G n convert e d message k = some (r, s)) :
+    verify E G n convert e (d.val • G) message (some (r, s)) = true :=
+  verify_of_signAttempt_eq_some E G n hn hOrder convert e d message k h
+
+-- Correctness with a deterministic nonce: when the attempt returns `(r, s)`, signing outputs it
+-- and verification under `[d]G` accepts it.
+example (nonce : Scalar n → M → Scalar n) (d : Scalar n) (message : M) (r s : ℕ)
+    (h : signAttempt E G n convert e d message (nonce d message) = some (r, s)) :
+    verify E G n convert e (d.val • G) message (some (r, s)) = true :=
+  ecdsa_verify_of_mem_support_sign E n hn G hOrder cofactor hCofactor convert hConversion
+    hashlen hash e hHash keys (.inr nonce) trivial d message r s
+    (by
+      show some (r, s) ∈
+        (PMF.pure (signAttempt E G n convert e d message (nonce d message))).support
+      rw [PMF.mem_support_pure_iff, h])
+
+-- With random nonces, the correctness theorem makes the scheme correct in the sense of
+-- `SigScheme.Correct`, since signing never outputs the failure `none`.
+example (nonces : Scalar n → M → PMF (Scalar n))
+    (h : ∀ d message, ∃ k,
+      signAttempt E G n convert e d message k ≠ none ∧ k ∈ (nonces d message).support) :
+    (ecdsa E n hn G hOrder cofactor hCofactor convert hConversion hashlen hash e hHash keys
+      (.inl nonces) h).1.Correct := by
+  rintro ⟨Q, d⟩ hkp message σ hσ
+  change (Q, d) ∈ (keys.map fun d => (d.val • G, d)).support at hkp
+  obtain ⟨d', -, hd'⟩ := (PMF.mem_support_map_iff _ _ _).1 hkp
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj hd'
+  rcases σ with _ | ⟨r, s⟩
+  · exfalso
+    rw [PMF.mem_support_iff] at hσ
+    apply hσ
+    show PMF.map _ _ none = 0
+    rw [PMF.map_apply, tsum_eq_zero_iff]
+    intro k
+    split_ifs with hk
+    · exact PMF.filter_apply_eq_zero_of_notMem _ fun hS => hS hk.symm
+    · rfl
+  · exact ecdsa_verify_of_mem_support_sign E n hn G hOrder cofactor hCofactor convert hConversion
+      hashlen hash e hHash keys (.inl nonces) h d' message r s hσ
 
 end Cslib.Crypto.Signatures.ECDSATests

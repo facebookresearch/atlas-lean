@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/vector-borne-disease-models/multigroup-bailey-dietz-vector-borne-model/population-limits.md"}], "id": "af_84a0905ee972cdb2c33a6af4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MultigroupBaileyDietz.populationLimits"}}]}

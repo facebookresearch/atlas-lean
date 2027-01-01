@@ -129,20 +129,13 @@ private theorem sortedRelation_pairwise_merge
     (hright : right.Pairwise (DescendingRunSpec.SortedRelation lt)) :
     (stableOccurrenceMerge lt left right).Pairwise
       (DescendingRunSpec.SortedRelation lt) := by
-  have hleft' : left.Pairwise
-      (fun a b => stableOccurrenceLE lt a b = true) := by
-    change left.Pairwise (fun a b => lt b.value a.value = false) at hleft
-    simpa using hleft
-  have hright' : right.Pairwise
-      (fun a b => stableOccurrenceLE lt a b = true) := by
-    change right.Pairwise (fun a b => lt b.value a.value = false) at hright
-    simpa using hright
-  have hmerged := List.pairwise_merge
-    (stableOccurrenceLE_trans horder)
-    (stableOccurrenceLE_total horder) left right hleft' hright'
-  change (stableOccurrenceMerge lt left right).Pairwise
-    (fun a b => lt b.value a.value = false)
-  simpa [stableOccurrenceMerge] using hmerged
+  have hpairwise {xs : List (Occurrence alpha)} :
+      xs.Pairwise (DescendingRunSpec.SortedRelation lt) ↔
+        xs.Pairwise (fun a b => stableOccurrenceLE lt a b = true) := by
+    change xs.Pairwise (fun a b => lt b.value a.value = false) ↔ _
+    simp only [stableOccurrenceLE_eq_true]
+  exact hpairwise.mpr (List.pairwise_merge (stableOccurrenceLE_trans horder)
+    (stableOccurrenceLE_total horder) left right (hpairwise.mp hleft) (hpairwise.mp hright))
 
 private theorem pairwise_stable_merge
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt) :
@@ -157,29 +150,21 @@ private theorem pairwise_stable_merge
   | left, [], _, _, hstable => by
       simpa [stableOccurrenceMerge] using hstable
   | a :: left, b :: right, hleftSorted, hrightSorted, hstable => by
+      have ⟨hleft, hright, hcross⟩ := List.pairwise_append.mp hstable
       rw [stableOccurrenceMerge, List.cons_merge_cons]
-      by_cases hchoose : stableOccurrenceLE lt a b = true
-      · rw [if_pos hchoose]
+      split
+      · apply List.Pairwise.cons
+        · intro x hx
+          rcases List.mem_merge.mp hx with hx | hx
+          · exact List.rel_of_pairwise_cons hleft hx
+          · exact hcross a (.head _) x hx
+        · apply pairwise_stable_merge horder left (b :: right) hleftSorted.tail hrightSorted
+          exact List.pairwise_append.mpr ⟨hleft.tail, hright,
+            fun x hx => hcross x (.tail _ hx)⟩
+      · rename_i hchoose
         apply List.Pairwise.cons
         · intro x hx
-          rw [List.mem_merge] at hx
-          have hparts := List.pairwise_append.mp hstable
-          rcases hx with hx | hx
-          · exact List.rel_of_pairwise_cons hparts.1 hx
-          · exact hparts.2.2 a (by simp) x hx
-        · have hparts := List.pairwise_append.mp hstable
-          apply pairwise_stable_merge horder left (b :: right)
-          · exact hleftSorted.tail
-          · exact hrightSorted
-          · apply List.pairwise_append.mpr
-            exact ⟨hparts.1.tail, hparts.2.1,
-              fun x hx y hy => hparts.2.2 x (by simp [hx]) y hy⟩
-      · rw [if_neg hchoose]
-        apply List.Pairwise.cons
-        · intro x hx
-          rw [List.mem_merge] at hx
-          have hparts := List.pairwise_append.mp hstable
-          rcases hx with hx | hx
+          rcases List.mem_merge.mp hx with hx | hx
           · intro hequiv
             have hba : lt b.value a.value = true := by
               simpa [stableOccurrenceLE] using hchoose
@@ -191,15 +176,38 @@ private theorem pairwise_stable_merge
               · exact List.rel_of_pairwise_cons hleftSorted hx
             have hbx := horder.strict_of_strict_of_not_reverse hba hxa
             exact Bool.noConfusion (hequiv.1.symm.trans hbx)
-          · exact List.rel_of_pairwise_cons hparts.2.1 hx
-        · have hparts := List.pairwise_append.mp hstable
-          apply pairwise_stable_merge horder (a :: left) right
-          · exact hleftSorted
-          · exact hrightSorted.tail
-          · apply List.pairwise_append.mpr
-            exact ⟨hparts.1, hparts.2.1.tail,
-              fun x hx y hy => hparts.2.2 x hx y (by simp [hy])⟩
+          · exact List.rel_of_pairwise_cons hright hx
+        · apply pairwise_stable_merge horder (a :: left) right hleftSorted hrightSorted.tail
+          exact List.pairwise_append.mpr ⟨hleft, hright.tail,
+            fun x hx y hy => hcross x hx y (.tail _ hy)⟩
 termination_by left right => left.length + right.length
+
+private theorem merge_swap_neg {α : Type*} (le : α → α → Bool) (left right : List α) :
+    left.merge right le = right.merge left (fun b a => !le a b) := by
+  induction left generalizing right with
+  | nil => simp
+  | cons a left ihLeft =>
+    induction right with
+    | nil => simp
+    | cons b right ihRight =>
+      by_cases hab : le a b = true
+      · simp [hab, ihLeft]
+      · simp [hab, ihRight]
+
+private theorem merge_append_right_of_le {α : Type*} (le : α → α → Bool)
+    (left right suffix : List α) (h : ∀ a ∈ left, ∀ b ∈ suffix, le a b = true) :
+    left.merge (right ++ suffix) le = left.merge right le ++ suffix := by
+  induction left generalizing right with
+  | nil => simp
+  | cons a left ihLeft =>
+    induction right with
+    | nil =>
+      rw [List.nil_append, List.merge_right]
+      exact List.merge_of_le fun x y hx hy => h x hx y hy
+    | cons b right ihRight =>
+      by_cases hab : le a b = true
+      · simpa [hab] using ihLeft (b :: right) (List.forall_mem_cons.mp h).2
+      · simpa [hab] using ihRight
 
 /-- Dually, a right-run suffix whose entries are never strictly before any
 remaining left entry is already the final stable block.  Comparator-equivalent
@@ -213,51 +221,9 @@ theorem stableEntryMerge_append_right_block
         lt suffixEntry.key.value leftEntry.key.value = false) →
       stableEntryMerge lt left (right ++ suffix) =
         stableEntryMerge lt left right ++ suffix
-  | [], right, _ => by simp [stableEntryMerge]
-  | leftHead :: left, [], hafter => by
-      cases suffix with
-      | nil => simp [stableEntryMerge]
-      | cons suffixHead suffixTail =>
-          have hnotStrict :
-              lt suffixHead.key.value leftHead.key.value = false :=
-            hafter leftHead (by simp) suffixHead (by simp)
-          have htail :
-              ∀ leftEntry ∈ left,
-                ∀ suffixEntry ∈ suffixHead :: suffixTail,
-                  lt suffixEntry.key.value leftEntry.key.value = false := by
-            intro leftEntry hleft suffixEntry hsuffix
-            exact hafter leftEntry (by simp [hleft]) suffixEntry hsuffix
-          simp only [List.nil_append]
-          unfold stableEntryMerge
-          rw [List.cons_merge_cons]
-          have hchoose : stableEntryLE lt leftHead suffixHead = true := by
-            simp [stableEntryLE, stableOccurrenceLE, hnotStrict]
-          rw [if_pos hchoose]
-          have ih := stableEntryMerge_append_right_block lt
-            (suffixHead :: suffixTail) left [] htail
-          simpa [stableEntryMerge] using congrArg (List.cons leftHead) ih
-  | leftHead :: left, rightHead :: right, hafter => by
-      have hleft :
-          ∀ leftEntry ∈ left, ∀ suffixEntry ∈ suffix,
-            lt suffixEntry.key.value leftEntry.key.value = false := by
-        intro leftEntry hmem suffixEntry hsuffix
-        exact hafter leftEntry (by simp [hmem]) suffixEntry hsuffix
-      have hright :
-          ∀ leftEntry ∈ leftHead :: left, ∀ suffixEntry ∈ suffix,
-            lt suffixEntry.key.value leftEntry.key.value = false := hafter
-      simp only [List.cons_append]
-      unfold stableEntryMerge
-      rw [List.cons_merge_cons, List.cons_merge_cons]
-      by_cases hchoose : stableEntryLE lt leftHead rightHead = true
-      · simp only [hchoose, ↓reduceIte, List.cons_append]
-        have ih := stableEntryMerge_append_right_block lt suffix left
-          (rightHead :: right) hleft
-        simpa [stableEntryMerge] using congrArg (List.cons leftHead) ih
-      · simp only [hchoose]
-        have ih := stableEntryMerge_append_right_block lt suffix
-          (leftHead :: left) right hright
-        simpa [stableEntryMerge] using congrArg (List.cons rightHead) ih
-termination_by left right => left.length + right.length
+  | left, right, hafter =>
+      merge_append_right_of_le (stableEntryLE lt) left right suffix fun a ha b hb =>
+        (stableEntryLE_eq_true lt a b).2 (hafter a ha b hb)
 
 /-- Pure stable merge correctness.  The input stability premise is the exact
 shared occurrence predicate on the concatenated adjacent runs; the output uses
@@ -314,53 +280,13 @@ theorem stableEntryMerge_append_left_block
         lt rightEntry.key.value suffixEntry.key.value = true) →
       stableEntryMerge lt (left ++ suffix) right =
         stableEntryMerge lt left right ++ suffix
-  | [], [], _ => by simp [stableEntryMerge]
-  | [], rightHead :: right, hafter => by
-      cases suffix with
-      | nil => simp [stableEntryMerge]
-      | cons suffixHead suffixTail =>
-          have hstrict :
-              lt rightHead.key.value suffixHead.key.value = true :=
-            hafter rightHead (by simp) suffixHead (by simp)
-          have htail :
-              ∀ rightEntry ∈ right,
-                ∀ suffixEntry ∈ suffixHead :: suffixTail,
-                  lt rightEntry.key.value suffixEntry.key.value = true := by
-            intro rightEntry hright suffixEntry hsuffix
-            exact hafter rightEntry (by simp [hright]) suffixEntry hsuffix
-          simp only [List.nil_append]
-          unfold stableEntryMerge
-          rw [List.cons_merge_cons]
-          have hnot :
-              ¬stableEntryLE lt suffixHead rightHead = true := by
-            simp [stableEntryLE, stableOccurrenceLE, hstrict]
-          rw [if_neg hnot]
-          have ih := stableEntryMerge_append_left_block lt
-            (suffixHead :: suffixTail) [] right htail
-          simpa [stableEntryMerge] using congrArg (List.cons rightHead) ih
-  | leftHead :: left, [], _ => by simp [stableEntryMerge]
-  | leftHead :: left, rightHead :: right, hafter => by
-      have hleft :
-          ∀ rightEntry ∈ rightHead :: right, ∀ suffixEntry ∈ suffix,
-            lt rightEntry.key.value suffixEntry.key.value = true := hafter
-      have hright :
-          ∀ rightEntry ∈ right, ∀ suffixEntry ∈ suffix,
-            lt rightEntry.key.value suffixEntry.key.value = true := by
-        intro rightEntry hmem suffixEntry hsuffix
-        exact hafter rightEntry (by simp [hmem]) suffixEntry hsuffix
-      simp only [List.cons_append]
+  | left, right, hafter => by
       unfold stableEntryMerge
-      rw [List.cons_merge_cons, List.cons_merge_cons]
-      by_cases hchoose : stableEntryLE lt leftHead rightHead = true
-      · simp only [hchoose, ↓reduceIte, List.cons_append]
-        have ih := stableEntryMerge_append_left_block lt suffix left
-          (rightHead :: right) hleft
-        simpa [stableEntryMerge] using congrArg (List.cons leftHead) ih
-      · simp only [hchoose]
-        have ih := stableEntryMerge_append_left_block lt suffix
-          (leftHead :: left) right hright
-        simpa [stableEntryMerge] using congrArg (List.cons rightHead) ih
-termination_by left right => left.length + right.length
+      rw [merge_swap_neg (stableEntryLE lt) (left ++ suffix) right,
+        merge_swap_neg (stableEntryLE lt) left right]
+      apply merge_append_right_of_le
+      intro b hb a ha
+      simpa [stableEntryLE, stableOccurrenceLE] using hafter b hb a ha
 
 /-- One-cell form of `stableEntryMerge_append_left_block`, used by the
 ordinary backward A branch. -/

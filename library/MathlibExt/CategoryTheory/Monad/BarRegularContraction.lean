@@ -164,6 +164,34 @@ theorem eqToHom_comp_symm_eq {X Y : C} (h : X = Y) :
   simp
 
 /--
+Let `A₁ = T.obj A₀` (`hA`) and `B₁ = T.obj B₀` (`hB`), and let `P = T.map p` (`hP`) for a morphism
+`p : A₁ ⟶ B₁`. If `p` agrees with `Q : T.obj A₀ ⟶ T.obj B₀` up to the transports along `hA` and
+`hB` (`h`), then `P` agrees with `T.map Q` up to the transports along `congrArg T.obj` of `hA` and
+`hB`.
+-/
+private theorem map_comp_eqToHom_square {A₀ B₀ A₁ B₁ : C} (hA : A₁ = T.obj A₀)
+    (hB : B₁ = T.obj B₀) {p : A₁ ⟶ B₁} {P : T.obj A₁ ⟶ T.obj B₁} {Q : T.obj A₀ ⟶ T.obj B₀}
+    (hP : P = T.map p) (h : p ≫ eqToHom hB = eqToHom hA ≫ Q) :
+    P ≫ eqToHom (congrArg T.obj hB) = eqToHom (congrArg T.obj hA) ≫ T.map Q := by
+  subst hP
+  simpa only [Functor.map_comp, eqToHom_map] using congrArg T.map h
+
+/--
+Let `A₁ = T.obj A₀` (`hA`) and `B₁ = T.obj B₀` (`hB`). If `g : A₁ ⟶ B₁` agrees with `T.map f`, for
+a morphism `f : A₀ ⟶ B₀`, up to the transports along `hA` and `hB` (`h`), then the unit at `A₀`
+followed by transport to `A₁` and `g` equals `f` followed by the unit at `B₀` and transport to `B₁`.
+-/
+private theorem eta_comp_eqToHom_of_square {A₀ B₀ A₁ B₁ : C} (hA : A₁ = T.obj A₀)
+    (hB : B₁ = T.obj B₀) {f : A₀ ⟶ B₀} {g : A₁ ⟶ B₁}
+    (h : g ≫ eqToHom hB = eqToHom hA ≫ T.map f) :
+    (T.η.app A₀ ≫ eqToHom hA.symm) ≫ g = f ≫ T.η.app B₀ ≫ eqToHom hB.symm := by
+  have h_inv : eqToHom hA.symm ≫ g = T.map f ≫ eqToHom hB.symm := by
+    rw [← Category.comp_id g, ← eqToHom_comp_symm_eq hB, ← Category.assoc g, h, Category.assoc,
+      ← Category.assoc, eqToHom_symm_comp_eq, Category.id_comp]
+  rw [Category.assoc, h_inv, ← Category.assoc, ← Category.assoc]
+  exact congrArg (· ≫ eqToHom hB.symm) (T.η.naturality f).symm
+
+/--
 Successor map unfolding: the `B_{n+1}` map is forward transport ≫ `T.map`
 of the `B_n` map ≫ backward transport. Internal naturality form used for the
 successor forward morphism; not a broad end-user entry point.
@@ -173,84 +201,9 @@ theorem barObj_map_succ_eq (n : ℕ) {a b : A} (f : a ⟶ b) :
       eqToHom (barObj_obj_succ_eq L n a) ≫
         T.map ((barObj T (RightModule.regular T) L n).map f) ≫
           eqToHom (barObj_obj_succ_eq L n b).symm := by
-  have h_comm_a := monadPow_obj_T_comm T n (L.functor.obj a)
-  have h_comm_b := monadPow_obj_T_comm T n (L.functor.obj b)
-  have h_nat := monadPow_obj_T_comm_naturality T n (L.functor.map f)
-  have h_Bn : (barObj T (RightModule.regular T) L n).map f =
-      T.map ((monadPow T n).map (L.functor.map f)) := rfl
-  have h_Bsucc : (barObj T (RightModule.regular T) L (n + 1)).map f =
-      T.map ((monadPow T n).map (T.map (L.functor.map f))) := rfl
-  have h_T0 : T.map ((monadPow T n).map (T.map (L.functor.map f)) ≫
-      eqToHom h_comm_b) =
-      T.map (eqToHom h_comm_a ≫ T.map ((monadPow T n).map (L.functor.map f))) :=
-    congrArg T.map h_nat
-  have h_T1 : T.map ((monadPow T n).map (T.map (L.functor.map f))) ≫
-      T.map (eqToHom h_comm_b) =
-      T.map (eqToHom h_comm_a) ≫
-        T.map (T.map ((monadPow T n).map (L.functor.map f))) := by
-    rw [Functor.map_comp, Functor.map_comp] at h_T0
-    exact h_T0
-  have h_eq_a : T.map (eqToHom h_comm_a) =
-      eqToHom (congrArg T.obj h_comm_a) := eqToHom_map _ h_comm_a
-  have h_eq_b : T.map (eqToHom h_comm_b) =
-      eqToHom (congrArg T.obj h_comm_b) := eqToHom_map _ h_comm_b
-  have h_T : T.map ((monadPow T n).map (T.map (L.functor.map f))) ≫
-      eqToHom (congrArg T.obj h_comm_b) =
-      eqToHom (congrArg T.obj h_comm_a) ≫
-        T.map (T.map ((monadPow T n).map (L.functor.map f))) := by
-    rw [← h_eq_a, ← h_eq_b]
-    exact h_T1
-  have h_a : (barObj T (RightModule.regular T) L (n + 1)).map f ≫
-      eqToHom (congrArg T.obj h_comm_b) =
-      T.map ((monadPow T n).map (T.map (L.functor.map f))) ≫
-        eqToHom (congrArg T.obj h_comm_b) :=
-    congrArg (· ≫ eqToHom (congrArg T.obj h_comm_b)) h_Bsucc
-  have h_b : T.map ((monadPow T n).map (T.map (L.functor.map f))) ≫
-      eqToHom (congrArg T.obj h_comm_b) =
-      eqToHom (congrArg T.obj h_comm_a) ≫
-        T.map (T.map ((monadPow T n).map (L.functor.map f))) := h_T
-  have h_c : eqToHom (congrArg T.obj h_comm_a) ≫
-        T.map (T.map ((monadPow T n).map (L.functor.map f))) =
-      eqToHom (congrArg T.obj h_comm_a) ≫
-        T.map ((barObj T (RightModule.regular T) L n).map f) :=
-    congrArg (eqToHom (congrArg T.obj h_comm_a) ≫ ·)
-      (congrArg T.map h_Bn.symm)
-  have h_comm : (barObj T (RightModule.regular T) L (n + 1)).map f ≫
-      eqToHom (congrArg T.obj h_comm_b) =
-      eqToHom (congrArg T.obj h_comm_a) ≫
-        T.map ((barObj T (RightModule.regular T) L n).map f) :=
-    h_a.trans (h_b.trans h_c)
-  have h1 : (barObj T (RightModule.regular T) L (n + 1)).map f =
-      (barObj T (RightModule.regular T) L (n + 1)).map f ≫ 𝟙 _ :=
-    (Category.comp_id _).symm
-  have h2 : (barObj T (RightModule.regular T) L (n + 1)).map f ≫ 𝟙 _ =
-      (barObj T (RightModule.regular T) L (n + 1)).map f ≫
-        (eqToHom (congrArg T.obj h_comm_b) ≫
-          eqToHom (congrArg T.obj h_comm_b).symm) :=
-    congrArg ((barObj T (RightModule.regular T) L (n + 1)).map f ≫ ·)
-      (eqToHom_comp_symm_eq (congrArg T.obj h_comm_b)).symm
-  have h3 : (barObj T (RightModule.regular T) L (n + 1)).map f ≫
-        (eqToHom (congrArg T.obj h_comm_b) ≫
-          eqToHom (congrArg T.obj h_comm_b).symm) =
-        ((barObj T (RightModule.regular T) L (n + 1)).map f ≫
-          eqToHom (congrArg T.obj h_comm_b)) ≫
-            eqToHom (congrArg T.obj h_comm_b).symm :=
-    (Category.assoc _ _ _).symm
-  have h4 : ((barObj T (RightModule.regular T) L (n + 1)).map f ≫
-          eqToHom (congrArg T.obj h_comm_b)) ≫
-            eqToHom (congrArg T.obj h_comm_b).symm =
-        (eqToHom (congrArg T.obj h_comm_a) ≫
-          T.map ((barObj T (RightModule.regular T) L n).map f)) ≫
-            eqToHom (congrArg T.obj h_comm_b).symm :=
-    congrArg (· ≫ eqToHom (congrArg T.obj h_comm_b).symm) h_comm
-  have h5 : (eqToHom (congrArg T.obj h_comm_a) ≫
-          T.map ((barObj T (RightModule.regular T) L n).map f)) ≫
-            eqToHom (congrArg T.obj h_comm_b).symm =
-        eqToHom (congrArg T.obj h_comm_a) ≫
-          T.map ((barObj T (RightModule.regular T) L n).map f) ≫
-            eqToHom (congrArg T.obj h_comm_b).symm :=
-    Category.assoc _ _ _
-  exact h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (by rfl)))))
+  rw [← Category.assoc]
+  exact (comp_eqToHom_iff _ _ _).1 (map_comp_eqToHom_square _ _ rfl
+    (monadPow_obj_T_comm_naturality T n (L.functor.map f)))
 
 /--
 Postcomposed comparison target `B_n ⋙ T` for the regular-right successor.
@@ -368,53 +321,11 @@ theorem s_zero_comp_barFace_last :
     s L 0 ≫ barFace (T := T) (R := RightModule.regular T) (L := L) 0 (1 : Fin 2) =
       regularPairing L ≫ s' L := by
   ext a
-  -- Honest degree-zero elimination: the successor comparison is `rfl` at `n = 0`.
-  -- It is `barObj_obj_succ_eq L 0 a : B₁.obj a = T.obj (B₀.obj a)`.
-  have hSucc : (barObj T (RightModule.regular T) L 1).obj a =
-      T.obj ((barObj T (RightModule.regular T) L 0).obj a) :=
-    barObj_obj_succ_eq L 0 a
-  cases hSucc
-  -- Align `B₀` with `L ⋙ T` so `T.η.naturality` matches on the nose; also `rfl`.
-  have hB0 : (barObj T (RightModule.regular T) L 0).obj a =
-      (L.functor ⋙ T.toFunctor).obj a := rfl
-  cases hB0
-  have hComp : (s L 0 ≫ barFace (T := T) (R := RightModule.regular T) (L := L) 0
-      (1 : Fin 2)).app a =
-      (s L 0).app a ≫ (barFace (T := T) (R := RightModule.regular T) (L := L) 0
-        (1 : Fin 2)).app a := rfl
-  have hs : (s L 0).app a = T.η.app ((L.functor ⋙ T.toFunctor).obj a) := by
-    have h1 : (s L 0).app a =
-        T.η.app ((L.functor ⋙ T.toFunctor).obj a) ≫
-          𝟙 (T.obj ((L.functor ⋙ T.toFunctor).obj a)) := rfl
-    have h2 : T.η.app ((L.functor ⋙ T.toFunctor).obj a) ≫
-          𝟙 (T.obj ((L.functor ⋙ T.toFunctor).obj a)) =
-        T.η.app ((L.functor ⋙ T.toFunctor).obj a) := by
-      simp only [Category.comp_id]
-    exact h1.trans h2
-  have hf : (barFace (T := T) (R := RightModule.regular T) (L := L) 0
-      (1 : Fin 2)).app a = T.map (L.action.app a) := rfl
-  have hL : (s L 0).app a ≫ (barFace (T := T) (R := RightModule.regular T) (L := L) 0
-      (1 : Fin 2)).app a =
-      T.η.app ((L.functor ⋙ T.toFunctor).obj a) ≫ T.map (L.action.app a) := by
-    have h1 : (s L 0).app a ≫ (barFace (T := T) (R := RightModule.regular T) (L := L) 0
-        (1 : Fin 2)).app a =
-        T.η.app ((L.functor ⋙ T.toFunctor).obj a) ≫
-          (barFace (T := T) (R := RightModule.regular T) (L := L) 0
-            (1 : Fin 2)).app a :=
-      congrArg (· ≫ (barFace (T := T) (R := RightModule.regular T) (L := L) 0
-        (1 : Fin 2)).app a) hs
-    have h2 : T.η.app ((L.functor ⋙ T.toFunctor).obj a) ≫
-          (barFace (T := T) (R := RightModule.regular T) (L := L) 0
-            (1 : Fin 2)).app a =
-        T.η.app ((L.functor ⋙ T.toFunctor).obj a) ≫ T.map (L.action.app a) :=
-      congrArg (T.η.app ((L.functor ⋙ T.toFunctor).obj a) ≫ ·) hf
-    exact h1.trans h2
-  have hNat : T.η.app ((L.functor ⋙ T.toFunctor).obj a) ≫ T.map (L.action.app a) =
-      L.action.app a ≫ T.η.app (L.functor.obj a) :=
-    (T.η.naturality (L.action.app a)).symm
-  have hR : L.action.app a ≫ T.η.app (L.functor.obj a) =
-      (regularPairing L ≫ s' L).app a := rfl
-  exact hComp.trans (hL.trans (hNat.trans hR))
+  cases barObj_obj_succ_eq L 0 a
+  have hs : (s L 0).app a = T.η.app (T.obj (L.functor.obj a)) := Category.comp_id _
+  have hf := barFaceApp_of_val_last (R := RightModule.regular T) (L := L) (a := a)
+    (i := (1 : Fin 2)) rfl
+  exact (congrArg₂ (· ≫ ·) hs hf).trans (T.η.naturality (L.action.app a)).symm
 
 /--
 Regular-right distinguished zero-face law: `s_n ≫ d₀ = 𝟙`.
@@ -437,136 +348,15 @@ theorem s_comp_barFace_zero (n : ℕ) :
     s L n ≫ barFace (T := T) (R := RightModule.regular T) (L := L) n
       (0 : Fin (n + 2)) = 𝟙 _ := by
   ext a
-  simp only [NatTrans.comp_app, NatTrans.id_app, Functor.comp_obj]
-  have h0v : (0 : Fin (n + 2)).val = 0 := rfl
-  have hFaceApp0 : barFaceApp (T := T) (R := RightModule.regular T) (L := L) n
-      (0 : Fin (n + 2)) a =
-      rightActionPow T (RightModule.regular T) n (L.functor.obj a) :=
-    barFaceApp_of_val_zero (T := T) (R := RightModule.regular T) (L := L) h0v
-  have hFace0 : (barFace (T := T) (R := RightModule.regular T) (L := L) n (0 : Fin (n + 2))).app a =
-      rightActionPow T (RightModule.regular T) n (L.functor.obj a) := by
-    have h1 : (barFace (T := T) (R := RightModule.regular T) (L := L) n (0 : Fin (n + 2))).app a =
-        barFaceApp (T := T) (R := RightModule.regular T) (L := L) n (0 : Fin (n + 2)) a := rfl
-    exact h1.trans hFaceApp0
-  have hPow : rightActionPow T (RightModule.regular T) n (L.functor.obj a) =
-      (RightModule.regular T).functor.map
-        (eqToHom (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-        (RightModule.regular T).action.app
-          ((monadPow T n).obj (L.functor.obj a)) :=
-    rightActionPow_eq T (RightModule.regular T) n (L.functor.obj a)
-  have hReg : (RightModule.regular T).functor.map
-        (eqToHom (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-        (RightModule.regular T).action.app
-          ((monadPow T n).obj (L.functor.obj a)) =
-      T.map (eqToHom (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-        T.μ.app ((monadPow T n).obj (L.functor.obj a)) := rfl
-  have hMap : T.map (eqToHom (monadPow_succ_obj_eq T n (L.functor.obj a))) =
-      eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))) :=
-    eqToHom_map (F := T.toFunctor) _
-  -- Use congrArg form for the face so its codomain is (T⋙T).obj _ directly,
-  -- avoiding an extra T.obj (barObj_obj) transport that triggers
-  -- implicit-transparency mismatch.
-  have hFaceEq :
-      (barFace (T := T) (R := RightModule.regular T) (L := L) n
-          (0 : Fin (n + 2))).app a =
-      eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-        T.μ.app ((monadPow T n).obj (L.functor.obj a)) := by
-    have h1 :
-        (barFace (T := T) (R := RightModule.regular T) (L := L) n
-            (0 : Fin (n + 2))).app a =
-        rightActionPow T (RightModule.regular T) n (L.functor.obj a) := hFace0
-    have h2 : rightActionPow T (RightModule.regular T) n (L.functor.obj a) =
-        (RightModule.regular T).functor.map
-            (eqToHom (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-          (RightModule.regular T).action.app
-            ((monadPow T n).obj (L.functor.obj a)) := hPow
-    have h3 :
-        (RightModule.regular T).functor.map
-            (eqToHom (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-          (RightModule.regular T).action.app
-            ((monadPow T n).obj (L.functor.obj a)) =
-        T.map (eqToHom (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-          T.μ.app ((monadPow T n).obj (L.functor.obj a)) := hReg
-    have h4 :
-        T.map (eqToHom (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-          T.μ.app ((monadPow T n).obj (L.functor.obj a)) =
-        eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-          T.μ.app ((monadPow T n).obj (L.functor.obj a)) := by
-      rw [hMap]
-    exact h1.trans (h2.trans (h3.trans h4))
-  -- s in the same congrArg form: η_{T.obj X} ≫ eqToHom (congrArg succ_eq).symm,
-  -- which is rfl after unfolding barObj_obj_succ_eq and barObj_obj.
-  have hs : (s L n).app a =
-      T.η.app (T.obj ((monadPow T n).obj (L.functor.obj a))) ≫
-        eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))).symm := rfl
-  have hComp :
-      (s L n).app a ≫
-        (barFace (T := T) (R := RightModule.regular T) (L := L) n
-            (0 : Fin (n + 2))).app a =
-      (T.η.app (T.obj ((monadPow T n).obj (L.functor.obj a))) ≫
-        eqToHom (congrArg T.obj
-            (monadPow_succ_obj_eq T n (L.functor.obj a))).symm) ≫
-        (eqToHom (congrArg T.obj
-            (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-          T.μ.app ((monadPow T n).obj (L.functor.obj a))) := by
-    have hA :
-        (s L n).app a ≫
-          (barFace (T := T) (R := RightModule.regular T) (L := L) n
-              (0 : Fin (n + 2))).app a =
-        (s L n).app a ≫
-          (eqToHom (congrArg T.obj
-              (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-            T.μ.app ((monadPow T n).obj (L.functor.obj a))) :=
-      congrArg ((s L n).app a ≫ ·) hFaceEq
-    have hB :
-        (s L n).app a ≫
-            (eqToHom (congrArg T.obj
-                (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-              T.μ.app ((monadPow T n).obj (L.functor.obj a))) =
-        (T.η.app (T.obj ((monadPow T n).obj (L.functor.obj a))) ≫
-          eqToHom (congrArg T.obj
-              (monadPow_succ_obj_eq T n (L.functor.obj a))).symm) ≫
-          (eqToHom (congrArg T.obj
-              (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-            T.μ.app ((monadPow T n).obj (L.functor.obj a))) :=
-      congrArg (· ≫ (eqToHom (congrArg T.obj
-          (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-        T.μ.app ((monadPow T n).obj (L.functor.obj a)))) hs
-    exact hA.trans hB
-  have hStep1 : (T.η.app (T.obj ((monadPow T n).obj (L.functor.obj a))) ≫
-        eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))).symm) ≫
-        (eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-          T.μ.app ((monadPow T n).obj (L.functor.obj a))) =
-      T.η.app (T.obj ((monadPow T n).obj (L.functor.obj a))) ≫
-        (eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))).symm ≫
-          (eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-            T.μ.app ((monadPow T n).obj (L.functor.obj a)))) :=
-      Category.assoc _ _ _
-  have hStep2 : T.η.app (T.obj ((monadPow T n).obj (L.functor.obj a))) ≫
-      (eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))).symm ≫
-        (eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))) ≫
-          T.μ.app ((monadPow T n).obj (L.functor.obj a)))) =
-    T.η.app (T.obj ((monadPow T n).obj (L.functor.obj a))) ≫
-      ((eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))).symm ≫
-        eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))) ) ≫
-        T.μ.app ((monadPow T n).obj (L.functor.obj a))) := by
-    rw [Category.assoc (eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))).symm)
-      (eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))))
-      (T.μ.app ((monadPow T n).obj (L.functor.obj a)))]
-  have hStep3 : T.η.app (T.obj ((monadPow T n).obj (L.functor.obj a))) ≫
-      ((eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))).symm ≫
-        eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n (L.functor.obj a))) ) ≫
-        T.μ.app ((monadPow T n).obj (L.functor.obj a))) =
-    T.η.app (T.obj ((monadPow T n).obj (L.functor.obj a))) ≫
-      (𝟙 _ ≫ T.μ.app ((monadPow T n).obj (L.functor.obj a))) := by
-    rw [eqToHom_symm_comp_eq]
-  have hStep4 : T.η.app (T.obj ((monadPow T n).obj (L.functor.obj a))) ≫
-      (𝟙 _ ≫ T.μ.app ((monadPow T n).obj (L.functor.obj a))) =
-    T.η.app (T.obj ((monadPow T n).obj (L.functor.obj a))) ≫
-      T.μ.app ((monadPow T n).obj (L.functor.obj a)) := by
-    rw [Category.id_comp]
-  exact hComp.trans (hStep1.trans (hStep2.trans (hStep3.trans (hStep4.trans
-    (T.left_unit ((monadPow T n).obj (L.functor.obj a)))))))
+  let X := L.functor.obj a
+  refine (congrArg ((s L n).app a ≫ ·) ((barFaceApp_of_val_zero (T := T)
+    (R := RightModule.regular T) (L := L) (i := 0) rfl).trans (rightActionPow_eq T _ n X))).trans ?_
+  change (T.η.app (T.obj ((monadPow T n).obj X)) ≫
+    eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n X)).symm) ≫
+      T.map (eqToHom (monadPow_succ_obj_eq T n X)) ≫ T.μ.app ((monadPow T n).obj X) = 𝟙 _
+  rw [eqToHom_map, Category.assoc, ← Category.assoc (eqToHom _), eqToHom_symm_comp_eq,
+    Category.id_comp]
+  exact T.left_unit _
 
 /-! ### Auxiliary coherences for positive faces
 
@@ -597,34 +387,8 @@ theorem mu_castSucc_coherence {C : Type u₁} [Category.{v₁} C] {T : Monad C}
   | zero => exact isEmptyElim k
   | succ n ih =>
     match k with
-    | ⟨0, hk0⟩ =>
-      change (monadPow T (n + 1)).map (T.μ.app X) ≫ eqToHom (monadPow_obj_T_comm T (n + 1) X) =
-             eqToHom (monadPow_obj_T_comm T (n + 1) (T.obj X)) ≫
-               T.map ((monadPow T n).map (T.μ.app X))
-      have h_c : monadPow_obj_T_comm T (n + 1) X = monadPow_obj_T_comm T n (T.obj X) := rfl
-      have h_cT : monadPow_obj_T_comm T (n + 1) (T.obj X) =
-                  monadPow_obj_T_comm T n (T.obj (T.obj X)) := rfl
-      rw [h_c, h_cT]
-      have h_m : (monadPow T (n + 1)).map (T.μ.app X) =
-                 (monadPow T n).map (T.map (T.μ.app X)) := rfl
-      rw [h_m]
-      exact monadPow_obj_T_comm_naturality T n (T.μ.app X)
-    | ⟨k + 1, hk⟩ =>
-      let k0 : Fin n := ⟨k, by omega⟩
-      have h_cast_eq : (Fin.castSucc (⟨k + 1, hk⟩ : Fin (n + 1)) : Fin (n + 2)) =
-                       (k0.castSucc).succ := by
-        apply Fin.ext; simp [k0, Fin.castSucc]
-      have h_mu_up : muAtPos T (n + 2) (Fin.castSucc (⟨k + 1, hk⟩ : Fin (n + 1))) X =
-                     muAtPos T (n + 1) k0.castSucc (T.obj X) := by
-        rw [h_cast_eq]; rfl
-      have h_mu_low : muAtPos T (n + 1) (⟨k + 1, hk⟩ : Fin (n + 1)) X =
-                      muAtPos T n k0 (T.obj X) := rfl
-      rw [h_mu_up, h_mu_low]
-      have h_c : monadPow_obj_T_comm T (n + 1) X = monadPow_obj_T_comm T n (T.obj X) := rfl
-      have h_cT : monadPow_obj_T_comm T (n + 1) (T.obj X) =
-                  monadPow_obj_T_comm T n (T.obj (T.obj X)) := rfl
-      rw [h_c, h_cT]
-      exact ih k0 (T.obj X)
+    | ⟨0, _⟩ => exact monadPow_obj_T_comm_naturality T n (T.μ.app X)
+    | ⟨k + 1, hk⟩ => exact ih ⟨k, by omega⟩ (T.obj X)
 
 /--
 Right-end multiplication coherence: `μ` at `last` commutes past the successor
@@ -638,34 +402,9 @@ theorem mu_last_coherence {C : Type u₁} [Category.{v₁} C] {T : Monad C}
       T.map (eqToHom (monadPow_obj_T_comm T n X)) ≫ T.μ.app ((monadPow T n).obj X) := by
   induction n generalizing X with
   | zero =>
-    have h_mu : muAtPos T 1 (Fin.last 0) X = T.μ.app X := rfl
-    rw [h_mu]
-    simp only [eqToHom_refl]
-    simpa only [Category.comp_id, Category.id_comp, T.toFunctor.map_id, Category.assoc]
-  | succ n ih =>
-    have h_last_succ : (Fin.last (n + 1) : Fin (n + 2)) = (Fin.last n).succ := by
-      apply Fin.ext; simp [Fin.last]
-    have h_mu : muAtPos T (n + 2) (Fin.last (n + 1)) X =
-                muAtPos T (n + 1) (Fin.last n) (T.obj X) := by
-      rw [h_last_succ]; rfl
-    have h_c : monadPow_obj_T_comm T (n + 1) X = monadPow_obj_T_comm T n (T.obj X) := rfl
-    have h_cT : monadPow_obj_T_comm T (n + 1) (T.obj X) =
-                monadPow_obj_T_comm T n (T.obj (T.obj X)) := rfl
-    calc
-      muAtPos T (n + 2) (Fin.last (n + 1)) X ≫ eqToHom (monadPow_obj_T_comm T (n + 1) X)
-        = muAtPos T (n + 1) (Fin.last n) (T.obj X) ≫
-            eqToHom (monadPow_obj_T_comm T n (T.obj X)) := by
-          rw [h_mu, h_c]
-      _ = eqToHom (monadPow_obj_T_comm T n (T.obj (T.obj X))) ≫
-            T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X))) ≫
-              T.μ.app ((monadPow T n).obj (T.obj X)) := ih (T.obj X)
-      _ = eqToHom (monadPow_obj_T_comm T n (T.obj (T.obj X))) ≫
-            T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X))) ≫
-              T.μ.app ((monadPow T (n + 1)).obj X) := by rfl
-      _ = eqToHom (monadPow_obj_T_comm T (n + 1) (T.obj X)) ≫
-            T.map (eqToHom (monadPow_obj_T_comm T (n + 1) X)) ≫
-              T.μ.app ((monadPow T (n + 1)).obj X) := by
-          rw [h_c, h_cT]
+    change T.μ.app X ≫ 𝟙 _ = 𝟙 _ ≫ T.map (𝟙 _) ≫ T.μ.app X
+    simp
+  | succ n ih => exact ih (T.obj X)
 
 /--
 Regular-right positive-face contraction law.
@@ -706,450 +445,32 @@ theorem s_comp_barFace_succ (n : ℕ) (i : Fin (n + 2)) :
       barFace (T := T) (R := RightModule.regular T) (L := L) n i ≫ s L n := by
   ext a
   let X := L.functor.obj a
-  have h_eqHom_n : eqToHom (barObj_obj_succ_eq L n a) =
-    T.map (eqToHom (monadPow_obj_T_comm T n X)) := by
-    change eqToHom (congrArg T.obj (monadPow_obj_T_comm T n X)) = _
-    exact (eqToHom_map (F := T.toFunctor) _).symm
-  have h_eqHom_n1 : eqToHom (barObj_obj_succ_eq L (n + 1) a) =
-    T.map (eqToHom (monadPow_obj_T_comm T (n + 1) X)) := by
-    change eqToHom (congrArg T.obj (monadPow_obj_T_comm T (n + 1) X)) = _
-    exact (eqToHom_map (F := T.toFunctor) _).symm
-  have h_eqHom_n1_alt : eqToHom (barObj_obj_succ_eq L (n + 1) a) =
-    T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X))) := h_eqHom_n1
-  -- single h_forward covering endpoint / zero / interior
-  have h_forward : (barFace (T := T) (R := RightModule.regular T) (L := L) (n + 1) i.succ).app a ≫
-      eqToHom (barObj_obj_succ_eq L n a) =
-      eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-        T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a) := by
-    by_cases h_last : i.val = n + 1
-    · -- endpoint: i = last, left action
-      have h_face_low : (barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a =
-        T.map ((monadPow T n).map (L.action.app a)) := by
-        exact barFaceApp_of_val_last (T := T) (R := RightModule.regular T) (L := L) h_last
-      have h_face_up :
-          (barFace (T := T) (R := RightModule.regular T) (L := L)
-            (n + 1) i.succ).app a =
-        T.map ((monadPow T n).map (T.map (L.action.app a))) := by
-        exact barFaceApp_of_val_last (T := T) (R := RightModule.regular T) (L := L)
-          (by simp [h_last] : (i.succ).val = n + 2)
-      have h1 : (barFace (T := T) (R := RightModule.regular T) (L := L) (n + 1) i.succ).app a ≫
-          eqToHom (barObj_obj_succ_eq L n a) =
-          T.map ((monadPow T n).map (T.map (L.action.app a))) ≫
-            T.map (eqToHom (monadPow_obj_T_comm T n X)) := by
-        have h1a : (barFace (T := T) (R := RightModule.regular T) (L := L) (n + 1) i.succ).app a ≫
-            eqToHom (barObj_obj_succ_eq L n a) =
-            T.map ((monadPow T n).map (T.map (L.action.app a))) ≫
-              eqToHom (barObj_obj_succ_eq L n a) :=
-          congrArg (· ≫ eqToHom (barObj_obj_succ_eq L n a)) h_face_up
-        have h1b : T.map ((monadPow T n).map (T.map (L.action.app a))) ≫
-            eqToHom (barObj_obj_succ_eq L n a) =
-            T.map ((monadPow T n).map (T.map (L.action.app a))) ≫
-              T.map (eqToHom (monadPow_obj_T_comm T n X)) :=
-          congrArg (T.map ((monadPow T n).map (T.map (L.action.app a))) ≫ ·) h_eqHom_n
-        exact h1a.trans h1b
-      have h2 : T.map ((monadPow T n).map (T.map (L.action.app a))) ≫
-          T.map (eqToHom (monadPow_obj_T_comm T n X)) =
-          T.map ((monadPow T n).map (T.map (L.action.app a)) ≫
-            eqToHom (monadPow_obj_T_comm T n X)) :=
-        (T.toFunctor.map_comp _ _).symm
-      have h3 : T.map ((monadPow T n).map (T.map (L.action.app a)) ≫
-          eqToHom (monadPow_obj_T_comm T n X)) =
-          T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X)) ≫
-            T.map ((monadPow T n).map (L.action.app a))) :=
-        congrArg T.map (monadPow_obj_T_comm_naturality T n (L.action.app a))
-      have h4 : T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X)) ≫
-          T.map ((monadPow T n).map (L.action.app a))) =
-          T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X))) ≫
-            T.map (T.map ((monadPow T n).map (L.action.app a))) :=
-        T.toFunctor.map_comp _ _
-      have h5 : T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X))) ≫
-          T.map (T.map ((monadPow T n).map (L.action.app a))) =
-          eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-            T.map (T.map ((monadPow T n).map (L.action.app a))) :=
-        congrArg (· ≫ T.map (T.map ((monadPow T n).map (L.action.app a)))) h_eqHom_n1_alt.symm
-      have h6 : eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-          T.map (T.map ((monadPow T n).map (L.action.app a))) =
-          eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-            T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a) := by
-        have h_eq : T.map (T.map ((monadPow T n).map (L.action.app a))) =
-            T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a) :=
-          congrArg T.map h_face_low.symm
-        exact congrArg (eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫ ·) h_eq
-      exact h1.trans (h2.trans (h3.trans (h4.trans (h5.trans h6))))
-    · have h_le : i.val ≤ n := by omega
-      by_cases h_zero : i.val = 0
-      · -- i = 0 : rightActionPow vs last μ, derive i = 0 via Fin.ext
-        have hi_fin : i = (0 : Fin (n + 2)) := by
-          apply Fin.ext
-          exact h_zero
-        have h_face_low_zero : (barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a =
-          rightActionPow T (RightModule.regular T) n X := by
-          exact barFaceApp_of_val_zero (T := T) (R := RightModule.regular T) (L := L) h_zero
-        have h_succ_val : (i.succ).val = 1 := by
-          have h1 : (i.succ).val = (0 : Fin (n + 2)).succ.val :=
-            congrArg Fin.val (congrArg Fin.succ hi_fin)
-          have h2 : (0 : Fin (n + 2)).succ.val = 1 := rfl
-          exact h1.trans h2
-        have h_face_up_last :
-            (barFace (T := T) (R := RightModule.regular T) (L := L)
-              (n + 1) i.succ).app a =
-          T.map (muAtPos T (n + 1) (Fin.last n) X) := by
-          have h_eq :
-              (barFaceApp (T := T) (R := RightModule.regular T) (L := L)
-                (n + 1) i.succ a) =
-            T.map (barMuAtPos T (n + 1) ⟨0, by omega⟩ X) := by
-            exact barFaceApp_of_middle (T := T) (R := RightModule.regular T) (L := L) (n := n + 1)
-              (k := ⟨0, by omega⟩) h_succ_val
-          have h_barMu : barMuAtPos T (n + 1) ⟨0, by omega⟩ X =
-            muAtPos T (n + 1) (Fin.last n) X := by
-            simp only [barMuAtPos]
-            have : (⟨0, by omega⟩ : Fin (n + 1)).rev = Fin.last n := by
-              apply Fin.ext; simp [Fin.rev, Fin.last]
-            exact congrArg (fun f => muAtPos T (n + 1) f X) this
-          have h_rfl :
-              (barFace (T := T) (R := RightModule.regular T) (L := L)
-                (n + 1) i.succ).app a =
-              barFaceApp (T := T) (R := RightModule.regular T) (L := L)
-                (n + 1) i.succ a := rfl
-          have h_step1 :
-              barFaceApp (T := T) (R := RightModule.regular T) (L := L)
-                (n + 1) i.succ a =
-              T.map (barMuAtPos T (n + 1) ⟨0, by omega⟩ X) := h_eq
-          have h_step2 : T.map (barMuAtPos T (n + 1) ⟨0, by omega⟩ X) =
-              T.map (muAtPos T (n + 1) (Fin.last n) X) := congrArg T.map h_barMu
-          exact h_rfl.trans (h_step1.trans h_step2)
-        have h_right_eq : rightActionPow T (RightModule.regular T) n X =
-          eqToHom (barObj_obj_succ_eq L n a) ≫ T.μ.app ((monadPow T n).obj X) := by
-          have h_pow : rightActionPow T (RightModule.regular T) n X =
-              (RightModule.regular T).functor.map
-                  (eqToHom (monadPow_succ_obj_eq T n X)) ≫
-                  (RightModule.regular T).action.app ((monadPow T n).obj X) :=
-            rightActionPow_eq T (RightModule.regular T) n X
-          have h_pow_rfl : (RightModule.regular T).functor.map
-                  (eqToHom (monadPow_succ_obj_eq T n X)) ≫
-                  (RightModule.regular T).action.app ((monadPow T n).obj X) =
-              T.map (eqToHom (monadPow_succ_obj_eq T n X)) ≫ T.μ.app ((monadPow T n).obj X) := rfl
-          have h_map_eq :
-              T.map (eqToHom (monadPow_succ_obj_eq T n X)) ≫
-                T.μ.app ((monadPow T n).obj X) =
-              eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n X)) ≫
-                  T.μ.app ((monadPow T n).obj X) :=
-            congrArg (· ≫ T.μ.app ((monadPow T n).obj X)) (eqToHom_map (F := T.toFunctor) _)
-          have h_final_rfl : eqToHom (congrArg T.obj (monadPow_succ_obj_eq T n X)) ≫
-                  T.μ.app ((monadPow T n).obj X) =
-              eqToHom (barObj_obj_succ_eq L n a) ≫ T.μ.app ((monadPow T n).obj X) := rfl
-          exact h_pow.trans (h_pow_rfl.trans (h_map_eq.trans h_final_rfl))
-        have h1 : (barFace (T := T) (R := RightModule.regular T) (L := L) (n + 1) i.succ).app a ≫
-            eqToHom (barObj_obj_succ_eq L n a) =
-            T.map (muAtPos T (n + 1) (Fin.last n) X) ≫
-              eqToHom (barObj_obj_succ_eq L n a) :=
-          congrArg (· ≫ eqToHom (barObj_obj_succ_eq L n a)) h_face_up_last
-        have h2 : T.map (muAtPos T (n + 1) (Fin.last n) X) ≫
-            eqToHom (barObj_obj_succ_eq L n a) =
-            T.map (muAtPos T (n + 1) (Fin.last n) X) ≫
-              T.map (eqToHom (monadPow_obj_T_comm T n X)) :=
-          congrArg (T.map (muAtPos T (n + 1) (Fin.last n) X) ≫ ·) h_eqHom_n
-        have h3 : T.map (muAtPos T (n + 1) (Fin.last n) X) ≫
-            T.map (eqToHom (monadPow_obj_T_comm T n X)) =
-            T.map (muAtPos T (n + 1) (Fin.last n) X ≫
-              eqToHom (monadPow_obj_T_comm T n X)) :=
-          (T.toFunctor.map_comp _ _).symm
-        have h4 : T.map (muAtPos T (n + 1) (Fin.last n) X ≫
-            eqToHom (monadPow_obj_T_comm T n X)) =
-            T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X)) ≫
-              T.map (eqToHom (monadPow_obj_T_comm T n X)) ≫
-                T.μ.app ((monadPow T n).obj X)) :=
-          congrArg T.map (mu_last_coherence n X)
-        have h5 : T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X)) ≫
-            T.map (eqToHom (monadPow_obj_T_comm T n X)) ≫
-              T.μ.app ((monadPow T n).obj X)) =
-            T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X))) ≫
-              T.map (T.map (eqToHom (monadPow_obj_T_comm T n X))) ≫
-                T.map (T.μ.app ((monadPow T n).obj X)) := by
-          have h_comp1 : T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X)) ≫
-              (T.map (eqToHom (monadPow_obj_T_comm T n X)) ≫
-                T.μ.app ((monadPow T n).obj X))) =
-              T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X))) ≫
-                T.map (T.map (eqToHom (monadPow_obj_T_comm T n X)) ≫
-                  T.μ.app ((monadPow T n).obj X)) :=
-            T.toFunctor.map_comp _ _
-          have h_comp2 : T.map (T.map (eqToHom (monadPow_obj_T_comm T n X)) ≫
-              T.μ.app ((monadPow T n).obj X)) =
-              T.map (T.map (eqToHom (monadPow_obj_T_comm T n X))) ≫
-                T.map (T.μ.app ((monadPow T n).obj X)) :=
-            T.toFunctor.map_comp _ _
-          have h_mid : T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X))) ≫
-              T.map (T.map (eqToHom (monadPow_obj_T_comm T n X)) ≫
-                T.μ.app ((monadPow T n).obj X)) =
-              T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X))) ≫
-                (T.map (T.map (eqToHom (monadPow_obj_T_comm T n X))) ≫
-                  T.map (T.μ.app ((monadPow T n).obj X))) :=
-            congrArg (T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X))) ≫ ·) h_comp2
-          exact h_comp1.trans h_mid
-        have h6 : T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X))) ≫
-            T.map (T.map (eqToHom (monadPow_obj_T_comm T n X))) ≫
-              T.map (T.μ.app ((monadPow T n).obj X)) =
-            eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-              T.map (eqToHom (barObj_obj_succ_eq L n a)) ≫
-                T.map (T.μ.app ((monadPow T n).obj X)) := by
-          have ha : T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X))) =
-              eqToHom (barObj_obj_succ_eq L (n + 1) a) := h_eqHom_n1_alt.symm
-          have hb : T.map (eqToHom (monadPow_obj_T_comm T n X)) =
-              eqToHom (barObj_obj_succ_eq L n a) := h_eqHom_n.symm
-          have hc : T.map (T.map (eqToHom (monadPow_obj_T_comm T n X))) =
-              T.map (eqToHom (barObj_obj_succ_eq L n a)) := congrArg T.map hb
-          have h6a : T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X))) ≫
-              T.map (T.map (eqToHom (monadPow_obj_T_comm T n X))) ≫
-                T.map (T.μ.app ((monadPow T n).obj X)) =
-              eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-                T.map (T.map (eqToHom (monadPow_obj_T_comm T n X))) ≫
-                  T.map (T.μ.app ((monadPow T n).obj X)) :=
-            congrArg (· ≫ T.map (T.map (eqToHom (monadPow_obj_T_comm T n X))) ≫
-              T.map (T.μ.app ((monadPow T n).obj X))) ha
-          have h6b : eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-                T.map (T.map (eqToHom (monadPow_obj_T_comm T n X))) ≫
-                  T.map (T.μ.app ((monadPow T n).obj X)) =
-              eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-                T.map (eqToHom (barObj_obj_succ_eq L n a)) ≫
-                  T.map (T.μ.app ((monadPow T n).obj X)) :=
-            congrArg (eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫ · ≫
-              T.map (T.μ.app ((monadPow T n).obj X))) hc
-          exact h6a.trans h6b
-        have h7 : eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-            T.map (eqToHom (barObj_obj_succ_eq L n a)) ≫
-              T.map (T.μ.app ((monadPow T n).obj X)) =
-            eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-              T.map (eqToHom (barObj_obj_succ_eq L n a) ≫
-                T.μ.app ((monadPow T n).obj X)) := by
-          have h_assoc : eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-              T.map (eqToHom (barObj_obj_succ_eq L n a)) ≫
-                T.map (T.μ.app ((monadPow T n).obj X)) =
-              eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-                (T.map (eqToHom (barObj_obj_succ_eq L n a)) ≫
-                  T.map (T.μ.app ((monadPow T n).obj X))) := rfl
-          have h_map : T.map (eqToHom (barObj_obj_succ_eq L n a)) ≫
-              T.map (T.μ.app ((monadPow T n).obj X)) =
-              T.map (eqToHom (barObj_obj_succ_eq L n a) ≫
-                T.μ.app ((monadPow T n).obj X)) :=
-            (T.toFunctor.map_comp _ _).symm
-          exact h_assoc.trans (congrArg (eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫ ·) h_map)
-        have h8 : eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-            T.map (eqToHom (barObj_obj_succ_eq L n a) ≫
-              T.μ.app ((monadPow T n).obj X)) =
-            eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-              T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a) := by
-          have h_inner_eq : eqToHom (barObj_obj_succ_eq L n a) ≫
-              T.μ.app ((monadPow T n).obj X) =
-              (barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a := by
-            have h1 : eqToHom (barObj_obj_succ_eq L n a) ≫
-                T.μ.app ((monadPow T n).obj X) = rightActionPow T (RightModule.regular T) n X :=
-              h_right_eq.symm
-            have h2 : rightActionPow T (RightModule.regular T) n X =
-                (barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a :=
-              h_face_low_zero.symm
-            exact h1.trans h2
-          exact congrArg (eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫ ·)
-            (congrArg T.map h_inner_eq)
-        exact h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans (h7.trans h8))))))
-      · -- 1 ≤ i.val ≤ n : μ vs μ, use h_mu_up_cast via substitution before calc
-        let k : Fin n := ⟨i.val - 1, by omega⟩
-        have hk_eq : i.val = k.val + 1 := by simp [k]; omega
-        let k' : Fin (n + 1) := ⟨i.val, by omega⟩
-        have hk'_eq : i.val = k'.val := rfl
-        have hk'_succ : k' = k.succ := by
-          apply Fin.ext; simp [k, k', Fin.succ]; omega
-        have h_face_low_mid : (barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a =
-          T.map (barMuAtPos T n k X) := by
-          exact barFaceApp_of_middle (T := T) (R := RightModule.regular T) (L := L) (k := k) hk_eq
-        have h_succ_val_aux : (i.succ).val = i.val + 1 := by
-          have h : (Fin.succ i : Fin (n + 3)).val = i.val + 1 := rfl
-          exact h
-        have h_succ_mid : (i.succ).val = k'.val + 1 := by
-          calc (i.succ).val = i.val + 1 := h_succ_val_aux
-               _ = k'.val + 1 := by rw [hk'_eq]
-        have h_face_up_mid :
-            (barFace (T := T) (R := RightModule.regular T) (L := L)
-              (n + 1) i.succ).app a =
-          T.map (barMuAtPos T (n + 1) k' X) := by
-          exact barFaceApp_of_middle (T := T) (R := RightModule.regular T)
-            (L := L) (k := k') h_succ_mid
-        have h_barMu_low : barMuAtPos T n k X = muAtPos T n k.rev X := rfl
-        have h_rev_succ : k'.rev = (k.rev).castSucc := by
-          rw [hk'_succ]; exact fin_rev_succ k
-        have h_barMu_up_cast : barMuAtPos T (n + 1) k' X =
-            muAtPos T (n + 1) (k.rev).castSucc X := by
-          calc
-            barMuAtPos T (n + 1) k' X = muAtPos T (n + 1) k'.rev X := rfl
-            _ = muAtPos T (n + 1) (k.rev).castSucc X :=
-              congrArg (fun f => muAtPos T (n + 1) f X) h_rev_succ
-        have h_face_up_mid_cast :
-            (barFace (T := T) (R := RightModule.regular T) (L := L)
-              (n + 1) i.succ).app a =
-            T.map (muAtPos T (n + 1) (k.rev).castSucc X) :=
-          h_face_up_mid.trans (congrArg T.map h_barMu_up_cast)
-        have h1 : (barFace (T := T) (R := RightModule.regular T) (L := L) (n + 1) i.succ).app a ≫
-            eqToHom (barObj_obj_succ_eq L n a) =
-            T.map (muAtPos T (n + 1) (k.rev).castSucc X) ≫
-              eqToHom (barObj_obj_succ_eq L n a) :=
-          congrArg (· ≫ eqToHom (barObj_obj_succ_eq L n a)) h_face_up_mid_cast
-        have h2 : T.map (muAtPos T (n + 1) (k.rev).castSucc X) ≫
-            eqToHom (barObj_obj_succ_eq L n a) =
-            T.map (muAtPos T (n + 1) (k.rev).castSucc X) ≫
-              T.map (eqToHom (monadPow_obj_T_comm T n X)) :=
-          congrArg (T.map (muAtPos T (n + 1) (k.rev).castSucc X) ≫ ·) h_eqHom_n
-        have h3 : T.map (muAtPos T (n + 1) (k.rev).castSucc X) ≫
-            T.map (eqToHom (monadPow_obj_T_comm T n X)) =
-            T.map (muAtPos T (n + 1) (k.rev).castSucc X ≫
-              eqToHom (monadPow_obj_T_comm T n X)) :=
-          (T.toFunctor.map_comp _ _).symm
-        have h4 : T.map (muAtPos T (n + 1) (k.rev).castSucc X ≫
-            eqToHom (monadPow_obj_T_comm T n X)) =
-            T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X)) ≫
-              T.map (muAtPos T n k.rev X)) :=
-          congrArg T.map (mu_castSucc_coherence n k.rev X)
-        have h5 : T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X)) ≫
-            T.map (muAtPos T n k.rev X)) =
-            T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X))) ≫
-              T.map (T.map (muAtPos T n k.rev X)) :=
-          T.toFunctor.map_comp _ _
-        have h6 : T.map (eqToHom (monadPow_obj_T_comm T n (T.obj X))) ≫
-            T.map (T.map (muAtPos T n k.rev X)) =
-            eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-              T.map (T.map (muAtPos T n k.rev X)) :=
-          congrArg (· ≫ T.map (T.map (muAtPos T n k.rev X))) h_eqHom_n1_alt.symm
-        have h7 : eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-            T.map (T.map (muAtPos T n k.rev X)) =
-            eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-              T.map (T.map (barMuAtPos T n k X)) := by
-          have h_mu_map : T.map (muAtPos T n k.rev X) = T.map (barMuAtPos T n k X) :=
-            congrArg T.map h_barMu_low.symm
-          have h_outer : T.map (T.map (muAtPos T n k.rev X)) =
-              T.map (T.map (barMuAtPos T n k X)) := congrArg T.map h_mu_map
-          exact congrArg (eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫ ·) h_outer
-        have h8 : eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-            T.map (T.map (barMuAtPos T n k X)) =
-            eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-              T.map ((barFace (T := T) (R := RightModule.regular T) (L := L)
-                n i).app a) := by
-          have h_eq : T.map (barMuAtPos T n k X) =
-              (barFace (T := T) (R := RightModule.regular T) (L := L)
-                n i).app a := h_face_low_mid.symm
-          have h_congr : T.map (T.map (barMuAtPos T n k X)) =
-              T.map ((barFace (T := T) (R := RightModule.regular T) (L := L)
-                n i).app a) :=
-            congrArg T.map h_eq
-          exact congrArg (eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫ ·) h_congr
-        exact h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans (h7.trans h8))))))
-  -- prove inverse square once by cancelling iso on right
-  have h_inner : eqToHom (barObj_obj_succ_eq L (n + 1) a).symm ≫
-      (barFace (T := T) (R := RightModule.regular T) (L := L) (n + 1) i.succ).app a =
-      T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a) ≫
-        eqToHom (barObj_obj_succ_eq L n a).symm := by
-    rw [← cancel_mono (eqToHom (barObj_obj_succ_eq L n a))]
-    calc
-      (eqToHom (barObj_obj_succ_eq L (n + 1) a).symm ≫
-          (barFace (T := T) (R := RightModule.regular T) (L := L) (n + 1) i.succ).app a) ≫
-          eqToHom (barObj_obj_succ_eq L n a)
-        = eqToHom (barObj_obj_succ_eq L (n + 1) a).symm ≫
-            ((barFace (T := T) (R := RightModule.regular T) (L := L) (n + 1) i.succ).app a ≫
-              eqToHom (barObj_obj_succ_eq L n a)) :=
-        Category.assoc _ _ _
-      _ = eqToHom (barObj_obj_succ_eq L (n + 1) a).symm ≫
-            (eqToHom (barObj_obj_succ_eq L (n + 1) a) ≫
-              T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a)) :=
-        congrArg (eqToHom (barObj_obj_succ_eq L (n + 1) a).symm ≫ ·) h_forward
-      _ = (eqToHom (barObj_obj_succ_eq L (n + 1) a).symm ≫
-            eqToHom (barObj_obj_succ_eq L (n + 1) a)) ≫
-              T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a) :=
-        (Category.assoc _ _ _).symm
-      _ = 𝟙 _ ≫ T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a) :=
-        congrArg (· ≫ T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a))
-          (eqToHom_symm_comp_eq (barObj_obj_succ_eq L (n + 1) a))
-      _ = T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a) :=
-        Category.id_comp _
-      _ = T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a) ≫ 𝟙 _ :=
-        (Category.comp_id _).symm
-      _ = T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a) ≫
-            (eqToHom (barObj_obj_succ_eq L n a).symm ≫
-              eqToHom (barObj_obj_succ_eq L n a)) :=
-        congrArg (T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a) ≫ ·)
-          (eqToHom_symm_comp_eq (barObj_obj_succ_eq L n a)).symm
-      _ = (T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a) ≫
-            eqToHom (barObj_obj_succ_eq L n a).symm) ≫
-              eqToHom (barObj_obj_succ_eq L n a) :=
-        (Category.assoc _ _ _).symm
-  -- finish once, outside case split, by unfolding only component of composition
-  -- and rewriting with public s_app lemma at degrees n+1 and n
-  have h_comp_left : (s L (n + 1) ≫
-      barFace (T := T) (R := RightModule.regular T) (L := L)
-        (n + 1) i.succ).app a =
-      (s L (n + 1)).app a ≫
-        (barFace (T := T) (R := RightModule.regular T) (L := L)
-          (n + 1) i.succ).app a := rfl
-  have h_comp_right :
-      (barFace (T := T) (R := RightModule.regular T) (L := L)
-        n i ≫ s L n).app a =
-      (barFace (T := T) (R := RightModule.regular T) (L := L)
-        n i).app a ≫
-        (s L n).app a := rfl
-  calc
-    (s L (n + 1) ≫
-        barFace (T := T) (R := RightModule.regular T) (L := L)
-          (n + 1) i.succ).app a
-      = (s L (n + 1)).app a ≫
-          (barFace (T := T) (R := RightModule.regular T) (L := L)
-            (n + 1) i.succ).app a := h_comp_left
-    _ = (T.η.app ((barObj T (RightModule.regular T) L (n + 1)).obj a) ≫
-          eqToHom (barObj_obj_succ_eq L (n + 1) a).symm) ≫
-            (barFace (T := T) (R := RightModule.regular T) (L := L)
-              (n + 1) i.succ).app a := by
-          have hs : (s L (n + 1)).app a =
-              T.η.app ((barObj T (RightModule.regular T) L (n + 1)).obj a) ≫
-                eqToHom (barObj_obj_succ_eq L (n + 1) a).symm := rfl
-          exact congrArg
-            (· ≫ (barFace (T := T) (R := RightModule.regular T) (L := L)
-              (n + 1) i.succ).app a) hs
-    _ = T.η.app ((barObj T (RightModule.regular T) L (n + 1)).obj a) ≫
-          (eqToHom (barObj_obj_succ_eq L (n + 1) a).symm ≫
-            (barFace (T := T) (R := RightModule.regular T) (L := L)
-              (n + 1) i.succ).app a) :=
-        Category.assoc _ _ _
-    _ = T.η.app ((barObj T (RightModule.regular T) L (n + 1)).obj a) ≫
-          (T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a) ≫
-            eqToHom (barObj_obj_succ_eq L n a).symm) :=
-        congrArg (T.η.app ((barObj T (RightModule.regular T) L (n + 1)).obj a) ≫ ·) h_inner
-    _ = (T.η.app ((barObj T (RightModule.regular T) L (n + 1)).obj a) ≫
-          T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a)) ≫
-            eqToHom (barObj_obj_succ_eq L n a).symm :=
-        (Category.assoc _ _ _).symm
-    _ = ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a ≫
-          T.η.app ((barObj T (RightModule.regular T) L n).obj a)) ≫
-            eqToHom (barObj_obj_succ_eq L n a).symm := by
-          have h_eta :=
-            T.η.naturality
-              ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a)
-          change (barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a ≫
-              T.η.app ((barObj T (RightModule.regular T) L n).obj a) =
-              T.η.app ((barObj T (RightModule.regular T) L (n + 1)).obj a) ≫
-                T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a) at h_eta
-          have h_step : T.η.app ((barObj T (RightModule.regular T) L (n + 1)).obj a) ≫
-              T.map ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a) =
-              (barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a ≫
-                T.η.app ((barObj T (RightModule.regular T) L n).obj a) := h_eta.symm
-          exact congrArg (· ≫ eqToHom (barObj_obj_succ_eq L n a).symm) h_step
-    _ = (barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a ≫
-          (T.η.app ((barObj T (RightModule.regular T) L n).obj a) ≫
-            eqToHom (barObj_obj_succ_eq L n a).symm) :=
-        Category.assoc _ _ _
-    _ = (barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a ≫
-          (s L n).app a := by
-          have hs : (s L n).app a =
-              T.η.app ((barObj T (RightModule.regular T) L n).obj a) ≫
-                eqToHom (barObj_obj_succ_eq L n a).symm := rfl
-          exact congrArg
-            ((barFace (T := T) (R := RightModule.regular T) (L := L) n i).app a ≫ ·) hs.symm
-    _ = (barFace (T := T) (R := RightModule.regular T) (L := L) n i ≫ s L n).app a :=
-          h_comp_right.symm
+  refine eta_comp_eqToHom_of_square (barObj_obj_succ_eq L (n + 1) a) (barObj_obj_succ_eq L n a) ?_
+  by_cases h_last : i.val = n + 1
+  · -- `i = last`: left action
+    have h_low := barFaceApp_of_val_last (R := RightModule.regular T) (L := L) (a := a) h_last
+    have h_up := barFaceApp_of_val_last (R := RightModule.regular T) (L := L) (a := a)
+      (i := i.succ) (by rw [Fin.val_succ, h_last])
+    exact map_comp_eqToHom_square _ _ h_up
+      ((monadPow_obj_T_comm_naturality T n (L.action.app a)).trans (congrArg (_ ≫ ·) h_low.symm))
+  by_cases h_zero : i.val = 0
+  · -- `i = 0`: right action against the last `μ`
+    have h_low := (barFaceApp_of_val_zero (R := RightModule.regular T) (L := L) (a := a)
+      h_zero).trans (rightActionPow_eq T _ n X)
+    have h_up := barFaceApp_of_middle (R := RightModule.regular T) (L := L) (a := a)
+      (i := i.succ) (k := (0 : Fin (n + 1))) (by rw [Fin.val_succ, h_zero]; rfl)
+    exact map_comp_eqToHom_square _ _
+      (h_up.trans (congrArg (fun j => T.map (muAtPos T (n + 1) j X)) (Fin.rev_zero n)))
+      ((mu_last_coherence n X).trans (congrArg (_ ≫ ·) h_low.symm))
+  · -- `1 ≤ i ≤ n`: `μ` against `μ`
+    obtain ⟨k, hk⟩ : ∃ k : Fin n, i.val = k.val + 1 :=
+      ⟨⟨i.val - 1, by omega⟩, by change _ = i.val - 1 + 1; omega⟩
+    have h_low := barFaceApp_of_middle (R := RightModule.regular T) (L := L) (a := a) hk
+    have h_up := barFaceApp_of_middle (R := RightModule.regular T) (L := L) (a := a)
+      (i := i.succ) (k := k.succ) (by rw [Fin.val_succ, Fin.val_succ, hk])
+    exact map_comp_eqToHom_square _ _
+      (h_up.trans (congrArg (fun j => T.map (muAtPos T (n + 1) j X)) (fin_rev_succ k)))
+      ((mu_castSucc_coherence n k.rev X).trans (congrArg (_ ≫ ·) h_low.symm))
 
 /-! ### Left-handed degeneracy compatibility
 `s` inserts the outer unit and `σ i` inserts `η` at raw `i.rev`
@@ -1165,65 +486,12 @@ theorem eta_castSucc_comm_coherence {C : Type u₁}
       T.map (etaAtPos T n k X) := by
   induction n generalizing X with
   | zero =>
-    have hk_eq : k = (⟨0, by omega⟩ : Fin 1) := by
-      apply Fin.ext
-      have h := k.isLt
-      omega
-    have hcast :
-        (Fin.castSucc (⟨0, by omega⟩ : Fin 1) : Fin 2) =
-        (⟨0, by omega⟩ : Fin 2) := by
-      apply Fin.ext
-      simp
-    rw [hk_eq, hcast]
-    have heta_up : etaAtPos T 1 (⟨0, by omega⟩ : Fin 2) X =
-        T.map (T.η.app X) := rfl
-    have heta_low : etaAtPos T 0 (⟨0, by omega⟩ : Fin 1) X =
-        T.η.app X := rfl
-    rw [heta_up, heta_low]
-    simp only [eqToHom_refl, Category.comp_id, Category.id_comp]
+    obtain rfl := Fin.fin_one_eq_zero k
+    exact (Category.comp_id _).trans (Category.id_comp _).symm
   | succ n ih =>
     match k with
-    | ⟨0, hk0⟩ =>
-      have hcast0 :
-          (Fin.castSucc (⟨0, hk0⟩ : Fin (n + 2)) : Fin (n + 3)) =
-          (⟨0, by omega⟩ : Fin (n + 3)) := by
-        apply Fin.ext
-        simp
-      have heta_up : etaAtPos T (n + 2)
-          (Fin.castSucc (⟨0, hk0⟩ : Fin (n + 2))) X =
-          (monadPow T (n + 2)).map (T.η.app X) := by rw [hcast0]; exact rfl
-      have heta_low : etaAtPos T (n + 1)
-          (⟨0, hk0⟩ : Fin (n + 2)) X =
-          (monadPow T (n + 1)).map (T.η.app X) := rfl
-      have h_c : monadPow_obj_T_comm T (n + 1) X =
-          monadPow_obj_T_comm T n (T.obj X) := rfl
-      have h_cT : monadPow_obj_T_comm T (n + 1) (T.obj X) =
-          monadPow_obj_T_comm T n (T.obj (T.obj X)) := rfl
-      have h_m : (monadPow T (n + 2)).map (T.η.app X) =
-          (monadPow T (n + 1)).map (T.map (T.η.app X)) := rfl
-      rw [heta_up, heta_low, h_c, h_cT, h_m]
-      exact monadPow_obj_T_comm_naturality T (n + 1) (T.η.app X)
-    | ⟨k + 1, hk⟩ =>
-      let k0 : Fin (n + 1) := ⟨k, by omega⟩
-      have h_cast_eq :
-          (Fin.castSucc (⟨k + 1, hk⟩ : Fin (n + 2)) :
-            Fin (n + 3)) = (k0.castSucc).succ := by
-        apply Fin.ext
-        simp [k0, Fin.castSucc, Fin.succ]
-      have h_eta_up : etaAtPos T (n + 2)
-          (Fin.castSucc (⟨k + 1, hk⟩ : Fin (n + 2))) X =
-          etaAtPos T (n + 1) k0.castSucc (T.obj X) := by
-        rw [h_cast_eq]
-        rfl
-      have h_eta_low : etaAtPos T (n + 1)
-          (⟨k + 1, hk⟩ : Fin (n + 2)) X =
-          etaAtPos T n k0 (T.obj X) := rfl
-      have h_c : monadPow_obj_T_comm T (n + 1) X =
-          monadPow_obj_T_comm T n (T.obj X) := rfl
-      have h_cT : monadPow_obj_T_comm T (n + 1) (T.obj X) =
-          monadPow_obj_T_comm T n (T.obj (T.obj X)) := rfl
-      rw [h_eta_up, h_eta_low, h_c, h_cT]
-      exact ih k0 (T.obj X)
+    | ⟨0, _⟩ => exact monadPow_obj_T_comm_naturality T (n + 1) (T.η.app X)
+    | ⟨k + 1, hk⟩ => exact ih ⟨k, by omega⟩ (T.obj X)
 
 /-- Left-handed degeneracy law on `barData` through `Fin.succ`. -/
 theorem s_comp_σ_succ_app_aux_barData (n : ℕ)
@@ -1232,114 +500,9 @@ theorem s_comp_σ_succ_app_aux_barData (n : ℕ)
       ((barData T (RightModule.regular T) L).σ i.succ).app a =
     ((barData T (RightModule.regular T) L).σ i).app a ≫
       (s L (n + 1)).app a := by
-  have hσ_low := barData_σ_app T (RightModule.regular T) L
-    (n := n) (i := i) (a := a)
-  have hσ_up := barData_σ_app T (RightModule.regular T) L
-    (n := n + 1) (i := i.succ) (a := a)
-  have h_rev : (i.succ).rev = (i.rev).castSucc := fin_rev_succ i
-  have h_low_eq :
-      ((barData T (RightModule.regular T) L).σ i).app a =
-      T.map (etaAtPos T n i.rev (L.functor.obj a)) := by
-    rw [hσ_low, barEtaAtPos_rev]; exact rfl
-  have h_up_eq :
-      ((barData T (RightModule.regular T) L).σ i.succ).app a =
-      T.map (etaAtPos T (n + 1) (i.rev).castSucc
-        (L.functor.obj a)) := by
-    rw [hσ_up, barEtaAtPos_rev, h_rev]; exact rfl
-  have h_eqHom_n : eqToHom (barObj_obj_succ_eq L n a) =
-      T.map (eqToHom (monadPow_obj_T_comm T n
-        (L.functor.obj a))) := by
-    change eqToHom (congrArg T.obj
-      (monadPow_obj_T_comm T n _)) = _
-    exact (eqToHom_map (F := T.toFunctor) _).symm
-  have h_eqHom_n1 : eqToHom (barObj_obj_succ_eq L (n + 1) a) =
-      T.map (eqToHom (monadPow_obj_T_comm T (n + 1)
-        (L.functor.obj a))) := by
-    change eqToHom (congrArg T.obj
-      (monadPow_obj_T_comm T (n + 1) _)) = _
-    exact (eqToHom_map (F := T.toFunctor) _).symm
-  have h_eqHom_n1_alt : eqToHom (barObj_obj_succ_eq L (n + 1) a) =
-      T.map (eqToHom (monadPow_obj_T_comm T n
-        (T.obj (L.functor.obj a)))) := h_eqHom_n1
-  have h_map := congrArg T.map
-    (eta_castSucc_comm_coherence (T := T) n i.rev (L.functor.obj a))
-  rw [T.toFunctor.map_comp, T.toFunctor.map_comp] at h_map
-  have h_forward :
-      T.map (etaAtPos T (n + 1) (i.rev).castSucc
-          (L.functor.obj a)) ≫
-        eqToHom (barObj_obj_succ_eq L (n + 1) a) =
-      eqToHom (barObj_obj_succ_eq L n a) ≫
-        T.map (T.map (etaAtPos T n i.rev
-          (L.functor.obj a))) := by
-    exact (congrArg (T.map (etaAtPos T (n + 1) (i.rev).castSucc
-      (L.functor.obj a)) ≫ ·) h_eqHom_n1_alt).trans (h_map.trans
-      (congrArg (· ≫ T.map (T.map (etaAtPos T n i.rev
-        (L.functor.obj a)))) h_eqHom_n.symm))
-  have h_inner : eqToHom (barObj_obj_succ_eq L n a).symm ≫
-      T.map (etaAtPos T (n + 1) (i.rev).castSucc (L.functor.obj a)) =
-      T.map (T.map (etaAtPos T n i.rev (L.functor.obj a))) ≫
-        eqToHom (barObj_obj_succ_eq L (n + 1) a).symm :=
-    (congrArg (eqToHom (barObj_obj_succ_eq L n a).symm ≫ ·)
-      ((Category.comp_id _).symm.trans
-        (congrArg (T.map (etaAtPos T (n + 1) (i.rev).castSucc
-          (L.functor.obj a)) ≫ ·)
-          (eqToHom_comp_symm_eq
-            (barObj_obj_succ_eq L (n + 1) a)).symm))).trans
-      ((congrArg (eqToHom (barObj_obj_succ_eq L n a).symm ≫ ·)
-        ((Category.assoc _ _ _).symm.trans
-          (congrArg (· ≫ eqToHom (barObj_obj_succ_eq L (n + 1) a).symm)
-            h_forward))).trans
-        (((congrArg (eqToHom (barObj_obj_succ_eq L n a).symm ≫ ·)
-          (Category.assoc _ _ _)).trans
-          (Category.assoc _ _ _).symm).trans
-          ((congrArg (· ≫ (T.map (T.map (etaAtPos T n i.rev
-            (L.functor.obj a))) ≫ eqToHom (barObj_obj_succ_eq L
-            (n + 1) a).symm))
-            (eqToHom_symm_comp_eq
-              (barObj_obj_succ_eq L n a))).trans
-            (Category.id_comp _))))
-  have h_eta := T.η.naturality
-    (((barData T (RightModule.regular T) L).σ i).app a)
-  change ((barData T (RightModule.regular T) L).σ i).app a ≫
-      T.η.app ((barObj T (RightModule.regular T) L
-        (n + 1)).obj a) =
-      T.η.app ((barObj T (RightModule.regular T) L n).obj a) ≫
-        T.map (((barData T (RightModule.regular T) L).σ i).app a)
-    at h_eta
-  have h_map_σ : T.map
-      (((barData T (RightModule.regular T) L).σ i).app a) =
-      T.map (T.map (etaAtPos T n i.rev
-        (L.functor.obj a))) :=
-    congrArg T.map h_low_eq
-  have h_step : T.η.app
-        ((barObj T (RightModule.regular T) L n).obj a) ≫
-        T.map (T.map (etaAtPos T n i.rev
-          (L.functor.obj a))) =
-      ((barData T (RightModule.regular T) L).σ i).app a ≫
-        T.η.app ((barObj T (RightModule.regular T) L
-          (n + 1)).obj a) :=
-    (congrArg (T.η.app ((barObj T (RightModule.regular T) L n).obj a) ≫ ·)
-      h_map_σ).symm.trans h_eta.symm
-  exact (((congrArg (· ≫ ((barData T (RightModule.regular T) L).σ i.succ).app a)
-    (s_app L n a)).trans
-    (congrArg ((T.η.app ((barObj T (RightModule.regular T) L n).obj a) ≫
-      eqToHom (barObj_obj_succ_eq L n a).symm) ≫ ·) h_up_eq)).trans
-    ((Category.assoc (T.η.app ((barObj T (RightModule.regular T) L n).obj a))
-      (eqToHom (barObj_obj_succ_eq L n a).symm)
-      (T.map (etaAtPos T (n + 1) (i.rev).castSucc
-        (L.functor.obj a)))).trans
-      (congrArg (T.η.app ((barObj T (RightModule.regular T) L n).obj a)
-        ≫ ·) h_inner))).trans
-    (((Category.assoc (T.η.app ((barObj T (RightModule.regular T) L n).obj a))
-      (T.map (T.map (etaAtPos T n i.rev (L.functor.obj a))))
-      (eqToHom (barObj_obj_succ_eq L (n + 1) a).symm)).symm.trans
-      (congrArg (· ≫ eqToHom (barObj_obj_succ_eq L (n + 1) a).symm)
-        h_step)).trans
-      ((Category.assoc (((barData T (RightModule.regular T) L).σ i).app a)
-        (T.η.app ((barObj T (RightModule.regular T) L (n + 1)).obj a))
-        (eqToHom (barObj_obj_succ_eq L (n + 1) a).symm)).trans
-        (congrArg (((barData T (RightModule.regular T) L).σ i).app a ≫ ·)
-          (s_app L (n + 1) a).symm)))
+  refine eta_comp_eqToHom_of_square (barObj_obj_succ_eq L n a) (barObj_obj_succ_eq L (n + 1) a)
+    (map_comp_eqToHom_square _ _ ?_ (eta_castSucc_comm_coherence n i.rev (L.functor.obj a)))
+  exact congrArg (fun j => T.map (etaAtPos T (n + 1) j (L.functor.obj a))) (fin_rev_succ i)
 
 /-- Left-handed degeneracy law on the augmented data. -/
 theorem s_comp_σ_succ (n : ℕ) (i : Fin (n + 1)) :

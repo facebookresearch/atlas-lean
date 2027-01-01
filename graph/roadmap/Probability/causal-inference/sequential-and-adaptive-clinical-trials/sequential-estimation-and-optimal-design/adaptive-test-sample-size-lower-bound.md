@@ -36,10 +36,6 @@ $$
 \liminf_{c\downarrow0}\frac{B_c}{cb_c}\ge\sum_i\frac{\pi_i}{I_i}.
 $$
 
-## Expansion
-
-Isolate the information bound for the event of a particular decision, the optimization over expected experiment counts, and the passage from uniform error bounds to bounds on prior-averaged cost.
-
 ## Depends on
 
 - [Adaptive experiments and sequential tests](adaptive-experiments-and-sequential-tests.md)
@@ -49,11 +45,16 @@ Isolate the information bound for the event of a particular decision, the optimi
 
 ## Proof depends on
 
-- [Stopped likelihood ratios and Wald's identity for adaptive experiments](stopped-adaptive-likelihood-ratios.md)
-- [Jensen's inequality](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md)
-- [Formula for finite binary relative entropy](../../../../InformationTheory/information-inequalities/binary-relative-entropy/binary-relative-entropy-eq-of-real.md)
-- [Compactness of the standard simplex](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/convexity-constrained-optimization-and-stability/is-compact-simplex.md)
-- [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md)
+- [The max–min rate bounds the information of experiment counts](max-min-rate-bounds-the-information-of-experiment-counts.md): $I_i$ is positive and attained, and bounds the information of the expected counts.
+- [Information bound for an event at the stopping time of an adaptive experiment](information-bound-for-a-decision-event-in-adaptive-experiments.md): applied to the decision event $\{d=i\}$.
+- [Binary divergence across an error threshold](../../../../InformationTheory/information-inequalities/binary-relative-entropy/binary-relative-entropy-le-of-separated.md): $\operatorname{kl}(\delta,1-\delta)\le\operatorname{kl}(p,q)$ for $p\le\delta$ and $q\ge1-\delta$.
+- [Formula for finite binary relative entropy](../../../../InformationTheory/information-inequalities/binary-relative-entropy/binary-relative-entropy-eq-of-real.md): $\operatorname{kl}(1-\delta,\delta)=(1-2\delta)\log\frac{1-\delta}{\delta}$.
+- [Prior-averaged cost from error-dependent sample size bounds](prior-averaged-cost-from-error-dependent-sample-size-bounds.md): the asymptotic statements.
+- $\operatorname{kl}(p,q)=\operatorname{kl}(1-p,1-q)$ (plain text).
+
+## Expansion
+
+- Formalize the sample size and loss bounds for adaptive tests.
 
 ## Sources
 

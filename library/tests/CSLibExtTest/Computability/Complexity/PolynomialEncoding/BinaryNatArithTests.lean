@@ -33,6 +33,11 @@ example : IsPolyTime (fun p : ℕ × ℕ => p.1 / p.2) := isPolyTime_natDiv
 example : IsPolyTime (fun p : ℕ × ℕ => p.1 % p.2) := isPolyTime_natMod
 example : IsPolyTime (fun p : ℕ × ℕ => decide (p.1 ≤ p.2)) := isPolyTime_natLe
 example : IsPolyTime (fun p : ℕ × ℕ => decide (p.1 < p.2)) := isPolyTime_natLt
+example : IsPolyTime (fun n : ℕ => decide (n = 0)) := isPolyTime_natEqZero
+
+-- Composition of typed maps: the zero test of a sum.
+example : IsPolyTime (fun p : ℕ × ℕ => decide (p.1 + p.2 = 0)) :=
+  isPolyTime_natAdd.comp isPolyTime_natEqZero
 
 -- The raw form, used to compose with other raw-string constructions.
 example : ∃ F : List Bool → List Bool, IsPolyTime F ∧

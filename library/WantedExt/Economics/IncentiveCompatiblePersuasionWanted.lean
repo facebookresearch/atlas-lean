@@ -9,9 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Economics.PersuasionMechanisms
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
-public import WantedExt.Economics.PersuasionMechanismsWanted
-import all WantedExt.Economics.PersuasionMechanismsWanted
 
 /-!
 # Incentive-compatible persuasion mechanisms
@@ -62,7 +61,7 @@ Source: [A. Kolotilin, T. Mylovanov, A. Zapechelnyuk and M. Li, *Persuasion of a
 informed receiver* (Section 2.2, Lemma 1, with its proof in the Appendix)][kolotilin2017persuasion].
 -/
 public theorem_wanted incentiveCompatible_iff (S : Setup) (π : Mechanism) :
-    let D := ❰persuasionMechanism❱ S
+    let D := persuasionMechanism S
     D.val.IncentiveCompatible π ↔
       Antitone (D.val.interimAction π) ∧
         (∀ r : I, D.val.interimUtility π r = ∫ s in Icc r 1, D.val.interimAction π s) ∧

@@ -23,6 +23,6 @@
 - [The elimination learner outputs a k-CNF function](learner-mem-kcnf-class.md)
 - [Size of the k-CNF class](card-kcnf-class-le.md)
 - [The elimination learner is consistent with the k-CNF class](is-consistent-learner.md)
-- [Disagreement sets of Boolean hypotheses are measurable](measurable-set-disagreement.md)
+- [Every finite set in a measurable singleton space is measurable](measurable-set-disagreement.md)
 - [k-CNF is PAC learnable by elimination](pi-eliminate-error-gt-le.md)
 - [k-CNF is PAC learnable](is-paclearnable-kcnf-class.md)

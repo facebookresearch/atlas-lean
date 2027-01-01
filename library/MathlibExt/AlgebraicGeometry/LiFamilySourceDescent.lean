@@ -545,7 +545,8 @@ structure SourceCover (p : AffinePoint B.stack) where
   etale : Etale arrow.hom.base.left
   covering : Function.Surjective arrow.hom.base.left
 
-/-- Actual derived scalar extension on every affine test arrow. The
+/-- Scalar extension along one affine test arrow, by the ordinary tensor product, not a derived one;
+`Descent` asks that `L` is cofibrant at every affine point. The
 balanced tensor map is fixed on every pure tensor by native restriction. -/
 structure BaseChange (L : GlobalComplex (B := B)) {p q : AffinePoint B.stack} (f : p ⟶ q) where
   map : ((ModuleCat.extendScalars ((rings B.stack).map f.op).hom).mapHomologicalComplex
@@ -637,8 +638,9 @@ def bundleTransition {p q : AffinePoint B.stack} {f : p ⟶ q} (T : BundleTransi
         (ModuleCat.restrictScalars ((rings B.stack).map f.op).hom)).inv
 
 /-- Strict cochain realization of the bundle diagram, objectwise and arrow by arrow.
-The value and every arrow are normalized on the original two module blocks, and each restriction
-arrow has its own comparison homotopy. These homotopies are not required to be compatible with
+Every arrow is normalized on the original two module blocks; the value is only an
+objectwise quasi-isomorphism to their cone; and each restriction arrow has its own
+comparison homotopy. These homotopies are not required to be compatible with
 the diagram's unit and composition cells (`mapId`, `mapComp`), so this is weaker than a
 realization of the homotopy-coherent diagram (a pseudonatural equivalence carrying those cells).
 This is an ordinary source realization input, independent of the Li theorem. -/

@@ -112,7 +112,7 @@ private theorem isLuckyCar_iff_not_mem_parkOcc {n : ℕ} (f : Fin n → Fin n)
     (hf : IsParkingFunction n f) (i : Fin n) :
     IsLuckyCar f i ↔ lift n n f i ∉ parkOcc n n (lift n n f) le_rfl i.val := by
   have hf' : LinSuccess n n f :=
-    (linSuccess_iff_isPartialParkingFunction n n f le_rfl).mpr hf
+    (linSuccess_iff_isPartialParkingFunction n n f).mpr hf
   have hspot : emb n (parkSpots f i) = parkAssign n n (lift n n f) le_rfl i.val i.isLt := by
     simpa [parkSpots] using parkSpotsFrom_eq_parkAssign f hf' i 0 (Nat.zero_le _) ⟨∅, by simp⟩
       (linOccAux_zero n n f) (by simp [parkOcc, parkOccAux])

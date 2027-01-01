@@ -35,7 +35,7 @@ namespace CStarModule
 universe uB uE
 variable {B : Type uB} [NonUnitalCStarAlgebra B] [PartialOrder Bᵐᵒᵖ]
 variable {E : Type uE} [NormedAddCommGroup E] [NormedSpace ℂ E]
-  [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E] [StarOrderedRing Bᵐᵒᵖ]
+  [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E]
 
 namespace DenselyDefinedRightPartialOperator
 
@@ -80,7 +80,6 @@ theorem maximalAdjoint_eq_adjoint (t : DenselyDefinedRightPartialOperator B E E)
 end DenselyDefinedRightPartialOperator
 
 namespace RegularOperator
-variable [CompleteSpace E]
 
 /-- The canonical carrier supplies its actual dense right-linear partial map. -/
 def toDenselyDefined (T : RegularOperator (B := B) (E := E)) :
@@ -127,9 +126,10 @@ theorem computedDoubleAdjoint_eq (T : RegularOperator (B := B) (E := E)) :
 
 /-- **Closed graph of a regular operator.**
 
-Let B be a nonunital C-star algebra with the compatible C-star-positive order on Bᵐᵒᵖ,
-and let T be a regular operator on a complete complex right C-star module E.
-Its graph is closed in E×E with the product norm topology.
+Let B be a nonunital C-star algebra with a partial order on Bᵐᵒᵖ, and let T be a
+regular operator on a normed complex right C-star module E. Neither completeness of E
+nor a compatible C-star-positive order on Bᵐᵒᵖ is needed; the Hilbert C-star-module
+setting is the special case. Its graph is closed in E×E with the product norm topology.
 -/
 theorem isClosed_graph (T : RegularOperator (B := B) (E := E)) :
     IsClosed (T.toPartial.graph : Set (E × E)) := by

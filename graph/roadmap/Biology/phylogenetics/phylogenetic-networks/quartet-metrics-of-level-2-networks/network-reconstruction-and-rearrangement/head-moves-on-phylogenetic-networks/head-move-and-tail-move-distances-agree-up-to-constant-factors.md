@@ -12,9 +12,10 @@ $$d_{\mathrm{Head}}(N,N')\le 15\, d_{\mathrm{Tail}}(N,N'),\qquad d_{\mathrm{Tail
 
 In particular, connectivity of a tier under either move type implies connectivity under the other.
 
-## Expansion
+## Proof depends on
 
-The replacement of a tail move is a case analysis on the relative position of the source edge $(x_L,a_L)$ and target edge $(x_R,a_R)$: a horizontal move between the two children of a split node costs at most $6$ head moves, a move between the two parents of a reticulation at most $4$, and the general cases (target not above or above the source, with or without a movable reticulation edge outside the target's subtree) at most $7$ or $15$. Conversely, a distance-1 head move costs at most $4$ tail moves; a head move whose new position lies below its old one costs at most $8$; the remaining case is reduced to two such moves, giving $16$. The two-leaf tier-1 exception exists because there the only two networks are not joined by any tail move.
+- [Replacing a tail move by at most 15 head moves](tail-move-by-head-moves.md)
+- [Replacing a head move by at most 16 tail moves](head-move-by-tail-moves.md)
 
 ## Sources
 

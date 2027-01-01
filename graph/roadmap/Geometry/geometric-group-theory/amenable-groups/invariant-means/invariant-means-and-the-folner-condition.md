@@ -2,16 +2,6 @@
 
 Let $G$ be a finitely generated group. Then $G$ admits a left-invariant mean if and only if $G$ satisfies the Følner condition: for every finite $K\subseteq G$ and every $\varepsilon>0$ there is a finite non-empty $F\subseteq G$ with $|sF\mathbin{\triangle}F|<\varepsilon|F|$ for all $s\in K$. Equivalently, for a finite generating set $S$ there are finite non-empty sets $F_n$ with $|\partial^S_rF_n|/|F_n|\to0$ for every $r\in\mathbb{N}$, where $\partial^S_rF$ is the set of points outside $F$ within word distance $r$ of $F$. This boundary form is a right-translation Følner condition; it is equivalent to the left one as an existence statement, via $F\mapsto F^{-1}$.
 
-**Proof sketch for the comparison of formulations.** The finite-$K$ condition is equivalent to the existence of finite non-empty sets $F_n$ with $|gF_n\mathbin{\triangle}F_n|/|F_n|\to0$ for each $g\in G$: choose increasing finite sets $K_n$ exhausting the countable group $G$ and apply the condition with $K_n$ and $\varepsilon=1/n$ for $n\ge1$; conversely, convergence for each element of a finite $K$ gives one sufficiently large index that works for all of $K$. For the boundary comparison, let $B_r$ be the word-metric ball of radius $r$ about $1$. Then $\partial^S_rF=FB_r\setminus F$, and for $g\in B_r$,
-
-$$
-|Fg\mathbin{\triangle}F|\le2|\partial^S_rF|,
-\qquad
-|\partial^S_rF|\le\sum_{g\in B_r}|Fg\mathbin{\triangle}F|.
-$$
-
-These inequalities compare the boundary form with the right-translation sequence form; inversion converts it to the left-translation form.
-
 ## Depends on
 
 - [Left-invariant mean on a group](../left-invariant-mean.md)
@@ -21,7 +11,12 @@ These inequalities compare the boundary form with the right-translation sequence
 
 ## Proof depends on
 
-The prerequisites to separate are described under Expansion.
+- [Invariant set functions from Følner filters](invariant-set-functions-from-folner-filters.md): an invariant finitely additive probability on all subsets in the case of counting measure on the discrete group.
+- [Reiter’s criterion at $p=1$](../analytic-tests/reiter-condition-for-amenability.md): almost invariant finitely supported probability densities from a left-invariant mean.
+- [Balls in the word metric](../f-lner-sets-and-polynomial-growth/word-ball.md): the sets of products of bounded length in $S\cup S^{-1}$.
+- [The countable Følner criterion](../folner-sequences/countable-folner-criterion.md): the equivalence of the left finite-set condition and the existence of a right Følner sequence.
+- [Finite thickening along a right Følner sequence](../folner-sequences/finite-thickening-is-negligible.md): vanishing relative excess for each fixed word ball.
+- [The one-sided criterion for right Følner sequences](../folner-sequences/is-right-folner-sequence-iff-sdiff.md): vanishing of $|F_n\setminus F_ng|/|F_n|$ for each $g\in G$.
 
 ## Expansion
 

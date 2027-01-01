@@ -17,8 +17,8 @@ import Mathlib.LinearAlgebra.Trace
 import Mathlib.RepresentationTheory.Character
 public import Mathlib.RepresentationTheory.Irreducible
 import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
+import Mathlib.RingTheory.IntegralClosure.IsIntegral.AlmostIntegral
 import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -47,48 +47,6 @@ Source: `v1/Atlas/AlgebraNotes/code/Characters.lean` (target
 namespace CharacterTheory
 
 universe u
-
-/-- A rational number `r` is an integer as soon as `d * r ^ n` is an integer
-for every `n`, where `d` is a fixed nonzero integer: the denominator of `r`
-divides `d` to every power, so it must be `1`. -/
-private theorem rat_int_of_pow_int
-    (r : ℚ) (d : ℤ) (hd : d ≠ 0)
-    (h : ∀ n : ℕ, ∃ m : ℤ, (d : ℚ) * r ^ n = ↑m) :
-    ∃ z : ℤ, r = ↑z := by
-  suffices r.den = 1 from ⟨r.num, ((Rat.den_eq_one_iff r).mp this).symm⟩
-  have hden_dvd : ∀ n : ℕ, (r.den : ℤ) ^ n ∣ d := by
-    intro n
-    obtain ⟨m, hm⟩ := h n
-    have hr : r = (r.num : ℚ) / (r.den : ℚ) := (Rat.num_div_den r).symm
-    have key : d * r.num ^ n = m * (r.den : ℤ) ^ n := by
-      have hcast : (d : ℚ) * (r.num : ℚ) ^ n = (m : ℚ) * (r.den : ℚ) ^ n := by
-        rw [hr] at hm; rw [div_pow] at hm; field_simp at hm ⊢; linarith
-      exact_mod_cast hcast
-    have hcop : IsCoprime (r.num : ℤ) (r.den : ℤ) := by
-      have hred := r.reduced.isCoprime
-      rcases Int.natAbs_eq r.num with hpos | hneg
-      · rw [hpos]; exact hred
-      · rw [hneg]; exact IsCoprime.neg_left hred
-    have hcop_pow : IsCoprime (r.num ^ n : ℤ) ((r.den : ℤ) ^ n) := hcop.pow
-    have hdvd_prod : (r.den : ℤ) ^ n ∣ d * r.num ^ n := ⟨m, by linarith⟩
-    rw [mul_comm] at hdvd_prod
-    exact hcop_pow.symm.dvd_of_dvd_mul_left hdvd_prod
-  by_contra hden_ne_one
-  have hbpos : 1 < r.den := by have := r.den_pos; omega
-  have hle : ∀ n : ℕ, r.den ^ n ≤ d.natAbs := by
-    intro n
-    have h1 : (↑(r.den ^ n) : ℤ) ∣ d := by push_cast; exact hden_dvd n
-    have h2 : (↑(r.den ^ n) : ℤ) ≤ |d| :=
-      Int.le_of_dvd (abs_pos.mpr hd) ((dvd_abs (↑(r.den ^ n)) d).mpr h1)
-    rw [Int.abs_eq_natAbs] at h2
-    exact_mod_cast h2
-  have hgrow : d.natAbs < r.den ^ (d.natAbs + 1) := by
-    have h1 : d.natAbs < 2 ^ d.natAbs := Nat.lt_two_pow_self
-    have h2 : 2 ^ d.natAbs ≤ r.den ^ d.natAbs := Nat.pow_le_pow_left hbpos _
-    have h3 : r.den ^ d.natAbs ≤ r.den ^ (d.natAbs + 1) :=
-      Nat.pow_le_pow_right (by omega) (by omega)
-    linarith
-  linarith [hle (d.natAbs + 1)]
 
 /-- The operator attached to a function `f` on `G`: `∑ g, f g • ρ g`. When
 `f` is a class function, this operator commutes with every `ρ h`, so by
@@ -245,7 +203,8 @@ private theorem mainTheorem_dim_dvd_card_charZero
   have hρf : repOfFun ρ (fun g => ρ.character g⁻¹) = (algebraMap ℚ k r) • LinearMap.id := by
     rw [hcf, hc_eq]
 
-  have h_pow_int : ∀ n : ℕ, ∃ m : ℤ, (d : ℚ) * r ^ n = ↑m := by
+  have hr : IsAlmostIntegral ℤ r := by
+    refine ⟨(d : ℤ), mem_nonZeroDivisors_iff_ne_zero.mpr (Nat.cast_ne_zero.mpr hd_ne), ?_⟩
     intro n
     set φ : MonoidAlgebra k G :=
       MonoidAlgebra.ofCoeff (Finsupp.equivFunOnFinite.symm (fun g => ρ.character g⁻¹))
@@ -279,13 +238,11 @@ private theorem mainTheorem_dim_dvd_card_charZero
     rw [hrat] at htrace_int
     have hq_int : IsIntegral ℤ ((d : ℚ) * r ^ n) :=
       isIntegral_algebraMap_iff.mp htrace_int
-    obtain ⟨z, hz⟩ := IsIntegrallyClosed.algebraMap_eq_of_integral hq_int
-    exact ⟨z, by exact_mod_cast hz.symm⟩
+    rw [zsmul_eq_mul, Int.cast_natCast]
+    exact IsIntegrallyClosed.algebraMap_eq_of_integral hq_int
 
-  have hr_int : ∃ z : ℤ, r = ↑z :=
-    rat_int_of_pow_int r (d : ℤ) (by exact_mod_cast hd_ne) h_pow_int
-
-  obtain ⟨z, hz⟩ := hr_int
+  obtain ⟨z, hz'⟩ := IsIntegrallyClosed.algebraMap_eq_of_integral hr.isIntegral
+  have hz : r = ↑z := hz'.symm
   have hr_pos : (0 : ℚ) < r := by
     apply div_pos
     · exact_mod_cast Nat.card_pos

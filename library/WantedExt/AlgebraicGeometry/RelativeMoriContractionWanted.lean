@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.RelativeProjectivity
 public import MathlibExt.AlgebraicGeometry.RelativeMoriContracts
+public import MathlibExt.AlgebraicGeometry.RelativeMoriRepresentativeCurveDegree
 
 /-!
 # Minimal general relative log-Mori proof contracts
@@ -21,7 +22,9 @@ base. Relative generation is the native pullback/pushforward counit.
 Outputs are actual scheme maps, connected fibres and strict-transform
 boundary/canonical flip data. Shared model calculus and representative
 comparisons are explicit dependencies; smooth absolute statements are
-preserved separately.
+preserved separately. That the degree on curves of a real Cartier
+combination depends only on its Weil divisor is proved in
+`MathlibExt.AlgebraicGeometry.RelativeMoriRepresentativeCurveDegree`.
 
 References: Kollár--Mori, *Birational Geometry of Algebraic Varieties*,
 Chapter3 (relative cone, base-point-free and contraction theorems);
@@ -44,15 +47,6 @@ open MathlibExt.AlgebraicGeometry.RelativeProjectivity
 open scoped BigOperators
 
 universe u
-
-/-- The degree on curves of a real combination of Cartier divisors depends only on its Weil divisor:
-for a field $k$ of characteristic zero, a normal variety $V$ over $k$ and real combinations $D$ and
-$E$ of Cartier divisors on $V$ with the same real Weil divisor, $D·C = E·C$ for every curve
-$C → V$. -/
-public theorem_wanted representative_curve_degree (k : Type u) [Field k] [CharZero k]
-    (n : ℕ) (V : NormalVariety k n) (D E : CartierCombination V)
-    (same : D.divisor = E.divisor) (C : Curve V.X) :
-    combinationOnCurve D C = combinationOnCurve E C
 
 /-- Finite dimensionality of relative numerical curve classes: let $k$ be an algebraically closed
 field of characteristic zero, $(X, Δ)$ a log pair over $k$, $S$ a quasi-projective $k$-scheme (one

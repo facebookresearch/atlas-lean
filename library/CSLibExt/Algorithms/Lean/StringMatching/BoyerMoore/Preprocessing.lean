@@ -102,47 +102,19 @@ public def preprocess {σ m : Nat} (p : Vector (Fin σ) m) :
 
 private lemma badScan_time {σ m : Nat} (p : Vector (Fin σ) m) (i : Nat)
     (table : Vector Nat σ) : (badScan p i table).time = m - 1 - i := by
-  rw [badScan]
-  split
-  · simp only [TimeM.time_bind, TimeM.time_tick]
-    rw [badScan_time]
-    omega
-  · simp only [TimeM.time_pure]
-    omega
-termination_by m - i
+  fun_induction badScan p i table <;> simp_all; omega
 
 private lemma prefixFill_time {m : Nat} (cutoff j : Nat) (table : Vector Nat m) :
     (prefixFill cutoff j table).time = min cutoff m - j := by
-  rw [prefixFill]
-  split
-  · simp only [TimeM.time_bind, TimeM.time_tick]
-    rw [prefixFill_time]
-    omega
-  · simp only [TimeM.time_pure]
-    omega
-termination_by min cutoff m - j
+  fun_induction prefixFill cutoff j table <;> simp_all <;> omega
 
 private lemma prefixFill_index {m : Nat} (cutoff j : Nat) (table : Vector Nat m) :
     (prefixFill cutoff j table).ret.1 = max j (min cutoff m) := by
-  rw [prefixFill]
-  split
-  · simp only [TimeM.ret_bind]
-    rw [prefixFill_index]
-    omega
-  · simp only [TimeM.ret_pure]
-    omega
-termination_by min cutoff m - j
+  fun_induction prefixFill cutoff j table <;> simp_all <;> omega
 
 private lemma suffixScan_time {m : Nat} (suffix : Vector Nat m) (i : Nat)
     (table : Vector Nat m) : (suffixScan suffix i table).time = m - 1 - i := by
-  rw [suffixScan]
-  split
-  · simp only [TimeM.time_bind, TimeM.time_tick]
-    rw [suffixScan_time]
-    omega
-  · simp only [TimeM.time_pure]
-    omega
-termination_by m - i
+  fun_induction suffixScan suffix i table <;> simp_all; omega
 
 private lemma borderScan_stats {m : Nat} (suffix : Vector Nat m)
     (remaining : Nat) (hremaining : remaining ≤ m) (j : Nat) (table : Vector Nat m) :
@@ -199,41 +171,13 @@ private lemma badScan_spec {σ m : Nat} (p : Vector (Fin σ) m) (i : Nat)
     ∃ (j : Nat) (hj : j + 1 < m), i ≤ j ∧ p[j] = c ∧
       (badScan p i table).ret[c.val] = m - 1 - j ∧
       ∀ (k : Nat) (hk : k + 1 < m), i ≤ k → p[k] = c → k ≤ j := by
-  rw [badScan]
-  split
-  · rename_i hi
-    simp only [TimeM.ret_bind]
-    rcases badScan_spec p (i + 1) (table.set p[i].val (m - 1 - i)) c with h | h
-    · rcases h with ⟨hr, hn⟩
-      by_cases he : p[i] = c
-      · right
-        refine ⟨i, hi, Nat.le_refl i, he, ?_, ?_⟩
-        · simpa only [he, Vector.getElem_set_self] using hr
-        · intro k hk hik hpc
-          by_contra hgt
-          exact hn k hk (by omega) hpc
-      · left
-        have hne : p[i].val ≠ c.val := fun h => he (Fin.ext h)
-        refine ⟨?_, ?_⟩
-        · simpa only [Vector.getElem_set_ne (p[i].isLt) c.isLt hne] using hr
-        · intro k hk hik hpc
-          by_cases hki : k = i
-          · subst k
-            exact he hpc
-          · exact hn k hk (by omega) hpc
-    · rcases h with ⟨j, hj, hij, hp, hr, hmax⟩
-      right
-      refine ⟨j, hj, by omega, hp, hr, ?_⟩
-      intro k hk hik hpc
-      by_cases hki : k = i
-      · omega
-      · exact hmax k hk (by omega) hpc
-  · left
-    simp only [TimeM.ret_pure]
-    refine ⟨by trivial, ?_⟩
-    intro k hk hik
-    omega
-termination_by m - i
+  fun_induction badScan p i table with
+  | case1 i table hi ih =>
+      simp only [TimeM.ret_bind]
+      grind
+  | case2 i table hi =>
+      simp only [TimeM.ret_pure]
+      grind
 
 private lemma preprocess_bad_ret {σ m : Nat} (p : Vector (Fin σ) m) :
     (preprocess p).ret.1 = (badScan p 0 (Vector.replicate σ m)).ret := by
@@ -273,98 +217,38 @@ private lemma reverseZ_prefix {σ m : Nat} (p : Vector (Fin σ) m) (i : Fin m) (
     q ≤ (computeZ p.reverse).ret.reverse[i.val] ↔
       q ≤ i.val + 1 ∧ ∀ (k : Nat) (_hk : k < q),
         p[i.val - k] = p[m - 1 - k]'(by have := i.isLt; omega) := by
-  have hi := i.isLt
-  have hr : m - 1 - i.val < m := by omega
   rw [Vector.getElem_reverse i.isLt]
-  have hc := computeZ_prefix_iff p.reverse ⟨m - 1 - i.val, hr⟩ q
-  dsimp only at hc
-  change q ≤ (computeZ p.reverse).ret[m - 1 - i.val] ↔ _
-  rw [hc]
-  constructor
-  · rintro ⟨hq, he⟩
-    refine ⟨by omega, ?_⟩
-    intro k hk
-    have hkm : k < m := by omega
-    have hrkm : m - 1 - i.val + k < m := by omega
-    have he' := congrArg (fun xs : List (Fin σ) => xs[k]?) he
-    simp only [List.getElem?_take, ite_eq_left hk, List.getElem?_drop,
-      Vector.getElem?_toList, Vector.getElem?_eq_getElem hkm,
-      Vector.getElem?_eq_getElem hrkm, Option.some.injEq] at he'
-    rw [Vector.getElem_reverse hkm, Vector.getElem_reverse hrkm] at he'
-    have ha : m - 1 - (m - 1 - i.val + k) = i.val - k := by omega
-    simpa only [ha] using he'.symm
-  · rintro ⟨hq, he⟩
-    refine ⟨by omega, ?_⟩
-    apply List.ext_getElem?
-    intro k
-    by_cases hk : k < q
-    · have hkm : k < m := by omega
-      have hrkm : m - 1 - i.val + k < m := by omega
-      simp only [List.getElem?_take, ite_eq_left hk, List.getElem?_drop,
-        Vector.getElem?_toList, Vector.getElem?_eq_getElem hkm,
-        Vector.getElem?_eq_getElem hrkm, Option.some.injEq]
-      rw [Vector.getElem_reverse hkm, Vector.getElem_reverse hrkm]
-      have ha : m - 1 - (m - 1 - i.val + k) = i.val - k := by omega
-      simpa only [ha] using (he k hk).symm
-    · simp only [List.getElem?_take, ite_eq_right hk]
+  have hc := computeZ_prefix_iff p.reverse ⟨m - 1 - i.val, by omega⟩ q
+  simp only [List.ext_getElem?_iff, List.getElem?_take, List.getElem?_drop,
+    Vector.getElem?_toList] at hc
+  refine hc.trans ⟨?_, ?_⟩ <;> rintro ⟨hq, h⟩
+  · exact ⟨by omega, fun k hk => by have := h k; grind⟩
+  · refine ⟨by omega, fun k => ?_⟩
+    split
+    · have := h k (by assumption)
+      rw [Vector.getElem?_eq_getElem (by omega), Vector.getElem?_eq_getElem (by omega)]
+      grind
+    · rfl
 
 private lemma reverseZ_isSuffix {σ m : Nat} (p : Vector (Fin σ) m) (i : Fin m) :
     let s := (computeZ p.reverse).ret.reverse[i.val]
     s ≤ i.val + 1 ∧
       (∀ (k : Nat) (_hk : k < s), p[i.val - k] = p[m - 1 - k]'(by have := i.isLt; omega)) ∧
       (s = i.val + 1 ∨ p[i.val - s] ≠ p[m - 1 - s]'(by have := i.isLt; omega)) := by
-  dsimp only
-  let s := (computeZ p.reverse).ret.reverse[i.val]
-  have hs := (reverseZ_prefix p i s).mp (Nat.le_refl s)
+  intro s
+  have hs := (reverseZ_prefix p i s).1 le_rfl
+  have hs' := mt (reverseZ_prefix p i (s + 1)).2 (by omega)
   refine ⟨hs.1, hs.2, ?_⟩
-  by_cases hlast : s = i.val + 1
-  · exact Or.inl hlast
-  · right
-    intro he
-    have hext : s + 1 ≤ (computeZ p.reverse).ret.reverse[i.val] := by
-      apply (reverseZ_prefix p i (s + 1)).mpr
-      refine ⟨by omega, ?_⟩
-      intro k hk
-      by_cases hks : k < s
-      · exact hs.2 k hks
-      · have hkseq : k = s := by omega
-        subst k
-        exact he
-    change s + 1 ≤ s at hext
-    omega
+  by_contra! hc
+  refine hs' ⟨by omega, fun k hk => ?_⟩
+  rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
+  exacts [hs.2 k hk, hc.2]
 
 private lemma prefixFill_get {m : Nat} (cutoff j : Nat)
     (table : Vector Nat m) (k : Fin m) :
     (prefixFill cutoff j table).ret.2[k.val] =
       if j ≤ k.val ∧ k.val < min cutoff m ∧ table[k.val] = m then cutoff else table[k.val] := by
-  rw [prefixFill]
-  split
-  · rename_i hj
-    simp only [TimeM.ret_bind]
-    rw [prefixFill_get]
-    by_cases htable : table[j] = m
-    · simp only [htable, ↓reduceIte]
-      by_cases hjk : j = k.val
-      · subst j
-        simp only [Vector.getElem_set_self]
-        simp [hj, htable]
-      · have hne := Vector.getElem_set_ne (xs := table) (x := cutoff)
-          (by omega : j < m) k.isLt hjk
-        simp only [hne]
-        have hc : (j + 1 ≤ k.val ∧ k.val < min cutoff m ∧ table[k.val] = m) ↔
-            (j ≤ k.val ∧ k.val < min cutoff m ∧ table[k.val] = m) := by omega
-        simp only [hc]
-    · simp only [htable, ↓reduceIte]
-      by_cases hjk : j = k.val
-      · subst j
-        simp [htable]
-      · have hc : (j + 1 ≤ k.val ∧ k.val < min cutoff m ∧ table[k.val] = m) ↔
-            (j ≤ k.val ∧ k.val < min cutoff m ∧ table[k.val] = m) := by omega
-        simp only [hc]
-  · simp only [TimeM.ret_pure]
-    simp only [show ¬(j ≤ k.val ∧ k.val < min cutoff m ∧ table[k.val] = m) by omega,
-      ↓reduceIte]
-termination_by min cutoff m - j
+  fun_induction prefixFill cutoff j table <;> simp only [TimeM.ret_bind, TimeM.ret_pure] <;> grind
 
 @[no_expose] private def Fallback {m : Nat} (suffix : Vector Nat m)
     (r : Nat) (k : Fin m) (d : Nat) : Prop :=
@@ -375,56 +259,11 @@ private lemma fallback_step {m : Nat} (suffix : Vector Nat m) (i : Nat)
     (hi : i < m) (k : Fin m) (d : Nat) :
     Fallback suffix i k d ↔ Fallback suffix (i + 1) k d ∨
       (d = m - 1 - i ∧ k.val < d ∧ suffix[i] = i + 1) := by
-  constructor
-  · rintro (he | ⟨hd, hir, hk, hs⟩)
-    · exact Or.inl (Or.inl he)
-    · by_cases hir' : i + 1 ≤ m - 1 - d
-      · exact Or.inl (Or.inr ⟨hd, hir', hk, hs⟩)
-      · have he : m - 1 - d = i := by omega
-        right
-        refine ⟨by omega, hk, ?_⟩
-        simpa only [he, show m - d = i + 1 by omega] using hs
-  · rintro (h | ⟨he, hk, hs⟩)
-    · rcases h with he | ⟨hd, hir, hk, hs⟩
-      · exact Or.inl he
-      · exact Or.inr ⟨hd, by omega, hk, hs⟩
-    · right
-      have hd : d < m := by omega
-      refine ⟨hd, by omega, hk, ?_⟩
-      have he' : m - 1 - d = i := by omega
-      simpa only [he', show m - d = i + 1 by omega] using hs
+  grind [Fallback]
 
 @[no_expose] private def LeastFallback {m : Nat} (suffix : Vector Nat m)
     (r : Nat) (k : Fin m) (value : Nat) : Prop :=
   Fallback suffix r k value ∧ ∀ d, Fallback suffix r k d → value ≤ d
-
-private lemma fallback_min_fill {m : Nat} (suffix : Vector Nat m) (i : Nat)
-    (hi : i < m) (hs : suffix[i] = i + 1) (k : Fin m) (old : Nat)
-    (hold : LeastFallback suffix (i + 1) k old) :
-    LeastFallback suffix i k
-      (if k.val < m - 1 - i ∧ old = m then m - 1 - i else old) := by
-  change Fallback suffix (i + 1) k old ∧ _ at hold
-  change Fallback suffix i k _ ∧ _
-  by_cases he : k.val < m - 1 - i ∧ old = m
-  · simp only [ite_eq_left he]
-    refine ⟨(fallback_step suffix i hi k _).mpr (Or.inr ⟨rfl, he.1, hs⟩), ?_⟩
-    intro d hd
-    rcases (fallback_step suffix i hi k d).mp hd with hprev | ⟨hd, _, _⟩
-    · have hh := hold.2 d hprev
-      omega
-    · omega
-  · simp only [ite_eq_right he]
-    refine ⟨(fallback_step suffix i hi k _).mpr (Or.inl hold.1), ?_⟩
-    intro d hd
-    rcases (fallback_step suffix i hi k d).mp hd with hprev | ⟨hd, hk, _⟩
-    · exact hold.2 d hprev
-    · by_cases hm : old = m
-      · exfalso
-        apply he
-        exact ⟨by omega, hm⟩
-      · rcases hold.1 with hm' | ⟨hbound, hindex, _, _⟩
-        · exact False.elim (hm hm')
-        · omega
 
 private lemma borderScan_min {m : Nat} (suffix : Vector Nat m)
     (remaining : Nat) (hremaining : remaining ≤ m) (j : Nat) (table : Vector Nat m)
@@ -434,66 +273,24 @@ private lemma borderScan_min {m : Nat} (suffix : Vector Nat m)
     ∀ k : Fin m, LeastFallback suffix 0 k
       (borderScan suffix remaining hremaining j table).ret.2[k.val] := by
   induction remaining generalizing j table with
-  | zero =>
-      simpa only [borderScan, TimeM.ret_pure] using hleast
+  | zero => simpa only [borderScan, TimeM.ret_pure] using hleast
   | succ i ih =>
       rw [borderScan]
       simp only [TimeM.ret_bind]
       split
-      · rename_i hs
-        simp only [TimeM.ret_bind]
-        have hi : i < m := by omega
-        have hcut : min (m - 1 - i) m = m - 1 - i := by omega
-        have hindex : (prefixFill (m - 1 - i) j table).ret.1 = m - 1 - i := by
-          rw [prefixFill_index, hcut]
-          omega
-        have hget (k : Fin m) :
-            (prefixFill (m - 1 - i) j table).ret.2[k.val] =
-              if k.val < m - 1 - i ∧ table[k.val] = m then m - 1 - i else table[k.val] := by
-          rw [prefixFill_get, hcut]
-          by_cases he : table[k.val] = m
-          · have hjk : j ≤ k.val := by
-              by_contra hn
-              exact hfilled k (by omega) he
-            simp [he, hjk]
-          · simp [he]
-        apply ih (by omega) (prefixFill (m - 1 - i) j table).ret.1
-          (prefixFill (m - 1 - i) j table).ret.2
-        · omega
+      · simp only [TimeM.ret_bind]
+        apply ih (by omega)
+        · rw [prefixFill_index]; omega
         · intro k hk
-          rw [hget]
-          have hkcut : k.val < m - 1 - i := by omega
-          by_cases he : table[k.val] = m
-          · simp only [ite_eq_left (show k.val < m - 1 - i ∧ table[k.val] = m from ⟨hkcut, he⟩)]
-            omega
-          · simp [he]
+          rw [prefixFill_index] at hk
+          grind [prefixFill_get]
         · intro k
-          rw [hget]
-          exact fallback_min_fill suffix i hi hs k table[k.val] (hleast k)
-      · rename_i hs
-        simp only [TimeM.ret_bind, TimeM.ret_pure]
+          rw [prefixFill_get]
+          grind [LeastFallback, fallback_step, Fallback]
+      · simp only [TimeM.ret_bind, TimeM.ret_pure]
         apply ih (by omega) j table (by omega) hfilled
         intro k
-        refine ⟨(fallback_step suffix i (by omega) k _).mpr (Or.inl (hleast k).1), ?_⟩
-        intro d hd
-        rcases (fallback_step suffix i (by omega) k d).mp hd with hprev | ⟨_, _, hnew⟩
-        · exact (hleast k).2 d hprev
-        · exact False.elim (hs hnew)
-
-private lemma borderScan_initial_least {m : Nat} (suffix : Vector Nat m) :
-    ∀ k : Fin m, LeastFallback suffix 0 k
-      (borderScan suffix m (Nat.le_refl m) 0 (Vector.replicate m m)).ret.2[k.val] := by
-  apply borderScan_min suffix m (Nat.le_refl m) 0 (Vector.replicate m m)
-  · omega
-  · intro k hk
-    omega
-  · intro k
-    simp only [Vector.getElem_replicate]
-    refine ⟨Or.inl rfl, ?_⟩
-    intro d hd
-    rcases hd with he | ⟨hbound, hindex, _, _⟩
-    · omega
-    · omega
+        grind [LeastFallback, fallback_step]
 
 @[no_expose] private def ShiftCandidate {m : Nat} (suffix : Vector Nat m)
     (stop : Nat) (k : Fin m) (d : Nat) : Prop :=
@@ -504,97 +301,39 @@ private lemma borderScan_initial_least {m : Nat} (suffix : Vector Nat m) :
     (stop : Nat) (k : Fin m) (value : Nat) : Prop :=
   ShiftCandidate suffix stop k value ∧ ∀ d, ShiftCandidate suffix stop k d → value ≤ d
 
-private lemma shiftCandidate_step {m : Nat} (suffix : Vector Nat m)
-    (i : Nat) (hi : i + 1 < m) (k : Fin m) (d : Nat) :
-    ShiftCandidate suffix (i + 1) k d ↔ ShiftCandidate suffix i k d ∨
-      (suffix[i] = m - 1 - k.val ∧ d = m - 1 - i) := by
-  constructor
-  · rintro (hf | ⟨j, hj, hji, hs, hd⟩)
-    · exact Or.inl (Or.inl hf)
-    · by_cases hjlt : j < i
-      · exact Or.inl (Or.inr ⟨j, hj, hjlt, hs, hd⟩)
-      · have hjeq : j = i := by omega
-        subst j
-        exact Or.inr ⟨hs, hd⟩
-  · rintro (h | ⟨hs, hd⟩)
-    · rcases h with hf | ⟨j, hj, hji, hs, hd⟩
-      · exact Or.inl hf
-      · exact Or.inr ⟨j, hj, by omega, hs, hd⟩
-    · exact Or.inr ⟨i, hi, by omega, hs, hd⟩
-
 private lemma suffixScan_min {m : Nat} (suffix : Vector Nat m) (i : Nat)
     (table : Vector Nat m) (hbound : ∀ j : Fin m, suffix[j.val] ≤ j.val + 1)
     (hleast : ∀ k : Fin m, LeastShift suffix i k table[k.val]) :
     ∀ k : Fin m, LeastShift suffix (m - 1) k (suffixScan suffix i table).ret[k.val] := by
-  rw [suffixScan]
-  split
-  · rename_i hi
-    simp only [TimeM.ret_bind]
-    apply suffixScan_min suffix (i + 1) _ hbound
-    intro k
-    have hb := hbound ⟨i, by omega⟩
-    dsimp only at hb
-    by_cases he : m - 1 - suffix[i] = k.val
-    · have hmatch : suffix[i] = m - 1 - k.val := by have := k.isLt; omega
-      have hget : (table.set (m - 1 - suffix[i]) (m - 1 - i))[k.val] = m - 1 - i := by
-        simpa only [he] using Vector.getElem_set_self (xs := table) (x := m - 1 - i) k.isLt
-      rw [hget]
-      refine ⟨(shiftCandidate_step suffix i hi k _).mpr (Or.inr ⟨hmatch, rfl⟩), ?_⟩
-      intro d hd
-      rcases (shiftCandidate_step suffix i hi k d).mp hd with hprev | ⟨_, hd⟩
-      · rcases hprev with hf | ⟨j, hj, hji, _, hd⟩
-        · rcases hf with hd | ⟨_, _, hk, _⟩ <;> omega
-        · omega
-      · omega
-    · have hget := Vector.getElem_set_ne (xs := table) (x := m - 1 - i)
-        (by omega : m - 1 - suffix[i] < m) k.isLt he
-      rw [hget]
-      refine ⟨(shiftCandidate_step suffix i hi k _).mpr (Or.inl (hleast k).1), ?_⟩
-      intro d hd
-      rcases (shiftCandidate_step suffix i hi k d).mp hd with hprev | ⟨hmatch, _⟩
-      · exact (hleast k).2 d hprev
-      · exfalso
-        apply he
-        have := k.isLt
-        omega
-  · simp only [TimeM.ret_pure]
-    intro k
-    refine ⟨?_, ?_⟩
-    · rcases (hleast k).1 with hf | ⟨j, hj, _, hs, hd⟩
-      · exact Or.inl hf
-      · exact Or.inr ⟨j, hj, by omega, hs, hd⟩
-    · intro d hd
-      apply (hleast k).2 d
-      rcases hd with hf | ⟨j, hj, _, hs, hd⟩
-      · exact Or.inl hf
-      · exact Or.inr ⟨j, hj, by omega, hs, hd⟩
-termination_by m - i
+  fun_induction suffixScan suffix i table with
+  | case1 i table hi ih =>
+      simp only [TimeM.ret_bind]
+      refine ih fun k => ?_
+      have hb := hbound ⟨i, by omega⟩
+      obtain ⟨h1, h2⟩ := hleast k
+      refine ⟨by grind [ShiftCandidate], fun d hd => ?_⟩
+      have := h2 d
+      grind [ShiftCandidate, Fallback]
+  | case2 i table hi =>
+      intro k
+      have h (d : Nat) : ShiftCandidate suffix i k d ↔ ShiftCandidate suffix (m - 1) k d := by
+        grind [ShiftCandidate]
+      simpa only [LeastShift, h, TimeM.ret_pure] using hleast k
 
 private lemma preprocess_leastShift {σ m : Nat} (p : Vector (Fin σ) m) (k : Fin m) :
     LeastShift (computeZ p.reverse).ret.reverse (m - 1) k (preprocess p).ret.2[k.val] := by
   have hm : 0 < m := by have := k.isLt; omega
   rw [preprocess]
   simp only [TimeM.ret_bind, dite_eq_left hm, TimeM.ret_pure]
-  apply suffixScan_min _ 0 _ ?_ ?_
-  · intro j
-    exact (reverseZ_isSuffix p j).1
-  · intro j
-    have hb := borderScan_initial_least (computeZ p.reverse).ret.reverse j
-    refine ⟨Or.inl hb.1, ?_⟩
-    intro d hd
-    rcases hd with hf | ⟨i, _, hlt, _, _⟩
-    · exact hb.2 d hf
-    · omega
+  refine suffixScan_min _ 0 _ (fun j => (reverseZ_isSuffix p j).1) (fun j => ?_) k
+  have hb := borderScan_min (computeZ p.reverse).ret.reverse m (Nat.le_refl m) 0
+    (Vector.replicate m m) (by omega) (by simp) (by grind [LeastFallback, Fallback]) j
+  grind [LeastShift, ShiftCandidate, LeastFallback]
 
 private lemma shiftCandidate_bounds {m : Nat} (suffix : Vector Nat m)
     (stop : Nat) (k : Fin m) (d : Nat) (hd : ShiftCandidate suffix stop k d) :
     0 < d ∧ d ≤ m := by
-  rcases hd with hf | ⟨j, hj, _, _, he⟩
-  · rcases hf with he | ⟨hb, _, hk, _⟩
-    · have := k.isLt
-      omega
-    · omega
-  · omega
+  grind [ShiftCandidate, Fallback]
 
 @[no_expose] private def Strong {σ m : Nat} (p : Vector (Fin σ) m) (k : Fin m) (d : Nat) :
     Prop :=
@@ -616,90 +355,36 @@ private lemma reverseZ_match {σ m : Nat} (p : Vector (Fin σ) m) (d : Nat) (j :
 private lemma shiftCandidate_strong {σ m : Nat} (p : Vector (Fin σ) m) (k : Fin m)
     (d : Nat) (hd : ShiftCandidate (computeZ p.reverse).ret.reverse (m - 1) k d) :
     Strong p k d := by
-  have hbounds := shiftCandidate_bounds _ (m - 1) k d hd
-  refine ⟨hbounds.1, ?_, ?_⟩
-  · intro t hkt hdt
-    rcases hd with hf | ⟨j, hj, _, hs, he⟩
-    · rcases hf with he | ⟨hdm, _, hkd, hs⟩
-      · have := t.isLt
-        omega
-      · let j : Fin m := ⟨m - 1 - d, by have := k.isLt; omega⟩
-        have hu : m - 1 - t.val < (computeZ p.reverse).ret.reverse[j.val] := by
-          dsimp only [j]
-          rw [hs]
-          have := t.isLt
-          omega
-        exact reverseZ_match p d j rfl t hdt hu
-    · have hu : m - 1 - t.val < (computeZ p.reverse).ret.reverse[j] := by
-        rw [hs]
-        have := t.isLt
-        omega
-      exact reverseZ_match p d ⟨j, by omega⟩ (by dsimp only; omega) t hdt hu
-  · intro hdk
-    rcases hd with hf | ⟨j, hj, _, hs, he⟩
-    · rcases hf with he | ⟨_, _, hkd, _⟩
-      · have := k.isLt
-        omega
-      · omega
-    · have hs' := reverseZ_isSuffix p ⟨j, by omega⟩
-      dsimp only at hs'
-      rcases hs'.2.2 with hend | hne
-      · rw [hs] at hend
-        have := k.isLt
-        omega
-      · have ha : j - (computeZ p.reverse).ret.reverse[j] = k.val - d := by
-          rw [hs]
-          have := k.isLt
-          omega
-        have hb : m - 1 - (computeZ p.reverse).ret.reverse[j] = k.val := by
-          rw [hs]
-          have := k.isLt
-          omega
-        simpa only [ha, hb] using hne
+  have hd0 := (shiftCandidate_bounds _ (m - 1) k d hd).1
+  obtain (rfl | ⟨hdm, -, hkd, hs⟩) | ⟨j, hj, -, hs, rfl⟩ := hd
+  · exact ⟨hd0, fun t _ _ => by omega, fun _ => by omega⟩
+  · exact ⟨hd0, fun t _ hdt => reverseZ_match p d ⟨m - 1 - d, by omega⟩ rfl t hdt
+      (by simp only; omega), fun _ => by omega⟩
+  · refine ⟨hd0, fun t _ hdt => reverseZ_match p _ ⟨j, by omega⟩ (by simp only; omega) t hdt
+      (by simp only; omega), fun hdk => ?_⟩
+    have h := (reverseZ_isSuffix p ⟨j, by omega⟩).2.2
+    simp only at h
+    grind
 
 private lemma strong_shiftCandidate {σ m : Nat} (p : Vector (Fin σ) m) (k : Fin m)
     (d : Nat) (hdm : d ≤ m) (hd : Strong p k d) :
     ShiftCandidate (computeZ p.reverse).ret.reverse (m - 1) k d := by
-  have hk := k.isLt
   by_cases hlast : d = m
   · exact Or.inl (Or.inl hlast)
-  have hdlt : d < m := by omega
-  let j : Fin m := ⟨m - 1 - d, by omega⟩
-  have hprefix (ell : Nat) (hell : ell ≤ m - d) (hlo : k.val < m - ell) :
-      ell ≤ (computeZ p.reverse).ret.reverse[j.val] := by
-    apply (reverseZ_prefix p j ell).mpr
-    refine ⟨by dsimp only [j]; omega, ?_⟩
-    intro u hu
-    let t : Fin m := ⟨m - 1 - u, by omega⟩
-    have hkt : k.val < t.val := by dsimp only [t]; omega
-    have hdt : d ≤ t.val := by dsimp only [t]; omega
-    have hh := hd.2.1 t hkt hdt
-    have ha : j.val - u = t.val - d := by dsimp only [j, t]; omega
-    have hb : m - 1 - u = t.val := rfl
-    simpa only [ha, hb] using hh
+  obtain ⟨hd0, hmatch, hne⟩ := hd
+  have hprefix := reverseZ_prefix p ⟨m - 1 - d, by omega⟩
+  have h1 := (hprefix (min (m - d) (m - 1 - k.val))).2 ⟨by simp only; omega, fun u hu => by
+    have := hmatch ⟨m - 1 - u, by omega⟩ (by simp only; omega) (by simp only; omega)
+    simp only at this
+    grind⟩
+  have hb := (reverseZ_isSuffix p ⟨m - 1 - d, by omega⟩).1
+  have h2 := reverseZ_match p d ⟨m - 1 - d, by omega⟩ rfl k
+  simp only at h1 hb h2
   by_cases hkd : k.val < d
-  · have hp := hprefix (m - d) (Nat.le_refl _) (by omega)
-    have hb := (reverseZ_isSuffix p j).1
-    have he : (computeZ p.reverse).ret.reverse[j.val] = m - d := by
-      dsimp only [j] at hp hb ⊢
-      omega
-    exact Or.inl (Or.inr ⟨hdlt, Nat.zero_le _, hkd, he⟩)
-  · have hdk : d ≤ k.val := by omega
-    have hp := hprefix (m - 1 - k.val) (by omega) (by omega)
-    have he : (computeZ p.reverse).ret.reverse[j.val] = m - 1 - k.val := by
-      by_contra hne
-      have hu : m - 1 - k.val < (computeZ p.reverse).ret.reverse[j.val] := by omega
-      exact hd.2.2 hdk (reverseZ_match p d j rfl k hdk hu)
-    right
-    refine ⟨j.val, ?_, ?_, he, ?_⟩
-    · dsimp only [j]
-      have hp := hd.1
-      omega
-    · dsimp only [j]
-      have hp := hd.1
-      omega
-    · dsimp only [j]
-      omega
+  · exact Or.inl (Or.inr ⟨by omega, by omega, hkd, by omega⟩)
+  · refine Or.inr ⟨m - 1 - d, by omega, by omega, ?_, by omega⟩
+    by_contra
+    exact hne (by omega) (h2 (by omega) (by omega))
 
 /-- **Good-suffix table of Boyer–Moore preprocessing.** Let $p = p_0 \cdots p_{m-1}$ be a
 pattern over the alphabet $\{0, \dots, \sigma - 1\}$, let $G$ be the good-suffix table computed

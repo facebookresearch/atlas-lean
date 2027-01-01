@@ -23,7 +23,7 @@ $$
 - [Fredholm property of the Anosov generator on anisotropic Sobolev spaces](fredholm-property-of-anosov-generator.md)
 - [Microlocal radial source estimate at the stable conormal bundle](microlocal-radial-source-estimate.md)
 - [Microlocal radial sink estimate at the unstable conormal bundle](microlocal-radial-sink-estimate.md)
-- [Global microlocal propagation estimate along Anosov bicharacteristics](propagation-along-anosov-bicharacteristics.md)
+- [Global microlocal propagation estimate along Anosov bicharacteristics](global-anisotropic-estimate-for-anosov-lifts.md)
 - [Hörmander topology on distributions with prescribed wavefront cone](../../../distributions/wavefront-sets/hormander-topology-on-distributions-with-wavefront-bound.md)
 
 ## Sources

@@ -15,11 +15,18 @@ Here the unstable branch approaches the continued orbit backwards in time, the s
 - [Maximal MFlow](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
 - [Is Saddle](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-saddle.md)
 - [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Smooth normal cuts of the continued saddle branches](normal-cuts-of-the-continued-saddle-branches.md): the local choices of $x^-$ and $x^+$.
 - [Planar determinant for Hippocrates' lunes](../../../../Geometry/euclidean-geometry/area-and-volume/lune-of-hippocrates/det2.md)
 
 ## Expansion
 
-Attach the continuation of the periodic orbit together with its parameter-dependent stable and unstable manifold charts (Teschl, Theorem 12.10, p. 321).
+- Continuation of the periodic orbit with parameter-dependent stable and unstable manifold charts (Teschl, Theorem 12.10, p. 321).
+- Independence of the germs of $x^-$ and $x^+$ at $\varepsilon=0$ from the chart size and the number of periods of transport, for sufficiently many periods.
+
+## Related topics
+
+- [Parameter-dependent local charts at a periodic orbit](../phase-tracking-at-periodic-orbits/local-manifold-charts-for-a-parameter-family.md)
+- [A uniform two-cut error for the signed Melnikov normal distance](a-uniform-two-cut-error-for-the-signed-melnikov-normal-distance.md)
 
 ## Sources
 

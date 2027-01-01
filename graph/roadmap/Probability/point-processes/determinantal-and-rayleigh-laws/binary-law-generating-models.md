@@ -1,40 +1,60 @@
 # Strongly Rayleigh generating polynomials and determinantal cylinder laws
 
-**Strongly Rayleigh laws.** Borcea, Brändén and Liggett define:
+**Strongly Rayleigh laws.** Specify the following generating-polynomial operations and law predicates. Subsets of a finite or countable set $E$ are identified with their Boolean characteristic functions and equipped with the product $\sigma$-algebra. Thus, for every $x\in E$, the membership event $\{S:x\in S\}$ is measurable.
 
-> Denote by $\mathfrak{P}_n$, $n \in \mathbb{N}$, the set of all probability measures on the Boolean algebra $2^{[n]}$. […] Let $\mathcal{P}_n$ be the set of all multi-affine polynomials in $n$ variables $f(z_1, \dots, z_n)$ with non-negative coefficients such that $f(\mathbf{1}) = 1$, where $\mathbf{1} = (1, \dots, 1) \in \mathbb{R}^n$ denotes the “all ones vector”. There is a 1-1 correspondence between $\mathfrak{P}_n$ and $\mathcal{P}_n$: if $\mu \in \mathfrak{P}_n$ we may form its generating polynomial, namely
->
-> $$g_{\mu}(z) = \int z^S d\mu(S) = \sum_{S \subseteq [n]} \mu(S)z^S, \quad z = (z_1, \dots, z_n), \quad z^S := \prod_{i \in S} z_i,$$
+For every finite $E$, the generating-polynomial operation assigns a complex multivariate polynomial $g_\mu$ to a measure $\mu$ on $2^E$. For probability measures it satisfies
 
-(§2.1, pp. 4–5),
+$$
+g_\mu(z)=\int z^S\,d\mu(S)=\sum_{S\subseteq E}\mu(\{S\})z^S,
+\qquad z^S:=\prod_{i\in S}z_i.
+$$
 
-> A polynomial $f \in \mathbb{C}[z_1, \dots, z_n]$ is called stable if $f(z_1, \dots, z_n) \neq 0$ whenever $\mathfrak{Im}(z_j) > 0$ for $1 \le j \le n$. A stable polynomial with all real coefficients is called real stable.
+The map $\mu\mapsto g_\mu$ is injective on probability measures. Its image consists exactly of all multi-affine polynomials with nonnegative real coefficients such that $f(\mathbf 1)=1$, where $\mathbf 1$ is the all-ones vector. In particular, this is a one-to-one correspondence between probability measures on $2^E$ and that class of polynomials (§2.1, pp. 4–5).
 
-(Definition 2.9, p. 9), and
+A complex multivariate polynomial is stable if it is nonzero whenever every input coordinate has positive imaginary part. It is real stable if it is stable and all its coefficients are real (Definition 2.9, p. 9). For a measure $\mu$ on $2^E$ with finite $E$, the strongly Rayleigh predicate holds exactly when $\mu$ is a probability measure and $g_\mu$ is real stable (Definition 2.10, p. 9).
 
-> A measure $\mu \in \mathfrak{P}_n$ is called strongly Rayleigh if its generating polynomial $g_{\mu} \in \mathcal{P}_n$ is (real) stable.
+For countable $E$, the strongly Rayleigh predicate holds exactly when $\mu$ is a probability measure and, for every finite $A\subseteq E$, the projection of $\mu$ under $S\mapsto S\cap A$ is strongly Rayleigh (Definition 2.13, pp. 10–11).
 
-(Definition 2.10, p. 9), and, for a countably infinite index set,
+**Determinantal laws.** Let $E$ be finite or countable and let $Q$ be a complex $E\times E$ kernel. A measure $\mu$ on $2^E$ is determinantal with kernel $Q$ exactly when it is a probability measure and, for every finite $A\subseteq E$,
 
-> Let $\mu$ be a probability measure on $2^E$, where $E$ is a countably infinite set satisfying […] for all $x \in E$ the set $\{T \in 2^E : x \in T\}$ is measurable. Let $\mathcal{P}$ be a property defined for measures on power-sets of finite sets. We say that $\mu$ has property $\mathcal{P}$ provided that the projection of $\mu$ to all finite subsets of $E$ has property $\mathcal{P}$.
+$$
+\mu(\{S:A\subseteq S\})=\det(Q\restriction A).
+$$
 
-(Definition 2.13, pp. 10–11; the elision is the condition's label "(A):").
+Here $Q\restriction A$ is the matrix whose rows and columns are indexed by $A$, and the probability on the left is embedded into $\mathbb C$ (§1).
 
-**Determinantal laws.** Lyons defines:
+A bounded operator $Q$ on the complex Hilbert space $\ell^2(E)$ is a positive contraction exactly when it is self-adjoint and, for every $u\in\ell^2(E)$,
 
-> suppose that $E$ is a finite or countable set and that $Q$ is an $E \times E$ matrix. For a subset $A \subseteq E$, let $Q{\restriction}A$ denote the submatrix of $Q$ whose rows and columns are indexed by $A$. If $S$ is a random subset of $E$ with the property that for all finite $A \subseteq E$, we have $\mathbf{P}[A \subseteq S] = \det(Q{\restriction}A)$, […] then we call $\mathbf{P}$ a determinantal probability measure.
+$$
+0\le\operatorname{Re}\langle Qu,u\rangle
+\le\operatorname{Re}\langle u,u\rangle.
+$$
 
-(§1, equation (1.1), whose label is elided), and
+For self-adjoint $Q$, these are the real quadratic-form inequalities (§8).
 
-> We call $Q$ a positive contraction if $Q$ is a self-adjoint operator on $\ell^2(E)$ such that for all $u \in \ell^2(E)$, we have $0 \le (Qu, u) \le (u, u)$.
+**Invariance and factors of IID.** Let $\Gamma$ be a countable group acting on a finite or countable set $E$. A complex kernel $K$ is $\Gamma$-invariant exactly when
 
-(§8).
+$$
+K(\gamma x,\gamma y)=K(x,y)
+$$
 
-**Invariance and factors of IID.** For a group $\Gamma$ acting on $E$, Lyons calls a kernel $K$ "$\Gamma$-invariant, i.e., $K(\gamma x, \gamma y) = K(x, y)$ for all $\gamma \in \Gamma$, $x \in E$, and $y \in E$" (ICM 2014, §5, p. 157), and defines:
+for every $\gamma\in\Gamma$ and every $x,y\in E$ (ICM 2014, §5, p. 157).
 
-> Let $\Gamma$ be a group and $X$ and $Y$ be two sets on which $\Gamma$ acts. A map $\phi: X \to Y$ is called $\Gamma$-equivariant if $\phi$ intertwines the actions of $\Gamma$: $\phi(\gamma x) = \gamma(\phi(x))$ ($\gamma \in \Gamma$, $x \in X$). If $X$ and $Y$ are both measurable spaces, then a $\Gamma$-equivariant measurable $\phi$ is called a $\Gamma$-factor. Let $\mu$ be a measure on $X$. If $\phi$ is a $\Gamma$-factor, then the push-forward measure $\phi_*\mu$ is called a $\Gamma$-factor of $\mu$. The measure $\mu$ is $\Gamma$-invariant if $\mu(\gamma B) = \mu(B)$ ($\gamma \in \Gamma$, $B \subseteq X$ measurable).
+For actions of $\Gamma$ on measurable spaces $X$ and $Y$, a map $\phi:X\to Y$ is $\Gamma$-equivariant if
 
-(Factors of IID on trees, §1). There, for factors whose domain is the product of Lebesgue measures on $[0, 1]$ indexed by the vertices of a regular tree, "Since the domain space is product measure, or IID, such a $\phi$ is called a factor of IID, or FIID for short" (§1). On this page $\Gamma$ is a countable group acting on $E = \Gamma$ by left multiplication, and a factor of IID has domain $[0, 1]^\Gamma$ with the product of Lebesgue measures.
+$$
+\phi(\gamma x)=\gamma\phi(x)
+$$
+
+for every $\gamma\in\Gamma$ and every $x\in X$. An equivariant map is a $\Gamma$-factor exactly when it is measurable. For measures $\mu$ on $X$ and $\nu$ on $Y$, $\nu$ is a $\Gamma$-factor of $\mu$ exactly when there is such a factor $\phi$ with $\nu=\phi_*\mu$. A measure $\mu$ on $X$ is $\Gamma$-invariant exactly when $\mu(\gamma B)=\mu(B)$ for every measurable $B\subseteq X$ and every $\gamma\in\Gamma$ (Factors of IID on trees, §1).
+
+On this page $\Gamma$ acts on $E=\Gamma$ by left multiplication. The induced action on configurations is $(\gamma\omega)(x)=\omega(\gamma^{-1}x)$. A measure $\mu$ on $2^\Gamma$ is a factor of IID exactly when there exists a measurable map $\phi:[0,1]^\Gamma\to2^\Gamma$ such that
+
+$$
+\phi(\gamma\omega)=\gamma\phi(\omega)
+$$
+
+for every $\gamma\in\Gamma$ and every $\omega\in[0,1]^\Gamma$, and $\mu=\phi_*\lambda^\Gamma$, where $\lambda^\Gamma$ is the product of Lebesgue probability measures on $[0,1]$.
 
 ## Remarks
 
@@ -45,10 +65,6 @@ R. Lyons, "Determinantal probability: basic properties and conjectures", ICM 201
 R. Lyons, "Determinantal probability measures", §1: conversely, a known fact (see, e.g., Section 8) is that whenever $Q$ represents, on $\ell^2(E)$, a positive contraction, some determinantal probability measure corresponds to $Q$.
 
 J. Borcea, P. Brändén and T. M. Liggett, arXiv:0707.2340v2, Proposition 3.5, p. 18: a determinantal measure $\mu$ on $2^{[n]}$ with a positive-contraction matrix is strongly Rayleigh.
-
-## Depends on
-
-- [Real stable polynomials](../../../Algebra/zeros-of-polynomials/stable-polynomials/is-real-stable.md)
 
 ## Sources
 

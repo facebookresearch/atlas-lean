@@ -16,3 +16,6 @@ Projective space and morphisms into Proj over a base ring, points of the Hilbert
 - [Projectivity via polynomial Proj over an arbitrary ring](relative-polynomial-projectivity/README.md)
 - [Projective spectrum of a graded ring](projective-spectrum-of-a-graded-ring/README.md)
 - [Projectivity of complex projective space](is-projective-projective-space.md)
+- [Proper model of a projective variety by scheme-theoretic closure](proper-model-of-a-projective-variety-by-scheme-theoretic-closure.md)
+- [Integral points of a proper model](integral-points-of-a-proper-model.md)
+- [Global differentials of a proper model](global-differentials-of-a-proper-model.md)

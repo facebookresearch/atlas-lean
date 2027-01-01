@@ -18,3 +18,4 @@ State the algebraic/number theoretic parameter facts and the exact combinatorial
 
 - [Claimed statement: `OAI.GrahamSpherical.full_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GrahamSpherical.lean#L58-L60)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

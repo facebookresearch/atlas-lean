@@ -6,10 +6,6 @@ Replace each symbol $A_{ij}$ by the pair $(A_{ij}, j) \in \Sigma \times \{1,\dot
 
 **Theorem.** (a) Right- and row-maximal CCC-biclusters with at least two rows are in bijection with the internal nodes of $\mathcal{T}$ other than the root: the rows are the string terminators below $v$, and the columns are read off the string depth of $v$ and the column index in the first symbol of its path label. (b) Such a non-root node gives a left-maximal bicluster if and only if it is a MaxNode. Consequently, maximal CCC-biclusters with at least two rows are in bijection with non-root MaxNodes.
 
-## Expansion
-
-Appending column indices to symbols forces any shared substring of two transformed rows to occur at the same columns, so a common path label is exactly a common expression pattern on a fixed column interval; branching at $v$ means the pattern cannot be extended to the right without losing rows. A suffix link from $u$ to $v$ means the label of $v$ is the label of $u$ with its first symbol removed. If such a $u$ has as many leaves as $v$, the pattern of $v$ extends one column to the left with the same rows, so $v$ is not left-maximal; if all such $u$ have fewer leaves, no left extension keeps the row set. Ukkonen's algorithm builds $\mathcal{T}$ in linear time, and one traversal marks the MaxNodes.
-
 ## Sources
 
 - Madeira SC, Oliveira AL, "A polynomial time biclustering algorithm for finding approximate expression patterns in gene expression time series", Algorithms Mol Biol (2009), Definitions 1–7, Lemmas 1–3 and Theorem 1, <https://doi.org/10.1186/1748-7188-4-8>, PMCID PMC2709627.

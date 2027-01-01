@@ -17,6 +17,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Module
 public import Mathlib.Analysis.Normed.Operator.Basic
 public import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
 public import Mathlib.Topology.Algebra.Module.Basic
+import Mathlib.Analysis.Normed.Operator.NormedSpace
 import Mathlib.Tactic
 
 open scoped ENNReal
@@ -61,31 +62,13 @@ private theorem norm_iterate_le_pow {E : Type*} [NormedAddCommGroup E]
       calc ‖T ^ k * T‖ ≤ ‖T ^ k‖ * ‖T‖ := norm_mul_le _ _
         _ ≤ c ^ k * c := mul_le_mul ih hT (norm_nonneg _) (pow_nonneg hc0 k)
 
-/-- Auxiliary summability of the operator powers under `‖T‖ ≤ c < 1`. -/
-private theorem summable_iterate {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] (T : E →L[ℝ] E) (c : ℝ) (hT : ‖T‖ ≤ c)
-    (hc : c < 1) : Summable (fun k => T ^ k) := by
-  have hc0 : 0 ≤ c := le_trans (norm_nonneg T) hT
-  exact Summable.of_norm_bounded (summable_geometric_of_lt_one hc0 hc)
-    (fun k => norm_iterate_le_pow T c hT k)
-
-/-- Auxiliary summability of the operator powers applied to a vector. -/
-private theorem summable_iterate_apply {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] (T : E →L[ℝ] E) (c : ℝ) (hT : ‖T‖ ≤ c)
-    (hc : c < 1) (x : E) : Summable (fun k => (T ^ k) x) := by
-  have hc0 : 0 ≤ c := le_trans (norm_nonneg T) hT
-  refine Summable.of_norm_bounded
-    ((summable_geometric_of_lt_one hc0 hc).mul_right ‖x‖) (fun k => ?_)
-  calc ‖(T ^ k) x‖ ≤ ‖T ^ k‖ * ‖x‖ := le_opNorm _ _
-    _ ≤ c ^ k * ‖x‖ :=
-        mul_le_mul_of_nonneg_right (norm_iterate_le_pow T c hT k) (norm_nonneg x)
-
 /-- The Neumann series solves the fixed-point equation `I = x + T I`. -/
 theorem neumannSeries_apply_eq_add {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] (T : E →L[ℝ] E) (c : ℝ) (hT : ‖T‖ ≤ c)
     (hc : c < 1) (x : E) : neumannSeries T x = x + T (neumannSeries T x) := by
   have h : ((1 - T) * neumannSeries T) x = (1 : E →L[ℝ] E) x :=
-    congrArg (fun S : E →L[ℝ] E => S x) (summable_iterate T c hT hc).one_sub_mul_tsum_pow
+    congrArg (fun S : E →L[ℝ] E => S x)
+      (summable_geometric_of_norm_lt_one (x := T) (hT.trans_lt hc)).one_sub_mul_tsum_pow
   rw [mul_apply_eq_comp, sub_apply, one_apply_eq_self, one_apply_eq_self] at h
   exact sub_eq_iff_eq_add.mp h
 
@@ -123,11 +106,8 @@ theorem norm_neumannSeries_apply_sub_sum_le {E : Type*} [NormedAddCommGroup E]
     (hc0 : 0 ≤ c) (hc : c < 1) (x : E) (K : ℕ) :
     ‖neumannSeries T x - ∑ k ∈ Finset.range (K + 1), (T ^ k) x‖ ≤
       c ^ (K + 1) * ‖x‖ / (1 - c) := by
-  have hS : neumannSeries T x = ∑' k, (T ^ k) x :=
-    tsum_apply (summable_iterate T c hT hc) x
-  have hsum : HasSum (fun k => (T ^ k) x) (neumannSeries T x) := by
-    rw [hS]
-    exact (summable_iterate_apply T c hT hc x).hasSum
+  have hsum : HasSum (fun k => (T ^ k) x) (neumannSeries T x) :=
+    hasSum_apply (summable_geometric_of_norm_lt_one (x := T) (hT.trans_lt hc)).hasSum x
   have hbound : ∀ k, ‖(T ^ k) x‖ ≤ ‖x‖ * c ^ k := fun k => by
     rw [mul_comm ‖x‖]
     exact (le_opNorm _ _).trans

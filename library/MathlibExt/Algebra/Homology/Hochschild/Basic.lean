@@ -493,49 +493,15 @@ private theorem rawPure_snoc
       rw [hcoords, hlast, ih (X := X) (r := Fin.tail r)]
       rfl
 
-private def rawMuPos (n : ℕ) (j : Fin n) : Fin n :=
-  ⟨n - 1 - j.val, by have := j.isLt; omega⟩
-
-private def rawEtaPos (n : ℕ) (j : Fin (n + 1)) : Fin (n + 1) :=
-  ⟨n - j.val, by have := j.isLt; omega⟩
-
-private theorem rawMuPos_rev (n : ℕ) (i : Fin n) :
-    rawMuPos n i.rev = i := by
-  apply Fin.ext
-  simp only [rawMuPos, Fin.val_rev]
-  have := i.isLt
-  omega
-
-private theorem rawEtaPos_rev (n : ℕ) (i : Fin (n + 1)) :
-    rawEtaPos n i.rev = i := by
-  apply Fin.ext
-  simp only [rawEtaPos, Fin.val_rev]
-  have := i.isLt
-  omega
-
-private theorem rawMuPos_succ_zero (n : ℕ) :
-    rawMuPos (n + 1) (0 : Fin (n + 1)) = Fin.last n := by
-  apply Fin.ext
-  simp [rawMuPos]
-
-private theorem rawMuPos_succ_succ (n : ℕ) (j : Fin n) :
-    rawMuPos (n + 1) j.succ = (rawMuPos n j).castSucc := by
-  apply Fin.ext
-  simp only [rawMuPos, Fin.val_succ, Fin.val_castSucc]
-  have := j.isLt
-  omega
-
-private theorem rawEtaPos_succ_zero (n : ℕ) :
-    rawEtaPos (n + 1) (0 : Fin (n + 2)) = Fin.last (n + 1) := by
-  apply Fin.ext
-  simp [rawEtaPos]
-
-private theorem rawEtaPos_succ_succ (n : ℕ) (j : Fin (n + 1)) :
-    rawEtaPos (n + 1) j.succ = (rawEtaPos n j).castSucc := by
-  apply Fin.ext
-  simp only [rawEtaPos, Fin.val_succ, Fin.val_castSucc]
-  have := j.isLt
-  omega
+/-- For a commutative ring `k`, a ring `R` with a `k`-algebra structure, a right
+`R`-module `X`, an `n`-tuple `r` over `R`, `t : R` and `x : X`, appending `t` to `r`
+in the raw pure tensor with coefficient `x` amounts to using `t ⊗ₜ[k] x` as coefficient. -/
+private theorem rawPure_append
+    (k : Type u) (R : Type v) [comm : CommRing k] [ring : Ring R] [alg : Algebra k R]
+    (X : ModuleCat.{max u v w} Rᵐᵒᵖ) (n : ℕ) (r : Fin n → R) (t : R) (x : X.carrier) :
+    rawPure k R X (n + 1) (Fin.snoc r t) x =
+      rawPure k R (tensorObj k R X) n r (t ⊗ₜ[k] x) := by
+  rw [← rawPure_snoc k R X n (Fin.snoc r t) x, Fin.init_snoc, Fin.snoc_last]
 
 /-- Merging the final adjacent pair retains the preceding tuple and its ordered product. -/
 theorem hochschildMulAdjacent_last_snoc
@@ -590,12 +556,6 @@ theorem hochschildMulAdjacent_castSucc_snoc
       rw [hpivot, Fin.castSucc_succAbove_castSucc]
       rfl
 
-private theorem hochschildInsertOne_last_snoc
-    {R : Type u} [Ring R] (n : ℕ) (r : Fin (n + 1) → R) :
-    hochschildInsertOne (Fin.last (n + 1)) r = Fin.snoc r 1 := by
-  simpa only [hochschildInsertOne] using
-    (Fin.insertNth_last' (n := n + 1) (x := (1 : R)) (p := r))
-
 private theorem hochschildInsertOne_castSucc_snoc
     {R : Type u} [Ring R] (n : ℕ) (p : Fin (n + 1))
     (r : Fin (n + 1) → R) :
@@ -626,88 +586,23 @@ private theorem muAtPos_rawPure_left
     (r : Fin (n + 1) → R) (x : X.carrier) :
     (Monad.muAtPos (tensorMonad k R) n j X).hom
         (rawPure k R X (n + 1) r x) =
-      rawPure k R X n (hochschildMulAdjacent (rawMuPos n j) r) x := by
+      rawPure k R X n (hochschildMulAdjacent j.rev r) x := by
   induction n generalizing X with
   | zero => exact Fin.elim0 j
   | succ n ih =>
-      match j with
-      | ⟨0, hj⟩ =>
-          let TX := tensorObj k R X
-          let t : R := r (Fin.last n).succ
-          let s : R := r (Fin.last n).castSucc
-          let xt : TX.carrier := show TX.carrier from
-            t ⊗ₜ[k] (show (underlying k R X).carrier from x)
-          let zst : (tensorObj k R TX).carrier := show _ from
-            s ⊗ₜ[k] (show (underlying k R TX).carrier from xt)
-          let stx : TX.carrier := show TX.carrier from
-            (s * t) ⊗ₜ[k] (show (underlying k R X).carrier from x)
-          have hindex : (⟨0, hj⟩ : Fin (n + 1)) = 0 := by
-            apply Fin.ext
-            rfl
-          have hpos :
-              rawMuPos (n + 1) (⟨0, hj⟩ : Fin (n + 1)) =
-                Fin.last n := by
-            rw [hindex]
-            exact rawMuPos_succ_zero n
-          have hxt :
-              (show (underlying k R TX).carrier from xt) =
-                (tensorUnderlyingIso k R X).inv.hom
-                  (t ⊗ₜ[k]
-                    (show (underlying k R X).carrier from x)) := by
-            change t ⊗ₜ[k] (show (underlying k R X).carrier from x) =
-              (tensorUnderlyingIso k R X).inv.hom
-                (t ⊗ₜ[k]
-                  (show (underlying k R X).carrier from x))
-            rw [tensorUnderlyingIso_inv_apply]
-          have hmul :
-              (tensorMul k R X).hom zst = stx := by
-            change (tensorMul k R X).hom
-                (s ⊗ₜ[k] (show (underlying k R TX).carrier from xt)) =
-              (s * t) ⊗ₜ[k] x
-            rw [hxt]
-            exact tensorMul_tmul_via_underlyingIso k R X s t x
-          change ((Monad.monadPow (tensorMonad k R) n).map
-            (tensorMul k R X)).hom
+      cases j using Fin.cases with
+      | zero =>
+          change ((Monad.monadPow (tensorMonad k R) n).map (tensorMul k R X)).hom
               (rawPure k R X (n + 2) r x) = _
-          rw [← rawPure_snoc k R X (n + 1) r x]
-          change ((Monad.monadPow (tensorMonad k R) n).map
-            (tensorMul k R X)).hom
-              (rawPure k R TX (n + 1) (Fin.init r) xt) = _
-          rw [← rawPure_snoc k R TX n (Fin.init r) xt]
-          rw [monadPow_map_rawPure]
-          have hzst :
-              (show (tensorObj k R TX).carrier from
-                Fin.init r (Fin.last n) ⊗ₜ[k]
-                  (show (underlying k R TX).carrier from xt)) = zst := by
-            dsimp only [zst, s]
-            rfl
-          rw [hzst, hmul,
-            hpos,
-            hochschildMulAdjacent_last_snoc]
-          rw [← rawPure_snoc k R X n
-            (Fin.snoc (Fin.init (Fin.init r)) (s * t)) x]
-          dsimp only [s, t, stx]
-          simp only [Fin.init_snoc, Fin.snoc_last]
-      | ⟨q + 1, hj⟩ =>
-          let q0 : Fin n := ⟨q, by omega⟩
-          let TX := tensorObj k R X
-          let t : R := r (Fin.last (n + 1))
-          let xt : TX.carrier := show TX.carrier from
-            t ⊗ₜ[k] (show (underlying k R X).carrier from x)
-          have hpos :
-              rawMuPos (n + 1) (⟨q + 1, hj⟩ : Fin (n + 1)) =
-                (rawMuPos n q0).castSucc :=
-            rawMuPos_succ_succ n q0
-          change (Monad.muAtPos (tensorMonad k R) n q0 TX).hom
+          rw [← rawPure_snoc k R X (n + 1) r x,
+            ← rawPure_snoc k R (tensorObj k R X) n (Fin.init r), monadPow_map_rawPure,
+            tensorMul_tmul, Fin.rev_zero, hochschildMulAdjacent_last_snoc, rawPure_append]
+          rfl
+      | succ q =>
+          change (Monad.muAtPos (tensorMonad k R) n q (tensorObj k R X)).hom
               (rawPure k R X (n + 2) r x) = _
-          rw [← rawPure_snoc k R X (n + 1) r x]
-          rw [ih (X := TX) (j := q0) (r := Fin.init r) (x := xt)]
-          rw [hpos, hochschildMulAdjacent_castSucc_snoc]
-          rw [← rawPure_snoc k R X n
-            (Fin.snoc
-              (hochschildMulAdjacent (rawMuPos n q0) (Fin.init r)) t) x]
-          dsimp only [TX, xt, t]
-          simp only [Fin.init_snoc, Fin.snoc_last]
+          rw [← rawPure_snoc k R X (n + 1) r x, ih, Fin.rev_succ,
+            hochschildMulAdjacent_castSucc_snoc, rawPure_append]
 
 private theorem etaAtPos_rawPure_left
     (k : Type u) (R : Type v) [CommRing k] [Ring R] [Algebra k R]
@@ -715,65 +610,24 @@ private theorem etaAtPos_rawPure_left
     (r : Fin n → R) (x : X.carrier) :
     (Monad.etaAtPos (tensorMonad k R) n j X).hom
         (rawPure k R X n r x) =
-      rawPure k R X (n + 1) (hochschildInsertOne (rawEtaPos n j) r) x := by
+      rawPure k R X (n + 1) (hochschildInsertOne j.rev r) x := by
   induction n generalizing X with
   | zero =>
-      have hj : j = (0 : Fin 1) := by
-        apply Fin.ext
-        omega
-      subst j
-      change (tensorUnit k R X).hom x =
-        (eqToHom (Monad.monadPow_succ_obj_eq
-          (tensorMonad k R) 0 X).symm).hom
-            ((1 : R) ⊗ₜ[k]
-              (show (underlying k R X).carrier from x))
-      rw [tensorUnit_apply]
-      rfl
+      rw [Fin.eq_zero j, Fin.rev_zero, hochschildInsertOne, Fin.insertNth_last',
+        rawPure_append]
+      exact tensorUnit_apply k R X x
   | succ n ih =>
-      match j with
-      | ⟨0, hj⟩ =>
-          let TX := tensorObj k R X
-          let oneX : TX.carrier := show TX.carrier from
-            (1 : R) ⊗ₜ[k]
-              (show (underlying k R X).carrier from x)
-          have hunit : (tensorUnit k R X).hom x = oneX := by
-            exact tensorUnit_apply k R X x
-          have hindex : (⟨0, hj⟩ : Fin (n + 2)) = 0 := by
-            apply Fin.ext
-            rfl
-          have hpos :
-              rawEtaPos (n + 1) (⟨0, hj⟩ : Fin (n + 2)) =
-                Fin.last (n + 1) := by
-            rw [hindex]
-            exact rawEtaPos_succ_zero n
-          change ((Monad.monadPow (tensorMonad k R) (n + 1)).map
-            (tensorUnit k R X)).hom
+      cases j using Fin.cases with
+      | zero =>
+          change ((Monad.monadPow (tensorMonad k R) (n + 1)).map (tensorUnit k R X)).hom
               (rawPure k R X (n + 1) r x) = _
-          rw [monadPow_map_rawPure, hunit, hpos,
-            hochschildInsertOne_last_snoc]
-          rw [← rawPure_snoc k R X (n + 1) (Fin.snoc r 1) x]
-          dsimp only [TX, oneX]
-          simp only [Fin.init_snoc, Fin.snoc_last]
-      | ⟨q + 1, hj⟩ =>
-          let q0 : Fin (n + 1) := ⟨q, by omega⟩
-          let TX := tensorObj k R X
-          let t : R := r (Fin.last n)
-          let xt : TX.carrier := show TX.carrier from
-            t ⊗ₜ[k] (show (underlying k R X).carrier from x)
-          have hpos :
-              rawEtaPos (n + 1) (⟨q + 1, hj⟩ : Fin (n + 2)) =
-                (rawEtaPos n q0).castSucc :=
-            rawEtaPos_succ_succ n q0
-          change (Monad.etaAtPos (tensorMonad k R) n q0 TX).hom
+          rw [monadPow_map_rawPure, tensorUnit_apply, Fin.rev_zero, hochschildInsertOne,
+            Fin.insertNth_last', rawPure_append]
+      | succ q =>
+          change (Monad.etaAtPos (tensorMonad k R) n q (tensorObj k R X)).hom
               (rawPure k R X (n + 1) r x) = _
-          rw [← rawPure_snoc k R X n r x]
-          rw [ih (X := TX) (j := q0) (r := Fin.init r) (x := xt)]
-          rw [hpos, hochschildInsertOne_castSucc_snoc]
-          rw [← rawPure_snoc k R X (n + 1)
-            (Fin.snoc
-              (hochschildInsertOne (rawEtaPos n q0) (Fin.init r)) t) x]
-          dsimp only [TX, xt, t]
-          simp only [Fin.init_snoc, Fin.snoc_last]
+          rw [← rawPure_snoc k R X n r x, ih, Fin.rev_succ,
+            hochschildInsertOne_castSucc_snoc, rawPure_append]
 
 /-- Move the right-module carrier to the front of the iterated tensor monad,
 preserving the outer-to-inner order of all `R` factors. -/
@@ -1045,10 +899,7 @@ theorem barMuAtPos_rawPure (k : Type u) (R : Type v) [CommRing k] [Ring R]
       rawPure k R X n (hochschildMulAdjacent i r) x := by
   change (Monad.barMuAtPos (tensorMonad k R) n i X).hom
       (rawPure k R X (n + 1) r x) = _
-  rw [Monad.barMuAtPos_rev]
-  have h := muAtPos_rawPure_left k R X n i.rev r x
-  rw [rawMuPos_rev n i] at h
-  exact h
+  rw [Monad.barMuAtPos_rev, muAtPos_rawPure_left, Fin.rev_rev]
 
 theorem barEtaAtPos_rawPure (k : Type u) (R : Type v) [CommRing k] [Ring R]
     [Algebra k R] (X : ModuleCat.{max u v w} Rᵐᵒᵖ) (n : ℕ) (i : Fin (n + 1))
@@ -1059,10 +910,7 @@ theorem barEtaAtPos_rawPure (k : Type u) (R : Type v) [CommRing k] [Ring R]
       rawPure k R X (n + 1) (hochschildInsertOne i r) x := by
   change (Monad.barEtaAtPos (tensorMonad k R) n i X).hom
       (rawPure k R X n r x) = _
-  rw [Monad.barEtaAtPos_rev]
-  have h := etaAtPos_rawPure_left k R X n i.rev r x
-  rw [rawEtaPos_rev n i] at h
-  exact h
+  rw [Monad.barEtaAtPos_rev, etaAtPos_rawPure_left, Fin.rev_rev]
 
 
 /-- The first face is the right coefficient action in tensor coordinates. -/

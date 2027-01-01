@@ -11,10 +11,6 @@ observation that no further output follows.
 
 The proof labels the tree of observations of length at most $t_N$ by knowledge sets and shows that under TINI it has at most $t_N + 1$ leaves.
 
-## Depends on
-
-- [Termination-insensitive noninterference for programs with output](termination-insensitive-noninterference-for-programs-with-output.md)
-
 ## Sources
 
 - A. Askarov, S. Hunt, A. Sabelfeld and D. Sands, "Termination-insensitive noninterference leaks more than just a bit", *Computer Security – ESORICS 2008*, Springer, 2008, copy at <https://www.cse.chalmers.se/~andrei/esorics08.pdf>: Section 4, Definitions 6–10, Lemma 2, Proposition 1 on knowledge trees and Theorem 2 with its proof; Section 1 (program 2), Section 3 (Theorem 1 and the typing of program 2) and Section 4 (Definition 9 and Figure 4(b), which count the no-further-output observation).

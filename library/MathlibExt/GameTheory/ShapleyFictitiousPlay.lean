@@ -461,21 +461,14 @@ strategy is a best response. -/
 theorem complementary_of_le {x V : Fin 3 → ℝ} {v : ℝ} (hx : ∀ i, 0 ≤ x i)
     (hs : x 0 + x 1 + x 2 = 1) (hv : v = x 0 * V 0 + x 1 * V 1 + x 2 * V 2)
     (hle : ∀ m, V m ≤ v) : ∀ i, x i = 0 ∨ ∀ m, V m ≤ V i := by
-  have t0 := mul_nonneg (hx 0) (sub_nonneg.2 (hle 0))
-  have t1 := mul_nonneg (hx 1) (sub_nonneg.2 (hle 1))
-  have t2 := mul_nonneg (hx 2) (sub_nonneg.2 (hle 2))
-  have hsum : x 0 * (v - V 0) + x 1 * (v - V 1) + x 2 * (v - V 2) = 0 := by
+  have hsum : ∑ i, x i * (v - V i) = 0 := by
+    rw [Fin.sum_univ_three]
     linear_combination v * hs + hv
-  have e0 : x 0 * (v - V 0) = 0 := by linarith
-  have e1 : x 1 * (v - V 1) = 0 := by linarith
-  have e2 : x 2 * (v - V 2) = 0 := by linarith
-  have key : ∀ i, x i * (v - V i) = 0 := by
-    intro i; fin_cases i
-    exacts [e0, e1, e2]
+  have hzero := (Finset.sum_eq_zero_iff_of_nonneg fun i _ =>
+    mul_nonneg (hx i) (sub_nonneg.2 (hle i))).1 hsum
   intro i
-  rcases mul_eq_zero.1 (key i) with h | h
-  · exact Or.inl h
-  · exact Or.inr fun m => by linarith [hle m]
+  exact (mul_eq_zero.1 (hzero i (mem_univ i))).imp_right fun h m =>
+    (hle m).trans_eq (sub_eq_zero.1 h)
 
 theorem bilinPayoff_row (x y : StdSimplex ℝ (Fin 3)) :
     bilinPayoff rowPayR x y = x.weights 0 * rowVal (⇑y.weights) 0 +
@@ -594,6 +587,23 @@ theorem empirical_tendsto_zero_of_stable (a : ℕ → Fin 3) (i : Fin 3) (T : �
   filter_upwards [eventually_ge_atTop T] with t ht
   rw [empirical, counts_stable a i T hne t ht]
 
+/-- Suppose a player chooses among three actions, maximizing the current payoff at each positive
+round. If each action's empirical frequency and real payoff converge as time tends to infinity,
+then each action has zero limiting frequency or maximizes the limiting payoff. -/
+private theorem complementary_of_tendsto {a : ℕ → Fin 3} {V : ℕ → Fin 3 → ℝ} {x v : Fin 3 → ℝ}
+    (hx : ∀ i, Tendsto (fun t => empirical a t i) atTop (𝓝 (x i)))
+    (hV : ∀ k, Tendsto (fun t => V t k) atTop (𝓝 (v k)))
+    (hbest : ∀ t, 0 < t → ∀ m, V t m ≤ V t (a t)) (i : Fin 3) :
+    x i = 0 ∨ ∀ m, v m ≤ v i := by
+  refine or_iff_not_imp_left.2 fun hi m => ?_
+  by_contra! hm
+  have hne : ∀ᶠ t in atTop, a t ≠ i := by
+    filter_upwards [(hV i).eventually_lt (hV m) hm, eventually_gt_atTop 0] with t hlt ht
+    rintro rfl
+    exact hlt.not_ge (hbest t ht m)
+  obtain ⟨T, hT⟩ := eventually_atTop.1 hne
+  exact hi (tendsto_nhds_unique (hx i) (empirical_tendsto_zero_of_stable a i T hT))
+
 /-- Along a fictitious-play path whose two empirical marginals both converge as `t → ∞` (to `x` and
 `y`; not convergence of the actions or along a subsequence), player I's limit strategy `x` only
 uses pure best responses to player II's limit strategy `y`. -/
@@ -601,33 +611,10 @@ theorem complementary_of_tendsto_row {r c : ℕ → Fin 3} (h : IsFictitiousPlay
     {x y : Fin 3 → ℝ} (hx : ∀ i, Tendsto (fun t => empirical r t i) atTop (𝓝 (x i)))
     (hy : ∀ j, Tendsto (fun t => empirical c t j) atTop (𝓝 (y j))) :
     ∀ i, x i = 0 ∨ ∀ m, rowVal y m ≤ rowVal y i := by
-  intro i
-  by_cases hall : ∀ m, rowVal y m ≤ rowVal y i
-  · exact Or.inr hall
-  left
-  push Not at hall
-  obtain ⟨m, hm⟩ := hall
-  have hV : ∀ k, Tendsto (fun t => rowVal (empirical c t) k) atTop (𝓝 (rowVal y k)) := by
-    intro k
-    unfold rowVal
-    exact tendsto_finsetSum _ fun j _ => (hy j).const_mul _
-  have hd := (hV m).sub (hV i)
-  have hev := (tendsto_order.1 hd).1 0 (by linarith)
-  obtain ⟨T, hT⟩ := eventually_atTop.1 hev
-  have hne : ∀ t, max T 1 ≤ t → r t ≠ i := by
-    intro t ht hrt
-    have htT : T ≤ t := le_trans (le_max_left _ _) ht
-    have ht1 : 0 < t := lt_of_lt_of_le one_pos (le_trans (le_max_right _ _) ht)
-    have h1 := hT t htT
-    rw [rowVal_empirical, rowVal_empirical, ← sub_div] at h1
-    have htpos : (0 : ℝ) < t := by exact_mod_cast ht1
-    have h2 : (rowScore (counts c t) i : ℝ) < rowScore (counts c t) m := by
-      have := (div_pos_iff_of_pos_right htpos).1 h1
-      linarith
-    have h3 := h.row_best t ht1 m
-    rw [hrt] at h3
-    exact absurd h3 (by exact_mod_cast not_le.2 h2)
-  exact tendsto_nhds_unique (hx i) (empirical_tendsto_zero_of_stable r i _ hne)
+  refine complementary_of_tendsto hx (V := fun t => rowVal (empirical c t))
+    (fun k => tendsto_finsetSum _ fun j _ => (hy j).const_mul _) fun t ht m => ?_
+  rw [rowVal_empirical, rowVal_empirical]
+  exact div_le_div_of_nonneg_right (by exact_mod_cast h.row_best t ht m) t.cast_nonneg
 
 /-- Along a fictitious-play path whose two empirical marginals both converge as `t → ∞` (to `x` and
 `y`; not convergence of the actions or along a subsequence), player II's limit strategy `y` only
@@ -636,33 +623,10 @@ theorem complementary_of_tendsto_col {r c : ℕ → Fin 3} (h : IsFictitiousPlay
     {x y : Fin 3 → ℝ} (hx : ∀ i, Tendsto (fun t => empirical r t i) atTop (𝓝 (x i)))
     (hy : ∀ j, Tendsto (fun t => empirical c t j) atTop (𝓝 (y j))) :
     ∀ j, y j = 0 ∨ ∀ m, colVal x m ≤ colVal x j := by
-  intro j
-  by_cases hall : ∀ m, colVal x m ≤ colVal x j
-  · exact Or.inr hall
-  left
-  push Not at hall
-  obtain ⟨m, hm⟩ := hall
-  have hV : ∀ k, Tendsto (fun t => colVal (empirical r t) k) atTop (𝓝 (colVal x k)) := by
-    intro k
-    unfold colVal
-    exact tendsto_finsetSum _ fun i _ => (hx i).mul_const _
-  have hd := (hV m).sub (hV j)
-  have hev := (tendsto_order.1 hd).1 0 (by linarith)
-  obtain ⟨T, hT⟩ := eventually_atTop.1 hev
-  have hne : ∀ t, max T 1 ≤ t → c t ≠ j := by
-    intro t ht hct
-    have htT : T ≤ t := le_trans (le_max_left _ _) ht
-    have ht1 : 0 < t := lt_of_lt_of_le one_pos (le_trans (le_max_right _ _) ht)
-    have h1 := hT t htT
-    rw [colVal_empirical, colVal_empirical, ← sub_div] at h1
-    have htpos : (0 : ℝ) < t := by exact_mod_cast ht1
-    have h2 : (colScore (counts r t) j : ℝ) < colScore (counts r t) m := by
-      have := (div_pos_iff_of_pos_right htpos).1 h1
-      linarith
-    have h3 := h.col_best t ht1 m
-    rw [hct] at h3
-    exact absurd h3 (by exact_mod_cast not_le.2 h2)
-  exact tendsto_nhds_unique (hy j) (empirical_tendsto_zero_of_stable c j _ hne)
+  refine complementary_of_tendsto hy (V := fun t => colVal (empirical r t))
+    (fun k => tendsto_finsetSum _ fun i _ => (hx i).mul_const _) fun t ht m => ?_
+  rw [colVal_empirical, colVal_empirical]
+  exact div_le_div_of_nonneg_right (by exact_mod_cast h.col_best t ht m) t.cast_nonneg
 
 /-- **No limit.** Along every fictitious-play path the pair of empirical marginal frequencies
 does not converge to any point as `t → ∞`. -/
@@ -699,6 +663,20 @@ theorem not_tendsto_empirical {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c)
 noncomputable def productEmpirical (r c : ℕ → Fin 3) (t : ℕ) (p : Fin 3 × Fin 3) : ℝ :=
   empirical r t p.1 * empirical c t p.2
 
+/-- For real triples `x` and `y`, if the entries of `y` sum to `1` and every product `x i * y j`
+differs from `1/9` by at most `1/18`, the sup-distance from `x` to uniform is at most `1/6`. -/
+private theorem dist_uniform_le {x y : Fin 3 → ℝ} (hy : y 0 + y 1 + y 2 = 1)
+    (cell : ∀ i j, |x i * y j - 1 / 9| ≤ 1 / 18) : dist x uniform ≤ 1 / 6 := by
+  refine (dist_pi_le_iff (by norm_num)).2 fun i => ?_
+  have e : x i - 1 / 3 = ∑ j, (x i * y j - 1 / 9) := by
+    rw [sum_sub_distrib, ← mul_sum, Fin.sum_univ_three, hy]
+    norm_num
+  rw [Real.dist_eq, uniform, e]
+  calc
+    _ ≤ ∑ j, |x i * y j - 1 / 9| := abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _ : Fin 3, (1 : ℝ) / 18 := sum_le_sum fun j _ => cell i j
+    _ = _ := by norm_num
+
 /-- Along every fictitious-play path and at every time `t ≥ 1`, the product of the empirical
 marginals stays more than `1/18` away (sup metric) from the equilibrium product law
 `uniform ⊗ uniform` (mass `1/9` on each profile). The constant is derived here for this
@@ -710,34 +688,13 @@ theorem one_eighteenth_lt_dist_product {r c : ℕ → Fin 3} (h : IsFictitiousPl
   have cell : ∀ i j, |empirical r t i * empirical c t j - 1 / 9| ≤ 1 / 18 := fun i j => by
     have := (dist_le_pi_dist (productEmpirical r c t) (fun _ => (1 : ℝ) / 9) (i, j)).trans hle
     rwa [Real.dist_eq] at this
-  have sx := empirical_sum r ht
-  have sy := empirical_sum c ht
-  have hrow : dist (empirical r t) uniform ≤ 1 / 6 := by
-    refine (dist_pi_le_iff (by norm_num)).2 fun i => ?_
-    rw [Real.dist_eq, uniform]
-    have e : empirical r t i - 1 / 3 = (empirical r t i * empirical c t 0 - 1 / 9) +
-        (empirical r t i * empirical c t 1 - 1 / 9) +
-        (empirical r t i * empirical c t 2 - 1 / 9) := by
-      linear_combination (-(empirical r t i)) * sy
-    rw [e]
-    have := cell i 0; have := cell i 1; have := cell i 2
-    rw [abs_le] at *
-    constructor <;> linarith
-  have hcol : dist (empirical c t) uniform ≤ 1 / 6 := by
-    refine (dist_pi_le_iff (by norm_num)).2 fun j => ?_
-    rw [Real.dist_eq, uniform]
-    have e : empirical c t j - 1 / 3 = (empirical r t 0 * empirical c t j - 1 / 9) +
-        (empirical r t 1 * empirical c t j - 1 / 9) +
-        (empirical r t 2 * empirical c t j - 1 / 9) := by
-      linear_combination (-(empirical c t j)) * sx
-    rw [e]
-    have := cell 0 j; have := cell 1 j; have := cell 2 j
-    rw [abs_le] at *
-    constructor <;> linarith
-  have := one_sixth_lt_dist h ht
-  rw [Prod.dist_eq] at this
-  have := max_le hrow hcol
-  linarith
+  apply (one_sixth_lt_dist h ht).not_ge
+  rw [Prod.dist_eq]
+  refine max_le (dist_uniform_le (empirical_sum c ht) cell)
+    (dist_uniform_le (empirical_sum r ht) ?_)
+  intro j i
+  rw [mul_comm]
+  exact cell i j
 
 /-- Number of rounds `s < t` that realized the profile `(i, j)`; divided by `t ≥ 1` it is the
 realized joint law. -/

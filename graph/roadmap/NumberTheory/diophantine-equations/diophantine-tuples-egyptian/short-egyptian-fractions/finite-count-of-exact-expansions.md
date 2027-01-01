@@ -13,3 +13,4 @@ Here $k=0$ is included, with the convention $0^0=1$.
 ## Sources
 
 - [EgyptianFractions.lean — `one_expansions_finite_and_bounded`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EgyptianFractions.lean#L64-L70)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

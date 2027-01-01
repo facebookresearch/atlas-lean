@@ -9,10 +9,15 @@ Delalande and Mérigot (2023) proved Hölder stability estimates for Brenier map
 ## Depends on
 
 - [Wasserstein distance](../wasserstein-distances/wasserstein-distance/wasserstein.md), in the finite-cost quadratic specialization.
+- [Linearized quadratic transport distance](linearized-quadratic-transport-distance.md).
 
 ## Proof depends on
 
 - [Brenier's theorem](brenier.md).
+
+## Expansion
+
+The [linearized quadratic transport distance](linearized-quadratic-transport-distance.md) identifies the right-hand side as the distance obtained by comparing the two Brenier maps on the same source. The sharpness argument still needs an explicit pair of three-atom targets, verification of their optimal graph couplings, and an upper bound on the positive target Wasserstein distance together with a lower bound on the map discrepancy that rules out every exponent greater than $1/3$.
 
 ## Sources
 
@@ -20,3 +25,4 @@ Delalande and Mérigot (2023) proved Hölder stability estimates for Brenier map
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/374.md)
 - A. Delalande and Q. Mérigot, *Quantitative stability of optimal transport maps under variations of the target measure*, Duke Mathematical Journal 172 (2023), no. 17, <https://doi.org/10.1215/00127094-2022-0106>: Section 1; read in the authors' deposit, <https://hal.science/hal-03164147v2>.
 - OpenAI, *Sharp One-Third Stability of Brenier Maps* (25 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Sharp-One-Third-Stability-of-Brenier-Maps-September-25-2026/article.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

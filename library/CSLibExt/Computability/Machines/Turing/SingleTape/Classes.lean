@@ -146,6 +146,12 @@ theorem haltsFrom_iff_normalizable {tm : SingleTapeTM Symbol} {c : tm.Cfg} :
     simp only [Normal, Reducible, TransitionRelation, not_exists]
   simp only [HaltsFrom, Normalizable, hnormal]
 
+/-- If a finite run starts at a halting configuration, its endpoint equals its start. -/
+private theorem eq_of_reflTransGen_of_state_none {tm : SingleTapeTM Symbol} {c d : tm.Cfg}
+    (hc : c.state = none) (h : ReflTransGen tm.TransitionRelation c d) : d = c := by
+  exact (Relation.reflTransGen_iff_eq (r := tm.TransitionRelation) (a := c)
+    (by simp [TransitionRelation, step_eq_none_iff.mpr hc, -step])).mp h
+
 /-- **Halting from a configuration is invariant along a run.** Let $M$ be a single-tape Turing
 machine and let $a$ and $b$ be configurations of $M$ such that the run of $M$ from $a$ reaches $b$
 in finitely many steps (possibly none). Then $M$ halts from $a$ if and only if $M$ halts from $b$.
@@ -156,11 +162,8 @@ theorem haltsFrom_iff_of_reflTransGen {tm : SingleTapeTM Symbol} {a b : tm.Cfg}
     (h : ReflTransGen tm.TransitionRelation a b) : tm.HaltsFrom a ↔ tm.HaltsFrom b := by
   refine ⟨fun ⟨c, hc, hs⟩ ↦ ?_, fun ⟨c, hc, hs⟩ ↦ ⟨c, h.trans hc, hs⟩⟩
   rcases hc.total_of_right_unique tm.rightUnique_transitionRelation h with h' | h'
-  · rcases h'.cases_head with rfl | ⟨_, hstep, -⟩
-    · exact ⟨c, .refl, hs⟩
-    · obtain ⟨_ | _, _⟩ := c
-      · cases hstep
-      · cases hs
+  · rw [eq_of_reflTransGen_of_state_none hs h']
+    exact ⟨c, .refl, hs⟩
   · exact ⟨c, h', hs⟩
 
 /-- **Configurations with the same successor halt together.** Let $M$ be a single-tape Turing
@@ -201,15 +204,10 @@ empty).
 The run of a machine is determined by its input, and a halting configuration has no successor. -/
 theorem Outputs.unique {tm : SingleTapeTM Symbol} {l l₁ l₂ : List Symbol} (h₁ : tm.Outputs l l₁)
     (h₂ : tm.Outputs l l₂) : l₁ = l₂ := by
-  have halted : ∀ {l' : List Symbol} {c : tm.Cfg},
-      ReflTransGen tm.TransitionRelation (tm.haltCfg l') c → c = tm.haltCfg l' := fun h ↦ by
-    rcases h.cases_head with h | ⟨_, hs, -⟩
-    · exact h.symm
-    · simp [TransitionRelation, step, haltCfg] at hs
   have key : tm.haltCfg l₁ = tm.haltCfg l₂ := by
     rcases h₁.total_of_right_unique tm.rightUnique_transitionRelation h₂ with h | h
-    · exact (halted h).symm
-    · exact halted h
+    · exact (eq_of_reflTransGen_of_state_none rfl h).symm
+    · exact eq_of_reflTransGen_of_state_none rfl h
   exact mk₁_injective (congrArg Cfg.BiTape key)
 
 end Cslib.Turing.SingleTapeTM

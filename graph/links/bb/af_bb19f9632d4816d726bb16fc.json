@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/diffusion-and-flow-generative-models/gaussian-data-score-and-denoiser.md"}], "id": "af_bb19f9632d4816d726bb16fc"}
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/diffusion-and-flow-generative-models/gaussian-data-score-and-denoiser.md"}], "id": "af_bb19f9632d4816d726bb16fc", "object": [{"location": {"declaration": "Cslib.MachineLearning.GaussianScoreDenoiser.score_and_optimal_denoiser"}, "role": "states"}]}

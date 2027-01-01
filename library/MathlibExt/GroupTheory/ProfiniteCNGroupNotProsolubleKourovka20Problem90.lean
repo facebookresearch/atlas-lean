@@ -225,8 +225,7 @@ the Kourovka Notebook, preprint (September 2026), Kourovka Notebook site, Sectio
 two-generated closed subgroup G of SL₂(F₄[[t]]) that is infinite, maps onto SL₂(F₄) ≅ A₅ by
 reduction modulo t (so it is not prosoluble), and in which the centralizer of every non-identity
 element is abelian; an AI solution confirmed by P. Shumyatsky, Kourovka Notebook (21st issue),
-Problem 20.90: An example is found,
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-mathematics.pdf.
+Problem 20.90: An example is found.
 -/
 theorem existsFGInfiniteProfiniteCNGroupNotProsoluble_holds :
     existsFGInfiniteProfiniteCNGroupNotProsoluble := by

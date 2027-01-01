@@ -159,6 +159,21 @@ private lemma ite_eq_one_zero_eq_sum (x y : A) [DecidableEq A] :
     simp [Ne.symm hb]
   · simp
 
+omit [MeasurableSpace A] [MeasurableSingletonClass A] in
+/-- Let `w` be an injective family of coordinates, the coordinate `w s` pinned to the letter
+`c s`, and let `q` be a real function on `A` with sum `1`. Summing `q` over the letters allowed at
+the coordinate `k` gives `q (c s)` when `k = w s`, and `1` when `k` is not in the family. -/
+private lemma sum_mul_prod_pinned {S K : Type*} [Fintype S] [DecidableEq A] [DecidableEq K]
+    (w : S → K) (hw : Function.Injective w) (c : S → A) (q : A → ℝ) (hq : ∑ a, q a = 1) (k : K) :
+    ∑ a, q a * ∏ s, (if w s = k then (if a = c s then 1 else 0) else 1) =
+      ∏ s, if w s = k then q (c s) else 1 := by
+  classical
+  by_cases h : ∃ s₀, w s₀ = k
+  · obtain ⟨s₀, rfl⟩ := h
+    simp [hw.eq_iff]
+  · push Not at h
+    simp [h, hq]
+
 /-- Coincidence probability for a matching of coordinates: the pairs `(u t, v t)` use distinct
 coordinates, so the events `X (u t) = X (v t)` are independent. -/
 private lemma measureReal_matching {M N : ℕ} (p : Fin M → PMF A) {T : Type*} [Fintype T]
@@ -216,45 +231,10 @@ private lemma measureReal_matching {M N : ℕ} (p : Fin M → PMF A) {T : Type*}
   have h2 : ∀ (c : T → A) (k : Fin M × Fin N), ∑ a, q k.1 a * r c k a =
       ∏ t, ((if u t = k then q k.1 (c t) else 1) * (if v t = k then q k.1 (c t) else 1)) := by
     intro c k
-    by_cases hku : ∃ t₀, u t₀ = k
-    · obtain ⟨t₀, rfl⟩ := hku
-      have hr : ∀ a, r c (u t₀) a = if a = c t₀ then 1 else 0 := by
-        intro a
-        simp only [r, ind]
-        rw [Finset.prod_eq_single t₀]
-        · simp [huv t₀ t₀ |>.symm]
-        · intro t _ ht
-          simp [hu.ne ht, (huv t₀ t).symm]
-        · simp
-      simp_rw [hr]
-      rw [Finset.prod_eq_single t₀]
-      · simp [(huv t₀ t₀).symm]
-      · intro t _ ht
-        simp [hu.ne ht, (huv t₀ t).symm]
-      · simp
-    · push Not at hku
-      by_cases hkv : ∃ t₀, v t₀ = k
-      · obtain ⟨t₀, rfl⟩ := hkv
-        have hr : ∀ a, r c (v t₀) a = if a = c t₀ then 1 else 0 := by
-          intro a
-          simp only [r, ind]
-          rw [Finset.prod_eq_single t₀]
-          · simp [huv t₀ t₀]
-          · intro t _ ht
-            simp [hv.ne ht, huv t t₀]
-          · simp
-        simp_rw [hr]
-        rw [Finset.prod_eq_single t₀]
-        · simp [huv t₀ t₀]
-        · intro t _ ht
-          simp [hv.ne ht, huv t t₀]
-        · simp
-      · push Not at hkv
-        have hr : ∀ a, r c k a = 1 := by
-          intro a
-          simp [r, ind, hku, hkv]
-        simp only [hr, mul_one, hku, hkv, ite_false, Finset.prod_const_one]
-        exact sum_toReal_pmf (p k.1)
+    have h := sum_mul_prod_pinned (Sum.elim u v) (hu.sumElim hv huv) (Sum.elim c c) (q k.1)
+      (sum_toReal_pmf (p k.1)) k
+    simp only [Fintype.prod_sum_type, ← Finset.prod_mul_distrib] at h
+    exact h
   -- step 3: assemble
   rw [Finset.sum_congr rfl fun X _ => h1 X, Finset.sum_comm]
   have h3 : ∀ c : T → A, ∑ X : Fin M → Fin N → A, ∏ m, ∏ i, (q m (X m i) * r c (m, i) (X m i)) =
@@ -296,18 +276,17 @@ private lemma coll_sq_le (p q : PMF A) :
   Finset.sum_mul_sq_le_sq_mul_sq _ _ _
 
 omit [MeasurableSpace A] [MeasurableSingletonClass A] in
+/-- A law `p` with Rényi entropy of order two at least `H` has `∑ a, p a ^ 2 ≤ exp (-H)`. -/
+private lemma coll_self_le_exp {p : PMF A} {H : ℝ} (hp : H ≤ renyiTwo p) :
+    ∑ a, (p a).toReal ^ 2 ≤ Real.exp (-H) := by
+  simp only [sq, coll_self_eq p]
+  exact Real.exp_le_exp.2 (by linarith)
+
+omit [MeasurableSpace A] [MeasurableSingletonClass A] in
 private lemma coll_le_exp {p q : PMF A} {H : ℝ} (hp : H ≤ renyiTwo p) (hq : H ≤ renyiTwo q) :
     ∑ a, (p a).toReal * (q a).toReal ≤ Real.exp (-H) := by
-  have hp' : ∑ a, (p a).toReal ^ 2 ≤ Real.exp (-H) := by
-    have := coll_self_eq p
-    simp only [← sq] at this
-    rw [this]
-    exact Real.exp_le_exp.2 (by linarith)
-  have hq' : ∑ a, (q a).toReal ^ 2 ≤ Real.exp (-H) := by
-    have := coll_self_eq q
-    simp only [← sq] at this
-    rw [this]
-    exact Real.exp_le_exp.2 (by linarith)
+  have hp' := coll_self_le_exp hp
+  have hq' := coll_self_le_exp hq
   have h := coll_sq_le p q
   have hx := coll_nonneg p q
   have he := Real.exp_pos (-H)
@@ -317,6 +296,14 @@ private lemma coll_le_exp {p q : PMF A} {H : ℝ} (hp : H ≤ renyiTwo p) (hq : 
       _ ≤ Real.exp (-H) * Real.exp (-H) := mul_le_mul hp' hq' (coll_self_pos q).le he.le
       _ = _ := by ring
   nlinarith
+
+/-- When `i + ℓ ≤ N`, the coordinates of the length-`ℓ` window starting at `i` in genome `k` are
+distinct. -/
+private lemma window_injective {M N ℓ : ℕ} (k : Fin M) (i : ℕ) (h : i + ℓ ≤ N) :
+    Function.Injective fun t : Fin ℓ => ((k, ⟨i + t.val, by omega⟩) : Fin M × Fin N) := by
+  intro s t hst
+  simp only [Prod.mk.injEq, Fin.mk.injEq, true_and] at hst
+  exact Fin.ext (by omega)
 
 public section
 
@@ -366,14 +353,8 @@ theorem measureReal_read_eq_read {M N : ℕ} (p : Fin M → PMF A) {ℓ : ℕ} (
     ext X
     simp only [Set.mem_ofPred_eq, funext_iff]
     rfl
-  have hu : Function.Injective u := by
-    intro s t hst
-    simp only [u, Prod.mk.injEq, Fin.mk.injEq] at hst
-    exact Fin.ext (by omega)
-  have hv : Function.Injective v := by
-    intro s t hst
-    simp only [v, Prod.mk.injEq, Fin.mk.injEq] at hst
-    exact Fin.ext (by omega)
+  have hu : Function.Injective u := window_injective k₁ i₁.val (by omega)
+  have hv : Function.Injective v := window_injective k₂ i₂.val (by omega)
   have huv : ∀ s t, u s ≠ v t := by
     intro s t hst
     simp only [u, v, Prod.mk.injEq, Fin.mk.injEq] at hst
@@ -454,14 +435,10 @@ private lemma measureReal_read_eq_read_self_le {M N : ℕ} (p : Fin M → PMF A)
     fun t => (k, ⟨i₁.val + t.1.val, by have := t.1.isLt; omega⟩)
   let v : {t : Fin ℓ // (t.val / (i₂.val - i₁.val)) % 2 = 0} → Fin M × Fin N :=
     fun t => (k, ⟨i₂.val + t.1.val, by have := t.1.isLt; omega⟩)
-  have hu : Function.Injective u := by
-    intro s t hst
-    simp only [u, Prod.mk.injEq, Fin.mk.injEq, true_and] at hst
-    exact Subtype.ext (Fin.ext (by omega))
-  have hv : Function.Injective v := by
-    intro s t hst
-    simp only [v, Prod.mk.injEq, Fin.mk.injEq, true_and] at hst
-    exact Subtype.ext (Fin.ext (by omega))
+  have hu : Function.Injective u :=
+    (window_injective k i₁.val (by omega)).comp Subtype.val_injective
+  have hv : Function.Injective v :=
+    (window_injective k i₂.val (by omega)).comp Subtype.val_injective
   have huv : ∀ s t, u s ≠ v t := by
     intro s t hst
     simp only [u, v, Prod.mk.injEq, Fin.mk.injEq, true_and] at hst
@@ -495,27 +472,29 @@ private lemma measureReal_repeat_le {M N : ℕ} (p : Fin M → PMF A) {H : ℝ} 
         {X | factorAt (X a.1) ℓ a.2.val (by omega) = factorAt (X b.1) ℓ b.2.val (by omega)} ≤
       Real.exp (-(H * ℓ)) + (if a.1 = b.1 ∧ a.2.val < b.2.val + ℓ ∧ b.2.val < a.2.val + ℓ
         then Real.exp (-(H * ℓ / 2)) else 0) := by
+  wlog hle : a.2.val ≤ b.2.val generalizing a b with hsymm
+  · have h := hsymm b a hab.symm (by omega)
+    simp only [eq_comm (a := b.1), and_comm (a := b.2.val < _)] at h
+    exact (congrArg _ (Set.ext fun _ => eq_comm)).trans_le h
   have hnn : 0 ≤ (if a.1 = b.1 ∧ a.2.val < b.2.val + ℓ ∧ b.2.val < a.2.val + ℓ
       then Real.exp (-(H * ℓ / 2)) else 0) := by
     split_ifs <;> positivity
-  -- one ordered pair of windows in one genome
-  have key : ∀ (k : Fin M) (i₁ i₂ : Fin (N + 1 - ℓ)), i₁.val < i₂.val →
-      (sampleLaw N p).real
-          {X | factorAt (X k) ℓ i₁.val (by omega) = factorAt (X k) ℓ i₂.val (by omega)} ≤
-        Real.exp (-(H * ℓ)) + (if i₁.val < i₂.val + ℓ ∧ i₂.val < i₁.val + ℓ
-          then Real.exp (-(H * ℓ / 2)) else 0) := by
-    intro k i₁ i₂ hlt
-    refine (measureReal_read_eq_read_self_le p k i₁ i₂ hlt).trans ?_
+  obtain ⟨k₁, i₁⟩ := a
+  obtain ⟨k₂, i₂⟩ := b
+  simp only at hnn hle ⊢
+  by_cases hk : k₁ = k₂
+  · subst hk
+    have hne : i₁.val ≠ i₂.val := fun h => hab (Prod.ext rfl (Fin.ext h))
+    refine (measureReal_read_eq_read_self_le p k₁ i₁ i₂ (by omega)).trans ?_
     rw [coll_self_eq]
     have hc := two_mul_card_evenBlocks_ge ℓ (i₂.val - i₁.val) (by omega)
     set c := (Finset.univ.filter fun t : Fin ℓ => (t.val / (i₂.val - i₁.val)) % 2 = 0).card
       with hcdef
-    have hpow : Real.exp (-renyiTwo (p k)) ^ c ≤ Real.exp (-(H * c)) := by
+    have hpow : Real.exp (-renyiTwo (p k₁)) ^ c ≤ Real.exp (-(H * c)) := by
       rw [← exp_neg_pow]
-      exact pow_le_pow_left₀ (Real.exp_pos _).le (Real.exp_le_exp.2 (by linarith [hp k])) c
+      exact pow_le_pow_left₀ (Real.exp_pos _).le (Real.exp_le_exp.2 (by linarith [hp k₁])) c
     by_cases hclose : i₂.val < i₁.val + ℓ
-    · have hcond : i₁.val < i₂.val + ℓ ∧ i₂.val < i₁.val + ℓ := ⟨by omega, hclose⟩
-      simp only [hcond, and_self, ↓reduceIte]
+    · rw [ite_eq_left ⟨rfl, by omega, hclose⟩]
       have hle : Real.exp (-(H * c)) ≤ Real.exp (-(H * ℓ / 2)) := by
         refine Real.exp_le_exp.2 ?_
         have : (ℓ : ℝ) ≤ 2 * c := by exact_mod_cast hc
@@ -526,41 +505,7 @@ private lemma measureReal_repeat_le {M N : ℕ} (p : Fin M → PMF A) {H : ℝ} 
         intro t _
         rw [Nat.div_eq_of_lt (by have := t.isLt; omega)]
       rw [hcℓ] at hpow ⊢
-      have h0 : 0 ≤ (if i₁.val < i₂.val + ℓ ∧ i₂.val < i₁.val + ℓ
-          then Real.exp (-(H * ℓ / 2)) else 0) := by
-        split_ifs <;> positivity
       linarith
-  obtain ⟨k₁, i₁⟩ := a
-  obtain ⟨k₂, i₂⟩ := b
-  simp only at hnn ⊢
-  by_cases hk : k₁ = k₂
-  · subst hk
-    have hne : i₁.val ≠ i₂.val := fun h => hab (Prod.ext rfl (Fin.ext h))
-    rcases lt_or_gt_of_ne hne with hlt | hlt
-    · have := key k₁ i₁ i₂ hlt
-      by_cases hcond : i₁.val < i₂.val + ℓ ∧ i₂.val < i₁.val + ℓ
-      · simp only [hcond] at this
-        simp only [hcond, and_self, ↓reduceIte]
-        exact this
-      · simp only [hcond, ↓reduceIte] at this
-        simp only [hcond, and_false, ↓reduceIte]
-        exact this
-    · have := key k₁ i₂ i₁ hlt
-      have hset : {X : Fin M → Fin N → A |
-          factorAt (X k₁) ℓ i₁.val (by omega) = factorAt (X k₁) ℓ i₂.val (by omega)} =
-          {X | factorAt (X k₁) ℓ i₂.val (by omega) = factorAt (X k₁) ℓ i₁.val (by omega)} :=
-        Set.ext fun X => eq_comm
-      rw [hset]
-      by_cases hcond : i₁.val < i₂.val + ℓ ∧ i₂.val < i₁.val + ℓ
-      · have hcond' : i₂.val < i₁.val + ℓ ∧ i₁.val < i₂.val + ℓ := ⟨hcond.2, hcond.1⟩
-        simp only [hcond'] at this
-        simp only [hcond, and_self, ↓reduceIte]
-        exact this
-      · have hcond' : ¬ (i₂.val < i₁.val + ℓ ∧ i₁.val < i₂.val + ℓ) :=
-          fun h => hcond ⟨h.2, h.1⟩
-        simp only [hcond', ↓reduceIte] at this
-        simp only [hcond, and_false, ↓reduceIte]
-        exact this
   · rw [measureReal_read_eq_read p k₁ k₂ i₁ i₂ (Or.inl hk)]
     have h1 : (∑ a, (p k₁ a).toReal * (p k₂ a).toReal) ^ ℓ ≤ Real.exp (-(H * ℓ)) := by
       rw [← exp_neg_pow]
@@ -727,6 +672,15 @@ private lemma measureReal_not_isIdentifiable_le_exp {M N L : ℕ} (p : Fin M →
       _ = _ := by ring
   linarith
 
+/-- For rates `b > 0` and `c > 0` and any real `B` and `K`, the function
+`B exp (-b x) + K x exp (-c x)` tends to zero as `x → ∞`. -/
+private lemma tendsto_exp_add_mul_exp (B K : ℝ) {b c : ℝ} (hb : 0 < b) (hc : 0 < c) :
+    Tendsto (fun x : ℝ => B * Real.exp (-(b * x)) + K * x * Real.exp (-(c * x))) atTop
+      (𝓝 0) := by
+  have h₀ := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 0 b hb).const_mul B
+  have h₁ := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 1 c hc).const_mul K
+  simpa [mul_assoc] using h₀.add h₁
+
 public section
 
 /-- **Sufficient read length for metagenome identifiability.** Let
@@ -752,22 +706,9 @@ theorem tendsto_measureReal_isIdentifiable_one {M N L : ℕ → ℕ}
   have hκ0 : 0 < κ := by positivity
   let φ : ℝ → ℝ := fun x =>
     4 * Real.exp H * Real.exp (-(c * x)) + 4 * Real.exp (H / 2) * x * Real.exp (-(c * x / 2))
-  have hφ : Tendsto φ atTop (𝓝 0) := by
-    have t1 : Tendsto (fun x : ℝ => Real.exp (-(c * x))) atTop (𝓝 0) :=
-      Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hc0)
-    have t2 : Tendsto (fun x : ℝ => x * Real.exp (-(c * x / 2))) atTop (𝓝 0) := by
-      have h := ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp
-        (tendsto_id.const_mul_atTop (show 0 < c / 2 by positivity))).const_mul (2 / c)
-      rw [mul_zero] at h
-      refine h.congr fun x => ?_
-      simp only [Function.comp_apply, id, pow_one]
-      rw [show -(c / 2 * x) = -(c * x / 2) by ring]
-      field_simp
-    have := (t1.const_mul (4 * Real.exp H)).add (t2.const_mul (4 * Real.exp (H / 2)))
-    simp only [mul_zero, add_zero] at this
-    refine this.congr fun x => ?_
-    simp only [φ]
-    ring
+  have hφ : Tendsto φ atTop (𝓝 0) :=
+    (tendsto_exp_add_mul_exp (4 * Real.exp H) (4 * Real.exp (H / 2)) hc0 (half_pos hc0)).congr
+      fun x => by rw [show c / 2 * x = c * x / 2 by ring]
   let x : ℕ → ℝ := fun n => max (L n : ℝ) (κ * Real.log (N n))
   have hx : Tendsto x atTop atTop := by
     have hlog : Tendsto (fun n => κ * Real.log (N n)) atTop atTop :=
@@ -776,14 +717,8 @@ theorem tendsto_measureReal_isIdentifiable_one {M N L : ℕ → ℕ}
   have hcompl : ∀ n, (sampleLaw (N n) (p n)).real {X | IsIdentifiable (L n) X} =
       1 - (sampleLaw (N n) (p n)).real {X | ¬ IsIdentifiable (L n) X} := by
     intro n
-    have hm : MeasurableSet {X : Fin (M n) → Fin (N n) → A | ¬ IsIdentifiable (L n) X} :=
-      (Set.toFinite _).measurableSet
-    have := measureReal_compl (μ := sampleLaw (N n) (p n)) hm
-    rw [measureReal_def (s := Set.univ), measure_univ, ENNReal.toReal_one] at this
-    rw [← this]
-    congr 1
-    ext X
-    simp
+    rw [← probReal_compl_eq_one_sub (Set.toFinite _).measurableSet]
+    simp [Set.compl_def]
   have hbound : ∀ᶠ n in atTop,
       (sampleLaw (N n) (p n)).real {X | ¬ IsIdentifiable (L n) X} ≤ φ (x n) := by
     filter_upwards [hthr, hN.eventually_ge_atTop 2] with n hn hN2
@@ -845,42 +780,35 @@ private lemma coll_bounds {p q : PMF A} {Fl Fu : ℝ} (hFl : 0 < Fl)
   · rw [← hlog]
     exact Real.exp_le_exp.2 (by linarith [hF.1])
 
+omit [Fintype A] [MeasurableSpace A] [MeasurableSingletonClass A] in
+/-- When `s + ℓ ≤ N`, two words of length `N` have the same length-`ℓ` factor at `s` exactly when
+they agree on the positions `s, …, s + ℓ - 1`. -/
+private lemma factorAt_eq_factorAt_iff {N ℓ s : ℕ} (x y : Fin N → A) (h : s + ℓ ≤ N) :
+    factorAt x ℓ s h = factorAt y ℓ s h ↔
+      ∀ t : Fin N, s ≤ t.val → t.val < s + ℓ → x t = y t := by
+  refine ⟨fun hxy t h1 h2 => ?_, fun hxy => funext fun t =>
+    hxy ⟨s + t.val, by omega⟩ (Nat.le_add_right _ _) (Nat.add_lt_add_left t.isLt _)⟩
+  have e := congrFun hxy ⟨t.val - s, by omega⟩
+  simpa only [factorAt, Nat.add_sub_cancel' h1] using e
+
+omit [MeasurableSpace A] [MeasurableSingletonClass A] in
+/-- If `Fl > 0` and the collision exponent of `p` and `q` lies between `Fl` and `Fu`, then the
+collision sum of `p` and `q` raised to a power `n ≥ a` is at most `exp (-Fl a)`. -/
+private lemma coll_pow_le_exp {p q : PMF A} {Fl Fu : ℝ} (hFl : 0 < Fl)
+    (hF : Fl ≤ collisionExponent p q ∧ collisionExponent p q ≤ Fu) {a n : ℕ} (han : a ≤ n) :
+    (∑ x, (p x).toReal * (q x).toReal) ^ n ≤ Real.exp (-(Fl * a)) := by
+  refine (pow_le_pow_left₀ (coll_nonneg _ _) (coll_bounds hFl hF).2 n).trans ?_
+  rw [← exp_neg_pow]
+  exact pow_le_pow_of_le_one (Real.exp_pos _).le (Real.exp_le_one_iff.2 (by linarith)) han
+
 /-- Two different genomes agree on the positions `s, …, s + n - 1` with probability
 `(∑ a, p a q a) ^ n`. -/
 private lemma measureReal_agree_interval {M N : ℕ} (p : Fin M → PMF A) {k₁ k₂ : Fin M}
     (hk : k₁ ≠ k₂) (s n : ℕ) (hsn : s + n ≤ N) :
     (sampleLaw N p).real {X | ∀ t : Fin N, s ≤ t.val → t.val < s + n → X k₁ t = X k₂ t} =
       (∑ a, (p k₁ a).toReal * (p k₂ a).toReal) ^ n := by
-  let u : Fin n → Fin M × Fin N := fun t => (k₁, ⟨s + t.val, by have := t.isLt; omega⟩)
-  let v : Fin n → Fin M × Fin N := fun t => (k₂, ⟨s + t.val, by have := t.isLt; omega⟩)
-  have hset : {X : Fin M → Fin N → A | ∀ t : Fin N, s ≤ t.val → t.val < s + n →
-      X k₁ t = X k₂ t} = {X | ∀ t, X (u t).1 (u t).2 = X (v t).1 (v t).2} := by
-    ext X
-    simp only [Set.mem_ofPred_eq]
-    constructor
-    · intro h t
-      have := t.isLt
-      exact h ⟨s + t.val, by omega⟩ (by change s ≤ s + t.val; omega)
-        (by change s + t.val < s + n; omega)
-    · intro h t h1 h2
-      have e1 : t = ⟨s + (t.val - s), by omega⟩ := Fin.ext (by simp only; omega)
-      rw [e1]
-      exact h ⟨t.val - s, by omega⟩
-  have hu : Function.Injective u := by
-    intro x y h
-    have := congrArg (fun z : Fin M × Fin N => z.2.val) h
-    simp only [u] at this
-    exact Fin.ext (by omega)
-  have hv : Function.Injective v := by
-    intro x y h
-    have := congrArg (fun z : Fin M × Fin N => z.2.val) h
-    simp only [v] at this
-    exact Fin.ext (by omega)
-  have huv : ∀ x y, u x ≠ v y := by
-    intro x y h
-    exact hk (congrArg Prod.fst h)
-  rw [hset, measureReal_matching p u v hu hv huv]
-  simp [u, v]
+  simp only [← factorAt_eq_factorAt_iff _ _ hsn]
+  exact measureReal_read_eq_read p k₁ k₂ ⟨s, by omega⟩ ⟨s, by omega⟩ (Or.inl hk)
 
 /-- Repeats of two pairs of genomes that share no genome, or whose windows are disjoint, are
 independent. -/
@@ -919,26 +847,14 @@ private lemma measureReal_inter_read_eq_read {M N L : ℕ} (p : Fin M → PMF A)
     simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, funext_iff, Sum.forall, u, v,
       Sum.elim_inl, Sum.elim_inr]
     exact Iff.rfl
-  have hu : Function.Injective u := by
-    rintro (x | x) (y | y) h
-    · have e : j.val + x.val = j.val + y.val := congrArg (fun z : Fin M × Fin N => z.2.val) h
-      exact congrArg Sum.inl (Fin.ext (by omega))
-    · exact (cross k₁ k₃ x y (Or.inl rfl) (Or.inl rfl) (congrArg Prod.fst h)
-        (congrArg (fun z : Fin M × Fin N => z.2.val) h)).elim
-    · exact (cross k₁ k₃ y x (Or.inl rfl) (Or.inl rfl) (congrArg Prod.fst h).symm
-        (congrArg (fun z : Fin M × Fin N => z.2.val) h).symm).elim
-    · have e : j'.val + x.val = j'.val + y.val := congrArg (fun z : Fin M × Fin N => z.2.val) h
-      exact congrArg Sum.inr (Fin.ext (by omega))
-  have hv : Function.Injective v := by
-    rintro (x | x) (y | y) h
-    · have e : j.val + x.val = j.val + y.val := congrArg (fun z : Fin M × Fin N => z.2.val) h
-      exact congrArg Sum.inl (Fin.ext (by omega))
-    · exact (cross k₂ k₄ x y (Or.inr rfl) (Or.inr rfl) (congrArg Prod.fst h)
-        (congrArg (fun z : Fin M × Fin N => z.2.val) h)).elim
-    · exact (cross k₂ k₄ y x (Or.inr rfl) (Or.inr rfl) (congrArg Prod.fst h).symm
-        (congrArg (fun z : Fin M × Fin N => z.2.val) h).symm).elim
-    · have e : j'.val + x.val = j'.val + y.val := congrArg (fun z : Fin M × Fin N => z.2.val) h
-      exact congrArg Sum.inr (Fin.ext (by omega))
+  have hu : Function.Injective u :=
+    (window_injective k₁ j.val (by omega)).sumElim (window_injective k₃ j'.val (by omega))
+      fun x y h => cross k₁ k₃ x y (Or.inl rfl) (Or.inl rfl) (congrArg Prod.fst h)
+        (congrArg (fun z : Fin M × Fin N => z.2.val) h)
+  have hv : Function.Injective v :=
+    (window_injective k₂ j.val (by omega)).sumElim (window_injective k₄ j'.val (by omega))
+      fun x y h => cross k₂ k₄ x y (Or.inr rfl) (Or.inr rfl) (congrArg Prod.fst h)
+        (congrArg (fun z : Fin M × Fin N => z.2.val) h)
   have huv : ∀ x y, u x ≠ v y := by
     rintro (x | x) (y | y) h
     · exact h₁₂ (congrArg Prod.fst h)
@@ -951,12 +867,17 @@ private lemma measureReal_inter_read_eq_read {M N L : ℕ} (p : Fin M → PMF A)
   simp [u, v]
 
 private lemma natCast_sub_ge (n m : ℕ) : (n : ℝ) - m ≤ ((n - m : ℕ) : ℝ) := by
-  rcases le_or_gt m n with h | h
-  · rw [Nat.cast_sub h]
-  · rw [Nat.sub_eq_zero_of_le h.le]
-    have : (n : ℝ) < m := by exact_mod_cast h
-    push_cast
-    linarith
+  rw [sub_le_iff_le_add]
+  exact_mod_cast le_tsub_add
+
+/-- For `N ≥ 1`, the number `M² (N + 1 - L)` of ordered pairs of genomes with a common start is at
+most `2 M² N`; the subtraction is truncated at zero. -/
+private lemma card_occurrences_le (M L : ℕ) {N : ℕ} (hN : 1 ≤ N) :
+    ((M * M * (N + 1 - L) : ℕ) : ℝ) ≤ 2 * M ^ 2 * N := by
+  have : M * M * (N + 1 - L) ≤ 2 * M ^ 2 * N := by
+    calc M * M * (N + 1 - L) ≤ M * M * (2 * N) := Nat.mul_le_mul_left _ (by omega)
+      _ = 2 * M ^ 2 * N := by ring
+  exact_mod_cast this
 
 /-- The second moment bound at a fixed read length: repeats of length `L` at a common start of
 two different genomes, away from the ends, occur with high probability, and their flanks
@@ -998,8 +919,8 @@ private lemma measureReal_isIdentifiable_le {M N L a : ℕ} (p : Fin M → PMF A
     rintro ⟨k₁, k₂, j⟩
     by_cases hv : valid (k₁, k₂, j)
     · simp only [B, hv, ↓reduceIte]
-      rw [measureReal_read_eq_read p k₁ k₂ j j (Or.inl hv.1), he₁, ← exp_neg_pow]
-      exact pow_le_pow_left₀ (coll_nonneg _ _) (coll_bounds hFl (hF k₁ k₂)).2 L
+      rw [measureReal_read_eq_read p k₁ k₂ j j (Or.inl hv.1)]
+      exact coll_pow_le_exp hFl (hF k₁ k₂) le_rfl
     · simp only [B, hv, ↓reduceIte, measureReal_empty]
       positivity
   have hB_ge : ∀ i, valid i → e₂ ≤ μ.real (B i) := by
@@ -1195,11 +1116,7 @@ private lemma measureReal_isIdentifiable_le {M N L a : ℕ} (p : Fin M → PMF A
           ring
       _ ≤ (2 * M ^ 2 * N : ℝ) * (4 * M * (2 * L) * e₁) := by
           gcongr
-          have : M * M * (N + 1 - L) ≤ 2 * M ^ 2 * N := by
-            calc M * M * (N + 1 - L) ≤ M * M * (2 * N) :=
-                  Nat.mul_le_mul_left _ (by omega)
-              _ = 2 * M ^ 2 * N := by ring
-          exact_mod_cast this
+          exact card_occurrences_le M L hN
       _ = _ := by ring
   -- the flanks of a repeat
   let Bad : Fin M × Fin M × Fin (N + 1 - L) → Set (Fin M → Fin N → A) := fun i =>
@@ -1217,21 +1134,8 @@ private lemma measureReal_isIdentifiable_le {M N L a : ℕ} (p : Fin M → PMF A
       refine (measureReal_union_le _ _).trans ?_
       rw [measureReal_agree_interval p hv.1 0 j.val (by omega),
         measureReal_agree_interval p hv.1 (j.val + L) (N - (j.val + L)) (by omega)]
-      have hc := coll_bounds hFl (hF k₁ k₂)
-      have h1 : (∑ a, (p k₁ a).toReal * (p k₂ a).toReal) ^ j.val ≤ Real.exp (-(Fl * a)) := by
-        calc _ ≤ Real.exp (-Fl) ^ j.val := pow_le_pow_left₀ (coll_nonneg _ _) hc.2 _
-          _ = Real.exp (-(Fl * j.val)) := exp_neg_pow _ _
-          _ ≤ _ := Real.exp_le_exp.2 (by
-              have : (a : ℝ) ≤ j.val := by exact_mod_cast ha
-              nlinarith)
-      have h2 : (∑ a, (p k₁ a).toReal * (p k₂ a).toReal) ^ (N - (j.val + L)) ≤
-          Real.exp (-(Fl * a)) := by
-        calc _ ≤ Real.exp (-Fl) ^ (N - (j.val + L)) := pow_le_pow_left₀ (coll_nonneg _ _) hc.2 _
-          _ = Real.exp (-(Fl * (N - (j.val + L) : ℕ))) := exp_neg_pow _ _
-          _ ≤ _ := Real.exp_le_exp.2 (by
-              have : (a : ℝ) ≤ (N - (j.val + L) : ℕ) := by
-                exact_mod_cast (show a ≤ N - (j.val + L) by omega)
-              nlinarith)
+      have h1 := coll_pow_le_exp hFl (hF k₁ k₂) ha
+      have h2 := coll_pow_le_exp hFl (hF k₁ k₂) (show a ≤ N - (j.val + L) by omega)
       linarith
     · simp only [Bad, hv, ↓reduceIte, measureReal_empty]
       positivity
@@ -1250,15 +1154,8 @@ private lemma measureReal_isIdentifiable_le {M N L a : ℕ} (p : Fin M → PMF A
         by_contra hcon
         push Not at hcon
         obtain ⟨⟨ta, -, hta, hXa⟩, ⟨tb, htb, -, hXb⟩⟩ := hcon
-        refine not_isIdentifiable_of_swap hv.1 j.val ?_ ⟨ta, by omega, hXa⟩ ⟨tb, htb, hXb⟩ hX
-        intro t h1 h2
-        have hjl := j.isLt
-        have e := congrFun hXB ⟨t.val - j.val, by omega⟩
-        simp only [factorAt] at e
-        have et : (⟨j.val + (t.val - j.val), by omega⟩ : Fin N) = t :=
-          Fin.ext (by change j.val + (t.val - j.val) = t.val; omega)
-        rw [et] at e
-        exact e
+        exact not_isIdentifiable_of_swap hv.1 j.val ((factorAt_eq_factorAt_iff _ _ _).1 hXB)
+          ⟨ta, by omega, hXa⟩ ⟨tb, htb, hXb⟩ hX
       · simp [B, hv] at hXB
   have hsm := MathlibExt.Probability.Combinatorics.SecondMomentMethod.measureReal_forall_not_mem_le
     (μ := μ) B hBm G hind (lt_of_lt_of_le hE₀ hE)
@@ -1290,10 +1187,7 @@ private lemma measureReal_isIdentifiable_le {M N L a : ℕ} (p : Fin M → PMF A
         gcongr
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_fin,
           nsmul_eq_mul]
-        have : M * M * (N + 1 - L) ≤ 2 * M ^ 2 * N := by
-          calc M * M * (N + 1 - L) ≤ M * M * (2 * N) := Nat.mul_le_mul_left _ (by omega)
-            _ = 2 * M ^ 2 * N := by ring
-        have h' : ((M * M * (N + 1 - L) : ℕ) : ℝ) ≤ 2 * M ^ 2 * N := by exact_mod_cast this
+        have h' := card_occurrences_le M L hN
         have he : 0 ≤ Real.exp (-(Fl * a)) := (Real.exp_pos _).le
         push_cast at h' ⊢
         nlinarith
@@ -1364,11 +1258,19 @@ private lemma bound_third {m nn a Fl η : ℝ} (hm : 0 < m) (hnn : 0 < nn) (hFl 
         mul_le_mul_of_nonneg_left hexp (by positivity)
     _ = _ := by ring
 
+/-- For reals `F ≥ 0` and `z ≥ 0` with `C F ≤ 1`, a read length `l ≤ C z` satisfies
+`F l ≤ z`. -/
+private lemma mul_le_of_le_mul {F C l z : ℝ} (hF : 0 ≤ F) (hz : 0 ≤ z) (hCF : C * F ≤ 1)
+    (hl : l ≤ C * z) : F * l ≤ z :=
+  calc F * l ≤ F * (C * z) := mul_le_mul_of_nonneg_left hl hF
+    _ = C * F * z := by ring
+    _ ≤ z := mul_le_of_le_one_left hz hCF
+
 /-- The bound of the second moment argument at one problem, in terms of `log (M N)`. -/
 private lemma measureReal_isIdentifiable_le_exp {M N L : ℕ} (p : Fin M → PMF A)
     {Fl Fu δ ε' C : ℝ} (hFl : 0 < Fl) (hFu : 0 < Fu)
     (hF : ∀ m m', Fl ≤ collisionExponent (p m) (p m') ∧ collisionExponent (p m) (p m') ≤ Fu)
-    (hM : 2 ≤ M) (hN : 1 ≤ N) (hδ1 : δ < 1) (hε'0 : 0 < ε') (hε'1 : ε' ≤ 1 / 2) (hC0 : 0 < C)
+    (hM : 2 ≤ M) (hN : 1 ≤ N) (hδ1 : δ < 1) (hε'0 : 0 < ε') (hε'1 : ε' ≤ 1 / 2)
     (hCu : C * Fu ≤ 1) (hCv : C * (2 * Fu - Fl) ≤ 1) (hLδ : (L : ℝ) ≤ δ * N)
     (hthr : (L : ℝ) ≤ C * (1 - ε') * Real.log (M * N)) :
     (sampleLaw N p).real {X | IsIdentifiable L X} ≤
@@ -1388,29 +1290,12 @@ private lemma measureReal_isIdentifiable_le_exp {M N L : ℕ} (p : Fin M → PMF
   have hmn : (M : ℝ) * N = Real.exp y := (Real.exp_log (by positivity)).symm
   have hy0 : 0 ≤ y := Real.log_nonneg (by nlinarith)
   have hl0 : (0 : ℝ) ≤ L := Nat.cast_nonneg _
-  have hl1 : Fu * L ≤ (1 - ε') * y := by
-    have : 0 ≤ (1 - ε') * y := mul_nonneg (by linarith) hy0
-    calc Fu * L ≤ Fu * (C * (1 - ε') * y) := mul_le_mul_of_nonneg_left hthr hFu.le
-      _ = (C * Fu) * ((1 - ε') * y) := by ring
-      _ ≤ 1 * ((1 - ε') * y) := mul_le_mul_of_nonneg_right hCu this
-      _ = _ := one_mul _
-  have hl2 : (2 * Fu - Fl) * L ≤ (1 - ε') * y := by
-    have : 0 ≤ (1 - ε') * y := mul_nonneg (by linarith) hy0
-    calc (2 * Fu - Fl) * L ≤ (2 * Fu - Fl) * (C * (1 - ε') * y) :=
-          mul_le_mul_of_nonneg_left hthr hv.le
-      _ = (C * (2 * Fu - Fl)) * ((1 - ε') * y) := by ring
-      _ ≤ 1 * ((1 - ε') * y) := mul_le_mul_of_nonneg_right hCv this
-      _ = _ := one_mul _
-  have hl3 : (L : ℝ) ≤ y / Fu := by
-    have hC1 : C ≤ 1 / Fu := by
-      rw [le_div_iff₀ hFu]
-      exact hCu
-    calc (L : ℝ) ≤ C * (1 - ε') * y := hthr
-      _ ≤ C * 1 * y :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by linarith) hC0.le) hy0
-      _ = C * y := by ring
-      _ ≤ 1 / Fu * y := mul_le_mul_of_nonneg_right hC1 hy0
-      _ = y / Fu := by ring
+  have hz : 0 ≤ (1 - ε') * y := mul_nonneg (by linarith) hy0
+  rw [mul_assoc] at hthr
+  have hl1 := mul_le_of_le_mul hFu.le hz hCu hthr
+  have hl2 := mul_le_of_le_mul hv.le hz hCv hthr
+  have hl3 : (L : ℝ) ≤ y / Fu :=
+    (le_div_iff₀' hFu).2 (by linarith [mul_nonneg hε'0.le hy0])
   set η := (1 - δ) / 4 with hη
   have hη0 : 0 < η := by rw [hη]; linarith
   have ha1 : (⌊η * N⌋₊ : ℝ) ≤ η * N := Nat.floor_le (by positivity)
@@ -1465,13 +1350,8 @@ theorem tendsto_measureReal_isIdentifiable_zero {M N L : ℕ → ℕ}
   have h1δ : 0 < 1 - δ := by linarith
   set C := min (1 / Fu) (1 / (2 * Fu - Fl)) with hC
   have hC0 : 0 < C := lt_min (by positivity) (by positivity)
-  have hCu : C * Fu ≤ 1 := by
-    calc C * Fu ≤ 1 / Fu * Fu := mul_le_mul_of_nonneg_right (min_le_left _ _) hFu.le
-      _ = 1 := by field_simp
-  have hCv : C * (2 * Fu - Fl) ≤ 1 := by
-    calc C * (2 * Fu - Fl) ≤ 1 / (2 * Fu - Fl) * (2 * Fu - Fl) :=
-          mul_le_mul_of_nonneg_right (min_le_right _ _) hv.le
-      _ = 1 := by field_simp
+  have hCu : C * Fu ≤ 1 := (le_div_iff₀ hFu).1 (min_le_left _ _)
+  have hCv : C * (2 * Fu - Fl) ≤ 1 := (le_div_iff₀ hv).1 (min_le_right _ _)
   set ε' := min ε (1 / 2) with hε'
   have hε'0 : 0 < ε' := lt_min hε (by norm_num)
   have hε'1 : ε' ≤ 1 / 2 := min_le_right _ _
@@ -1491,19 +1371,8 @@ theorem tendsto_measureReal_isIdentifiable_zero {M N L : ℕ → ℕ}
     exact Real.log_le_log (by positivity) (by nlinarith)
   have hf : Tendsto (fun t : ℝ => Real.exp (-(ε' * t)) / η + K * t * Real.exp (-(ε' * t)))
       atTop (𝓝 0) := by
-    have t1 : Tendsto (fun t : ℝ => Real.exp (-(ε' * t))) atTop (𝓝 0) :=
-      Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hε'0)
-    have t2 : Tendsto (fun t : ℝ => t * Real.exp (-(ε' * t))) atTop (𝓝 0) := by
-      have h := ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp
-        (tendsto_id.const_mul_atTop hε'0)).const_mul (1 / ε')
-      rw [mul_zero] at h
-      refine h.congr fun t => ?_
-      simp only [Function.comp_apply, id, pow_one]
-      field_simp
-    have := (t1.div_const η).add (t2.const_mul K)
-    simp only [zero_div, mul_zero, add_zero] at this
-    refine this.congr fun t => ?_
-    ring
+    refine (tendsto_exp_add_mul_exp η⁻¹ K hε'0 hε'0).congr fun t => ?_
+    rw [div_eq_inv_mul]
   have hg : Tendsto g atTop atBot := by
     have hlogNN : Tendsto (fun n => Real.log (N n) / N n) atTop (𝓝 0) := by
       have h := (Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero).comp hNr
@@ -1538,8 +1407,8 @@ theorem tendsto_measureReal_isIdentifiable_zero {M N L : ℕ → ℕ}
     have hthr' : (L n : ℝ) ≤ C * (1 - ε') * Real.log (M n * N n) := by
       calc (L n : ℝ) ≤ C * (1 - ε) * y n := hthrn
         _ ≤ C * (1 - ε') * y n := by nlinarith [mul_nonneg hC0.le hy0]
-    exact measureReal_isIdentifiable_le_exp (p n) hFl hFu (hF n) (hM n) hNn hδ1 hε'0 hε'1 hC0
-      hCu hCv hLn hthr'
+    exact measureReal_isIdentifiable_le_exp (p n) hFl hFu (hF n) (hM n) hNn hδ1 hε'0 hε'1 hCu
+      hCv hLn hthr'
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hU
     (Eventually.of_forall fun _ => measureReal_nonneg) hbound
 

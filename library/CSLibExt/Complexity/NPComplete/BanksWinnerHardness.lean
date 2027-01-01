@@ -261,15 +261,6 @@ private theorem dominates_asymm {a b : Fin (target w).1} (h : Dominates (target 
   rw [beats_antisymm (Fin.val_ne_iff.mpr h.1), h'.2] at h
   simp at h
 
-private theorem dominates_or {a b : Fin (target w).1} (h : a ≠ b) :
-    Dominates (target w) a b ∨ Dominates (target w) b a := by
-  rw [dominates_iff, dominates_iff]
-  by_cases hb : beats w a b = true
-  · exact Or.inl ⟨h, hb⟩
-  · right
-    rw [beats_antisymm (Fin.val_ne_iff.mpr h)] at hb
-    exact ⟨Ne.symm h, by simpa using hb⟩
-
 -- A vertex that beats every member of a transitive set can be added to it.
 private theorem transitive_insert {X : Finset (Fin (target w).1)} {z : Fin (target w).1}
     (hX : IsTransitiveSet (target w) X) (hz : ∀ y ∈ X, Dominates (target w) z y) :

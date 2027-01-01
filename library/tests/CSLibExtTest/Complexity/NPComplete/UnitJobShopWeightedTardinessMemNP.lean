@@ -14,13 +14,8 @@ import all CSLibExt.Complexity.NPComplete.UnitJobShopWeightedTardinessMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.UnitJobShopWeightedTardiness
 
-open MetaMathlibExt.BitstringEncoding (bitEncode)
-
 example : unitJobShopWeightedTardinessDec ∈ Cslib.Complexity.NP :=
   unitJobShopWeightedTardiness_mem_NP
-
-private def check (i : UnitJobShopWeightedTardinessInstance) (rs : List Row) :=
-  verify (bitEncode i, bitEncode rs)
 
 private def pipeline (K : ℕ) : UnitJobShopWeightedTardinessInstance :=
   ((2, [[(1, 1), (1, 2)], [(1, 2)]], K), [(1, 3), (0, 2)])
@@ -38,7 +33,7 @@ example : check (pipeline 4) [first, ((2, 1), (2, 4), [(2, 0)])] = false := by d
 -- Moving the second job to time one creates a machine conflict despite enough budget.
 example : check (pipeline 7) [first, ((2, 2), (3, 7), [(2, 1)])] = false := by decide +kernel
 
--- Boundary labels are reserved, and two operations of one job cannot start together.
+-- Labels must be positive, and two operations of one job cannot start together.
 example : check (pipeline 5) [first, ((0, 1), (3, 5), [(2, 0)])] = false := by decide +kernel
 example : check (pipeline 5) [((1, 2), (0, 3), [(1, 1), (2, 1)]), second] = false := by
   decide +kernel
@@ -48,7 +43,10 @@ example : check ((2, [[(1, 1)], [(1, 2)]], 0), [(0, 0), (9, 4)])
     [((1, 1), (0, 0), [(1, 0)]), ((2, 1), (0, 0), [(2, 0)])] = true := by decide +kernel
 
 example : check ((2, [], 0), []) [] = true := by decide +kernel
-example : verify ([true], []) = false := by decide +kernel
-example : verify (bitEncode (pipeline 5), [true]) = false := by decide +kernel
+
+-- Zipping must not silently drop an unmatched job, slot or payment row.
+example : check ((pipeline 5).1, [(1, 3)]) [first] = false := by decide +kernel
+example : check (pipeline 5) [((1, 2), (0, 3), [(1, 0)]), second] = false := by decide +kernel
+example : check ((pipeline 5).1, [(1, 3)]) [first, second] = false := by decide +kernel
 
 end MetaMathlibExt.Complexity.NPComplete.UnitJobShopWeightedTardiness

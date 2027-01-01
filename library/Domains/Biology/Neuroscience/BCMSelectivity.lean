@@ -18,6 +18,7 @@ import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.Tactic.FinCases
 import Mathlib.Topology.MetricSpace.Lipschitz
+import MathlibExt.Analysis.ODE.RectangularInvariant
 
 /-!
 # Selectivity fixed points of the adiabatic two-input BCM rule
@@ -32,7 +33,6 @@ non-selective response and local asymptotic stability at both selective response
 namespace WantedExt.Biology.BCMSelectivityWanted
 
 open MeasureTheory Matrix Filter Topology
-open scoped NNReal
 open WantedExt.Biology.BCMRuleWanted
 
 def IsForwardResponseSolution (F : (Fin 2 → ℝ) → Fin 2 → ℝ)
@@ -162,56 +162,6 @@ private theorem response_threshold_field (μ : Measure (Fin 2)) [IsProbabilityMe
   simp only [hθ, smul_smul, response, smul_dotProduct, add_dotProduct, horth']
   fin_cases k <;> simp [field, div_eq_mul_inv] <;> ring
 
-private theorem bounded_lipschitz_forward {F : Response → Response} {K B : ℝ≥0}
-    (hF : LipschitzWith K F) (hB : ∀ v, ‖F v‖ ≤ B) (a : Response) :
-    ∃ x, IsForwardResponseSolution F a x := by
-  -- Solve on bounded time intervals and use uniqueness to glue the solutions.
-  have hex (T : ℝ) (hT : 0 ≤ T) :
-      ∃ x : ℝ → Response, x 0 = a ∧ ∀ t ∈ Set.Icc 0 T,
-        HasDerivWithinAt x (F (x t)) (Set.Icc 0 T) t := by
-    let t₀ : Set.Icc 0 T := ⟨0, le_rfl, hT⟩
-    let r : ℝ≥0 := ⟨(B : ℝ) * T, mul_nonneg B.coe_nonneg hT⟩
-    have hp : IsPicardLindelof (fun _ => F) t₀ a r 0 B K := by
-      apply IsPicardLindelof.of_time_independent (fun v _ => hB v) hF.lipschitzOnWith
-      simp only [t₀, sub_zero, sub_self, max_eq_left hT, NNReal.coe_zero]
-      exact le_of_eq rfl
-    exact hp.exists_eq_forall_mem_Icc_hasDerivWithinAt₀
-  choose y hy₀ hy using hex
-  have agree {T U : ℝ} (hT : 0 ≤ T) (hU : 0 ≤ U) :
-      Set.EqOn (y T hT) (y U hU) (Set.Icc 0 (min T U)) := by
-    have hleft : Set.Icc 0 (min T U) ⊆ Set.Icc 0 T :=
-      Set.Icc_subset_Icc_right (min_le_left _ _)
-    have hright : Set.Icc 0 (min T U) ⊆ Set.Icc 0 U :=
-      Set.Icc_subset_Icc_right (min_le_right _ _)
-    have cont {z : ℝ → Response} {V : ℝ} (hV : Set.Icc 0 (min T U) ⊆ Set.Icc 0 V)
-        (hz : ∀ t ∈ Set.Icc 0 V, HasDerivWithinAt z (F (z t)) (Set.Icc 0 V) t) :
-        ContinuousOn z (Set.Icc 0 (min T U)) :=
-      fun t ht => (hz t (hV ht)).continuousWithinAt.mono hV
-    have deriv {z : ℝ → Response} {V : ℝ} (hV : min T U ≤ V)
-        (hz : ∀ t ∈ Set.Icc 0 V, HasDerivWithinAt z (F (z t)) (Set.Icc 0 V) t)
-        (t : ℝ) (ht : t ∈ Set.Ico 0 (min T U)) :
-        HasDerivWithinAt z (F (z t)) (Set.Ici t) t :=
-      (hz t ⟨ht.1, ht.2.le.trans hV⟩).mono_of_mem_nhdsWithin
-        (mem_of_superset (Icc_mem_nhdsGE (ht.2.trans_le hV)) (Set.Icc_subset_Icc_left ht.1))
-    exact ODE_solution_unique (v := fun _ => F) (fun _ => hF)
-      (cont hleft (hy T hT)) (deriv (min_le_left _ _) (hy T hT))
-      (cont hright (hy U hU)) (deriv (min_le_right _ _) (hy U hU))
-      ((hy₀ T hT).trans (hy₀ U hU).symm)
-  let horizon (t : ℝ) := max t 0 + 1
-  have hh (t : ℝ) : 0 ≤ horizon t := by unfold horizon; linarith [le_max_right t 0]
-  let x (t : ℝ) := y (horizon t) (hh t) t
-  have heq (T : ℝ) (hT : 0 ≤ T) : Set.EqOn x (y T hT) (Set.Icc 0 T) := by
-    intro t ht
-    exact agree (hh t) hT ⟨ht.1, le_min (by unfold horizon; linarith [le_max_left t 0]) ht.2⟩
-  refine ⟨x, hy₀ _ _, fun t ht => ?_⟩
-  have ht' : t < horizon t := by unfold horizon; linarith [le_max_left t 0]
-  have hmem : Set.Icc 0 (horizon t) ∈ 𝓝[Set.Ici 0] t := by
-    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iic_mem_nhds ht')]
-      with z hz₁ hz₂ using ⟨hz₁, hz₂⟩
-  have hdt := hy _ (hh t) t ⟨ht, ht'.le⟩
-  exact (hdt.mono_of_mem_nhdsWithin hmem).congr_of_eventuallyEq_of_mem
-    (eventually_of_mem hmem (fun _ hz => heq _ (hh t) hz)) ht
-
 private theorem forward_exists {p₁ p₂ v₀ τw : ℝ}
     (hp₁ : 0 < p₁) (hp₂ : 0 < p₂) (hv₀ : 0 < v₀) (hτw : 0 < τw) (a : Response) :
     ∃ x, IsForwardResponseSolution (field p₁ p₂ v₀ τw) a x := by
@@ -231,29 +181,6 @@ private theorem forward_exists {p₁ p₂ v₀ τw : ℝ}
   have hF : ContDiff ℝ 1 F := contDiff_field p₁ p₂ v₀ τw
   have hbox : IsCompact (Set.Icc lo hi) := isCompact_Icc
   obtain ⟨K, hK⟩ := hF.locallyLipschitz.locallyLipschitzOn.exists_lipschitzOnWith_of_compact hbox
-  obtain ⟨B, hB⟩ := hbox.exists_bound_of_continuousOn hF.continuous.continuousOn
-  have hab : -M ≤ M := by linarith
-  -- Clamp the argument of the vector field to obtain a bounded, globally Lipschitz field.
-  let P : Response → Response := fun v i => Set.projIcc (-M) M hab (v i)
-  have hP (v : Response) : P v ∈ Set.Icc lo hi :=
-    ⟨fun i => (Set.projIcc (-M) M hab (v i)).property.1,
-      fun i => (Set.projIcc (-M) M hab (v i)).property.2⟩
-  have hclip {v : Response} {i : Fin 2} (hv : v i ∈ Set.Icc (-M) M) : P v i = v i :=
-    congrArg Subtype.val (Set.projIcc_of_mem hab hv)
-  have hPid {v : Response} (hv : v ∈ Set.Icc lo hi) : P v = v :=
-    funext fun i => hclip ⟨hv.1 i, hv.2 i⟩
-  have hLip : LipschitzWith K (F ∘ P) := by
-    apply LipschitzWith.of_dist_le_mul
-    intro x y
-    apply (hK.dist_le_mul _ (hP x) _ (hP y)).trans
-    apply mul_le_mul_of_nonneg_left _ K.coe_nonneg
-    rw [dist_pi_le_iff dist_nonneg]
-    intro i
-    exact ((LipschitzWith.projIcc hab).dist_le_mul (x i) (y i)).trans (by
-      simpa using dist_le_pi_dist x y i)
-  let B' : ℝ≥0 := ⟨max B 0, le_max_right _ _⟩
-  obtain ⟨x, hx⟩ := bounded_lipschitz_forward (B := B') hLip
-    (fun v => (hB _ (hP v)).trans (le_max_left _ _)) a
   have inward (v : Response) (i : Fin 2) :
       (v i = -M → 0 < F v i) ∧ (v i = M → F v i < 0) := by
     have hθ : 0 ≤ threshold p₁ p₂ v₀ v := by unfold threshold; positivity
@@ -280,35 +207,10 @@ private theorem forward_exists {p₁ p₂ v₀ τw : ℝ}
       rw [h]
       exact div_neg_of_neg_of_pos
         (mul_neg_of_pos_of_neg hweight (mul_neg_of_pos_of_neg hM (sub_neg.mpr hθM))) hτw
-  have bound {f f' : ℝ → ℝ} (hd : ∀ t ∈ Set.Ici 0, HasDerivWithinAt f (f' t) (Set.Ici 0) t)
-      (h₀ : f 0 ≤ M) (hin : ∀ t ∈ Set.Ici 0, f t = M → f' t < 0)
-      (t : ℝ) (ht : 0 ≤ t) : f t ≤ M :=
-    image_le_of_deriv_right_lt_deriv_boundary'
-      (fun z hz => (hd z hz.1).continuousWithinAt.mono Set.Icc_subset_Ici_self)
-      (fun z hz => (hd z hz.1).mono (Set.Ici_subset_Ici.2 hz.1)) h₀ continuousOn_const
-      (fun z _ => hasDerivWithinAt_const z _ M) (fun z hz => hin z hz.1) ⟨ht, le_rfl⟩
-  have hxbox (t : ℝ) (ht : 0 ≤ t) : x t ∈ Set.Icc lo hi := by
-    have hd (i : Fin 2) (z : ℝ) (hz : z ∈ Set.Ici 0) :
-        HasDerivWithinAt (fun s => x s i) (F (P (x z)) i) (Set.Ici 0) z :=
-      hasDerivWithinAt_pi.mp (hx.2 z hz) i
-    refine ⟨fun i => neg_le.1 (bound (fun z hz => (hd i z hz).neg) ?_ ?_ t ht),
-      fun i => bound (hd i) ?_ ?_ t ht⟩
-    · change -x 0 i ≤ M
-      rw [hx.1]
-      exact neg_le.2 (ha.1 i)
-    · intro z _ he
-      change -x z i = M at he
-      have hz : x z i = -M := by linarith
-      have hmem : x z i ∈ Set.Icc (-M) M := hz.symm ▸ ⟨le_rfl, hab⟩
-      exact neg_lt_zero.mpr ((inward _ i).1 ((hclip hmem).trans hz))
-    · rw [hx.1]
-      exact ha.2 i
-    · intro z _ he
-      change x z i = M at he
-      have hmem : x z i ∈ Set.Icc (-M) M := he.symm ▸ ⟨hab, le_rfl⟩
-      exact (inward _ i).2 ((hclip hmem).trans he)
-  refine ⟨x, hx.1, fun t ht => ?_⟩
-  simpa only [Function.comp_apply, hPid (hxbox t ht)] using hx.2 t ht
+  obtain ⟨x, hx₀, -, hd⟩ := MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc
+    (ha.1.trans ha.2) hK (fun v _ i =>
+      ⟨fun h => ((inward v i).1 h).le, fun h => ((inward v i).2 h).le⟩) 0 ha
+  exact ⟨x, hx₀, fun t ht => (hd t ht).hasDerivWithinAt⟩
 
 private theorem monotone_on_Ici {f d : ℝ → ℝ}
     (hd : ∀ t ∈ Set.Ici 0, HasDerivWithinAt f (d t) (Set.Ici 0) t)

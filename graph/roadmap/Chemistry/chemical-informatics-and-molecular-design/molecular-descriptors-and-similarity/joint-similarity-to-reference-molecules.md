@@ -14,14 +14,6 @@ For $n = 1$ the bracket vanishes and $F(m) = \mathrm{sim}(m_1, m)$. For $n \ge 2
 
 The score is defined on supplied similarity values and commits to no fingerprint; a computation on molecules fixes a fingerprint and a similarity, which the source takes to be a Tanimoto similarity of circular fingerprints, and a finite candidate set, without which a maximizer need not exist.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A formal development takes a nonempty finite index type, similarity values in $[0,1]$, and defines $F$ by the display with the finite maximum and minimum. The bounds follow from $0 \le \min_i \le \frac{1}{n}\sum_i \le \max_i \le 1$, and the equality case from the equality case of that chain. Existence of a maximizer is the finite-nonempty-set argument and is stated with the candidate set, not with the score.

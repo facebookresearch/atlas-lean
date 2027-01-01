@@ -9,17 +9,17 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Module.LinearMap.Defs
-public import Mathlib.Algebra.Field.Defs
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Module
 
 /-!
 # A commutator identity in Hom-alternative algebras
 
-Let `μ` be a bilinear multiplication and `α` a linear twisting map on a vector space over a field,
-satisfying the left and right Hom-alternative identities (in linearized form). Neither
-multiplicativity of `α` nor characteristic zero is needed. Then the cyclic sum of the
-Hom-commutators `[[x, y], α z]` equals `6` times the Hom-associator
+Let `μ` be a bilinear multiplication and `α` a linear twisting map on a module over a
+commutative semiring, satisfying the left and right Hom-alternative identities (in linearized
+form). Neither multiplicativity of `α` nor characteristic zero is needed, and the scalars need
+not form a field: the vector-space case over a field is a special case. Then the cyclic sum of
+the Hom-commutators `[[x, y], α z]` equals `6` times the Hom-associator
 `μ (μ x y) (α z) - μ (α x) (μ y z)`.
 
 ## Main declarations
@@ -32,9 +32,11 @@ Hom-commutators `[[x, y], α z]` equals `6` times the Hom-associator
 namespace LinearMap
 
 /-- If `μ` and `α` satisfy the linearized left and right Hom-alternative laws, the
-cyclic sum of `[[x, y], α z]` equals `6 • as(x, y, z)` where `as` is the Hom-associator. -/
+cyclic sum of `[[x, y], α z]` equals `6 • as(x, y, z)` where `as` is the Hom-associator.
+The scalars only need to form a commutative semiring; the case of a vector space over a
+field is a special case. -/
 theorem cyclic_hom_commutator_eq_six_smul_hom_associator
-    {𝕜 A : Type*} [Field 𝕜] [AddCommGroup A] [Module 𝕜 A]
+    {𝕜 A : Type*} [CommSemiring 𝕜] [AddCommGroup A] [Module 𝕜 A]
     (μ : A →ₗ[𝕜] A →ₗ[𝕜] A) (α : A →ₗ[𝕜] A)
     (h_alt_left : ∀ x y z : A,
       μ (μ x y) (α z) + μ (μ y x) (α z) - μ (α x) (μ y z) - μ (α y) (μ x z) = 0)
@@ -50,7 +52,12 @@ theorem cyclic_hom_commutator_eq_six_smul_hom_associator
   have L3 := h_alt_left z x y
   have R2 := h_alt_right y z x
   have R3 := h_alt_right z x y
+  have h6 : ∀ v : A, (6 : 𝕜) • v = (6 : ℤ) • v := fun v => by
+    rw [show (6 : 𝕜) = ((6 : ℕ) : 𝕜) by norm_num, Nat.cast_smul_eq_nsmul, ← natCast_zsmul]
+    norm_num
+  rw [h6]
   simp only [map_sub, LinearMap.sub_apply] at *
-  linear_combination (norm := module) (-5 : 𝕜) • L1 + (-3 : 𝕜) • L2 + (-1 : 𝕜) • L3 + (4 : 𝕜) • R2 + (2 : 𝕜) • R3
+  linear_combination (norm := module)
+    (-5 : ℤ) • L1 + (-3 : ℤ) • L2 + (-1 : ℤ) • L3 + (4 : ℤ) • R2 + (2 : ℤ) • R3
 
 end LinearMap

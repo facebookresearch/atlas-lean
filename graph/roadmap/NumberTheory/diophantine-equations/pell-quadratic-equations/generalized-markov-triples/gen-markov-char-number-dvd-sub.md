@@ -3,7 +3,7 @@
 Let $k \in \mathbb{N}$,
 let $w$ be a finite sequence of left and right moves, let $(r, t, s)$ be the vertex of the
 Farey tree at $w$, and let $(m_r, m_t, m_s)$ be the vertex of the $k$-generalized Markov tree
-$\mathrm{MT}(k)$ at $w$. Write $t = n/d$. If $0 < n < d$ and $u$ is a characteristic number
+$\mathrm{MT}(k)$ at $w$. Write $t = n/d$. If $n < d$ (every Farey-tree numerator is positive) and $u$ is a characteristic number
 of $(m_r, m_t, m_s)$, then $m_t$ divides $m_r u - m_s$ in $\mathbb{Z}$, that is,
 $m_r u \equiv m_s \pmod{m_t}$.
 

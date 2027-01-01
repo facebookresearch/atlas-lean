@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
+public import Mathlib.Dynamics.BirkhoffSum.Integrable
 public import Mathlib.MeasureTheory.MeasurableSpace.Invariants
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import MathlibExt.Dynamics.Ergodic.KingmanSigned.MaximalErgodic
@@ -705,20 +706,11 @@ theorem setIntegral_birkhoffLimit (hT : MeasurePreserving T μ μ) (hf : Integra
     rcases abs_cases I with ⟨hIabs, _⟩ | ⟨hIabs, _⟩ <;> nlinarith [habs]
 
 omit [IsFiniteMeasure μ] in
-theorem measurable_birkhoffAverage (hT : Measurable T) {f₀ : α → ℝ} (hf₀ : Measurable f₀) (n : ℕ) :
-    Measurable (fun x => birkhoffAverage ℝ T f₀ n x) := by
-  have hbs : Measurable (fun x => birkhoffSum T f₀ n x) := by
-    simp only [birkhoffSum]
-    exact Finset.measurable_sum _ (fun k _ => hf₀.comp (hT.iterate k))
-  simp only [birkhoffAverage, smul_eq_mul]
-  exact (measurable_const.mul hbs)
-
-omit [IsFiniteMeasure μ] in
 theorem measurable_fStar (hT : Measurable T) {f₀ : α → ℝ} (hf₀ : Measurable f₀) :
     Measurable (fStar T f₀) := by
   unfold fStar
   exact Measurable.limsup (fun n =>
-    measurable_coe_real_ereal.comp (measurable_birkhoffAverage hT hf₀ n))
+    measurable_coe_real_ereal.comp (_root_.measurable_birkhoffAverage hT hf₀))
 
 omit [IsFiniteMeasure μ] in
 theorem measurable_invariants_birkhoffLimit (hT : Measurable T) {f₀ : α → ℝ} (hf₀ : Measurable f₀) :

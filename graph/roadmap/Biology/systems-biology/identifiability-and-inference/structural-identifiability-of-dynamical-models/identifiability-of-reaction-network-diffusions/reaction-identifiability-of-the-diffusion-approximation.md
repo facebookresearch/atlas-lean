@@ -18,10 +18,6 @@ $$\operatorname{Cone}_{\mathcal{R}}(y) = \Bigl\{\sum_{y\to y'\in\mathcal{R}}\alp
 
 and $\operatorname{Cone}_{\mathcal{R}'}(y)$ are disjoint. (The source's Theorem 3.3(2) says "for every source complex"; that is sufficient but not necessary. Matching laws requires, monomial by monomial, a common point of the two cones at every source $y$, and the rate constants at different sources can be chosen independently, so confoundability means that the cones meet at every source, and unconfoundability that they are disjoint at some source.)
 
-**Linear conjugacy (Theorem 3.7).** There are rate constants for which $(\mathcal N,\kappa)$ and $(\mathcal N',\kappa')$ are linearly conjugate with respect to their SDEs (a linear bijection $h$ of $\mathbb R^n_{>0}$ carries the stopped solutions of one to those of the other, started at $h(x)$) iff there is $G = DP$, with $D$ a positive diagonal matrix and $P$ a permutation matrix, such that $\mathcal N$ and $\mathcal N'$ have the same complexes up to the permutation $P$ and, for every source complex $y$ of $\mathcal N$,
-
-$$\operatorname{Cone}_{\mathcal R}(y)\cap\operatorname{Cone}^G_{\mathcal R'}(y)\ne\emptyset,\qquad \operatorname{Cone}^G_{\mathcal R'}(y)=\Bigl\{\sum_{y\to y'\in\mathcal R'}\alpha_{y\to y'}\bigl(G(y'-y),\,G(y'-y)(y'-y)^{\top}G^{\top}\bigr):\alpha>0\Bigr\}.$$
-
 Because the diffusion matrix adds second-moment information, networks that are confoundable as deterministic ODEs can be identifiable as SDEs, while networks whose generalized reaction vectors are dependent keep non-identifiable rate constants.
 
 ## Expansion
@@ -30,4 +26,4 @@ The SDE law fixes, for each monomial $x^y$, the sum of $\kappa_{y\to y'}(y'-y)$ 
 
 ## Sources
 
-- L. Faul, L. Hoessly, P. Xia, "Identifiability of SDEs for reaction networks", *European Journal of Applied Mathematics* 37(6) (2026), 1487–1505, Theorem 3.3, Theorem 3.7, Proposition 3.8, Theorems 5.2 and 5.4, <https://doi.org/10.1017/s0956792526100382> (preprint arXiv:2505.07638).
+- L. Faul, L. Hoessly, P. Xia, "Identifiability of SDEs for reaction networks", *European Journal of Applied Mathematics* 37(6) (2026), 1487–1505, Theorem 3.3, Theorems 5.2 and 5.4, <https://doi.org/10.1017/s0956792526100382> (preprint arXiv:2505.07638).

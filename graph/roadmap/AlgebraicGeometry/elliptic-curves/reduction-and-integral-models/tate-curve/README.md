@@ -9,3 +9,5 @@
 - [The Tate curve over Laurent series](tate-laurent.md)
 - [The $X$-coordinate of the Tate curve at the origin](tate-origin-x.md)
 - [The $Y$-coordinate of the Tate curve at the origin](tate-origin-y.md)
+- [Tate's uniformization of an elliptic curve with multiplicative reduction](tate-uniformization-for-multiplicative-reduction.md)
+- [The p-torsion of a Tate curve whose parameter has valuation divisible by p](torsion-of-a-tate-curve-with-parameter-valuation-divisible-by-p.md)

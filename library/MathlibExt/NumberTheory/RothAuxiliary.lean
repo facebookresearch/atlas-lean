@@ -23,7 +23,6 @@ import Mathlib.Data.Int.NatAbs
 import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.LinearAlgebra.Dimension.Free
 import Mathlib.NumberTheory.SiegelsLemma
-import Mathlib.NumberTheory.Transcendental.Liouville.LiouvilleWith
 import Mathlib.RingTheory.MvPolynomial.Localization
 import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.RingTheory.Polynomial.Wronskian
@@ -563,14 +562,7 @@ private theorem rothMvVanishesBelow_finset_prod {m : ℕ} {R : Type*} [CommRing 
     rothMvVanishesBelow (∏ j ∈ s, P j) x r (∑ j ∈ s, a j) := by
   classical
   induction s using Finset.induction_on with
-  | empty =>
-      intro i hi
-      simp only [Finset.prod_empty, map_one]
-      have hneg : rothMvWeight r i < 0 := hi
-      have hnonneg : 0 ≤ rothMvWeight r i := by
-        unfold rothMvWeight
-        positivity
-      exact (not_lt_of_ge hnonneg hneg).elim
+  | empty => exact rothMvVanishesBelow_nonpos _ x r Finset.sum_empty.le
   | @insert j s hjs ih =>
       rw [Finset.prod_insert hjs, Finset.sum_insert hjs]
       exact rothMvVanishesBelow_mul (hP j (Finset.mem_insert_self _ _))
@@ -595,37 +587,6 @@ private theorem rothHasseDet_map {m k : ℕ} {R S : Type*}
   congr 1
   funext s t
   exact rothMvHasse_map f (u s + v t) P
-
-private theorem rothHasseDet_vanishesBelow {m k : ℕ} {R : Type*} [CommRing R]
-    {P : MvPolynomial (Fin m) R} {x : Fin m → R} {r : Fin m → ℕ} {T : ℝ}
-    (hP : rothMvVanishesBelow P x r T) (u v : Fin k → RothMvIndex m) :
-    rothMvVanishesBelow (rothHasseDet P u v) x r
-      ((k : ℝ) * T - ∑ s, rothMvWeight r (u s) - ∑ t, rothMvWeight r (v t)) := by
-  classical
-  unfold rothHasseDet
-  let M : Matrix (Fin k) (Fin k) (MvPolynomial (Fin m) R) :=
-    fun s t ↦ rothMvHasse (u s + v t) P
-  change rothMvVanishesBelow M.det x r _
-  rw [Matrix.det_apply M]
-  apply rothMvVanishesBelow_finset_sum
-  intro σ _hσ
-  have hprod := rothMvVanishesBelow_finset_prod Finset.univ
-    (fun s : Fin k ↦ rothMvHasse (u (σ s) + v s) P)
-    (fun s : Fin k ↦ T - rothMvWeight r (u (σ s) + v s))
-    (fun s _hs ↦ rothMvVanishesBelow_hasse hP (u (σ s) + v s))
-  have hprod' : rothMvVanishesBelow (∏ s, M (σ s) s) x r
-      ((k : ℝ) * T - ∑ s, rothMvWeight r (u s) -
-        ∑ t, rothMvWeight r (v t)) := by
-    apply rothMvVanishesBelow_mono hprod
-    simp only [rothMvWeight_add, Finset.sum_sub_distrib, Finset.sum_add_distrib,
-      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    have hsum : (∑ s, rothMvWeight r (u (σ s))) = ∑ s, rothMvWeight r (u s) :=
-      Equiv.sum_comp σ (fun s ↦ rothMvWeight r (u s))
-    rw [hsum]
-    linarith
-  obtain hsign | hsign := Int.units_eq_one_or (Equiv.Perm.sign σ)
-  · simpa [hsign] using hprod'
-  · simpa [hsign] using rothMvVanishesBelow_neg hprod'
 
 private theorem rothHasseDet_vanishesBelow_of_rowWeight_le
     {m k : ℕ} {R : Type*} [CommRing R]
@@ -835,38 +796,35 @@ private theorem rothPolyRowDerivative_derivativeRow {k : ℕ} {K : Type*} [Field
   simp only [rothPolyRowDerivative, rothPolyDerivativeRow]
   rw [Function.iterate_succ_apply']
 
+private theorem rothPolyRowDerivative_mem_of_mem_span {k : ℕ} {K : Type*} [Field K]
+    {S : Set (Fin k → K[X])} {T : Submodule K[X] (Fin k → K[X])} (hST : S ⊆ T)
+    (hS : ∀ v ∈ S, rothPolyRowDerivative v ∈ T) {v : Fin k → K[X]}
+    (hv : v ∈ Submodule.span K[X] S) : rothPolyRowDerivative v ∈ T := by
+  induction hv using Submodule.span_induction with
+  | mem v hv => exact hS v hv
+  | zero =>
+      convert T.zero_mem using 1
+      ext j
+      simp [rothPolyRowDerivative]
+  | add u w _hu _hw hu hw =>
+      convert T.add_mem hu hw using 1
+      ext j
+      simp [rothPolyRowDerivative]
+  | smul c w hw hw' =>
+      have hwT : w ∈ T := Submodule.span_le.mpr hST hw
+      convert T.add_mem (T.smul_mem (Polynomial.derivative c) hwT) (T.smul_mem c hw') using 1
+      ext j
+      simp [rothPolyRowDerivative, Polynomial.derivative_mul]
+
 private theorem rothPolyRowDerivative_mem_span {k : ℕ} {K : Type*} [Field K]
     (f : Fin k → K[X]) {s : ℕ} {v : Fin k → K[X]}
     (hv : v ∈ Submodule.span K[X] (rothPolyJetRows f s)) :
     rothPolyRowDerivative v ∈ Submodule.span K[X] (rothPolyJetRows f (s + 1)) := by
-  let T := Submodule.span K[X] (rothPolyJetRows f (s + 1))
-  have hold : Submodule.span K[X] (rothPolyJetRows f s) ≤ T :=
-    Submodule.span_mono (rothPolyJetRows_mono f (Nat.le_succ s))
-  apply Submodule.span_induction (R := K[X]) (s := rothPolyJetRows f s)
-    (p := fun v _ ↦ rothPolyRowDerivative v ∈ T)
-  · rintro _ ⟨n, hn, rfl⟩
-    rw [rothPolyRowDerivative_derivativeRow]
-    exact Submodule.subset_span ⟨n + 1, Nat.add_le_add_right hn 1, rfl⟩
-  · have hz : rothPolyRowDerivative (0 : Fin k → K[X]) = 0 := by
-      ext j
-      simp [rothPolyRowDerivative]
-    rw [hz]
-    exact T.zero_mem
-  · intro u w hu hw hu' hw'
-    have hadd : rothPolyRowDerivative (u + w) =
-        rothPolyRowDerivative u + rothPolyRowDerivative w := by
-      ext j
-      simp [rothPolyRowDerivative]
-    rw [hadd]
-    exact T.add_mem hu' hw'
-  · intro c w hw hw'
-    have hwT : w ∈ T := hold hw
-    have hsum : Polynomial.derivative c • w + c • rothPolyRowDerivative w ∈ T :=
-      T.add_mem (T.smul_mem _ hwT) (T.smul_mem _ hw')
-    convert hsum using 1
-    ext j
-    simp [rothPolyRowDerivative, Polynomial.derivative_mul]
-  · exact hv
+  refine rothPolyRowDerivative_mem_of_mem_span
+    ((rothPolyJetRows_mono f (Nat.le_succ s)).trans Submodule.subset_span) ?_ hv
+  rintro _ ⟨n, hn, rfl⟩
+  rw [rothPolyRowDerivative_derivativeRow]
+  exact Submodule.subset_span ⟨n + 1, Nat.add_le_add_right hn 1, rfl⟩
 
 private noncomputable def rothPolyWronskianRow {k : ℕ} {K : Type*} [Field K]
     (f : Fin (k + 1) → K[X]) : Fin (k + 1) → K[X] :=
@@ -1414,40 +1372,14 @@ private theorem rothKronHasseRowDerivative_mem_span {m k : ℕ} (D : ℕ)
     (hv : v ∈ Submodule.span ℚ[X] (rothKronHasseJetRows D f s)) :
     rothPolyRowDerivative v ∈
       Submodule.span ℚ[X] (rothKronHasseJetRows D f (s + 1)) := by
-  let T := Submodule.span ℚ[X] (rothKronHasseJetRows D f (s + 1))
-  have hold : Submodule.span ℚ[X] (rothKronHasseJetRows D f s) ≤ T :=
-    Submodule.span_mono (rothKronHasseJetRows_mono D f (Nat.le_succ s))
-  apply Submodule.span_induction (R := ℚ[X]) (s := rothKronHasseJetRows D f s)
-    (p := fun v _ ↦ rothPolyRowDerivative v ∈ T)
-  · rintro _ ⟨i, hi, rfl⟩
-    rw [rothKronHasseRow_derivative]
-    apply Submodule.sum_mem
-    intro h _hh
-    apply T.smul_mem
-    apply Submodule.subset_span
-    refine ⟨i + Finsupp.single h 1, ?_, rfl⟩
-    rw [rothMvOrder_add_single_one]
-    omega
-  · have hz : rothPolyRowDerivative (0 : Fin k → ℚ[X]) = 0 := by
-      ext j
-      simp [rothPolyRowDerivative]
-    rw [hz]
-    exact T.zero_mem
-  · intro u w _hu _hw hu hw
-    have hadd : rothPolyRowDerivative (u + w) =
-        rothPolyRowDerivative u + rothPolyRowDerivative w := by
-      ext j
-      simp [rothPolyRowDerivative]
-    rw [hadd]
-    exact T.add_mem hu hw
-  · intro c w hw hw'
-    have hwT : w ∈ T := hold hw
-    have hsum : Polynomial.derivative c • w + c • rothPolyRowDerivative w ∈ T :=
-      T.add_mem (T.smul_mem _ hwT) (T.smul_mem _ hw')
-    convert hsum using 1
-    ext j
-    simp [rothPolyRowDerivative, Polynomial.derivative_mul]
-  · exact hv
+  refine rothPolyRowDerivative_mem_of_mem_span
+    ((rothKronHasseJetRows_mono D f (Nat.le_succ s)).trans Submodule.subset_span) ?_ hv
+  rintro _ ⟨i, hi, rfl⟩
+  rw [rothKronHasseRow_derivative]
+  refine Submodule.sum_mem _ fun h _hh ↦ Submodule.smul_mem _ _ (Submodule.subset_span
+    ⟨i + Finsupp.single h 1, ?_, rfl⟩)
+  rw [rothMvOrder_add_single_one]
+  omega
 
 private theorem rothPolyDerivativeRow_mem_kronHasse_span {m k : ℕ} (D : ℕ)
     (f : Fin k → MvPolynomial (Fin m) ℚ) (s : ℕ) :
@@ -1636,32 +1568,8 @@ private theorem rothMvL1_finset_sum {m : ℕ} {ι : Type*} (s : Finset ι)
       exact (rothFinsuppL1_add _ _).trans (Nat.add_le_add_left ih _)
 
 private theorem rothMvL1_mul {m : ℕ} (P Q : MvPolynomial (Fin m) ℤ) :
-    rothMvL1 (P * Q) ≤ rothMvL1 P * rothMvL1 Q := by
-  classical
-  rw [MvPolynomial.mul_def, Finsupp.sum]
-  calc
-    rothMvL1 (∑ a ∈ P.support,
-        Q.coeff.sum fun b d ↦ MvPolynomial.monomial (a + b) (P.coeff a * d))
-        ≤ ∑ a ∈ P.support,
-          rothMvL1 (Q.coeff.sum fun b d ↦
-            MvPolynomial.monomial (a + b) (P.coeff a * d)) :=
-      rothMvL1_finset_sum P.support _
-    _ = ∑ a ∈ P.support,
-          rothMvL1 (∑ b ∈ Q.support,
-            MvPolynomial.monomial (a + b) (P.coeff a * Q.coeff b)) := by
-      congr with a
-    _ ≤ ∑ a ∈ P.support, ∑ b ∈ Q.support,
-          rothMvL1 (MvPolynomial.monomial (a + b) (P.coeff a * Q.coeff b)) := by
-      gcongr with a ha
-      exact rothMvL1_finset_sum Q.support _
-    _ = ∑ a ∈ P.support, (P.coeff a).natAbs * rothMvL1 Q := by
-      congr with a
-      simp_rw [rothMvL1_monomial, Int.natAbs_mul]
-      unfold rothMvL1 rothFinsuppL1
-      rw [← MvPolynomial.finsupp_support_eq_support, ← Finset.mul_sum]
-    _ = rothMvL1 P * rothMvL1 Q := by
-      unfold rothMvL1 rothFinsuppL1
-      rw [← MvPolynomial.finsupp_support_eq_support, Finset.sum_mul]
+    rothMvL1 (P * Q) ≤ rothMvL1 P * rothMvL1 Q :=
+  rothAddMonoidAlgebraL1_mul P Q
 
 private theorem rothMvL1_one {m : ℕ} :
     rothMvL1 (1 : MvPolynomial (Fin m) ℤ) = 1 := by
@@ -1797,18 +1705,19 @@ private theorem rothDegreeBound_det {m k : ℕ}
   simpa using rothDegreeBound_finset_prod Finset.univ
     (fun t _ht ↦ hM (σ t) t)
 
+private theorem rothMvHasse_add_mem_support {m : ℕ} {R : Type*} [CommSemiring R]
+    {P : MvPolynomial (Fin m) R} {i k : RothMvIndex m}
+    (hk : k ∈ (rothMvHasse i P).support) : k + i ∈ P.support := by
+  rw [MvPolynomial.mem_support_iff, rothMvHasse_coeff] at hk
+  exact MvPolynomial.mem_support_iff.mpr (right_ne_zero_of_mul hk)
+
 private theorem rothDegreeBoundOver_hasse {m : ℕ} {R : Type*} [CommSemiring R]
     {P : MvPolynomial (Fin m) R} {r : Fin m → ℕ} (hP : rothDegreeBoundOver P r)
     (i : RothMvIndex m) :
     rothDegreeBoundOver (rothMvHasse i P) r := by
   intro k hk h
-  have hcoeff := MvPolynomial.mem_support_iff.mp hk
-  rw [rothMvHasse_coeff] at hcoeff
-  have hPk : P.coeff (k + i) ≠ 0 := by
-    intro hz
-    exact hcoeff (by rw [hz, mul_zero])
-  have hmem : k + i ∈ P.support := MvPolynomial.mem_support_iff.mpr hPk
-  exact (Nat.le_add_right (k h) (i h)).trans (hP (k + i) hmem h)
+  exact (Nat.le_add_right (k h) (i h)).trans
+    (hP (k + i) (rothMvHasse_add_mem_support hk) h)
 
 private theorem rothHasseDet_degreeBound {m k : ℕ}
     {P : MvPolynomial (Fin m) ℤ} {r : Fin m → ℕ}
@@ -1863,32 +1772,22 @@ private noncomputable def rothLastEquiv (R : Type*) [CommSemiring R] (n : ℕ) :
   (MvPolynomial.renameEquiv R finSuccEquivLast).trans
     (MvPolynomial.optionEquivLeft R (Fin n))
 
-private theorem roth_equivMapDomain_symm {A B M : Type*} [Zero M]
-    (e : A ≃ B) (d : B →₀ M) :
-    Finsupp.equivMapDomain e (Finsupp.equivMapDomain e.symm d) = d := by
-  ext b
-  simp [Finsupp.equivMapDomain_apply]
-
 private noncomputable def rothLastIndex {n : ℕ} (i : RothMvIndex n) (a : ℕ) :
     RothMvIndex (n + 1) :=
   (Finsupp.equivCongrLeft finSuccEquivLast).symm (Finsupp.optionElim a i)
 
+private theorem rothLastIndex_equivCongrLeft {n : ℕ} (i : RothMvIndex n) (a : ℕ) :
+    (Finsupp.equivCongrLeft finSuccEquivLast) (rothLastIndex i a) = Finsupp.optionElim a i :=
+  Equiv.apply_symm_apply _ _
+
 private theorem rothLastIndex_castSucc {n : ℕ} (i : RothMvIndex n) (a : ℕ)
     (h : Fin n) : rothLastIndex i a h.castSucc = i h := by
-  have heq : (Finsupp.equivCongrLeft finSuccEquivLast) (rothLastIndex i a) =
-      Finsupp.optionElim a i := by
-    simpa [rothLastIndex, Finsupp.equivCongrLeft_apply] using
-      roth_equivMapDomain_symm finSuccEquivLast (Finsupp.optionElim a i)
-  have := congrArg (fun d : Option (Fin n) →₀ ℕ ↦ d (some h)) heq
+  have := congrArg (fun d : Option (Fin n) →₀ ℕ ↦ d (some h)) (rothLastIndex_equivCongrLeft i a)
   simpa [Finsupp.equivCongrLeft_apply, Finsupp.equivMapDomain_eq_mapDomain] using this
 
 private theorem rothLastIndex_last {n : ℕ} (i : RothMvIndex n) (a : ℕ) :
     rothLastIndex i a (Fin.last n) = a := by
-  have heq : (Finsupp.equivCongrLeft finSuccEquivLast) (rothLastIndex i a) =
-      Finsupp.optionElim a i := by
-    simpa [rothLastIndex, Finsupp.equivCongrLeft_apply] using
-      roth_equivMapDomain_symm finSuccEquivLast (Finsupp.optionElim a i)
-  have := congrArg (fun d : Option (Fin n) →₀ ℕ ↦ d none) heq
+  have := congrArg (fun d : Option (Fin n) →₀ ℕ ↦ d none) (rothLastIndex_equivCongrLeft i a)
   simpa [Finsupp.equivCongrLeft_apply, Finsupp.equivMapDomain_eq_mapDomain] using this
 
 private noncomputable def rothLastTail {n : ℕ} (d : RothMvIndex (n + 1)) :
@@ -1934,13 +1833,17 @@ private theorem rothLastEquiv_coeff_coeff {n : ℕ} {R : Type*} [CommSemiring R]
   let d := rothLastIndex i a
   have hmap : Finsupp.mapDomain finSuccEquivLast d = Finsupp.optionElim a i := by
     rw [← Finsupp.equivMapDomain_eq_mapDomain]
-    change (Finsupp.equivCongrLeft finSuccEquivLast) d = _
-    simpa [d, rothLastIndex, Finsupp.equivCongrLeft_apply] using
-      roth_equivMapDomain_symm finSuccEquivLast (Finsupp.optionElim a i)
+    exact rothLastIndex_equivCongrLeft i a
   unfold rothLastEquiv
   rw [AlgEquiv.trans_apply, MvPolynomial.optionEquivLeft_coeff_coeff]
   rw [← hmap, MvPolynomial.renameEquiv_apply,
     MvPolynomial.coeff_rename_mapDomain finSuccEquivLast finSuccEquivLast.injective]
+
+private theorem rothLastIndex_mem_support {n : ℕ} {R : Type*} [CommSemiring R]
+    {P : MvPolynomial (Fin (n + 1)) R} {a : ℕ} {i : RothMvIndex n}
+    (hi : i ∈ ((rothLastEquiv R n P).coeff a).support) : rothLastIndex i a ∈ P.support := by
+  rwa [MvPolynomial.mem_support_iff, rothLastEquiv_coeff_coeff,
+    ← MvPolynomial.mem_support_iff] at hi
 
 private theorem rothLastEquiv_natDegree_le {n : ℕ} {R : Type*} [CommSemiring R]
     {P : MvPolynomial (Fin (n + 1)) R} {r : Fin (n + 1) → ℕ}
@@ -1950,11 +1853,7 @@ private theorem rothLastEquiv_natDegree_le {n : ℕ} {R : Type*} [CommSemiring R
   intro a ha
   by_contra hne
   obtain ⟨i, hi⟩ := MvPolynomial.support_nonempty.mpr hne
-  have hcoeff : P.coeff (rothLastIndex i a) ≠ 0 := by
-    rw [← rothLastEquiv_coeff_coeff]
-    exact MvPolynomial.mem_support_iff.mp hi
-  have hmem : rothLastIndex i a ∈ P.support := MvPolynomial.mem_support_iff.mpr hcoeff
-  have := hP (rothLastIndex i a) hmem (Fin.last n)
+  have := hP _ (rothLastIndex_mem_support hi) (Fin.last n)
   rw [rothLastIndex_last] at this
   omega
 
@@ -1964,11 +1863,7 @@ private theorem rothLastEquiv_coeff_degreeBound {n : ℕ} {R : Type*}
     rothDegreeBoundOver ((rothLastEquiv R n P).coeff a)
       (fun h ↦ r h.castSucc) := by
   intro i hi h
-  have hcoeff : P.coeff (rothLastIndex i a) ≠ 0 := by
-    rw [← rothLastEquiv_coeff_coeff]
-    exact MvPolynomial.mem_support_iff.mp hi
-  simpa [rothLastIndex_castSucc] using
-    hP (rothLastIndex i a) (MvPolynomial.mem_support_iff.mpr hcoeff) h.castSucc
+  simpa [rothLastIndex_castSucc] using hP _ (rothLastIndex_mem_support hi) h.castSucc
 
 private theorem rothLastEquiv_map {n : ℕ} {R S : Type*}
     [CommSemiring R] [CommSemiring S] (f : R →+* S)
@@ -1989,9 +1884,7 @@ private theorem rothMvL1_lastEquiv_coeff_le {n : ℕ}
   have hsubset : Q.support.image f ⊆ P.support := by
     intro d hd
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hd
-    apply MvPolynomial.mem_support_iff.mpr
-    rw [← rothLastEquiv_coeff_coeff]
-    exact MvPolynomial.mem_support_iff.mp hi
+    exact rothLastIndex_mem_support hi
   rw [rothMvL1_eq_sum, rothMvL1_eq_sum]
   calc
     ∑ i ∈ Q.support, (Q.coeff i).natAbs =
@@ -2025,24 +1918,18 @@ private noncomputable def rothLastSlice {n : ℕ}
   ∑ a ∈ (rothLastEquiv ℤ n P).support,
     Polynomial.monomial a (((rothLastEquiv ℤ n P).coeff a).coeff i)
 
+private theorem roth_sum_monomial_coeff {R : Type*} [Semiring R] (s : Finset ℕ)
+    (f : ℕ → R) (a : ℕ) :
+    (∑ b ∈ s, Polynomial.monomial b (f b)).coeff a = if a ∈ s then f a else 0 := by
+  simp [Finsupp.single_apply]
+
 private theorem rothLastSlice_coeff {n : ℕ}
     (P : MvPolynomial (Fin (n + 1)) ℤ) (i : RothMvIndex n) (a : ℕ) :
     (rothLastSlice P i).coeff a = P.coeff (rothLastIndex i a) := by
-  classical
-  rw [rothLastSlice, Polynomial.finsetSum_coeff]
-  by_cases ha : a ∈ (rothLastEquiv ℤ n P).support
-  · rw [Finset.sum_eq_single a]
-    · simp [rothLastEquiv_coeff_coeff]
-    · intro b hb hba
-      simp [Polynomial.coeff_monomial, hba]
-    · exact fun hnot ↦ (hnot ha).elim
-  · rw [Finset.sum_eq_zero]
-    · rw [← rothLastEquiv_coeff_coeff]
-      simpa using (congrArg (fun Q : MvPolynomial (Fin n) ℤ ↦ Q.coeff i)
-        (Polynomial.notMem_support_iff.mp ha)).symm
-    · intro b hb
-      have hba : b ≠ a := fun hba ↦ ha (hba ▸ hb)
-      simp [Polynomial.coeff_monomial, hba]
+  rw [rothLastSlice, roth_sum_monomial_coeff, ← rothLastEquiv_coeff_coeff]
+  split_ifs with ha
+  · rfl
+  · rw [Polynomial.notMem_support_iff.mp ha, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
 
 private theorem rothLastSlice_map_eq_C_mul_of_factorization {n : ℕ}
     (U : MvPolynomial (Fin (n + 1)) ℤ) (V : MvPolynomial (Fin n) ℤ)
@@ -2153,19 +2040,11 @@ private theorem roth_exists_tensor_decomposition {n : ℕ}
     exact Fintype.linearIndependent_iff.mp hphi (c a) hsum
   have hpsiCoeff : ∀ (j : Fin k) (a : ℕ), (psi j).coeff a = c a j := by
     intro j a
-    dsimp [psi]
-    rw [Polynomial.finsetSum_coeff]
-    by_cases ha : a ∈ Q.support
-    · rw [Finset.sum_eq_single a]
-      · simp
-      · intro b hb hba
-        simp [Polynomial.coeff_monomial, hba]
-      · exact fun hnot ↦ (hnot ha).elim
-    · rw [Finset.sum_eq_zero]
-      · exact (hcZero ha j).symm
-      · intro b hb
-        have hba : b ≠ a := fun hba ↦ ha (hba ▸ hb)
-        simp [Polynomial.coeff_monomial, hba]
+    dsimp only [psi]
+    rw [roth_sum_monomial_coeff]
+    split_ifs with ha
+    · rfl
+    · exact (hcZero ha j).symm
   choose a ha using hphiS
   have haCoeff : ∀ j, phi j = Q.coeff (a j) := fun j ↦ (ha j).symm
   have haInjective : Function.Injective a := by
@@ -2856,21 +2735,9 @@ private theorem roth_ridout_weight_box_complement {m : ℕ} (r : Fin m → ℕ)
     (j : RothBox r) (hr : ∀ h, 0 < r h) :
     rothWeight r (fun h ↦ rothRidoutBoxComplement r j h) =
       (m : ℝ) - rothWeight r (fun h ↦ j h) := by
-  calc
-    rothWeight r (fun h ↦ rothRidoutBoxComplement r j h) =
-        ∑ h, (1 - (j h : ℝ) / r h) := by
-      unfold rothWeight
-      apply Finset.sum_congr rfl
-      intro h _hh
-      change (((rothRidoutBoxComplement r j) h : ℕ) : ℝ) / r h =
-        1 - (j h : ℝ) / r h
-      rw [rothRidoutBoxComplement_apply,
-        Nat.cast_sub (Nat.le_of_lt_succ (j h).isLt)]
-      have hr0 : (r h : ℝ) ≠ 0 := by exact_mod_cast (hr h).ne'
-      field_simp
-    _ = (m : ℝ) - rothWeight r (fun h ↦ j h) := by
-      rw [Finset.sum_sub_distrib]
-      simp [rothWeight]
+  simpa [rothWeight, rothMvWeight, rothRidoutComplement_apply, rothRidoutBoxComplement_apply,
+    rothBoxIndex_apply] using roth_ridout_weight_complement r (rothBoxIndex j) hr
+      fun h ↦ (rothBoxIndex_apply j h).trans_le (Nat.le_of_lt_succ (j h).isLt)
 
 private theorem roth_ridout_hasse_support_weights {m : ℕ} {r : Fin m → ℕ}
     (hr : ∀ h, 0 < r h) (c : RothCoeff r) (T θ : ℝ)
@@ -2881,15 +2748,9 @@ private theorem roth_ridout_hasse_support_weights {m : ℕ} {r : Fin m → ℕ}
     (hk : k ∈ (rothMvHasse i (rothMvOfCoeff c)).support) :
     T - θ ≤ rothMvWeight r k ∧
       T ≤ rothMvWeight r (rothRidoutComplement r k) := by
-  have hcoeff := MvPolynomial.mem_support_iff.mp hk
-  rw [rothMvHasse_coeff] at hcoeff
-  have hsource : (rothMvOfCoeff c).coeff (k + i) ≠ 0 := by
-    intro hz
-    exact hcoeff (by rw [hz, mul_zero])
-  have hsourcemem : k + i ∈ (rothMvOfCoeff c).support :=
-    MvPolynomial.mem_support_iff.mpr hsource
+  have hsource := rothMvHasse_add_mem_support hk
   have hkibound : ∀ h, (k + i) h ≤ r h :=
-    rothMvOfCoeff_degreeBound c (k + i) hsourcemem
+    rothMvOfCoeff_degreeBound c (k + i) hsource
   let j : RothBox r := fun h ↦
     ⟨(k + i) h, Nat.lt_succ_iff.mpr (hkibound h)⟩
   have hindex : rothBoxIndex j = k + i := by
@@ -2897,7 +2758,7 @@ private theorem roth_ridout_hasse_support_weights {m : ℕ} {r : Fin m → ℕ}
     simp [j, rothBoxIndex_apply]
   have hc : c j ≠ 0 := by
     rw [← rothMvOfCoeff_coeff c j, hindex]
-    exact hsource
+    exact MvPolynomial.mem_support_iff.mp hsource
   have hweight : rothWeight r (fun h ↦ j h) = rothMvWeight r (k + i) := by
     unfold rothWeight rothMvWeight
     apply Finset.sum_congr rfl
@@ -3191,34 +3052,6 @@ private theorem roth_hasseEval_zero {m : ℕ} {R : Type*} [CommRing R]
     rothHasseEval c 0 x = rothEval c x := by
   simp [rothHasseEval, rothEval]
 
-private theorem rothMvHasse_eval_ofCoeff {m : ℕ} {R : Type*} [CommRing R]
-    {r : Fin m → ℕ} (c : RothCoeff r) (i : RothBox r) (x : Fin m → R) :
-    MvPolynomial.eval₂ (algebraMap ℤ R) x
-        (rothMvHasse (rothBoxIndex i) (rothMvOfCoeff c)) =
-      rothHasseEval c (fun h ↦ i h) x := by
-  classical
-  rw [rothMvOfCoeff, rothMvHasse_finset_sum Finset.univ]
-  rw [MvPolynomial.eval₂_sum]
-  unfold rothHasseEval
-  apply Finset.sum_congr rfl
-  intro j _hj
-  rw [rothMvHasse_monomial, MvPolynomial.eval₂_monomial]
-  rw [Finsupp.prod_fintype]
-  · change
-      (algebraMap ℤ R) ((∏ h, (Nat.choose (j h) (i h) : ℤ)) * c j) *
-          ∏ h, x h ^ ((j h : ℕ) - (i h : ℕ)) = _
-    rw [map_mul, map_prod]
-    rw [algebraMap_int_eq, Int.coe_castRingHom]
-    dsimp only
-    simp only [Int.cast_natCast]
-    change
-      (∏ h, (Nat.choose (j h) (i h) : R)) * (c j : R) *
-          ∏ h, x h ^ ((j h : ℕ) - (i h : ℕ)) = _
-    rw [Finset.prod_mul_distrib]
-    ac_rfl
-  · intro h
-    simp
-
 private theorem rothMvHasse_eval_ofCoeff_index {m : ℕ} {R : Type*} [CommRing R]
     {r : Fin m → ℕ} (c : RothCoeff r) (i : RothMvIndex m) (x : Fin m → R) :
     MvPolynomial.eval₂ (algebraMap ℤ R) x (rothMvHasse i (rothMvOfCoeff c)) =
@@ -3356,9 +3189,26 @@ private theorem roth_abs_translate_hasse_coeff_le {m : ℕ}
         ∏ h, max 1 |x h| ^ r h := by
       gcongr
 
+/-- For any natural-number degrees `r h` with `h : Fin m`, zero degrees and `m = 0` included,
+the box of exponents `j h ≤ r h` has at most two to the sum of the degrees elements. -/
+private theorem roth_box_card_le_two_pow_sum_general {m : ℕ} (r : Fin m → ℕ) :
+    Fintype.card (RothBox r) ≤ 2 ^ (∑ h, r h) := by
+  rw [roth_box_card, ← Finset.prod_pow_eq_pow_sum]
+  gcongr with h
+  exact Nat.lt_two_pow_self
+
+/-- When every degree `r h` is positive (`hr`), the box of exponents `j h ≤ r h` has at most two
+to the sum of the degrees elements. This is the case of positive degrees of
+`roth_box_card_le_two_pow_sum_general`, which does not need `hr`. -/
+private theorem roth_box_card_le_two_pow_sum {m : ℕ} {r : Fin m → ℕ}
+    (hr : ∀ h, 0 < r h) :
+    Fintype.card (RothBox r) ≤ 2 ^ (∑ h, r h) := by
+  have _ := hr
+  exact roth_box_card_le_two_pow_sum_general r
+
 private theorem roth_taylor_hasse_upper_bound {m : ℕ}
     (P : MvPolynomial (Fin m) ℤ) (x y : Fin m → ℝ) (r : Fin m → ℕ)
-    (hr : ∀ h, 0 < r h) (hP : rothDegreeBound P r) (i : RothMvIndex m)
+    (hP : rothDegreeBound P r) (i : RothMvIndex m)
     (T a Q : ℝ)
     (hvan : rothMvVanishesBelow
       (MvPolynomial.map (algebraMap ℤ ℝ) P) x r T)
@@ -3380,27 +3230,8 @@ private theorem roth_taylor_hasse_upper_bound {m : ℕ}
     apply rothDegreeBoundOver_hasse
     exact rothDegreeBoundOver_map _ (show rothDegreeBoundOver P r from hP)
   have hRDeg : rothDegreeBoundOver R r := rothDegreeBoundOver_translate hPiDeg x
-  have hsucc : ∀ n : ℕ, 0 < n → n + 1 ≤ 2 ^ n := by
-    intro n hn
-    induction n with
-    | zero => omega
-    | succ n ih =>
-        by_cases hn0 : n = 0
-        · subst n
-          norm_num
-        · calc
-            n + 1 + 1 ≤ 2 * (n + 1) := by omega
-            _ ≤ 2 * 2 ^ n := Nat.mul_le_mul_left 2 (ih (Nat.pos_of_ne_zero hn0))
-            _ = 2 ^ (n + 1) := by rw [pow_succ]; ring
-  have hbox : Fintype.card (RothBox r) ≤ 2 ^ (∑ h, r h) := by
-    rw [roth_box_card]
-    calc
-      (∏ h, (r h + 1)) ≤ ∏ h, 2 ^ r h := by
-        gcongr with h
-        exact hsucc (r h) (hr h)
-      _ = 2 ^ (∑ h, r h) := Finset.prod_pow_eq_pow_sum Finset.univ r 2
   have hcard : R.support.card ≤ 2 ^ (∑ h, r h) :=
-    (roth_support_card_le_box hRDeg).trans hbox
+    (roth_support_card_le_box hRDeg).trans (roth_box_card_le_two_pow_sum_general r)
   have hshift : MvPolynomial.eval z R = MvPolynomial.eval y Pi := by
     have ht := rothTranslate_eval x z Pi
     rw [show (fun h ↦ z h + x h) = y by funext h; simp [z]] at ht
@@ -3528,16 +3359,12 @@ private theorem roth_ridout_rpow_fraction_le_pow
     Real.rpow Q (μ * (n : ℝ) / r) ≤
         Real.rpow (x ^ r) (μ * (n : ℝ) / r) :=
       Real.rpow_le_rpow hQ.le hbase hexp
-    _ = Real.rpow (Real.rpow x (r : ℝ)) (μ * (n : ℝ) / r) := by
-      congr 1
-      exact (Real.rpow_natCast x r).symm
     _ = Real.rpow x ((r : ℝ) * (μ * (n : ℝ) / r)) :=
-      (Real.rpow_mul hx.le _ _).symm
+      (Real.rpow_natCast_mul hx.le _ _).symm
     _ = Real.rpow x (μ * n) := by
       congr 1
       field_simp
-    _ = Real.rpow (Real.rpow x μ) (n : ℝ) := Real.rpow_mul hx.le _ _
-    _ = (Real.rpow x μ) ^ n := Real.rpow_natCast _ _
+    _ = (Real.rpow x μ) ^ n := Real.rpow_mul_natCast hx.le _ _
 
 private theorem roth_ridout_weighted_sum_eq {m : ℕ} (r : Fin m → ℕ)
     (k : RothMvIndex m) (μ ν : ℝ) (hk : ∀ h, k h ≤ r h) :
@@ -3878,8 +3705,7 @@ private theorem roth_ridout_eval₂_rational_lower_bound {m : ℕ}
 
 private theorem roth_ridout_hasse_eq_zero_at_rational_of_taylor_bound {m : ℕ}
     (P : MvPolynomial (Fin m) ℤ) (x : Fin m → ℝ) (q : Fin m → ℚ)
-    (r : Fin m → ℕ) (hr : ∀ h, 0 < r h) (hP : rothDegreeBound P r)
-    (T a Q θ s : ℝ)
+    (r : Fin m → ℕ) (hP : rothDegreeBound P r) (T a Q θ s : ℝ)
     (hvan : rothMvVanishesBelow
       (MvPolynomial.map (algebraMap ℤ ℝ) P) x r T)
     (ha : 0 ≤ a) (hQ : 1 < Q)
@@ -3907,7 +3733,7 @@ private theorem roth_ridout_hasse_eq_zero_at_rational_of_taylor_bound {m : ℕ}
   obtain ⟨G, hGs, hGdvd⟩ := hdiv i hi
   have hlower := roth_ridout_eval₂_rational_lower_bound
     Pi q r hPiDeg hne G hGdvd
-  have hupper := roth_taylor_hasse_upper_bound P x (fun h ↦ (q h : ℝ)) r hr hP i
+  have hupper := roth_taylor_hasse_upper_bound P x (fun h ↦ (q h : ℝ)) r hP i
     T a Q hvan ha hQ.le herr
   have hDpos : (0 : ℝ) < rothDenProduct q r := by
     exact_mod_cast (show 0 < rothDenProduct q r by
@@ -3967,16 +3793,9 @@ private theorem roth_scaled_approximation_bound {x : ℝ} (q : ℚ) (r : ℕ)
       _ = Real.rpow (q.den : ℝ) (-a) := (Real.rpow_neg hden a).symm
   have hid : Real.rpow (q.den : ℝ) (-a) =
       Real.rpow ((q.den : ℝ) ^ r) (-a / (r : ℝ)) := by
-    calc
-      Real.rpow (q.den : ℝ) (-a) =
-          Real.rpow (q.den : ℝ) ((r : ℝ) * (-a / r)) := by
-        congr 1
-        field_simp
-      _ = Real.rpow (Real.rpow (q.den : ℝ) (r : ℝ)) (-a / r) :=
-        Real.rpow_mul hden _ _
-      _ = Real.rpow ((q.den : ℝ) ^ r) (-a / r) := by
-        congr 1
-        exact Real.rpow_natCast _ _
+    refine Eq.trans ?_ (Real.rpow_natCast_mul hden r (-a / r))
+    congr 1
+    field_simp
   rw [hid] at happ
   exact happ.trans (Real.rpow_le_rpow_of_nonpos hQ hpower
     (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr ha) (Nat.cast_nonneg _)))
@@ -3994,11 +3813,8 @@ private theorem roth_product_approximation_bound {m : ℕ}
         ∏ h, (Real.rpow Q (-a / r h)) ^ l h := by
       gcongr with h
       exact hcoord h
-    _ = ∏ h, Real.rpow Q ((-a / r h) * (l h : ℝ)) := by
-      apply Finset.prod_congr rfl
-      intro h _hh
-      rw [← Real.rpow_natCast]
-      exact (Real.rpow_mul hQ.le _ _).symm
+    _ = ∏ h, Real.rpow Q ((-a / r h) * (l h : ℝ)) :=
+      Finset.prod_congr rfl fun h _hh ↦ (Real.rpow_mul_natCast hQ.le _ _).symm
     _ = Real.rpow Q (∑ h, (-a / r h) * (l h : ℝ)) :=
       (Real.rpow_sum_of_pos hQ _ _).symm
     _ = Real.rpow Q (-a * rothMvWeight r l) := by
@@ -4070,16 +3886,6 @@ private theorem roth_finite_approximants_of_den_le (α p : ℝ) (hp : 0 < p) (N 
   rintro q ⟨hq, hden⟩
   exact ⟨roth_abs_rat_le_of_approx hp q hq, hden⟩
 
-private theorem roth_exists_approx_den_gt {α p : ℝ} (hp : 0 < p)
-    (hinf : Set.Infinite {q : ℚ |
-      |α - (q : ℝ)| < 1 / Real.rpow (q.den : ℝ) p}) (N : ℕ) :
-    ∃ q : ℚ, |α - (q : ℝ)| < 1 / Real.rpow (q.den : ℝ) p ∧ N < q.den := by
-  by_contra! hbounded
-  apply hinf
-  refine (roth_finite_approximants_of_den_le α p hp N).subset ?_
-  intro q hq
-  exact ⟨hq, hbounded q hq⟩
-
 private theorem roth_ridout_exists_approx_den_gt {α p : ℝ} (hp : 0 < p)
     (A : Set ℚ)
     (hA : A ⊆ {q : ℚ | |α - (q : ℝ)| < 1 / Real.rpow (q.den : ℝ) p})
@@ -4090,24 +3896,6 @@ private theorem roth_ridout_exists_approx_den_gt {α p : ℝ} (hp : 0 < p)
   refine (roth_finite_approximants_of_den_le α p hp N).subset ?_
   intro q hq
   exact ⟨hA hq, hbounded q hq⟩
-
-private theorem roth_liouvilleWith_of_infinite {α p : ℝ} (hα : Irrational α) (hp : 0 < p)
-    (hinf : Set.Infinite {q : ℚ |
-      |α - (q : ℝ)| < 1 / Real.rpow (q.den : ℝ) p}) :
-    LiouvilleWith p α := by
-  refine ⟨1, Filter.frequently_atTop.2 fun N ↦ ?_⟩
-  obtain ⟨q, hq, hN⟩ := roth_exists_approx_den_gt hp hinf N
-  refine ⟨q.den, hN.le, q.num, ?_, ?_⟩
-  · simpa only [Rat.cast_def] using hα.ne_rat q
-  · change |α - (q.num : ℝ) / q.den| < 1 / Real.rpow (q.den : ℝ) p
-    simpa only [Rat.cast_def] using hq
-
-private theorem roth_finite_of_not_liouvilleWith {α p : ℝ} (hα : Irrational α)
-    (hp : 0 < p) (hnot : ¬LiouvilleWith p α) :
-    Set.Finite {q : ℚ |
-      |α - (q : ℝ)| < 1 / Real.rpow (q.den : ℝ) p} := by
-  by_contra hinf
-  exact hnot (roth_liouvilleWith_of_infinite hα hp hinf)
 
 private theorem roth_den_pow_le_natAbs_leadingCoeff_of_pow_dvd
     (P : ℤ[X]) (q : ℚ) (k : ℕ) (hP : P ≠ 0)
@@ -4704,28 +4492,6 @@ private theorem rothHasseEval_eq_zero_of_mulVec_eq_zero
   have haR : ((rothIntPolynomial α).leadingCoeff : ℝ) ≠ 0 := by exact_mod_cast ha
   exact (mul_eq_zero.mp heval.symm).resolve_left (pow_ne_zero _ haR)
 
-private theorem roth_succ_le_two_pow {n : ℕ} (hn : 0 < n) : n + 1 ≤ 2 ^ n := by
-  induction n with
-  | zero => omega
-  | succ n ih =>
-      by_cases hn0 : n = 0
-      · subst n
-        norm_num
-      · calc
-          n + 1 + 1 ≤ 2 * (n + 1) := by omega
-          _ ≤ 2 * 2 ^ n := Nat.mul_le_mul_left 2 (ih (Nat.pos_of_ne_zero hn0))
-          _ = 2 ^ (n + 1) := by rw [pow_succ]; ring
-
-private theorem roth_box_card_le_two_pow_sum {m : ℕ} {r : Fin m → ℕ}
-    (hr : ∀ h, 0 < r h) :
-    Fintype.card (RothBox r) ≤ 2 ^ (∑ h, r h) := by
-  rw [roth_box_card]
-  calc
-    (∏ h, (r h + 1)) ≤ ∏ h, 2 ^ r h := by
-      gcongr with h
-      exact roth_succ_le_two_pow (hr h)
-    _ = 2 ^ (∑ h, r h) := Finset.prod_pow_eq_pow_sum Finset.univ r 2
-
 private theorem roth_ridout_exists_auxiliary_coeff
     (α : ℝ) (hα : IsAlgebraic ℚ α) {m : ℕ} {r : Fin m → ℕ}
     (hr : ∀ h, 0 < r h) (hm : 0 < m) {γ : ℝ} (hγ0 : 0 < γ) (hγhalf : γ < 1 / 2)
@@ -4836,17 +4602,6 @@ private theorem roth_ridout_exists_auxiliary_coeff
   · intro j hj
     exact roth_ridout_coeff_weight_bounds α c hr hker j hj
 
-private theorem roth_exists_rpow_threshold {lam : ℝ} (hlam : 0 < lam) :
-    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ q : ℕ, Q ≤ q →
-      (2 : ℝ) ≤ Real.rpow q lam := by
-  have hevent : ∀ᶠ x : ℝ in Filter.atTop, (2 : ℝ) ≤ x ^ lam :=
-    Filter.tendsto_atTop.1 (tendsto_rpow_atTop hlam) 2
-  obtain ⟨A, hA⟩ := Filter.eventually_atTop.1 hevent
-  obtain ⟨N, hN⟩ := exists_nat_ge A
-  refine ⟨max 2 N, le_max_left _ _, fun q hq ↦ ?_⟩
-  apply hA q
-  exact hN.trans (by exact_mod_cast (le_trans (le_max_right 2 N) hq))
-
 /-- For `λ > 0` and any `C`, there is `Q` with `C ≤ q ^ λ` for every natural number
 `q ≥ Q`. -/
 theorem exists_forall_le_natCast_rpow (C : ℝ) {lam : ℝ}
@@ -4858,14 +4613,22 @@ theorem exists_forall_le_natCast_rpow (C : ℝ) {lam : ℝ}
   obtain ⟨Q, hQ⟩ := exists_nat_ge A
   exact ⟨Q, fun q hq ↦ hA q (hQ.trans (by exact_mod_cast hq))⟩
 
-private theorem roth_factorial_le_two_pow_sq {k : ℕ} (hk : 0 < k) :
+private theorem roth_exists_rpow_threshold {lam : ℝ} (hlam : 0 < lam) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ q : ℕ, Q ≤ q →
+      (2 : ℝ) ≤ Real.rpow q lam := by
+  obtain ⟨Q, hQ⟩ := exists_forall_le_natCast_rpow 2 hlam
+  exact ⟨max 2 Q, le_max_left _ _, fun q hq ↦ hQ q ((le_max_right _ _).trans hq)⟩
+
+private theorem roth_factorial_le_two_pow_sq (k : ℕ) :
     k.factorial ≤ 2 ^ (k * k) := by
-  have hktwo : k ≤ 2 ^ k :=
-    (Nat.le_add_right k 1).trans (roth_succ_le_two_pow hk)
   calc
     k.factorial ≤ k ^ k := Nat.factorial_le_pow k
-    _ ≤ (2 ^ k) ^ k := by gcongr
+    _ ≤ (2 ^ k) ^ k := Nat.pow_le_pow_left Nat.lt_two_pow_self.le k
     _ = 2 ^ (k * k) := by rw [pow_mul]
+
+private theorem roth_two_pow_mul_pow (a b L k : ℕ) :
+    2 ^ a * (2 ^ b * L) ^ k = 2 ^ (a + k * b) * L ^ k := by
+  rw [mul_pow, ← pow_mul, pow_add, mul_comm b k, mul_assoc]
 
 private theorem roth_determinant_V_l1_coarse {n : ℕ}
     {P : MvPolynomial (Fin (n + 1)) ℤ} {r : Fin (n + 1) → ℕ}
@@ -4880,26 +4643,16 @@ private theorem roth_determinant_V_l1_coarse {n : ℕ}
     _ ≤ 2 ^ (d.k * d.k) *
           (2 ^ (∑ h : Fin n, r h.castSucc) * rothMvL1 P) ^ d.k := by
       gcongr
-      exact roth_factorial_le_two_pow_sq d.k_pos
+      exact roth_factorial_le_two_pow_sq d.k
     _ = 2 ^ (d.k * d.k + d.k * (∑ h : Fin n, r h.castSucc)) *
-          rothMvL1 P ^ d.k := by
-      rw [mul_pow, ← pow_mul]
-      rw [show 2 ^ (d.k * d.k) *
-          (2 ^ ((∑ h : Fin n, r h.castSucc) * d.k) * rothMvL1 P ^ d.k) =
-          (2 ^ (d.k * d.k) *
-            2 ^ ((∑ h : Fin n, r h.castSucc) * d.k)) * rothMvL1 P ^ d.k by ring,
-        ← pow_add]
-      congr 2
-      ring
+          rothMvL1 P ^ d.k := roth_two_pow_mul_pow _ _ _ _
 
 private theorem roth_determinant_W_l1_coarse {n : ℕ}
     {P : MvPolynomial (Fin (n + 1)) ℤ} {r : Fin (n + 1) → ℕ}
-    (d : RothDeterminantData P r) (e : RothIntegralFactorData d)
-    (hrlast : 0 < r (Fin.last n)) :
+    (d : RothDeterminantData P r) (e : RothIntegralFactorData d) :
     rothPolyL1 e.WZ ≤
       2 ^ (d.k * r (Fin.last n) + d.k * d.k + d.k * (∑ h, r h)) *
         rothMvL1 P ^ d.k := by
-  have hkr : 0 < d.k * r (Fin.last n) := Nat.mul_pos d.k_pos hrlast
   calc
     rothPolyL1 e.WZ ≤
         (d.k * r (Fin.last n) + 1) *
@@ -4908,42 +4661,30 @@ private theorem roth_determinant_W_l1_coarse {n : ℕ}
           (2 ^ (d.k * d.k) *
             (2 ^ (∑ h, r h) * rothMvL1 P) ^ d.k) := by
       gcongr
-      · exact roth_succ_le_two_pow hkr
-      · exact roth_factorial_le_two_pow_sq d.k_pos
+      · exact Nat.lt_two_pow_self
+      · exact roth_factorial_le_two_pow_sq d.k
     _ = 2 ^ (d.k * r (Fin.last n) + d.k * d.k + d.k * (∑ h, r h)) *
           rothMvL1 P ^ d.k := by
-      rw [mul_pow, ← pow_mul]
-      rw [show 2 ^ (d.k * r (Fin.last n)) *
-          (2 ^ (d.k * d.k) * (2 ^ ((∑ h, r h) * d.k) * rothMvL1 P ^ d.k)) =
-          (2 ^ (d.k * r (Fin.last n)) * 2 ^ (d.k * d.k) *
-            2 ^ ((∑ h, r h) * d.k)) * rothMvL1 P ^ d.k by ring,
-        ← pow_add, ← pow_add]
-      congr 2
-      ring
+      rw [← mul_assoc, ← pow_add, roth_two_pow_mul_pow]
 
-private theorem roth_absorb_height (q H C k r A : ℕ) (δ lam : ℝ)
+private theorem roth_absorb_height (q H C k r A : ℕ) (δ δ' lam : ℝ)
     (hq : 2 ≤ q) (hlam : 0 ≤ lam)
     (hbase : (2 : ℝ) ≤ Real.rpow q lam)
     (hH : (H : ℝ) ≤ Real.rpow q (δ * r))
-    (hC : C ≤ A * k * r) :
-    ((2 ^ C * H ^ k : ℕ) : ℝ) ≤
-      Real.rpow q ((δ + lam * A) * k * r) := by
+    (hC : C ≤ A * k * r) (hmargin : δ + lam * A ≤ δ') :
+    ((2 ^ C * H ^ k : ℕ) : ℝ) ≤ Real.rpow q (δ' * (k * r)) := by
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (lt_of_lt_of_le (by norm_num) hq)
   have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (le_trans (by norm_num) hq)
   have htwo : ((2 ^ C : ℕ) : ℝ) ≤ Real.rpow q (lam * C) := by
     calc
       ((2 ^ C : ℕ) : ℝ) = (2 : ℝ) ^ C := by norm_cast
       _ ≤ (Real.rpow q lam) ^ C := by gcongr
-      _ = Real.rpow q (lam * C) := by
-        rw [← Real.rpow_natCast]
-        exact (Real.rpow_mul hq0.le lam C).symm
+      _ = Real.rpow q (lam * C) := (Real.rpow_mul_natCast hq0.le _ _).symm
   have hHpow : ((H ^ k : ℕ) : ℝ) ≤ Real.rpow q ((δ * r) * k) := by
     calc
       ((H ^ k : ℕ) : ℝ) = (H : ℝ) ^ k := by norm_cast
       _ ≤ (Real.rpow q (δ * r)) ^ k := by gcongr
-      _ = Real.rpow q ((δ * r) * k) := by
-        rw [← Real.rpow_natCast]
-        exact (Real.rpow_mul hq0.le (δ * r) k).symm
+      _ = Real.rpow q ((δ * r) * k) := (Real.rpow_mul_natCast hq0.le _ _).symm
   have hmul : ((2 ^ C * H ^ k : ℕ) : ℝ) ≤
       Real.rpow q (lam * C + (δ * r) * k) := by
     rw [Nat.cast_mul]
@@ -4955,11 +4696,12 @@ private theorem roth_absorb_height (q H C k r A : ℕ) (δ lam : ℝ)
       _ = Real.rpow q (lam * C + (δ * r) * k) :=
         (Real.rpow_add hq0 _ _).symm
   have hCReal : (C : ℝ) ≤ A * k * r := by exact_mod_cast hC
-  have hexp : lam * C + (δ * r) * k ≤ (δ + lam * A) * k * r := by
+  have hexp : lam * C + (δ * r) * k ≤ δ' * (k * r) := by
     calc
       lam * C + (δ * r) * k ≤ lam * (A * k * r) + (δ * r) * k := by
         gcongr
-      _ = (δ + lam * A) * k * r := by ring
+      _ = (δ + lam * A) * (k * r) := by ring
+      _ ≤ δ' * (k * r) := by gcongr
   exact hmul.trans (Real.rpow_le_rpow_of_exponent_le hq1 hexp)
 
 private theorem roth_univariate_small_hasse (θ : ℝ) (hθ : 0 < θ)
@@ -5065,22 +4807,16 @@ private theorem roth_lemma_base (θ : ℝ) (hθ : 0 < θ) (hθone : θ ≤ 1) :
         rothPolyL1_lastSlice_le A.P_degree 0
       _ ≤ 2 ^ A.r 0 * rothMvL1 A.P := by
         gcongr
-        simpa using roth_succ_le_two_pow hr
+        exact Nat.lt_two_pow_self
   have hPul1 : (rothPolyL1 Pu : ℝ) ≤
       Real.rpow (A.q 0).den ((θ / 4) * A.r 0) := by
     have habsorb := roth_absorb_height (A.q 0).den (rothMvL1 A.P)
-      (A.r 0) 1 (A.r 0) 1 δ δ hq (by positivity) (hQ _ A.den_large)
-      A.height (by simp)
+      (A.r 0) 1 (A.r 0) 1 δ (θ / 4) δ hq (by positivity) (hQ _ A.den_large)
+      A.height (by simp) (by dsimp [δ]; push_cast; linarith)
     have hnat : (rothPolyL1 Pu : ℝ) ≤
         ((2 ^ A.r 0 * rothMvL1 A.P ^ 1 : ℕ) : ℝ) := by
       exact_mod_cast (hPul1Nat.trans_eq (by simp))
-    refine hnat.trans ?_
-    have hexp : (δ + δ * (1 : ℕ)) * (1 : ℕ) * A.r 0 =
-        (θ / 4) * A.r 0 := by
-      dsimp [δ]
-      push_cast
-      ring
-    rwa [hexp] at habsorb
+    simpa using hnat.trans habsorb
   obtain ⟨a, haweight, hane⟩ :=
     roth_univariate_small_hasse θ hθ Pu (A.q 0) (A.r 0) hr hq hPu hPul1
   let i := rothLastIndex (0 : RothMvIndex 0) a
@@ -5117,22 +4853,22 @@ private theorem roth_lemma_base (θ : ℝ) (hθ : 0 < θ) (hθone : θ ≤ 1) :
 private theorem roth_rpow_of_nat_pow_le (a b ra rb : ℕ) (c : ℝ)
     (hc : 0 ≤ c) (hab : a ^ ra ≤ b ^ rb) :
     Real.rpow a (c * ra) ≤ Real.rpow b (c * rb) := by
-  have habR : ((a ^ ra : ℕ) : ℝ) ≤ (b ^ rb : ℕ) := by exact_mod_cast hab
+  have habR : (a : ℝ) ^ ra ≤ (b : ℝ) ^ rb := by exact_mod_cast hab
+  rw [mul_comm c, mul_comm c]
   calc
-    Real.rpow a (c * ra) = Real.rpow a ((ra : ℝ) * c) := by ring_nf
-    _ = Real.rpow (Real.rpow a (ra : ℝ)) c :=
-      Real.rpow_mul (Nat.cast_nonneg _) _ _
-    _ = Real.rpow (a ^ ra : ℕ) c := by
-      congr 1
-      exact (Real.rpow_natCast (a : ℝ) ra).trans (by norm_cast)
-    _ ≤ Real.rpow (b ^ rb : ℕ) c :=
-      Real.rpow_le_rpow (by positivity) habR hc
-    _ = Real.rpow (Real.rpow b (rb : ℝ)) c := by
-      congr 1
-      exact ((Real.rpow_natCast (b : ℝ) rb).trans (by norm_cast)).symm
-    _ = Real.rpow b ((rb : ℝ) * c) :=
-      (Real.rpow_mul (Nat.cast_nonneg _) _ _).symm
-    _ = Real.rpow b (c * rb) := by ring_nf
+    Real.rpow a (ra * c) = Real.rpow ((a : ℝ) ^ ra) c :=
+      Real.rpow_natCast_mul (Nat.cast_nonneg _) _ _
+    _ ≤ Real.rpow ((b : ℝ) ^ rb) c := Real.rpow_le_rpow (by positivity) habR hc
+    _ = Real.rpow b (rb * c) := (Real.rpow_natCast_mul (Nat.cast_nonneg _) _ _).symm
+
+private theorem roth_le_mul_of_ceil_div_le {c β : ℝ} {n : ℕ} (hβ : 0 < β)
+    (hn : ⌈c / β⌉₊ ≤ n) : c ≤ β * n :=
+  (div_le_iff₀' hβ).mp (Nat.ceil_le.mp hn)
+
+private theorem roth_pos_of_two_le_mul {β : ℝ} {n : ℕ} (hn : 2 ≤ β * n) : 0 < n := by
+  rcases n.eq_zero_or_pos with rfl | h
+  · norm_num at hn
+  · exact h
 
 private theorem roth_lemma :
     ∀ (n : ℕ) (θ : ℝ), 0 < θ → θ ≤ 1 →
@@ -5254,17 +4990,11 @@ private theorem roth_lemma :
             omega
       have hVheight : (rothMvL1 d.V : ℝ) ≤
           Real.rpow (X.q 0).den (δI * (d.k * r0)) := by
-        have hcoarseNat := roth_determinant_V_l1_coarse d
         have hcoarse : (rothMvL1 d.V : ℝ) ≤
             ((2 ^ CV * rothMvL1 X.P ^ d.k : ℕ) : ℝ) := by
-          exact_mod_cast hcoarseNat
-        have habsorb := roth_absorb_height (X.q 0).den (rothMvL1 X.P)
-          CV d.k r0 A0 δ lam hq0 hlam.le (hQA _ hQXA) X.height hCV
-        refine hcoarse.trans (habsorb.trans ?_)
-        apply Real.rpow_le_rpow_of_exponent_le (by
-          exact_mod_cast (show 1 ≤ (X.q 0).den by omega) : (1 : ℝ) ≤ (X.q 0).den)
-        have hk0R : (0 : ℝ) ≤ d.k * r0 := by positivity
-        nlinarith [mul_le_mul_of_nonneg_right hmarginI hk0R]
+          exact_mod_cast roth_determinant_V_l1_coarse d
+        exact hcoarse.trans (roth_absorb_height (X.q 0).den (rothMvL1 X.P)
+          CV d.k r0 A0 δ δI lam hq0 hlam.le (hQA _ hQXA) X.height hCV hmarginI)
       let rV : Fin (n + 1) → ℕ := fun h ↦ d.k * X.r h.castSucc
       let qV : Fin (n + 1) → ℚ := fun h ↦ X.q h.castSucc
       let B : RothLemmaInput n δI QI RI := {
@@ -5315,17 +5045,11 @@ private theorem roth_lemma :
         roth_exists_nonzero_hasse_of_not_vanishesBelow hVnot
       have hWheight0 : (rothPolyL1 e.WZ : ℝ) ≤
           Real.rpow (X.q 0).den (δu * (d.k * r0)) := by
-        have hcoarseNat := roth_determinant_W_l1_coarse d e hrlast
         have hcoarse : (rothPolyL1 e.WZ : ℝ) ≤
             ((2 ^ CW * rothMvL1 X.P ^ d.k : ℕ) : ℝ) := by
-          exact_mod_cast hcoarseNat
-        have habsorb := roth_absorb_height (X.q 0).den (rothMvL1 X.P)
-          CW d.k r0 A0 δ lam hq0 hlam.le (hQA _ hQXA) X.height hCW
-        refine hcoarse.trans (habsorb.trans ?_)
-        apply Real.rpow_le_rpow_of_exponent_le (by
-          exact_mod_cast (show 1 ≤ (X.q 0).den by omega) : (1 : ℝ) ≤ (X.q 0).den)
-        have hk0R : (0 : ℝ) ≤ d.k * r0 := by positivity
-        nlinarith [mul_le_mul_of_nonneg_right hmarginU hk0R]
+          exact_mod_cast roth_determinant_W_l1_coarse d e
+        exact hcoarse.trans (roth_absorb_height (X.q 0).den (rothMvL1 X.P)
+          CW d.k r0 A0 δ δu lam hq0 hlam.le (hQA _ hQXA) X.height hCW hmarginU)
       have hWheight : (rothPolyL1 e.WZ : ℝ) ≤
           Real.rpow (X.q (Fin.last (n + 1))).den
             ((τ / 4) * (d.k * rlast)) := by
@@ -5389,16 +5113,8 @@ private theorem roth_lemma :
       have hscaledVan0 := rothMvVanishesBelow_smul hdetVan
         (d.V.coeff e.coeffIndex : ℚ)
       have hscaledVan := rothMvVanishesBelow_mul_weights hscaledVan0 d.k_pos hrpos
-      have hrlarge : 16 ≤ θ * rlast := by
-        have hceil : 16 / θ ≤ (⌈16 / θ⌉₊ : ℝ) := Nat.le_ceil _
-        have hRlast : ⌈16 / θ⌉₊ ≤ rlast :=
-          (le_max_of_le_right (le_max_right 1 ⌈16 / θ⌉₊)).trans
-            (X.r_large (Fin.last (n + 1)))
-        have hcast : (⌈16 / θ⌉₊ : ℝ) ≤ rlast := by exact_mod_cast hRlast
-        have := hceil.trans hcast
-        calc
-          (16 : ℝ) = θ * (16 / θ) := by field_simp
-          _ ≤ θ * rlast := mul_le_mul_of_nonneg_left this hθ.le
+      have hrlarge : 16 ≤ θ * rlast := roth_le_mul_of_ceil_div_le hθ
+        ((le_max_of_le_right (le_max_right 1 ⌈16 / θ⌉₊)).trans (X.r_large _))
       have htri : θ ^ 2 / 64 ≤ L / d.k := by
         exact roth_triangular_sum_lower hθ hθone hδtheta hrlast hrlarge
           d.k_pos d.k_le
@@ -5474,19 +5190,8 @@ private theorem roth_exists_balanced_degrees {m : ℕ}
       (E : ℝ) = η * ((E : ℝ) / η) := by field_simp
       _ ≤ η * s₁ := mul_le_mul_of_nonneg_left hs₁ hη.le
       _ ≤ η * s := mul_le_mul_of_nonneg_left hs₁R hη.le
-  have hceil : 2 / β ≤ (⌈2 / β⌉₊ : ℝ) := Nat.le_ceil _
-  have hR'β : 2 ≤ β * R' := by
-    have hcR : (⌈2 / β⌉₊ : ℝ) ≤ R' := by
-      exact_mod_cast (le_max_right R ⌈2 / β⌉₊)
-    calc
-      (2 : ℝ) = β * (2 / β) := by field_simp
-      _ ≤ β * (⌈2 / β⌉₊ : ℝ) := mul_le_mul_of_nonneg_left hceil hβ.le
-      _ ≤ β * R' := mul_le_mul_of_nonneg_left hcR hβ.le
-  have hR'pos : 0 < R' := by
-    by_contra hnot
-    have hz : R' = 0 := Nat.eq_zero_of_not_pos hnot
-    rw [hz, Nat.cast_zero, mul_zero] at hR'β
-    norm_num at hR'β
+  have hR'β : 2 ≤ β * R' := roth_le_mul_of_ceil_div_le hβ (le_max_right _ _)
+  have hR'pos : 0 < R' := roth_pos_of_two_le_mul hR'β
   have hexists : ∀ h : Fin (m + 1), ∃ n, d 0 ^ s ≤ d h ^ n := by
     intro h
     obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (d 0 ^ s)
@@ -5523,11 +5228,7 @@ private theorem roth_exists_balanced_degrees {m : ℕ}
     intro h
     have hcast : (R' : ℝ) ≤ r h := by exact_mod_cast hR'large h
     exact hR'β.trans (mul_le_mul_of_nonneg_left hcast hβ.le)
-  have hKpos : 0 < K := by
-    by_contra hnot
-    have hz : K = 0 := Nat.eq_zero_of_not_pos hnot
-    rw [hz, Nat.cast_zero, mul_zero] at hK
-    norm_num at hK
+  have hKpos : 0 < K := roth_pos_of_two_le_mul hK
   have hsepβ : ∀ i : Fin m, (r i.succ : ℝ) ≤ β * r i.castSucc := by
     intro i
     let t := r i.castSucc / K + 1
@@ -5617,11 +5318,7 @@ private theorem roth_exists_balanced_degrees {m : ℕ}
       _ ≤ Real.rpow (d 0 : ℝ) ((s : ℝ) * (1 + η)) :=
         Real.rpow_le_rpow_of_exponent_le
           (by exact_mod_cast (hdone 0) : (1 : ℝ) ≤ d 0) hexp
-      _ = Real.rpow (Real.rpow (d 0 : ℝ) (s : ℝ)) (1 + η) :=
-        Real.rpow_mul (by positivity) _ _
-      _ = Real.rpow ((d 0 : ℝ) ^ s) (1 + η) := by
-        congr 1
-        exact Real.rpow_natCast _ _
+      _ = Real.rpow ((d 0 : ℝ) ^ s) (1 + η) := Real.rpow_natCast_mul (by positivity) _ _
       _ = Real.rpow ((d 0 : ℝ) ^ r 0) (1 + η) := by rw [hrzero]
   exact ⟨r, hrlarge, hranti, hsep, fun h ↦ by simpa [hrzero] using hrpow h,
     hsum, hupper⟩
@@ -5683,10 +5380,7 @@ private theorem roth_denProduct_le_rpow {m : ℕ} (q : Fin m → ℚ)
       gcongr with h
       exact hupper h
     _ = (Real.rpow Q (1 + η)) ^ m := by simp
-    _ = Real.rpow (Real.rpow Q (1 + η)) (m : ℝ) :=
-      (Real.rpow_natCast _ _).symm
-    _ = Real.rpow Q ((1 + η) * (m : ℝ)) :=
-      (Real.rpow_mul hQ _ _).symm
+    _ = Real.rpow Q ((1 + η) * (m : ℝ)) := (Real.rpow_mul_natCast hQ _ _).symm
     _ = Real.rpow Q ((m : ℝ) * (1 + η)) := by ring_nf
 
 private theorem roth_pow_le_rpow_of_le_twice (B q δ : ℝ) (S r : ℕ)
@@ -5697,9 +5391,7 @@ private theorem roth_pow_le_rpow_of_le_twice (B q δ : ℝ) (S r : ℕ)
     B ^ S ≤ B ^ (2 * r) := pow_le_pow_right₀ hB hS
     _ = (B ^ 2) ^ r := by rw [pow_mul]
     _ ≤ (Real.rpow q δ) ^ r := by gcongr
-    _ = Real.rpow (Real.rpow q δ) (r : ℝ) :=
-      (Real.rpow_natCast _ _).symm
-    _ = Real.rpow q (δ * (r : ℝ)) := (Real.rpow_mul hq _ _).symm
+    _ = Real.rpow q (δ * (r : ℝ)) := (Real.rpow_mul_natCast hq _ _).symm
 
 private theorem roth_mul_lt_rpow (Q A B u v w : ℝ) (hQ : 1 < Q)
     (hB0 : 0 ≤ B)
@@ -5711,8 +5403,19 @@ private theorem roth_mul_lt_rpow (Q A B u v w : ℝ) (hQ : 1 < Q)
     _ = Real.rpow Q (u + v) := (Real.rpow_add (lt_trans (by norm_num) hQ) _ _).symm
     _ < Real.rpow Q w := Real.rpow_lt_rpow_of_exponent_lt hQ huv
 
-private theorem roth_ridout_finite_approximations_small_exponent
-    (α : ℝ) (hα : IsAlgebraic ℚ α) (ε : ℝ) (hε : 0 < ε) (hεone : ε ≤ 1)
+/-- **Roth's theorem with divisibility conditions.** Let $\alpha$ be a real algebraic number, let
+$0 < \varepsilon \le 1$, and let $S$ be a finite index set carrying, for each $l \in S$, a natural
+number $p_l$ and reals $\mu_l, \nu_l \ge 0$ with $\sigma = \sum_{l \in S} (\mu_l + \nu_l)$ less
+than $2 + \varepsilon$. Then there are only finitely many rationals $q$, written in lowest terms
+with numerator $n$ and denominator $d \ge 1$, such that
+$|\alpha - q| < 1/d^{2 + \varepsilon - \sigma}$ and there are exponents $a_l, b_l \in \mathbb{N}$
+for $l \in S$ with $\prod_{l \in S} p_l^{a_l}$ dividing $n$, $\prod_{l \in S} p_l^{b_l}$ dividing
+$d$, and $d^{\mu_l} \le p_l^{a_l}$ and $d^{\nu_l} \le p_l^{b_l}$ for every $l \in S$.
+
+Taking $S$ empty gives the usual archimedean approximation statement. -/
+public theorem finite_of_divisible_approximations
+    (α : ℝ) (hα : IsAlgebraic ℚ α)
+    (ε : ℝ) (hε : 0 < ε) (hεone : ε ≤ 1)
     {ι : Type*} (S : Finset ι) (p : ι → ℕ) (μ ν : ι → ℝ)
     (hμ : ∀ l ∈ S, 0 ≤ μ l) (hν : ∀ l ∈ S, 0 ≤ ν l)
     (hσ : ∑ l ∈ S, (μ l + ν l) < 2 + ε) :
@@ -5756,15 +5459,8 @@ private theorem roth_ridout_finite_approximations_small_exponent
     (div_pos (by positivity) hdenom).trans_le hnceil
   have hn : 0 < n := by exact_mod_cast hnR
   have hparamHalf : (((D + 2 : ℕ) : ℝ)) ≤ 2 * (n + 1 : ℕ) * γ ^ 2 := by
-    have hbase : (((D + 2 : ℕ) : ℝ)) ≤ 2 * (n : ℝ) * γ ^ 2 := by
-      calc
-        (((D + 2 : ℕ) : ℝ)) =
-            (2 * γ ^ 2) * (((D + 2 : ℕ) : ℝ) / (2 * γ ^ 2)) := by
-              field_simp
-        _ ≤ (2 * γ ^ 2) * n := mul_le_mul_of_nonneg_left hnceil hdenom.le
-        _ = 2 * (n : ℝ) * γ ^ 2 := by ring
     calc
-      (((D + 2 : ℕ) : ℝ)) ≤ 2 * (n : ℝ) * γ ^ 2 := hbase
+      (((D + 2 : ℕ) : ℝ)) ≤ 2 * γ ^ 2 * n := roth_le_mul_of_ceil_div_le hdenom le_rfl
       _ ≤ 2 * (n + 1 : ℕ) * γ ^ 2 := by
         push_cast
         nlinarith [sq_nonneg γ]
@@ -5786,16 +5482,8 @@ private theorem roth_ridout_finite_approximations_small_exponent
         push_cast
         nlinarith
   let K := ⌈2 / β⌉₊
-  have hK : 2 ≤ β * K := by
-    have hc : 2 / β ≤ (K : ℝ) := Nat.le_ceil _
-    calc
-      (2 : ℝ) = β * (2 / β) := by field_simp
-      _ ≤ β * K := mul_le_mul_of_nonneg_left hc hβ.le
-  have hKpos : 0 < K := by
-    by_contra hnot
-    have hz : K = 0 := Nat.eq_zero_of_not_pos hnot
-    rw [hz, Nat.cast_zero, mul_zero] at hK
-    norm_num at hK
+  have hK : 2 ≤ β * K := roth_le_mul_of_ceil_div_le hβ le_rfl
+  have hKpos : 0 < K := roth_pos_of_two_le_mul hK
   let T := (n + 1 : ℕ) * (1 / 2 - γ)
   let g := aR * (T - θ) - (n + 1 : ℕ) * (1 + η)
   have hgform : g = ε / 16 * ((5 - ε) * (n + 1 : ℕ) - (2 + ε)) := by
@@ -5847,15 +5535,7 @@ private theorem roth_ridout_finite_approximations_small_exponent
   have happrox : ∀ h,
       |α - (q h : ℝ)| < 1 / Real.rpow ((q h).den : ℝ) a :=
     fun h ↦ hAsub (hqA h)
-  have hwit : ∀ h, ∃ av bv : ι → ℕ,
-      ((∏ l ∈ S, p l ^ av l : ℕ) : ℤ) ∣ (q h).num ∧
-      (∏ l ∈ S, p l ^ bv l) ∣ (q h).den ∧
-      ∀ l ∈ S,
-        Real.rpow ((q h).den : ℝ) (μ l) ≤ (p l : ℝ) ^ av l ∧
-        Real.rpow ((q h).den : ℝ) (ν l) ≤ (p l : ℝ) ^ bv l := by
-    intro h
-    exact (hqA h).2
-  choose av bv hav using hwit
+  choose av bv hav using fun h ↦ (hqA h).2
   let d : Fin (n + 1) → ℕ := fun h ↦ (q h).den
   have hKone : 1 ≤ K := hKpos
   have hdstep : ∀ i : Fin n, d i.castSucc ≤ d i.succ := by
@@ -5944,11 +5624,8 @@ private theorem roth_ridout_finite_approximations_small_exponent
     calc
       Real.rpow (q 0).den ((g / 2) * r 0) =
           Real.rpow (q 0).den ((r 0 : ℝ) * (g / 2)) := by congr 1; ring
-      _ = Real.rpow (Real.rpow (q 0).den (r 0 : ℝ)) (g / 2) :=
-        Real.rpow_mul (by positivity) _ _
-      _ = Real.rpow (((q 0).den : ℝ) ^ r 0) (g / 2) := by
-        congr 1
-        exact Real.rpow_natCast _ _
+      _ = Real.rpow (((q 0).den : ℝ) ^ r 0) (g / 2) :=
+        Real.rpow_natCast_mul (by positivity) _ _
   have hmaster : (rothDenProduct q r : ℝ) * F <
       Real.rpow Q₀ (aR * (T - θ)) := by
     apply roth_mul_lt_rpow Q₀ (rothDenProduct q r) F
@@ -5977,7 +5654,7 @@ private theorem roth_ridout_finite_approximations_small_exponent
       ring]
     simpa [F] using hmaster
   have hzero := roth_ridout_hasse_eq_zero_at_rational_of_taylor_bound P
-    (fun _h ↦ α) q r hrpos hPdegree T a Q₀ θ s hPvan
+    (fun _h ↦ α) q r hPdegree T a Q₀ θ s hPvan
     ha.le hQ₀ herr hdiv hmaster'
   have hratvan := roth_rational_vanishing_of_real_hasse_zero P q r θ hzero
   let X : RothLemmaInput n δ Q R := {
@@ -5996,31 +5673,73 @@ private theorem roth_ridout_finite_approximations_small_exponent
   }
   exact hRoth X hratvan
 
-/-- **Roth's theorem with divisibility conditions.** Let $\alpha$ be a real algebraic number, let
-$0 < \varepsilon \le 1$, and let $S$ be a finite index set carrying, for each $l \in S$, a natural
-number $p_l$ and reals $\mu_l, \nu_l \ge 0$ with $\sigma = \sum_{l \in S} (\mu_l + \nu_l)$ less
-than $2 + \varepsilon$. Then there are only finitely many rationals $q$, written in lowest terms
-with numerator $n$ and denominator $d \ge 1$, such that
-$|\alpha - q| < 1/d^{2 + \varepsilon - \sigma}$ and there are exponents $a_l, b_l \in \mathbb{N}$
-for $l \in S$ with $\prod_{l \in S} p_l^{a_l}$ dividing $n$, $\prod_{l \in S} p_l^{b_l}$ dividing
-$d$, and $d^{\mu_l} \le p_l^{a_l}$ and $d^{\nu_l} \le p_l^{b_l}$ for every $l \in S$.
+/-! ## Coefficient estimates for auxiliary polynomials -/
 
-Taking $S$ empty gives the usual archimedean approximation statement. -/
-public theorem finite_of_divisible_approximations
-    (α : ℝ) (hα : IsAlgebraic ℚ α)
-    (ε : ℝ) (hε : 0 < ε) (hεone : ε ≤ 1)
-    {ι : Type*} (S : Finset ι) (p : ι → ℕ) (μ ν : ι → ℝ)
-    (hμ : ∀ l ∈ S, 0 ≤ μ l) (hν : ∀ l ∈ S, 0 ≤ ν l)
-    (hσ : ∑ l ∈ S, (μ l + ν l) < 2 + ε) :
-    Set.Finite {q : ℚ |
-      |α - (q : ℝ)| <
-          1 / Real.rpow (q.den : ℝ) (2 + ε - ∑ l ∈ S, (μ l + ν l)) ∧
-        ∃ a b : ι → ℕ,
-          ((∏ l ∈ S, p l ^ a l : ℕ) : ℤ) ∣ q.num ∧
-          (∏ l ∈ S, p l ^ b l) ∣ q.den ∧
-          ∀ l ∈ S,
-            Real.rpow (q.den : ℝ) (μ l) ≤ (p l : ℝ) ^ a l ∧
-            Real.rpow (q.den : ℝ) (ν l) ≤ (p l : ℝ) ^ b l} :=
-  roth_ridout_finite_approximations_small_exponent α hα ε hε hεone
-    S p μ ν hμ hν hσ
+/-- In a positive degree box with m positive, the indices of weight below
+m(1/2 − γ) give at most half as many rows as columns when each such index
+contributes d rows, γ is positive and d ≤ 2mγ². The total column count is at most
+two to the sum of the degrees. These are `roth_low_equation_twice_card_le`
+and `roth_box_card_le_two_pow_sum` in finite box notation. -/
+public theorem low_index_card_bounds {m d : ℕ} {r : Fin m → ℕ}
+    (hr : ∀ h, 0 < r h) (hm : 0 < m) {γ : ℝ} (hγ : 0 < γ)
+    (hparam : (d : ℝ) ≤ 2 * m * γ ^ 2) :
+    2 * ((Finset.univ.filter (fun j : ∀ h, Fin (r h + 1) ↦
+      (∑ h, ((j h : ℕ) : ℝ) / r h) < (m : ℝ) * (1 / 2 - γ))).card * d) ≤
+      Fintype.card (∀ h, Fin (r h + 1)) ∧
+    Fintype.card (∀ h, Fin (r h + 1)) ≤ 2 ^ (∑ h, r h) := by
+  have h := roth_low_equation_twice_card_le hr hm hγ hparam
+  rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_coe] at h
+  exact ⟨h, roth_box_card_le_two_pow_sum hr⟩
+
+/-- For a monotone sequence of m + 1 denominators at least two growing faster
+than K-th powers, choose antitone degrees at least R, separated by δ and with
+sum at most twice the first degree. Each denominator raised to its degree lies
+between the first such power and its (1 + η)-th power. Here η and β are positive,
+β ≤ δ, mβ ≤ 1 and βK ≥ 2. This exposes `roth_exists_balanced_degrees`. -/
+public theorem exists_balanced_degrees {m : ℕ}
+    (d : Fin (m + 1) → ℕ) (K R : ℕ) (δ β η : ℝ)
+    (hd : ∀ h, 2 ≤ d h) (hdmono : Monotone d)
+    (hchain : ∀ i : Fin m, d i.castSucc ^ K < d i.succ)
+    (hβ : 0 < β) (hβδ : β ≤ δ) (hη : 0 < η)
+    (hβm : (m : ℝ) * β ≤ 1) (hK : 2 ≤ β * K) :
+    ∃ r : Fin (m + 1) → ℕ,
+      (∀ h, R ≤ r h) ∧ Antitone r ∧
+      (∀ i : Fin m, (r i.succ : ℝ) ≤ δ * r i.castSucc) ∧
+      (∀ h, d 0 ^ r 0 ≤ d h ^ r h) ∧
+      (∑ h, r h) ≤ 2 * r 0 ∧
+      (∀ h, ((d h : ℝ) ^ r h) ≤
+        Real.rpow ((d 0 : ℝ) ^ r 0) (1 + η)) :=
+  roth_exists_balanced_degrees d K R δ β η hd hdmono hchain hβ hβδ hη hβm hK
+
+/-- For n + 1 rational arguments and 0 < θ ≤ 1, Roth's index lemma gives
+a separation factor δ in (0,1] and thresholds Q ≥ 2 and R ≥ 1. For monotone
+denominators starting at least at Q and antitone degrees at least R separated
+by δ, suppose the first powered denominator is minimal. For any nonzero integer
+coefficient array whose sum of absolute values is at most the first powered
+denominator to the power δ, some Hasse evaluation of weight below θ is nonzero.
+This is `roth_lemma` evaluated using `rothMvHasse_eval_ofCoeff_index`. -/
+public theorem coefficient_avoidance (n : ℕ) (θ : ℝ) (hθ : 0 < θ) (hθone : θ ≤ 1) :
+    ∃ (δ : ℝ) (Q R : ℕ), 0 < δ ∧ δ ≤ 1 ∧ 2 ≤ Q ∧ 1 ≤ R ∧
+      ∀ (r : Fin (n + 1) → ℕ) (q : Fin (n + 1) → ℚ)
+        (c : (∀ h, Fin (r h + 1)) → ℤ), c ≠ 0 → (∀ h, R ≤ r h) → Q ≤ (q 0).den →
+        Monotone (fun h ↦ (q h).den) → Antitone r →
+        (∀ i : Fin n, (r i.succ : ℝ) ≤ δ * r i.castSucc) →
+        (∀ h, (q 0).den ^ r 0 ≤ (q h).den ^ r h) →
+        (((∑ j, (c j).natAbs : ℕ) : ℝ) ≤ Real.rpow (q 0).den (δ * r 0)) →
+        ∃ i : Fin (n + 1) → ℕ, (∑ h, (i h : ℝ) / r h) < θ ∧
+          (∑ j, (c j : ℚ) * ∏ h, (Nat.choose (j h) (i h) : ℚ) * q h ^ (j h - i h)) ≠ 0 := by
+  obtain ⟨δ, Q, R, hd, hd1, hq, hr, h⟩ := roth_lemma n θ hθ hθone
+  refine ⟨δ, Q, R, hd, hd1, hq, hr, ?_⟩
+  intro r q c hc hr' hq' hmono ha hs hp hm
+  have hl : (rothMvL1 (rothMvOfCoeff c) : ℝ) ≤ Real.rpow (q 0).den (δ * r 0) := by
+    exact le_trans (by exact_mod_cast rothMvL1_ofCoeff_le c) hm
+  have hx := h ⟨rothMvOfCoeff c, r, q, rothMvOfCoeff_ne_zero hc,
+    rothMvOfCoeff_degreeBound c, hr', hq', hmono, ha, hs, hp, hl⟩
+  obtain ⟨i, hi, hn⟩ := roth_exists_nonzero_hasse_of_not_vanishesBelow hx
+  refine ⟨fun j ↦ i j, hi, ?_⟩
+  change MvPolynomial.eval q (rothMvHasse i (MvPolynomial.map (algebraMap ℤ ℚ)
+    (rothMvOfCoeff c))) ≠ 0 at hn
+  rw [← rothMvHasse_map, ← MvPolynomial.eval₂_eq_eval_map, rothMvHasse_eval_ofCoeff_index] at hn
+  exact hn
+
 end MathlibExt.NumberTheory.RothAuxiliary

@@ -417,172 +417,62 @@ public theorem unique_blocks {K H J : Type*} [Fintype K] [Fintype H]
       (∀ j, (∀ i, g.σ₁ i / g.σ₂ i = g.σ₁ (e j) / g.σ₂ (e j) → i = e j) →
         (Q (e j) j = 1 ∨ Q (e j) j = -1)) := by
   classical
-  let Xg : Matrix J J ℝ := g.right.val * diagonal g.σ₂
-  let Xf : Matrix J J ℝ := f.right.val * diagonal f.σ₂
-  let Xginv : Matrix J J ℝ := diagonal (fun j => (g.σ₂ j)⁻¹) * g.right.inv
-  let Xfinv : Matrix J J ℝ := diagonal (fun j => (f.σ₂ j)⁻¹) * f.right.inv
-  have hdiag_inv (s : J → ℝ) (hs : ∀ j, 0 < s j) :
-      diagonal s * diagonal (fun j => (s j)⁻¹) = 1 := by
-    rw [Matrix.diagonal_mul_diagonal]
-    ext i j
-    by_cases h : i = j
-    · subst h
-      simp [mul_inv_cancel₀ (hs i).ne']
-    · simp [h]
-  have hXg_inv : Xg * Xginv = 1 := by
-    calc
-      Xg * Xginv = g.right.val * (diagonal g.σ₂ * diagonal (fun j => (g.σ₂ j)⁻¹)) *
-          g.right.inv := by simp only [Xg, Xginv, Matrix.mul_assoc]
-      _ = 1 := by rw [hdiag_inv g.σ₂ g.pos₂, Matrix.mul_one, g.right.val_inv]
-  have hXf_inv : Xf * Xfinv = 1 := by
-    calc
-      Xf * Xfinv = f.right.val * (diagonal f.σ₂ * diagonal (fun j => (f.σ₂ j)⁻¹)) *
-          f.right.inv := by simp only [Xf, Xfinv, Matrix.mul_assoc]
-      _ = 1 := by rw [hdiag_inv f.σ₂ f.pos₂, Matrix.mul_one, f.right.val_inv]
-  have hXginv_Xg : Xginv * Xg = 1 := mul_eq_one_comm.mp hXg_inv
-  have hXfinv_Xf : Xfinv * Xf = 1 := mul_eq_one_comm.mp hXf_inv
-  have hXg_trans : Xgᵀ = diagonal g.σ₂ * g.right.valᵀ := by
-    simp [Xg, Matrix.transpose_mul]
-  have hXf_trans : Xfᵀ = diagonal f.σ₂ * f.right.valᵀ := by
-    simp [Xf, Matrix.transpose_mul]
-  have hBg : B = g.left₂ * Xgᵀ := by
-    calc
-      B = g.left₂ * diagonal g.σ₂ * g.right.valᵀ := g.decomp₂
-      _ = g.left₂ * Xgᵀ := by rw [hXg_trans, Matrix.mul_assoc]
-  have hBf : B = f.left₂ * Xfᵀ := by
-    calc
-      B = f.left₂ * diagonal f.σ₂ * f.right.valᵀ := f.decomp₂
-      _ = f.left₂ * Xfᵀ := by rw [hXf_trans, Matrix.mul_assoc]
+  -- Compare the weighted right factors using the two factorizations of B.
+  let X (v : Matrix.GSVD A B) := v.right.val * diagonal v.σ₂
+  have diag_unit (s : J → ℝ) (hs : ∀ j, 0 < s j) : IsUnit (diagonal s) :=
+    Matrix.isUnit_diagonal.mpr (Pi.isUnit_iff.mpr fun j => isUnit_iff_ne_zero.mpr (hs j).ne')
+  let : Invertible (X f) := (f.right.isUnit.mul (diag_unit _ f.pos₂)).invertible
+  have hB (v : Matrix.GSVD A B) : B = v.left₂ * (X v)ᵀ := by
+    simpa only [X, Matrix.transpose_mul, Matrix.diagonal_transpose, Matrix.mul_assoc]
+      using v.decomp₂
+  have hB_eq := (hB f).symm.trans (hB g)
   let Q : Matrix J J ℝ := g.left₂ᵀ * f.left₂
-  have hXg_Q : Xgᵀ = Q * Xfᵀ := by
-    calc
-      Xgᵀ = (g.left₂ᵀ * g.left₂) * Xgᵀ := by rw [g.gram₂, Matrix.one_mul]
-      _ = g.left₂ᵀ * (g.left₂ * Xgᵀ) := by rw [Matrix.mul_assoc]
-      _ = g.left₂ᵀ * B := congrArg (g.left₂ᵀ * ·) hBg.symm
-      _ = g.left₂ᵀ * (f.left₂ * Xfᵀ) := congrArg (g.left₂ᵀ * ·) hBf
-      _ = Q * Xfᵀ := by rw [← Matrix.mul_assoc]
-  have hXf_Qt : Xfᵀ = Qᵀ * Xgᵀ := by
-    calc
-      Xfᵀ = (f.left₂ᵀ * f.left₂) * Xfᵀ := by rw [f.gram₂, Matrix.one_mul]
-      _ = f.left₂ᵀ * (f.left₂ * Xfᵀ) := by rw [Matrix.mul_assoc]
-      _ = f.left₂ᵀ * B := congrArg (f.left₂ᵀ * ·) hBf.symm
-      _ = f.left₂ᵀ * (g.left₂ * Xgᵀ) := congrArg (f.left₂ᵀ * ·) hBg
-      _ = Qᵀ * Xgᵀ := by
-        rw [← Matrix.mul_assoc]
-        simp [Q, Matrix.transpose_mul]
-  have hQtQ : Qᵀ * Q = 1 := by
-    have h1 : Xfᵀ = (Qᵀ * Q) * Xfᵀ := by
-      conv_lhs => rw [hXf_Qt, hXg_Q, ← Matrix.mul_assoc]
-    have h2 := congrArg (· * Xfinvᵀ) h1
-    have hXt : Xfᵀ * Xfinvᵀ = 1 := by
-      rw [← Matrix.transpose_mul, hXfinv_Xf, Matrix.transpose_one]
-    simpa only [Matrix.mul_assoc, hXt, Matrix.mul_one] using h2.symm
-  have hQQt : Q * Qᵀ = 1 := mul_eq_one_comm.mp hQtQ
-  have hXf_eq : Xf = Xg * Q := by
-    have h1 := congrArg Matrix.transpose hXg_Q
-    simp only [Matrix.transpose_mul, Matrix.transpose_transpose] at h1
-    calc
-      Xf = Xf * (Qᵀ * Q) := by rw [hQtQ, Matrix.mul_one]
-      _ = (Xf * Qᵀ) * Q := by rw [← Matrix.mul_assoc]
-      _ = Xg * Q := by rw [← h1]
+  have hXg_Q : (X g)ᵀ = Q * (X f)ᵀ := by
+    unfold Q
+    rw [Matrix.mul_assoc, hB_eq, ← Matrix.mul_assoc, g.gram₂, Matrix.one_mul]
   have hleft₂ : f.left₂ = g.left₂ * Q := by
-    have h1 : f.left₂ * Xfᵀ = g.left₂ * Q * Xfᵀ := by
-      calc
-        f.left₂ * Xfᵀ = B := hBf.symm
-        _ = g.left₂ * Xgᵀ := hBg
-        _ = g.left₂ * Q * Xfᵀ := by rw [hXg_Q, ← Matrix.mul_assoc]
-    have h2 := congrArg (· * Xfinvᵀ) h1
-    have hXt : Xfᵀ * Xfinvᵀ = 1 := by
-      rw [← Matrix.transpose_mul, hXfinv_Xf, Matrix.transpose_one]
-    simpa only [Matrix.mul_assoc, hXt, Matrix.mul_one] using h2
-  let rg (i : J) : ℝ := g.σ₁ i / g.σ₂ i
-  let rf (j : J) : ℝ := f.σ₁ j / f.σ₂ j
-  have hrg_pos : ∀ i, 0 < rg i := fun i => div_pos (g.pos₁ i) (g.pos₂ i)
-  have hrf_pos : ∀ j, 0 < rf j := fun j => div_pos (f.pos₁ j) (f.pos₂ j)
-  have hAg : A = g.left₁ * diagonal rg * Xgᵀ := by
-    have hdiag : diagonal rg * diagonal g.σ₂ = diagonal g.σ₁ := by
-      rw [Matrix.diagonal_mul_diagonal]
-      ext i j
-      by_cases h : i = j
-      · subst h
-        simp [rg, div_mul_cancel₀ _ (g.pos₂ i).ne']
-      · simp [h]
-    calc
-      A = g.left₁ * diagonal g.σ₁ * g.right.valᵀ := g.decomp₁
-      _ = g.left₁ * diagonal rg * Xgᵀ := by
-        rw [hXg_trans, ← hdiag]
-        simp only [Matrix.mul_assoc]
-  have hAf : A = f.left₁ * diagonal rf * Xfᵀ := by
-    have hdiag : diagonal rf * diagonal f.σ₂ = diagonal f.σ₁ := by
-      rw [Matrix.diagonal_mul_diagonal]
-      ext i j
-      by_cases h : i = j
-      · subst h
-        simp [rf, div_mul_cancel₀ _ (f.pos₂ i).ne']
-      · simp [h]
-    calc
-      A = f.left₁ * diagonal f.σ₁ * f.right.valᵀ := f.decomp₁
-      _ = f.left₁ * diagonal rf * Xfᵀ := by
-        rw [hXf_trans, ← hdiag]
-        simp only [Matrix.mul_assoc]
-  have hAtA_g : Aᵀ * A = Xg * diagonal (fun i => (rg i) ^ 2) * Xgᵀ := by
-    have hsq : diagonal rg * diagonal rg = diagonal (fun i => (rg i) ^ 2) := by
-      rw [Matrix.diagonal_mul_diagonal]
-      congr 1
-      funext i
-      ring
-    calc
-      Aᵀ * A = (g.left₁ * diagonal rg * Xgᵀ)ᵀ * (g.left₁ * diagonal rg * Xgᵀ) := by
-        exact congrArg (fun M => Mᵀ * M) hAg
-      _ = Xg * (diagonal rg * (g.left₁ᵀ * g.left₁) * diagonal rg) * Xgᵀ := by
-        simp only [Matrix.transpose_mul, Matrix.diagonal_transpose, Matrix.transpose_transpose,
-          Matrix.mul_assoc]
-      _ = Xg * diagonal (fun i => (rg i) ^ 2) * Xgᵀ := by
-        rw [g.gram₁, Matrix.mul_one, hsq]
-  have hAtA_f : Aᵀ * A = Xf * diagonal (fun j => (rf j) ^ 2) * Xfᵀ := by
-    have hsq : diagonal rf * diagonal rf = diagonal (fun j => (rf j) ^ 2) := by
-      rw [Matrix.diagonal_mul_diagonal]
-      congr 1
-      funext j
-      ring
-    calc
-      Aᵀ * A = (f.left₁ * diagonal rf * Xfᵀ)ᵀ * (f.left₁ * diagonal rf * Xfᵀ) := by
-        exact congrArg (fun M => Mᵀ * M) hAf
-      _ = Xf * (diagonal rf * (f.left₁ᵀ * f.left₁) * diagonal rf) * Xfᵀ := by
-        simp only [Matrix.transpose_mul, Matrix.diagonal_transpose, Matrix.transpose_transpose,
-          Matrix.mul_assoc]
-      _ = Xf * diagonal (fun j => (rf j) ^ 2) * Xfᵀ := by
-        rw [f.gram₁, Matrix.mul_one, hsq]
+    apply (Matrix.mul_left_inj_of_invertible (X f)ᵀ).mp
+    rw [Matrix.mul_assoc, ← hXg_Q]
+    exact hB_eq
+  have hQtQ : Qᵀ * Q = 1 := by
+    simpa only [hleft₂, Matrix.transpose_mul, Matrix.mul_assoc,
+      ← Matrix.mul_assoc g.left₂ᵀ g.left₂, g.gram₂, Matrix.one_mul] using f.gram₂
+  have hQQt : Q * Qᵀ = 1 := mul_eq_one_comm.mp hQtQ
+  have hXf_eq : X f = X g * Q := by
+    apply Matrix.transpose_injective
+    rw [Matrix.transpose_mul (X g) Q, hXg_Q, ← Matrix.mul_assoc, hQtQ, Matrix.one_mul]
+  -- Cancel the same right factor in A before comparing the two weighted Gram matrices.
+  let ratio (v : Matrix.GSVD A B) (i : J) := v.σ₁ i / v.σ₂ i
+  have ratio_pos (v : Matrix.GSVD A B) (i : J) : 0 < ratio v i :=
+    div_pos (v.pos₁ i) (v.pos₂ i)
+  let Y (v : Matrix.GSVD A B) := v.left₁ * diagonal (ratio v)
+  have hA (v : Matrix.GSVD A B) : A = Y v * (X v)ᵀ := by
+    unfold Y X ratio
+    rw [Matrix.transpose_mul, Matrix.diagonal_transpose, ← Matrix.mul_assoc,
+      Matrix.mul_assoc v.left₁, Matrix.diagonal_mul_diagonal]
+    simpa only [div_mul_cancel₀ _ (v.pos₂ _).ne'] using v.decomp₁
+  have hY : Y f = Y g * Q := by
+    apply (Matrix.mul_left_inj_of_invertible (X f)ᵀ).mp
+    rw [Matrix.mul_assoc (Y g) Q, ← hXg_Q]
+    exact (hA f).symm.trans (hA g)
+  have gram (v : Matrix.GSVD A B) :
+      (Y v)ᵀ * Y v = diagonal (fun i => (ratio v i) ^ 2) := by
+    unfold Y
+    rw [Matrix.transpose_mul, Matrix.diagonal_transpose, Matrix.mul_assoc,
+      ← Matrix.mul_assoc v.left₁ᵀ, v.gram₁, Matrix.one_mul, Matrix.diagonal_mul_diagonal]
+    simp only [sq]
+  let rg := ratio g
+  let rf := ratio f
   have hdiag_sq_comm : diagonal (fun i => (rg i) ^ 2) * Q =
       Q * diagonal (fun j => (rf j) ^ 2) := by
-    have h1 : Xg * diagonal (fun i => (rg i) ^ 2) * Xgᵀ =
-        Xg * (Q * diagonal (fun j => (rf j) ^ 2) * Qᵀ) * Xgᵀ := by
-      calc
-        Xg * diagonal (fun i => (rg i) ^ 2) * Xgᵀ = Aᵀ * A := hAtA_g.symm
-        _ = Xf * diagonal (fun j => (rf j) ^ 2) * Xfᵀ := hAtA_f
-        _ = Xg * (Q * diagonal (fun j => (rf j) ^ 2) * Qᵀ) * Xgᵀ := by
-          rw [hXf_eq]
-          simp only [Matrix.transpose_mul, Matrix.mul_assoc]
-    have h2 := congrArg (fun M => Xginv * M * Xginvᵀ) h1
-    have hXt : Xgᵀ * Xginvᵀ = 1 := by
-      rw [← Matrix.transpose_mul, hXginv_Xg, Matrix.transpose_one]
-    have h3 : diagonal (fun i => (rg i) ^ 2) = Q * diagonal (fun j => (rf j) ^ 2) * Qᵀ := by
-      simpa only [Matrix.mul_assoc, hXt, Matrix.mul_one, ← Matrix.mul_assoc Xginv Xg, hXginv_Xg,
-        Matrix.one_mul] using h2
-    calc
-      diagonal (fun i => (rg i) ^ 2) * Q =
-          Q * diagonal (fun j => (rf j) ^ 2) * (Qᵀ * Q) := by
-        rw [h3, Matrix.mul_assoc]
-      _ = Q * diagonal (fun j => (rf j) ^ 2) := by rw [hQtQ, Matrix.mul_one]
+    rw [← gram g, ← gram f, hY, Matrix.transpose_mul (Y g) Q]
+    simp only [← Matrix.mul_assoc, hQQt, Matrix.one_mul]
   have hQ_zero : ∀ i j, rg i ≠ rf j → Q i j = 0 := by
     intro i j hne
     have hentry := congrFun (congrFun hdiag_sq_comm i) j
-    simp only [Matrix.diagonal_mul, Matrix.mul_diagonal] at hentry
-    have hsq_ne : (rg i) ^ 2 ≠ (rf j) ^ 2 := by
-      intro hsq
-      exact hne ((sq_eq_sq₀ (hrg_pos i).le (hrf_pos j).le).mp hsq)
-    have hfactor : ((rg i) ^ 2 - (rf j) ^ 2) * Q i j = 0 := by linarith
-    exact (mul_eq_zero.mp hfactor).resolve_left (sub_ne_zero.mpr hsq_ne)
+    rw [Matrix.diagonal_mul, Matrix.mul_diagonal, mul_comm (Q i j)] at hentry
+    by_contra h
+    exact hne ((sq_eq_sq₀ (ratio_pos g i).le (ratio_pos f j).le).mp (mul_right_cancel₀ h hentry))
   have hdiag_comm : diagonal rg * Q = Q * diagonal rf := by
     ext i j
     simp only [Matrix.diagonal_mul, Matrix.mul_diagonal]
@@ -590,33 +480,18 @@ public theorem unique_blocks {K H J : Type*} [Fintype K] [Fintype H]
     · rw [h, mul_comm]
     · simp [hQ_zero i j h]
   have hleft₁ : f.left₁ = g.left₁ * Q := by
-    have h1 : f.left₁ * (diagonal rf * Xfᵀ) = (g.left₁ * Q) * (diagonal rf * Xfᵀ) := by
-      calc
-        f.left₁ * (diagonal rf * Xfᵀ) = f.left₁ * diagonal rf * Xfᵀ := by
-          rw [Matrix.mul_assoc]
-        _ = A := hAf.symm
-        _ = g.left₁ * diagonal rg * Xgᵀ := hAg
-        _ = g.left₁ * (diagonal rg * Q) * Xfᵀ := by rw [hXg_Q]; simp only [Matrix.mul_assoc]
-        _ = (g.left₁ * Q) * (diagonal rf * Xfᵀ) := by
-          rw [hdiag_comm]
-          simp only [Matrix.mul_assoc]
-    have h2 := congrArg (· * (Xfinvᵀ * diagonal (fun j => (rf j)⁻¹))) h1
-    have hXt : Xfᵀ * Xfinvᵀ = 1 := by
-      rw [← Matrix.transpose_mul, hXfinv_Xf, Matrix.transpose_one]
-    have hinv : (diagonal rf * Xfᵀ) * (Xfinvᵀ * diagonal (fun j => (rf j)⁻¹)) = 1 := by
-      calc
-        _ = diagonal rf * (Xfᵀ * Xfinvᵀ) * diagonal (fun j => (rf j)⁻¹) := by
-          simp only [Matrix.mul_assoc]
-        _ = 1 := by rw [hXt, Matrix.mul_one, hdiag_inv rf hrf_pos]
-    simpa only [Matrix.mul_assoc, hinv, Matrix.mul_one] using h2
+    let : Invertible (diagonal rf) := (diag_unit rf (ratio_pos f)).invertible
+    apply (Matrix.mul_left_inj_of_invertible (diagonal rf)).mp
+    rw [Matrix.mul_assoc, ← hdiag_comm, ← Matrix.mul_assoc]
+    exact hY
+  have hcol (j : J) : ∑ i : J, (Q i j) ^ 2 = 1 := by
+    have h := congrFun (congrFun hQtQ j) j
+    simpa only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply_eq, sq] using h
   -- Equal-ratio fibers have the same cardinality via the double sum of `(Q i j)^2`.
   have hfiber_card (c : ℝ) :
       Fintype.card {i : J // rg i = c} = Fintype.card {j : J // rf j = c} := by
     have hrow (i : J) : ∑ j : J, (Q i j) ^ 2 = 1 := by
       have h := congrFun (congrFun hQQt i) i
-      simpa only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply_eq, sq] using h
-    have hcol (j : J) : ∑ i : J, (Q i j) ^ 2 = 1 := by
-      have h := congrFun (congrFun hQtQ j) j
       simpa only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply_eq, sq] using h
     let Sg : Finset J := Finset.univ.filter fun i => rg i = c
     let Sf : Finset J := Finset.univ.filter fun j => rf j = c
@@ -654,11 +529,8 @@ public theorem unique_blocks {K H J : Type*} [Fintype K] [Fintype H]
     ((fiberEquiv (rf j) ⟨j, rfl⟩).property).symm
   refine ⟨e, Q, he_ratio, hQtQ, hQ_zero, hleft₁, hleft₂, hXf_eq, ?_⟩
   intro j huniq
-  have hcol : ∑ i : J, (Q i j) ^ 2 = 1 := by
-    have h := congrFun (congrFun hQtQ j) j
-    simpa only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply_eq, sq] using h
   have hsq : (Q (e j) j) ^ 2 = 1 := by
-    rw [← hcol]
+    rw [← hcol j]
     symm
     refine Finset.sum_eq_single (e j) (fun i _ hi => ?_) (fun h => absurd (Finset.mem_univ _) h)
     have hne : rg i ≠ rf j := fun h => hi (huniq i (h.trans (he_ratio j)))

@@ -75,43 +75,15 @@ theorem iIndepFun_streamLaw {α : Type*} [MeasurableSpace α] (ν : Measure α)
     (X := fun _ : ℕ => id (α := α)) (fun _ => measurable_id)
   simpa using h
 
-/-- Equivalence between `Fin N` and the range-finset subtype, for reindexing. -/
-private def finRangeEquiv (N : ℕ) : Fin N ≃ ↥(Finset.range N) where
-  toFun i := ⟨i, Finset.mem_range.mpr i.isLt⟩
-  invFun j := ⟨j, Finset.mem_range.mp j.2⟩
-  left_inv i := by simp
-  right_inv j := by simp
-
 /-- The raw prefix of length `N` has the law of `N` independent `ν`-samples. -/
 theorem streamLaw_map_rawPrefix {α : Type*} [MeasurableSpace α] (ν : Measure α)
     [IsProbabilityMeasure ν] (N : ℕ) :
     (streamLaw ν).map (rawPrefix N) =
       (Measure.pi fun _ : Fin N => ν).map (fun v : Fin N → α => List.ofFn v) := by
-  have hRmeas : Measurable (fun ω : ℕ → α => fun i : Fin N => ω i) :=
-    Measurable.of_eval fun i => measurable_pi_apply _
-  have hOfFn : Measurable (fun v : Fin N → α => List.ofFn v) :=
-    measurable_list_ofFn N
-  have hraw : rawPrefix (α := α) N =
-      (fun v : Fin N → α => List.ofFn v) ∘
-        (fun ω : ℕ → α => fun i : Fin N => ω i) := rfl
-  rw [hraw, ← Measure.map_map hOfFn hRmeas]
-  have hRlaw : (streamLaw ν).map (fun ω : ℕ → α => fun i : Fin N => ω i) =
-      Measure.pi fun _ : Fin N => ν := by
-    unfold streamLaw
-    have hR : (fun ω : ℕ → α => fun i : Fin N => ω i) =
-        (MeasurableEquiv.piCongrLeft (fun _ : Fin N => α)
-          (finRangeEquiv N).symm) ∘ (Finset.range N).restrict := rfl
-    rw [hR, ← Measure.map_map]
-    · have hrest := Measure.infinitePi_map_restrict (fun _ : ℕ => ν)
-        (I := Finset.range N)
-      rw [hrest]
-      have hpi := Measure.pi_map_piCongrLeft (finRangeEquiv N).symm
-        (fun _ : Fin N => ν)
-      simpa using hpi
-    · exact (MeasurableEquiv.piCongrLeft (fun _ : Fin N => α)
-        (finRangeEquiv N).symm).measurable
-    · exact Measurable.of_eval fun j => measurable_pi_apply _
-  rw [hRlaw]
+  rw [← Measure.infinitePi_eq_pi,
+    ← Measure.map_infinitePi_infinitePi_of_inj (P := fun _ : ℕ => ν) Fin.val_injective,
+    Measure.map_map (measurable_list_ofFn N) (by fun_prop)]
+  rfl
 
 /-- Fixed-step output law: a measurable function of the raw prefix has, as its law,
 the pushforward of the `N`-fold product law through the same function. -/
@@ -119,15 +91,10 @@ theorem streamLaw_map_comp_rawPrefix {α β : Type*} [MeasurableSpace α] [Measu
     (ν : Measure α) [IsProbabilityMeasure ν] {F : List α → β} (hF : Measurable F) (N : ℕ) :
     (streamLaw ν).map (fun ω => F (rawPrefix N ω)) =
       (Measure.pi fun _ : Fin N => ν).map (fun v : Fin N → α => F (List.ofFn v)) := by
-  have hRaw : Measurable (rawPrefix (α := α) N) := measurable_rawPrefix N
-  have hOfFn : Measurable (fun v : Fin N → α => List.ofFn v) :=
-    measurable_list_ofFn N
-  have h1 : (fun ω : ℕ → α => F (rawPrefix N ω)) = F ∘ rawPrefix (α := α) N :=
-    rfl
-  have h2 : (fun v : Fin N → α => F (List.ofFn v)) =
-      F ∘ (fun v : Fin N → α => List.ofFn v) := rfl
-  rw [h1, h2, ← Measure.map_map hF hRaw, ← Measure.map_map hF hOfFn]
-  rw [streamLaw_map_rawPrefix]
+  change (streamLaw ν).map (F ∘ rawPrefix N) = _
+  rw [← Measure.map_map hF (measurable_rawPrefix N), streamLaw_map_rawPrefix,
+    Measure.map_map hF (measurable_list_ofFn N)]
+  rfl
 
 /-- The number of collision-free samples among the first `N` raw samples: the random
 length of the filtered list, which PRM* passes to its radius schedule. -/
@@ -136,28 +103,14 @@ def freeCount {C : Type} (O : Oracles C) (N : ℕ) (ω : ℕ → C) : ℕ :=
 
 /-- The filtered list is no longer than the raw prefix. -/
 theorem freeCount_le {C : Type} (O : Oracles C) (N : ℕ) (ω : ℕ → C) :
-    freeCount O N ω ≤ N := by
-  unfold freeCount
-  calc ((rawPrefix N ω).filter O.free).length
-      ≤ (rawPrefix N ω).length := List.length_filter_le _ _
-    _ = N := length_rawPrefix _ _
+    freeCount O N ω ≤ N :=
+  (List.length_filter_le _ _).trans_eq (length_rawPrefix N ω)
 
 /-- The free-sample count is measurable when the collision test is. -/
 theorem measurable_freeCount {C : Type} [MeasurableSpace C] (O : Oracles C)
-    (hfree : Measurable O.free) (N : ℕ) : Measurable (freeCount O N) := by
-  have hRaw : Measurable (rawPrefix (α := C) N) := measurable_rawPrefix N
-  have hq : Measurable (fun p : Unit × C => O.free p.2) :=
-    hfree.comp measurable_snd
-  have hFilt : Measurable (fun p : Unit × List C => p.2.filter O.free) :=
-    measurable_list_filter hq
-  have hUnit : Measurable (fun l : List C => ((), l)) :=
-    measurable_const.prodMk measurable_id
-  have hSingle : Measurable (fun l : List C => l.filter O.free) :=
-    hFilt.comp hUnit
-  have hLen : Measurable (fun l : List C => (l.filter O.free).length) :=
-    measurable_list_length.comp hSingle
-  unfold freeCount
-  exact hLen.comp hRaw
+    (hfree : Measurable O.free) (N : ℕ) : Measurable (freeCount O N) :=
+  measurable_list_length.comp <| (measurable_list_filter (hfree.comp measurable_snd)).comp <|
+    measurable_const (a := ()).prodMk (measurable_rawPrefix N)
 
 /-- The sampling domain of Karaman and Frazzoli (2011, Section 2.1),
 generalized from the unit cube to a box: dimension `d ≥ 2` and the bounded
@@ -190,28 +143,14 @@ theorem measurableSet_carrier {d : ℕ} (B : SourceBox d) : MeasurableSet B.carr
 
 /-- The box has positive volume. -/
 theorem volume_carrier_pos {d : ℕ} (B : SourceBox d) : 0 < volume B.carrier := by
-  unfold carrier
-  rw [Real.volume_pi_Ioo, pos_iff_ne_zero, Finset.prod_ne_zero_iff]
-  intro i _
-  rw [ne_eq, ENNReal.ofReal_eq_zero]
-  have h := B.lo_lt_hi i
-  have hpos : 0 < B.hi i - B.lo i := by linarith
-  linarith
+  rw [carrier, Real.volume_pi_Ioo]
+  exact CanonicallyOrderedAdd.prod_pos.mpr fun i _ =>
+    ENNReal.ofReal_pos.mpr (sub_pos.mpr (B.lo_lt_hi i))
 
 /-- The box has finite volume. -/
 theorem volume_carrier_lt_top {d : ℕ} (B : SourceBox d) : volume B.carrier < ⊤ := by
-  unfold carrier
-  rw [Real.volume_pi_Ioo]
-  have h : ∀ s : Finset (Fin d),
-      (∏ i ∈ s, ENNReal.ofReal (B.hi i - B.lo i)) < ⊤ := by
-    intro s
-    induction s using Finset.induction with
-    | empty => simp [ENNReal.one_lt_top]
-    | insert a s ha ih =>
-      rw [Finset.prod_insert ha]
-      exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top ih
-  have htop := h Finset.univ
-  simpa using htop
+  rw [carrier, Real.volume_pi_Ioo]
+  exact ENNReal.prod_lt_top fun _ _ => ENNReal.ofReal_lt_top
 
 /-- The uniform law on the box is a probability measure. -/
 instance isProbabilityMeasure_law {d : ℕ} (B : SourceBox d) : IsProbabilityMeasure B.law := by

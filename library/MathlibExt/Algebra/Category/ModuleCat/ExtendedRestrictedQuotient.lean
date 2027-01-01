@@ -18,14 +18,16 @@ public import Mathlib.RingTheory.Noetherian.Basic
 /-!
 # Scalar extension and restriction of ideal quotient modules
 
-Let R,S,Q be commutative rings in a common world, with maps
-f:R→Q and g:S→Q. For an ideal I⊆R, extending R/I to Q
-and then restricting to S gives the S-module isomorphism
+Let R,Q be commutative rings and S a ring in a common world,
+with maps f:R→Q and g:S→Q. For an ideal I⊆R, extending R/I
+to Q and then restricting to S gives the S-module isomorphism
 Res_g(Q⊗[R,f](R/I))≅Res_g(Q/f(I)Q).
-It sends q⊗[r] to [f(r)q].
+It sends q⊗[r] to [f(r)q]. The case of a commutative ring S
+is a special case; the annihilator computation takes S
+commutative.
 
-A surjective ring map b:Q→P identifies Q/ker(b) with P as
-a Q-module. If j:S→P equals b∘g and J=ker(b), restricting
+A surjective ring map b:Q→P, between rings that need not be
+commutative, identifies Q/ker(b) with P as a Q-module. If j:S→P equals b∘g and J=ker(b), restricting
 this quotient presentation gives Res_g(Q/J)≅Res_j(P),
 with forward value [q]↦b(q) and inverse b(q)↦[q].
 -/
@@ -37,12 +39,13 @@ universe u
 open CategoryTheory CategoryTheory.Limits
 open scoped TensorProduct ChangeOfRings
 
-/-- For commutative rings R,S,Q, maps f:R→Q,g:S→Q and
+/-- For commutative rings R,Q, a ring S, maps f:R→Q,g:S→Q and
 I⊆R an ideal, there is an S-module isomorphism
 Res_g(Q⊗[R,f](R/I))≅Res_g(Q/I.map(f)).
+The case of commutative rings R,S,Q is a special case.
 All ring and module carriers here have world u. -/
 def extendedRestrictedQuotientIso
-    (R S Q : Type u) [CommRing R] [CommRing S] [CommRing Q]
+    (R S Q : Type u) [CommRing R] [Ring S] [CommRing Q]
     (f : R →+* Q) (g : S →+* Q) (I : Ideal R) :
     (ModuleCat.extendScalars.{u,u,u} f ⋙ ModuleCat.restrictScalars.{u,u,u} g).obj
         (ModuleCat.of R (R ⧸ I)) ≅
@@ -74,26 +77,26 @@ theorem restrictedQuotient_annihilator
 
 theorem extendedRestrictedQuotient_annihilator
     (R S Q : Type u) [CommRing R] [CommRing S] [CommRing Q]
-    (f : R →+* Q) (g : S →+* Q) (a : R →+* S)
-    (ha : g.comp a = f) (hg : Function.Surjective g) (I : Ideal R) :
+    (f : R →+* Q) (g : S →+* Q) (a : R →+* S) (I : Ideal R)
+    (ha : (I.map a).map g = I.map f) (hg : Function.Surjective g) :
     Module.annihilator S
         ((ModuleCat.extendScalars.{u,u,u} f ⋙ ModuleCat.restrictScalars.{u,u,u} g).obj
           (ModuleCat.of R (R ⧸ I))) =
       I.map a ⊔ RingHom.ker g := by
   rw [(extendedRestrictedQuotientIso R S Q f g I).toLinearEquiv.annihilator_eq,
-    restrictedQuotient_annihilator S Q g (I.map f), ← ha, ← Ideal.map_map]
+    restrictedQuotient_annihilator S Q g (I.map f), ← ha]
   exact Ideal.comap_map_of_surjective g hg (I.map a)
 
 theorem extendedRestrictedScalarModule_finite
     (R S Q : Type u) [CommRing R] [CommRing S] [CommRing Q]
-    (f : R →+* Q) (g : S →+* Q) (hg : Function.Surjective g)
+    (f : R →+* Q) (g : S →+* Q) (hg : g.Finite)
     (M : ModuleCat.{u} R) [Module.Finite R M] :
     Module.Finite S
       ((ModuleCat.extendScalars.{u,u,u} f ⋙ ModuleCat.restrictScalars.{u,u,u} g).obj M) := by
   let : Algebra R Q := f.toAlgebra
   let : Algebra S Q := g.toAlgebra
   let E := ModuleCat.extendScalars.{u,u,u} f
-  let : Module.Finite S Q := Module.Finite.of_surjective (Algebra.linearMap S Q) hg
+  let : Module.Finite S Q := hg
   let : Module.Finite Q (E.obj M) := by
     change Module.Finite Q (Q ⊗[R] M)
     infer_instance
@@ -103,12 +106,13 @@ theorem extendedRestrictedScalarModule_finite
     exact mul_smul _ _ _⟩
   exact Module.Finite.trans (R := S) Q (E.obj M)
 
-/-- For f:R→Q,g:S→Q between commutative rings and an
+/-- For f:R→Q,g:S→Q with R,Q commutative rings, S a ring and an
 ideal I⊆R, the restricted extension-quotient isomorphism
 has pure-tensor value q⊗[r]↦[f(r)q].
-The target quotient is Q/I.map(f), with S-action through g. -/
+The target quotient is Q/I.map(f), with S-action through g.
+The case of a commutative ring S is a special case. -/
 theorem extendedRestrictedQuotientIso_hom_tmul
-    (R S Q : Type u) [CommRing R] [CommRing S] [CommRing Q]
+    (R S Q : Type u) [CommRing R] [Ring S] [CommRing Q]
     (f : R →+* Q) (g : S →+* Q) (I : Ideal R) (q : Q) (r : R) :
     (extendedRestrictedQuotientIso R S Q f g I).hom.hom
       (q ⊗ₜ[R,f] Ideal.Quotient.mk I r) = Ideal.Quotient.mk (I.map f) (f r * q) := by
@@ -118,41 +122,50 @@ theorem extendedRestrictedQuotientIso_hom_tmul
   exact Algebra.TensorProduct.quotIdealMapEquivTensorQuot_symm_tmul Q I q r
 
 
-/-- For commutative rings R,P and a surjective map f:R→P,
+/-- For rings R,P and a surjective map f:R→P,
 the quotient R/ker(f) is isomorphic as an R-module to P
-with its scalar action restricted along f. -/
+with its scalar action restricted along f.
+The case of commutative rings R,P is a special case. -/
 def surjectiveQuotientModuleIso
-    (R P : Type u) [CommRing R] [CommRing P]
+    (R P : Type u) [Ring R] [Ring P]
     (f : R →+* P) (hf : Function.Surjective f) :
     ModuleCat.of R (R ⧸ RingHom.ker f) ≅
-      (ModuleCat.restrictScalars f).obj (ModuleCat.of P P) := by
-  let : Algebra R P := f.toAlgebra
-  let fa : R →ₐ[R] P := { toRingHom := f, commutes' := fun _ => rfl }
-  exact (Ideal.quotientKerAlgEquivOfSurjective (f := fa) hf).toLinearEquiv.toModuleIso
+      (ModuleCat.restrictScalars f).obj (ModuleCat.of P P) :=
+  let e : (R ⧸ RingHom.ker f) ≃ₗ[R] (ModuleCat.restrictScalars f).obj (ModuleCat.of P P) :=
+    { toFun := fun x => RingHom.quotientKerEquivOfSurjective hf x
+      invFun := fun y => (RingHom.quotientKerEquivOfSurjective hf).symm y
+      left_inv := (RingHom.quotientKerEquivOfSurjective hf).left_inv
+      right_inv := (RingHom.quotientKerEquivOfSurjective hf).right_inv
+      map_add' := fun x y => map_add (RingHom.quotientKerEquivOfSurjective hf) x y
+      map_smul' := fun r x => by
+        obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective x
+        change RingHom.quotientKerEquivOfSurjective hf (Ideal.Quotient.mk _ (r * y)) =
+          f r * RingHom.quotientKerEquivOfSurjective hf (Ideal.Quotient.mk _ y)
+        simp [map_mul] }
+  e.toModuleIso
 
-/-- For a surjective commutative-ring map f:R→P,
+/-- For a surjective ring map f:R→P,
 the forward module presentation R/ker(f)→Res_f(P)
-sends [r] to f(r). -/
+sends [r] to f(r).
+The case of commutative rings R,P is a special case. -/
 theorem surjectiveQuotientModuleIso_hom_mk
-    (R P : Type u) [CommRing R] [CommRing P]
+    (R P : Type u) [Ring R] [Ring P]
     (f : R →+* P) (hf : Function.Surjective f) (r : R) :
     (surjectiveQuotientModuleIso R P f hf).hom.hom (Ideal.Quotient.mk (RingHom.ker f) r) = f r := by
-  let : Algebra R P := f.toAlgebra
-  let fa : R →ₐ[R] P := { toRingHom := f, commutes' := fun _ => rfl }
-  change Ideal.quotientKerAlgEquivOfSurjective (f := fa) hf (Ideal.Quotient.mk _ r) = f r
-  exact Ideal.quotientKerAlgEquivOfSurjective_mk hf r
+  change RingHom.quotientKerEquivOfSurjective hf (Ideal.Quotient.mk _ r) = f r
+  simp
 
-/-- For a surjective commutative-ring map f:R→P,
+/-- For a surjective ring map f:R→P,
 the inverse Res_f(P)→R/ker(f) sends f(r) to [r].
-The value is independent of the representative modulo ker(f). -/
+The value is independent of the representative modulo ker(f).
+The case of commutative rings R,P is a special case. -/
 theorem surjectiveQuotientModuleIso_inv_map
-    (R P : Type u) [CommRing R] [CommRing P]
+    (R P : Type u) [Ring R] [Ring P]
     (f : R →+* P) (hf : Function.Surjective f) (r : R) :
     (surjectiveQuotientModuleIso R P f hf).inv.hom (f r) = Ideal.Quotient.mk (RingHom.ker f) r := by
-  let : Algebra R P := f.toAlgebra
-  let fa : R →ₐ[R] P := { toRingHom := f, commutes' := fun _ => rfl }
-  change (Ideal.quotientKerAlgEquivOfSurjective (f := fa) hf).symm (fa r) = Ideal.Quotient.mk _ r
-  exact Ideal.quotientKerAlgEquivOfSurjective_symm_apply hf r
+  change (RingHom.quotientKerEquivOfSurjective hf).symm (f r) = _
+  rw [RingEquiv.symm_apply_eq]
+  simp
 
 /-- For commutative-ring maps g:S→Q,b:Q→P,j:S→P,
 assume b surjective, ker(b)=J and j=b∘g.

@@ -89,19 +89,20 @@ private lemma move_positive {U : Set (EuclideanHalfSpace n)} (ho : IsOpen U) {t 
   rw [shift_height]; exact add_pos_of_nonneg_of_pos y.val.property (mul_pos ht (step_pos ho y))
 
 /-- **Removing a subset of the flat face of a half-space chart.**
-Let $U$ be open in the Euclidean half-space of positive dimension, and let $A$ lie on its
-zero-coordinate face. The inclusion $U\setminus A\to U$ is a homotopy equivalence. The set
-$A$ need not be closed, and $U$ need not be convex or connected.
+Let $U$ be open in the Euclidean half-space of positive dimension, and let every point of
+$A\cap U$ lie on the zero-coordinate face. The inclusion $U\setminus A\to U$ is a homotopy
+equivalence. The set $A$ need not be closed or contained in $U$, and $U$ need not be convex or
+connected.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, pp. 252–253, for vanishing of the top integral local homology at a
 boundary point. The equivalence for arbitrary face subsets in open patches is derived here. -/
 def complementEquiv {U : Set (EuclideanHalfSpace n)} (ho : IsOpen U)
-    (A : Set (EuclideanHalfSpace n)) (hA : ∀ z ∈ A, z.val 0 = 0) :
+    (A : Set (EuclideanHalfSpace n)) (hA : ∀ z ∈ A, z ∈ U → z.val 0 = 0) :
     ContinuousMap.HomotopyEquiv ↥(Aᶜ ∩ U) U := by
   let i : C(↥(Aᶜ ∩ U), U) := ⟨fun z => ⟨z.val, z.property.2⟩, continuous_subtype_val.subtype_mk _⟩
   have outside (t : unitInterval) (ht : 0 < t.val) (y : U) : (move ho t y).val ∉ A :=
-    fun h => (move_positive ho ht y).ne' (hA _ h)
+    fun h => (move_positive ho ht y).ne' (hA _ h (move ho t y).property)
   let f : C(U, ↥(Aᶜ ∩ U)) := ⟨fun y => ⟨(move ho 1 y).val, outside 1 zero_lt_one y,
     (move ho 1 y).property⟩, ((continuous_subtype_val.comp (continuous_move ho)).comp
       (continuous_const.prodMk continuous_id)).subtype_mk _⟩
@@ -125,7 +126,7 @@ def complementEquiv {U : Set (EuclideanHalfSpace n)} (ho : IsOpen U)
       map_one_left := fun y => by simp [move_zero] }
 
 lemma complementEquiv_apply {U : Set (EuclideanHalfSpace n)} (ho : IsOpen U)
-    (A : Set (EuclideanHalfSpace n)) (hA : ∀ z ∈ A, z.val 0 = 0) (z : ↥(Aᶜ ∩ U)) :
+    (A : Set (EuclideanHalfSpace n)) (hA : ∀ z ∈ A, z ∈ U → z.val 0 = 0) (z : ↥(Aᶜ ∩ U)) :
     (complementEquiv ho A hA z).val = z.val := by rfl
 
 variable {X : TopCat.{u}}
@@ -141,42 +142,47 @@ private def chartEquiv {B : Set X} (e : OpenPartialHomeomorph X (EuclideanHalfSp
     (hB : B ⊆ e.source) (hface : ∀ x ∈ B, (e x).val 0 = 0) :
     ContinuousMap.HomotopyEquiv ↥(Bᶜ ∩ e.source) e.source :=
   ((chartComplement e hB).toHomotopyEquiv.trans
-    (complementEquiv e.open_target (e '' B) (by rintro _ ⟨x, hx, rfl⟩; exact hface x hx))).trans
+    (complementEquiv e.open_target (e '' B) (by rintro _ ⟨x, hx, rfl⟩ _; exact hface x hx))).trans
       e.toHomeomorphSourceTarget.symm.toHomotopyEquiv
 
 private lemma chartEquiv_incl {B : Set X} (e : OpenPartialHomeomorph X (EuclideanHalfSpace n))
     (hB : B ⊆ e.source) (hface : ∀ x ∈ B, (e x).val 0 = 0) (z : ↥(Bᶜ ∩ e.source)) :
     (chartEquiv e hB hface z).val = z.val := by
   let t := chartComplement e hB z
-  have hf : ∀ y ∈ e '' B, y.val 0 = 0 := by rintro _ ⟨x, hx, rfl⟩; exact hface x hx
+  have hf : ∀ y ∈ e '' B, y ∈ e.target → y.val 0 = 0 := by
+    rintro _ ⟨x, hx, rfl⟩ _; exact hface x hx
   change e.symm (complementEquiv e.open_target (e '' B) hf t).val = z.val
   rw [complementEquiv_apply]
   exact e.left_inv z.property.2
 
-/-- **Homology supported on a closed subset of a boundary chart face.**
-Let $B$ be closed in $X$ and contained in the domain of a topological chart to the Euclidean
-half-space of positive dimension. If every point of $B$ has zero normal coordinate in the
-chart, then $H_i(X,X\setminus B;G)=0$ for every integer $i$ and every abelian group $G$.
-The chart need only cover $B$; no global manifold structure is assumed.
+/-- **Homology supported on a subset of a boundary chart face.**
+Let $B\subseteq X$ be a subset whose closure lies in the domain of a topological chart to the
+Euclidean half-space of positive dimension. If every point of $B$ has zero normal coordinate in
+the chart, then $H_i(X,X\setminus B;G)=0$ for every integer $i$ and every abelian group $G$.
+The set $B$ need not be closed; in particular this covers every closed $B$ contained in the
+chart domain. The chart need only cover the closure of $B$; no global manifold structure is
+assumed.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, p. 253, before Proposition 3.42, for top-degree integral local homology
-at a boundary point of a manifold. The closed-subset, all-degree and coefficient extensions
-are derived here. -/
-theorem isZero_face_support {B : Set X} (hc : IsClosed B)
-    (e : OpenPartialHomeomorph X (EuclideanHalfSpace n)) (hB : B ⊆ e.source)
+at a boundary point of a manifold. That statement is the special case where $B$ is a single
+boundary point of a manifold, $i=n$ and $G=\mathbb{Z}$. The extension to subsets, all degrees
+and all coefficients is derived here. -/
+theorem isZero_face_support {B : Set X}
+    (e : OpenPartialHomeomorph X (EuclideanHalfSpace n)) (hB : closure B ⊆ e.source)
     (hface : ∀ x ∈ B, (e x).val 0 = 0) (G : AddCommGrpCat.{u}) (i : ℤ) :
     IsZero ((relativeSingularHomologyIntFunctor _ G i).obj (TopPair.ofSubset (X := X) Bᶜ)) := by
+  have hB' : B ⊆ e.source := subset_closure.trans hB
   let H := singularHomologyIntData AddCommGrpCat.{u} G
   let P := TopPair.excisionSource X Bᶜ e.source
-  have he : TopCat.ofHom (X := P.snd) (Y := P.fst) (chartEquiv e hB hface).toFun = P.map := by
+  have he : TopCat.ofHom (X := P.snd) (Y := P.fst) (chartEquiv e hB' hface).toFun = P.map := by
     apply TopCat.hom_ext; apply ContinuousMap.ext; intro z
-    exact Subtype.ext (chartEquiv_incl e hB hface z)
+    exact Subtype.ext (chartEquiv_incl e hB' hface z)
   have hz := TopPair.HomologyTheoryData.IsExact.isZero_relative_of_homotopyEquiv
-    H i P (chartEquiv e hB hface) he
+    H i P (chartEquiv e hB' hface) he
   let f := TopPair.excisionHom X Bᶜ e.source
   have hcl : closure e.sourceᶜ ⊆ interior Bᶜ := by
-    rw [e.open_source.isClosed_compl.closure_eq, hc.isOpen_compl.interior_eq]
+    rw [e.open_source.isClosed_compl.closure_eq, interior_compl]
     exact compl_subset_compl.mpr hB
   have : IsIso ((H.Hₚ i).map f) := Eq.mp
     (congrArg (fun U : Set X => IsIso ((H.Hₚ i).map (TopPair.excisionHom X Bᶜ U)))
@@ -196,7 +202,8 @@ theorem isZero_local_of_face (e : OpenPartialHomeomorph X (EuclideanHalfSpace n)
     (hc : IsClosed ({x} : Set X)) (hx : x ∈ e.source) (hf : (e x).val 0 = 0)
     (G : AddCommGrpCat.{u}) (i : ℕ) : IsZero ((relativeSingularHomologyFunctor _ G i).obj
       (TopPair.ofSubset (X := X) {x}ᶜ)) :=
-  (isZero_face_support hc e (singleton_subset_iff.mpr hx) (by rintro _ rfl; exact hf) G i).of_iso
+  (isZero_face_support e (by rw [hc.closure_eq]; exact singleton_subset_iff.mpr hx)
+    (by rintro _ rfl; exact hf) G i).of_iso
     ((relativeSingularHomologyNatToIntIso _ G i).app _).symm
 
 end AlgebraicTopology.HalfSpaceBoundary

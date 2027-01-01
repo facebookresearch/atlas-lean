@@ -4,6 +4,7 @@ Orbits and stabilizers, fixed points, stabilizers and pointwise stabilizers of s
 
 - [The orbit equivalence relation](the-orbit-equivalence-relation/README.md)
 - [Testing transitivity from one point](testing-transitivity-from-one-point/README.md)
+- [Paired subdegrees and even order](paired-subdegrees-and-even-order.md)
 - [Fixed points of conjugate elements](fixed-points-of-conjugate-elements/README.md)
 - [A coset acts through its representative on fixed points](a-coset-acts-through-its-representative-on-fixed/README.md)
 - [Additive fixed-point submonoids](additive-fixed-point-submonoids/README.md)

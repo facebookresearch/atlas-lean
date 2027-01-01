@@ -55,7 +55,8 @@ example :
     zeroTermIso.hom.hom
       (((ChainComplex.TensorCoefficient.regularIso R originalComplex).hom.f 0).hom
         ((3 : R) ⊗ₜ[R] zeroCoordinate 1)) = 3 := by
-  rw [ChainComplex.TensorCoefficient.regularIso_tmul, map_smul, zeroCoordinate_value]
+  change zeroTermIso.hom.hom ((3 : R) • zeroCoordinate 1) = 3
+  rw [map_smul, zeroCoordinate_value]
   simp
 
 example :
@@ -91,9 +92,8 @@ example :
     simp
   have hterm :
       ((ChainComplex.TensorCoefficient.regularIso R originalComplex).hom.f 0).hom
-        ((3 : R) ⊗ₜ[R] zeroCoordinate 1) = zeroCoordinate 3 := by
-    rw [ChainComplex.TensorCoefficient.regularIso_tmul]
-    exact hc
+        ((3 : R) ⊗ₜ[R] zeroCoordinate 1) = zeroCoordinate 3 :=
+    (TensorProduct.lid_tmul (zeroCoordinate 1) (3 : R)).trans hc
   simpa only [hterm] using hv
 
 private def negativeComplexIso : originalComplex ≅ originalComplex where
@@ -206,6 +206,6 @@ example :
 
 example : Epi ((ChainComplex.TensorCoefficient.homologyFunctor R originalComplex 0).map quotient) :=
   ChainComplex.TensorCoefficient.homologyMap_zero_epi R originalComplex
-    sequence sequence_shortExact
+    sequence sequence_shortExact.epi_g
 
 end TensorCoefficientAPIClients

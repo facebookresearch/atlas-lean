@@ -25,7 +25,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+Peterson (§1, p. 1) characterizes elementary equivalence of two $\mathrm{II}_1$ factors by isomorphism of suitable tracial ultrapowers. The [weak spectral gap obstruction](weak-spectral-gap-obstruction-to-matricial-approximation.md) constrains matricial approximation under such an isomorphism when its spectral gap and ultrafilter hypotheses hold. It does not construct a pseudocompact group factor. For the second question, Peterson’s abstract (p. 1) reports that the [free group factor](pseudocompactness-of-free-group-factors.md) is not pseudomatricial. A resolution of that part still needs the proof of this result and an explicit check that the example meets the matrix-ultraproduct convention and the icc and non-inner-amenability requirements of the question.
 
 ## Sources
 

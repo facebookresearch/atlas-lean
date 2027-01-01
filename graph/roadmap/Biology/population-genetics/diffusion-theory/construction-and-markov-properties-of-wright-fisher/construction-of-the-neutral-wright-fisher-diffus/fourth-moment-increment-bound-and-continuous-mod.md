@@ -13,18 +13,25 @@ Consequently the coordinate process under the [canonical path measure of the mut
 ## Depends on
 
 - [Mutation WF transition kernel and canonical path measure](mutation-wf-transition-kernel-and-canonical-path.md)
+- [Wright–Fisher generator with two-way mutation](../../wright-fisher-diffusion-with-mutation/mutation-generator.md)
+- [Kolmogorov's increment condition with exponents $p = 4$ and $q = 2$](../../../../../Probability/stochastic-calculus/construction-of-brownian-motion/processes-satisfying-the-kolmogorov-increment-co/the-kolmogorov-condition-for-a-process.md)
 
 ## Proof depends on
 
 - [Mutation WF Feller semigroup via polynomial duality and chain limits](../wright-fisher-semigroup-and-moment-duality/mutation-wf-feller-semigroup-via-polynomial-dual.md)
 - [Kolmogorov continuity condition for the raw Wright–Fisher process](is-kolmogorov-process-raw-process.md), the neutral case
+- [Integral identity for a strongly continuous contraction semigroup on the domain of its generator](../../../../../Analysis/operator-theory/integral-identities-for-semigroup-generators.md)
+- [Gronwall's inequality in integral form](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Ordered finite-dimensional laws of the Markov path measure](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/map-ordered-path-measure.md)
+- [Factorization of a finite Markov law at its last transition](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/map-init-last-finite-chain-law-snoc.md)
+- [Kolmogorov's continuous modification theorem for real-valued processes](../../../../../Probability/stochastic-calculus/construction-of-brownian-motion/kolmogorov-continuity-theorem/exists-continuous-modification.md)
 
 ## Expansion
 
 A full proof page must still establish:
 
-- the polynomial computation of $L_\theta (y - x)^4$ and $L_\theta (y - x)^2$ and the Gronwall argument on the polynomial semigroup, with $C_\theta$ explicit in $\theta_1$ and $\theta_2$;
-- the passage from the one-step bound to the two-time bound by the Markov property, and Kolmogorov's continuity theorem.
+- the formulas for $L_\theta (y - x)^2$ and $L_\theta (y - x)^4$, with an upper bound on the latter by a constant times $(y - x)^2$ uniform in $x, y \in [0, 1]$;
+- the second-moment bound $P^\theta_t((\cdot - x)^2)(x) \le A_\theta t$ for $x, t \in [0, 1]$, with $A_\theta$ and the fourth-moment constant $C_\theta$ explicit in $\theta_1$ and $\theta_2$.
 
 ## Sources
 

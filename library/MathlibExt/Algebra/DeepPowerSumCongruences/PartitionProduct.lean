@@ -22,7 +22,7 @@ of a smaller multiset. Taking products turns this repetition into a power.
 namespace MetaMathlibExt
 
 /-- **Congruence of products over a partition with multiplicities divisible by $p^v$.** Let $p$
-be a prime, $A$ a commutative ring and $\mathfrak{a}$ a divided-power ideal of $A$. Let
+be a natural number, $A$ a commutative ring and $\mathfrak{a}$ a divided-power ideal of $A$. Let
 $f, g : \mathbb{N} \to A$ satisfy $f_n - g_n \in \mathfrak{a}$ for every $n \ge 1$. For a
 partition $\lambda = (\lambda_1, \dots, \lambda_k)$ of a natural number $m$, write
 $f_\lambda = f_{\lambda_1} \cdots f_{\lambda_k}$ and
@@ -36,15 +36,22 @@ $g_n = e_n(X^2)$, where $e_n(P)$ is the $n$-th elementary symmetric function of 
 $f_n \equiv g_n \bmod 2$ for all $n$ but $f_2 - g_2 = 2 \notin 4\mathbb{Z}_{(2)}$. The paper's
 proof writes $\lambda = \mu^{p^v}$ in the partition monoid, which uses the multiplicity condition
 stated here. The paper's symmetric functions are abstracted to arbitrary sequences $f, g$, as the
-statement only uses their values.
+statement only uses their values. Corollary 26 is stated for a prime $p$; that is the special case
+of a prime $p$ here. Primality is not needed: if $p^v = 0$, the multiplicity condition forces
+$\lambda$ to be empty.
 
 Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
 Congruences*, INTEGERS 24 (2024), Article A46, Corollary 26 (`integers-2024-A46-cor-26`). -/
-public theorem multiset_prod_sub_prod_mem_of_count_dvd {p : ℕ} [Fact p.Prime]
+public theorem multiset_prod_sub_prod_mem_of_count_dvd {p : ℕ}
     {A : Type*} [CommRing A] {I : Ideal A} (hI : IsDividedPowerIdeal I) (f g : ℕ → A)
     (hfg : ∀ n, 1 ≤ n → f n - g n ∈ I) {n : ℕ} (l : n.Partition) {v : ℕ}
     (hv : ∀ a ∈ l.parts, p ^ v ∣ l.parts.count a) :
     ∃ c ∈ I, (l.parts.map f).prod - (l.parts.map g).prod = (p : A) ^ v * c := by
+  rcases eq_or_ne (p ^ v) 0 with h0 | h0
+  · -- `p ^ v = 0`: every multiplicity is `0`, so the partition is empty.
+    have hl : l.parts = 0 := Multiset.eq_zero_of_forall_notMem fun a ha =>
+      Multiset.count_ne_zero.mpr ha (Nat.eq_zero_of_zero_dvd (h0 ▸ hv a ha))
+    exact ⟨0, I.zero_mem, by simp [hl]⟩
   obtain ⟨s, hs⟩ := l.parts.exists_smul_of_dvd_count hv
   have hprod : (s.map f).prod - (s.map g).prod ∈ I := by
     apply Ideal.Quotient.eq.mp
@@ -53,7 +60,7 @@ public theorem multiset_prod_sub_prod_mem_of_count_dvd {p : ℕ} [Fact p.Prime]
     intro a ha
     refine Ideal.Quotient.eq.mpr (hfg a (l.parts_pos ?_))
     rw [hs]
-    exact Multiset.mem_nsmul.mpr ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero, ha⟩
+    exact Multiset.mem_nsmul.mpr ⟨h0, ha⟩
   simpa only [hs, Multiset.map_nsmul, Multiset.prod_nsmul, Nat.cast_pow] using
     hI.exists_pow_sub_pow_eq_mul hprod (p ^ v)
 

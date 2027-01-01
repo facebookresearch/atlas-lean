@@ -69,19 +69,22 @@ Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, d
 public noncomputable def bFreeDivisorSum {F : Type*} [Field F] (κ : F[X] → ℕ) (h N : ℕ) : ℕ :=
   ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f.natDegree ≤ N ∧ IsBFree κ f}, monicDivisorCount h f
 
-private theorem monicDivisorCount_one_local {F : Type*} [Field F] {f : F[X]} (hf : f.Monic) :
+/-- **The divisor function $d_1$ on monic polynomials.** Let $F$ be a field. For every monic
+$f \in F[T]$, $d_1(f) = 1$, where $d_h(f)$ is the number of $h$-tuples of monic polynomials in
+$F[T]$ whose product is $f$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, definition of
+`d_h`. -/
+public theorem monicDivisorCount_one_left {F : Type*} [Field F] {f : F[X]} (hf : f.Monic) :
     monicDivisorCount 1 f = 1 := by
-  let e : {v : Fin 1 → F[X] // (∀ i, (v i).Monic) ∧ ∏ i, v i = f} ≃ Unit :=
-    { toFun := fun _ => ()
-      invFun := fun _ => ⟨fun _ => f, fun _ => hf, by simp⟩
-      left_inv := by
-        intro v
-        apply Subtype.ext
-        funext i
-        have hv : v.val 0 = f := by simpa using v.property.2
-        simpa [Fin.eq_zero i] using hv.symm
-      right_inv := fun _ => rfl }
-  exact (Nat.card_congr e).trans (by simp)
+  rw [monicDivisorCount, Nat.card_eq_one_iff_exists]
+  refine ⟨⟨fun _ => f, fun _ => hf, by simp⟩, ?_⟩
+  rintro ⟨v, hv, hprod⟩
+  apply Subtype.ext
+  funext i
+  obtain rfl := Subsingleton.elim i 0
+  simpa using hprod
 
 /-- Over a finite field, the set of monic polynomials of degree at most `N` is finite. -/
 public theorem finite_monics {F : Type*} [Field F] [Finite F] (N : ℕ) :
@@ -105,21 +108,20 @@ private theorem bFreeDivisorSum_eq_card {F : Type*} [Field F] [Finite F]
   change _ = Nat.card {f : F[X] | f.Monic ∧ f.natDegree ≤ N ∧ IsBFree κ f}
   rw [Nat.card_eq_card_finite_toFinset hS]
   simpa using Finset.sum_congr rfl (fun f hf =>
-    monicDivisorCount_one_local ((hS.mem_toFinset.mp hf).1))
+    monicDivisorCount_one_left ((hS.mem_toFinset.mp hf).1))
 
-private theorem monic_count_real {F : Type*} [Field F] [Fintype F] (N : ℕ) :
-    (Nat.card {f : F[X] // f.Monic ∧ f.natDegree ≤ N} : ℝ) =
-      ((Fintype.card F : ℝ) ^ (N + 1) - 1) / (Fintype.card F - 1) := by
-  exact_mod_cast monic_count_natDegree_le (F := F) N
-
-theorem kappaMin_ge_two {F : Type*} [Field F] (κ : F[X] → ℕ)
+/-- Let $F$ be a field and $\kappa : F[T] \to \mathbb{N}$. If $\kappa(P) \ge 2$ for every
+monic irreducible $P$, then the minimum of $\kappa(P)$ over these $P$ is at least $2$. -/
+public theorem kappaMin_ge_two {F : Type*} [Field F] (κ : F[X] → ℕ)
     (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) :
     2 ≤ kappaMin κ := by
   let : Nonempty {P : F[X] // P.Monic ∧ Irreducible P} :=
     ⟨⟨X, monic_X, irreducible_X⟩⟩
   exact le_ciInf fun P => hκ P P.property.1 P.property.2
 
-private theorem summable_monic_weight {F : Type*} [Field F] [Fintype F]
+/-- Over a finite field of size `q`, the weights `q ^ (-s * deg f)` are summable over all
+monic polynomials `f` for real `s > 1`. -/
+public theorem summable_monic_weight {F : Type*} [Field F] [Fintype F]
     {s : ℝ} (hs : 1 < s) :
     Summable fun f : {f : F[X] // f.Monic} =>
       (Fintype.card F : ℝ) ^ (-s * (f.val.natDegree : ℝ)) := by
@@ -163,11 +165,15 @@ private theorem summable_monic_weight {F : Type*} [Field F] [Fintype F]
 
 /-- For a monic irreducible polynomial $P$ over a field of order $q$, the weight at real
 parameter $s$ is $q^{-s\kappa(P)\deg P}$. -/
-noncomputable def primeWeight {F : Type*} [Field F] [Fintype F]
+public noncomputable def primeWeight {F : Type*} [Field F] [Fintype F]
     (κ : F[X] → ℕ) (s : ℝ) (P : {P : F[X] // P.Monic ∧ Irreducible P}) : ℝ :=
   (Fintype.card F : ℝ) ^ (-s * (κ P * P.val.natDegree : ℕ))
 
-theorem summable_primeWeight {F : Type*} [Field F] [Fintype F]
+/-- Let $F$ be a finite field with $q$ elements, let $\kappa : F[T] \to \mathbb{N}$, and let
+$\kappa_{\min}$ be its minimum on the monic irreducibles. For real $s > 0$ such that
+$s\kappa_{\min} > 1$, the weights $q^{-s\kappa(P)\deg P}$ over all monic irreducibles $P$
+are summable. -/
+public theorem summable_primeWeight {F : Type*} [Field F] [Fintype F]
     (κ : F[X] → ℕ) {s : ℝ} (hs : 0 < s) (hsk : 1 < s * (kappaMin κ : ℝ)) :
     Summable (primeWeight κ s) := by
   have hq : 1 ≤ (Fintype.card F : ℝ) := by
@@ -293,7 +299,7 @@ private theorem monic_multiple_count {F : Type*} [Field F] [Fintype F]
           dsimp
           rw [hg, mul_divByMonic_cancel_left _ ha] }
     rw [← Nat.card_congr e]
-    exact monic_count_real _
+    exact_mod_cast monic_count_natDegree_le (F := F) (N - a.natDegree)
   · rw [ite_eq_right hd]
     have : IsEmpty {f : F[X] // f.Monic ∧ f.natDegree ≤ N ∧ a ∣ f} :=
       ⟨fun f => hd ((natDegree_le_of_dvd f.property.2.2 f.property.1.ne_zero).trans
@@ -393,7 +399,15 @@ private theorem bFree_card_eq_sieve {F : Type*} [Field F] [Finite F]
   rw [← hleft, Finset.inclusion_exclusion_sum_inf_compl]
   simp only [hright, zsmul_eq_mul, Int.cast_pow, Int.cast_neg, Int.cast_one]
 
-private theorem sieveTerm_error_le {q s : ℝ} (hq : 1 < q) (hs0 : 0 < s) (hs1 : s < 1)
+/-- **Error bound for a geometric sieve term.** Let $q > 1$ and $0 < s < 1$ be real numbers
+and let $N,d$ be natural numbers. Set $G = (q^{N-d+1}-1)/(q-1)$ if $d \le N$ and $G = 0$
+otherwise. Then
+
+$$
+\left|G - \frac{q^N}{1-1/q} q^{-d}\right| \le \frac{q}{q-1} q^{sN} q^{-sd}.
+$$
+-/
+theorem sieveTerm_error_le {q s : ℝ} (hq : 1 < q) (hs0 : 0 < s) (hs1 : s < 1)
     (N d : ℕ) :
     |(if d ≤ N then (q ^ (N - d + 1) - 1) / (q - 1) else 0) -
         q ^ N / (1 - 1 / q) * q ^ (-(d : ℝ))| ≤
@@ -519,7 +533,11 @@ private theorem bFreeDivisorSum_error_isBigO {F : Type*} [Field F] [Fintype F]
   simp only [and_assoc, monic_multiple_count ha]
   exact sieveTerm_error_le hq hs0 hs1 N a.natDegree
 
-private theorem exists_sieve_exponent {F : Type*} [Field F] (κ : F[X] → ℕ)
+/-- **Choice of sieve exponent.** Let $F$ be a field and $\kappa : F[T] \to \mathbb{N}$
+satisfy $\kappa(P) \ge 2$ for every monic irreducible polynomial $P$. Let $\kappa_{\min}$ be
+the minimum of $\kappa(P)$ over these polynomials. For every real $\varepsilon > 0$ there is
+a real $s$ with $0 < s < 1$, $1 < s\kappa_{\min}$ and $s \le 1/\kappa_{\min} + \varepsilon$. -/
+theorem exists_sieve_exponent {F : Type*} [Field F] (κ : F[X] → ℕ)
     (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {ε : ℝ} (hε : 0 < ε) :
     ∃ s : ℝ, 0 < s ∧ s < 1 ∧ 1 < s * (kappaMin κ : ℝ) ∧ s ≤ 1 / (kappaMin κ : ℝ) + ε := by
   have hk : (2 : ℝ) ≤ kappaMin κ := by exact_mod_cast kappaMin_ge_two κ hκ
@@ -698,7 +716,7 @@ private theorem bFree_interval_bound {F : Type*} [Field F] [Fintype F]
     calc
       _ = ∑ _f ∈ hfinite.toFinset, (1 : ℝ) := by
         refine Finset.sum_congr rfl fun f hf => ?_
-        rw [monicDivisorCount_one_local (hU f (hfinite.mem_toFinset.mp hf).1).1, Nat.cast_one]
+        rw [monicDivisorCount_one_left (hU f (hfinite.mem_toFinset.mp hf).1).1, Nat.cast_one]
       _ = _ := by simp
   rw [hcount]
   refine (hC N _ hU _ _ (interval_multiple_error A hΔ hU hs0 hs1)).trans ?_

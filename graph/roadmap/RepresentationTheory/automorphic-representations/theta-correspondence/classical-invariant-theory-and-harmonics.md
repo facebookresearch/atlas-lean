@@ -8,8 +8,9 @@ subgroup such as $\mathrm{SO}(V)$), with standard module $V$; let $U$ be a direc
 for $\mathrm{GL}(V)$, of its dual; let $\mathcal{P}(U)$ be the algebra of polynomial functions on $U$ (Howe's
 $\mathcal{A}(U^\vee, 0) = S(U^\vee)$: his $S(U)$ is the algebra of polynomial functions on $U^\vee$; replacing $U$ by $U^\vee$
 exchanges the copies of $V$ and $V^\vee$, and $V \cong V^\vee$ for the orthogonal and symplectic groups), with the action of $G$ and of the Weyl algebra of polynomial-coefficient
-differential operators; and let $\Gamma'$ be the Lie algebra spanned by the quadratic elements of the Weyl
-algebra that are fixed by the group $G$ (for the standard orthogonal example, up to scaling, $r^2$, the Laplacian
+differential operators; and let $\Gamma'$ be the Lie algebra spanned by the
+[quadratic elements of the Weyl algebra](../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/structure-of-the-weyl-algebra/quadratic-elements.md)
+that are fixed by the group $G$ (for the standard orthogonal example, up to scaling, $r^2$, the Laplacian
 $\Delta$ and the shifted Euler operator $E + N/2$ with $N = \dim U$, since $[\Delta, r^2] = 4E + 2N$), decomposed as $\Gamma'^{(2,0)} \oplus \Gamma'^{(1,1)} \oplus \Gamma'^{(0,2)}$ into
 multiplication, degree-preserving and differentiation operators.
 
@@ -45,24 +46,43 @@ multiplication, degree-preserving and differentiation operators.
 
 ## Expansion
 
-A good expansion has pages for the first fundamental theorem for the classical groups listed, for the
-decomposition of the isotypic components, for the theory of harmonics, for the correspondence of
-infinitesimal characters and for Harish-Chandra's admissibility theorem, each with a precise statement and
-locators, together with the passage to compact real forms and to the twofold covers acting on the Fock
-model. Howe's general theorems for $\mathcal{A}(U, W) = S(U) \otimes \Lambda(W)$, with an exterior factor and a
+The following results still need pages with precise statements and source locators:
+
+- For $G = \mathrm{O}(V)$ or $\mathrm{Sp}(V)$, the spanning of $G$-invariant multilinear forms on copies of $V$
+  by products of the defining bilinear form over pair partitions of the arguments, in all dimensions
+  and with no nonzero invariants in odd arity.
+- Zariski density of the standard compact real form in each of the three complex classical groups,
+  including both components of $\mathrm{O}(V)$ when $\dim V > 0$.
+- For compact dual pairs, the description of the polynomial variables as sums of standard modules and
+  their duals for the compact classical factors, before the genuine character twist on the twofold
+  cover, and the identification of the complexified partner Lie algebra with the invariant Weyl quadratics.
+- For the real reductive dual pair $(E, E')$, equality of the two invariant-centre images in the Fock
+  model and finite generation of each full enveloping-algebra centre as a complex algebra.
+
+Howe's general theorems for $\mathcal{A}(U, W) = S(U) \otimes \Lambda(W)$, with an exterior factor and a
 $\mathbb{Z}/2$-graded oscillator algebra (for $U = 0$ and $W = \mathbb{C}$ the module has dimension $2$), are not needed
 and should get their own pages if wanted.
 
 ## Depends on
 
-- [Explicit formulas for the Weil representation](explicit-formulas-for-the-weil-representation.md), for the Fock model, on which the members of a dual pair act in the last item
-- [Harish-Chandra modules](../../reductive-groups-over-local-fields/representations-of-real-reductive-groups/harish-chandra-modules.md), for $(\mathfrak{g}, K)$-modules in the last item
-- [Weyl algebra of polynomial differential operators](../../../Algebra/associative-algebras/weyl-algebra.md), for the Weyl algebra of polynomial-coefficient differential operators on $U$, for all the items
+- [Explicit formulas for the Weil representation](explicit-formulas-for-the-weil-representation.md)
+- [Metaplectic group and the local Weil representation](metaplectic-group-and-local-weil-representation.md)
+- [Harish-Chandra modules](../../reductive-groups-over-local-fields/representations-of-real-reductive-groups/harish-chandra-modules.md)
+- [Universal enveloping algebra of a Lie algebra](../../../Algebra/nonassociative-algebras/universal-enveloping-algebra.md)
+- [Weyl algebra of polynomial differential operators](../../../Algebra/associative-algebras/weyl-algebra.md)
 
 ## Proof depends on
 
-- [Representations of compact groups are semisimple](../../lie-and-topological-representations/representations-of-compact-groups/compact-group-semisimple.md), for the complete reducibility of the finite-dimensional representations of the compact real forms, from which that of the polynomial representations of the complex classical groups follows by taking complex-linear complements and the Zariski density of the compact form (Weyl's unitarian trick), for the isotypic decompositions
-- [(g, K)-modules, the centre of the enveloping algebra and Harish-Chandra's homomorphism](../../reductive-groups-over-local-fields/representations-of-real-reductive-groups/g-k-modules-and-harish-chandra-homomorphism.md), for Harish-Chandra's theorem that a finitely generated $(\mathfrak{g}, K)$-module annihilated by an ideal of finite codimension of the centre of $U(\mathfrak{g})$ is admissible, for the admissibility of the algebraic theta lifts
+- [Schur–Weyl duality: the symmetric group side](../../lie-and-topological-representations/schur-weyl-duality/sym-action-range-eq-centralizer-gl-actio.md)
+- [Representations of compact groups are semisimple](../../lie-and-topological-representations/representations-of-compact-groups/compact-group-semisimple.md)
+- [Finite interpolation in the bicommutant of a semisimple module](../../../Algebra/modules/finite-dimensional-algebra-modules/semisimple-modules-and-centralizers/finite-interpolation-in-the-bicommutant.md)
+- [Fully invariant submodules of a semisimple module](../../../Algebra/modules/finite-dimensional-algebra-modules/semisimple-modules-and-centralizers/fully-invariant-submodules-and-isotypic-components.md)
+- [Schur's lemma over an algebraically closed field](../../finite-group-representations/schur-s-lemma-and-multiplicities/schur-lemma-algebraically-closed.md)
+- [Poincaré–Birkhoff–Witt theorem](../../../Algebra/nonassociative-algebras/poincare-birkhoff-witt/pbw-graded-form.md)
+- [Finiteness of the connected components of real algebraic varieties and groups](../../reductive-groups-over-local-fields/connected-components-of-real-algebraic-groups.md)
+- [A ring is integral over the fixed subring of a finite group](../../../RingTheory/invariant-theory/invariants-of-finite-groups/integral-over-invariants.md)
+- [Finiteness over a subring containing the invariants](../../../RingTheory/invariant-theory/module-finite-and-finite-type-of-finite.md)
+- [(g, K)-modules, the centre of the enveloping algebra and Harish-Chandra's homomorphism](../../reductive-groups-over-local-fields/representations-of-real-reductive-groups/g-k-modules-and-harish-chandra-homomorphism.md)
 
 ## Sources
 

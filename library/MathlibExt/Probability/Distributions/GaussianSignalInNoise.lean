@@ -58,20 +58,23 @@ private theorem map_toLp_const_gaussianReal (m : ℝ) (v : ℝ≥0) :
   ring
 
 /-- **The conditional mean of a Gaussian signal observed in Gaussian noise.** Let $X$ and $Z$ be
-independent measurable real random variables on a probability space, where $X$ is normal with
+independent measurable real random variables on a measure space, where $X$ is normal with
 mean $m$ and variance $v \ge 0$ and $Z$ is normal with mean $0$ and variance $w > 0$, and let
-$c, g \in \mathbb{R}$. Write $Y = c + g X + Z$. Then, almost surely,
+$c, g \in \mathbb{R}$. The measure is then a probability measure, since the law of $X$ is.
+Write $Y = c + g X + Z$. Then, almost surely,
 $$E[X \mid Y] = m + \frac{g v}{g^2 v + w} \, (Y - c - g m).$$
 
 Source: derived here, as the one-dimensional case of Bayes' theorem for a linear-Gaussian
 observation (`MetaMathlibExt.condDistrib_linear_add_of_indepFun`). -/
 theorem condExp_ae_eq_of_affine_add_gaussianReal {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {P : Measure Ω} [IsProbabilityMeasure P] {X Z : Ω → ℝ} (hX : Measurable X)
+    {P : Measure Ω} {X Z : Ω → ℝ} (hX : Measurable X)
     (hZ : Measurable Z) (hind : IndepFun X Z P) {m : ℝ} {v w : ℝ≥0} (hw : w ≠ 0)
     (hXl : P.map X = gaussianReal m v) (hZl : P.map Z = gaussianReal 0 w) (c g : ℝ) :
     P[X | MeasurableSpace.comap (fun ω => c + g * X ω + Z ω) inferInstance] =ᵐ[P]
       fun ω => m + g * v / (g ^ 2 * v + w) * (c + g * X ω + Z ω - c - g * m) := by
   classical
+  have : IsProbabilityMeasure P := ⟨by
+    rw [← Set.preimage_univ (f := X), ← Measure.map_apply hX MeasurableSet.univ, hXl, measure_univ]⟩
   set s : ℝ → EuclideanSpace ℝ Unit := fun r => toLp 2 (fun _ : Unit => r) with hs
   have hsm : Measurable s :=
     (PiLp.continuous_toLp 2 _).measurable.comp (continuous_pi fun _ => continuous_id).measurable

@@ -125,18 +125,21 @@ private def Orientation.IsMaximum {V : Type*} [Fintype V] {G : SimpleGraph V} (a
 private lemma Orientation.self {V : Type*} {G : SimpleGraph V} (a : Orientation G) (u : V) : a.val u u = 0 :=
   a.nonedge u u G.irrefl
 
-private lemma Orientation.sum_level {V : Type*} [Fintype V] {G : SimpleGraph V} (a : Orientation G) :
-    ∑ u, a.level u = 0 := by
-  have h : (∑ u, ∑ v, a.val u v) = -(∑ u, ∑ v, a.val u v) := by
+private lemma skew_sum_on {V : Type*} (f : V → V → ℤ) (hf : ∀ u v, f u v = -f v u) (s : Finset V) :
+    ∑ u ∈ s, ∑ v ∈ s, f u v = 0 := by
+  have he : (∑ u ∈ s, ∑ v ∈ s, f u v) = -(∑ u ∈ s, ∑ v ∈ s, f u v) := by
     calc
-      _ = ∑ u, ∑ v, -a.val v u := by
+      _ = ∑ u ∈ s, ∑ v ∈ s, -f v u := by
         apply sum_congr rfl
         intro u _
-        exact sum_congr rfl fun v _ => a.skew u v
-      _ = -(∑ u, ∑ v, a.val v u) := by simp only [sum_neg_distrib]
+        exact sum_congr rfl fun v _ => hf u v
+      _ = -(∑ u ∈ s, ∑ v ∈ s, f v u) := by simp only [sum_neg_distrib]
       _ = _ := by congr 1; rw [sum_comm]
-  change (∑ u, ∑ v, a.val u v) = 0
   omega
+
+private lemma Orientation.sum_level {V : Type*} [Fintype V] {G : SimpleGraph V} (a : Orientation G) :
+    ∑ u, a.level u = 0 :=
+  skew_sum_on a.val a.skew univ
 
 private lemma Orientation.abs_val {V : Type*} {G : SimpleGraph V} [DecidableRel G.Adj] (a : Orientation G) (u v : V) :
     |a.val u v| = if G.Adj u v then 1 else 0 := by
@@ -195,14 +198,8 @@ private lemma energy_swap {V : Type*} [Fintype V] [DecidableEq V] (c : V → ℤ
 
 private lemma abs_spread (a b x : ℤ) (h : a - b ≤ 2) :
     |a - x| + |b - x| ≤ |a - 2 - x| + |b + 2 - x| := by
-  rcases le_total 0 (a - x) with h₁ | h₁ <;>
-    rcases le_total 0 (b - x) with h₂ | h₂ <;>
-    rcases le_total 0 (a - 2 - x) with h₃ | h₃ <;>
-    rcases le_total 0 (b + 2 - x) with h₄ | h₄ <;>
-    (first | rw [abs_of_nonneg h₁] | rw [abs_of_nonpos h₁]) <;>
-    (first | rw [abs_of_nonneg h₂] | rw [abs_of_nonpos h₂]) <;>
-    (first | rw [abs_of_nonneg h₃] | rw [abs_of_nonpos h₃]) <;>
-    (first | rw [abs_of_nonneg h₄] | rw [abs_of_nonpos h₄]) <;> omega
+  rcases abs_cases (a - x) <;> rcases abs_cases (b - x) <;>
+    rcases abs_cases (a - 2 - x) <;> rcases abs_cases (b + 2 - x) <;> omega
 
 private lemma sum_two {V : Type*} [Fintype V] [DecidableEq V] (f : V → ℤ) {u v : V} (hne : u ≠ v) :
     ∑ x, f x = f u + f v + ∑ x ∈ (univ.erase u).erase v, f x := by
@@ -243,10 +240,7 @@ private lemma energy_two_strict {V : Type*} [Fintype V] (c d : V → ℤ) {u v :
   classical
   rw [energy_split c hne, energy_split d hne, hu, hv]
   have hpair : |c u - c v| < |c u - 2 - (c v + 2)| := by
-    rw [abs_of_nonpos (show c u - 2 - (c v + 2) ≤ 0 by omega)]
-    rcases le_total 0 (c u - c v) with hh | hh
-    · rw [abs_of_nonneg hh]; omega
-    · rw [abs_of_nonpos hh]; omega
+    rcases abs_cases (c u - c v) <;> rcases abs_cases (c u - 2 - (c v + 2)) <;> omega
   have hsum : (∑ x ∈ (univ.erase u).erase v, (|c u - c x| + |c v - c x|)) ≤
       ∑ x ∈ (univ.erase u).erase v, (|c u - 2 - d x| + |c v + 2 - d x|) := by
     apply sum_le_sum
@@ -321,22 +315,21 @@ private lemma Orientation.IsMaximum.flip_equal {V : Type*} [Fintype V] [Decidabl
 private def rankSign {n : ℕ} (i j : Fin n) : ℤ :=
   if i < j then 1 else if j < i then -1 else 0
 
-private lemma rankSign_skew {n : ℕ} (i j : Fin n) : rankSign i j = -rankSign j i := by
+/-- The rank sign of two positions `i` and `j` is the indicator of `i < j` minus that of `j < i`. -/
+private lemma rankSign_eq {n : ℕ} (i j : Fin n) :
+    rankSign i j = (if i < j then 1 else 0) - (if j < i then 1 else 0) := by
   rcases lt_trichotomy i j with h | rfl | h
   · simp [rankSign, h, not_lt_of_ge h.le]
   · simp [rankSign]
   · simp [rankSign, h, not_lt_of_ge h.le]
 
+private lemma rankSign_skew {n : ℕ} (i j : Fin n) : rankSign i j = -rankSign j i := by
+  rw [rankSign_eq, rankSign_eq j i, neg_sub]
+
 open Classical in
 private lemma rankSign_sum {n : ℕ} (i : Fin n) : ∑ j, rankSign i j = (n : ℤ) - 1 - 2 * i := by
   classical
-  have hh (j : Fin n) : rankSign i j =
-      (if i < j then 1 else 0) - (if j < i then 1 else 0) := by
-    rcases lt_trichotomy i j with h | rfl | h
-    · simp [rankSign, h, not_lt_of_ge h.le]
-    · simp [rankSign]
-    · simp [rankSign, h, not_lt_of_ge h.le]
-  simp_rw [hh, sum_sub_distrib]
+  simp_rw [rankSign_eq, sum_sub_distrib]
   rw [sum_boole, sum_boole]
   have h₁ : (univ.filter fun j => i < j) = Ioi i := by ext j; simp
   have h₂ : (univ.filter fun j => j < i) = Iio i := by ext j; simp
@@ -796,26 +789,18 @@ private lemma Orientation.IsMaximum.neg {V : Type*} [Fintype V] {G : SimpleGraph
   rw [he]
   exact ha b
 
-private lemma Orientation.exists_negative {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
-    (a : Orientation G) {u : V}
-    (h : a.level u ≠ G.degree u) : ∃ v, G.Adj u v ∧ a.val u v = -1 := by
-  by_contra hn
-  have he : a.level u = G.degree u := by
-    rw [a.level_neighbor_sum]
-    have hh : ∀ v ∈ G.neighborFinset u, a.val u v = 1 := by
-      intro v hv
-      have hv' := (G.mem_neighborFinset _ _).mp hv
-      exact (a.edge u v hv').resolve_right (fun he => hn ⟨v, hv', he⟩)
-    rw [sum_congr rfl hh]
-    simp [G.card_neighborFinset_eq_degree]
-  exact h he
-
 private lemma Orientation.saturated_of_edges {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     (a : Orientation G) {u : V}
     (h : ∀ v, G.Adj u v → a.val u v = 1) : a.level u = G.degree u := by
   rw [a.level_neighbor_sum]
   rw [sum_congr rfl (fun v hv => h v ((G.mem_neighborFinset _ _).mp hv))]
   simp [G.card_neighborFinset_eq_degree]
+
+private lemma Orientation.exists_negative {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    (a : Orientation G) {u : V}
+    (h : a.level u ≠ G.degree u) : ∃ v, G.Adj u v ∧ a.val u v = -1 := by
+  by_contra! hn
+  exact h (a.saturated_of_edges fun v hv => (a.edge u v hv).resolve_right (hn v hv))
 
 private lemma Orientation.single_incoming {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     (a : Orientation G) {u v : V}
@@ -873,34 +858,21 @@ private lemma positive_mixed_configuration {V : Type*} [Fintype V] {G : SimpleGr
     G.Adj h g ∧ a.val h g = -1 ∧ a.level h = (G.degree h : ℤ) - 2 ∧
       a.level g = G.degree g ∧ G.degree h ≤ G.degree g := by
   classical
+  have hout {u w : V} (hu : 0 < a.level u) (hw : G.Adj u w) :
+      a.val u w = 1 ∨ a.level u + 2 ≤ a.level w ∧ (w = h ∨ w = g) :=
+    (ha.edge_gap hw).imp And.left fun he =>
+      ⟨he.2, (hubs w).mp (by have := (a.level_bounds w).2; omega)⟩
   obtain ⟨v, hv, hval⟩ := a.exists_negative hmixed
-  have hvgap : a.level h + 2 ≤ a.level v := by
-    have hh : a.val v h = 1 := by have := a.skew h v; omega
-    have := ha.gap hh
-    omega
-  have hvhub : 3 ≤ G.degree v := by have := (a.level_bounds v).2; omega
-  have hvg : v = g := ((hubs v).mp hvhub).resolve_left hv.ne.symm
+  obtain ⟨hvgap, hvhub⟩ := (hout hpos hv).resolve_left (by omega)
+  have hvg : v = g := hvhub.resolve_left hv.ne.symm
   subst v
-  have hothers : ∀ w, G.Adj h w → w ≠ g → a.val h w = 1 := by
-    intro w hw hwg
-    rcases a.edge h w hw with he | he
-    · exact he
-    · have hh : a.val w h = 1 := by have := a.skew h w; omega
-      have hgap := ha.gap hh
-      have hwdeg : 3 ≤ G.degree w := by have := (a.level_bounds w).2; omega
-      exact ((hubs w).mp hwdeg).elim (fun he => (hw.ne.symm he).elim) (fun he => (hwg he).elim)
-  have hhlev := a.single_incoming hv hval hothers
+  have hhlev := a.single_incoming hv hval fun w hw hwg =>
+    (hout hpos hw).resolve_right fun he => he.2.elim hw.ne.symm hwg
   have hglev : a.level g = G.degree g := by
-    apply a.saturated_of_edges
-    intro w hw
-    rcases a.edge g w hw with he | he
-    · exact he
-    · have hh : a.val w g = 1 := by have := a.skew g w; omega
-      have hgap := ha.gap hh
-      have hwdeg : 3 ≤ G.degree w := by have := (a.level_bounds w).2; omega
-      rcases (hubs w).mp hwdeg with heq | heq
-      · subst w; omega
-      · exact (hw.ne.symm heq).elim
+    refine a.saturated_of_edges fun w hw => (hout (by omega) hw).resolve_right ?_
+    rintro ⟨hgap, rfl | rfl⟩
+    · omega
+    · exact hw.ne rfl
   exact ⟨hv, hval, hhlev, hglev, by omega⟩
 
 private def edgeSide {V : Type*} (G : SimpleGraph V) (h g : V) : Set V :=
@@ -1032,40 +1004,17 @@ private lemma small_cross {x y : ℤ} (hx : smallLevel x) (hy : smallLevel y) :
 
 private lemma small_own_gain {D x : ℤ} (hD : 3 ≤ D) (hx : smallLevel x) :
     |D - x| - |D - 2 - x| ≥ -x := by
-  rcases hx with rfl | rfl | rfl | rfl <;>
-    rcases le_total 0 (D - 2 - (2 : ℤ)) with hh | hh <;>
-    simp only [abs_of_nonneg (by omega : 0 ≤ D - -2),
-      abs_of_nonneg (by omega : 0 ≤ D - 2 - -2),
-      abs_of_nonneg (by omega : 0 ≤ D - -1),
-      abs_of_nonneg (by omega : 0 ≤ D - 2 - -1),
-      abs_of_nonneg (by omega : 0 ≤ D - 1),
-      abs_of_nonneg (by omega : 0 ≤ D - 2 - 1),
-      abs_of_nonneg (by omega : 0 ≤ D - 2)] <;>
-    first | omega | (rw [abs_of_nonneg hh]; omega) | (rw [abs_of_nonpos hh]; omega)
+  unfold smallLevel at hx
+  rcases abs_cases (D - x) <;> rcases abs_cases (D - 2 - x) <;> omega
 
-private lemma small_other_gain {D x : ℤ} (hD : 3 ≤ D) (hx : smallLevel x) :
+private lemma small_other_gain {D x : ℤ} (hD : 3 ≤ D) :
     |-D - x| - |D - 2 - x| ≥ x + 2 - |x| := by
-  have hneg : -D - x ≤ 0 := by rcases hx with rfl | rfl | rfl | rfl <;> omega
-  rw [abs_of_nonpos hneg]
-  rcases hx with rfl | rfl | rfl | rfl
-  · rw [abs_of_nonneg (by omega : 0 ≤ D - 2 - -2)]
-    norm_num
-  · rw [abs_of_nonneg (by omega : 0 ≤ D - 2 - -1)]
-    norm_num
-    omega
-  · rw [abs_of_nonneg (by omega : 0 ≤ D - 2 - 1)]
-    norm_num
-    omega
-  · rcases le_total 0 (D - 2 - 2) with hh | hh
-    · rw [abs_of_nonneg hh]; norm_num; omega
-    · rw [abs_of_nonpos hh]; norm_num; omega
+  rcases abs_cases (-D - x) <;> rcases abs_cases (D - 2 - x) <;> rcases abs_cases x <;> omega
 
 private lemma small_large_gain {E x : ℤ} (hE : 3 ≤ E) (hx : smallLevel x) :
     |E + x| - |E - x| = 2 * x := by
-  have h₁ : 0 ≤ E + x := by rcases hx with rfl | rfl | rfl | rfl <;> omega
-  have h₂ : 0 ≤ E - x := by rcases hx with rfl | rfl | rfl | rfl <;> omega
-  rw [abs_of_nonneg h₁, abs_of_nonneg h₂]
-  ring
+  unfold smallLevel at hx
+  rcases abs_cases (E + x) <;> rcases abs_cases (E - x) <;> omega
 
 private lemma signs_sum_nonpos {V : Type*} (c : V → ℤ) (s : Finset V)
     (hc : ∀ x ∈ s, smallLevel (c x))
@@ -1140,43 +1089,25 @@ private lemma energy_side_strict {V : Type*} [Fintype V] (c d : V → ℤ) (s t 
     rw [dg, cg, (hs x hx).2, sub_neg_eq_add]
     exact small_large_gain (by omega) (hs x hx).1
   have hother : 0 ≤ ∑ x ∈ t, (|d h - d x| - |c h - c x|) := by
-    have hh := sum_le_sum (s := t) (fun x hx => small_other_gain hD (ht x hx).1)
     have he : (∑ x ∈ t, (c x + 2 - |c x|)) = 0 := by
       simp only [sum_sub_distrib, sum_add_distrib] at hbt ⊢
       omega
-    rw [he] at hh
-    have heq : (∑ x ∈ t, (|d h - d x| - |c h - c x|)) =
-        ∑ x ∈ t, (|-D - c x| - |D - 2 - c x|) := by
-      apply sum_congr rfl
-      intro x hx
-      rw [dh, ch, (ht x hx).2]
-    rw [heq]
-    exact hh
-  have hrest : (∑ x ∈ t, |d g - d x|) = ∑ x ∈ t, |c g - c x| := by
-    apply sum_congr rfl
+    rw [← he]
+    apply sum_le_sum
     intro x hx
-    rw [dg, cg, (ht x hx).2]
-  have haa : (∑ x ∈ s, ∑ y ∈ s, |d x - d y|) = ∑ x ∈ s, ∑ y ∈ s, |c x - c y| := by
-    apply sum_congr rfl
-    intro x hx
-    apply sum_congr rfl
-    intro y hy
-    rw [(hs x hx).2, (hs y hy).2, neg_sub_neg, abs_sub_comm]
-  have hbb : (∑ x ∈ t, ∑ y ∈ t, |d x - d y|) = ∑ x ∈ t, ∑ y ∈ t, |c x - c y| := by
-    apply sum_congr rfl
-    intro x hx
-    apply sum_congr rfl
-    intro y hy
-    rw [(ht x hx).2, (ht y hy).2]
-  have hab : (∑ x ∈ s, ∑ y ∈ t, |c x - c y|) ≤ ∑ x ∈ s, ∑ y ∈ t, |d x - d y| := by
-    have hh := cross_sum_nonneg c s t (fun x hx => (hs x hx).1)
-      (fun x hx => (ht x hx).1) hbs hbt
-    convert hh using 1
-    apply sum_congr rfl
-    intro x hx
-    apply sum_congr rfl
-    intro y hy
-    rw [(hs x hx).2, (ht y hy).2, sub_eq_add_neg, ← neg_add, abs_neg]
+    rw [dh, ch, (ht x hx).2]
+    exact small_other_gain hD
+  have hrest : (∑ x ∈ t, |d g - d x|) = ∑ x ∈ t, |c g - c x| :=
+    sum_congr rfl fun x hx => by rw [dg, cg, (ht x hx).2]
+  have haa : (∑ x ∈ s, ∑ y ∈ s, |d x - d y|) = ∑ x ∈ s, ∑ y ∈ s, |c x - c y| :=
+    sum_congr rfl fun x hx => sum_congr rfl fun y hy => by
+      rw [(hs x hx).2, (hs y hy).2, neg_sub_neg, abs_sub_comm]
+  have hbb : (∑ x ∈ t, ∑ y ∈ t, |d x - d y|) = ∑ x ∈ t, ∑ y ∈ t, |c x - c y| :=
+    sum_congr rfl fun x hx => sum_congr rfl fun y hy => by rw [(ht x hx).2, (ht y hy).2]
+  have hab : (∑ x ∈ s, ∑ y ∈ t, |c x - c y|) ≤ ∑ x ∈ s, ∑ y ∈ t, |d x - d y| :=
+    (cross_sum_nonneg c s t (fun x hx => (hs x hx).1) (fun x hx => (ht x hx).1) hbs hbt).trans_eq
+      (sum_congr rfl fun x hx => sum_congr rfl fun y hy => by
+        rw [(hs x hx).2, (ht y hy).2, sub_eq_add_neg, ← neg_add, abs_neg])
   have hpair : |d h - d g| - |c h - c g| = 2 * D - 2 := by
     rw [dh, dg, ch, cg, abs_of_nonpos (by omega), abs_of_nonpos (by omega)]
     ring
@@ -1219,18 +1150,6 @@ private lemma edgeSide_complement {V : Type*} {G : SimpleGraph V} (ht : G.IsTree
             exact hu.trans hedel.reachable
     obtain ⟨p⟩ := ht.connected h x
     exact (reach_split (Or.inl (edgeSide_left G h g)) p).resolve_left hx
-
-private lemma skew_sum_on {V : Type*} (f : V → V → ℤ) (hf : ∀ u v, f u v = -f v u) (s : Finset V) :
-    ∑ u ∈ s, ∑ v ∈ s, f u v = 0 := by
-  have he : (∑ u ∈ s, ∑ v ∈ s, f u v) = -(∑ u ∈ s, ∑ v ∈ s, f u v) := by
-    calc
-      _ = ∑ u ∈ s, ∑ v ∈ s, -f v u := by
-        apply sum_congr rfl
-        intro u _
-        exact sum_congr rfl fun v _ => hf u v
-      _ = -(∑ u ∈ s, ∑ v ∈ s, f v u) := by simp only [sum_neg_distrib]
-      _ = _ := by congr 1; rw [sum_comm]
-  omega
 
 private lemma side_level_sum {V : Type*} [Fintype V] {G : SimpleGraph V}
     (a : Orientation G) (ht : G.IsAcyclic) {h g : V} (hhg : G.Adj h g)
@@ -1332,6 +1251,33 @@ private lemma side_partitions {V : Type*} [Fintype V] [DecidableEq V] {G : Simpl
     ← add_sum_erase _ _ hh, ← add_sum_erase _ _ hg]
   ring
 
+/-- Let `a` be a maximum orientation of a tree in which `h` and `g` are adjacent and are exactly
+the vertices of degree at least three, and let the level of `h` be its degree minus one plus the
+value of `a` on `(h, g)`. Let `s` be the set of vertices other than `h` that stay connected to `h`
+when the edge `hg` is deleted. Then every vertex of `s` has level `±1` or `±2`, and the absolute
+value of its level is its degree. The levels over `s` sum to one minus the degree of `h`, which is
+also the sum over `s` of each absolute level minus two. -/
+private lemma side_levels {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] {a : Orientation G} (ha : a.IsMaximum) (ht : G.IsTree)
+    {h g : V} (hadj : G.Adj h g) (hubs : ∀ x, 3 ≤ G.degree x ↔ x = h ∨ x = g)
+    [DecidablePred (· ∈ edgeSide G h g)] (hlev : a.level h = (G.degree h : ℤ) - 1 + a.val h g)
+    {s : Finset V} (hs : s = (univ.filter (· ∈ edgeSide G h g)).erase h) :
+    (∀ x ∈ s, smallLevel (a.level x) ∧ |a.level x| = G.degree x) ∧
+      (∑ x ∈ s, a.level x) = 1 - (G.degree h : ℤ) ∧
+      (∑ x ∈ s, a.level x) = ∑ x ∈ s, (|a.level x| - 2) := by
+  have hlow : ∀ x ∈ s, smallLevel (a.level x) ∧ |a.level x| = G.degree x := by
+    intro x hx
+    obtain ⟨hxh, hxs⟩ := mem_erase.mp (hs ▸ hx)
+    have hxg : x ≠ g := fun he => edgeSide_right ht.isAcyclic hadj (he ▸ (mem_filter.mp hxs).2)
+    have hh := low_levels ha ht hadj hubs hxh hxg
+    exact ⟨by unfold smallLevel; tauto, hh.2⟩
+  have hsum := side_level_sum a ht.isAcyclic hadj
+  have hbal := side_excess ht hadj
+  rw [← add_sum_erase _ _ (mem_filter.mpr ⟨mem_univ h, edgeSide_left G h g⟩), ← hs] at hsum
+  rw [side_decompose (fun x => (G.degree x : ℤ) - 2), ← hs] at hbal
+  rw [sum_congr rfl fun x hx => congrArg (· - 2) (hlow x hx).2]
+  exact ⟨hlow, by omega, by omega⟩
+
 private lemma positive_hub_saturated {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {a : Orientation G} (ha : a.IsMaximum) (ht : G.IsTree)
     {h g : V} (hubs : ∀ x, 3 ≤ G.degree x ↔ x = h ∨ x = g)
@@ -1344,51 +1290,9 @@ private lemma positive_hub_saturated {V : Type*} [Fintype V] {G : SimpleGraph V}
   let b := a.flipSide h g
   have hdegree : (3 : ℤ) ≤ G.degree h := by
     exact_mod_cast (hubs h).mpr (Or.inl rfl)
-  have hsumS : (∑ x ∈ s, a.level x) = 1 - (G.degree h : ℤ) := by
-    have hh := side_level_sum a ht.isAcyclic hadj
-    have he := add_sum_erase (a := h) (univ.filter (· ∈ edgeSide G h g)) a.level
-      (by simp [edgeSide_left G h g])
-    rw [hval] at hh
-    change a.level h + ∑ x ∈ s, a.level x = _ at he
-    omega
-  have hsumT : (∑ x ∈ t, a.level x) = 1 - (G.degree g : ℤ) := by
-    have hh := side_level_sum a ht.isAcyclic hadj.symm
-    have he := add_sum_erase (a := g) (univ.filter (· ∈ edgeSide G g h)) a.level
-      (by simp [edgeSide_left G g h])
-    have hv : a.val g h = 1 := by have := a.skew h g; omega
-    rw [hv] at hh
-    change a.level g + ∑ x ∈ t, a.level x = _ at he
-    omega
-  have hlowS : ∀ x ∈ s, smallLevel (a.level x) ∧ |a.level x| = G.degree x := by
-    intro x hx
-    have hxh := (mem_erase.mp hx).1
-    have hxs := (mem_filter.mp (mem_erase.mp hx).2).2
-    have hxg : x ≠ g := fun he => edgeSide_right ht.isAcyclic hadj (he ▸ hxs)
-    have hh := low_levels ha ht hadj hubs hxh hxg
-    exact ⟨by rcases hh.1 with he | he | he | he <;> simp [smallLevel, he], hh.2⟩
-  have hlowT : ∀ x ∈ t, smallLevel (a.level x) ∧ |a.level x| = G.degree x := by
-    intro x hx
-    have hxg := (mem_erase.mp hx).1
-    have hxs := (mem_filter.mp (mem_erase.mp hx).2).2
-    have hxh : x ≠ h := fun he => edgeSide_right ht.isAcyclic hadj.symm (he ▸ hxs)
-    have hh := low_levels ha ht hadj hubs hxh hxg
-    exact ⟨by rcases hh.1 with he | he | he | he <;> simp [smallLevel, he], hh.2⟩
-  have hbalS : (∑ x ∈ s, a.level x) = ∑ x ∈ s, (|a.level x| - 2) := by
-    have hh := side_excess ht hadj
-    rw [side_decompose (fun x => (G.degree x : ℤ) - 2)] at hh
-    have he : (∑ x ∈ s, (|a.level x| - 2)) = ∑ x ∈ s, ((G.degree x : ℤ) - 2) := by
-      exact sum_congr rfl fun x hx => congrArg (· - 2) (hlowS x hx).2
-    rw [he, hsumS]
-    change (G.degree h : ℤ) - 2 + ∑ x ∈ s, ((G.degree x : ℤ) - 2) = -1 at hh
-    omega
-  have hbalT : (∑ x ∈ t, a.level x) = ∑ x ∈ t, (|a.level x| - 2) := by
-    have hh := side_excess ht hadj.symm
-    rw [side_decompose (fun x => (G.degree x : ℤ) - 2)] at hh
-    have he : (∑ x ∈ t, (|a.level x| - 2)) = ∑ x ∈ t, ((G.degree x : ℤ) - 2) := by
-      exact sum_congr rfl fun x hx => congrArg (· - 2) (hlowT x hx).2
-    rw [he, hsumT]
-    change (G.degree g : ℤ) - 2 + ∑ x ∈ t, ((G.degree x : ℤ) - 2) = -1 at hh
-    omega
+  obtain ⟨hlowS, hsumS, hbalS⟩ := side_levels (s := s) ha ht hadj hubs (by omega) rfl
+  obtain ⟨hlowT, hsumT, hbalT⟩ := side_levels (s := t) ha ht hadj.symm
+    (fun x => (hubs x).trans or_comm) (by have := a.skew h g; omega) rfl
   have hbh : b.level h = -(G.degree h : ℤ) := by
     rw [Orientation.flipSide_in a ht.isAcyclic hadj (edgeSide_left G h g)]
     simp [hlh, hval]
@@ -1431,12 +1335,7 @@ private lemma ofArrangement_level {V : Type*} [Fintype V] {n : ℕ} (G : SimpleG
   have he (v : V) : (ofArrangement G π).val u v =
       (if G.Adj u v ∧ π u < π v then 1 else 0) -
         (if G.Adj u v ∧ π v < π u then 1 else 0) := by
-    by_cases ha : G.Adj u v
-    · rcases lt_trichotomy (π u) (π v) with hh | hh | hh
-      · simp [ofArrangement, rankSign, ha, hh, not_lt_of_ge hh.le]
-      · simp [ofArrangement, rankSign, ha, hh]
-      · simp [ofArrangement, rankSign, ha, hh, not_lt_of_ge hh.le]
-    · simp [ofArrangement, ha]
+    by_cases ha : G.Adj u v <;> simp [ofArrangement, rankSign_eq, ha]
   unfold Orientation.level linearArrangementLevel
   simp_rw [he, sum_sub_distrib, sum_boole]
 

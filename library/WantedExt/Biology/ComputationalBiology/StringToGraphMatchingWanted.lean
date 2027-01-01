@@ -12,7 +12,9 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.CookLevin
 public import Domains.Biology.ComputationalBiology.StringToGraphMatching
+public import Domains.Biology.ComputationalBiology.StringToGraphMatchingBinaryCompatibilityHardness
 public import Mathlib.Computability.Partrec
+public import Domains.Biology.ComputationalBiology.StringToGraphMatchingUnitCompatibilityDecMemNP
 
 /-!
 # Complexity of string-to-graph compatibility matching
@@ -27,10 +29,13 @@ one, and `compatibilityDec Bool` the compatible instances over the binary alphab
 
 ## Statements
 
-* `unitCompatibilityDec_mem_NP`, `polyManyOneRed_satDec_unitCompatibilityDec` (Theorem 1):
-  compatibility with labels of length one is in NP, and SAT reduces to it in polynomial time.
-* `binaryCompatibilityDec_mem_NP`, `polyManyOneRed_satDec_binaryCompatibilityDec`
-  (Theorem 2): the same over a binary alphabet.
+* `binaryCompatibilityDec_mem_NP` (Theorem 2): compatibility over a binary alphabet is in NP.
+  The reduction from SAT is proved in
+  `Domains.Biology.ComputationalBiology.StringToGraphMatchingBinaryCompatibilityHardness`.
+* For labels of length one (Theorem 1), membership `unitCompatibilityDec_mem_NP` is proved in
+  `Domains.Biology.ComputationalBiology.StringToGraphMatchingUnitCompatibilityDecMemNP` and hardness
+  `polyManyOneRed_satDec_unitCompatibilityDec` in
+  `Domains.Biology.ComputationalBiology.StringToGraphMatchingHardness`.
 * `np_subset_p_of_unitRestrictedMatchingAlgorithm` (Theorem 3): for labels of length one,
   a polynomial-time algorithm that returns a restricted approximate matching whenever one exists
   puts NP inside P. The binary-alphabet case is proved in
@@ -59,26 +64,6 @@ open Domains.Biology.ComputationalBiology.StringToGraphMatching
 open MetaMathlibExt.BitstringEncoding (bitEncode)
 open MetaMathlibExt.ComplexityTheory (IsPolyTime)
 
-/-- **Compatibility with labels of length one is in NP** (Theorem 1, membership). The decision
-problem `unitCompatibilityDec`, which accepts the bitstrings that decode to an encoded instance
-`(N, E, ℓ, s)` over `ℕ` with labels of length one, well formed and with a path compatible with
-`s`, belongs to `Cslib.Complexity.NP`.
-
-Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate
-matching", arXiv:2001.01961 (2020), Section 3.1, Theorem 1. -/
-public theorem_wanted unitCompatibilityDec_mem_NP :
-    unitCompatibilityDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to compatibility with labels of length one** (Theorem 1, hardness). There is a
-polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) from SAT
-(`Cslib.CookLevin.satDec`) to `unitCompatibilityDec`.
-
-Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate
-matching", arXiv:2001.01961 (2020), Section 3.1, Lemma 1 and
-Theorem 1 (by reduction from h-Path). -/
-public theorem_wanted polyManyOneRed_satDec_unitCompatibilityDec :
-    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec unitCompatibilityDec
-
 /-- **Binary compatibility is in NP** (Theorem 2, membership). The decision problem
 `compatibilityDec Bool`, which accepts the bitstrings that decode to a well-formed encoded
 instance over the binary alphabet `Bool` with a path compatible with its query, belongs to
@@ -88,48 +73,5 @@ Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph 
 matching", arXiv:2001.01961 (2020), Section 3.2, Theorem 2. -/
 public theorem_wanted binaryCompatibilityDec_mem_NP :
     compatibilityDec Bool ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to binary compatibility** (Theorem 2, hardness). There is a polynomial-time
-many-one reduction (`Cslib.Complexity.PolyManyOneRed`) from SAT (`Cslib.CookLevin.satDec`) to
-`compatibilityDec Bool`.
-
-Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate
-matching", arXiv:2001.01961 (2020), Section 3.2, Lemma 2 and
-Theorem 2 (by reduction from h-Path). -/
-public theorem_wanted polyManyOneRed_satDec_binaryCompatibilityDec :
-    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec (compatibilityDec Bool)
-
-/-- **Restricted matching is not approximable with labels of length one unless P = NP** (Theorem 3).
-Let `A` be a polynomial-time computable map (`IsPolyTime`) from encoded instances over `ℕ` to lists
-of numbers such that, on every compatible encoded instance `i` with labels of length one, `A i`
-lists the vertices of a restricted approximate matching of the query of `i`, requiring some number
-of edit operations. Then `Cslib.Complexity.NP ⊆ Cslib.Complexity.P`. An approximation algorithm for
-String to Graph Restricted Approximate Matching with any factor returns such a matching whenever one
-exists.
-
-Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate
-matching", arXiv:2001.01961 (2020), Section 3.2, Theorem 3. -/
-public theorem_wanted np_subset_p_of_unitRestrictedMatchingAlgorithm
-    (A : CompatibilityInstance ℕ → List ℕ) (hA : IsPolyTime A)
-    (hfeas : ∀ i : CompatibilityInstance ℕ, HasUnitLabels i → IsCompatibleInstance i →
-      ∃ p : List (Fin i.1), A i = p.map Fin.val ∧
-        ∃ k, IsRestrictedApproxMatching (instanceGraph i) (instanceLabel i) i.2.2.2 p k) :
-    Cslib.Complexity.NP ⊆ Cslib.Complexity.P
-
-open Classical in
-/-- **Compatibility with labels of length one is fixed-parameter tractable** (Theorem 6). There
-are a computable function `f : ℕ → ℕ` and a polynomial-time computable function `A`
-(`IsPolyTime`) from pairs of bitstrings to booleans such that, for every encoded instance `i`
-over `ℕ` with labels of length one and query `s`,
-`A (bitEncode i, List.replicate (f |s|) true)` decides whether `i` is compatible. This is the
-padded form of fixed-parameter time of `FPTTime` with parameter `|s|`; the explicit running time
-`2^{O(|s|)} O(|s|^{|s|+1} |V|² log |V|)` of the color-coding algorithm is not recorded.
-
-Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate
-matching", arXiv:2001.01961 (2020), Section 5, Theorem 6. -/
-public theorem_wanted unitCompatibility_fpt :
-    ∃ f : ℕ → ℕ, Computable f ∧ ∃ A : List Bool × List Bool → Bool, IsPolyTime A ∧
-      ∀ i : CompatibilityInstance ℕ, HasUnitLabels i →
-        A (bitEncode i, List.replicate (f i.2.2.2.length) true) = decide (IsCompatibleInstance i)
 
 end WantedExt.Biology.ComputationalBiology.StringToGraphMatchingWanted

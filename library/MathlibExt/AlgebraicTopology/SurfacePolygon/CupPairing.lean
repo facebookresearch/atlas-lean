@@ -59,15 +59,24 @@ private lemma totalCup (u v : Cocycles g) :
   exact Finset.sum_congr rfl fun j _ => blockCup g u v j
 
 /-- **Integral cup product on one-dimensional classes of the orientable surface polygon.**
-For the coned commutator polygon of genus $g\geq1$, two integral degree-one cocycles give a
+For the coned commutator polygon of genus $g$, two integral degree-one cocycles give a
 degree-two class by multiplying their values on the front and back edges of each ordered
 triangle, respectively. This class depends only on the two degree-one cohomology classes.
+No positivity assumption on $g$ is needed: for $g=0$ the model has no triangles and the
+degree-two group is trivial. The cited closed-surface cup product is the special case
+$g\geq1$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, Example 3.7, pp. 207–208. -/
+online edition, §3.2, Example 3.7, pp. 207–208 (the case $g\geq1$). -/
 def cup (a b : HOne g) : HTwo g :=
   Quotient.liftOn₂' a b (fun u v : Cocycles g => classTwo g (triangleCup g u.val v.val)) (by
     intro u v u' v' hu hv
+    rcases Nat.eq_zero_or_pos g with hg | hg
+    · -- Genus `0`: there are no triangles, so the two classes agree.
+      congr 1
+      funext t
+      exact absurd t.1.isLt (by omega)
+    have : NeZero g := ⟨hg.ne'⟩
     have eu : classOne g u = classOne g u' := Quotient.sound' hu
     have ev : classOne g v = classOne g v' := Quotient.sound' hv
     apply (orientationCoordinate g).injective
@@ -75,6 +84,7 @@ def cup (a b : HOne g) : HTwo g :=
       (congrArg₂ (fun p q : HOne g => determinant g (firstCoordinate g p) (firstCoordinate g q))
         eu ev).trans (totalCup g u' v').symm)
 
+omit [NeZero g] in
 lemma cup_class (u v : Cocycles g) :
     cup g (classOne g u) (classOne g v) = classTwo g (triangleCup g u.val v.val) := by rfl
 

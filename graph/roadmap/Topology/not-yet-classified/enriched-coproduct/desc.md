@@ -1,3 +1,3 @@
 # Desc
 
-The original coproduct descends every whole marked family of summand maps.
+The original coproduct of a `u`-small family descends every whole marked family of summand maps.

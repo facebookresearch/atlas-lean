@@ -9,6 +9,7 @@ $$Y=a_0+a_1x+\cdots+a_nx^n.$$
 ## Depends on
 
 - [Partially and fully retroactive data structures](partially-and-fully-retroactive-data-structures.md)
+- [Replaying retroactive update histories](replaying-retroactive-update-histories.md)
 
 ## Proof depends on
 

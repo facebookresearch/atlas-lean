@@ -1,14 +1,14 @@
 # Density criterion for the ranking of evolutionary strategies
 
-Let strategies form a compact metric space with its Borel sigma-algebra. Their populations
-are finite measures whose masses on measurable sets depend smoothly on nonnegative time
-and whose total masses have a common finite bound. Suppose these measures have measurable,
-nonnegative, finite-valued densities with respect to a fixed reference measure, every
-neighbourhood of both strategies has positive population mass at every nonnegative time,
-and the reference measure is finite on some neighbourhood of the inferior strategy, a
-hypothesis added to the source's Theorem 1, which is stated for some fixed measure.
-If the inferior-to-superior density ratio tends uniformly to zero on a product of measurable
-neighbourhoods, the first strategy is better than the second.
+Let strategies form a metric space with its Borel sigma-algebra, and let their populations be
+measures indexed by nonnegative time (no compactness, finite total mass, smoothness, or uniform
+total-mass bound is required). Suppose these measures have measurable, nonnegative, finite-valued
+densities with respect to a fixed reference measure, every neighbourhood of both strategies has
+positive population mass at every nonnegative time, and the reference measure is finite on some
+neighbourhood of the inferior strategy (a local-finiteness hypothesis added to the source's
+Theorem 1, which is stated for some fixed measure). If the inferior-to-superior density ratio
+tends uniformly to zero on a product of measurable neighbourhoods, the first strategy is better
+than the second.
 
 Density and mass ratios use nonnegative extended-real division: a positive numerator over
 zero is infinite, and zero over zero is zero. On positive finite denominators this agrees

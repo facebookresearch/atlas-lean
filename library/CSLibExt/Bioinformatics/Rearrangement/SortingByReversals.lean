@@ -126,7 +126,7 @@ theorem gapCount_reverse (l : List Int) : gapCount l.reverse = gapCount l := by
       have h0 : gapCount [a] = 0 := rfl
       omega
 
-theorem pi_split (pi : List Int) (i j : Nat) (hij : i ≤ j) (_hj : j < pi.length) :
+theorem pi_split (pi : List Int) (i j : Nat) (hij : i ≤ j) :
     pi.take i ++ (pi.drop i).take (j + 1 - i) ++ pi.drop (j + 1) = pi := by
   have h3 : (pi.drop i).drop (j + 1 - i) = pi.drop (j + 1) := by
     rw [List.drop_drop]
@@ -166,7 +166,7 @@ theorem frame_eq (n : Nat) (pi : List Int) (i j : Nat) (hij : i ≤ j) (hj : j <
     (0 :: pi ++ [Int.ofNat (n + 1)])
       = (([0] ++ pi.take i) ++ (pi.drop i).take (j + 1 - i))
         ++ (pi.drop (j + 1) ++ [Int.ofNat (n + 1)]) := by
-  have hpi := pi_split pi i j hij hj
+  have hpi := pi_split pi i j hij
   conv => lhs; rw [← hpi]
   have h0 : ∀ X : List Int, (0 :: X) = [0] ++ X := fun X => rfl
   conv => lhs; rw [h0]
@@ -288,7 +288,7 @@ theorem revBlock_perm (pi : List Int) (i j : Nat) (hij : i ≤ j) (hj : j < pi.l
     revBlock pi i j ~ pi := by
   have hpi : pi.take i ++ ((pi.drop i).take (j + 1 - i) ++ pi.drop (j + 1)) = pi := by
     rw [← List.append_assoc]
-    exact pi_split pi i j hij hj
+    exact pi_split pi i j hij
   have hmid : ((pi.drop i).take (j + 1 - i)).reverse ++ pi.drop (j + 1)
       ~ (pi.drop i).take (j + 1 - i) ++ pi.drop (j + 1) :=
     List.Perm.append (List.reverse_perm _) List.Perm.rfl
@@ -925,110 +925,36 @@ Cf. the signed directed correspondence of Shamir-Peer Lecture 11 signed setting.
 theorem between_gap (p q : Int) (hp : 1 ≤ p.natAbs) (hq : 1 ≤ q.natAbs)
     (hne : p.natAbs ≠ q.natAbs) :
     isGap (dblLast p) (dblFirst q) = isDirGap p q := by
-  by_cases hp0 : 0 ≤ p <;> by_cases hq0 : 0 ≤ q
-  · rw [dblLast_of_nonneg p hp0, dblFirst_of_nonneg q hq0]
-    have hp_eq : ((p.natAbs : Nat) : Int) = p := natAbs_cast_of_nonneg p hp0
-    have hq_eq : ((q.natAbs : Nat) : Int) = q := natAbs_cast_of_nonneg q hq0
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
-  · have hqlt : q < 0 := by omega
-    rw [dblLast_of_nonneg p hp0, dblFirst_of_neg q hqlt]
-    have hp_eq : ((p.natAbs : Nat) : Int) = p := natAbs_cast_of_nonneg p hp0
-    have hq_eq : ((q.natAbs : Nat) : Int) = -q := natAbs_cast_of_neg q hqlt
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
-  · have hplt : p < 0 := by omega
-    rw [dblLast_of_neg p hplt, dblFirst_of_nonneg q hq0]
-    have hp_eq : ((p.natAbs : Nat) : Int) = -p := natAbs_cast_of_neg p hplt
-    have hq_eq : ((q.natAbs : Nat) : Int) = q := natAbs_cast_of_nonneg q hq0
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
-  · have hplt : p < 0 := by omega
-    have hqlt : q < 0 := by omega
-    rw [dblLast_of_neg p hplt, dblFirst_of_neg q hqlt]
-    have hp_eq : ((p.natAbs : Nat) : Int) = -p := natAbs_cast_of_neg p hplt
-    have hq_eq : ((q.natAbs : Nat) : Int) = -q := natAbs_cast_of_neg q hqlt
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
+  unfold isGap isDirGap dblLast dblFirst
+  refine if_congr ?_ rfl rfl
+  cases Int.lt_or_gt_of_ne (Int.natAbs_pos.mp hp) <;>
+    cases Int.lt_or_gt_of_ne (Int.natAbs_pos.mp hq) <;> omega
 
 /-- At the left sentinel the absolute gap matches the directed gap, for a nonzero entry `x`.
 Cf. the signed directed correspondence of Shamir-Peer Lecture 11 signed setting. -/
 theorem left_gap (x : Int) (hx : 1 ≤ x.natAbs) :
     isGap 0 (dblFirst x) = isDirGap 0 x := by
-  by_cases h0 : 0 ≤ x
-  · rw [dblFirst_of_nonneg x h0]
-    have hp_eq : ((x.natAbs : Nat) : Int) = x := natAbs_cast_of_nonneg x h0
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
-  · have hlt : x < 0 := by omega
-    rw [dblFirst_of_neg x hlt]
-    have hp_eq : ((x.natAbs : Nat) : Int) = -x := natAbs_cast_of_neg x hlt
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
+  unfold isGap isDirGap dblFirst
+  refine if_congr ?_ rfl rfl
+  cases Int.lt_or_gt_of_ne (Int.natAbs_pos.mp hx) <;> omega
 
 /-- At the right sentinel the absolute gap matches the directed gap, for an entry with
 `x.natAbs ≤ n`.
 Cf. the signed directed correspondence of Shamir-Peer Lecture 11 signed setting. -/
 theorem right_gap (x : Int) (n : Nat) (hxle : x.natAbs ≤ n) :
     isGap (dblLast x) (Int.ofNat (2 * n + 1)) = isDirGap x (Int.ofNat (n + 1)) := by
-  have e1 : Int.ofNat (2 * n + 1) = 2 * (((n : Nat)) : Int) + 1 := by simp
-  have e2 : Int.ofNat (n + 1) = (((n : Nat)) : Int) + 1 := by simp
-  by_cases h0 : 0 ≤ x
-  · rw [dblLast_of_nonneg x h0, e1, e2]
-    have hp_eq : ((x.natAbs : Nat) : Int) = x := natAbs_cast_of_nonneg x h0
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
-  · have hlt : x < 0 := by omega
-    rw [dblLast_of_neg x hlt, e1, e2]
-    have hp_eq : ((x.natAbs : Nat) : Int) = -x := natAbs_cast_of_neg x hlt
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
+  simp only [isGap, isDirGap, dblLast, Int.ofNat_eq_natCast]
+  refine if_congr ?_ rfl rfl
+  split <;> omega
 
 /-- Empty signed and doubled framings agree. -/
 theorem empty_gap (n : Nat) :
     isDirGap 0 (Int.ofNat (n + 1)) = isGap 0 (Int.ofNat (2 * n + 1)) := by
-  have e1 : Int.ofNat (n + 1) = (((n : Nat)) : Int) + 1 := by simp
-  have e2 : Int.ofNat (2 * n + 1) = 2 * (((n : Nat)) : Int) + 1 := by simp
-  rw [e1, e2]
-  symm
-  unfold isGap isDirGap
-  refine if_congr ?_ rfl rfl
-  rw [natAbs_eq_one_iff]
-  omega
+  exact (right_gap 0 n (Nat.zero_le n)).symm
 
 /-- Membership in the identity interval is bounded. -/
 theorem mem_Icc_bounds (n k : Nat) (h : k ∈ List.Icc 1 n) : 1 ≤ k ∧ k ≤ n := by
-  induction n generalizing k with
-  | zero =>
-    have hT0 : List.Icc 1 0 = [] := rfl
-    rw [hT0] at h
-    simp at h
-  | succ n ih =>
-    rw [Icc_one_succ, List.mem_append] at h
-    cases h with
-    | inl hmem =>
-      obtain ⟨h1, hle⟩ := ih k hmem
-      exact ⟨h1, by omega⟩
-    | inr hsing =>
-      have heq : k = n + 1 := List.mem_singleton.mp hsing
-      subst heq
-      constructor <;> omega
+  simpa [Nat.add_comm 1, Nat.lt_succ_iff] using List.mem_range'_1.mp h
 
 /-- The identity interval has no duplicates. -/
 theorem Icc_nodup (n : Nat) : (List.Icc 1 n).Nodup := by
@@ -1272,10 +1198,11 @@ theorem dbl_reverse_neg (l : List Int) (h : ∀ x ∈ l, x ≠ 0) :
       dbl_cons, List.reverse_append, ih', hneg]
 
 /-- Signed reversal corresponds to unsigned reversal of doubling: for a valid signed permutation
-(nonzero entries) and `i ≤ j < pi.length`, doubling the signed reversal of `i..j` gives the
-reversal of the block `2 * i` to `2 * j + 1` of the doubled list; cf. Lecture 11 signed setting. -/
+(nonzero entries) and `i ≤ j` (no `j < pi.length` bound is needed; Shamir and Peer's Lecture 11
+uses `j < pi.length`, and the statement without it is derived here), doubling the signed reversal
+of `i..j` gives the reversal of the block `2 * i` to `2 * j + 1` of the doubled list. -/
 theorem dbl_srevBlock (n : Nat) (pi : List Int) (i j : Nat) (h : SValid n pi)
-    (hij : i ≤ j) (_hj : j < pi.length) :
+    (hij : i ≤ j) :
     dbl (srevBlock pi i j) = revBlock (dbl pi) (2 * i) (2 * j + 1) := by
   have hmem := SValid_imp_memRange n pi h
   have hne_mid : ∀ x ∈ (pi.drop i).take (j + 1 - i), x ≠ 0 := by
@@ -1327,7 +1254,7 @@ theorem srevBlock_length (pi : List Int) (i j : Nat) (hij : i ≤ j)
 theorem srevBlock_valid (n : Nat) (pi : List Int) (i j : Nat) (h : SValid n pi)
     (hij : i ≤ j) (hj : j < pi.length) : SValid n (srevBlock pi i j) := by
   unfold SValid at h ⊢
-  have hsplit := pi_split pi i j hij hj
+  have hsplit := pi_split pi i j hij
   have hmid_map : List.map Int.natAbs
         (((pi.drop i).take (j + 1 - i)).reverse.map (fun x => -x)) =
         (List.map Int.natAbs ((pi.drop i).take (j + 1 - i))).reverse := by
@@ -1366,7 +1293,7 @@ theorem sbreaks_srevBlock_le (n : Nat) (pi : List Int) (i j : Nat) (h : SValid n
   have hvalid := srevBlock_valid n pi i j h hij hj
   have hcorr := sbreaks_eq_ubreaks_dbl_of_valid n pi h
   have hcorr2 := sbreaks_eq_ubreaks_dbl_of_valid n (srevBlock pi i j) hvalid
-  have hdbl := dbl_srevBlock n pi i j h hij hj
+  have hdbl := dbl_srevBlock n pi i j h hij
   have hlen := dbl_length pi
   have hij2 : 2 * i ≤ 2 * j + 1 := by omega
   have hj2 : 2 * j + 1 < (dbl pi).length := by
@@ -1385,7 +1312,7 @@ theorem sbreaks_le_srevBlock (n : Nat) (pi : List Int) (i j : Nat) (h : SValid n
   have hvalid := srevBlock_valid n pi i j h hij hj
   have hcorr := sbreaks_eq_ubreaks_dbl_of_valid n pi h
   have hcorr2 := sbreaks_eq_ubreaks_dbl_of_valid n (srevBlock pi i j) hvalid
-  have hdbl := dbl_srevBlock n pi i j h hij hj
+  have hdbl := dbl_srevBlock n pi i j h hij
   have hlen := dbl_length pi
   have hij2 : 2 * i ≤ 2 * j + 1 := by omega
   have hj2 : 2 * j + 1 < (dbl pi).length := by

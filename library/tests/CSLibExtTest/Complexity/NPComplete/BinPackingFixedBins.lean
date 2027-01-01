@@ -24,11 +24,11 @@ open MetaMathlibExt.Complexity.NPComplete.BinPackingFixedBins
 
 /-- BIN PACKING with two bins belongs to NP. -/
 example : binPackingFixedBinsDec 2 ∈ Cslib.Complexity.NP :=
-  binPackingFixedBins_mem_NP 2 le_rfl
+  binPackingFixedBins_mem_NP 2
 
 /-- BIN PACKING with three bins belongs to NP. -/
 example : binPackingFixedBinsDec 3 ∈ Cslib.Complexity.NP :=
-  binPackingFixedBins_mem_NP 3 (by decide)
+  binPackingFixedBins_mem_NP 3
 
 /-- Two items of size `2` fit into two bins of capacity `2`. -/
 private theorem two_twos :
@@ -48,7 +48,7 @@ example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     ∀ w : List Bool,
       w.length ≤ p.eval (bitEncode (α := BinPackingFixedBinsInstance) ([0], 1)).length →
         R (bitEncode (α := BinPackingFixedBinsInstance) ([0], 1), w) = false := by
-  obtain ⟨p, R, -, hR⟩ := binPackingFixedBins_mem_NP 2 le_rfl
+  obtain ⟨p, R, -, hR⟩ := binPackingFixedBins_mem_NP 2
   refine ⟨p, R, (hR _).mp two_twos, fun w hw => ?_⟩
   have hno : binPackingFixedBinsDec 2
       (bitEncode (α := BinPackingFixedBinsInstance) ([0], 1)) = false := by

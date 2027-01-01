@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/quantifier-instantiation/essentially-uninterpreted-clauses/essentially-uninterpreted-clause-set.md"}], "id": "af_696b6048fabd0cbbb30cee46", "object": [{"location": {"declaration": "Cslib.Logic.EssentiallyUninterpreted.IsEssentiallyUninterpreted"}}]}

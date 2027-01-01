@@ -109,63 +109,28 @@ def presentationIso : iteratedCoend W F ≅ simultaneous W F :=
     (by change HasCoproduct (summands W F); infer_instance)
     (by change HasCoequalizer (simultaneousLeft W F) (simultaneousRight W F); infer_instance)
 
+private theorem presentationIso_generators (a : A) (b : B) :
+    iteratedGenerator W F a b ≫ (presentationIso W F).hom = generator W F (a, b) ∧
+      generator W F (a, b) ≫ (presentationIso W F).inv = iteratedGenerator W F a b :=
+  @IteratedCoequalizer.fubiniIso_generators V inferInstance A B
+    (summands W F) (bRelations W F) (bFace0 W F) (bFace1 W F)
+    (aRelations W F) (fun p => mixedRelations W F p.1 p.2)
+    (fun p => mixedFace0 W F p.1 p.2) (fun p => mixedFace1 W F p.1 p.2)
+    (aFace0 W F) (aFace1 W F) _ _ _ _ _ _
+    (fun aa bb => mixed0_condition W F aa bb) (fun aa bb => mixed1_condition W F aa bb)
+    _ _ (inferInstanceAs (HasCoequalizer (outerLeft W F) (outerRight W F))) _ _ _ a b
+
 /-- The presentation comparison preserves each original two-coordinate generator. -/
 @[reassoc]
 theorem presentationIso_hom_generator (a : A) (b : B) :
     iteratedGenerator W F a b ≫ (presentationIso W F).hom = generator W F (a, b) := by
-  have h := @IteratedCoequalizer.fubiniIso_generators V inferInstance A B
-    (summands W F) (bRelations W F) (bFace0 W F) (bFace1 W F)
-    (aRelations W F)
-    (fun p : (A × A) × (B × B) => mixedRelations W F p.1 p.2)
-    (fun p => mixedFace0 W F p.1 p.2)
-    (fun p => mixedFace1 W F p.1 p.2)
-    (aFace0 W F) (aFace1 W F)
-    (by change ∀ a, HasCoproduct (rowRelations W F a); infer_instance)
-    (by change ∀ a, HasCoproduct (rowObjects W F a); infer_instance)
-    (by change ∀ a, HasCoequalizer (rowLeft W F a) (rowRight W F a); infer_instance)
-    (by change ∀ aa, HasCoproduct (mixedRelations W F aa); infer_instance)
-    (by change ∀ aa, HasCoproduct (mixedObjects W F aa); infer_instance)
-    (by change ∀ aa, HasCoequalizer (mixedLeft W F aa) (mixedRight W F aa); infer_instance)
-    (fun aa bb => mixed0_condition W F aa bb)
-    (fun aa bb => mixed1_condition W F aa bb)
-    (by change HasCoproduct (outerRelations W F); infer_instance)
-    (by change HasCoproduct (outerObjects W F); infer_instance)
-    (by change HasCoequalizer (outerLeft W F) (outerRight W F); infer_instance)
-    (by change HasCoproduct (simultaneousRelations W F); infer_instance)
-    (by change HasCoproduct (summands W F); infer_instance)
-    (by change HasCoequalizer (simultaneousLeft W F) (simultaneousRight W F); infer_instance) a b
-  have hh := h.1
-  change iteratedGenerator W F a b ≫ (presentationIso W F).hom = generator W F (a, b) at hh
-  exact hh
+  exact (presentationIso_generators W F a b).1
 
 /-- The inverse presentation comparison preserves the same two-coordinate generators. -/
 @[reassoc]
 theorem presentationIso_inv_generator (a : A) (b : B) :
     generator W F (a, b) ≫ (presentationIso W F).inv = iteratedGenerator W F a b := by
-  have h := @IteratedCoequalizer.fubiniIso_generators V inferInstance A B
-    (summands W F) (bRelations W F) (bFace0 W F) (bFace1 W F)
-    (aRelations W F)
-    (fun p : (A × A) × (B × B) => mixedRelations W F p.1 p.2)
-    (fun p => mixedFace0 W F p.1 p.2)
-    (fun p => mixedFace1 W F p.1 p.2)
-    (aFace0 W F) (aFace1 W F)
-    (by change ∀ a, HasCoproduct (rowRelations W F a); infer_instance)
-    (by change ∀ a, HasCoproduct (rowObjects W F a); infer_instance)
-    (by change ∀ a, HasCoequalizer (rowLeft W F a) (rowRight W F a); infer_instance)
-    (by change ∀ aa, HasCoproduct (mixedRelations W F aa); infer_instance)
-    (by change ∀ aa, HasCoproduct (mixedObjects W F aa); infer_instance)
-    (by change ∀ aa, HasCoequalizer (mixedLeft W F aa) (mixedRight W F aa); infer_instance)
-    (fun aa bb => mixed0_condition W F aa bb)
-    (fun aa bb => mixed1_condition W F aa bb)
-    (by change HasCoproduct (outerRelations W F); infer_instance)
-    (by change HasCoproduct (outerObjects W F); infer_instance)
-    (by change HasCoequalizer (outerLeft W F) (outerRight W F); infer_instance)
-    (by change HasCoproduct (simultaneousRelations W F); infer_instance)
-    (by change HasCoproduct (summands W F); infer_instance)
-    (by change HasCoequalizer (simultaneousLeft W F) (simultaneousRight W F); infer_instance) a b
-  have hh := h.2
-  change generator W F (a, b) ≫ (presentationIso W F).inv = iteratedGenerator W F a b at hh
-  exact hh
+  exact (presentationIso_generators W F a b).2
 
 end Fubini
 

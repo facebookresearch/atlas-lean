@@ -39,10 +39,23 @@ open Domains.Biology.ComputationalBiology.WholeGenomeDuplicationRandomLoss (IsSt
 
 variable {α β : Type*}
 
--- One duplication–loss step of width at most `K` from the genome `g` to the genome `h`: `g` is
--- `A ++ W ++ B` with a window `W` of at most `K` genes, and for a choice `keep` of the surviving
--- copy of each gene of `W` (`keep x` for the first copy), `h` is `A`, then the genes `x` of `W`
--- with `keep x`, then the other genes of `W`, then `B`.
+/-- **Duplication–random loss step of bounded width.** For $K \in \mathbb{N} \cup \{\infty\}$, the
+genome $h$ is obtained from the genome $g$ by one tandem duplication–random loss step of width at
+most $K$: a window $W$ of at most $K$ consecutive genes of $g$ is copied immediately after itself,
+and one copy of each of its genes is deleted, so that $W$ is replaced by the genes whose first copy
+survives, in their order in $W$, followed by the other genes of $W$, in their order in $W$.
+
+Allowing any list of genes as a genome, and any $K$, is introduced here; the page's genomes are
+permutations and its $K$ is at least $2$.
+
+Source: as defined on the repository page `tandem-duplication-random-loss-with-bounded-width.md`
+in the folder `permutation-classes-from-genome-rearrangement-operations/` of
+`graph/roadmap/Biology/bioinformatics/genome-rearrangements/`, which credits [M. Bouvel and
+D. Rossin, *A variant of the tandem duplication - random loss model of genome
+rearrangement*][bouvel2008variant] (Section 2.1 (whole-genome theorem and its pattern class),
+Section 2.2 (one-step basis $\{321,3142,2143\}\cup D$), Section 2.3 (finite basis of size bound
+$(Kp+2)^2-2$), Section 3 (upper and lower bounds on the number of steps: Algorithm 2 and
+Propositions 20 to 23)) (not read; unverified). -/
 def IsWindowStep (K : ℕ∞) (g h : List α) : Prop :=
   ∃ (A W B : List α) (keep : α → Bool), g = A ++ W ++ B ∧ (W.length : ℕ∞) ≤ K ∧
     h = A ++ (W.filter keep ++ W.filter fun x => !keep x) ++ B
@@ -52,8 +65,22 @@ def Reach (K : ℕ∞) : ℕ → List α → List α → Prop
   | 0, g, h => g = h
   | k + 1, g, h => ∃ m, Reach K k g m ∧ IsWindowStep K m h
 
--- `WidthObtainable K n k h`: the genome `h` of the genes `0, …, n - 1` is obtained from the
--- identity `0 1 ⋯ (n - 1)` (`List.finRange n`) by `k` steps of width at most `K`.
+/-- **Genomes obtainable in $k$ steps of bounded width.** For genes numbered $0, \dots, n - 1$, the
+genome $h$ is obtainable in $k$ steps of width at most $K$ when $k$ tandem duplication–random loss
+steps of width at most $K$ lead from the identity genome $0\,1 \cdots (n - 1)$ to $h$. The page
+numbers the genes $1, \dots, n$, and its class $\mathcal C(K, p)$ collects the permutations
+obtainable in at most $p$ such steps.
+
+Allowing every $K$ is introduced here; the page's $K$ is at least $2$.
+
+Source: as defined on the repository page `tandem-duplication-random-loss-with-bounded-width.md`
+in the folder `permutation-classes-from-genome-rearrangement-operations/` of
+`graph/roadmap/Biology/bioinformatics/genome-rearrangements/`, which credits [M. Bouvel and
+D. Rossin, *A variant of the tandem duplication - random loss model of genome
+rearrangement*][bouvel2008variant] (Section 2.1 (whole-genome theorem and its pattern class),
+Section 2.2 (one-step basis $\{321,3142,2143\}\cup D$), Section 2.3 (finite basis of size bound
+$(Kp+2)^2-2$), Section 3 (upper and lower bounds on the number of steps: Algorithm 2 and
+Propositions 20 to 23)) (not read; unverified). -/
 def WidthObtainable (K : ℕ∞) (n k : ℕ) (h : List (Fin n)) : Prop :=
   Reach K k (List.finRange n) h
 

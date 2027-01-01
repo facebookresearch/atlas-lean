@@ -93,15 +93,17 @@ theorem schurInf_finset_cs {a : ℕ → ℕ → 𝕜} (s : Finset ℕ) (x : ℕ 
     (fun j _ => by positivity) (fun j _ => le_of_eq ?_)
   ring
 
-/-- Weighted summability for one row: `∑' j, ‖a i j‖ * ‖x j‖²` converges. -/
-theorem summable_schurInf_weighted {a : ℕ → ℕ → 𝕜} {R : ℝ}
-    (hrow : ∀ i, Summable fun j => ‖a i j‖)
-    (hrow_le : ∀ i, ∑' j, ‖a i j‖ ≤ R) (x : ℓ²(ℕ, 𝕜)) (i : ℕ) :
+/-- Weighted summability for one row: `∑' j, ‖a i j‖ * ‖x j‖²` converges. Only row
+summability is needed; no bound on the row sums. -/
+theorem summable_schurInf_weighted {a : ℕ → ℕ → 𝕜}
+    (hrow : ∀ i, Summable fun j => ‖a i j‖) (x : ℓ²(ℕ, 𝕜)) (i : ℕ) :
     Summable fun j => ‖a i j‖ * ‖x j‖ ^ 2 := by
-  refine Summable.of_nonneg_of_le (f := fun j => R * ‖x j‖ ^ 2) (fun j => by positivity) (fun j => ?_) ?_
-  · exact mul_le_mul_of_nonneg_right (schurInf_single_le hrow hrow_le i j) (by positivity)
+  refine Summable.of_nonneg_of_le (f := fun j => (∑' k, ‖a i k‖) * ‖x j‖ ^ 2)
+    (fun j => by positivity) (fun j => ?_) ?_
+  · exact mul_le_mul_of_nonneg_right ((hrow i).le_tsum j (fun k _ => norm_nonneg _))
+      (by positivity)
   · exact (MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.summable_norm_sq_of_memℓp
-      x.2).mul_left R
+      x.2).mul_left _
 
 /-- Let `𝕜` be an `RCLike` field. If `0 ≤ f j ≤ C` for every `j`, then
 `∑' j, f j * ‖x j‖² ≤ C * ‖x‖²` for every `x ∈ ℓ²(ℕ, 𝕜)`. -/
@@ -127,7 +129,7 @@ theorem sum_range_schurInf_weighted_le {a : ℕ → ℕ → 𝕜} {R : ℝ}
     ∑ j ∈ Finset.range N, ‖a i j‖ * ‖x j‖ ^ 2 ≤ R * ‖x‖ ^ 2 := by
   calc ∑ j ∈ Finset.range N, ‖a i j‖ * ‖x j‖ ^ 2
       ≤ ∑' j, ‖a i j‖ * ‖x j‖ ^ 2 :=
-        (summable_schurInf_weighted hrow hrow_le x i).sum_le_tsum _
+        (summable_schurInf_weighted hrow x i).sum_le_tsum _
           (fun j _ => by positivity)
     _ ≤ R * ‖x‖ ^ 2 :=
         tsum_mul_norm_sq_le x (f := fun j => ‖a i j‖) (fun j => norm_nonneg _)
@@ -145,30 +147,22 @@ private theorem schurInf_finset_cs_le {a : ℕ → ℕ → 𝕜} {R : ℝ}
     le_trans ((hrow i).sum_le_tsum _ (fun j _ => norm_nonneg _)) (hrow_le i)
   exact (schurInf_finset_cs s x i).trans (mul_le_mul_of_nonneg_right hrow_s (by positivity))
 
-/-- Summability of the row series of absolute values. -/
-theorem summable_schurInf_norm {a : ℕ → ℕ → 𝕜} {R : ℝ}
-    (hrow : ∀ i, Summable fun j => ‖a i j‖)
-    (hrow_le : ∀ i, ∑' j, ‖a i j‖ ≤ R) (x : ℓ²(ℕ, 𝕜)) (i : ℕ) :
+/-- Summability of the row series of absolute values. Only row summability is needed; no
+bound on the row sums. -/
+theorem summable_schurInf_norm {a : ℕ → ℕ → 𝕜}
+    (hrow : ∀ i, Summable fun j => ‖a i j‖) (x : ℓ²(ℕ, 𝕜)) (i : ℕ) :
     Summable fun j => ‖a i j‖ * ‖x j‖ := by
-  have hR : 0 ≤ R := schurInf_nonneg_of_row hrow_le
-  apply summable_of_sum_range_le (fun j => by positivity)
-  intro N
-  have hsq : (∑ j ∈ Finset.range N, ‖a i j‖ * ‖x j‖) ^ 2 ≤ (R * ‖x‖) ^ 2 := by
-    calc (∑ j ∈ Finset.range N, ‖a i j‖ * ‖x j‖) ^ 2
-        ≤ R * (∑ j ∈ Finset.range N, ‖a i j‖ * ‖x j‖ ^ 2) :=
-          schurInf_finset_cs_le hrow hrow_le (Finset.range N) (x : ℕ → 𝕜) i
-      _ ≤ R * (R * ‖x‖ ^ 2) :=
-          mul_le_mul_of_nonneg_left (sum_range_schurInf_weighted_le hrow hrow_le x i N) hR
-      _ = (R * ‖x‖) ^ 2 := by ring
-  have h := Real.sqrt_le_sqrt hsq
-  rwa [Real.sqrt_sq (by positivity), Real.sqrt_sq (mul_nonneg hR (norm_nonneg _))] at h
+  refine Summable.of_nonneg_of_le (f := fun j => ‖a i j‖ * ‖x‖) (fun j => by positivity)
+    (fun j => mul_le_mul_of_nonneg_left
+      (lp.norm_apply_le_norm (by norm_num : (2 : ℝ≥0∞) ≠ 0) x j) (norm_nonneg _))
+    ((hrow i).mul_right _)
 
-/-- Summability of the row series defining one coordinate of the operator. -/
-theorem summable_schurInf_coord {a : ℕ → ℕ → 𝕜} {R : ℝ}
-    (hrow : ∀ i, Summable fun j => ‖a i j‖)
-    (hrow_le : ∀ i, ∑' j, ‖a i j‖ ≤ R) (x : ℓ²(ℕ, 𝕜)) (i : ℕ) :
+/-- Summability of the row series defining one coordinate of the operator. Only row
+summability is needed; no bound on the row sums. -/
+theorem summable_schurInf_coord {a : ℕ → ℕ → 𝕜}
+    (hrow : ∀ i, Summable fun j => ‖a i j‖) (x : ℓ²(ℕ, 𝕜)) (i : ℕ) :
     Summable fun j => a i j * x j := by
-  apply Summable.of_norm_bounded (summable_schurInf_norm hrow hrow_le x i)
+  apply Summable.of_norm_bounded (summable_schurInf_norm hrow x i)
   intro j
   rw [norm_mul]
 
@@ -181,17 +175,17 @@ theorem schurInf_pointwise_sq_le {a : ℕ → ℕ → 𝕜} {R : ℝ}
   have hnorm : ‖∑' j, a i j * x j‖ ≤ ∑' j, ‖a i j‖ * ‖x j‖ := by
     calc ‖∑' j, a i j * x j‖ ≤ ∑' j, ‖a i j * x j‖ :=
           norm_tsum_le_tsum_norm
-            ((summable_schurInf_norm hrow hrow_le x i).congr
+            ((summable_schurInf_norm hrow x i).congr
               (fun j => (norm_mul _ _).symm))
       _ = ∑' j, ‖a i j‖ * ‖x j‖ := tsum_congr fun j => norm_mul _ _
   have hlim : (∑' j, ‖a i j‖ * ‖x j‖) ^ 2 ≤
       R * ∑' j, ‖a i j‖ * ‖x j‖ ^ 2 := by
     have hu : Filter.Tendsto (fun N => ∑ j ∈ Finset.range N, ‖a i j‖ * ‖x j‖)
         Filter.atTop (nhds (∑' j, ‖a i j‖ * ‖x j‖)) :=
-      (summable_schurInf_norm hrow hrow_le x i).hasSum.tendsto_sum_nat
+      (summable_schurInf_norm hrow x i).hasSum.tendsto_sum_nat
     have hv : Filter.Tendsto (fun N => ∑ j ∈ Finset.range N, ‖a i j‖ * ‖x j‖ ^ 2)
         Filter.atTop (nhds (∑' j, ‖a i j‖ * ‖x j‖ ^ 2)) :=
-      (summable_schurInf_weighted hrow hrow_le x i).hasSum.tendsto_sum_nat
+      (summable_schurInf_weighted hrow x i).hasSum.tendsto_sum_nat
     have hlimL : Filter.Tendsto
         (fun N => (∑ j ∈ Finset.range N, ‖a i j‖ * ‖x j‖) ^ 2)
         Filter.atTop (nhds ((∑' j, ‖a i j‖ * ‖x j‖) ^ 2)) :=
@@ -205,18 +199,25 @@ theorem schurInf_pointwise_sq_le {a : ℕ → ℕ → 𝕜} {R : ℝ}
         pow_le_pow_left₀ (norm_nonneg _) hnorm 2
     _ ≤ R * ∑' j, ‖a i j‖ * ‖x j‖ ^ 2 := hlim
 
-/-- Summability of the double weighted series `∑' i, ∑' j, ‖a i j‖ * ‖x j‖²`. -/
-theorem summable_schurInf_weighted_tsum {a : ℕ → ℕ → 𝕜} {R C : ℝ}
-    (hrow : ∀ i, Summable fun j => ‖a i j‖)
-    (hrow_le : ∀ i, ∑' j, ‖a i j‖ ≤ R)
+/-- Summability of the double weighted series `∑' i, ∑' j, ‖a i j‖ * ‖x j‖²`. Only the column
+conditions are needed; the row conditions of Schur's test are not. -/
+theorem summable_schurInf_weighted_tsum {a : ℕ → ℕ → 𝕜} {C : ℝ}
     (hcol : ∀ j, Summable fun i => ‖a i j‖)
     (hcol_le : ∀ j, ∑' i, ‖a i j‖ ≤ C) (x : ℓ²(ℕ, 𝕜)) :
     Summable fun i => ∑' j, ‖a i j‖ * ‖x j‖ ^ 2 := by
+  have hC : 0 ≤ C := schurInf_nonneg_of_row (a := fun i j => a j i) hcol_le
+  have hrowS : ∀ i, Summable fun j => ‖a i j‖ * ‖x j‖ ^ 2 := fun i =>
+    Summable.of_nonneg_of_le (f := fun j => C * ‖x j‖ ^ 2)
+      (fun j => mul_nonneg (norm_nonneg _) (sq_nonneg _))
+      (fun j => mul_le_mul_of_nonneg_right
+        (((hcol j).le_tsum i (fun k _ => norm_nonneg _)).trans (hcol_le j)) (sq_nonneg _))
+      ((MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.summable_norm_sq_of_memℓp
+        x.2).mul_left C)
   refine summable_of_sum_le (c := C * ‖x‖ ^ 2)
     (fun i => tsum_nonneg fun j => by positivity) (fun s => ?_)
   calc ∑ i ∈ s, ∑' j, ‖a i j‖ * ‖x j‖ ^ 2
       = ∑' j, ∑ i ∈ s, ‖a i j‖ * ‖x j‖ ^ 2 :=
-        (Summable.tsum_finsetSum fun i _ => summable_schurInf_weighted hrow hrow_le x i).symm
+        (Summable.tsum_finsetSum fun i _ => hrowS i).symm
     _ = ∑' j, (∑ i ∈ s, ‖a i j‖) * ‖x j‖ ^ 2 := by
         apply tsum_congr
         intro j
@@ -226,20 +227,28 @@ theorem summable_schurInf_weighted_tsum {a : ℕ → ℕ → 𝕜} {R C : ℝ}
           (fun j => Finset.sum_nonneg fun i _ => norm_nonneg _)
           (fun j => le_trans ((hcol j).sum_le_tsum s (fun i _ => norm_nonneg _)) (hcol_le j))
 
-/-- The double weighted series is bounded by `C * ‖x‖²`, via the `tsum` interchange. -/
-theorem schurInf_tsum_weighted_le {a : ℕ → ℕ → 𝕜} {R C : ℝ}
-    (hrow : ∀ i, Summable fun j => ‖a i j‖)
-    (hrow_le : ∀ i, ∑' j, ‖a i j‖ ≤ R)
+/-- The double weighted series is bounded by `C * ‖x‖²`, via the `tsum` interchange. Only the
+column conditions are needed; the row conditions of Schur's test are not. -/
+theorem schurInf_tsum_weighted_le {a : ℕ → ℕ → 𝕜} {C : ℝ}
     (hcol : ∀ j, Summable fun i => ‖a i j‖)
     (hcol_le : ∀ j, ∑' i, ‖a i j‖ ≤ C) (x : ℓ²(ℕ, 𝕜)) :
     ∑' i, ∑' j, ‖a i j‖ * ‖x j‖ ^ 2 ≤ C * ‖x‖ ^ 2 := by
+  have hC : 0 ≤ C := schurInf_nonneg_of_row (a := fun i j => a j i) hcol_le
+  by_cases hs : Summable fun i => ∑' j, ‖a i j‖ * ‖x j‖ ^ 2
+  swap
+  · rw [tsum_eq_zero_of_not_summable hs]
+    exact mul_nonneg hC (by positivity)
   have hprod : Summable (Function.uncurry fun i j => ‖a i j‖ * ‖x j‖ ^ 2) := by
     refine (summable_prod_of_nonneg
       (f := Function.uncurry fun i j => ‖a i j‖ * ‖x j‖ ^ 2)
-      (fun p => mul_nonneg (norm_nonneg _) (sq_nonneg _))).mpr ⟨?_, ?_⟩
-    · intro i
-      exact summable_schurInf_weighted hrow hrow_le x i
-    · exact summable_schurInf_weighted_tsum hrow hrow_le hcol hcol_le x
+      (fun p => mul_nonneg (norm_nonneg _) (sq_nonneg _))).mpr ⟨?_, hs⟩
+    intro i
+    refine Summable.of_nonneg_of_le (f := fun j => C * ‖x j‖ ^ 2)
+      (fun j => mul_nonneg (norm_nonneg _) (sq_nonneg _)) (fun j => ?_) ?_
+    · exact mul_le_mul_of_nonneg_right
+        (((hcol j).le_tsum i (fun k _ => norm_nonneg _)).trans (hcol_le j)) (by positivity)
+    · exact (MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.summable_norm_sq_of_memℓp
+        x.2).mul_left C
   have hswap : ∑' j, ∑' i, ‖a i j‖ * ‖x j‖ ^ 2 =
       ∑' i, ∑' j, ‖a i j‖ * ‖x j‖ ^ 2 :=
     Summable.tsum_comm hprod
@@ -263,7 +272,7 @@ theorem summable_schurInf_coordSq {a : ℕ → ℕ → 𝕜} {R C : ℝ}
   refine Summable.of_nonneg_of_le (f := fun i => R * ∑' j, ‖a i j‖ * ‖x j‖ ^ 2)
     (fun i => by positivity) (fun i => ?_) ?_
   · exact schurInf_pointwise_sq_le hrow hrow_le x i
-  · exact (summable_schurInf_weighted_tsum hrow hrow_le hcol hcol_le x).mul_left R
+  · exact (summable_schurInf_weighted_tsum hcol hcol_le x).mul_left R
 
 /-- The coordinates of a Schur image are in `ℓ²`. -/
 theorem memℓp_schurInfCoord {a : ℕ → ℕ → 𝕜} {R C : ℝ}
@@ -287,8 +296,8 @@ noncomputable def schurInfLinMap (a : ℕ → ℕ → 𝕜) {R C : ℝ}
     apply lp.ext
     funext i
     show (∑' j, a i j * (x + y) j) = (∑' j, a i j * x j) + (∑' j, a i j * y j)
-    rw [← (summable_schurInf_coord hrow hrow_le x i).tsum_add
-      (summable_schurInf_coord hrow hrow_le y i)]
+    rw [← (summable_schurInf_coord hrow x i).tsum_add
+      (summable_schurInf_coord hrow y i)]
     refine tsum_congr (fun j => ?_)
     simp only [lp.coeFn_add, Pi.add_apply, mul_add]
   map_smul' c x := by
@@ -325,10 +334,10 @@ theorem norm_schurInfLinMap_le (a : ℕ → ℕ → 𝕜) {R C : ℝ}
       _ ≤ ∑' i, R * (∑' j, ‖a i j‖ * ‖x j‖ ^ 2) :=
           Summable.tsum_le_tsum (fun i => schurInf_pointwise_sq_le hrow hrow_le x i)
             (summable_schurInf_coordSq hrow hrow_le hcol hcol_le x)
-            ((summable_schurInf_weighted_tsum hrow hrow_le hcol hcol_le x).mul_left R)
+            ((summable_schurInf_weighted_tsum hcol hcol_le x).mul_left R)
       _ = R * (∑' i, ∑' j, ‖a i j‖ * ‖x j‖ ^ 2) := tsum_mul_left
       _ ≤ R * (C * ‖x‖ ^ 2) :=
-          mul_le_mul_of_nonneg_left (schurInf_tsum_weighted_le hrow hrow_le hcol hcol_le x) hR
+          mul_le_mul_of_nonneg_left (schurInf_tsum_weighted_le hcol hcol_le x) hR
       _ = (R * C) * ‖x‖ ^ 2 := by ring
   calc ‖schurInfLinMap a hrow hrow_le hcol hcol_le x‖
       = Real.sqrt (‖schurInfLinMap a hrow hrow_le hcol hcol_le x‖ ^ 2) :=
@@ -367,13 +376,14 @@ theorem norm_schurInfOperator_le (a : ℕ → ℕ → 𝕜) {R C : ℝ}
     (Real.sqrt_nonneg _) (norm_schurInfLinMap_le a hrow hrow_le hcol hcol_le)
 
 /-- The single-bound form: if all row and column sums are at most `B`,
-then the operator norm is at most `B`. -/
-theorem norm_schurInfOperator_le_of_le (a : ℕ → ℕ → 𝕜) {B : ℝ} (hB : 0 ≤ B)
+then the operator norm is at most `B`. (`0 ≤ B` follows from the row bound.) -/
+theorem norm_schurInfOperator_le_of_le (a : ℕ → ℕ → 𝕜) {B : ℝ}
     (hrow : ∀ i, Summable fun j => ‖a i j‖)
     (hrow_le : ∀ i, ∑' j, ‖a i j‖ ≤ B)
     (hcol : ∀ j, Summable fun i => ‖a i j‖)
     (hcol_le : ∀ j, ∑' i, ‖a i j‖ ≤ B) :
     ‖schurInfOperator a hrow hrow_le hcol hcol_le‖ ≤ B := by
+  have hB : 0 ≤ B := schurInf_nonneg_of_row hrow_le
   have h := norm_schurInfOperator_le a hrow hrow_le hcol hcol_le
   rwa [Real.sqrt_mul_self hB] at h
 
@@ -542,7 +552,7 @@ theorem adjoint_schurInfOperator (a : ℕ → ℕ → 𝕜) {R C : ℝ}
   have hrowS : ∀ i, Summable fun j => star (a i j) * x i * star (v j) := by
     intro i
     have hg : Summable fun j => ‖a i j‖ * ‖x i‖ * ‖v j‖ := by
-      refine ((summable_schurInf_norm hrow hrow_le v i).mul_left ‖x i‖).congr
+      refine ((summable_schurInf_norm hrow v i).mul_left ‖x i‖).congr
         (fun j => ?_)
       ring
     refine Summable.of_norm_bounded hg (fun j => ?_)

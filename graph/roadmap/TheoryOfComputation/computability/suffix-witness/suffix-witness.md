@@ -6,4 +6,4 @@ one exists, and returns no word otherwise. The alphabet is given with a finite e
 
 ## Sources
 
-- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The search over words of the prescribed suffix length is defined here.
+- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The search over words of the prescribed suffix length is defined here.

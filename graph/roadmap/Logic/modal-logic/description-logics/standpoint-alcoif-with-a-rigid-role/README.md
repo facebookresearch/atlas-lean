@@ -11,6 +11,8 @@ Standpoint logic adds to first-order logic modal operators $\lozenge_e$ and $\sq
 - [Satisfiability of monodic standpoint ALCOIF TBoxes with one rigid role](satisfiability-with-a-rigid-role.md)
 - [Satisfiability of monodic standpoint ALCOIF TBoxes with one rigid role is undecidable](satisfiability-with-a-rigid-role-is-undecidable.md)
 - [Tiling systems and tilings with an initial condition](tilings-with-an-initial-condition.md)
+- [The rigid-role pointer TBox](rigid-role-pointer-tbox.md)
+- [Oppositely marked two-step paths have the same endpoint](rigid-role-pointer-paths-have-the-same-endpoint.md)
 
 ## Sources
 

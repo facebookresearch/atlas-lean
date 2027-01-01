@@ -14,5 +14,7 @@ A multidimensional combinatorial substitution replaces each cell of a pattern by
 - [Unit Offset](unit-offset.md)
 - [Semantics](semantics.md)
 - [Combinatorial substitutions, consistency and overlapping](combinatorial-substitutions-and-consistency.md)
-- [Consistency of two-dimensional combinatorial substitutions is undecidable](consistency-of-substitutions-is-undecidable.md)
+- [Consistency of a substitution on a pattern is characterized by loops](consistency-on-a-pattern-by-loops.md)
+- [The arrow substitution of a Wang tile set is consistent exactly when the set tiles no cycle](arrow-substitution-of-a-wang-tile-set.md)
+- [Consistency of two-dimensional combinatorial substitutions is undecidable](undecidability-of-substitution-consistency.md)
 - [Overlapping of consistent two-dimensional combinatorial substitutions is undecidable](overlapping-of-substitutions-is-undecidable.md)

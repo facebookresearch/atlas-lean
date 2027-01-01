@@ -2,7 +2,7 @@
 
 On a nondegenerate closed rectangular box $\Omega=\prod_{i=1}^3[a_i,b_i]$ with $a_i<b_i$, and an open time interval $I$,
 let finitely many species concentrations $c$ and fluxes $J$ be continuously differentiable on a neighbourhood of $I\times\Omega$ and satisfy $c_t + \nabla \cdot J = S\,r(c)$ with stoichiometric matrix $S$
-and continuous rates $r$. If $\ell^{\mathsf T} S = 0$, then
+and arbitrary reaction rates $r$ (no continuity on $r$ is needed since $\ell^{\mathsf T} S = 0$ annihilates the reaction term). If $\ell^{\mathsf T} S = 0$, then
 
 $$\frac{d}{dt}\int_\Omega \ell^{\mathsf T} c\,dV = -\oint_{\partial\Omega} \ell^{\mathsf T} J \cdot n\,dA,$$
 

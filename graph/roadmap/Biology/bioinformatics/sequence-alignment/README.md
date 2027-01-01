@@ -14,6 +14,9 @@ Pairwise and multiple alignment of biological sequences: Needleman–Wunsch and 
 - [Smith–Waterman local alignment](smith-waterman-local-alignment/README.md)
 - [Two-sequence Karlin–Altschul statistics](two-sequence-karlin-altschul-statistics/README.md)
 - [Wavefront alignment algorithm](wavefront-alignment-algorithm/README.md)
+- [Work and storage for an alignment table](alignment-table-cost-model.md)
+- [Work and storage for the Needleman–Wunsch score](work-and-storage-for-the-needleman-wunsch-score.md)
+- [Work and storage of the Needleman–Wunsch sweep](work-and-storage-of-the-needleman-wunsch-sweep.md)
 - [Time and space bounds for alignment dynamic programs](time-and-space-bounds-for-alignment-dynamic-programs.md)
 
 - [Branch-and-bound global alignment](branch-and-bound-global-alignment/README.md)

@@ -18,14 +18,6 @@ $$
 
 Input and output words are over the same alphabet $\Sigma$. A run is accepting as soon as it ends on the right end-marker in a final state; it is not required to halt there. The end-markers are read like letters but produce no output, and every step moves the head, which never stays in place. These are the conventions of [two-way automata with end-markers](../../automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/two-way-automata-with-end-markers-to-one-way-automata.md), which differ from those of [finite two-way nondeterministic automata accept regular languages](../../automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/language-is-regular-2.md) in the ways stated there. They also differ from the two-way generalized sequential machines of [two-way transducers and MSO-definable string transductions](../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/two-way-transducers-and-mso-transductions.md): those have separate input and output alphabets, a head move may also be $0$ (staying in place), output may be written while reading an end-marker, and a computation accepts when it enters the single final state, from which no instruction starts, wherever the head then is.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 The source's claims beyond the statement above. "Example 4.4. We give an example of 2FT for the function $f(w) = ww^R$." (Section 4.1, Example 4.4, which lists its three states and transitions.)

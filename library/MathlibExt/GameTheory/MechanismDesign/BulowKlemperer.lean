@@ -790,7 +790,7 @@ theorem integral_sum_pay_le_integral_virtualSurplus (hh : 0 < h)
           (interimPayment (profileLaw m f h) x i) 0 :=
     SingleParameter.integral_sum_payment_eq (fun _ : Fin m => f) (fun _ => 0) (fun _ => h)
       (fun _ => hh) (fun _ => hfc) (fun _ => hfpos) (fun _ => hf1) hA.measurable_alloc
-      hA.alloc_mem hA.integrable_pay hA.integrable_pay_update hA.isIncentiveCompatibleOn
+      hA.alloc_mem hA.integrable_pay hA.isIncentiveCompatibleOn
   -- Interim individual rationality at the lowest type `0` makes the subtracted utilities
   -- nonnegative.
   have hU : 0 ≤ ∑ i, truthfulUtility (interimAlloc (profileLaw m f h) p i)
@@ -822,7 +822,7 @@ theorem integral_vickreyPrice_eq (hh : 0 < h) (hfc : ContinuousOn f (Icc 0 h))
           (interimPayment (profileLaw m f h) (vickrey m).pay i) 0 :=
     SingleParameter.integral_sum_payment_eq (fun _ : Fin m => f) (fun _ => 0)
     (fun _ => h) (fun _ => hh) (fun _ => hfc) (fun _ => hfpos) (fun _ => hf1)
-    hA.measurable_alloc hA.alloc_mem hA.integrable_pay hA.integrable_pay_update
+    hA.measurable_alloc hA.alloc_mem hA.integrable_pay
     hA.isIncentiveCompatibleOn
   -- A bidder reporting `0` pays nothing, so the lowest type's interim utility is `0`.
   have hU : ∀ i, truthfulUtility (interimAlloc (profileLaw m f h) (vickrey m).alloc i)

@@ -27,15 +27,11 @@ numbers.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links: the identification of
-$L$ with $\mathcal{O}(\Theta_\tau + [z_0])$ for some $z_0 \in \mathbb{C}^g$, where $\Theta_\tau$ is
-the divisor of zeros of the
+The [lower bound for half-integer characteristics](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/one-le-half-char-max.md) gives non-vanishing in positive dimension because $0$ and $1/2$ both belong to the level-$r$ index set when $r$ is even. In dimension zero the defining sum is $1$.
+
+The remaining steps are to identify $L$ with $\mathcal{O}(\Theta_\tau+[z_0])$ for some $z_0\in\mathbb{C}^g$, where $[z_0]$ is its class in the period torus and $\Theta_\tau$ is the zero divisor of the
 [Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md)
-(Birkenhake–Lange, *Complex Abelian Varieties*, p. 213, as cited by Pazuki, p. 9); the description
-of the sections of $\mathcal{O}(\Theta_\tau)$ and $\mathcal{O}(r^2 \Theta_\tau)$ through theta
-functions with characteristics, which gives the coordinates of $\Theta(0)$ (Pazuki, p. 10); and the
-non-vanishing and algebraicity of the theta constants (J.-I. Igusa, *Theta functions*, Grundlehren
-194, Springer, 1972, pp. 168 and 170, as cited by Pazuki, p. 10).
+(Birkenhake–Lange, p. 213, as cited by Pazuki); to describe the sections of both $\mathcal{O}(\Theta_\tau)$ and $\mathcal{O}(r^2\Theta_\tau)$ in terms of theta functions and compare the resulting coordinates of $\Theta(0)$ with the level-$r$ theta coordinates up to $G$ (Pazuki, §2.3.4, p. 10); and to establish that the ratio of any theta constant to a nonzero one is algebraic when $A$ descends to $\overline{\mathbb{Q}}$ (Igusa, p. 170, as cited by Pazuki).
 
 ## Depends on
 
@@ -45,7 +41,12 @@ non-vanishing and algebraicity of the theta constants (J.-I. Igusa, *Theta funct
 - [Period matrices of principally polarized complex abelian varieties](../period-matrices.md)
 - [The theta function with characteristic](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/riemann-theta-char.md)
 
+## Proof depends on
+
+- [Lower bound for the theta constants with half-integral characteristics](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/one-le-half-char-max.md)
+
 ## Sources
+
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), read in
   arXiv:0907.1458v2, <https://arxiv.org/pdf/0907.1458v2>: §2.3.4, pp. 9–10 (the identification of
@@ -56,3 +57,5 @@ non-vanishing and algebraicity of the theta constants (J.-I. Igusa, *Theta funct
   2004, p. 213, as cited by Pazuki.
 - J.-I. Igusa, *Theta functions*, Grundlehren 194, Springer, 1972, pp. 168 and 170, as cited by
   Pazuki.
+- F. Pazuki, Theta height and Faltings height, Bull. Soc. Math. France 140 (2012), arXiv:0907.1458v2, §5.2, proof of Proposition 5.5(i), p. 19 (non-vanishing via half-integer characteristics).
+

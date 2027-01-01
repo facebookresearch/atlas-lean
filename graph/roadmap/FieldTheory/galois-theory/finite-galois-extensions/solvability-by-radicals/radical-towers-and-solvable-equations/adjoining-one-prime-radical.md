@@ -15,6 +15,7 @@ This compares a property of the two groups; it does not assert that they are iso
 - [Finite towers of radical adjunctions](radical-tower.md)
 - [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Every polynomial over a field has a splitting field](../../../../extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md)
+- [Galois group of a polynomial](../cubic-and-quartic-galois-groups/galois-group-of-a-polynomial.md)
 - [Solvable group](../../../../../GroupTheory/soluble-finite-groups/solvable-group.md)
 
 ## Proof depends on
@@ -29,10 +30,6 @@ This compares a property of the two groups; it does not assert that they are iso
 - [A group that embeds in a solvable group is solvable](../../../../../GroupTheory/soluble-finite-groups/derived-series-and-solvability/a-group-embedding-in-a-solvable-group-is-solvable.md)
 - [Surjective images of solvable groups are solvable](../../../../../GroupTheory/soluble-finite-groups/derived-series-and-solvability/surjective-images-of-solvable-groups-are-solvable.md)
 - [A group is solvable exactly when it has a subnormal series with abelian factors](../../../../../GroupTheory/soluble-finite-groups/derived-series-and-solvability/a-group-is-solvable-exactly-when-it-has-a-subnormal-series-with-abelian-factors.md)
-
-## Expansion
-
-The statement uses [Galois group of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/97363a790089ff04869726e313b749306a9a2fad/graph/roadmap/FieldTheory/galois-theory/solvability-by-radicals/cubic-and-quartic-galois-groups/galois-group-of-a-polynomial.md).
 
 ## Sources
 

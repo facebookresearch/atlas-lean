@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/phylogenetic-networks/classes-of-phylogenetic-networks/is-cherry-iff.md"}], "id": "af_b2cdacd70585a42d75911262", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.LeafAddedCherryPicking.isCherry_iff"}}]}

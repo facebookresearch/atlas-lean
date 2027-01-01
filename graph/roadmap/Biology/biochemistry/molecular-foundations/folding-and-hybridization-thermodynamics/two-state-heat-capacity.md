@@ -2,7 +2,7 @@
 
 In the constant-$\Delta C_p$ two-state unfolding model, the native-baseline excess heat capacity is $C_p(T) = \Delta H^\circ(T)\,d\Theta_U/dT + \Theta_U(T)\Delta C_p$; when $\Delta C_p = 0$, its integral over $[T_1, T_2]$ equals $\Delta H^\circ(\Theta_U(T_2) - \Theta_U(T_1))$.
 
-**Setting.** Work in the constant-$\Delta C_p$ specialization of the [two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md) with gas constant $R > 0$, unfolding enthalpy $\Delta H^\circ(T)$ and stability curve from the [protein stability curve with constant heat-capacity change](protein-stability-curve.md), unfolded fraction $\Theta_U(T) = K_{NU}(T)/(1 + K_{NU}(T))$, and native-baseline excess heat capacity $C_p(T) = \frac{d}{dT}(\Theta_U(T)\Delta H^\circ(T))$ for $T > 0$.
+**Setting.** Work in the constant-$\Delta C_p$ specialization of the [two-state unimolecular unfolding equilibrium model](../two-state-unfolding-model/two-state-unfolding-model.md) with gas constant $R > 0$, unfolding enthalpy $\Delta H^\circ(T)$ and stability curve from the [protein stability curve with constant heat-capacity change](protein-stability-curve.md), unfolded fraction $\Theta_U(T) = K_{NU}(T)/(1 + K_{NU}(T))$, and native-baseline excess heat capacity $C_p(T) = \frac{d}{dT}(\Theta_U(T)\Delta H^\circ(T))$ for $T > 0$.
 
 **Theorem.**
 
@@ -32,13 +32,20 @@ In the constant-$\Delta C_p$ two-state unfolding model, the native-baseline exce
 
 ## Depends on
 
-- [Two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md)
+- [Two-state unimolecular unfolding equilibrium model](../two-state-unfolding-model/two-state-unfolding-model.md)
+- [Constant heat-capacity change](../two-state-unfolding-model/has-constant-heat-capacity-change.md)
+- [Equilibrium constant](../two-state-unfolding-model/equilibrium-constant.md)
+- [Unfolded fraction](../two-state-unfolding-model/unfolded-fraction.md)
+- [Excess heat capacity](../two-state-unfolding-model/excess-heat-capacity.md)
 - [Two-state unfolding equilibrium and the van 't Hoff slope at the melting temperature](two-state-unfolding-and-the-van-t-hoff-slope.md)
 - [Protein stability curve with constant heat-capacity change](protein-stability-curve.md)
 
 ## Proof depends on
 
-- [Two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md)
+- [Positivity of the equilibrium constant](../two-state-unfolding-model/equilibrium-constant-pos.md)
+- [Constant enthalpy and entropy for zero heat-capacity change](../two-state-unfolding-model/enthalpy-entropy-constant-of-zero.md)
+- [Excess enthalpy](../two-state-unfolding-model/excess-enthalpy.md)
+- [Differentiability of the excess enthalpy](../two-state-unfolding-model/differentiable-at-excess-enthalpy.md)
 - [Two-state unfolding equilibrium and the van 't Hoff slope at the melting temperature](two-state-unfolding-and-the-van-t-hoff-slope.md)
 - [Protein stability curve with constant heat-capacity change](protein-stability-curve.md)
 

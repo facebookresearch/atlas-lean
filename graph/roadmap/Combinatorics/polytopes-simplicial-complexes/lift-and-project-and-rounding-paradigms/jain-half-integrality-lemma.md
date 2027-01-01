@@ -20,7 +20,8 @@ Delete all edges with $x_e = 0$, and suppose for contradiction that $0 < x_e < 1
 
 ## Depends on
 
-- [Skew-supermodular requirements and the survivable network design LP](skew-supermodular-requirement-and-sndp-lp.md)
+- [Skew-supermodular requirement function](survivable-network-design/is-skew-supermodular.md)
+- [Solutions of the cut-covering linear relaxation](survivable-network-design/is-lp-solution.md)
 - [Laminar basis uncrossing lemma for survivable network design](laminar-basis-uncrossing-lemma.md)
 
 ## Proof depends on

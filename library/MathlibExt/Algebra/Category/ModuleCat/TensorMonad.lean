@@ -61,9 +61,7 @@ theorem rightUnderlyingMap_map_smul (k : Type u) (R : Type v) [CommRing k] [Ring
         Y.isModule.toDistribMulAction.toMulAction.toSemigroupAction.toSMul s
         (show Y.carrier from
           (rightUnderlyingMap k R f).hom x) := by
-  change f.hom (s • (show X.carrier from x)) =
-    s • f.hom (show X.carrier from x)
-  exact f.hom.map_smul s (show X.carrier from x)
+  exact f.hom.map_smul s x
 
 /-- The original right-module dictionary, transported to the restricted
 carrier without registering a competing module instance. -/
@@ -141,15 +139,7 @@ theorem tensorRightModule_smul_tmul (k : Type u) (R : Type v) [CommRing k] [Ring
         @SMul.smul Rᵐᵒᵖ X.carrier
           X.isModule.toDistribMulAction.toMulAction.toSemigroupAction.toSMul
           s (show X.carrier from x)) := by
-  let sx := @SMul.smul Rᵐᵒᵖ X.carrier
-    X.isModule.toDistribMulAction.toMulAction.toSemigroupAction.toSMul
-    s (show X.carrier from x)
-  change (TensorProduct.comm k R (underlying k R X).carrier).symm
-      ((show (underlying k R X).carrier from sx) ⊗ₜ[k] r) =
-        r ⊗ₜ[k] (show (underlying k R X).carrier from sx)
-  exact TensorProduct.comm_symm_tmul k R
-    (underlying k R X).carrier r
-      (show (underlying k R X).carrier from sx)
+  exact TensorProduct.comm_symm_tmul k R (underlying k R X).carrier r (s • (show X.carrier from x))
 
 theorem tensorRightSMul_smul_add (k : Type u) (R : Type v) [CommRing k] [Ring R]
     [Algebra k R] (X : ModuleCat.{max u v w} Rᵐᵒᵖ) (s : Rᵐᵒᵖ)
@@ -160,10 +150,6 @@ theorem tensorRightSMul_smul_add (k : Type u) (R : Type v) [CommRing k] [Ring R]
           (tensorRightSMul k R X) s x +
         @SMul.smul Rᵐᵒᵖ (R ⊗[k] (underlying k R X).carrier)
           (tensorRightSMul k R X) s y := by
-  let : SMul Rᵐᵒᵖ (R ⊗[k] (underlying k R X).carrier) :=
-    tensorRightSMul k R X
-  let : Module Rᵐᵒᵖ (R ⊗[k] (underlying k R X).carrier) :=
-    tensorRightModule k R X
   exact (tensorRightModule k R X).toDistribMulAction.smul_add s x y
 
 /-- Object part of the tensor monad on right `R`-modules. -/
@@ -241,20 +227,7 @@ noncomputable def tensorMap (k : Type u) (R : Type v) [CommRing k] [Ring R] [Alg
 theorem tensorMap_tmul (k : Type u) (R : Type v) [CommRing k] [Ring R] [Algebra k R]
     {X Y : ModuleCat.{max u v w} Rᵐᵒᵖ} (f : X ⟶ Y) (r : R) (x : X.carrier) :
     (tensorMap k R f).hom (r ⊗ₜ[k] x) = r ⊗ₜ[k] f.hom x :=
-  by
-    let : SMul Rᵐᵒᵖ (R ⊗[k] (underlying k R X).carrier) :=
-      tensorRightSMul k R X
-    let : SMul Rᵐᵒᵖ (R ⊗[k] (underlying k R Y).carrier) :=
-      tensorRightSMul k R Y
-    let : Module Rᵐᵒᵖ (R ⊗[k] (underlying k R X).carrier) :=
-      tensorRightModule k R X
-    let : Module Rᵐᵒᵖ (R ⊗[k] (underlying k R Y).carrier) :=
-      tensorRightModule k R Y
-    change (TensorProduct.map (LinearMap.id : R →ₗ[k] R)
-        (rightUnderlyingMap k R f).hom) (r ⊗ₜ[k] x) =
-      r ⊗ₜ[k] f.hom x
-    rw [TensorProduct.map_tmul, LinearMap.id_apply]
-    rfl
+  TensorProduct.map_tmul (LinearMap.id : R →ₗ[k] R) (rightUnderlyingMap k R f).hom r x
 
 /-- Tensoring on the left by `R`, with the right action retained on the
 second factor. -/
@@ -329,13 +302,7 @@ noncomputable def tensorUnit (k : Type u) (R : Type v) [CommRing k] [Ring R] [Al
 theorem tensorUnit_apply (k : Type u) (R : Type v) [CommRing k] [Ring R] [Algebra k R]
     (X : ModuleCat.{max u v w} Rᵐᵒᵖ) (x : X.carrier) :
     (tensorUnit k R X).hom x = 1 ⊗ₜ[k] x :=
-  by
-    let : SMul Rᵐᵒᵖ (R ⊗[k] (underlying k R X).carrier) :=
-      tensorRightSMul k R X
-    let : Module Rᵐᵒᵖ (R ⊗[k] (underlying k R X).carrier) :=
-      tensorRightModule k R X
-    unfold tensorUnit
-    rfl
+  rfl
 
 theorem tensorUnderlying_smul_eq (k : Type u) (R : Type v) [CommRing k] [Ring R]
     [Algebra k R] (X : ModuleCat.{max u v w} Rᵐᵒᵖ) (c : k)
@@ -424,13 +391,7 @@ theorem tensorUnderlying_induction
       P ((tensorUnderlyingIso k R X).inv.hom (r ⊗ₜ[k] x)))
     (ha : ∀ x y, P x → P y → P (x + y))
     (z : (underlying k R (tensorObj k R X)).carrier) : P z := by
-  induction z using TensorProduct.inductionOn with
-  | tmul r x =>
-      have hInv : (tensorUnderlyingIso k R X).inv.hom (r ⊗ₜ[k] x) =
-          (show (underlying k R (tensorObj k R X)).carrier from r ⊗ₜ[k] x) :=
-        tensorUnderlyingIso_inv_apply k R X (r ⊗ₜ[k] x)
-      exact (congrArg P hInv).mp (ht r x)
-  | add x y hx hy => exact ha _ _ hx hy
+  exact TensorProduct.inductionOn (motive := P) z ht ha
 
 theorem tensorUnderlyingIso_hom_map_smul
     (k : Type u) (R : Type v) [CommRing k] [Ring R] [Algebra k R]
@@ -443,14 +404,6 @@ theorem tensorUnderlyingIso_hom_map_smul
       @SMul.smul Rᵐᵒᵖ (R ⊗[k] (underlying k R X).carrier)
         (tensorRightSMul k R X) s
           ((tensorUnderlyingIso k R X).hom.hom z) := by
-  rw [tensorUnderlyingIso_hom_apply, tensorUnderlyingIso_hom_apply]
-  change (show (R ⊗[k] (underlying k R X).carrier) from
-      @SMul.smul Rᵐᵒᵖ (tensorObj k R X).carrier
-        (tensorObj k R X).isModule.toDistribMulAction.toMulAction.toSemigroupAction.toSMul
-        s (show (tensorObj k R X).carrier from z)) =
-    @SMul.smul Rᵐᵒᵖ (R ⊗[k] (underlying k R X).carrier)
-      (tensorRightSMul k R X) s
-        (show (R ⊗[k] (underlying k R X).carrier) from z)
   exact tensorObj_smul_eq k R X s z
 
 /-- Multiplication `r ⊗ (s ⊗ x) ↦ rs ⊗ x` of the lifted tensor monad. -/
@@ -546,15 +499,6 @@ private theorem tensorMap_tmul_via_underlyingIso
         (tensorUnderlyingIso k R Y).inv.hom
           (r ⊗ₜ[k]
             (show (underlying k R Y).carrier from f.hom x))) := by
-  let : SMul Rᵐᵒᵖ (R ⊗[k] (underlying k R X).carrier) :=
-    tensorRightSMul k R X
-  let : Module Rᵐᵒᵖ (R ⊗[k] (underlying k R X).carrier) :=
-    tensorRightModule k R X
-  let : SMul Rᵐᵒᵖ (R ⊗[k] (underlying k R Y).carrier) :=
-    tensorRightSMul k R Y
-  let : Module Rᵐᵒᵖ (R ⊗[k] (underlying k R Y).carrier) :=
-    tensorRightModule k R Y
-  rw [tensorUnderlyingIso_inv_apply, tensorUnderlyingIso_inv_apply]
   exact tensorMap_tmul k R f r x
 
 theorem tensorMul_tmul_via_underlyingIso
@@ -567,41 +511,14 @@ theorem tensorMul_tmul_via_underlyingIso
               (s ⊗ₜ[k]
                 (show (underlying k R X).carrier from x)))) =
       (r * s) ⊗ₜ[k] x := by
-  let TX := tensorObj k R X
-  let : SMul Rᵐᵒᵖ (R ⊗[k] (underlying k R X).carrier) :=
-    tensorRightSMul k R X
-  let : Module Rᵐᵒᵖ (R ⊗[k] (underlying k R X).carrier) :=
-    tensorRightModule k R X
-  let : SMul Rᵐᵒᵖ (R ⊗[k] (underlying k R TX).carrier) :=
-    tensorRightSMul k R TX
-  let : Module Rᵐᵒᵖ (R ⊗[k] (underlying k R TX).carrier) :=
-    tensorRightModule k R TX
-  change (TensorProduct.map (LinearMap.mul' k R) LinearMap.id)
-      ((TensorProduct.assoc k R R (underlying k R X).carrier).symm
-        ((TensorProduct.map LinearMap.id
-          (tensorUnderlyingIso k R X).hom.hom)
-            (r ⊗ₜ[k] (tensorUnderlyingIso k R X).inv.hom
-              (s ⊗ₜ[k]
-                (show (underlying k R X).carrier from x))))) =
-    (r * s) ⊗ₜ[k] (show (underlying k R X).carrier from x)
-  rw [TensorProduct.map_tmul, LinearMap.id_apply,
-    tensorUnderlyingIso_hom_apply, tensorUnderlyingIso_inv_apply,
-    TensorProduct.assoc_symm_tmul,
-    TensorProduct.map_tmul, LinearMap.id_apply, LinearMap.mul'_apply]
+  exact TensorProduct.map_tmul (LinearMap.mul' k R)
+    (LinearMap.id : (underlying k R X).carrier →ₗ[k] (underlying k R X).carrier) (r ⊗ₜ[k] s) x
 
 @[simp]
 theorem tensorMul_tmul (k : Type u) (R : Type v) [CommRing k] [Ring R] [Algebra k R]
     (X : ModuleCat.{max u v w} Rᵐᵒᵖ) (r s : R) (x : X.carrier) :
     (tensorMul k R X).hom (r ⊗ₜ[k] (s ⊗ₜ[k] x)) = (r * s) ⊗ₜ[k] x := by
-  let y : R ⊗[k] (underlying k R X).carrier :=
-    s ⊗ₜ[k] (show (underlying k R X).carrier from x)
-  have hInv : (tensorUnderlyingIso k R X).inv.hom y =
-      (show (underlying k R (tensorObj k R X)).carrier from y) :=
-    tensorUnderlyingIso_inv_apply k R X y
-  have hLift := congrArg
-    (fun z : (underlying k R (tensorObj k R X)).carrier =>
-      (tensorMul k R X).hom (r ⊗ₜ[k] z)) hInv
-  exact hLift.symm.trans (tensorMul_tmul_via_underlyingIso k R X r s x)
+  exact tensorMul_tmul_via_underlyingIso k R X r s x
 
 /-- The monad `T(X) = R ⊗ₖ X` on right `R`-modules. -/
 noncomputable def tensorMonad (k : Type u) (R : Type v) [CommRing k] [Ring R]
@@ -1134,11 +1051,6 @@ noncomputable abbrev forgetRight (k : Type u) (R : Type v) [CommRing k] [Ring R]
     intro x
     rfl
 
-private theorem forgetRight_eq_restrictScalars
-    (k : Type u) (R : Type v) [CommRing k] [Ring R] [Algebra k R] :
-    (forgetRight k R : ModuleCat.{max u v w} Rᵐᵒᵖ ⥤ ModuleCat.{max u v w} k) =
-      ModuleCat.restrictScalars (algebraMap k Rᵐᵒᵖ) := rfl
-
 /-- The right-module action `R ⊗ X ⟶ X`, `(r,x) ↦ x r`. -/
 noncomputable def forgetAction (k : Type u) (R : Type v) [CommRing k] [Ring R]
     [Algebra k R] (X : ModuleCat.{max u v w} Rᵐᵒᵖ) :
@@ -1182,11 +1094,7 @@ noncomputable def forgetAction (k : Type u) (R : Type v) [CommRing k] [Ring R]
 theorem forgetAction_tmul (k : Type u) (R : Type v) [CommRing k] [Ring R] [Algebra k R]
     (X : ModuleCat.{max u v w} Rᵐᵒᵖ) (r : R) (x : X.carrier) :
     (forgetAction k R X).hom (r ⊗ₜ[k] x) = (MulOpposite.op r) • x :=
-  by
-    change (forgetAction k R X).hom
-      (r ⊗ₜ[k] (show (underlying k R X).carrier from x)) =
-        (MulOpposite.op r) • x
-    rfl
+  rfl
 
 /-- The forgetful functor as a right module over the lifted tensor monad. -/
 noncomputable def forgetRightModule (k : Type u) (R : Type v) [CommRing k] [Ring R]

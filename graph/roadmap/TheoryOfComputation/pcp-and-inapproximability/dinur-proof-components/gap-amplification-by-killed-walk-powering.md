@@ -10,7 +10,7 @@ Fix a labelling of $G^t$ and define a labelling of $G$ by plurality of opinions.
 
 ## Depends on
 
-- [Powering a constraint graph along killed random walks](powering-along-killed-random-walks.md)
+- [Properties of the killed-walk power of a constraint graph](killed-walk-power-wanted.md)
 
 ## Proof depends on
 

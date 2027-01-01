@@ -16,11 +16,18 @@ Unlike linear restriction, the theorem requires no curvature assumption beyond s
 
 ## Depends on
 
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [The extended $L^p$ seminorm of a function](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-seminorms-and-their-comparison/the-extended-lp-seminorm-of-a-function.md)
+- [The character-weighted Fourier integral](../fourier-transform/fourier-integral-for-a-bilinear-pairing/the-character-weighted-fourier-integral.md)
 - [Transversal hypersurfaces and the multilinear extension operator](transversal-multilinear-restriction-setup.md)
 - [Fourier extension operator for a smooth hypersurface](fourier-extension-operator-hypersurface.md)
 
 ## Proof depends on
 
+- [$L^q \subseteq L^p$ for a finite measure and $p \le q$](../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/mono-exponent.md)
+- [Comparison of $L^p$ seminorms for $p \le q$](../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/e-lp-norm-le-e-lp-norm-mul-rpow-measure-univ.md)
+- [Norm of an integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
+- [Plancherel inner-product identity on $L^2$](../time-frequency-representations/plancherel-inner-product-identity.md)
 - [Transversal hypersurfaces and the multilinear extension operator](transversal-multilinear-restriction-setup.md)
 - [Multilinear restriction estimates with scale loss](multilinear-restriction-scale-loss.md)
 - [Multilinear Kakeya estimates with scale loss](multilinear-kakeya-scale-loss.md)
@@ -30,7 +37,9 @@ Unlike linear restriction, the theorem requires no curvature assumption beyond s
 
 ## Expansion
 
-Break this frontier theorem into three main sub-results following Bennett–Carbery–Tao (2006): (1) the multilinear Kakeya inequality for $\nu$-transversal families of $\delta$-tubes (proved via heat-flow monotonicity of Loomis–Whitney functionals or Guth's polynomial-method proof), (2) wave-packet decomposition of $E_{S_j} g_j$ on $B_R$ into $R^{1/2} \times \dots \times R^{1/2} \times R$ tubes with $L^2$ orthogonality, and (3) induction on scales from $B_{R^{1/2}}$ to $B_R$ converting multilinear Kakeya into multilinear restriction with $R^\varepsilon$ loss.
+- An initial bound for the $L^{2/(d-1)}(B_R)$ norm of the product of the extensions with a fixed power loss in $R$.
+- A decomposition of each $E_{S_j}g_j$ on $B_R$ into wave packets localized to tubes of length $R$ and width $R^{1/2}$, with an $L^2$ orthogonality estimate.
+- The implication from the parametrized restriction estimate on $B(0,R)$ to the estimate for the smooth surface measures $\sigma_j$ on balls of radius $R$ with arbitrary centres.
 
 ## Sources
 

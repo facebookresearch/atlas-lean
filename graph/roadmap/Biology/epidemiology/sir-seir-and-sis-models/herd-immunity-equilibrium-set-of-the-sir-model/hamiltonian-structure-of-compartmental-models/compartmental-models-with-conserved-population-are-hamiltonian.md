@@ -4,7 +4,7 @@ Let $x^1, \dots, x^M$ be the sizes (or fractions) of the $M$ compartments of an 
 
 $$\dot x^\mu = f^\mu(x^1, \dots, x^{M-1}), \qquad \mu = 1, \dots, M,$$
 
-with $f^1, \dots, f^M$ smooth and the total population conserved, $\dot x^1 + \dots + \dot x^M = 0$, so that $f^M = -(f^1 + \dots + f^{M-1})$.
+with arbitrary rate functions $f^1, \dots, f^M$ depending on $(x^1, \dots, x^{M-1})$ (no smoothness assumption is needed for the algebraic bracket identities) and the total population conserved, $\dot x^1 + \dots + \dot x^M = 0$, so that $f^M = -(f^1 + \dots + f^{M-1})$.
 
 **Theorem (Proposition 2 and Corollary 1 of the source).** The system is Hamiltonian with Hamiltonian the total population
 

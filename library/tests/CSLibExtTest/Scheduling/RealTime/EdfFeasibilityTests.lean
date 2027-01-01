@@ -201,6 +201,6 @@ theorem phasedUnit_window_served :
         receivedWork phasedUnit
           (produceSchedule phasedUnit (deadlineRule phasedUnit)) p.1 p.2 8) =
       8 - windowStart phasedUnit 8 :=
-  edf_window_served_eq_length _ _ phasedUnit_firstOverflow
+  edf_window_served_eq_length _ _
 
 end Cslib.Scheduling.RealTime

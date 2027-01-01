@@ -43,18 +43,25 @@ private lemma natDegree_sub_lt_of_coeff_eq {R : Type*} [Ring R] {p q : Polynomia
   rw [heq] at hne
   exact hne hcoeff
 
-/-- **Mestre's square decomposition, including the quadratic case.** Let $K$ be a field of
-characteristic different from $2$ and let $d \ge 0$ be an integer. Every monic polynomial
-$P \in K[X]$ of degree $2d + 2$ can be written as $P = Q^2 - R$ with $Q, R \in K[X]$, $Q$ monic
-of degree $d + 1$ and $R$ of degree at most $d$ (possibly $R = 0$), and the pair $(Q, R)$ is
-unique.
+/-- **Mestre's square decomposition, including the quadratic case.** Let $K$ be a commutative
+ring in which $2$ is a unit (for example a field of characteristic different from $2$) and let
+$d \ge 0$ be an integer. Every monic polynomial $P \in K[X]$ of degree $2d + 2$ can be written as
+$P = Q^2 - R$ with $Q, R \in K[X]$, $Q$ monic of degree $d + 1$ and $R$ of degree at most $d$
+(possibly $R = 0$), and the pair $(Q, R)$ is unique.
 
-Source: `mestre_monic_square_decomposition` is the source-shaped form, which assumes $d \ge 1$. -/
+Source: the field case is `mestre_monic_square_decomposition`; Suresh's Lemma `lem:sqroot`
+(a field of characteristic different from $2$ and $d \ge 1$) is a special case. -/
 theorem mestre_monic_square_decomposition_general
-    {K : Type*} [Field K] (hchar : (2 : K) ≠ 0)
+    {K : Type*} [CommRing K] (hchar : IsUnit (2 : K))
     {d : ℕ} {P : Polynomial K} (hPmonic : P.Monic) (hPdeg : P.natDegree = 2 * d + 2) :
     ∃! p : Polynomial K × Polynomial K,
       p.1.Monic ∧ p.1.natDegree = d + 1 ∧ P = p.1 ^ 2 - p.2 ∧ p.2.degree ≤ ↑d := by
+  have : Nontrivial K := by
+    by_contra hK
+    rw [not_nontrivial_iff_subsingleton] at hK
+    rw [Subsingleton.elim P 0, Polynomial.natDegree_zero] at hPdeg
+    omega
+  have h2ne : (2 : K) ≠ 0 := hchar.ne_zero
   have hPis : P.IsMonicOfDegree (2 * d + 2) := by
     rw [Polynomial.isMonicOfDegree_iff]
     exact ⟨hPdeg.le, by rw [← hPdeg]; exact hPmonic.coeff_natDegree⟩
@@ -112,7 +119,7 @@ theorem mestre_monic_square_decomposition_general
         le_trans (Polynomial.natDegree_add_le _ _) (by rw [h2d, hQd, max_self])
       have hS2eq : (Q2 + Q).natDegree = d + 1 :=
         Polynomial.natDegree_eq_of_le_of_coeff_ne_zero hS2le
-          (by rw [hS2coeff]; exact hchar)
+          (by rw [hS2coeff]; exact h2ne)
       have hS20 : Q2 + Q ≠ 0 := by
         rintro h0
         rw [h0, Polynomial.natDegree_zero] at hS2eq
@@ -125,7 +132,11 @@ theorem mestre_monic_square_decomposition_general
         rw [mul_comm, ← sq_sub_sq]
         exact hQQ
       have hcon : d + 1 ≤ (R2 - R).natDegree := by
-        rw [← hDS, Polynomial.natDegree_mul hD0 hS20, hS2eq]
+        have hlc : (Q2 - Q).leadingCoeff * (Q2 + Q).leadingCoeff ≠ 0 := by
+          rw [show (Q2 + Q).leadingCoeff = 2 by rw [Polynomial.leadingCoeff, hS2eq, hS2coeff],
+            Ne, hchar.mul_left_eq_zero]
+          exact Polynomial.leadingCoeff_ne_zero.mpr hD0
+        rw [← hDS, Polynomial.natDegree_mul' hlc, hS2eq]
         exact Nat.le_add_left _ _
       omega
     have hReq : R2 = R := by
@@ -152,7 +163,7 @@ theorem mestre_monic_square_decomposition_general
         omega
       have hQ0sq_monic : (Q0 ^ 2).Monic := hQ0m.pow 2
       have hQ0sq_deg : (Q0 ^ 2).natDegree = 2 * d + 2 := by
-        rw [Polynomial.natDegree_pow, hQ0d]
+        rw [hQ0m.natDegree_pow, hQ0d]
         ring
       have hQ0sq_is : (Q0 ^ 2).IsMonicOfDegree (2 * d + 2) := by
         rw [Polynomial.isMonicOfDegree_iff]
@@ -173,15 +184,17 @@ theorem mestre_monic_square_decomposition_general
       have hs_ne : s ≠ 0 := by
         rw [hs_def]
         exact Polynomial.leadingCoeff_ne_zero.mpr hS0
-      set c : K := s / 2 with hc_def
+      set c : K := s * ↑hchar.unit⁻¹ with hc_def
       have hc_ne : c ≠ 0 := by
-        rw [hc_def]
-        exact div_ne_zero hs_ne hchar
+        rw [hc_def, Ne, Units.mul_left_eq_zero]
+        exact hs_ne
       set m : Polynomial K := Polynomial.C c * Polynomial.X ^ k with hm_def
       have hm_ne : m ≠ 0 := by
         rw [hm_def]
-        exact mul_ne_zero (Polynomial.C_ne_zero.mpr hc_ne)
-          (pow_ne_zero k Polynomial.X_ne_zero)
+        intro h0
+        have := congrArg (fun r : Polynomial K => r.coeff k) h0
+        simp only [Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_zero] at this
+        exact hc_ne this
       have hm_deg : m.natDegree = k := by
         rw [hm_def]
         exact Polynomial.natDegree_C_mul_X_pow k c hc_ne
@@ -207,22 +220,21 @@ theorem mestre_monic_square_decomposition_general
         Polynomial.natDegree_eq_of_le_of_coeff_ne_zero hQ1_le
           (by rw [hQ1_coeff]; exact one_ne_zero)
       have h2c : (2 : K) * c = s := by
-        rw [hc_def, mul_comm]
-        exact div_mul_cancel₀ s hchar
+        rw [hc_def, mul_left_comm, hchar.mul_val_inv, mul_one]
       have hQ0_ne : Q0 ≠ 0 := hQ0m.ne_zero
       have hQ0m_deg : (Q0 * m).natDegree = d + 1 + k := by
-        rw [Polynomial.natDegree_mul hQ0_ne hm_ne, hQ0d, hm_deg]
+        rw [hQ0m.natDegree_mul' hm_ne, hQ0d, hm_deg]
       have hC2 : (2 : Polynomial K) = Polynomial.C 2 := rfl
       have h2eq : (2 : Polynomial K) * Q0 * m = Polynomial.C 2 * (Q0 * m) := by
         rw [hC2, mul_assoc]
       have h2Q0m_deg : ((2 : Polynomial K) * Q0 * m).natDegree = S.natDegree := by
-        rw [h2eq, Polynomial.natDegree_C_mul hchar, hQ0m_deg]
+        rw [h2eq, Polynomial.natDegree_C_mul_of_isUnit hchar, hQ0m_deg]
         omega
       have h2Q0m_coeff : ((2 : Polynomial K) * Q0 * m).coeff S.natDegree = s := by
-        rw [← h2Q0m_deg, Polynomial.coeff_natDegree, h2eq,
-          Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_mul,
-          Polynomial.leadingCoeff_C, hQ0m.leadingCoeff, hm_def,
-          Polynomial.leadingCoeff_C_mul_X_pow, one_mul]
+        have hN : S.natDegree = (Q0 * m).natDegree := by rw [hQ0m_deg]; omega
+        rw [h2eq, Polynomial.coeff_C_mul, hN, Polynomial.coeff_natDegree,
+          Polynomial.leadingCoeff_monic_mul hQ0m, hm_def,
+          Polynomial.leadingCoeff_C_mul_X_pow]
         exact h2c
       have hS_coeff : S.coeff S.natDegree = s := by
         rw [hs_def]
@@ -231,7 +243,8 @@ theorem mestre_monic_square_decomposition_general
         natDegree_sub_lt_of_coeff_eq (by omega) le_rfl h2Q0m_deg.le
           (by rw [hS_coeff, h2Q0m_coeff])
       have hm2 : (m ^ 2).natDegree < S.natDegree := by
-        rw [Polynomial.natDegree_pow, hm_deg]
+        have := Polynomial.natDegree_pow_le (p := m) (n := 2)
+        rw [hm_deg] at this
         omega
       have hQ1sq : Q1 ^ 2 = Q0 ^ 2 + (2 * Q0 * m + m ^ 2) := by
         rw [hQ1_def, add_sq, add_assoc]
@@ -245,24 +258,23 @@ theorem mestre_monic_square_decomposition_general
       obtain ⟨Q, hQm, hQd, hQle⟩ := ih Q1 hQ1m hQ1d hnew_le
       exact ⟨Q, hQm, hQd, hQle⟩
 
-set_option linter.unusedVariables false in
 /-- **Mestre's square decomposition.** Let $K$ be a field of characteristic different from $2$
-and let $d \ge 1$ be an integer. Every monic polynomial $P \in K[X]$ of degree $2d + 2$ can be
+and let $d \ge 0$ be an integer. Every monic polynomial $P \in K[X]$ of degree $2d + 2$ can be
 written as $P = Q^2 - R$ with $Q, R \in K[X]$, $Q$ monic of degree $d + 1$ and $R$ of degree at
 most $d$ (possibly $R = 0$), and the pair $(Q, R)$ is unique.
 
 Source: Arvind Suresh, "Constructing curves of high rank via composite polynomials",
 arXiv:2102.02113v2, <https://arxiv.org/abs/2102.02113>, TeX lines 1158-1179,
-Lemma `lem:sqroot`; there coefficient comparison induces a `k`-algebra isomorphism.
-Follows from `mestre_monic_square_decomposition_general`; the hypothesis `hd` is unused and
-keeps the source's shape. Proves `Wanted` entry `mestre_monic_square_decomposition`.
+Lemma `lem:sqroot`, which assumes $d \ge 1$ and is the special case $d \ge 1$ of this theorem;
+there coefficient comparison induces a `k`-algebra isomorphism. Follows from
+`mestre_monic_square_decomposition_general`, since $2$ is a unit in $K$. Proves `Wanted` entry
+`mestre_monic_square_decomposition`, which was stated with $d \ge 1$.
 -/
 theorem mestre_monic_square_decomposition
     {K : Type*} [Field K] (hchar : (2 : K) ≠ 0)
-    {d : ℕ} (hd : 0 < d)
-    {P : Polynomial K} (hPmonic : P.Monic) (hPdeg : P.natDegree = 2 * d + 2) :
+    {d : ℕ} {P : Polynomial K} (hPmonic : P.Monic) (hPdeg : P.natDegree = 2 * d + 2) :
     ∃! p : Polynomial K × Polynomial K,
       p.1.Monic ∧ p.1.natDegree = d + 1 ∧ P = p.1 ^ 2 - p.2 ∧ p.2.degree ≤ ↑d := by
-  exact mestre_monic_square_decomposition_general hchar hPmonic hPdeg
+  exact mestre_monic_square_decomposition_general hchar.isUnit hPmonic hPdeg
 
 end MetaMathlibExt

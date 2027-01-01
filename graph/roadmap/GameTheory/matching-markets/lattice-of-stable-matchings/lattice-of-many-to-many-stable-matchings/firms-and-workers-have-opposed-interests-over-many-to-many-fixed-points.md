@@ -1,13 +1,13 @@
 # Firms and workers have opposed interests over many-to-many fixed points
 
-In a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market with substitutable firms and [strongly substitutable](../../stable-matching-mechanisms-and-incentives/setwise-stability-in-many-to-many-markets/strongly-substitutable-preferences.md) workers, let $\nu, \nu'$ be in the [fix-point set](../../many-to-many-stability/the-fixed-point-operator-of-many-to-many-matching.md) $\mathcal E(P)$.
+In a [finite many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md) with substitutable firms and [strongly substitutable](../../stable-matching-mechanisms-and-incentives/setwise-stability-in-many-to-many-markets/strongly-substitutable-preferences.md) workers, let $\nu, \nu'$ be in the [fix-point set](../../many-to-many-stability/fixed-point-operator-of-many-to-many-matching/fixed-point-set.md) $\mathcal E(P)$.
 
 1. If every worker weakly prefers $\nu'(w)$ to $\nu(w)$, then every firm weakly prefers $\nu(f)$ to $\nu'(f)$.
 2. If moreover firms' preferences are strongly substitutable, and every firm weakly prefers $\nu'(f)$ to $\nu(f)$, then every worker weakly prefers $\nu(w)$ to $\nu'(w)$.
 
 ## Depends on
 
-- [The fixed-point operator of many-to-many matching](../../many-to-many-stability/the-fixed-point-operator-of-many-to-many-matching.md)
+- [The fixed-point set of the many-to-many operator](../../many-to-many-stability/fixed-point-operator-of-many-to-many-matching/fixed-point-set.md)
 - [Strongly substitutable preferences](../../stable-matching-mechanisms-and-incentives/setwise-stability-in-many-to-many-markets/strongly-substitutable-preferences.md)
 
 ## Proof depends on

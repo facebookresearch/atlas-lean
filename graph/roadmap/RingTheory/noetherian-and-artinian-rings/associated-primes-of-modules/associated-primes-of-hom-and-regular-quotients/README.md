@@ -5,6 +5,14 @@ The first result distinguishes the source of a linear map from its target. The s
 - [Associated primes of the module of linear maps](hom-module.md)
 - [Changing a nonzerodivisor inside a fixed prime](regular-quotients.md)
 
+## Inputs to the Hom formula
+
+- [Localization preserves exactness at the middle term](localization-exact.md)
+- [Localization preserves injective linear maps](localization-injective.md)
+- [Localizing Hom with a finitely presented source](localization-hom.md)
+- [The residue field at a prime as a field of fractions](residue-field-fractions.md)
+- [When the dual of a projective semimodule is nonzero](nonzero-dual.md)
+
 ## Related results
 
 - [Testing an associated prime by embedding a cyclic quotient](../cyclic-submodule-test.md)

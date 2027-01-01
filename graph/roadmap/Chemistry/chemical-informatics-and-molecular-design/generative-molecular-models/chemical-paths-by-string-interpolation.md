@@ -22,12 +22,13 @@ Three further restrictions. Admissibility of each decoded intermediate is the in
 ## Proof depends on
 
 - [Robustness of the SELFIES representation](../../chemical-informatics-and-molecular-design/molecular-string-representations/robustness-of-the-selfies-representation.md)
+- [Distances between the words of a substitution path, and gaps between retained words](../../../InformationTheory/error-correcting-codes/hamming-space-bounds/distances-along-a-substitution-path.md)
 
 ## Expansion
 
-The internal decoding map $\Gamma$ is the statement object this page still lacks: the chain layer linked here does not define the decode of a string containing branch or ring tokens, which the witness above already uses, so the full internal decoder of the pinned version is a missing statement prerequisite. Given it, a formal development defines substitutions, the alignment by padding, the enumeration of $D$ and the sequence as a fold, so that neighbouring strings differ in one position and the last string is $\sigma'$; admissibility of every decoded intermediate is internal decoder soundness applied pointwise, which is why the robustness statement is the proof prerequisite. The filter and its retained subsequence are part of the construction, not a consequence of it.
-
-The joint-similarity score of this chapter is what the source maximizes when it selects a median molecule along such paths; no median scoring definition is stated here, so that score is context rather than a prerequisite.
+- The internal decoder for `selfies` 2.1.1, including branch and ring tokens.
+- Padding alignment, the substitution sequence and its retained subsequence.
+- Admissibility of the decoded intermediates and the empty-graph example.
 
 ## Context
 

@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRange
 public import MathlibExt.InformationTheory.MutualInformation
+public import MathlibExt.Probability.ProbabilityMassFunction.SeparationDistance
 public import Mathlib.InformationTheory.KullbackLeibler.DataProcessing
 import MathlibExt.InformationTheory.InformationMeasures
 import MathlibExt.InformationTheory.MeasurePinsker
@@ -27,11 +29,18 @@ section
 namespace InformationTheory.BlahutArimoto
 
 open ProbabilityTheory MeasureTheory Real Finset
+open MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRange (expectation)
+open MetaMathlibExt (pmfReal)
 open scoped ENNReal
 
 variable {X Y : Type*}
 
-private abbrev mass (p : PMF X) (x : X) := (p x).toReal
+/-- **The masses of a probability mass function as real numbers.** For a probability mass function
+$p$ on a set $X$ and a point $x \in X$, the real number $p(x)$. It is another name for
+`MetaMathlibExt.pmfReal`.
+
+Source: introduced here as notation. -/
+abbrev mass (p : PMF X) (x : X) := pmfReal p x
 
 private lemma mass_pos {p : PMF X} {x : X} (h : p x ≠ 0) : 0 < mass p x :=
   ENNReal.toReal_pos h (p.apply_ne_top x)
@@ -51,19 +60,31 @@ private lemma mass_sum (p : PMF X) : ∑ x, mass p x = 1 := by
   have h : ∑ x, p x = 1 := by simpa only [tsum_fintype] using p.tsum_coe
   rw [← ENNReal.toReal_sum (fun x _ ↦ p.apply_ne_top x), h, ENNReal.toReal_one]
 
-private def avg (p : PMF X) (f : X → ℝ) := ∑ x, mass p x * f x
+/-- **The mean of a real function under a probability mass function.** For a probability mass
+function $p$ on a finite set $X$ and a real function $f$ on $X$, the sum $\sum_x p(x) f(x)$. It is
+another name for
+`MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRange.expectation`.
 
-private def cross (p q : PMF X) := avg p (fun x ↦ log (mass q x))
+Source: introduced here as notation. -/
+abbrev avg (p : PMF X) (f : X → ℝ) := expectation p f
+
+/-- **The cross term of two probability mass functions.** For probability mass functions $p$ and
+$q$ on a finite set $X$, the sum $\sum_x p(x) \log q(x)$, with the natural logarithm and
+$\log 0 = 0$.
+
+Source: introduced here as notation. -/
+def cross (p q : PMF X) := avg p (fun x ↦ log (mass q x))
 
 private lemma avg_sub (p : PMF X) (f g : X → ℝ) :
-    avg p (fun x ↦ f x - g x) = avg p f - avg p g := by simp [avg, mul_sub, sum_sub_distrib]
+    avg p (fun x ↦ f x - g x) = avg p f - avg p g := by
+  simp [avg, expectation, mul_sub, sum_sub_distrib]
 
 private lemma avg_const (p : PMF X) (c : ℝ) : avg p (fun _ ↦ c) = c := by
-  rw [avg, ← sum_mul, mass_sum, one_mul]
+  rw [avg, expectation, ← sum_mul, mass_sum, one_mul]
 
 private lemma mass_bind (p : PMF X) (W : X → PMF Y) (y : Y) :
     mass (p.bind W) y = ∑ x, mass p x * mass (W x) y := by
-  simp only [mass, PMF.bind_apply, tsum_fintype, ENNReal.toReal_sum (fun x _ ↦
+  simp only [mass, pmfReal, PMF.bind_apply, tsum_fintype, ENNReal.toReal_sum (fun x _ ↦
     ENNReal.mul_ne_top (p.apply_ne_top x) ((W x).apply_ne_top y)), ENNReal.toReal_mul]
 
 omit [Fintype X] in
@@ -74,9 +95,15 @@ private lemma row_ac (W : X → PMF Y) (p : PMF X) (hp : ∀ x, p x ≠ 0) (x : 
 
 variable [Fintype Y]
 
-private lemma avg_bind (p : PMF X) (W : X → PMF Y) (g : Y → ℝ) :
+/-- **The mean of the means under the laws of a family is the mean under their mixture.** For a
+probability mass function $p$ on a finite set $X$, probability mass functions $W_x$ on a finite set
+$Y$ for $x \in X$, their mixture $q = \sum_x p(x) W_x$ and a real function $g$ on $Y$,
+$\sum_x p(x) \sum_y W_x(y) g(y) = \sum_y q(y) g(y)$.
+
+Source: derived here. -/
+lemma avg_bind (p : PMF X) (W : X → PMF Y) (g : Y → ℝ) :
     avg p (fun x ↦ avg (W x) g) = avg (p.bind W) g := by
-  simp only [avg, mass_bind, mul_sum, sum_mul, mul_assoc]
+  simp only [avg, expectation, mass_bind, mul_sum, sum_mul, mul_assoc]
   exact sum_comm
 
 /-- **Information at an input law.** For a finite channel $W$ and input distribution $p$,
@@ -87,7 +114,15 @@ Source: Y. Polyanskiy and Y. Wu,
 prepublication version of August 16, 2024, §5.6, (5.29). -/
 def information (W : X → PMF Y) (p : PMF X) := mutualInfo (p.bind fun x ↦ (W x).map (Prod.mk x))
 
-private lemma information_eq (W : X → PMF Y) (p : PMF X) :
+/-- **The information is the mean cross term of the laws minus the cross term of their mixture.**
+For finite sets $X$ and $Y$, probability mass functions $W_x$ on $Y$ for $x \in X$ and a
+probability mass function $p$ on $X$, with the mixture $q = \sum_x p(x) W_x$,
+$$I(p) = \sum_x p(x) \sum_y W_x(y) \log W_x(y) - \sum_y q(y) \log q(y),$$
+with the natural logarithm and $0 \log 0 = 0$: the entropy of the mixture minus the mean entropy
+of the laws, in nats.
+
+Source: derived here. -/
+lemma information_eq (W : X → PMF Y) (p : PMF X) :
     information W p = avg p (fun x ↦ cross (W x) (W x)) - cross (p.bind W) (p.bind W) := by
   have hf : (joint W p).map Prod.fst = p := by
     simp only [joint, PMF.map_bind, PMF.map_comp, Function.comp_def]
@@ -100,13 +135,13 @@ private lemma information_eq (W : X → PMF Y) (p : PMF X) :
   have hj : (∑ z, negMulLog (mass (joint W p) z)) = (∑ x, negMulLog (mass p x)) +
       ∑ x, mass p x * ∑ y, negMulLog (mass (W x) y) := by
     rw [Fintype.sum_prod_type]
-    simp_rw [mass, joint_apply, ENNReal.toReal_mul, negMulLog_mul, sum_add_distrib,
+    simp_rw [mass, pmfReal, joint_apply, ENNReal.toReal_mul, negMulLog_mul, sum_add_distrib,
       ← sum_mul, ← mul_sum, mass_sum, one_mul]
   change mutualInfo (joint W p) = _
   rw [mutualInfo, finiteMutualInformation_eq, hf, hs]
   simp only [shannonEntropy, hj, add_div, sub_mul, add_mul,
     div_mul_cancel₀ _ (log_pos one_lt_two).ne']
-  simp only [avg, cross, negMulLog_def, neg_mul, sum_neg_distrib, mul_neg]
+  simp only [avg, expectation, cross, negMulLog_def, neg_mul, sum_neg_distrib, mul_neg]
   ring
 
 variable [MeasurableSpace X] [MeasurableSingletonClass X]
@@ -122,13 +157,21 @@ value zero for an infinite divergence is this definition's convention. -/
 def score (W : X → PMF Y) (p : PMF X) (x : X) :=
   (klDiv (W x).toMeasure (p.bind W).toMeasure).toReal
 
-private lemma kl_eq {u v : PMF X} (h : ∀ x, v x = 0 → u x = 0) :
+/-- **The relative entropy of two probability mass functions on a finite set, read as a real
+number, is a difference of cross terms when the second charges every point that the first
+charges.** For probability mass functions $u$ and $v$ on a finite set $X$ with measurable
+singletons, such that $u(x) = 0$ whenever $v(x) = 0$, the relative entropy in nats of the induced
+measures, read as a real number, is
+$\sum_x u(x) \log u(x) - \sum_x u(x) \log v(x)$, with the natural logarithm and $\log 0 = 0$.
+
+Source: derived here. -/
+lemma kl_eq {u v : PMF X} (h : ∀ x, v x = 0 → u x = 0) :
     (klDiv u.toMeasure v.toMeasure).toReal = cross u u - cross u v := by
   rw [toReal_klDiv_toMeasure h]
-  simp only [cross, avg, ← sum_sub_distrib]
+  simp only [cross, avg, expectation, ← sum_sub_distrib]
   refine sum_congr rfl fun x _ ↦ ?_
   by_cases hx : u x = 0
-  · simp [hx, mass]
+  · simp [hx, mass, pmfReal]
   · rw [log_div (mass_pos hx).ne' (mass_pos (mt (h x) hx)).ne', mul_sub]
 
 section
@@ -218,7 +261,7 @@ private lemma tilt_identity (W : X → PMF Y) (p u : PMF X) (hp : ∀ x, p x ≠
       avg u (score W p) - log (∑ x, weight W p x) := by
   have h (x : X) : log (mass (step W p) x) - log (mass p x) =
       score W p x - log (∑ i, weight W p i) := by
-    rw [mass, step_apply_real, log_div (mul_pos (mass_pos (hp x)) (exp_pos _)).ne'
+    rw [mass, pmfReal, step_apply_real, log_div (mul_pos (mass_pos (hp x)) (exp_pos _)).ne'
       (normalizer_pos W p).ne', log_mul (mass_pos (hp x)).ne' (exp_pos _).ne', log_exp]; ring
   rw [kl_eq (fun x hx ↦ (hp x hx).elim), kl_eq (fun x hx ↦ (step_full_support W p hp x hx).elim)]
   calc
@@ -261,7 +304,12 @@ Source: Y. Polyanskiy and Y. Wu,
 prepublication version of August 16, 2024, §5.6, (5.29). -/
 def capacity (W : X → PMF Y) : ℝ := ⨆ u : PMF X, information W u
 
-private lemma info_bound (W : X → PMF Y) (p : PMF X) : information W p ≤ log (Fintype.card Y) := by
+/-- **The information is at most the logarithm of the number of outputs.** For finite sets $X$ and
+$Y$, probability mass functions $W_x$ on $Y$ for $x \in X$ and a probability mass function $p$ on
+$X$, the information satisfies $I(p) \le \log |Y|$, with the natural logarithm.
+
+Source: derived here. -/
+lemma info_bound (W : X → PMF Y) (p : PMF X) : information W p ≤ log (Fintype.card Y) := by
   let J := p.bind fun x ↦ (W x).map (Prod.mk x)
   change finiteMutualInformation J * log 2 ≤ _
   rw [finiteMutualInformation_eq_sub_finiteConditionalEntropy]
@@ -270,7 +318,13 @@ private lemma info_bound (W : X → PMF Y) (p : PMF X) : information W p ≤ log
   rw [logb] at h
   exact (le_div_iff₀ (log_pos one_lt_two)).mp (by linarith)
 
-private lemma information_le_capacity (W : X → PMF Y) (p : PMF X) : information W p ≤ capacity W :=
+/-- **The information is at most the capacity.** For finite sets $X$ and $Y$, probability mass
+functions $W_x$ on $Y$ for $x \in X$ and a probability mass function $p$ on $X$, the information
+satisfies $I(p) \le C$, where $C = \sup_u I(u)$ is the capacity, the supremum over the probability
+mass functions $u$ on $X$.
+
+Source: derived here. -/
+lemma information_le_capacity (W : X → PMF Y) (p : PMF X) : information W p ≤ capacity W :=
   le_ciSup ⟨_, Set.forall_mem_range.mpr (info_bound W)⟩ p
 
 variable [MeasurableSpace X] [MeasurableSingletonClass X]

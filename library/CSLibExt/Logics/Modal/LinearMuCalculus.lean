@@ -593,90 +593,6 @@ def linearMuCode : LinearMuFormula ℕ → ℕ
   | .mu φ => Nat.pair 8 (linearMuCode φ)
   | .nu φ => Nat.pair 9 (linearMuCode φ)
 
-/-- The encoding is injective. -/
-theorem linearMuCode_injective : Function.Injective linearMuCode := by
-  intro φ
-  induction φ with
-  | atom a =>
-      intro ψ h
-      cases ψ with
-      | atom b => simp only [linearMuCode, Nat.pair_eq_pair] at h; rw [h.2]
-      | natom b | var b | bot | top | and _ _ | or _ _ | next _ | mu _ | nu _ =>
-          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-  | natom a =>
-      intro ψ h
-      cases ψ with
-      | atom b | var b | bot | top | and _ _ | or _ _ | next _ | mu _ | nu _ =>
-          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | natom b => simp only [linearMuCode, Nat.pair_eq_pair] at h; rw [h.2]
-  | var n =>
-      intro ψ h
-      cases ψ with
-      | atom b | natom b | bot | top | and _ _ | or _ _ | next _ | mu _ | nu _ =>
-          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | var b => simp only [linearMuCode, Nat.pair_eq_pair] at h; rw [h.2]
-  | bot =>
-      intro ψ h
-      cases ψ with
-      | atom b | natom b | var b | top | and _ _ | or _ _ | next _ | mu _ | nu _ =>
-          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | bot => rfl
-  | top =>
-      intro ψ h
-      cases ψ with
-      | atom b | natom b | var b | bot | and _ _ | or _ _ | next _ | mu _ | nu _ =>
-          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | top => rfl
-  | and φ ψ ihφ ihψ =>
-      intro ψ' h
-      cases ψ' with
-      | atom b | natom b | var b | bot | top | or _ _ | next _ | mu _ | nu _ =>
-          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | and φ' ψ' =>
-          have h1 : linearMuCode φ = linearMuCode φ' :=
-            (Nat.pair_eq_pair.mp (Nat.pair_eq_pair.mp h).2).1
-          have h2 : linearMuCode ψ = linearMuCode ψ' :=
-            (Nat.pair_eq_pair.mp (Nat.pair_eq_pair.mp h).2).2
-          rw [ihφ h1, ihψ h2]
-  | or φ ψ ihφ ihψ =>
-      intro ψ' h
-      cases ψ' with
-      | atom b | natom b | var b | bot | top | and _ _ | next _ | mu _ | nu _ =>
-          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | or φ' ψ' =>
-          have h1 : linearMuCode φ = linearMuCode φ' :=
-            (Nat.pair_eq_pair.mp (Nat.pair_eq_pair.mp h).2).1
-          have h2 : linearMuCode ψ = linearMuCode ψ' :=
-            (Nat.pair_eq_pair.mp (Nat.pair_eq_pair.mp h).2).2
-          rw [ihφ h1, ihψ h2]
-  | next φ ih =>
-      intro ψ' h
-      cases ψ' with
-      | atom b | natom b | var b | bot | top | and _ _ | or _ _ | mu _ | nu _ =>
-          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | next φ' =>
-          have h1 : linearMuCode φ = linearMuCode φ' :=
-            (Nat.pair_eq_pair.mp h).2
-          rw [ih h1]
-  | mu φ ih =>
-      intro ψ' h
-      cases ψ' with
-      | atom b | natom b | var b | bot | top | and _ _ | or _ _ | next _ | nu _ =>
-          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | mu φ' =>
-          have h1 : linearMuCode φ = linearMuCode φ' :=
-            (Nat.pair_eq_pair.mp h).2
-          rw [ih h1]
-  | nu φ ih =>
-      intro ψ' h
-      cases ψ' with
-      | atom b | natom b | var b | bot | top | and _ _ | or _ _ | next _ | mu _ =>
-          exact absurd (Nat.pair_eq_pair.mp h).1 (by decide)
-      | nu φ' =>
-          have h1 : linearMuCode φ = linearMuCode φ' :=
-            (Nat.pair_eq_pair.mp h).2
-          rw [ih h1]
-
 /-- Fuelled decoding of a `linearMuCode` number back to a formula. The fuel bounds
 the recursion depth; `linearMuDecode` supplies fuel `c + 1`, which exceeds every
 formula's depth (see `linearDepth_le_code`). -/
@@ -717,50 +633,15 @@ theorem linearDepth_le_code : ∀ φ : LinearMuFormula ℕ,
   intro φ
   induction φ with
   | atom a | natom a | var n | bot | top => simp [LinearMuFormula.depth, linearMuCode]
-  | and φ ψ ihφ ihψ =>
-      calc LinearMuFormula.depth (.and φ ψ)
-          = 1 + max (LinearMuFormula.depth φ) (LinearMuFormula.depth ψ) := rfl
-      _ ≤ 1 + (linearMuCode φ + linearMuCode ψ) := by
-          have h1 := ihφ
-          have h2 := ihψ
-          omega
-      _ ≤ 5 + Nat.pair (linearMuCode φ) (linearMuCode ψ) := by
-          have h := Nat.add_le_pair (linearMuCode φ) (linearMuCode ψ)
-          omega
-      _ ≤ Nat.pair 5 (Nat.pair (linearMuCode φ) (linearMuCode ψ)) :=
-          Nat.add_le_pair 5 _
-      _ = linearMuCode (.and φ ψ) := rfl
-  | or φ ψ ihφ ihψ =>
-      calc LinearMuFormula.depth (.or φ ψ)
-          = 1 + max (LinearMuFormula.depth φ) (LinearMuFormula.depth ψ) := rfl
-      _ ≤ 1 + (linearMuCode φ + linearMuCode ψ) := by
-          have h1 := ihφ
-          have h2 := ihψ
-          omega
-      _ ≤ 6 + Nat.pair (linearMuCode φ) (linearMuCode ψ) := by
-          have h := Nat.add_le_pair (linearMuCode φ) (linearMuCode ψ)
-          omega
-      _ ≤ Nat.pair 6 (Nat.pair (linearMuCode φ) (linearMuCode ψ)) :=
-          Nat.add_le_pair 6 _
-      _ = linearMuCode (.or φ ψ) := rfl
-  | next φ ih =>
-      calc LinearMuFormula.depth (.next φ) = 1 + LinearMuFormula.depth φ := rfl
-      _ ≤ 1 + linearMuCode φ := by have h := ih; omega
-      _ ≤ 7 + linearMuCode φ := by omega
-      _ ≤ Nat.pair 7 (linearMuCode φ) := Nat.add_le_pair 7 _
-      _ = linearMuCode (.next φ) := rfl
-  | mu φ ih =>
-      calc LinearMuFormula.depth (.mu φ) = 1 + LinearMuFormula.depth φ := rfl
-      _ ≤ 1 + linearMuCode φ := by have h := ih; omega
-      _ ≤ 8 + linearMuCode φ := by omega
-      _ ≤ Nat.pair 8 (linearMuCode φ) := Nat.add_le_pair 8 _
-      _ = linearMuCode (.mu φ) := rfl
-  | nu φ ih =>
-      calc LinearMuFormula.depth (.nu φ) = 1 + LinearMuFormula.depth φ := rfl
-      _ ≤ 1 + linearMuCode φ := by have h := ih; omega
-      _ ≤ 9 + linearMuCode φ := by omega
-      _ ≤ Nat.pair 9 (linearMuCode φ) := Nat.add_le_pair 9 _
-      _ = linearMuCode (.nu φ) := rfl
+  | and φ ψ ihφ ihψ | or φ ψ ihφ ihψ =>
+      simp only [LinearMuFormula.depth, linearMuCode]
+      refine le_trans ?_ (Nat.add_le_pair _ _)
+      exact Nat.add_le_add (by decide)
+        (max_le (ihφ.trans (Nat.left_le_pair _ _)) (ihψ.trans (Nat.right_le_pair _ _)))
+  | next φ ih | mu φ ih | nu φ ih =>
+      simp only [LinearMuFormula.depth, linearMuCode]
+      refine le_trans ?_ (Nat.add_le_pair _ _)
+      exact Nat.add_le_add (by decide) ih
 
 /-- Decoding inverts encoding, with enough fuel. -/
 theorem linearMuDecodeFuel_linearMuCode : ∀ (φ : LinearMuFormula ℕ) (fuel : ℕ),
@@ -798,6 +679,11 @@ theorem linearMuDecodeFuel_linearMuCode : ∀ (φ : LinearMuFormula ℕ) (fuel :
 theorem linearMuDecode_linearMuCode (φ : LinearMuFormula ℕ) :
     linearMuDecode (linearMuCode φ) = some φ :=
   linearMuDecodeFuel_linearMuCode φ (linearMuCode φ) (linearDepth_le_code φ)
+
+/-- The encoding is injective. -/
+theorem linearMuCode_injective : Function.Injective linearMuCode := by
+  intro φ ψ h
+  simpa only [linearMuDecode_linearMuCode, Option.some.injEq] using congrArg linearMuDecode h
 
 /-- A polynomial-size token-list encoding of linear μ-calculus formulas over
 `ℕ` atoms, used for the complexity statements in `WantedExt`. Each connective

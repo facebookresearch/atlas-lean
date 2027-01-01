@@ -135,16 +135,6 @@ private theorem dirTo_step (v : HoneycombVertex) (d : Fin 3) : dirTo v (step v d
   simp only [h]
   fin_cases d <;> decide
 
-/-- The direction of the step from `a` to `b` (meaningful when they are adjacent). -/
-private def dirOf (a b : HoneycombVertex) : Fin 3 := (dirTo a b).getD 0
-
-private theorem dirOf_step (v : HoneycombVertex) (d : Fin 3) : dirOf v (step v d) = d := by
-  simp [dirOf, dirTo_step]
-
-private theorem step_dirOf {a b : HoneycombVertex} (h : Adjacent a b) : step a (dirOf a b) = b := by
-  obtain ⟨d, rfl⟩ := h
-  rw [dirOf_step]
-
 /-- The turn between two steps of given labels at a common vertex. -/
 private def tau (a b : Fin 3) : ℤ := if b = a + 2 then 1 else if b = a + 1 then -1 else 0
 
@@ -380,10 +370,10 @@ private theorem adjacent_symm_eq : (fun a b ↦ Adjacent b a) = Adjacent := by
 /-- The weights of a term returning to its walk and of its reversed partner cancel. -/
 private theorem loop_pair {T L : ℕ} {l : List HoneycombVertex} {d : Fin 3} {v : HoneycombVertex}
     (hl : ParaWalk T L l) (hv : tgt l d = v) (hok : v ≠ prevV l) (hmem : v ∈ l) :
-    ParaWalk T L (flipAt v l) ∧ tgt (flipAt v l) (dirOf (lastV (flipAt v l)) v) = v ∧
+    ParaWalk T L (flipAt v l) ∧ tgt (flipAt v l) (stepDirection (lastV (flipAt v l)) v) = v ∧
       v ≠ prevV (flipAt v l) ∧ v ∈ flipAt v l ∧ flipAt v (flipAt v l) = l ∧
-      dirOf (lastV l) v = d ∧ flipAt v l ≠ l ∧
-      wt l d + wt (flipAt v l) (dirOf (lastV (flipAt v l)) v) = 0 := by
+      stepDirection (lastV l) v = d ∧ flipAt v l ≠ l ∧
+      wt l d + wt (flipAt v l) (stepDirection (lastV (flipAt v l)) v) = 0 := by
   obtain ⟨⟨hnd, hch⟩, hhd, hall⟩ := paraWalk_iff.1 hl
   obtain ⟨pre, post, rfl⟩ := List.append_of_mem hmem
   have hvpre : v ∉ pre := fun h ↦ (List.nodup_append.1 hnd).2.2 v h v (by simp) rfl
@@ -411,7 +401,9 @@ private theorem loop_pair {T L : ℕ} {l : List HoneycombVertex} {d : Fin 3} {v 
     have := hch.right_of_append
     exact (List.isChain_cons_cons.1 this).1
   have hvur : Adjacent v ur := Adjacent.symm ⟨d, hstep⟩
-  have hdir₂ : step w₁ (dirOf w₁ v) = v := step_dirOf hvw₁.symm
+  have htgt₂ : tgt (flipAt v (pre ++ v :: w₁ :: (rest₀ ++ [ur])))
+      (stepDirection (lastV (flipAt v (pre ++ v :: w₁ :: (rest₀ ++ [ur])))) v) = v := by
+    rw [tgt, hlast₂, step_stepDirection hvw₁.symm]
   have hperm : List.Perm (flipAt v (pre ++ v :: w₁ :: (rest₀ ++ [ur])))
       (pre ++ v :: w₁ :: (rest₀ ++ [ur])) := by
     rw [hflip]
@@ -423,7 +415,7 @@ private theorem loop_pair {T L : ℕ} {l : List HoneycombVertex} {d : Fin 3} {v 
     have h := (List.nodup_cons.1 (List.nodup_append.1 hnd).2.1).2
     exact (List.nodup_cons.1 h).1
   have hw₁ur : w₁ ≠ ur := fun h ↦ hw₁post (by simp [h])
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, htgt₂, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- the reversed walk is a walk in the parallelogram
     refine paraWalk_iff.2 ⟨⟨hnd₂, ?_⟩, ?_, fun u hu ↦ hall u (hperm.mem_iff.1 hu)⟩
     · rw [hflip]
@@ -438,7 +430,6 @@ private theorem loop_pair {T L : ℕ} {l : List HoneycombVertex} {d : Fin 3} {v 
       · simpa using h1.2.2
     · rw [hflip]
       rcases pre with _ | ⟨b, pre⟩ <;> simpa using hhd
-  · rw [hlast₂, tgt, hlast₂, hdir₂]
   · rw [hflip]
     rcases rest₀ with _ | ⟨r, rest₁⟩
     · rw [show pre ++ v :: ur :: (([] : List HoneycombVertex).reverse ++ [w₁]) =
@@ -450,7 +441,7 @@ private theorem loop_pair {T L : ℕ} {l : List HoneycombVertex} {d : Fin 3} {v 
       exact hvpost (by simp)
   · rw [hflip]; simp
   · rw [hflip, flipAt_eq hvpre]; simp
-  · rw [hlast, ← hstep, dirOf_step]
+  · rw [hlast, ← hstep, stepDirection_step]
   · intro h
     have := congrArg lastV h
     rw [hlast₂, hlast] at this
@@ -458,9 +449,6 @@ private theorem loop_pair {T L : ℕ} {l : List HoneycombVertex} {d : Fin 3} {v 
   · -- the windings differ by eight
     have hlen : (flipAt v (pre ++ v :: w₁ :: (rest₀ ++ [ur]))).length =
         (pre ++ v :: w₁ :: (rest₀ ++ [ur])).length := hperm.length_eq
-    have htgt₂ : tgt (flipAt v (pre ++ v :: w₁ :: (rest₀ ++ [ur])))
-        (dirOf (lastV (flipAt v (pre ++ v :: w₁ :: (rest₀ ++ [ur])))) v) = v := by
-      rw [hlast₂, tgt, hlast₂, hdir₂]
     have hW₁ : winding (below :: ((pre ++ v :: w₁ :: (rest₀ ++ [ur])) ++ [v])) =
         winding (below :: (pre ++ [v])) +
         turn (pre.getLastD below) v w₁ + winding (v :: w₁ :: (rest₀ ++ [ur, v])) := by
@@ -593,95 +581,62 @@ private theorem sum_G {T L : ℕ} (hT : 1 ≤ T) :
     rw [this, G_concat]
     simp [wt, winding_pair]
   · symm
-    calc ∑ l ∈ (finite_paraWalk T L).toFinset, N T L l
-        = ∑ p ∈ (finite_paraWalk T L).toFinset.sigma
-            (fun l ↦ Finset.univ.filter fun d ↦ InPara T L (tgt l d) ∧ tgt l d ∉ l),
-            G (p.1 ++ [tgt p.1 p.2]) := by
-          rw [Finset.sum_sigma]
-          refine Finset.sum_congr rfl fun l _ ↦ ?_
-          unfold N
-          exact Finset.sum_congr rfl fun d _ ↦ (G_concat l d).symm
-      _ = ∑ l ∈ (finite_paraWalk T L).toFinset.erase [origin], G l := by
-          refine Finset.sum_bij (fun p _ ↦ p.1 ++ [tgt p.1 p.2]) ?_ ?_ ?_ (fun _ _ ↦ rfl)
-          · rintro ⟨l, d⟩ hp
-            simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_univ, true_and] at hp
-            obtain ⟨hl, hin, hnot⟩ := hp
-            have hl' := mem_W.1 hl
-            refine Finset.mem_erase.2 ⟨fun h ↦ ?_, mem_W.2 (paraWalk_concat hl' hin hnot)⟩
-            have := congrArg List.length h
-            simp only [List.length_append, List.length_singleton, Nat.add_eq_right,
-              List.length_eq_zero_iff] at this
-            exact ne_nil_of_paraWalk hl' this
-          · rintro ⟨l₁, d₁⟩ _ ⟨l₂, d₂⟩ _ h
-            obtain ⟨rfl, h'⟩ := List.append_inj' h rfl
-            have : d₁ = d₂ := step_injective _ (List.cons.inj h').1
-            subst this
-            rfl
-          · intro l' hl'
-            obtain ⟨hne', hl'⟩ := Finset.mem_erase.1 hl'
-            have hpw := mem_W.1 hl'
-            obtain ⟨l, w, rfl⟩ :=
-              (List.eq_nil_or_concat l').resolve_left (ne_nil_of_paraWalk hpw)
-            rw [List.concat_eq_append] at hne' hpw
-            have hne : l ≠ [] := by
-              rintro rfl
-              apply hne'
-              obtain ⟨-, hhd, -⟩ := paraWalk_iff.1 hpw
-              simpa using hhd
-            obtain ⟨hl, hw, hin, ⟨d, hd⟩⟩ := paraWalk_of_concat hpw hne
-            refine ⟨⟨l, d⟩, ?_, ?_⟩
-            · simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_univ, true_and]
-              refine ⟨mem_W.2 hl, ?_, ?_⟩
-              · rw [tgt, hd]; exact hin
-              · rw [tgt, hd]; exact hw
-            · change l ++ [tgt l d] = l.concat w
-              rw [List.concat_eq_append, tgt, hd]
+    unfold N
+    rw [Finset.sum_sigma']
+    refine Finset.sum_bij (fun p _ ↦ p.1 ++ [tgt p.1 p.2]) ?_ ?_ ?_
+      (fun p _ ↦ (G_concat p.1 p.2).symm)
+    · rintro ⟨l, d⟩ hp
+      simp only [Finset.mem_sigma, mem_W, Finset.mem_filter, Finset.mem_univ, true_and] at hp
+      obtain ⟨hl, hin, hnot⟩ := hp
+      refine Finset.mem_erase.2 ⟨fun h ↦ ?_, mem_W.2 (paraWalk_concat hl hin hnot)⟩
+      have := congrArg List.length h
+      simp only [List.length_append, List.length_singleton, Nat.add_eq_right,
+        List.length_eq_zero_iff] at this
+      exact ne_nil_of_paraWalk hl this
+    · rintro ⟨l₁, d₁⟩ _ ⟨l₂, d₂⟩ _ h
+      obtain ⟨rfl, h'⟩ := List.append_inj' h rfl
+      have : d₁ = d₂ := step_injective _ (List.cons.inj h').1
+      subst this
+      rfl
+    · intro l' hl'
+      obtain ⟨hne', hl'⟩ := Finset.mem_erase.1 hl'
+      have hpw := mem_W.1 hl'
+      obtain ⟨l, w, rfl⟩ := (List.eq_nil_or_concat l').resolve_left (ne_nil_of_paraWalk hpw)
+      rw [List.concat_eq_append] at hne' hpw
+      have hne : l ≠ [] := by
+        rintro rfl
+        apply hne'
+        simpa using hpw.2.1
+      obtain ⟨hl, hw, hin, ⟨d, hd⟩⟩ := paraWalk_of_concat hpw hne
+      refine ⟨⟨l, d⟩, ?_, ?_⟩
+      · refine Finset.mem_sigma.2 ⟨mem_W.2 hl, Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩⟩
+        simpa only [tgt, hd] using And.intro hin hw
+      · change l ++ [tgt l d] = l.concat w
+        rw [List.concat_eq_append, tgt, hd]
 
 /-- The terms returning to their walk cancel in pairs. -/
 private theorem sum_Lp {T L : ℕ} : ∑ l ∈ (finite_paraWalk T L).toFinset, Lp l = 0 := by
-  have hs : ∑ l ∈ (finite_paraWalk T L).toFinset, Lp l =
-      ∑ p ∈ (finite_paraWalk T L).toFinset.sigma
-        (fun l ↦ Finset.univ.filter fun d ↦ tgt l d ≠ prevV l ∧ tgt l d ∈ l), wt p.1 p.2 := by
-    rw [Finset.sum_sigma]
-    rfl
-  rw [hs]
+  unfold Lp
+  rw [Finset.sum_sigma']
   refine Finset.sum_involution (fun p _ ↦ ⟨flipAt (tgt p.1 p.2) p.1,
-    dirOf (lastV (flipAt (tgt p.1 p.2) p.1)) (tgt p.1 p.2)⟩) ?_ ?_ ?_ ?_
-  · rintro ⟨l, d⟩ hp
-    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_univ, true_and] at hp
-    exact (loop_pair (mem_W.1 hp.1) rfl hp.2.1 hp.2.2).2.2.2.2.2.2.2
-  · rintro ⟨l, d⟩ hp - h
-    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_univ, true_and] at hp
-    exact (loop_pair (mem_W.1 hp.1) rfl hp.2.1 hp.2.2).2.2.2.2.2.2.1 (congrArg Sigma.fst h)
-  · rintro ⟨l, d⟩ hp
-    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_univ, true_and] at hp
-    obtain ⟨h1, h2, h3, h4, -⟩ := loop_pair (mem_W.1 hp.1) rfl hp.2.1 hp.2.2
-    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨mem_W.2 h1, by rw [h2]; exact h3, by rw [h2]; exact h4⟩
-  · rintro ⟨l, d⟩ hp
-    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_univ, true_and] at hp
-    obtain ⟨-, h2, -, -, h5, h6, -⟩ := loop_pair (mem_W.1 hp.1) rfl hp.2.1 hp.2.2
-    dsimp only
-    rw [h2, h5, h6]
+    stepDirection (lastV (flipAt (tgt p.1 p.2) p.1)) (tgt p.1 p.2)⟩) ?_ ?_ ?_ ?_
+  all_goals
+    rintro ⟨l, d⟩ hp
+    simp only [Finset.mem_sigma, mem_W, Finset.mem_filter, Finset.mem_univ, true_and] at hp
+    obtain ⟨hwalk, htgt, hprev, hmem, hflip, hdir, hne, hwt⟩ := loop_pair hp.1 rfl hp.2.1 hp.2.2
+  · exact hwt
+  · exact fun _ h ↦ hne (congrArg Sigma.fst h)
+  · simp only [Finset.mem_sigma, mem_W, Finset.mem_filter, Finset.mem_univ, true_and, htgt]
+    exact ⟨hwalk, hprev, hmem⟩
+  · dsimp only
+    rw [htgt, hflip, hdir]
 
 /-! ### The exits -/
-
-private theorem inPara_iff {T L : ℕ} {x y : ℤ} {s : Bool} :
-    InPara T L ⟨x, y, s⟩ ↔ 0 ≤ y ∧ y < T ∧ -(L : ℤ) ≤ x ∧ x ≤ L :=
-  Iff.rfl
-
-private theorem step_f1 (x y : ℤ) : step ⟨x, y, false⟩ 1 = ⟨x - 1, y, true⟩ := rfl
-private theorem step_f2 (x y : ℤ) : step ⟨x, y, false⟩ 2 = ⟨x, y - 1, true⟩ := rfl
-private theorem step_t1 (x y : ℤ) : step ⟨x, y, true⟩ 1 = ⟨x + 1, y, false⟩ := rfl
-private theorem step_t2 (x y : ℤ) : step ⟨x, y, true⟩ 2 = ⟨x, y + 1, false⟩ := rfl
 
 private theorem exit_setup {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWalk T L l) :
     l.getLast? = some (lastV l) ∧ InPara T L (lastV l) := by
   have hz := getLast?_eq (ne_nil_of_paraWalk hl)
-  refine ⟨hz, (paraWalk_iff.1 hl).2.2 _ ?_⟩
-  obtain ⟨ys, hys⟩ := List.getLast?_eq_some_iff.1 hz
-  have : lastV l ∈ ys ++ [lastV l] := by simp
-  rwa [← hys] at this
+  exact ⟨hz, hl.2.2 _ (List.mem_of_getLast? hz)⟩
 
 private theorem re_wt (l : List HoneycombVertex) (d : Fin 3) :
     (wt l d).re = criticalActivity ^ l.length *
@@ -734,93 +689,6 @@ private theorem exit0 {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWalk T L 
   cases s <;> exact hin
 
 open Classical in
-private theorem exit1 {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWalk T L l) :
-    (if ¬ InPara T L (tgt l 1) ∧ tgt l 1 ≠ below then (wt l 1).re else 0) =
-      Real.cos (Real.pi / 8) * (if ∃ j : ℤ, l.getLast? = some ⟨-(L : ℤ), j, false⟩ then
-          criticalActivity ^ l.length else 0) +
-        Real.cos (Real.pi / 4) * (if ∃ j : ℤ, l.getLast? = some ⟨(L : ℤ), j, true⟩ then
-          criticalActivity ^ l.length else 0) := by
-  obtain ⟨hz, hin⟩ := exit_setup hl
-  rw [re_wt]
-  unfold tgt
-  generalize lastV l = u at hz hin ⊢
-  rcases u with ⟨x, y, s⟩
-  rw [inPara_iff] at hin
-  cases s
-  · rw [step_f1]
-    by_cases hx : x = -L
-    · subst hx
-      rw [ite_eq_left ⟨by rw [inPara_iff]; omega,
-          fun h ↦ by have := congrArg HoneycombVertex.y h; simp [below] at this; omega⟩,
-        ite_eq_left ⟨y, hz⟩, ite_eq_right (by rintro ⟨j, hj⟩; simp [hz] at hj),
-        winding_exit_left hl hz, Int.cast_one, one_mul]
-      ring
-    · rw [ite_eq_right (by rintro ⟨h, -⟩; rw [inPara_iff] at h; omega),
-        ite_eq_right (by rintro ⟨j, hj⟩; simp [hz] at hj; omega),
-        ite_eq_right (by rintro ⟨j, hj⟩; simp [hz] at hj)]
-      ring
-  · rw [step_t1]
-    by_cases hx : x = L
-    · subst hx
-      rw [ite_eq_left ⟨by rw [inPara_iff]; omega, fun h ↦ by simp [below] at h⟩,
-        ite_eq_right (by rintro ⟨j, hj⟩; simp [hz] at hj), ite_eq_left ⟨y, hz⟩,
-        winding_exit_right hl hz,
-        show ((-2 : ℤ) : ℝ) * Real.pi / 8 = -(Real.pi / 4) by push_cast; ring, Real.cos_neg]
-      ring
-    · rw [ite_eq_right (by rintro ⟨h, -⟩; rw [inPara_iff] at h; omega),
-        ite_eq_right (by rintro ⟨j, hj⟩; simp [hz] at hj),
-        ite_eq_right (by rintro ⟨j, hj⟩; simp [hz] at hj; omega)]
-      ring
-
-open Classical in
-private theorem exit2 {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWalk T L l) :
-    (if ¬ InPara T L (tgt l 2) ∧ tgt l 2 ≠ below then (wt l 2).re else 0) =
-      Real.cos (3 * Real.pi / 8) * (if ∃ i : ℤ, i ≠ 0 ∧ l.getLast? = some ⟨i, 0, false⟩ then
-          criticalActivity ^ l.length else 0) +
-        (if ∃ i : ℤ, l.getLast? = some ⟨i, (T : ℤ) - 1, true⟩ then
-          criticalActivity ^ l.length else 0) := by
-  obtain ⟨hz, hin⟩ := exit_setup hl
-  rw [re_wt]
-  unfold tgt
-  generalize lastV l = u at hz hin ⊢
-  rcases u with ⟨x, y, s⟩
-  rw [inPara_iff] at hin
-  cases s
-  · rw [step_f2]
-    by_cases hy : y = 0
-    · subst hy
-      by_cases hx0 : x = 0
-      · subst hx0
-        rw [ite_eq_right (fun h ↦ h.2 (by decide)),
-          ite_eq_right (by rintro ⟨i, hi, hj⟩; simp [hz] at hj; omega),
-          ite_eq_right (by rintro ⟨j, hj⟩; simp [hz] at hj)]
-        ring
-      · rw [ite_eq_left ⟨by rw [inPara_iff]; omega,
-            fun h ↦ hx0 (by have := congrArg HoneycombVertex.x h; simpa [below] using this)⟩,
-          ite_eq_left ⟨x, hx0, hz⟩, ite_eq_right (by rintro ⟨j, hj⟩; simp [hz] at hj), zero_sub,
-          winding_exit_bottom hl hx0 hz]
-        split_ifs
-        · push_cast; ring
-        · rw [show ((-3 : ℤ) : ℝ) * Real.pi / 8 = -(3 * Real.pi / 8) by push_cast; ring,
-            Real.cos_neg]
-          ring
-    · rw [ite_eq_right (by rintro ⟨h, -⟩; rw [inPara_iff] at h; omega),
-        ite_eq_right (by rintro ⟨i, hi, hj⟩; simp [hz] at hj; omega),
-        ite_eq_right (by rintro ⟨j, hj⟩; simp [hz] at hj)]
-      ring
-  · rw [step_t2]
-    by_cases hy : y = (T : ℤ) - 1
-    · subst hy
-      rw [ite_eq_left ⟨by rw [inPara_iff]; omega, fun h ↦ by simp [below] at h⟩,
-        ite_eq_right (by rintro ⟨i, hi, hj⟩; simp [hz] at hj), ite_eq_left ⟨x, hz⟩, sub_add_cancel,
-        winding_exit_top hl hz, Int.cast_zero, zero_mul, zero_div, Real.cos_zero]
-      ring
-    · rw [ite_eq_right (by rintro ⟨h, -⟩; rw [inPara_iff] at h; omega),
-        ite_eq_right (by rintro ⟨i, hi, hj⟩; simp [hz] at hj),
-        ite_eq_right (by rintro ⟨j, hj⟩; simp [hz] at hj; omega)]
-      ring
-
-open Classical in
 private theorem E_re {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWalk T L l) :
     (E T L l).re =
       Real.cos (3 * Real.pi / 8) * (if ∃ i : ℤ, i ≠ 0 ∧ l.getLast? = some ⟨i, 0, false⟩ then
@@ -838,8 +706,30 @@ private theorem E_re {T L : ℕ} {l : List HoneycombVertex} (hl : ParaWalk T L l
     exact Finset.sum_congr rfl fun d _ ↦ if_congr (cond_iff hl d) rfl rfl
   rw [hsplit, Complex.re_sum, Fin.sum_univ_three]
   simp only [apply_ite Complex.re, Complex.zero_re]
-  rw [exit0 hl, exit1 hl, exit2 hl]
-  ring
+  -- Match direction 2 with the bottom and top, and direction 1 with the left and right.
+  rw [exit0 hl, zero_add, add_comm, add_assoc (_ + _), re_wt, re_wt]
+  obtain ⟨hz, hin⟩ := exit_setup hl
+  unfold tgt
+  generalize lastV l = u at hz hin ⊢
+  rcases u with ⟨x, y, s⟩
+  simp only [InPara] at hin
+  cases s <;>
+    simp only [hz, Option.some.injEq, HoneycombVertex.mk.injEq, Bool.false_eq_true,
+      Bool.true_eq_false, and_false, and_true, true_and, exists_const, exists_and_left,
+      exists_and_right, ↓existsAndEq, ↓reduceIte, mul_ite_zero, mul_zero, add_zero, zero_add] <;>
+    refine congrArg₂ (· + ·) ?_ ?_
+  all_goals refine if_ctx_congr (by simp [step, InPara, below]; omega) ?_ (fun _ ↦ rfl)
+  · rintro ⟨hx, rfl⟩
+    erw [winding_exit_bottom hl hx hz, mul_comm]
+    split_ifs <;> simp [neg_mul, neg_div]
+  · rintro rfl
+    simp [step, winding_exit_left hl hz, mul_comm]
+  · rintro rfl
+    simp [step, winding_exit_top hl hz]
+  · rintro rfl
+    erw [winding_exit_right hl hz]
+    rw [show ((-2 : ℤ) : ℝ) * Real.pi / 8 = -(Real.pi / 4) by push_cast; ring,
+      Real.cos_neg, mul_comm]
 
 private theorem paraSum_eq (T L : ℕ) (P : List HoneycombVertex → Prop) [DecidablePred P] :
     paraSum T L P = ∑ l ∈ (finite_paraWalk T L).toFinset,

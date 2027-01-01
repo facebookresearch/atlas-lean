@@ -75,7 +75,6 @@ example : ReducedCohomologyTheory.{u, v} where
   H _ := (Functor.const _).obj (AddCommGrpCat.of PUnit)
   suspensionIso _ _ := Iso.refl _
   suspensionIso_naturality _ _ _ _ := rfl
-  isZero_point _ := AddCommGrpCat.isZero_of_subsingleton (AddCommGrpCat.of PUnit)
   exact _ _ _ _ _ := ⟨fun _ => ⟨0, rfl⟩, fun _ => rfl⟩
   wedge_bijective _ _ _ := ⟨fun _ _ _ => rfl, fun _ => ⟨0, rfl⟩⟩
 

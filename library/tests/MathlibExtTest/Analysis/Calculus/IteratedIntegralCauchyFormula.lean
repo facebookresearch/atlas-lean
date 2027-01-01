@@ -21,8 +21,9 @@ example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
       (1 / 2 : ℝ) • v := by
   have hv : EqOn ((Icc (0 : ℝ) 1).indicator (fun _ => v)) (fun _ => v) (Icc 0 1) :=
     fun _ hx => indicator_of_mem hx _
-  rw [intervalIntegral_intervalIntegral_eq_integral_sub_smul zero_le_one _
-    (continuousOn_const.congr hv) 1 (right_mem_Icc.mpr zero_le_one)]
+  rw [intervalIntegral_intervalIntegral_eq_integral_sub_smul _
+    ((continuousOn_const.congr hv).mono (uIcc_subset_Icc ⟨le_rfl, zero_le_one⟩
+      ⟨zero_le_one, le_rfl⟩)).intervalIntegrable 1 (right_mem_Icc.mpr zero_le_one)]
   calc
     _ = ∫ t in (0 : ℝ)..1, (1 - t) • v := by
       apply integral_congr

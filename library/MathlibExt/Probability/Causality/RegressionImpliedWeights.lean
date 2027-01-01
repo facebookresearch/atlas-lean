@@ -81,13 +81,31 @@ open Matrix Finset
 
 variable {ι κ : Type*}
 
--- The mean `(#T)⁻¹ • ∑_{i ∈ T} X i` of the covariate vectors of the units in `T` (`0` if
--- `T = ∅`).
+/-- **Covariate mean of a set of units.** For a set $T$ of units with covariate vectors $X_i$,
+the mean covariate vector $(\#T)^{-1} \sum_{i \in T} X_i$. For the set $S$ of treated units and
+its complement $S^c$ these are the group means $\bar X_t$ and $\bar X_c$. The mean of an empty set
+of units is $0$.
+
+Source: as defined on the repository page `uri-weight.md` in the folder
+`regression-adjustment-and-implied-weights/` of
+`graph/roadmap/Biology/statistical-genetics/semiparametric-and-rank-based-methods/`, which
+credits A. Chattopadhyay and J. R. Zubizarreta, *On the implied weights of linear regression for
+causal inference*, Biometrika 110 (2023), 615–629 (Section 3, Proposition 1), and gives no full
+reference for it (not read; unverified). -/
 noncomputable def covariateMean (T : Finset ι) (X : ι → κ → ℝ) : κ → ℝ :=
   (#T : ℝ)⁻¹ • ∑ i ∈ T, X i
 
--- The scaled covariance matrix `∑_{i ∈ T} (X i - X̄_T) * (X i - X̄_T)ᵀ` of the covariate vectors
--- of the units in `T`, where `X̄_T = covariateMean T X`.
+/-- **Scaled covariance matrix of a set of units.** For a set $T$ of units with covariate vectors
+$X_i$ and mean covariate vector $\bar X_T$ (`covariateMean`), the matrix
+$\sum_{i \in T} (X_i - \bar X_T)(X_i - \bar X_T)^\top$. For the set $S$ of treated units and its
+complement $S^c$ these are the scaled within-group covariance matrices $S_t$ and $S_c$.
+
+Source: as defined on the repository page `uri-weight.md` in the folder
+`regression-adjustment-and-implied-weights/` of
+`graph/roadmap/Biology/statistical-genetics/semiparametric-and-rank-based-methods/`, which
+credits A. Chattopadhyay and J. R. Zubizarreta, *On the implied weights of linear regression for
+causal inference*, Biometrika 110 (2023), 615–629 (Section 3, Proposition 1), and gives no full
+reference for it (not read; unverified). -/
 noncomputable def covariateScatter (T : Finset ι) (X : ι → κ → ℝ) : Matrix κ κ ℝ :=
   ∑ i ∈ T, vecMulVec (X i - covariateMean T X) (X i - covariateMean T X)
 
@@ -95,7 +113,15 @@ section Definitions
 
 variable [Fintype ι]
 
--- The full-sample mean `n⁻¹ • ∑ᵢ X i` of the covariate vectors, `n` the number of units.
+/-- **Full-sample covariate mean.** For $n$ units with covariate vectors $X_i$, the full-sample
+mean $\bar X = n^{-1} \sum_i X_i$. With no units it is $0$.
+
+Source: as defined on the repository page `uri-weight.md` in the folder
+`regression-adjustment-and-implied-weights/` of
+`graph/roadmap/Biology/statistical-genetics/semiparametric-and-rank-based-methods/`, which
+credits A. Chattopadhyay and J. R. Zubizarreta, *On the implied weights of linear regression for
+causal inference*, Biometrika 110 (2023), 615–629 (Section 3, Proposition 1), and gives no full
+reference for it (not read; unverified). -/
 noncomputable def pooledMean (X : ι → κ → ℝ) : κ → ℝ :=
   (Fintype.card ι : ℝ)⁻¹ • ∑ i, X i
 

@@ -11,11 +11,29 @@ Conditions (A1)–(A3) are imposed on the states of the reduced system and (A4) 
 
 The reduced system explores from each state only the transitions of its ample set.
 
-## Expansion
+Here $\mathrm{Act}(s)$ is the set of actions enabled at $s$ in $TS$. The state and action sets are finite. Each state is labelled by the set of atomic propositions true there. A stutter action preserves this set wherever it fires.
 
-This page becomes ready once these prerequisites are stated:
+The selection must consist of enabled actions at every state, even outside the reduction. The starting states in (A1)–(A3) and the cycles in (A4) must be reachable from a specified set of initial states by zero or more reduced steps. In (A2) the execution is in the original system, the prefix may be empty ($n = 0$), the selection is fixed at the starting state $s$, and dependence means failure of independence. A cycle is a closed walk of positive length; vertices may repeat.
 
-- Action-deterministic labelled transition system with atomic propositions (statement prerequisite)
+## Depends on
+
+- [Ample System](partial-order-reduction-and-stutter-equivalence/ample-system.md)
+- [Independent](partial-order-reduction-and-stutter-equivalence/independent.md)
+- [Is Stutter Action](partial-order-reduction-and-stutter-equivalence/is-stutter-action.md)
+- [Reduced](partial-order-reduction-and-stutter-equivalence/reduced.md)
+- [Reduced Reachable](partial-order-reduction-and-stutter-equivalence/reduced-reachable.md)
+- [Cond A1](partial-order-reduction-and-stutter-equivalence/cond-a1.md)
+- [Cond A2](partial-order-reduction-and-stutter-equivalence/cond-a2.md)
+- [Cond A3](partial-order-reduction-and-stutter-equivalence/cond-a3.md)
+- [Cond A4](partial-order-reduction-and-stutter-equivalence/cond-a4.md)
+- [Ample Conditions](partial-order-reduction-and-stutter-equivalence/ample-conditions.md)
+
+## Proof depends on
+
+- [Independent iff](partial-order-reduction-and-stutter-equivalence/independent-iff.md)
+- [Independent has Out Label](partial-order-reduction-and-stutter-equivalence/independent-has-out-label.md)
+- [Reduced tr](partial-order-reduction-and-stutter-equivalence/reduced-tr.md)
+- [Reduced Reachable step](partial-order-reduction-and-stutter-equivalence/reduced-reachable-step.md)
 
 ## Sources
 

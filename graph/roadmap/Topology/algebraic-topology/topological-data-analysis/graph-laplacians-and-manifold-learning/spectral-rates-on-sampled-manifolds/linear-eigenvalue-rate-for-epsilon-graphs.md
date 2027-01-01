@@ -15,7 +15,7 @@ with probability at least $1-2Cn\exp(-cn\varepsilon^{m+4})-Cn\exp(-cn\theta^2s^m
 ## Proof depends on
 
 - [Empirical eigenvector rates for epsilon graphs](empirical-eigenvector-rates-for-epsilon-graphs.md)
-- [Uniform consistency of the epsilon graph at the sample points](uniform-consistency-at-the-sample-points.md)
+- [Uniform sample-point consistency via conditional Bernstein bounds](uniform-sample-point-consistency-via-conditional-bernstein-bounds.md)
 
 ## Sources
 

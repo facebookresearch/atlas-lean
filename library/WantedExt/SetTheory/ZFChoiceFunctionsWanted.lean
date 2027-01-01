@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.SetTheory.ZFCWanted
+public import CSLibExt.Logics.FirstOrder.ZFC
 
 /-! # Choice functions in first-order ZF (wanted) -/
 

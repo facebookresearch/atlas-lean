@@ -51,113 +51,47 @@ private theorem AgreeBelow.writeMove {Γ : Type} {x y : BiTape Γ} {cutoff : ℤ
   rw [BiTape.nth_toTape_write_optionMove, BiTape.nth_toTape_write_optionMove]
   rw [h _ (by omega)]
 
-private theorem one_pos_le (M : OneTape) (w : List M.signature.Input) (n : ℕ) :
-    (M.run w n).2 ≤ (n : ℤ) := by
-  induction n with
-  | zero => simp [OneTape.run, OneTape.init]
-  | succ n ih =>
-    let x := M.run w n
-    change x.2 ≤ (n : ℤ) at ih
-    simp only [OneTape.run, Function.iterate_succ_apply']
-    change (M.step x).2 ≤ ((n + 1 : ℕ) : ℤ)
-    cases hx : x.1.state with
-    | inr b => simp only [OneTape.step, hx]; omega
-    | inl q =>
-      simp only [OneTape.step, hx]
-      have h := (BiTape.optionMoveOffset_bound (some (M.transition q x.1.tape.head).2.1)).2
-      omega
+/-- One application of `step` depends only on the control data `key` and on the symbol under the
+input head. Any two configurations sharing both step to configurations with equal control data,
+and there is one input-head move `d` (left, right or stay) such that the position of the first
+changes by the offset of `d`, and input tapes that agree strictly left of a cutoff counted from
+their heads agree, after the step, strictly left of that cutoff minus the offset of `d`. -/
+private def LocalStep {C K Γ : Type} (step : C → C) (key : C → K) (pos : C → ℤ)
+    (tape : C → BiTape Γ) : Prop :=
+  ∀ x y, key x = key y → (tape x).head = (tape y).head →
+    key (step x) = key (step y) ∧ ∃ d, pos (step x) = pos x + BiTape.optionMoveOffset d ∧
+      ∀ cutoff, AgreeBelow (tape x) (tape y) cutoff →
+        AgreeBelow (tape (step x)) (tape (step y)) (cutoff - BiTape.optionMoveOffset d)
 
-private theorem multi_pos_le (M : MultiTape) (w : List M.signature.Input) (n : ℕ) :
-    (M.run w n).inputPos ≤ (n : ℤ) := by
+private theorem LocalStep.pos_le {C K Γ : Type} {step : C → C} {key : C → K} {pos : C → ℤ}
+    {tape : C → BiTape Γ} (h : LocalStep step key pos tape) {c : C} (hc : pos c = 0) (n : ℕ) :
+    pos ((step^[n]) c) ≤ (n : ℤ) := by
   induction n with
-  | zero => simp [MultiTape.run, MultiTape.init]
+  | zero => exact hc.le
   | succ n ih =>
-    let x := M.run w n
-    change x.inputPos ≤ (n : ℤ) at ih
-    simp only [MultiTape.run, Function.iterate_succ_apply']
-    change (M.step x).inputPos ≤ ((n + 1 : ℕ) : ℤ)
-    cases hx : x.state with
-    | inr b => simp only [MultiTape.step, hx]; omega
-    | inl q =>
-      simp only [MultiTape.step, hx]
-      have h := (BiTape.optionMoveOffset_bound
-        (M.transition q x.input.head (fun i => (x.work i).head)).1).2
-      omega
+    obtain ⟨-, d, hd, -⟩ := h ((step^[n]) c) _ rfl rfl
+    have hb := (BiTape.optionMoveOffset_bound d).2
+    rw [Function.iterate_succ_apply', hd]
+    omega
 
-private theorem one_prefix (M : OneTape) (u v : List M.signature.Input) (n : ℕ)
-    (hn : n ≤ u.length) :
-    let x := M.run (u ++ v) n
-    let y := M.run u n
-    x.1.state = y.1.state ∧ x.2 = y.2 ∧
-      AgreeBelow x.1.tape y.1.tape ((u.length : ℤ) - x.2) := by
+/-- Let `step` be local, let `x` and `y` have equal control data, let the input head of `x` be at
+position zero, and let the input tapes of `x` and `y` agree strictly left of a natural number `L`.
+After `n ≤ L` steps from each, the control data are equal, and the input tapes agree strictly left
+of the cutoff `L - p` counted from their heads, where `p` is the position then reached from `x`. -/
+private theorem LocalStep.iterate {C K Γ : Type} {step : C → C} {key : C → K} {pos : C → ℤ}
+    {tape : C → BiTape Γ} (h : LocalStep step key pos tape) {x y : C} {L : ℕ}
+    (hk : key x = key y) (hx : pos x = 0) (ha : AgreeBelow (tape x) (tape y) L) {n : ℕ}
+    (hn : n ≤ L) :
+    key ((step^[n]) x) = key ((step^[n]) y) ∧
+      AgreeBelow (tape ((step^[n]) x)) (tape ((step^[n]) y)) (L - pos ((step^[n]) x)) := by
   induction n with
-  | zero =>
-    refine ⟨rfl, rfl, ?_⟩
-    simpa [OneTape.run, OneTape.init, List.map_append,
-      Cslib.Computability.Turing.SingleTape.Cfg.mk₁] using
-      agree_init (u.map M.signature.letter) (v.map M.signature.letter)
+  | zero => exact ⟨hk, by simpa [hx] using ha⟩
   | succ n ih =>
-    let x := M.run (u ++ v) n
-    let y := M.run u n
-    obtain ⟨hs, hp, ha⟩ := ih (by omega)
-    change x.1.state = y.1.state at hs
-    change x.2 = y.2 at hp
-    change AgreeBelow x.1.tape y.1.tape ((u.length : ℤ) - x.2) at ha
-    simp only [OneTape.run, Function.iterate_succ_apply']
-    change (M.step x).1.state = (M.step y).1.state ∧ (M.step x).2 = (M.step y).2 ∧
-      AgreeBelow (M.step x).1.tape (M.step y).1.tape ((u.length : ℤ) - (M.step x).2)
-    have hpos : x.2 ≤ (n : ℤ) := one_pos_le M _ n
-    have hhead := ha.head (by omega)
-    cases hx : x.1.state with
-    | inr b =>
-      have hy := hs.symm.trans hx
-      simpa only [OneTape.step, hx, hy, true_and] using And.intro hp ha
-    | inl q =>
-      have hy := hs.symm.trans hx
-      let a := M.transition q y.1.tape.head
-      simp only [OneTape.step, hx, hy, hhead, true_and]
-      change x.2 + BiTape.optionMoveOffset (some a.2.1) =
-        y.2 + BiTape.optionMoveOffset (some a.2.1) ∧ _
-      refine ⟨congrArg (· + BiTape.optionMoveOffset (some a.2.1)) hp, ?_⟩
-      simpa only [sub_add_eq_sub_sub] using ha.writeMove a.1 (some a.2.1)
-
-private theorem multi_prefix (M : MultiTape) (u v : List M.signature.Input) (n : ℕ)
-    (hn : n ≤ u.length) :
-    let x := M.run (u ++ v) n
-    let y := M.run u n
-    x.state = y.state ∧ x.inputPos = y.inputPos ∧ x.work = y.work ∧
-      AgreeBelow x.input y.input ((u.length : ℤ) - x.inputPos) := by
-  induction n with
-  | zero =>
-    refine ⟨rfl, rfl, rfl, ?_⟩
-    simpa [MultiTape.run, MultiTape.init, List.map_append] using
-      agree_init (u.map M.signature.letter) (v.map M.signature.letter)
-  | succ n ih =>
-    let x := M.run (u ++ v) n
-    let y := M.run u n
-    obtain ⟨hs, hp, hw, ha⟩ := ih (by omega)
-    change x.state = y.state at hs
-    change x.inputPos = y.inputPos at hp
-    change x.work = y.work at hw
-    change AgreeBelow x.input y.input ((u.length : ℤ) - x.inputPos) at ha
-    simp only [MultiTape.run, Function.iterate_succ_apply']
-    change (M.step x).state = (M.step y).state ∧ (M.step x).inputPos = (M.step y).inputPos ∧
-      (M.step x).work = (M.step y).work ∧
-      AgreeBelow (M.step x).input (M.step y).input ((u.length : ℤ) - (M.step x).inputPos)
-    have hpos : x.inputPos ≤ (n : ℤ) := multi_pos_le M _ n
-    have hhead := ha.head (by omega)
-    cases hx : x.state with
-    | inr b =>
-      have hy := hs.symm.trans hx
-      simpa only [MultiTape.step, hx, hy, true_and] using And.intro hp (And.intro hw ha)
-    | inl q =>
-      have hy := hs.symm.trans hx
-      let a := M.transition q y.input.head (fun i => (y.work i).head)
-      simp only [MultiTape.step, hx, hy, hhead, hw, true_and]
-      change x.inputPos + BiTape.optionMoveOffset a.1 =
-        y.inputPos + BiTape.optionMoveOffset a.1 ∧ _
-      refine ⟨congrArg (· + BiTape.optionMoveOffset a.1) hp, ?_⟩
-      simpa only [sub_add_eq_sub_sub] using ha.move a.1
+    obtain ⟨hk, ha⟩ := ih (by omega)
+    have hpos := h.pos_le hx n
+    obtain ⟨hk', d, hd, hm⟩ := h _ _ hk (ha.head (by omega))
+    simp only [Function.iterate_succ_apply', hd, sub_add_eq_sub_sub]
+    exact ⟨hk', hm _ ha⟩
 
 private theorem persists {C : Type} (step : C → C) (result : C → Option Bool)
     (fixed : ∀ c b, result c = some b → step c = c) (c : C) {s n : ℕ} {b : Bool}
@@ -171,25 +105,31 @@ private theorem persists {C : Type} (step : C → C) (result : C → Option Bool
     rw [Nat.add_succ, Function.iterate_succ_apply', fixed _ _ ih]
     exact ih
 
-private theorem one_persists (M : OneTape) (w : List M.signature.Input) {s n : ℕ} {b : Bool}
-    (hle : s ≤ n) (h : M.evalSteps w s = some b) : M.evalSteps w n = some b := by
-  exact persists M.step (fun c => verdict c.1.state) (fun c b h => by
-    cases hs : c.1.state <;> simp_all [OneTape.step, verdict]) (M.init w) hle h
-
-private theorem multi_persists (M : MultiTape) (w : List M.signature.Input) {s n : ℕ} {b : Bool}
-    (hle : s ≤ n) (h : M.evalSteps w s = some b) : M.evalSteps w n = some b := by
-  exact persists M.step (fun c => verdict c.state) (fun c b h => by
-    cases hs : c.state <;> simp_all [MultiTape.step, verdict]) (M.init w) hle h
-
-private theorem below_threshold {I : Type} (eval : List I → ℕ → Option Bool)
-    (pos : List I → ℕ → ℤ) (pos_le : ∀ w n, pos w n ≤ (n : ℤ))
-    (stable : ∀ w {s n b}, s ≤ n → eval w s = some b → eval w n = some b)
-    (samePrefix : ∀ u v n, n ≤ u.length → eval (u ++ v) n = eval u n)
+/-- Let `step` be local, and let `init w` be a start configuration for each word `w`, with the
+input head at position zero. Suppose that `init (u ++ v)` and `init u` always have equal control
+data and input tapes agreeing strictly left of `|u|`, that `result` reads an outcome (if any) from
+the control data, and that `step` fixes every configuration with an outcome. If `T` takes
+nonnegative real values, every word `w` reaches an outcome after some number of steps at most
+`T |w|`, and `T n₀ < n₀ + 1`, then at every time without an outcome the input head on `w` is at a
+position less than `n₀` or at least `|w|`, and one natural number bounds, for every word, some
+number of steps reaching an outcome. -/
+private theorem below_threshold {I C K Γ : Type} {init : List I → C} {step : C → C}
+    {key : C → K} {pos : C → ℤ} {tape : C → BiTape Γ} (result : K → Option Bool)
+    (hlocal : LocalStep step key pos tape) (hpos : ∀ w, pos (init w) = 0)
+    (hkey : ∀ u v, key (init (u ++ v)) = key (init u))
+    (htape : ∀ u v, AgreeBelow (tape (init (u ++ v))) (tape (init u)) u.length)
+    (fixed : ∀ c b, result (key c) = some b → step c = c)
     {T : ℕ → ℝ≥0} {n₀ : ℕ} (hT : (T n₀ : ℝ) < (n₀ : ℝ) + 1)
-    (h : ∀ w, ∃ (s : ℕ) (b : Bool), (s : ℝ) ≤ T w.length ∧ eval w s = some b) :
-    (∀ w n, eval w n = none → pos w n < n₀ ∨ (w.length : ℤ) ≤ pos w n) ∧
-      ∃ C : ℕ, ∀ w, ∃ (s : ℕ) (b : Bool), s ≤ C ∧ eval w s = some b := by
-  have hlong (w : List I) (hw : n₀ ≤ w.length) : ∃ b, eval w n₀ = some b := by
+    (h : ∀ w, ∃ (s : ℕ) (b : Bool),
+      (s : ℝ) ≤ T w.length ∧ result (key ((step^[s]) (init w))) = some b) :
+    (∀ w n, result (key ((step^[n]) (init w))) = none →
+      pos ((step^[n]) (init w)) < n₀ ∨ (w.length : ℤ) ≤ pos ((step^[n]) (init w))) ∧
+      ∃ C : ℕ, ∀ w, ∃ (s : ℕ) (b : Bool),
+        (s : ℝ) ≤ ((C : ℝ≥0) : ℝ) ∧ result (key ((step^[s]) (init w))) = some b := by
+  have stable (w : List I) {s n : ℕ} {b : Bool} (hle : s ≤ n) :=
+    persists step (result ∘ key) fixed (init w) (b := b) hle
+  have hlong (w : List I) (hw : n₀ ≤ w.length) :
+      ∃ b, result (key ((step^[n₀]) (init w))) = some b := by
     let u := w.take n₀
     let v := w.drop n₀
     have hu : u.length = n₀ := by simp [u, Nat.min_eq_left hw]
@@ -199,7 +139,8 @@ private theorem below_threshold {I : Type} (eval : List I → ℕ → Option Boo
       have hlt : (s : ℝ) < ((n₀ + 1 : ℕ) : ℝ) := by simpa using hs.trans_lt hT
       exact Nat.lt_succ_iff.mp (by exact_mod_cast hlt)
     have hv : u ++ v = w := List.take_append_drop n₀ w
-    exact ⟨b, (hv ▸ samePrefix u v n₀ hu.ge).trans (stable u hn he)⟩
+    have hk := (hlocal.iterate (hkey u v) (hpos _) (htape u v) hu.ge).1
+    exact ⟨b, (congrArg result (hv ▸ hk)).trans (stable u hn he)⟩
   refine ⟨?_, ?_⟩
   · intro w n he
     by_cases hw : n₀ ≤ w.length
@@ -208,18 +149,18 @@ private theorem below_threshold {I : Type} (eval : List I → ℕ → Option Boo
         by_contra hn
         exact (by simp : (none : Option Bool) ≠ some b)
           (he.symm.trans (stable w (by omega) hb))
-      exact .inl (lt_of_le_of_lt (pos_le w n) (by exact_mod_cast hn))
+      exact .inl (lt_of_le_of_lt (hlocal.pos_le (hpos w) n) (by exact_mod_cast hn))
     · omega
   · let C := max n₀ ((Finset.range (n₀ + 1)).sup fun k => ⌊(T k : ℝ)⌋₊)
     refine ⟨C, fun w => ?_⟩
     by_cases hw : n₀ ≤ w.length
     · obtain ⟨b, hb⟩ := hlong w hw
-      exact ⟨n₀, b, le_max_left _ _, hb⟩
+      exact ⟨n₀, b, by exact_mod_cast le_max_left _ _, hb⟩
     · obtain ⟨s, b, hs, he⟩ := h w
       have hfloor := (Nat.le_floor_iff (NNReal.coe_nonneg _)).2 hs
       have hm : w.length ∈ Finset.range (n₀ + 1) := Finset.mem_range.mpr (by omega)
       have hle := Finset.le_sup (f := fun k => ⌊(T k : ℝ)⌋₊) hm
-      exact ⟨s, b, hfloor.trans (hle.trans (le_max_right _ _)), he⟩
+      exact ⟨s, b, by exact_mod_cast hfloor.trans (hle.trans (le_max_right _ _)), he⟩
 
 /-- If a one-tape machine runs within `T` and `T(n₀) < n₀ + 1`, it never reads an
 original input position at index `n₀` or greater, and has a single natural constant
@@ -234,15 +175,21 @@ theorem OneTape.constant_of_below_threshold (M : OneTape) {T : ℕ → ℝ≥0} 
     (∀ w n, M.evalSteps w n = none →
       (M.run w n).2 < n₀ ∨ (w.length : ℤ) ≤ (M.run w n).2) ∧
       ∃ C : ℕ, M.RunsInTime (fun _ => C) := by
-  have hh := below_threshold M.evalSteps (fun w n => (M.run w n).2) (one_pos_le M)
-    (one_persists M) (fun u v n hn => congrArg verdict (one_prefix M u v n hn).1) hT h
-  refine ⟨hh.1, ?_⟩
-  obtain ⟨C, hC⟩ := hh.2
-  refine ⟨C, fun w => ?_⟩
-  obtain ⟨s, b, hs, hb⟩ := hC w
-  refine ⟨s, b, ?_, hb⟩
-  change (s : ℝ) ≤ ((C : ℝ≥0) : ℝ)
-  exact_mod_cast hs
+  refine below_threshold (init := M.init) (step := M.step) (key := fun c => c.1.state)
+    (pos := fun c => c.2) (tape := fun c => c.1.tape) verdict (fun x y hs hh => ?_)
+    (fun _ => rfl) (fun _ _ => rfl) (fun u v => ?_) (fun c b hb => ?_) hT h
+  · dsimp only at hs hh
+    cases hx : x.1.state with
+    | inr b =>
+      simp only [OneTape.step, hx, hs.symm.trans hx]
+      exact ⟨trivial, none, (add_zero _).symm, fun _ ha => by
+        simpa [BiTape.optionMoveOffset] using ha⟩
+    | inl q =>
+      simp only [OneTape.step, hx, hs.symm.trans hx, hh]
+      exact ⟨trivial, _, rfl, fun _ ha => ha.writeMove _ _⟩
+  · simpa [OneTape.init, Cslib.Computability.Turing.SingleTape.Cfg.mk₁] using
+      agree_init (u.map M.signature.letter) (v.map M.signature.letter)
+  · cases hs : c.1.state <;> simp_all [OneTape.step, verdict]
 
 /-- If a multi-tape machine runs within `T` and `T(n₀) < n₀ + 1`, it never reads an
 original input position at index `n₀` or greater, and has a single natural constant
@@ -257,14 +204,21 @@ theorem MultiTape.constant_of_below_threshold (M : MultiTape) {T : ℕ → ℝ�
     (∀ w n, M.evalSteps w n = none →
       (M.run w n).inputPos < n₀ ∨ (w.length : ℤ) ≤ (M.run w n).inputPos) ∧
       ∃ C : ℕ, M.RunsInTime (fun _ => C) := by
-  have hh := below_threshold M.evalSteps (fun w n => (M.run w n).inputPos) (multi_pos_le M)
-    (multi_persists M) (fun u v n hn => congrArg verdict (multi_prefix M u v n hn).1) hT h
-  refine ⟨hh.1, ?_⟩
-  obtain ⟨C, hC⟩ := hh.2
-  refine ⟨C, fun w => ?_⟩
-  obtain ⟨s, b, hs, hb⟩ := hC w
-  refine ⟨s, b, ?_, hb⟩
-  change (s : ℝ) ≤ ((C : ℝ≥0) : ℝ)
-  exact_mod_cast hs
+  refine below_threshold (init := M.init) (step := M.step) (key := fun c => (c.state, c.work))
+    (pos := fun c => c.inputPos) (tape := fun c => c.input) (verdict ·.1) (fun x y hk hh => ?_)
+    (fun _ => rfl) (fun _ _ => rfl) (fun u v => ?_) (fun c b hb => ?_) hT h
+  · obtain ⟨hs, hw⟩ := Prod.mk.inj hk
+    dsimp only at hh
+    cases hx : x.state with
+    | inr b =>
+      simp only [MultiTape.step, hx, hs.symm.trans hx, hw]
+      exact ⟨trivial, none, (add_zero _).symm, fun _ ha => by
+        simpa [BiTape.optionMoveOffset] using ha⟩
+    | inl q =>
+      simp only [MultiTape.step, hx, hs.symm.trans hx, hh, hw]
+      exact ⟨trivial, _, rfl, fun _ ha => ha.move _⟩
+  · simpa [MultiTape.init] using
+      agree_init (u.map M.signature.letter) (v.map M.signature.letter)
+  · cases hs : c.state <;> simp_all [MultiTape.step, verdict]
 
 end Cslib.Turing.TimeVerification

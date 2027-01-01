@@ -17,8 +17,8 @@ public import Mathlib.Topology.ContinuousMap.Compact
 
 For every continuous function `f : AddCircle T → ℂ`, the Cesàro–Fourier means
 `σ_N f` converge uniformly to `f` (`AddCircle.fejer_uniform_convergence`).
-The quantitative form `AddCircle.cesaroMean_uniform_bound` says: given `ε > 0` and
-a modulus of continuity `δ > 0` for `f` at scale `ε / 2`, there is `N₀` such that
+The quantitative form `AddCircle.cesaroMean_uniform_bound` says: given a modulus of
+continuity `δ > 0` for `f` at scale `ε / 2` (which forces `ε > 0`), there is `N₀` such that
 `∀ N ≥ N₀, ∀ x, dist (f x) (σ_N f x) < ε`. The proof splits the convolution integral
 into the region `‖t‖ < δ` (where `f(x) - f(x - t)` is small) and its complement
 (where the Fejér kernel decays as `O(1 / ((N + 1) δ²))`).
@@ -38,8 +38,9 @@ namespace AddCircle
 
 /-- **Quantitative Fejér theorem.** Let $T > 0$, let $f$ be a continuous complex-valued function
 on the circle $\mathbb{R}/T\mathbb{Z}$, and write $\sigma_N f$ for its $N$-th Cesàro–Fourier
-mean. Let $\varepsilon > 0$ and $\delta > 0$ be such that $|f(a) - f(b)| < \varepsilon / 2$ for
-all points $a, b$ of the circle at distance less than $\delta$. Then there is
+mean. Let $\delta > 0$ and $\varepsilon$ be such that $|f(a) - f(b)| < \varepsilon / 2$ for
+all points $a, b$ of the circle at distance less than $\delta$ (taking $a = b$ shows that
+$\varepsilon > 0$, so this is the usual setting $\varepsilon > 0$). Then there is
 $N_0 \in \mathbb{N}$ such that $|f(x) - \sigma_N f(x)| < \varepsilon$ for every $N \ge N_0$ and
 every point $x$ of the circle.
 
@@ -48,10 +49,14 @@ $N$-th Fejér kernel and the integral is against the Haar probability measure, a
 into the points $t$ at distance less than $\delta$ from $0$, where $f(x) - f(x - t)$ is small,
 and the remaining points, where the Fejér kernel is $O(1/((N+1)\delta^2))$. -/
 theorem cesaroMean_uniform_bound (f : C(AddCircle T, ℂ))
-    (ε : ℝ) (hε : 0 < ε) (δ : ℝ) (hδ_pos : 0 < δ)
+    (ε : ℝ) (δ : ℝ) (hδ_pos : 0 < δ)
     (hδ : ∀ ⦃a b : AddCircle T⦄, dist a b < δ → dist (f a) (f b) < ε / 2) :
     ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ x : AddCircle T,
       dist (f x) (cesaroFourierMean (⇑f) N x) < ε := by
+  have hε : 0 < ε := by
+    have h0 := hδ (a := (0 : AddCircle T)) (b := 0) (by rwa [dist_self])
+    rw [dist_self] at h0
+    linarith
   have hf_int : Integrable (⇑f) haarAddCircle :=
     (map_continuous f).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   have hcont_norm : Continuous (fun t : AddCircle T => ‖(1 : ℂ) - fourier (1 : ℤ) t‖) :=
@@ -184,6 +189,6 @@ theorem fejer_uniform_convergence (f : C(AddCircle T, ℂ)) :
     CompactSpace.uniformContinuous_of_continuous f.continuous
   rw [Metric.uniformContinuous_iff] at hf_uc
   obtain ⟨δ, hδ_pos, hδ⟩ := hf_uc (ε / 2) (half_pos hε)
-  exact cesaroMean_uniform_bound f ε hε δ hδ_pos hδ
+  exact cesaroMean_uniform_bound f ε δ hδ_pos hδ
 
 end AddCircle

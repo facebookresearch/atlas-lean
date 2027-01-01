@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/mean-payoff-automata/quantitative-nonemptiness-at-a-threshold.md"}], "id": "af_976eec73bc1568f5d79b142e", "object": [{"location": {"declaration": "Cslib.Automata.MeanPayoff.QuantitativeLanguage.ThresholdNonemptyAtLeast"}}]}

@@ -4,21 +4,37 @@ For one additive buyer with independent item values, can a polynomial-size menu 
 
 ## What would settle it
 
-For every fixed ε with 0 < ε < 1, prove or refute the existence of d(ε) with $C(n,\varepsilon) = O(n^{d(\varepsilon)})$, where $C(n, \varepsilon)$ is the least menu size such that, for all product distributions $F_1 \times \dots \times F_n$ of item values on the nonnegative reals, the supremum of the revenues from one additive buyer of mechanisms with at most that many menu entries, besides the null entry, is at least $(1-\varepsilon)$ times the optimal revenue (both suprema, with $(1-\varepsilon) \cdot \infty = \infty$). Incentive compatibility, individual rationality and lotteries are part of the mechanism model. The source also asks, in the same open problem, whether $C(n, \varepsilon) = O(2^{\log^{d(\varepsilon)} n})$, a quasi-polynomial bound.
+Let $n\ge 1$ be the number of items and let $0<\varepsilon<1$. The revenue approximation complexity $C(n,\varepsilon)$ is the least budget $C$ such that for every product distribution $F$ of the buyer's nonnegative item values,
+
+$$
+\mathrm{Rev}_C(F) \ge (1-\varepsilon)\,\mathrm{Rev}(F).
+$$
+
+Both quantities $\mathrm{Rev}_C(F)$ and $\mathrm{Rev}(F)$ are suprema of expected revenue over incentive-compatible, individually rational mechanisms. The first allows at most $C$ entries besides the free option of receiving nothing; the second has no size restriction. Both allow lotteries, and $(1-\varepsilon)\cdot\infty=\infty$.
+
+Babaioff, Gonczarowski and Nisan pose the following questions in Open Problem 1.6, stated here for losses between zero and one. In each, fix the loss $\varepsilon$ before letting $n$ grow.
+
+- **Polynomial:** For every $0<\varepsilon<1$, is there an exponent $d(\varepsilon)$ such that $C(n,\varepsilon)=O(n^{d(\varepsilon)})$?
+- **Quasi-polynomial:** For every $0<\varepsilon<1$, is there an exponent $d(\varepsilon)$ such that $C(n,\varepsilon)=O(2^{(\log n)^{d(\varepsilon)}})$?
 
 ## Depends on
 
 - [Menu-size-restricted revenue and the revenue approximation complexity](optimal-auctions-and-virtual-valuations/menu-size-and-revenue-approximation/revenue-approximation-complexity.md)
 
+## Proof depends on
+
+None.
+
+## Expansion
+
+The source gives [a finite bound for every loss](optimal-auctions-and-virtual-valuations/menu-size-and-revenue-approximation/bounded-menus-approximate-optimal-revenue.md) and [a polynomial bound for some constant fraction of optimal revenue](optimal-auctions-and-virtual-valuations/menu-size-and-revenue-approximation/polynomial-menus-for-a-constant-fraction.md). Its [polynomial bound for arbitrary fixed loss](optimal-auctions-and-virtual-valuations/menu-size-and-revenue-approximation/polynomial-menus-approximate-separate-selling.md) uses the revenue from selling separately as the benchmark. Its [exponential lower bound](optimal-auctions-and-virtual-valuations/menu-size-and-revenue-approximation/exponential-menus-for-loss-one-over-n.md) uses the varying loss $1/n$.
+
+A further expansion needs a source proving or refuting the polynomial bound, the quasi-polynomial bound, or both, with the quantifiers above and optimal revenue as the benchmark. Link the proof prerequisites for each bound the source addresses.
+
 ## Status
 
-The cited sources pose this as an open question in the versions cited; this page does not certify its present status. The supporting open-problem statement is older or its status evidence is incomplete; check later literature before relying on it.
-
-Babaioff, Gonczarowski and Nisan prove that the menu size C(n, ε) is finite for every n and every 0 < ε < 1, with the asymptotic bound $C(n, \varepsilon) \le (\log n/\varepsilon)^{O(n)}$, and pose the polynomial question as Open Problem 1.6. They also prove that polynomially many entries, $n^{d(\varepsilon)}$, suffice for $(1-\varepsilon)$ of the revenue of selling the items separately, and that $C(n, 1/n) \ge 2^{\Omega(n)}$, so the polynomial bound fails when the loss shrinks like $1/n$; the question is posed for a fixed ε.
-
-This page records the cited research question and asserts no theorem or present-status certification.
+Babaioff, Gonczarowski and Nisan pose both questions in the version posted on 9 April 2021. This records their questions, not a claim about their present status.
 
 ## Sources
 
-- Moshe Babaioff, Yannai A. Gonczarowski and Noam Nisan, *The Menu-Size Complexity of Revenue Approximation*, arXiv:1604.06580v4 (2021), Theorem 1.1 and Open Problem 1.6. <https://arxiv.org/abs/1604.06580v4>
-- Moshe Babaioff, Yannai A. Gonczarowski and Noam Nisan, "The menu-size complexity of revenue approximation", Games and Economic Behavior 134 (2022), 281–307, doi:10.1016/j.geb.2021.03.001, Definitions 1.1 and 1.2, Theorems 1.1, 1.3 and 1.5, Open Problem 1.6 and footnote 34.
+- Moshe Babaioff, Yannai A. Gonczarowski and Noam Nisan, *The Menu-Size Complexity of Revenue Approximation* (extended abstract at STOC 2017; journal DOI 10.1016/j.geb.2021.03.001). [Authors’ version, arXiv:1604.06580v4](https://arxiv.org/abs/1604.06580v4), Definitions 1.1–1.2, Theorems 1.1, 1.3 and 1.5, Corollary 1.4 and Open Problem 1.6 (pp. 3–4), Definitions 2.1–2.4 (pp. 9–10) and footnote 31 (p. 28).

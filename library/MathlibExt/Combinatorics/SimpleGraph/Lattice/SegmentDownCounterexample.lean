@@ -102,8 +102,8 @@ theorem sdc_not_forall_segmentDown {a : Site 2} (Vc : (hypercubicLattice 2).Walk
   obtain ⟨⟨hb0a, hb0b⟩, ⟨hb1a, hb1b⟩⟩ := hMb _ (jil_mem_offSupportInterior Vc _ |>.mp hs).2
   have hbelow : ∀ w ∈ jil_offSupportInterior Vc, ¬ (w 1 < y ∨ (w 1 = y ∧ w 0 < x)) := by
     intro w hw hlex
-    obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, hd1b⟩⟩ := hMb _ (jil_mem_offSupportInterior Vc _ |>.mp hw).2
-    have hlt := rlc_lexMeasure_lt hb0a hb0b hb1a hb1b hd0a hd0b hd1a hd1b (by simpa using hlex)
+    obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, _⟩⟩ := hMb _ (jil_mem_offSupportInterior Vc _ |>.mp hw).2
+    have hlt := rlc_lexMeasure_lt hb0a hb0b hb1a hb1b hd0a hd0b hd1a (by simpa using hlex)
     have := hmin w hw
     omega
   have hleft : (![x - 1, y] : Site 2) ∈ Vc.support := by
@@ -309,11 +309,11 @@ theorem sdc_segmentDown_false :
   have hbox11 := hMb _ sdc_fjord_interior_11
   have hbox51 := hMb _ sdc_fjord_interior_51
   have hlt : rlc_lexMeasure M (![1, 1] : Site 2) < rlc_lexMeasure M (![5, 1] : Site 2) := by
-    obtain ⟨⟨h0a, h0b⟩, ⟨h1a, h1b⟩⟩ := hbox11
+    obtain ⟨⟨h0a, h0b⟩, ⟨h1a, _⟩⟩ := hbox11
     obtain ⟨⟨g0a, g0b⟩, ⟨g1a, g1b⟩⟩ := hbox51
     refine rlc_lexMeasure_lt (z := (![5, 1] : Site 2)) (z' := (![1, 1] : Site 2))
       (by simpa using g0a) (by simpa using g0b) (by simpa using g1a) (by simpa using g1b)
-      (by simpa using h0a) (by simpa using h0b) (by simpa using h1a) (by simpa using h1b)
+      (by simpa using h0a) (by simpa using h0b) (by simpa using h1a)
       (Or.inr ⟨by norm_num, by norm_num⟩)
   have hseedne : seed ≠ (![5, 1] : Site 2) := by
     intro heq

@@ -165,10 +165,7 @@ private theorem listSort_form_run_correct
     have hMaxLe : PY_LIST_MAX ≤ PY_SSIZE_T_MAX := by
       norm_num [PY_LIST_MAX, PY_SSIZE_T_MAX, PY_OBJECT_PTR_BYTES]
     exact hremainingInput.trans (inv.safety.inputSizeMax.trans hMaxLe)
-  have hbaseNat : (Int.ofNat lo).toNat = state.basekeys + scanned := by
-    simpa using inv.safety.cursor
-  have hstart : lo = state.basekeys + scanned := by
-    simpa using inv.safety.cursor
+  have hstart := inv.safety.cursor
   have hremainingEq : state.listlen.toNat - scanned = remaining := by
     rw [inv.safety.listlen]
     have hpartition := inv.safety.partition
@@ -184,14 +181,13 @@ private theorem listSort_form_run_correct
       some counted := by
     rw [← hcounted.safety.exactErasure]
     simpa [TraceResult.erase] using hcounted.safety.resultEq
+  let next := fun (nextState : MergeState (Occurrence α) ν) nextLo nextRemaining =>
+    listSortScan? fuel nextState nextLo nextRemaining reverse inputSize
   have hscanCount :
       listSortScan? (fuel + 1) state lo remaining reverse inputSize =
-        listSortAfterCount?
-          (fun nextState nextLo nextRemaining =>
-            listSortScan? fuel nextState nextLo nextRemaining reverse inputSize)
-          state lo remaining reverse inputSize counted := by
+        listSortAfterCount? next state lo remaining reverse inputSize counted := by
     rw [listSortScan?]
-    simp only [hremainingNe, if_false, hcountRaw]
+    simp only [hremainingNe, ite_false, hcountRaw]
     rfl
   have hcountedValid :
       ¬(counted.length = 0 ∨ remaining < counted.length) := by
@@ -200,19 +196,19 @@ private theorem listSort_form_run_correct
     omega
   let countedState : MergeState (Occurrence α) ν :=
     { state with data := counted.slice }
-  have hcountFrame : SortSlice.EqualOutsideRange state.data countedState.data
-      (state.basekeys + scanned) counted.length := by
-    rw [← hbaseNat]
-    simpa [countedState] using hcounted.frame
-  have hcountPending : PendingRunsCorrect lt
-      (source.entries.map SortSliceEntry.key) countedState scanned := by
-    exact inv.pendingRunsCorrect.preserve_unscanned_update rfl rfl rfl
-      hcountFrame
-  have hcountStop : lo + counted.length ≤ state.data.entries.size :=
-    hstopLeSize hcounted.lengthBounds.2
-  have hcountSnapshot : EntrySnapshotPermutation source countedState.data := by
-    simpa [countedState] using
-      inv.entrySnapshot.preserve_countRun hcounted hcountStop
+  have hcountFrame : SortSlice.EqualOutsideRange state.data counted.slice lo
+      counted.length := hcounted.frame
+  have hcountSnapshot := inv.entrySnapshot.preserve_countRun hcounted
+    (hstopLeSize hcounted.lengthBounds.2)
+  have hCountSorted : Sorted (occurrenceComparator lt)
+      (sortSliceRangeKeys counted.slice lo counted.length) := hcounted.sorted
+  have hCountStable {n : Nat} (hlo : counted.length ≤ n) (hhi : n ≤ remaining) :
+      StableOccurrencePermutation lt
+        (canonicalOccurrenceSegment (source.entries.map SortSliceEntry.key) lo n)
+        (sortSliceRangeKeys counted.slice lo n).toList := by
+    rw [hstart]
+    exact hcounted.stable_for_forced_range inv.remainderEntries hstart hlo
+      (by rw [hremainingEq]; exact hhi)
   rcases inv.safety.adaptive hremaining with ⟨calls, hAdaptive⟩
   have hAdaptiveCounted : AdaptiveMinrunScanInvariant countedState.listlen calls
       scanned countedState.minrunState := by
@@ -226,298 +222,94 @@ private theorem listSort_form_run_correct
   let nextMinrun := minrunNext countedState.minrunState
   let installed := installMinrunState countedState nextMinrun.state
   let target := nextMinrun.result.toNat
-  let force := if remaining ≤ target then remaining else target
-  have hTargetPositive : 1 ≤ target := by
-    simpa [target, nextMinrun] using hStep.targetPositive
-  have hTargetMax : target ≤ MAX_MINRUN.toNat := by
-    simpa [target, nextMinrun] using hStep.targetMax
-  have hForcePositive : 1 ≤ force := by
-    dsimp [force]
-    split <;> omega
-  have hForceRemaining : force ≤ remaining := by
-    dsimp [force]
-    split <;> omega
-  have hForceMax : force ≤ MAX_MINRUN.toNat := by
-    dsimp [force]
-    split <;> omega
-  have hInstalledListlen : installed.listlen = state.listlen := by
-    simp [installed, nextMinrun, countedState, installMinrunState,
-      minrunNext, MergeState.minrunState]
-  have hInstalledBasekeys : installed.basekeys = state.basekeys := by
-    simp [installed, countedState, installMinrunState]
-  have hInstalledData : installed.data = counted.slice := by
-    rfl
-  have hInstalledDataSize : installed.data.entries.size =
-      state.data.entries.size := by
-    simpa [installed, countedState, installMinrunState] using
-      hcounted.safety.sizeEq
-  have hInstalledPending : installed.pending.toList = state.pending.toList := by
-    simp [installed, countedState, installMinrunState]
-  have hInstalledCorrect : PendingRunsCorrect lt
-      (source.entries.map SortSliceEntry.key) installed scanned := by
-    have hframe : SortSlice.EqualOutsideRange countedState.data installed.data
-        (countedState.basekeys + scanned) 0 := by
-      apply SortSlice.EqualOutsideRange.of_eq
-      rfl
-    apply hcountPending.preserve_unscanned_update
-    · simpa [countedState] using hInstalledListlen
-    · rfl
-    · rfl
-    · exact hframe
-  have hInstalledSnapshot : EntrySnapshotPermutation source installed.data := by
-    simpa [installed, countedState, installMinrunState] using hcountSnapshot
-  have hInstalledPowered : PoweredPrefix installed := by
-    have hpowered := inv.safety.poweredPrefix
-    unfold PoweredPrefix at hpowered ⊢
-    rw [hInstalledListlen, hInstalledBasekeys, hInstalledPending]
-    exact hpowered
-  have hInstalledInv : TempStorageInv installed.a installed.alloced := by
-    simpa [installed, countedState, installMinrunState] using
-      inv.safety.tempInvariant
-  have hInstalledLive : installed.a.Live := by
-    simpa [installed, countedState, installMinrunState] using inv.safety.tempLive
-  have hInstalledMode :
-      SortSlice.ValuesModeInvariant installed.a.hasValues installed.data := by
-    simpa [installed, countedState, installMinrunState] using
-      hcounted.safety.valuesMode
-  have hInstalledHasValues : installed.a.hasValues = state.a.hasValues := by
-    rfl
-  have hInstalledComparator : installed.key_compare = state.key_compare := by
-    rfl
-  have hInstalledMax : installed.listlen.toNat ≤ PY_LIST_MAX := by
-    rw [hInstalledListlen, inv.safety.listlen]
-    exact inv.safety.inputSizeMax
-  have hInstalledBase : lo = installed.basekeys + scanned := by
-    rw [hInstalledBasekeys]
-    exact inv.safety.cursor
-  have hInstalledStop : lo + force ≤ installed.data.entries.size := by
-    rw [hInstalledDataSize]
-    exact hstopLeSize hForceRemaining
-  have hInstalledRange : SortSlice.RangeInBounds installed.data
-      (Int.ofNat lo) force :=
-    .of_add_le hInstalledStop
-  have hForceRemainder : force ≤ state.listlen.toNat - scanned := by
-    rw [hremainingEq]
-    exact hForceRemaining
-  have hRunWordNonnegative :
-      PySSize.Nonnegative (BitVec.ofNat 64 counted.length) := by
-    apply listSizeWord_nonnegative
-    exact hcounted.lengthBounds.2.trans
-      (hremainingInput.trans inv.safety.inputSizeMax)
-  have hTargetNonnegative : nextMinrun.result.Nonnegative := by
-    apply pySSize_nonnegative_of_toNat_le_maxMinrun
-    simpa [target] using hTargetMax
-  have hSignedCompare := pySSize_slt_eq_nat_lt
-    (BitVec.ofNat 64 counted.length : PySSize) nextMinrun.result
-    hRunWordNonnegative hTargetNonnegative
-  by_cases hExtend :
-      (BitVec.ofNat 64 counted.length : PySSize).slt nextMinrun.result = true
-  · have hRunLtTarget : counted.length < target := by
-      rw [hSignedCompare,
-        listSizeWord_toNat
-          (hcounted.lengthBounds.2.trans
-            (hremainingInput.trans inv.safety.inputSizeMax))] at hExtend
-      exact of_decide_eq_true hExtend
-    have hRunForce : counted.length ≤ force := by
-      dsimp [force]
-      split <;> omega
-    have hCountSorted : Sorted (occurrenceComparator lt)
-        (sortSliceRangeKeys installed.data lo counted.length) := by
-      simpa [hInstalledData] using hcounted.sorted
-    have hBinaryStableInput : StableOccurrencePermutation lt
-        (canonicalOccurrenceSegment
-          (source.entries.map SortSliceEntry.key) lo force)
-        (sortSliceRangeKeys installed.data lo force).toList := by
-      have hstable := hcounted.stable_for_forced_range inv.remainderEntries
-        hbaseNat hRunForce hForceRemainder
-      simpa [hInstalledData, hstart] using hstable
+  let force := min remaining target
+  have hForcePositive : 1 ≤ force := le_min hremaining hStep.targetPositive
+  have hForceRemaining : force ≤ remaining := min_le_left _ _
+  have hForceTarget : force ≤ target := min_le_right _ _
+  -- A run covering the clipped target suffices in both branches. Only the
+  -- resulting slice and its length vary; the minrun update is the same.
+  have hFormation (slice : SortSlice (Occurrence α) ν) (consumed : Nat)
+      (hmin : force ≤ consumed) (hwithin : consumed ≤ remaining)
+      (hframe : SortSlice.EqualOutsideRange state.data slice lo consumed)
+      (hmode : SortSlice.ValuesModeInvariant state.a.hasValues slice)
+      (hsnapshot : EntrySnapshotPermutation source slice)
+      (hsorted : Sorted (occurrenceComparator lt) (sortSliceRangeKeys slice lo consumed))
+      (hstable : StableOccurrencePermutation lt
+        (canonicalOccurrenceSegment (source.entries.map SortSliceEntry.key) lo consumed)
+        (sortSliceRangeKeys slice lo consumed).toList) :
+      let formed := { installed with data := slice }
+      listSortScan? (fuel + 1) state lo remaining reverse inputSize =
+        listSortAfterExtension? next lo remaining reverse inputSize (formed, consumed, false) →
+      ListSortRunFormationPost lt source hasKeyfunc inputSize fuel state lo
+        scanned remaining reverse formed consumed := by
+    intro formed heq
+    rw [hstart] at hframe hsorted hstable
+    refine
+      { positive := hForcePositive.trans hmin
+        within := hwithin
+        listlen := rfl
+        basekeys := rfl
+        extent := hframe.size_eq.symm
+        hasValues := rfl
+        comparator := rfl
+        tempInvariant := inv.safety.tempInvariant
+        tempLive := inv.safety.tempLive
+        physicalBound := inv.safety.physicalSlotsBound
+        valuesMode := hmode
+        poweredPrefix := inv.safety.poweredPrefix
+        pendingRunsCorrect := inv.pendingRunsCorrect.preserve_unscanned_update rfl rfl rfl hframe
+        entrySnapshot := hsnapshot
+        frame := hframe
+        sorted := hsorted
+        stable := hstable
+        adaptiveAfter := ?_
+        scanEquationBeforeFound := heq }
+    intro hStillActive
+    have hTargetConsumed : target ≤ consumed :=
+      (min_le_iff.mp hmin).resolve_left (Nat.not_le_of_gt (Nat.sub_pos_iff_lt.mp hStillActive))
+    have hNextScanned : scanned + consumed ≤ countedState.listlen.toNat := by
+      change scanned + consumed ≤ state.listlen.toNat
+      rw [inv.safety.listlen, ← inv.safety.partition]
+      exact Nat.add_le_add_left hwithin scanned
+    exact ⟨calls + 1, hAdaptiveCounted.advance hActive hTargetConsumed hNextScanned⟩
+  have hRunMax := hcounted.lengthBounds.2.trans
+    (hremainingInput.trans inv.safety.inputSizeMax)
+  have hSignedCompare : (BitVec.ofNat 64 counted.length : PySSize).slt nextMinrun.result =
+      decide (counted.length < target) := by
+    rw [pySSize_slt_eq_nat_lt _ _ (listSizeWord_nonnegative hRunMax)
+      (pySSize_nonnegative_of_toNat_le_maxMinrun _ hStep.targetMax), listSizeWord_toNat hRunMax]
+  unfold listSortAfterCount? at hscanCount
+  simp only [hcounted.safety.resultFuel, Bool.false_eq_true, ite_false, hcountedValid] at hscanCount
+  rw [hSignedCompare, ← Nat.min_def] at hscanCount
+  simp only [decide_eq_true_eq] at hscanCount
+  by_cases hExtend : counted.length < target
+  · have hRunForce : counted.length ≤ force := le_min hcounted.lengthBounds.2 hExtend.le
+    have hInstalledStop : lo + force ≤ installed.data.entries.size := by
+      change lo + force ≤ counted.slice.entries.size
+      rw [← hcountFrame.size_eq]
+      exact hstopLeSize hForceRemaining
     rcases binarysort_correct horder
-        (canonicalOccurrenceSegment
-          (source.entries.map SortSliceEntry.key) lo force)
-        installed (hInstalledComparator.trans inv.safety.comparator) installed.data
-        lo force counted.length hForcePositive hRunForce hForceMax
-        hInstalledRange hInstalledMode hCountSorted hBinaryStableInput with
+        (canonicalOccurrenceSegment (source.entries.map SortSliceEntry.key) lo force)
+        installed inv.safety.comparator installed.data lo force counted.length
+        hForcePositive hRunForce (hForceTarget.trans hStep.targetMax) (.of_add_le hInstalledStop)
+        hcounted.safety.valuesMode hCountSorted (hCountStable hRunForce hForceRemaining) with
       ⟨sorted, hsorted⟩
     have hbinaryRaw : binarysort? installed installed.data (Int.ofNat lo) force
         counted.length = some sorted := by
       rw [← hsorted.safety.exactErasure]
       simpa [TraceResult.erase] using hsorted.safety.resultEq
-    let extended : MergeState (Occurrence α) ν :=
-      { installed with data := sorted.slice }
-    have hbinaryFrame : SortSlice.EqualOutsideRange installed.data extended.data
-        (state.basekeys + scanned) force := by
-      simpa [extended, hstart] using hsorted.frame
-    have hExtendedCorrect : PendingRunsCorrect lt
-        (source.entries.map SortSliceEntry.key) extended scanned := by
-      exact hInstalledCorrect.preserve_unscanned_update rfl rfl rfl hbinaryFrame
-    have hExtendedSnapshot : EntrySnapshotPermutation source extended.data := by
-      simpa [extended] using
-        hInstalledSnapshot.preserve_binarysort hsorted hInstalledStop
-    have hCountFrameForced : SortSlice.EqualOutsideRange state.data
-        installed.data (state.basekeys + scanned) force := by
-      have hwiden := hcountFrame.widen
-        (bigStart := state.basekeys + scanned) (bigCount := force)
-        le_rfl (by omega)
-      simpa [installed, countedState, installMinrunState] using hwiden
-    have hExtendedFrame : SortSlice.EqualOutsideRange state.data extended.data
-        (state.basekeys + scanned) force :=
-      hCountFrameForced.trans hbinaryFrame
-    have hExtendedSorted : Sorted (occurrenceComparator lt)
-        (sortSliceRangeKeys extended.data (state.basekeys + scanned) force) := by
-      simpa [extended, hstart] using hsorted.sorted
-    have hExtendedStable : StableOccurrencePermutation lt
-        (canonicalOccurrenceSegment
-          (source.entries.map SortSliceEntry.key)
-          (state.basekeys + scanned) force)
-          (sortSliceRangeKeys extended.data
-          (state.basekeys + scanned) force).toList := by
-      simpa [extended, hstart] using hsorted.stable
-    have hExtendedPowered : PoweredPrefix extended := by
-      unfold PoweredPrefix at hInstalledPowered ⊢
-      simpa [extended] using hInstalledPowered
-    have hAdaptiveAfter : 0 < remaining - force →
-        ∃ nextCalls, AdaptiveMinrunScanInvariant extended.listlen nextCalls
-          (scanned + force) extended.minrunState := by
-      intro hStillActive
-      refine ⟨calls + 1, ?_⟩
-      have hNotClipped : ¬remaining ≤ target := by
-        intro hClipped
-        have hForceEq : force = remaining := by simp [force, hClipped]
-        rw [hForceEq] at hStillActive
-        simp at hStillActive
-      have hForceEq : force = target := by simp [force, hNotClipped]
-      have hTargetConsumed : nextMinrun.result.toNat ≤ force := by
-        simpa [target] using hForceEq.symm.le
-      have hNextScanned : scanned + force ≤ countedState.listlen.toNat := by
-        simp only [countedState]
-        rw [inv.safety.listlen]
-        have hpartition := inv.safety.partition
-        omega
-      have hAdvanced := hAdaptiveCounted.advance (consumed := force) hActive
-        hTargetConsumed hNextScanned
-      have hExtendedMinrun : extended.minrunState = nextMinrun.state := by
-        change installed.minrunState = nextMinrun.state
-        exact (installMinrunState_frame countedState nextMinrun.state).1
-      rw [show extended.listlen = state.listlen by
-          simpa [extended] using hInstalledListlen,
-        hExtendedMinrun]
-      simpa [nextMinrun, countedState] using hAdvanced
-    have hformationEquation :
-        listSortScan? (fuel + 1) state lo remaining reverse inputSize =
-          listSortAfterExtension?
-            (fun nextState nextLo nextRemaining =>
-              listSortScan? fuel nextState nextLo nextRemaining reverse inputSize)
-            lo remaining reverse inputSize (extended, force, false) := by
-      rw [hscanCount]
-      unfold listSortAfterCount?
-      simp only [hcounted.safety.resultFuel, Bool.false_eq_true, if_false,
-        hcountedValid]
-      dsimp only [countedState, nextMinrun, installed, target, force]
-      rw [if_pos hExtend, hbinaryRaw]
-      simp only [hsorted.safety.resultFuel]
-      rfl
-    refine ⟨extended, force, ?_⟩
-    exact
-      { positive := hForcePositive
-        within := hForceRemaining
-        listlen := by simpa [extended] using hInstalledListlen
-        basekeys := by simpa [extended] using hInstalledBasekeys
-        extent := by
-          simpa [extended] using hsorted.safety.sizeEq.trans hInstalledDataSize
-        hasValues := by simpa [extended] using hInstalledHasValues
-        comparator := by simpa [extended] using hInstalledComparator
-        tempInvariant := by simpa [extended] using hInstalledInv
-        tempLive := by simpa [extended] using hInstalledLive
-        physicalBound := by
-          simpa [extended, installed, countedState, installMinrunState,
-            MergeMemorySnapshot.PhysicalBound,
-            MergeMemorySnapshot.ofState] using inv.safety.physicalSlotsBound
-        valuesMode := by simpa [extended] using hsorted.safety.valuesMode
-        poweredPrefix := hExtendedPowered
-        pendingRunsCorrect := hExtendedCorrect
-        entrySnapshot := hExtendedSnapshot
-        frame := hExtendedFrame
-        sorted := hExtendedSorted
-        stable := hExtendedStable
-        adaptiveAfter := hAdaptiveAfter
-        scanEquationBeforeFound := hformationEquation }
-  · have hRunNotLtTarget : ¬counted.length < target := by
-      intro hlt
-      apply hExtend
-      rw [hSignedCompare,
-        listSizeWord_toNat
-          (hcounted.lengthBounds.2.trans
-            (hremainingInput.trans inv.safety.inputSizeMax))]
-      exact decide_eq_true hlt
-    have hTargetRun : target ≤ counted.length := by omega
-    have hCountStable : StableOccurrencePermutation lt
-        (canonicalOccurrenceSegment
-          (source.entries.map SortSliceEntry.key)
-          (state.basekeys + scanned) counted.length)
-        (sortSliceRangeKeys installed.data
-          (state.basekeys + scanned) counted.length).toList := by
-      have hstable := hcounted.stable_from_remainder inv.remainderEntries
-        hbaseNat (by rw [hremainingEq]; exact hcounted.lengthBounds.2)
-      simpa [hInstalledData] using hstable
-    have hCountSorted : Sorted (occurrenceComparator lt)
-        (sortSliceRangeKeys installed.data
-          (state.basekeys + scanned) counted.length) := by
-      rw [← hbaseNat]
-      simpa [hInstalledData] using hcounted.sorted
-    have hAdaptiveAfter : 0 < remaining - counted.length →
-        ∃ nextCalls, AdaptiveMinrunScanInvariant installed.listlen nextCalls
-          (scanned + counted.length) installed.minrunState := by
-      intro _
-      refine ⟨calls + 1, ?_⟩
-      have hNextScanned : scanned + counted.length ≤
-          countedState.listlen.toNat := by
-        simp only [countedState]
-        rw [inv.safety.listlen]
-        have hpartition := inv.safety.partition
-        omega
-      have hAdvanced := hAdaptiveCounted.advance hActive hTargetRun hNextScanned
-      have hInstalledMinrun : installed.minrunState = nextMinrun.state :=
-        (installMinrunState_frame countedState nextMinrun.state).1
-      rw [hInstalledListlen, hInstalledMinrun]
-      simpa [nextMinrun, countedState] using hAdvanced
-    have hformationEquation :
-        listSortScan? (fuel + 1) state lo remaining reverse inputSize =
-          listSortAfterExtension?
-            (fun nextState nextLo nextRemaining =>
-              listSortScan? fuel nextState nextLo nextRemaining reverse inputSize)
-            lo remaining reverse inputSize
-            (installed, counted.length, false) := by
-      rw [hscanCount]
-      unfold listSortAfterCount?
-      simp only [hcounted.safety.resultFuel, Bool.false_eq_true, if_false,
-        hcountedValid]
-      dsimp only [countedState, nextMinrun, installed, target, force]
-      rw [if_neg hExtend]
-    refine ⟨installed, counted.length, ?_⟩
-    exact
-      { positive := hcounted.lengthBounds.1
-        within := hcounted.lengthBounds.2
-        listlen := hInstalledListlen
-        basekeys := hInstalledBasekeys
-        extent := hInstalledDataSize
-        hasValues := hInstalledHasValues
-        comparator := hInstalledComparator
-        tempInvariant := hInstalledInv
-        tempLive := hInstalledLive
-        physicalBound := by
-          simpa [installed, countedState, installMinrunState,
-            MergeMemorySnapshot.PhysicalBound,
-            MergeMemorySnapshot.ofState] using inv.safety.physicalSlotsBound
-        valuesMode := hInstalledMode
-        poweredPrefix := hInstalledPowered
-        pendingRunsCorrect := hInstalledCorrect
-        entrySnapshot := hInstalledSnapshot
-        frame := by
-          simpa [installed, countedState, installMinrunState] using hcountFrame
-        sorted := hCountSorted
-        stable := hCountStable
-        adaptiveAfter := hAdaptiveAfter
-        scanEquationBeforeFound := hformationEquation }
+    have hFrame := hcountFrame.widen le_rfl (Nat.add_le_add_left hRunForce lo)
+    refine ⟨_, force, hFormation sorted.slice force le_rfl hForceRemaining
+      (hFrame.trans hsorted.frame) hsorted.safety.valuesMode
+      (hcountSnapshot.preserve_binarysort hsorted hInstalledStop) hsorted.sorted hsorted.stable ?_⟩
+    rw [ite_eq_left hExtend, hbinaryRaw] at hscanCount
+    simpa only [hsorted.safety.resultFuel] using hscanCount
+  · have hForceRun : force ≤ counted.length := hForceTarget.trans (Nat.le_of_not_gt hExtend)
+    refine ⟨installed, counted.length, hFormation counted.slice counted.length hForceRun
+      hcounted.lengthBounds.2 hcountFrame hcounted.safety.valuesMode hcountSnapshot
+      hCountSorted (hCountStable le_rfl hcounted.lengthBounds.2) ?_⟩
+    rw [ite_eq_right hExtend] at hscanCount
+    exact hscanCount
 
 /-- Assemble the semantic and safety invariants after a correct
 `found_new_run` result and the transcription's unconditional push. -/

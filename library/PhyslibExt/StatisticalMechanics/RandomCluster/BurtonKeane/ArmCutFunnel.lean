@@ -212,10 +212,8 @@ lemma bc40_armCutGeometryFixed'_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n
     · exact ⟨hloc_x s hadj, hself_x s hadj, hfun_x s hadj⟩
     · exact ⟨hloc_y s hadj, hself_y s hadj, hfun_y s hadj⟩
 
-set_option linter.unusedVariables false in
 lemma bc40_armCutGeometryFixed'_of_threeChain (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ m g : Site d} (b : Site d → Site d)
-    (hx0m : x₀ ≠ m) (hx0g : x₀ ≠ g) (hmg : m ≠ g)
     (hthree : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = m ∨ x = g)
     (hbx0 : b x₀ ∈ box d n ∧ Connected d ω x₀ (b x₀) ∧
       (cluster d (removeSites (tfc_trifFinset ω n) ω) (b x₀)).Infinite)

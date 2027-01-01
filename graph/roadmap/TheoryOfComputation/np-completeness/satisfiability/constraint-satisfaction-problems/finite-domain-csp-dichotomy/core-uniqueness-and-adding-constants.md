@@ -8,9 +8,17 @@ Let $\mathbb{A}$ be a finite structure. (i) $\mathbb{A}$ has a core $\mathbb{C}$
 
 ## Depends on
 
-- [Cores of finite relational structures](cores-of-finite-relational-structures.md)
-- [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](polymorphism-clone-of-a-finite-structure.md)
+- [Is Core](is-core.md)
+- [Has Core](has-core.md)
+- [Homomorphically Equivalent](homomorphically-equivalent.md)
+- [Polymorphism family Pol(A) of a finite relational structure](polymorphism-clone-of-a-finite-structure.md)
+- [Is Polymorphism](is-polymorphism.md)
+- [Is Idempotent](is-idempotent.md)
 - [Finite relational templates and the homomorphism problem CSP(A)](finite-templates-and-csp-of-a.md)
+
+## Proof depends on
+
+- [Existence of cores of a finite relational structure](existence-of-cores-of-finite-relational-structures.md)
 
 ## Sources
 

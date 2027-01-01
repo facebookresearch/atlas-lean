@@ -18,8 +18,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # GRAPH MOTIF: definitions
 
-These are the definitions that the statements of `WantedExt.Complexity.NPComplete.GraphMotifWanted`
-use, moved here from that module so that their proofs can import them from `CSLibExt`.
+These are the definitions used by `CSLibExt.Complexity.NPComplete.GraphMotifMemNP` (membership in
+NP) and `CSLibExt.Complexity.NPComplete.GraphMotifHardness` (the reduction from SAT).
 
 INSTANCE: a graph `G = (V, E)` (finite, simple, undirected), a vertex coloring `c : V → C`,
 and a multiset `M` of colors.

@@ -63,15 +63,6 @@ private def quotIso (u : M →ₗ[R] N) (u' : M →ₗ[R] N') (hu : Function.Sur
   (u.quotKerEquivOfSurjective hu).symm ≪≫ₗ (Submodule.quotEquivOfEq _ _ hker) ≪≫ₗ
     (u'.quotKerEquivOfSurjective hu')
 
-private theorem quotIso_apply (u : M →ₗ[R] N) (u' : M →ₗ[R] N') (hu : Function.Surjective u)
-    (hu' : Function.Surjective u') (hker : LinearMap.ker u = LinearMap.ker u') (m : M) :
-    quotIso u u' hu hu' hker (u m) = u' m := by
-  simp only [quotIso, LinearEquiv.trans_apply]
-  have h1 : (u.quotKerEquivOfSurjective hu).symm (u m) = Submodule.Quotient.mk m := by
-    rw [LinearEquiv.symm_apply_eq]; rfl
-  rw [h1]
-  rfl
-
 end QuotIso
 
 section Generic
@@ -123,22 +114,6 @@ private theorem notMem_left {y : PrimeSpectrum B} {a b : B} (h : a * b ∉ y.asI
 private theorem notMem_right {y : PrimeSpectrum B} {a b : B} (h : a * b ∉ y.asIdeal) :
     b ∉ y.asIdeal :=
   fun hb => h (y.asIdeal.mul_mem_left a hb)
-
-private theorem mul_notMem {y : PrimeSpectrum B} {a b : B} (ha : a ∉ y.asIdeal)
-    (hb : b ∉ y.asIdeal) : a * b ∉ y.asIdeal := fun h => (y.isPrime.mem_or_mem h).elim ha hb
-
-private theorem pow_notMem {y : PrimeSpectrum B} {a : B} (h : a ∉ y.asIdeal) (n : ℕ) :
-    a ^ n ∉ y.asIdeal :=
-  fun ha => h (y.isPrime.mem_of_pow_mem n ha)
-
-private theorem exists_eq_mk_pow (h : B) (r : Localization (Submonoid.powers h)) :
-    ∃ (b : B) (k : ℕ),
-      r = Localization.mk b ⟨h ^ k, Submonoid.mem_powers_iff _ _ |>.mpr ⟨k, rfl⟩⟩ := by
-  induction r using Localization.induction_on with
-  | H p =>
-    obtain ⟨b, s⟩ := p
-    obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).mp s.2
-    exact ⟨b, k, by congr 1; exact Subtype.ext hk.symm⟩
 
 end Generic
 
@@ -201,7 +176,7 @@ private theorem gen_of_stalk {M : Type} [AddCommGroup M] [Module B M] (x : Prime
     rw [LocalizedModule.mk_smul_mk, LocalizedModule.mk_eq] at hr
     obtain ⟨w, hw⟩ := hr
     refine ⟨(w : B) * c, (w : B) * (s₁ : B) * e, ?_, ?_⟩
-    · exact mul_notMem (mul_notMem w.2 s₁.2) he
+    · exact x.isPrime.mul_notMem (x.isPrime.mul_notMem w.2 s₁.2) he
     · simp only [Submonoid.smul_def, Submonoid.coe_mul, one_smul, smul_smul] at hw
       rw [mul_assoc]
       exact hw
@@ -256,13 +231,13 @@ private theorem exists_chart
   obtain ⟨f', t', hf', H'⟩ := hc' x v₀ v₀.2
   have Ha : ∀ (y : PrimeSpectrum B) (hy : f ∉ y.asIdeal) (hy' : f' ∉ y.asIdeal),
       u y ((1 : locRing B y) ⊗ₜ[𝒪] (⟨(v₀ : Fin 2 → K), (H y hy).1⟩ : ↥(N y))) =
-        LocalizedModule.mk (f' • t) ⟨f * f', mul_notMem hy hy'⟩ := by
+        LocalizedModule.mk (f' • t) ⟨f * f', y.isPrime.mul_notMem hy hy'⟩ := by
     intro y hy hy'
     rw [(H y hy).2]
     exact (LocalizedModule.mk_cancel_common_right ⟨f, hy⟩ ⟨f', hy'⟩ t).symm
   have Ha' : ∀ (y : PrimeSpectrum B) (hy : f ∉ y.asIdeal) (hy' : f' ∉ y.asIdeal),
       u' y ((1 : locRing B y) ⊗ₜ[𝒪] (⟨(v₀ : Fin 2 → K), (H y hy).1⟩ : ↥(N y))) =
-        LocalizedModule.mk (f • t') ⟨f * f', mul_notMem hy hy'⟩ := by
+        LocalizedModule.mk (f • t') ⟨f * f', y.isPrime.mul_notMem hy hy'⟩ := by
     intro y hy hy'
     have := (H' y hy').2
     rw [show (⟨(v₀ : Fin 2 → K), (H' y hy').1⟩ : ↥(N y)) =
@@ -272,13 +247,13 @@ private theorem exists_chart
   have Hφa : ∀ (y : PrimeSpectrum B) (hy : f ∉ y.asIdeal) (hy' : f' ∉ y.asIdeal),
       φ y (LocalizedModule.mk (f • t') 1) = LocalizedModule.mk (f' • t) 1 := by
     intro y hy hy'
-    let s : y.asIdeal.primeCompl := ⟨f * f', mul_notMem hy hy'⟩
+    let s : y.asIdeal.primeCompl := ⟨f * f', y.isPrime.mul_notMem hy hy'⟩
     have hfrac : φ y (LocalizedModule.mk (f • t') s) =
         LocalizedModule.mk (f' • t) s := by
       rw [← Ha' y hy hy', hφ, Ha y hy hy']
     simpa only [Localization.mk, ← (φ y).map_smul, OreLocalization.smul_cancel] using
       congrArg (fun z : stalk B y T => (Localization.mk (s : B) 1 : locRing B y) • z) hfrac
-  have hx : f * f' ∉ x.asIdeal := mul_notMem hf hf'
+  have hx : f * f' ∉ x.asIdeal := x.isPrime.mul_notMem hf hf'
   have hvx : u' x ((1 : locRing B x) ⊗ₜ[𝒪] v₀) =
       LocalizedModule.mk (f • t') ⟨f * f', hx⟩ := Ha' x hf hf'
   have gen' : ∀ m : T', ∃ (b : B) (s : B), s ∉ x.asIdeal ∧ s • m = b • (f • t') :=
@@ -296,7 +271,7 @@ private theorem exists_chart
   obtain ⟨g, hg, HG⟩ := exists_notMem_forall_exists_pow_smul_eq x (f' • t) gen
   obtain ⟨g', hg', HG'⟩ := exists_notMem_forall_exists_pow_smul_eq x (f • t') gen'
   set h : B := f * f' * g * g' with hh_def
-  have hh : h ∉ x.asIdeal := mul_notMem (mul_notMem hx hg) hg'
+  have hh : h ∉ x.asIdeal := x.isPrime.mul_notMem (x.isPrime.mul_notMem hx hg) hg'
   have HH' : ∀ m : T', ∃ (b : B) (n : ℕ), h ^ n • m = b • (f • t') := fun m => by
     obtain ⟨b, n, hb⟩ := HG' m
     refine ⟨(f * f' * g) ^ n * b, n, ?_⟩
@@ -315,32 +290,34 @@ private theorem exists_chart
   intro y hy a₁ t₁ n hΦ s hs
   have hfy : f ∉ y.asIdeal := notMem_left (notMem_left (notMem_left hy))
   have hf'y : f' ∉ y.asIdeal := notMem_right (notMem_left (notMem_left hy))
-  obtain ⟨b, k, hr⟩ := exists_eq_mk_pow h (e'.symm (LocalizedModule.mk a₁ 1))
+  obtain ⟨b, ⟨_, k, rfl⟩, hr⟩ :=
+    IsLocalization.exists_mk'_eq (.powers h) (e'.symm (LocalizedModule.mk a₁ 1))
+  rw [← Localization.mk_eq_mk'_apply] at hr
   have e1 : ψ' (e'.symm (LocalizedModule.mk a₁ 1)) = LocalizedModule.mk a₁ 1 := by
     have := e'.apply_symm_apply (LocalizedModule.mk a₁ 1)
     rwa [LinearEquiv.ofBijective_apply] at this
-  rw [hr, LinearMap.toSpanSingleton_apply, LocalizedModule.mk_smul_mk, mul_one,
+  rw [← hr, LinearMap.toSpanSingleton_apply, LocalizedModule.mk_smul_mk, mul_one,
     LocalizedModule.mk_eq] at e1
   obtain ⟨w₁, hw₁⟩ := e1
   have e2 : ψ (e'.symm (LocalizedModule.mk a₁ 1)) =
       LocalizedModule.mk t₁ ⟨h ^ n, Submonoid.mem_powers_iff _ _ |>.mpr ⟨n, rfl⟩⟩ := hΦ
-  rw [hr, LinearMap.toSpanSingleton_apply, LocalizedModule.mk_smul_mk, mul_one,
+  rw [← hr, LinearMap.toSpanSingleton_apply, LocalizedModule.mk_smul_mk, mul_one,
     LocalizedModule.mk_eq] at e2
   obtain ⟨w₂, hw₂⟩ := e2
   obtain ⟨j₁, hj₁⟩ := (Submonoid.mem_powers_iff _ _).mp w₁.2
   obtain ⟨j₂, hj₂⟩ := (Submonoid.mem_powers_iff _ _).mp w₂.2
   simp only [Submonoid.smul_def, one_smul, ← hj₁] at hw₁
   simp only [Submonoid.smul_def, ← hj₂] at hw₂
-  have hhk' : h ^ k ∈ y.asIdeal.primeCompl := pow_notMem hy k
+  have hhk' : h ^ k ∈ y.asIdeal.primeCompl := mt (y.isPrime.mem_of_pow_mem k) hy
   have step1 : (LocalizedModule.mk a₁ 1 : stalk B y T') =
       (Localization.mk b ⟨h ^ k, hhk'⟩ : locRing B y) • LocalizedModule.mk (f • t') 1 := by
     rw [LocalizedModule.mk_smul_mk, mul_one, LocalizedModule.mk_eq]
-    refine ⟨⟨h ^ j₁, pow_notMem hy j₁⟩, ?_⟩
+    refine ⟨⟨h ^ j₁, mt (y.isPrime.mem_of_pow_mem j₁) hy⟩, ?_⟩
     simp only [Submonoid.smul_def, one_smul]
     exact hw₁.symm
   rw [LinearMap.restrictScalars_apply, LinearEquiv.coe_coe, step1, map_smul, Hφa y hfy hf'y,
     LocalizedModule.mk_smul_mk, mul_one, LocalizedModule.mk_eq]
-  refine ⟨⟨h ^ j₂, pow_notMem hy j₂⟩, ?_⟩
+  refine ⟨⟨h ^ j₂, mt (y.isPrime.mem_of_pow_mem j₂) hy⟩, ?_⟩
   simp only [Submonoid.smul_def, hs]
   exact hw₂
 
@@ -370,7 +347,7 @@ theorem exists_linearEquiv_map_comp_eq
   classical
   let φ : ∀ x : PrimeSpectrum B, stalk B x T' ≃ₗ[locRing B x] stalk B x T :=
     fun x => quotIso (u' x) (u x) (hu' x) (hu x) (hker x)
-  have hφ : ∀ x w, φ x (u' x w) = u x w := fun x w => quotIso_apply _ _ _ _ _ w
+  have hφ : ∀ x w, φ x (u' x w) = u x w := by simp [φ, quotIso]
   obtain ⟨τ₀, hτ₀⟩ := LinearMap.exists_forall_localizedModule_mk_eq_of_forall_exists_chart
     (fun x => (φ x).toLinearMap.restrictScalars B)
     (fun x => exists_chart N full T T' u u' hu' φ hφ hc hc' x)

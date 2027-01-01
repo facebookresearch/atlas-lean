@@ -76,19 +76,13 @@ def completedCoefficientMap : SectionRing p E Q.space →+*
     (MeromorphicHeckeModels.GenericRing p E d U Q)).comp
       (MeromorphicHeckeModels.completionMap p E d U Q)
 
-omit [Fact p.Prime] in
-/-- The Cartier parameter is a genuine unit in that completed generic ring. -/
-theorem completed_parameter_unit :
-    IsUnit (completedCoefficientMap p E d U Q Q.parameter) :=
-  IsLocalization.Away.algebraMap_isUnit
-    (S := MeromorphicHeckeModels.GenericRing p E d U Q)
-    (MeromorphicHeckeModels.formalParameter p E d U Q)
-
 /-- Completion of finite-pole coefficients, using the actual localization universal map. -/
 def completedMap : MeromorphicRing p E d U Q →+*
     MeromorphicHeckeModels.GenericRing p E d U Q :=
   Localization.awayLift (completedCoefficientMap p E d U Q) Q.parameter
-    (completed_parameter_unit p E d U Q)
+    (IsLocalization.Away.algebraMap_isUnit
+      (S := MeromorphicHeckeModels.GenericRing p E d U Q)
+      (MeromorphicHeckeModels.formalParameter p E d U Q))
 
 /-- The original restriction identifies its finite-pole image through the actual ring map. -/
 def imageEquivalence (hi : Function.Injective (puncturedMap p E d U Q h)) :
@@ -118,7 +112,10 @@ omit [Fact p.Prime] in
 theorem completedMap_coefficients (a : SectionRing p E Q.space) :
     completedMap p E d U Q (algebraMap _ (MeromorphicRing p E d U Q) a) =
       completedCoefficientMap p E d U Q a :=
-  IsLocalization.Away.lift_eq Q.parameter (completed_parameter_unit p E d U Q) a
+  IsLocalization.Away.lift_eq Q.parameter
+    (IsLocalization.Away.algebraMap_isUnit
+      (S := MeromorphicHeckeModels.GenericRing p E d U Q)
+      (MeromorphicHeckeModels.formalParameter p E d U Q)) a
 
 /-- Original E scalars in the actual finite-pole ring. -/
 def meromorphicScalars : E →+* MeromorphicRing p E d U Q :=

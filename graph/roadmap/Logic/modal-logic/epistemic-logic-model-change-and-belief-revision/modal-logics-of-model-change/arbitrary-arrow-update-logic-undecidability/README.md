@@ -15,7 +15,9 @@ For a finite set of at least six agents, satisfiability for [arbitrary arrow upd
 - [Validity in arbitrary arrow update logic with common knowledge encodes halting and non-halting](validity-encodes-halting.md)
 - [Turing machines with a start state and an end state](turing-machines-with-an-end-state.md)
 - [Halting of a Turing machine from the blank tape](halting-from-the-blank-tape.md)
+- [Compiling partial recursive codes to blank-tape machines with a nonrecurring start state](blank-tape-halting-reduction.md)
 - [The arbitrary arrow update formula with common knowledge of a Turing machine](turing-machine-formula.md)
+- [Primitive recursive reductions of blank-tape halting and its complement to AAULC validity](computable-machine-formulas.md)
 - [The formula of a Turing machine is satisfiable](turing-machine-formula-satisfiable.md)
 - [In models of the formula of a Turing machine, common knowledge of not ending holds exactly when the machine does not halt](common-knowledge-of-not-ending.md)
 

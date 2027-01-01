@@ -2,7 +2,7 @@
 
 **Setting.** As in
 [memory-one partner strategies in the iterated prisoner's dilemma](memory-one-partner-strategies-in-the-iterated-prisoners-dilemma.md):
-payoffs $T > R > P > S$, discount factor $\delta < 1$, memory-one strategies
+payoffs $T > R > P > S$, discount factor $0 < \delta < 1$, memory-one strategies
 $p = (p_{CC}, p_{CD}, p_{DC}, p_{DD}; p_0)$ and mean outcome distribution $v$ with
 $\pi_I - \pi_{II} = (T - S)(v_{DC} - v_{CD})$.
 

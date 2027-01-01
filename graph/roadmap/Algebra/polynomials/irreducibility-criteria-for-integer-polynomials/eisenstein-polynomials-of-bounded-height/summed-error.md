@@ -17,10 +17,12 @@ None; the statement uses only $\omega$ and $\tau$, which it defines.
 - [Dirichlet's asymptotic for the divisor summatory function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/residues-of-rounded-quotients-n-k/divisor-summatory-asymptotic.md), for the divisor summatory estimate used in degree two.
 - [Abel summation by parts](../../../../Combinatorics/riordan-arrays-transforms/sequence-transforms/hypersequences/sum-mul-eq-hypersequence-one-mul-add-sum.md)
 - [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
-
-## Expansion
-
-For the convergent range compare the squarefree-divisor count with the divisor function. For degree two the source uses its summatory estimate and partial summation, not the higher-degree bound.
+- [Squarefree divisors as products of distinct primes](squarefree-divisors-as-products-of-distinct-primes.md): the comparison of $2^{\omega(s)}$ with $\tau(s)$.
+- [A positive natural number is the product of its recorded prime powers](../../../../NumberTheory/primes-primality/divisibility-factorization/reconstruction-from-prime-power-factors/a-positive-natural-number-is-the-product-of-its.md): the growth of $\tau$.
+- [Linear lower bound for the exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/add-one-le-exp.md): the growth of $\tau$, and the harmonic sum in degree two.
+- [Square-root bound for the number of divisors](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/residues-of-rounded-quotients-n-k/card-divisors-le-two-mul-sqrt.md): the range $d>2$.
+- [Reciprocal real powers on the natural numbers](../../../../Analysis/sequences-and-series/convergence/convergence-tests/the-threshold-for-convergence-of-a-p-series/reciprocal-real-powers-on-the-natural-numbers.md): the range $d>2$.
+- [Explicit asymptotic for the logarithmic mean of the divisor function](../../../../NumberTheory/exponential-sums/incomplete-exponential-sums/exists-sum-card-divisors-div-sub-le.md): degree two in one step.
 
 ## Sources
 

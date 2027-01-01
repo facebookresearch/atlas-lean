@@ -12,3 +12,5 @@
 - [Space of Killing vector fields](killing-vector-fields.md)
 - [Membership in the space of Killing fields](mem-killing-vector-fields.md)
 - [Extensionality for Killing fields](ext.md)
+- [Bracket contraction for a Killing field](killing-field-bracket-contraction.md)
+- [Differentiating Killing's equation on the diagonal](differentiate-killing-equation-on-the-diagonal.md)

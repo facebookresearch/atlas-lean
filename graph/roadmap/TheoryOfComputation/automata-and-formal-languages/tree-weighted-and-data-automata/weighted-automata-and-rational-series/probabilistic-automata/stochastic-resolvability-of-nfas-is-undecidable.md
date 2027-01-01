@@ -2,24 +2,27 @@
 
 No algorithm decides whether the nondeterminism of a given finite automaton can be resolved by a memoryless randomized choice of transitions so that every word of its language is accepted with probability at least $\lambda$; this holds already for $\lambda = 1/4$.
 
-**Stochastic resolvers.** Let $\mathcal{A}$ be a nondeterministic finite automaton with state set $Q$, alphabet $\Sigma$ and transition set $\Delta$. A (memoryless) *stochastic resolver* for $\mathcal{A}$ is a map $\mathcal{R} \colon \Delta \to [0, 1]$ such that $\sum_{q} \mathcal{R}(p, \sigma, q) = 1$ for every state $p$ and letter $\sigma$. It turns $\mathcal{A}$ into a probabilistic automaton $\mathcal{P}^{\mathcal{A}}_{\mathcal{R}}$ on the same states, which accepts each word with some probability; for a threshold $\lambda$, let $L(\mathcal{P}_{\ge \lambda})$ be the set of words accepted with probability at least $\lambda$. Since every run with positive probability is a run of $\mathcal{A}$, $L(\mathcal{P}_{\ge \lambda}) \subseteq L(\mathcal{A})$ for $\lambda > 0$. The automaton $\mathcal{A}$ is *$\lambda$-resolvable* (memoryless stochastically resolvable with threshold $\lambda$) if some resolver gives $L(\mathcal{P}_{\ge \lambda}) = L(\mathcal{A})$.
+The notions are those of [memoryless stochastic resolvers](memoryless-stochastic-resolvers.md): a nondeterministic finite automaton $\mathcal{A}$ is *$\lambda$-resolvable* if fixed probabilities for the transitions from each state on each letter turn it into a probabilistic automaton that accepts every word of $L(\mathcal{A})$ with probability at least $\lambda$.
 
 **Theorem (Paul, Purser, Schewe, Tang, Totzke and Yen).** The *$\lambda$-resolvability problem* for NFAs, which asks whether a given NFA is $\lambda$-resolvable, is undecidable (Theorem 3.2 of the source); the reduction uses the fixed threshold $\lambda = 1/4$.
 
-The problem is decidable for finitely ambiguous automata, and the undecidability carries over to automata on infinite words, as the source shows. For $\lambda = 1$ resolvability coincides with history-determinism on finite words.
-
 ## Depends on
 
+- [Memoryless stochastic resolvers of nondeterministic automata](memoryless-stochastic-resolvers.md)
 - [Probabilistic automata and cut-point languages](../part-01/probabilistic-automata-and-cut-point-languages.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The emptiness problem for probabilistic automata is undecidable](../part-01/emptiness-problem-for-probabilistic-automata.md)
+- [Acceptance of every word with probability one half is undecidable for uniform resolvers](uniform-resolvers-with-probability-one-half-are-undecidable.md)
+- [Resolvability with threshold one quarter can force the uniform resolver](nfa-with-forced-uniform-resolver.md)
 
-## Expansion
+## Remarks
 
-A probabilistic automaton is *simple* if all its transition probabilities lie in $\{0, \frac12, 1\}$; its probabilities are then determined by its underlying NFA. Strict emptiness of simple probabilistic automata with cut-point $\frac12$ is undecidable (Gimbert and Oualhadj, as the source recalls), so by complementing the accepting states it is undecidable whether a simple probabilistic automaton $\mathcal{P}$ accepts every word with probability at least $\frac12$ (Lemma 3.3 of the source). From the underlying NFA $\mathcal{A}$ of $\mathcal{P}$ one builds a larger NFA $\mathcal{A}'$ whose only possible $\frac14$-resolver reproduces the probabilities of $\mathcal{P}$ on the copy of $\mathcal{A}$; then $\mathcal{A}'$ is $\frac14$-resolvable if and only if $\mathcal{P}$ accepts every word with probability at least $\frac12$. The linked emptiness result is for general probabilistic automata; the proof needs it for simple ones (footnote 2 of the source), so a good expansion adds and links a page for the undecidability of strict emptiness of simple probabilistic automata (Gimbert and Oualhadj).
+The source's claims beyond the statement above.
+
+- The problem is decidable for finitely ambiguous automata, and the undecidability carries over to automata on infinite words (abstract and introduction of the source).
+- For $\lambda = 1$ resolvability coincides with history-determinism on finite words (introduction of the source).
 
 ## Sources
 

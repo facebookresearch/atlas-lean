@@ -124,7 +124,7 @@ private def fifoGraph : DirectedAdjacency (Fin 4) where
 -- A stack would move newly ready `3` ahead of the older queued vertex `2`.
 example : sort fifoGraph = .success [0, 1, 2, 3] := by decide
 
--- `#eval` uses `sort`'s hash-indexed production implementation.
+-- `#eval` runs the compiled code of `sort`.
 #eval do
   assert! sort fifoGraph == Result.success [0, 1, 2, 3]
 

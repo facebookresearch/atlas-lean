@@ -36,5 +36,5 @@ A definition. Unitarity: $(T-T^\dagger)^\dagger=-(T-T^\dagger)$. Number conserva
 
 ## Sources
 
-- Yudong Cao, Jonathan Romero, Jonathan P. Olson, Matthias Degroote, Peter D. Johnson, Mária Kieferová, Ian D. Kivlichan, Tim Menke, Borja Peropadre, Nicolas P. D. Sawaya, Sukin Sim, Libor Veis and Alán Aspuru-Guzik, *Quantum Chemistry in the Age of Quantum Computing*, Chem. Rev. 119 (2019) 10856–10915, <https://doi.org/10.1021/acs.chemrev.8b00803>; numbers from arXiv:1812.09976v2, §2.2.1 and §5.1.1, Eqs. (31)–(36). <https://arxiv.org/abs/1812.09976v2>
+- Yudong Cao, Jonathan Romero, Jonathan P. Olson, Matthias Degroote, Peter D. Johnson, Mária Kieferová, Ian D. Kivlichan, Tim Menke, Borja Peropadre, Nicolas P. D. Sawaya, Sukin Sim, Libor Veis and Alán Aspuru-Guzik, *Quantum Chemistry in the Age of Quantum Computing*, Chem. Rev. 119 (2019) 10856–10915; numbers from arXiv:1812.09976v2, §2.2.1 and §5.1.1, Eqs. (31)–(36).
 - Jonathan Romero, Ryan Babbush, Jarrod R. McClean, Cornelius Hempel, Peter J. Love and Alán Aspuru-Guzik, *Strategies for quantum computing molecular energies using the unitary coupled cluster ansatz*, Quantum Sci. Technol. 4 (2019), <https://doi.org/10.1088/2058-9565/aad3e4>; arXiv:1701.02691v2. <https://arxiv.org/abs/1701.02691v2>

@@ -25,6 +25,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Tauto
+import MathlibExt.Probability.RandomMappingLeavesAndCore
 
 /-!
 # Additive mergers in a uniform labeled tree
@@ -57,6 +58,7 @@ noncomputable section
 open Finset SimpleGraph Function Filter Topology MeasureTheory
 open MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted
 namespace MathlibExt.Probability.CayleyTreeAdditiveMergers
+open MathlibExt.Probability.RandomMappingLeavesAndCore (gridIndex integral_gridIndex)
 
 private abbrev V (n : ℕ) := Fin n
 
@@ -873,12 +875,6 @@ private lemma forest_le {n} (h : History n) (k) : forest h k ≤ (tree h).val :=
   rw [forest_edges, ←(ford h).2]
   intro x hx
   exact List.mem_toFinset.mpr (List.mem_of_mem_take (List.mem_toFinset.mp hx))
-
-private lemma forest_sz {n} (h : History n) {k} (fit : k ≤ n - 1) :
-    (edges (forest h k)).card = k := by
-  rw [forest_edges, List.toFinset_card_of_nodup (ford h).1.take, List.length_take,
-    show (order h).length = n - 1 by rw [← List.toFinset_card_of_nodup (ford h).1, (ford h).2,
-    tree_edges], min_eq_left fit]
 
 private lemma forest_eq {n} {G : Graph n} (hn : 2 ≤ n) (acy : G.IsAcyclic) :
     probability (fun h : History n ↦ forest h (edges G).card = G) = count G / Fintype.card
@@ -1710,8 +1706,6 @@ private lemma exp_bound {n r d} (d0 : 0 < d) :
 
 private def root (n : ℕ) := Real.sqrt n
 
-private lemma root_sq (n : ℕ) : root n ^ 2 = (n : ℝ) := Real.sq_sqrt (Nat.cast_nonneg _)
-
 private lemma window {M R D : ℕ → ℕ} {t x : ℝ} (inf : Tendsto M atTop atTop) (hr : Tendsto (fun n ↦
     (R n : ℝ) / root (M n)) atTop (𝓝 t)) (hd : Tendsto (fun n ↦ (D n : ℝ) /
     root (M n)) atTop (𝓝 x)) : Tendsto (fun n ↦ q (M n) (R n) (D n)) atTop (𝓝 (Real.exp (-(t * x +
@@ -1729,7 +1723,7 @@ private lemma window {M R D : ℕ → ℕ} {t x : ℝ} (inf : Tendsto M atTop at
     apply z.congr'
     filter_upwards [inf.eventually_gt_atTop 0] with n hn
     unfold HZ
-    rw [← root_sq (M n)]
+    rw [← (show root (M n) ^ 2 = (M n : ℝ) from Real.sq_sqrt (Nat.cast_nonneg _))]
     ring
   have sm : Tendsto (fun n ↦ rate (M n) (R n) (D n)) atTop (𝓝 0) := by
     have z := (rr.add hd).mul inv
@@ -1737,7 +1731,7 @@ private lemma window {M R D : ℕ → ℕ} {t x : ℝ} (inf : Tendsto M atTop at
     apply z.congr'
     filter_upwards with n
     unfold rate
-    rw [← root_sq (M n)]
+    rw [← (show root (M n) ^ 2 = (M n : ℝ) from Real.sq_sqrt (Nat.cast_nonneg _))]
     ring
   have ok : ∀ᶠ n in atTop, R n + D n + 1 ≤ M n ∧ rate (M n) (R n) (D n) ≤ 1 / 2 := by
     filter_upwards [sm.eventually_lt_const (by norm_num : (0 : ℝ) < 1 / 2),
@@ -1765,55 +1759,19 @@ private lemma window {M R D : ℕ → ℕ} {t x : ℝ} (inf : Tendsto M atTop at
   apply div_pos (Nat.cast_pos.mpr (Nat.descFactorial_pos.mpr (by omega))) (pow_pos
       (Nat.cast_pos.mpr hn) _)
 
-private def grid (s x : ℝ) := ⌊s * x⌋₊
-
-private lemma integral_step (s : ℝ) (pos : 0 < s) (M : ℕ) (f : ℕ → ℝ) (cut : ∀ j, M ≤ j → f j = 0) :
-    (∫ y in Set.Ici (0 : ℝ), f (grid s y)) = (∑ j ∈ range M, f j) / s := by
-  let I (j : ℕ) := Set.Ico ((j : ℝ) / s) ((j + 1 : ℝ) / s)
-  let F (j : ℕ) := (I j).indicator (fun _ : ℝ ↦ f j)
-  let μ := volume.restrict (Set.Ici (0 : ℝ))
-  have char (y : ℝ) (hy : 0 ≤ y) (j : ℕ) : y ∈ I j ↔ grid s y = j := by
-    rw [grid, Nat.floor_eq_iff (mul_nonneg pos.le hy)]
-    dsimp [I]
-    rw [Set.mem_Ico, div_le_iff₀ pos, lt_div_iff₀ pos, mul_comm s y]
-  have eq : (fun y : ℝ ↦ f (grid s y)) =ᵐ[μ] (fun y ↦ ∑ j ∈ range M, F j y) := by
-    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ici] with y hy
-    have row (j : ℕ) : F j y = if j = grid s y then f j else 0 := by
-      simp [F, Set.indicator_apply, char y hy, eq_comm]
-    simp_rw [row]
-    by_cases h : grid s y < M
-    · simp [mem_range, h]
-    · simp [mem_range, h, cut _ (Nat.le_of_not_gt h)]
-  have subset (j : ℕ) : I j ⊆ Set.Ici (0 : ℝ) :=
-      fun _ h ↦ (div_nonneg (Nat.cast_nonneg _) pos.le).trans h.1
-  have int (j : ℕ) : Integrable (F j) μ := by
-    apply Integrable.integrableOn
-    apply (integrableOn_const ?_).integrable_indicator measurableSet_Ico
-    exact measure_Ico_lt_top.ne
-  have val (j : ℕ) : (∫ y, F j y ∂μ) = f j / s := by
-    have le : (j : ℝ) / s ≤ (j + 1 : ℝ) / s := by
-      gcongr
-      linarith
-    dsimp only [F, μ]
-    rw [integral_indicator_const _ measurableSet_Ico, measureReal_def,
-      Measure.restrict_apply measurableSet_Ico, Set.inter_eq_left.mpr (subset j), Real.volume_Ico,
-      ENNReal.toReal_ofReal (sub_nonneg.mpr le), smul_eq_mul]
-    ring
-  rw [integral_congr_ae eq, integral_finsetSum _ (fun j _ ↦ int j), sum_congr rfl (fun j _ ↦ val j),
-    sum_div]
-
-private def curve (n r : ℕ) (u : ℝ) := root n * kernel n r (grid (root n) u)
+private def curve (n r : ℕ) (u : ℝ) := root n * kernel n r (gridIndex (root n) u)
 
 private lemma area {n} (hn : 2 ≤ n) (r : ℕ) {x y : V n} (ne : x ≠ y) :
     survive x y r=∫ u in Set.Ici (0 : ℝ), curve n r u := by
   have h : 0 < root n := Real.sqrt_pos.mpr (Nat.cast_pos.mpr (by omega))
   rw [survival_eq hn r ne]
   unfold curve
-  rw [integral_step (root n) h n (fun j ↦ root n * kernel n r j) (by intro j ge; simp [kernel, q,
-    Nat.sub_eq_zero_of_le (show n - 1 - r ≤ j by omega)]), ← mul_sum, mul_div_cancel_left₀ _ h.ne']
+  rw [integral_gridIndex (root n) h n (fun j ↦ root n * kernel n r j)
+    (by intro j ge; simp [kernel, q, Nat.sub_eq_zero_of_le (show n - 1 - r ≤ j by omega)]),
+    ← mul_sum, mul_div_cancel_left₀ _ h.ne']
 
 private lemma grid_lim {M : ℕ → ℕ} (large : Tendsto M atTop atTop) {x : ℝ} (hx : 0 ≤ x) :
-    Tendsto (fun i ↦ (grid (root (M i)) x : ℝ) / root (M i)) atTop (𝓝 x) := by
+    Tendsto (fun i ↦ (gridIndex (root (M i)) x : ℝ) / root (M i)) atTop (𝓝 x) := by
   have inf : Tendsto (fun i ↦ root (M i)) atTop atTop :=
       Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop.comp large)
   have inv := tendsto_inv_atTop_zero.comp inf
@@ -1825,15 +1783,15 @@ private lemma grid_lim {M : ℕ → ℕ} (large : Tendsto M atTop atTop) {x : �
     change (x - (root (M i))⁻¹) * root (M i) ≤ _
     rw [sub_mul, inv_mul_cancel₀ pos.ne']
     have h := Nat.lt_floor_add_one (root (M i) * x)
-    unfold grid
+    unfold gridIndex
     linarith only [h]
   · apply (div_le_iff₀ pos).mpr
-    simpa [grid, mul_comm] using Nat.floor_le (mul_nonneg pos.le hx)
+    simpa [gridIndex, mul_comm] using Nat.floor_le (mul_nonneg pos.le hx)
 
 private lemma curve_lim {M R : ℕ → ℕ} {t : ℝ} (large : Tendsto M atTop atTop) (hr : Tendsto (fun i ↦
     (R i : ℝ) / root (M i)) atTop (𝓝 t)) {u : ℝ} (hu : 0 ≤ u) : Tendsto (fun i ↦
     curve (M i) (R i) u) atTop (𝓝 (u * Real.exp (-(t * u + u ^ 2 / 2)))) := by
-  let j (i) := grid (root (M i)) u
+  let j (i) := gridIndex (root (M i)) u
   let s (i) := root (M i)
   have inf : Tendsto (fun i ↦ (M i : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop.comp large
   have si := Real.tendsto_sqrt_atTop.comp inf
@@ -1855,7 +1813,7 @@ private lemma curve_lim {M R : ℕ → ℕ} {t : ℝ} (large : Tendsto M atTop a
   apply z.congr'
   filter_upwards [large.eventually_ge_atTop 2] with i hi
   have pos : 0 < s i := Real.sqrt_pos.mpr (Nat.cast_pos.mpr (by omega))
-  have sq : s i ^ 2 = (M i : ℝ) := root_sq _
+  have sq : s i ^ 2 = (M i : ℝ) := Real.sq_sqrt (Nat.cast_nonneg _)
   have n2 : (2 : ℝ) ≤ M i := by
     exact_mod_cast hi
   change (((j i : ℝ) + 2) / s i / (1 - (M i : ℝ)⁻¹)) * q _ _ _ = s i * (((j i : ℝ) + 2) /
@@ -1872,8 +1830,8 @@ private lemma curve_lim {M R : ℕ → ℕ} {t : ℝ} (large : Tendsto M atTop a
 private lemma curve_bd {n} (hn : 2 ≤ n) (r : ℕ) {u : ℝ} (hu : 0 ≤ u) :
     ‖curve n r u‖≤(2 * u + 4) * (Real.exp 1 * Real.exp (-(1 / 4 : ℝ) * u ^ 2)) := by
   let s := root n
-  let j := grid s u
-  have sq : s ^ 2 = (n : ℝ) := root_sq n
+  let j := gridIndex s u
+  have sq : s ^ 2 = (n : ℝ) := Real.sq_sqrt (Nat.cast_nonneg _)
   have np : (2 : ℝ) ≤ n := by
     exact_mod_cast hn
   have sp : 0 < s := Real.sqrt_pos.mpr (by linarith)

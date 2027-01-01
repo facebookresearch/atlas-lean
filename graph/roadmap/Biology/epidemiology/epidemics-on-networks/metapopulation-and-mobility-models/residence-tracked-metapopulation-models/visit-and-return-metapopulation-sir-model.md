@@ -1,6 +1,6 @@
 # Visit-and-return metapopulation SIR model
 
-Let the regions form a finite nonempty set, and let $X_{ij}$ ($X\in\{S,I,R\}$) be the number of residents of region $j$ currently present in region $i$, with $X_{ii}$ the residents at home and $N_{ij}=S_{ij}+I_{ij}+R_{ij}$. Let the recruitment rates $\nu_i$, the transmission rates $\beta_i$, the leaving rates $l_{ij}$, the return rate $r$, the natural death rate $\mu$, the disease death rate $\delta$ and the removal rate $\gamma$ be nonnegative, with $\kappa=\gamma+\mu+\delta>0$. Residents of $j$ leave home for region $i$ at per-capita rate $l_{ij}$, visitors return home at rate $r$, and transmission in region $i$ is frequency-dependent on everyone present there:
+Let the regions form a finite nonempty set, and let $X_{ij}$ ($X\in\{S,I,R\}$) be the number of residents of region $j$ currently present in region $i$, with $X_{ii}$ the residents at home and $N_{ij}=S_{ij}+I_{ij}+R_{ij}$. Let the transmission rates $\beta_i$, leaving rates $l_{ij}$, and return rate $r$ be nonnegative, and let $\nu_i, \mu, \delta, \gamma \in \mathbb{R}$ with $\kappa=\gamma+\mu+\delta>0$ (no separate nonnegativity on $\nu_i, \mu, \delta, \gamma$ is needed). Residents of $j$ leave home for region $i$ at per-capita rate $l_{ij}$, visitors return home at rate $r$, and transmission in region $i$ is frequency-dependent on everyone present there:
 
 $$
 \begin{aligned}
@@ -15,7 +15,7 @@ $$
 
 where $i\ne j$ in the equations for $S_{ij}$, $I_{ij}$ and $R_{ij}$.
 
-Let $S^*$ be a disease-free state with $S^*_{ij}\ge 0$, positive local totals $\sum_k S^*_{ik}>0$ for every region $i$, and stationary susceptible equations when $I=R=0$; thus $N^*=S^*$. Let $F$ be the block-diagonal matrix, indexed by (location, residence) pairs, with one block $F_i$ for each region $i$ whose entries are $(F_i)_{jk}=\beta_iS^*_{ij}/\sum_q S^*_{iq}$ for all $j$ and $k$, so that every column of $F_i$ is the same vector. Let $V$ be the matrix with the same indexing whose diagonal entries are $\kappa+\sum_{k\ne j} l_{kj}$ at a home compartment $(j,j)$ and $\kappa+r$ at a visitor compartment $(i,j)$ with $i\ne j$, with the entry $-l_{ij}$ in row $(i,j)$ and column $(j,j)$, the entry $-r$ in row $(j,j)$ and column $(i,j)$ for $i\ne j$, and zeros elsewhere. Then:
+Let $S^*$ be a disease-free state with $S^*_{ij}\ge 0$, and positive local totals $\sum_k S^*_{ik}>0$ for every region $i$ (no separate susceptible-stationarity equation is needed for the infected linearization and $R_0$ identities). Let $F$ be the block-diagonal matrix, indexed by (location, residence) pairs, with one block $F_i$ for each region $i$ whose entries are $(F_i)_{jk}=\beta_iS^*_{ij}/\sum_q S^*_{iq}$ for all $j$ and $k$, so that every column of $F_i$ is the same vector. Let $V$ be the matrix with the same indexing whose diagonal entries are $\kappa+\sum_{k\ne j} l_{kj}$ at a home compartment $(j,j)$ and $\kappa+r$ at a visitor compartment $(i,j)$ with $i\ne j$, with the entry $-l_{ij}$ in row $(i,j)$ and column $(j,j)$, the entry $-r$ in row $(j,j)$ and column $(i,j)$ for $i\ne j$, and zeros elsewhere. Then:
 
 1. The derivative at $I=0$ of the infected right-hand sides, with $S=S^*$ and $R=0$, is $F-V$.
 2. Each block $F_i$ has rank at most one, and rank exactly one when its column vector is nonzero.
@@ -32,6 +32,8 @@ Let $S^*$ be a disease-free state with $S^*_{ij}\ge 0$, positive local totals $\
 ## Remarks
 
 **The source's claims beyond the statement above.** Isdory, Mureithi and Sumpter, Methods, after Theorem 1: the basic reproduction number depends on the travel rates and on the demographic and epidemic parameters. Abstract: movement between regions seems to have little overall effect on how much Kenya's HIV caseload grows; what matters most is that it carries infection from areas where it is common to areas of low prevalence, slightly raising HIV incidence where prevalence starts low and slightly lowering it where prevalence starts high.
+
+Isdory, Mureithi and Sumpter (2015) assume nonnegative $\nu_i, \mu, \delta, \gamma$ and susceptible stationarity; the general statement without those assumptions is derived here.
 
 ## Sources
 

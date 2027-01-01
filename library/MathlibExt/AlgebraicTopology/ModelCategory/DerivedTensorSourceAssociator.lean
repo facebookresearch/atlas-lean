@@ -180,6 +180,7 @@ def rightBracketContractionIso (d : CofibrantReplacementData (C := C)) :
   let _ : IsIso (rightBracketContraction d) := NatIso.isIso_of_isIso_app _
   exact asIso (rightBracketContraction d)
 
+omit [TensorCriteria C] in
 /-- The projected associator at `QX,QY,QZ`, natural in all three variables. -/
 def actualBracketAssociator (d : CofibrantReplacementData (C := C)) :
     actualLeftBracket d ≅ actualRightBracket d :=

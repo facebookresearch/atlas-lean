@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/coalescent-based-summary-methods/neg-log-quartet.md"}], "id": "af_1c8c53f073b1d17d8ac8bf27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.AnchoredQuartet.neg_log_quartet"}}]}

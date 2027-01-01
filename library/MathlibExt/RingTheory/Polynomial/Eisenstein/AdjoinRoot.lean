@@ -189,36 +189,6 @@ theorem isMaximal_span_root {A : Type*} [CommRing A] [IsDomain A]
   have hle := map_maximalIdeal_le_span_root f heis hdeg
   rwa [sup_eq_right.mpr hle] at hmax
 
-/-- The root power `root f ^ f.natDegree` lies in every ideal above the base
-maximal ideal, for monic Eisenstein `f`. -/
-private lemma root_pow_natDegree_mem_of_map_maximalIdeal_le {A : Type*} [CommRing A]
-    [IsLocalRing A] (f : A[X]) (hf : f.Monic)
-    (heis : f.IsEisensteinAt (IsLocalRing.maximalIdeal A))
-    (m : Ideal (AdjoinRoot f))
-    (hbase : Ideal.map (algebraMap A (AdjoinRoot f))
-      (IsLocalRing.maximalIdeal A) ≤ m) :
-    (root f) ^ f.natDegree ∈ m := by
-  have heval := AdjoinRoot.eval₂_root f
-  rw [Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ] at heval
-  rw [← AdjoinRoot.algebraMap_eq] at heval
-  rw [hf.coeff_natDegree, map_one, one_mul] at heval
-  have hsum : (∑ i ∈ Finset.range f.natDegree,
-      algebraMap A (AdjoinRoot f) (f.coeff i) * (root f) ^ i) ∈ m := by
-    apply Ideal.sum_mem
-    intro i hi
-    have hi_lt : i < f.natDegree := Finset.mem_range.mp hi
-    have hci : f.coeff i ∈ IsLocalRing.maximalIdeal A := heis.mem hi_lt
-    have hmap : algebraMap A (AdjoinRoot f) (f.coeff i) ∈ m :=
-      hbase (Ideal.mem_map_of_mem _ hci)
-    exact Ideal.mul_mem_right _ _ hmap
-  rw [add_comm] at heval
-  have hroot : (root f) ^ f.natDegree =
-      -(∑ i ∈ Finset.range f.natDegree,
-        algebraMap A (AdjoinRoot f) (f.coeff i) * (root f) ^ i) :=
-    eq_neg_of_add_eq_zero_left heval
-  rw [hroot]
-  exact m.neg_mem hsum
-
 /-- **Every maximal ideal of an Eisenstein extension of a DVR contains the root.** Let $A$ be a
 discrete valuation ring with maximal ideal $\mathfrak m$, let $f \in A[X]$ be a monic polynomial
 that is Eisenstein with respect to $\mathfrak m$, and let $\alpha$ be the image of $X$ in
@@ -241,8 +211,9 @@ theorem root_mem_of_isMaximal {A : Type*} [CommRing A] [IsDomain A]
       (IsLocalRing.maximalIdeal A) ≤ m := by
     rw [← hcon]
     exact Ideal.map_comap_le
-  have hpow := root_pow_natDegree_mem_of_map_maximalIdeal_le f hf heis m hbase
-  exact hm.isPrime.mem_of_pow_mem f.natDegree hpow
+  apply hm.isPrime.mem_of_pow_mem f.natDegree
+  exact hbase (heis.isWeaklyEisensteinAt.pow_natDegree_le_of_aeval_zero_of_monic_mem_map
+    (eval₂_root f) hf _ natDegree_map_le)
 
 /-- **An Eisenstein extension of a DVR is local.** Let $A$ be a discrete valuation ring with
 maximal ideal $\mathfrak m$, and let $f \in A[X]$ be a monic polynomial of positive degree that is

@@ -67,41 +67,17 @@ private theorem cycle_adj_iff {j k : Fin (n + 1)} :
   simp only [Set.mem_singleton_iff, sub_eq_iff_eq_add, finRotate_apply, or_comm,
     add_comm (1 : Fin (n + 1))]
 
-/-- Coverage by an occupied vertex in the same row or at the preceding row index. -/
-private def coveredFromPrevious (R : SimpleGraph V) (S : Finset (V × Fin n))
-    (i : V) (j : Fin n) : Prop :=
-  (i, (finRotate n).symm j) ∈ S ∨ ∃ x, R.Adj i x ∧ (x, j) ∈ S
+open GridDominationTransfer
 
-open scoped Classical in
-/-- The row state records coverage from the current and preceding row. -/
-private noncomputable def rowSignature (R : SimpleGraph V) (S : Finset (V × Fin n))
-    (j : Fin n) : DominationSignature R :=
-  ⟨fun i => if (i, j) ∈ S then occupied else
-      if coveredFromPrevious R S i j then covered else uncovered, by
-    rintro i x hix ⟨hi, hx⟩
-    have hx' : (x, j) ∈ S := by
-      by_contra h
-      simp [h, apply_ite (· = occupied)] at hx
-    have hc : coveredFromPrevious R S i j := Or.inr ⟨x, hix, hx'⟩
-    simp [hc, apply_ite (· = uncovered)] at hi⟩
-
-private theorem row_occupied_iff (S : Finset (V × Fin n)) (i : V) (j : Fin n) :
-    (rowSignature R S j).1 i = occupied ↔ (i, j) ∈ S := by
-  simp [rowSignature, apply_ite (· = occupied)]
-
-private theorem row_covered_iff (S : Finset (V × Fin n)) (i : V) (j : Fin n) :
-    (rowSignature R S j).1 i = covered ↔ (i, j) ∉ S ∧ coveredFromPrevious R S i j := by
-  simp [rowSignature, apply_ite (· = covered)]
-
-private theorem row_uncovered_iff (S : Finset (V × Fin n)) (i : V) (j : Fin n) :
-    (rowSignature R S j).1 i = uncovered ↔ (i, j) ∉ S ∧ ¬ coveredFromPrevious R S i j := by
-  simp [rowSignature, apply_ite (· = uncovered)]
+private def cycleStep (k j : Fin n) : Prop := k = (finRotate n).symm j
 
 /-- A vertex is dominated by itself, by an occupied vertex in its own row, or by an occupied
 vertex in one of the two cyclically adjacent rows. -/
 private theorem dominates_iff (S : Finset (V × Fin (n + 1))) :
     (R □ cycleGraph (n + 1)).IsDominating (S : Set _) ↔
-      ∀ i j, (i, j) ∈ S ∨ coveredFromPrevious R S i j ∨ (i, finRotate _ j) ∈ S := by
+      ∀ i j, (i, j) ∈ S ∨ coveredByPreviousOrNeighbor R cycleStep S i j ∨
+        (i, finRotate _ j) ∈ S := by
+  simp only [coveredByPreviousOrNeighbor, cycleStep, exists_eq_left]
   constructor
   · intro h i j
     rcases h (i, j) with hmem | ⟨⟨x, k⟩, hmem, hadj⟩
@@ -128,83 +104,28 @@ private theorem dominates_iff (S : Finset (V × Fin (n + 1))) :
 
 /-- The canonical signatures are compatible around the cycle exactly for dominating sets. -/
 private theorem compatible_rowSignature_iff (S : Finset (V × Fin (n + 1))) :
-    (∀ j, DominationCompatible R (rowSignature R S (finRotate _ j)).1
-      (rowSignature R S j).1) ↔ (R □ cycleGraph (n + 1)).IsDominating (S : Set _) := by
+    (∀ j, DominationCompatible R (rowSignature R cycleStep S (finRotate _ j)).1
+      (rowSignature R cycleStep S j).1) ↔ (R □ cycleGraph (n + 1)).IsDominating (S : Set _) := by
   rw [dominates_iff]
   constructor
   · intro h i j
     by_cases hmem : (i, j) ∈ S
     · exact Or.inl hmem
-    by_cases hcov : coveredFromPrevious R S i j
+    by_cases hcov : coveredByPreviousOrNeighbor R cycleStep S i j
     · exact Or.inr (Or.inl hcov)
-    have hu := (row_uncovered_iff (R := R) S i j).mpr ⟨hmem, hcov⟩
-    exact Or.inr (Or.inr ((row_occupied_iff S i _).mp ((h j i).1 hu)))
+    have hu := (rowSignature_uncovered_iff (R := R) S i j).mpr ⟨hmem, hcov⟩
+    exact Or.inr (Or.inr ((rowSignature_occupied_iff S i _).mp ((h j i).1 hu)))
   · intro h j i
-    simp only [ne_eq, row_occupied_iff, row_covered_iff, row_uncovered_iff,
-      coveredFromPrevious, Equiv.symm_apply_apply]
+    simp only [ne_eq, rowSignature_occupied_iff, rowSignature_covered_iff,
+      rowSignature_uncovered_iff, coveredByPreviousOrNeighbor, cycleStep, exists_eq_left,
+      Equiv.symm_apply_apply] at h ⊢
     refine ⟨?_, ?_, fun hc => hc.2⟩
     · rintro ⟨hmem, hcov⟩
       exact ((h i j).resolve_left hmem).resolve_left hcov
     · intro hmem hu
       exact hu.2 (Or.inl hmem)
 
-variable [Fintype V]
-
-/-- Recover the vertex set by taking the occupied entries of all the signatures. -/
-private noncomputable def occupiedVertices (σ : Fin n → DominationSignature R) :
-    Finset (V × Fin n) :=
-  Finset.univ.filter fun v => (σ v.2).1 v.1 = occupied
-
-private theorem occupiedVertices_rowSignature (S : Finset (V × Fin n)) :
-    occupiedVertices (rowSignature R S) = S := by
-  ext ⟨i, j⟩
-  simp [occupiedVertices, row_occupied_iff]
-
-/-- For cyclically compatible signatures, the occupied entries determine every row state. -/
-private theorem rowSignature_occupiedVertices (σ : Fin n → DominationSignature R)
-    (h : ∀ j, DominationCompatible R (σ (finRotate _ j)).1 (σ j).1) :
-    rowSignature R (occupiedVertices σ) = σ := by
-  funext j
-  apply Subtype.ext
-  funext i
-  have hprev := h ((finRotate n).symm j) i
-  rw [Equiv.apply_symm_apply] at hprev
-  have hcov : coveredFromPrevious R (occupiedVertices σ) i j ↔
-      (σ ((finRotate n).symm j)).1 i = occupied ∨ ∃ x, R.Adj i x ∧ (σ j).1 x = occupied := by
-    simp [coveredFromPrevious, occupiedVertices]
-  cases hs : (σ j).1 i with
-  | occupied => exact (row_occupied_iff ..).mpr (by simp [occupiedVertices, hs])
-  | covered =>
-    exact (row_covered_iff ..).mpr ⟨by simp [occupiedVertices, hs], hcov.mpr (hprev.2.2 hs)⟩
-  | uncovered =>
-    refine (row_uncovered_iff ..).mpr ⟨by simp [occupiedVertices, hs], ?_⟩
-    intro hc
-    rcases hcov.mp hc with hp | ⟨x, hx, hxocc⟩
-    · exact hprev.2.1 hp hs
-    · exact (σ j).2 i x hx ⟨hs, hxocc⟩
-
-/-- The number of occupied entries summed over the rows counts the vertices of the set. -/
-private theorem sum_occupiedCount_rowSignature (S : Finset (V × Fin n)) :
-    ∑ j : Fin n, occupiedCount (rowSignature R S j).1 = S.card := by
-  have hrow (j : Fin n) :
-      occupiedCount (rowSignature R S j).1 = (S.filter fun v => v.2 = j).card := by
-    unfold occupiedCount
-    refine Finset.card_nbij' (fun i => (i, j)) Prod.fst ?_ ?_ ?_ ?_
-    · intro i hi
-      simpa [row_occupied_iff] using hi
-    · rintro ⟨i, k⟩ hk
-      obtain ⟨hm, rfl⟩ := Finset.mem_filter.mp hk
-      simpa [row_occupied_iff] using hm
-    · intro i _
-      rfl
-    · rintro ⟨i, k⟩ hk
-      obtain ⟨_, rfl⟩ := Finset.mem_filter.mp hk
-      rfl
-  simp_rw [hrow]
-  rw [Finset.sum_card_fiberwise_eq_card_filter]
-  simp
-
-variable [DecidableEq V]
+variable [Fintype V] [DecidableEq V]
 
 /-- Sum the transfer weights over compatible cyclic signatures, reindexing by dominating sets. -/
 private theorem dominationPolynomial_box_cycle_eq_trace (R : SimpleGraph V) (n : ℕ) :
@@ -220,23 +141,13 @@ private theorem dominationPolynomial_box_cycle_eq_trace (R : SimpleGraph V) (n :
   rw [trace_pow_succ_eq_sum]
   simp_rw [weight]
   rw [← Finset.sum_filter]
-  unfold dominationPolynomial
-  refine Finset.sum_nbij' (rowSignature R) occupiedVertices ?_ ?_ ?_ ?_ ?_
-  · intro S hS
-    simpa using (compatible_rowSignature_iff S).mpr ((Finset.mem_filter.mp hS).2)
-  · intro σ hσ
-    have hc := (Finset.mem_filter.mp hσ).2
-    have he := rowSignature_occupiedVertices σ hc
-    apply Finset.mem_filter.mpr
-    refine ⟨Finset.mem_univ _, (compatible_rowSignature_iff _).mp ?_⟩
-    rw [he]
-    exact hc
-  · intro S _
-    exact occupiedVertices_rowSignature S
-  · intro σ hσ
-    exact rowSignature_occupiedVertices σ (Finset.mem_filter.mp hσ).2
-  · intro S _
-    rw [sum_occupiedCount_rowSignature]
+  refine dominationPolynomial_eq_sum_signatures compatible_rowSignature_iff ?_
+  intro σ h
+  refine rowSignature_occupiedVertices σ (fun j => σ ((finRotate _).symm j)) ?_ ?_
+  · intro j
+    simpa using h ((finRotate _).symm j)
+  · intro i j
+    simp [cycleStep]
 
 end dominationPolynomial_torus_eq_trace_transferMatrix_pow
 

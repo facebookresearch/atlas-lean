@@ -17,9 +17,9 @@ public import CSLibExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessDefs
 /-!
 # OPEN SHOP `O2|p_ij=1;chains|ΣT_i`: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.O2UnitChainsTotalTardinessWanted` use, moved here from that module
-so that their proofs can import them from `CSLibExt`.
+These are the definitions that the two halves of the NP-completeness proof share: membership in NP
+(`o2UnitChainsTotalTardiness_mem_NP`) and the reduction from SAT
+(`satDec_polyManyOneRed_o2UnitChainsTotalTardiness`).
 
 There are two machines `M₁, M₂` in an open shop and `n` jobs. Each job `i` consists of two
 operations `O_i1, O_i2` with unit processing times (`p_ij = 1`); `O_ij` is processed on `M_j`, and

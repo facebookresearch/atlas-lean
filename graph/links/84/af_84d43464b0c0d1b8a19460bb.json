@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/tree-reconstruction-rates-and-comparisons/conditional-gap.md"}], "id": "af_84d43464b0c0d1b8a19460bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.Phylogenetics.SixLeafParsimony.conditionalGap"}}]}

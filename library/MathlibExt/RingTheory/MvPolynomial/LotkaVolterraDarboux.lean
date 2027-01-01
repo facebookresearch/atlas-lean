@@ -140,309 +140,132 @@ private lemma cofTerm_apply (α β γ : ℂ) (a : Fin 3 → ℕ) (c : ℂ) (x : 
   rw [show (Finset.univ : Finset (Fin 3)) = {0, 1, 2} by ext q; fin_cases q <;> simp]
   simp [cofTerm, cofactorCoefficient, Finsupp.single_apply]
   abel
+
+private lemma sum_shift_unique {s : Finset (Fin 3 → ℕ)} {a : Fin 3 → ℕ} {q : Fin 3}
+    (ha : a ∈ s) (hu : ∀ d ∈ s, ∀ p : Fin 3, shift p d = shift q a → d = a ∧ p = q)
+    (w : (Fin 3 → ℕ) → Fin 3 → ℂ) :
+    (∑ d ∈ s, ∑ p : Fin 3, if shift p d = shift q a then w d p else 0) = w a q := by
+  rw [Finset.sum_eq_single_of_mem a ha]
+  · rw [Finset.sum_eq_single_of_mem q (Finset.mem_univ q)]
+    · simp
+    · intro p _ hp
+      exact ite_eq_right fun heq => hp (hu a ha p heq).2
+  · intro d hd hda
+    refine Finset.sum_eq_zero fun p _ => ?_
+    exact ite_eq_right fun heq => hda (hu d hd p heq).1
+
 private lemma lv_eval_unique (r s t : ℝ) (f : Poly3) (a : Fin 3 → ℕ) (q : Fin 3)
     (ha : a ∈ f.support)
     (hu : ∀ d ∈ f.support, ∀ p : Fin 3, shift p d = shift q a → d = a ∧ p = q) :
     lvDeriv r s t f (shift q a) = coefficient r s t q a * f a := by
-  classical
-  simp only [lvDeriv, Finsupp.sum]
-  rw [Finsupp.finsetSum_apply]
-  simp_rw [lvTerm_apply]
-  rw [Finset.sum_comm, Finset.sum_eq_single q]
-  · rw [Finset.sum_eq_single a]
-    · simp
-    · intro b hb hba
-      simp only [ite_eq_right_iff]
-      intro heq
-      exact (hba (hu b hb q heq).1).elim
-    · exact fun h => (h ha).elim
-  · intro p hp hpq
-    apply Finset.sum_eq_zero
-    intro b hb
-    simp only [ite_eq_right_iff]
-    intro heq
-    exact (hpq (hu b hb p heq).2).elim
-  · simp
+  simp only [lvDeriv, Finsupp.sum, Finsupp.finsetSum_apply, lvTerm_apply]
+  exact sum_shift_unique ha hu fun d p => coefficient r s t p d * f d
 
 private lemma cof_eval_unique (α β γ : ℂ) (f : Poly3) (a : Fin 3 → ℕ) (q : Fin 3)
     (ha : a ∈ f.support)
     (hu : ∀ d ∈ f.support, ∀ p : Fin 3, shift p d = shift q a → d = a ∧ p = q) :
     cofactorMul α β γ f (shift q a) = cofactorCoefficient α β γ q * f a := by
-  classical
-  simp only [cofactorMul, Finsupp.sum]
-  rw [Finsupp.finsetSum_apply]
-  simp_rw [cofTerm_apply]
-  rw [Finset.sum_comm, Finset.sum_eq_single q]
-  · rw [Finset.sum_eq_single a]
-    · simp
-    · intro b hb hba
-      simp only [ite_eq_right_iff]
-      intro heq
-      exact (hba (hu b hb q heq).1).elim
-    · exact fun h => (h ha).elim
-  · intro p hp hpq
-    apply Finset.sum_eq_zero
-    intro b hb
-    simp only [ite_eq_right_iff]
-    intro heq
-    exact (hpq (hu b hb p heq).2).elim
-  · simp
+  simp only [cofactorMul, Finsupp.sum, Finsupp.finsetSum_apply, cofTerm_apply]
+  exact sum_shift_unique ha hu fun d p => cofactorCoefficient α β γ p * f d
+
+-- Shifting a maximizer of the chosen coordinate gives an exponent with a unique preimage.
+private lemma exists_unique_shift {s : Finset (Fin 3 → ℕ)} (hs : s.Nonempty) (q : Fin 3) :
+    ∃ b ∈ s, ∀ d ∈ s, ∀ p : Fin 3, shift p d = shift q b → d = b ∧ p = q := by
+  obtain ⟨b, hb, hmax⟩ := Finset.exists_max_image s (fun a => a q) hs
+  refine ⟨b, hb, ?_⟩
+  intro d hd p heq
+  have hp : p = q := by
+    by_contra h
+    have hx := congrFun heq q
+    simp [shift, unit, Ne.symm h] at hx
+    have hle := hmax d hd
+    omega
+  subst p
+  exact ⟨funext fun x => Nat.add_right_cancel (congrFun heq x), rfl⟩
+
+private lemma cofactorCoefficient_on_face {r s t : ℝ} {α β γ : ℂ} {f : Poly3} {i : Fin 3}
+    (hd : lvDeriv r s t f = cofactorMul α β γ f) (hface : ∃ a ∈ f.support, a i = 0)
+    (q : Fin 3) (hiq : i ≠ q) :
+    ∃ b ∈ f.support, b i = 0 ∧ cofactorCoefficient α β γ q = coefficient r s t q b := by
+  have hne : (f.support.filter fun a => a i = 0).Nonempty := Finset.filter_nonempty_iff.mpr hface
+  obtain ⟨b, hb, huniq⟩ := exists_unique_shift hne q
+  obtain ⟨hbf, hbi⟩ := Finset.mem_filter.mp hb
+  have hu : ∀ d ∈ f.support, ∀ p : Fin 3, shift p d = shift q b → d = b ∧ p = q := by
+    intro d hdmem p heq
+    have hx := congrFun heq i
+    simp only [shift, hbi, unit, ite_eq_right hiq] at hx
+    exact huniq d (Finset.mem_filter.mpr ⟨hdmem, by omega⟩) p heq
+  refine ⟨b, hbf, hbi, mul_right_cancel₀ (Finsupp.mem_support_iff.mp hbf) ?_⟩
+  rw [← cof_eval_unique α β γ f b q hbf hu, ← lv_eval_unique r s t f b q hbf hu, hd]
+
+private lemma Homogeneous.coord_le {m : ℕ} {f : Poly3} {b : Fin 3 → ℕ}
+    (hh : Homogeneous m f) (hb : b ∈ f.support) (q : Fin 3) : b q ≤ m := by
+  have h := hh b hb
+  fin_cases q <;> simp <;> omega
 
 private lemma alpha_or_x2 (m : ℕ) (r s t : ℝ) (α β γ : ℂ) (f : Poly3)
     (hh : Homogeneous m f) (hd : lvDeriv r s t f = cofactorMul α β γ f)
     (hface : ∃ a ∈ f.support, a 1 = 0) :
     ∃ n : ℕ, n ≤ m ∧ α = -(s : ℂ) * n := by
-  let face := f.support.filter (fun a => a 1 = 0)
-  have hne : face.Nonempty := by
-    rcases hface with ⟨a, ha, ha1⟩
-    exact ⟨a, Finset.mem_filter.mpr ⟨ha, ha1⟩⟩
-  obtain ⟨b, hb, hmin⟩ := Finset.exists_min_image face (fun b => b 2) hne
-  have hbf : b ∈ f.support := (Finset.mem_filter.mp hb).1
-  have hb1 : b 1 = 0 := (Finset.mem_filter.mp hb).2
-  have hu : ∀ d ∈ f.support, ∀ p : Fin 3, shift p d = shift 0 b → d = b ∧ p = 0 := by
-    intro d hdmem p heq
-    fin_cases p
-    · constructor
-      · funext x
-        have hx := congrFun heq x
-        simp [shift] at hx
-        omega
-      · rfl
-    · have hx := congrFun heq 1
-      simp [shift, unit, hb1] at hx
-    · have hd1 : d 1 = 0 := by
-        have hx := congrFun heq 1
-        simpa [shift, unit, hb1] using hx
-      have hd2 : d 2 + 1 = b 2 := by
-        have hx := congrFun heq 2
-        simpa [shift, unit] using hx
-      have hle := hmin d (Finset.mem_filter.mpr ⟨hdmem, hd1⟩)
-      omega
-  have heq := congrArg (fun g : Poly3 => g (shift 0 b)) hd
-  rw [lv_eval_unique r s t f b 0 hbf hu, cof_eval_unique α β γ f b 0 hbf hu] at heq
-  have hbn := Finsupp.mem_support_iff.mp hbf
-  have hα : α = -(s : ℂ) * (b 2 : ℂ) := by
-    apply (mul_right_cancel₀ hbn)
-    simpa [coefficient, cofactorCoefficient, hb1] using heq.symm
-  refine ⟨b 2, ?_, ?_⟩
-  · have hdg := hh b hbf
-    omega
-  · simpa using hα
+  obtain ⟨b, hb, hb1, heq⟩ := cofactorCoefficient_on_face hd hface 0 (by decide)
+  refine ⟨b 2, hh.coord_le hb 2, ?_⟩
+  simpa [coefficient, cofactorCoefficient, hb1] using heq
 
 private lemma gamma_or_x2 (m : ℕ) (r s t : ℝ) (α β γ : ℂ) (f : Poly3)
     (hh : Homogeneous m f) (hd : lvDeriv r s t f = cofactorMul α β γ f)
     (hface : ∃ a ∈ f.support, a 1 = 0) :
     ∃ n : ℕ, n ≤ m ∧ γ = (s : ℂ) * n := by
-  let face := f.support.filter (fun a => a 1 = 0)
-  have hne : face.Nonempty := by
-    rcases hface with ⟨a, ha, ha1⟩
-    exact ⟨a, Finset.mem_filter.mpr ⟨ha, ha1⟩⟩
-  obtain ⟨b, hb, hmax⟩ := Finset.exists_max_image face (fun b => b 2) hne
-  have hbf : b ∈ f.support := (Finset.mem_filter.mp hb).1
-  have hb1 : b 1 = 0 := (Finset.mem_filter.mp hb).2
-  have hu : ∀ d ∈ f.support, ∀ p : Fin 3, shift p d = shift 2 b → d = b ∧ p = 2 := by
-    intro d hdmem p heq
-    fin_cases p
-    · have hd1 : d 1 = 0 := by
-        have hx := congrFun heq 1
-        simpa [shift, unit, hb1] using hx
-      have hd2 : b 2 + 1 = d 2 := by
-        have hx := congrFun heq 2
-        simp [shift, unit] at hx
-        omega
-      have hle := hmax d (Finset.mem_filter.mpr ⟨hdmem, hd1⟩)
-      omega
-    · have hx := congrFun heq 1
-      simp [shift, unit, hb1] at hx
-    · constructor
-      · funext x
-        have hx := congrFun heq x
-        simp [shift] at hx
-        omega
-      · rfl
-  have heq := congrArg (fun g : Poly3 => g (shift 2 b)) hd
-  rw [lv_eval_unique r s t f b 2 hbf hu, cof_eval_unique α β γ f b 2 hbf hu] at heq
-  have hbn := Finsupp.mem_support_iff.mp hbf
-  have hγ : γ = (s : ℂ) * (b 0 : ℂ) := by
-    apply (mul_right_cancel₀ hbn)
-    simpa [coefficient, cofactorCoefficient, hb1] using heq.symm
-  refine ⟨b 0, ?_, ?_⟩
-  · have hdg := hh b hbf
-    omega
-  · simpa using hγ
+  obtain ⟨b, hb, hb1, heq⟩ := cofactorCoefficient_on_face hd hface 2 (by decide)
+  refine ⟨b 0, hh.coord_le hb 0, ?_⟩
+  simpa [coefficient, cofactorCoefficient, hb1] using heq
 
 private lemma beta_or_x1 (m : ℕ) (r s t : ℝ) (α β γ : ℂ) (f : Poly3)
     (hh : Homogeneous m f) (hd : lvDeriv r s t f = cofactorMul α β γ f)
     (hface : ∃ a ∈ f.support, a 0 = 0) :
     ∃ n : ℕ, n ≤ m ∧ β = -(t : ℂ) * n := by
-  let face := f.support.filter (fun a => a 0 = 0)
-  have hne : face.Nonempty := by
-    rcases hface with ⟨a, ha, ha0⟩
-    exact ⟨a, Finset.mem_filter.mpr ⟨ha, ha0⟩⟩
-  obtain ⟨b, hb, hmin⟩ := Finset.exists_min_image face (fun b => b 2) hne
-  have hbf : b ∈ f.support := (Finset.mem_filter.mp hb).1
-  have hb0 : b 0 = 0 := (Finset.mem_filter.mp hb).2
-  have hu : ∀ d ∈ f.support, ∀ p : Fin 3, shift p d = shift 1 b → d = b ∧ p = 1 := by
-    intro d hdmem p heq
-    fin_cases p
-    · have hx := congrFun heq 0
-      simp [shift, unit, hb0] at hx
-    · constructor
-      · funext x
-        have hx := congrFun heq x
-        simp [shift] at hx
-        omega
-      · rfl
-    · have hd0 : d 0 = 0 := by
-        have hx := congrFun heq 0
-        simpa [shift, unit, hb0] using hx
-      have hd2 : d 2 + 1 = b 2 := by
-        have hx := congrFun heq 2
-        simpa [shift, unit] using hx
-      have hle := hmin d (Finset.mem_filter.mpr ⟨hdmem, hd0⟩)
-      omega
-  have heq := congrArg (fun g : Poly3 => g (shift 1 b)) hd
-  rw [lv_eval_unique r s t f b 1 hbf hu, cof_eval_unique α β γ f b 1 hbf hu] at heq
-  have hbn := Finsupp.mem_support_iff.mp hbf
-  have hβ : β = -(t : ℂ) * (b 2 : ℂ) := by
-    apply (mul_right_cancel₀ hbn)
-    simpa [coefficient, cofactorCoefficient, hb0] using heq.symm
-  refine ⟨b 2, ?_, ?_⟩
-  · have hdg := hh b hbf
-    omega
-  · simpa using hβ
+  obtain ⟨b, hb, hb0, heq⟩ := cofactorCoefficient_on_face hd hface 1 (by decide)
+  refine ⟨b 2, hh.coord_le hb 2, ?_⟩
+  simpa [coefficient, cofactorCoefficient, hb0] using heq
 
 private lemma gamma_or_x1 (m : ℕ) (r s t : ℝ) (α β γ : ℂ) (f : Poly3)
     (hh : Homogeneous m f) (hd : lvDeriv r s t f = cofactorMul α β γ f)
     (hface : ∃ a ∈ f.support, a 0 = 0) :
     ∃ n : ℕ, n ≤ m ∧ γ = (t : ℂ) * n := by
-  let face := f.support.filter (fun a => a 0 = 0)
-  have hne : face.Nonempty := by
-    rcases hface with ⟨a, ha, ha0⟩
-    exact ⟨a, Finset.mem_filter.mpr ⟨ha, ha0⟩⟩
-  obtain ⟨b, hb, hmax⟩ := Finset.exists_max_image face (fun b => b 2) hne
-  have hbf : b ∈ f.support := (Finset.mem_filter.mp hb).1
-  have hb0 : b 0 = 0 := (Finset.mem_filter.mp hb).2
-  have hu : ∀ d ∈ f.support, ∀ p : Fin 3, shift p d = shift 2 b → d = b ∧ p = 2 := by
-    intro d hdmem p heq
-    fin_cases p
-    · have hx := congrFun heq 0
-      simp [shift, unit, hb0] at hx
-    · have hd0 : d 0 = 0 := by
-        have hx := congrFun heq 0
-        simpa [shift, unit, hb0] using hx
-      have hd2 : b 2 + 1 = d 2 := by
-        have hx := congrFun heq 2
-        simp [shift, unit] at hx
-        omega
-      have hle := hmax d (Finset.mem_filter.mpr ⟨hdmem, hd0⟩)
-      omega
-    · constructor
-      · funext x
-        have hx := congrFun heq x
-        simp [shift] at hx
-        omega
-      · rfl
-  have heq := congrArg (fun g : Poly3 => g (shift 2 b)) hd
-  rw [lv_eval_unique r s t f b 2 hbf hu, cof_eval_unique α β γ f b 2 hbf hu] at heq
-  have hbn := Finsupp.mem_support_iff.mp hbf
-  have hγ : γ = (t : ℂ) * (b 1 : ℂ) := by
-    apply (mul_right_cancel₀ hbn)
-    simpa [coefficient, cofactorCoefficient, hb0] using heq.symm
-  refine ⟨b 1, ?_, ?_⟩
-  · have hdg := hh b hbf
-    omega
-  · simpa using hγ
+  obtain ⟨b, hb, hb0, heq⟩ := cofactorCoefficient_on_face hd hface 2 (by decide)
+  refine ⟨b 1, hh.coord_le hb 1, ?_⟩
+  simpa [coefficient, cofactorCoefficient, hb0] using heq
 
 private lemma alpha_or_x3 (m : ℕ) (r s t : ℝ) (α β γ : ℂ) (f : Poly3)
     (hh : Homogeneous m f) (hd : lvDeriv r s t f = cofactorMul α β γ f)
     (hface : ∃ a ∈ f.support, a 2 = 0) :
     ∃ n : ℕ, n ≤ m ∧ α = -(r : ℂ) * n := by
-  let face := f.support.filter (fun a => a 2 = 0)
-  have hne : face.Nonempty := by
-    rcases hface with ⟨a, ha, ha2⟩
-    exact ⟨a, Finset.mem_filter.mpr ⟨ha, ha2⟩⟩
-  obtain ⟨b, hb, hmax⟩ := Finset.exists_max_image face (fun b => b 0) hne
-  have hbf : b ∈ f.support := (Finset.mem_filter.mp hb).1
-  have hb2 : b 2 = 0 := (Finset.mem_filter.mp hb).2
-  have hu : ∀ d ∈ f.support, ∀ p : Fin 3, shift p d = shift 0 b → d = b ∧ p = 0 := by
-    intro d hdmem p heq
-    fin_cases p
-    · constructor
-      · funext x
-        have hx := congrFun heq x
-        simp [shift] at hx
-        omega
-      · rfl
-    · have hd2 : d 2 = 0 := by
-        have hx := congrFun heq 2
-        simpa [shift, unit, hb2] using hx
-      have hd0 : b 0 + 1 = d 0 := by
-        have hx := congrFun heq 0
-        simp [shift, unit] at hx
-        omega
-      have hle := hmax d (Finset.mem_filter.mpr ⟨hdmem, hd2⟩)
-      omega
-    · have hx := congrFun heq 2
-      simp [shift, unit, hb2] at hx
-  have heq := congrArg (fun g : Poly3 => g (shift 0 b)) hd
-  rw [lv_eval_unique r s t f b 0 hbf hu, cof_eval_unique α β γ f b 0 hbf hu] at heq
-  have hbn := Finsupp.mem_support_iff.mp hbf
-  have hα : α = -(r : ℂ) * (b 1 : ℂ) := by
-    apply (mul_right_cancel₀ hbn)
-    simpa [coefficient, cofactorCoefficient, hb2] using heq.symm
-  refine ⟨b 1, ?_, ?_⟩
-  · have hdg := hh b hbf
-    omega
-  · simpa using hα
+  obtain ⟨b, hb, hb2, heq⟩ := cofactorCoefficient_on_face hd hface 0 (by decide)
+  refine ⟨b 1, hh.coord_le hb 1, ?_⟩
+  simpa [coefficient, cofactorCoefficient, hb2] using heq
 
 private lemma beta_or_x3 (m : ℕ) (r s t : ℝ) (α β γ : ℂ) (f : Poly3)
     (hh : Homogeneous m f) (hd : lvDeriv r s t f = cofactorMul α β γ f)
     (hface : ∃ a ∈ f.support, a 2 = 0) :
     ∃ n : ℕ, n ≤ m ∧ β = (r : ℂ) * n := by
-  let face := f.support.filter (fun a => a 2 = 0)
-  have hne : face.Nonempty := by
-    rcases hface with ⟨a, ha, ha2⟩
-    exact ⟨a, Finset.mem_filter.mpr ⟨ha, ha2⟩⟩
-  obtain ⟨b, hb, hmax⟩ := Finset.exists_max_image face (fun b => b 1) hne
-  have hbf : b ∈ f.support := (Finset.mem_filter.mp hb).1
-  have hb2 : b 2 = 0 := (Finset.mem_filter.mp hb).2
-  have hu : ∀ d ∈ f.support, ∀ p : Fin 3, shift p d = shift 1 b → d = b ∧ p = 1 := by
-    intro d hdmem p heq
-    fin_cases p
-    · have hd2 : d 2 = 0 := by
-        have hx := congrFun heq 2
-        simpa [shift, unit, hb2] using hx
-      have hd1 : b 1 + 1 = d 1 := by
-        have hx := congrFun heq 1
-        simp [shift, unit] at hx
-        omega
-      have hle := hmax d (Finset.mem_filter.mpr ⟨hdmem, hd2⟩)
-      omega
-    · constructor
-      · funext x
-        have hx := congrFun heq x
-        simp [shift] at hx
-        omega
-      · rfl
-    · have hx := congrFun heq 2
-      simp [shift, unit, hb2] at hx
-  have heq := congrArg (fun g : Poly3 => g (shift 1 b)) hd
-  rw [lv_eval_unique r s t f b 1 hbf hu, cof_eval_unique α β γ f b 1 hbf hu] at heq
-  have hbn := Finsupp.mem_support_iff.mp hbf
-  have hβ : β = (r : ℂ) * (b 0 : ℂ) := by
-    apply (mul_right_cancel₀ hbn)
-    simpa [coefficient, cofactorCoefficient, hb2] using heq.symm
-  refine ⟨b 0, ?_, ?_⟩
-  · have hdg := hh b hbf
-    omega
-  · simpa using hβ
+  obtain ⟨b, hb, hb2, heq⟩ := cofactorCoefficient_on_face hd hface 1 (by decide)
+  refine ⟨b 0, hh.coord_le hb 0, ?_⟩
+  simpa [coefficient, cofactorCoefficient, hb2] using heq
 
-private lemma real_nat_cast_neg_eq (x y : ℝ) (a b : ℕ)
-    (h : (x : ℂ) * (a : ℂ) = -(y : ℂ) * (b : ℂ)) :
-    (a : ℝ) * x = (b : ℝ) * (-y) := by
+private lemma eq_zero_of_nonresonant {m : ℕ} {x y : ℝ} {z : ℂ}
+    (h : LotkaVolterraNonresonant m x y)
+    (hx : ∃ p : ℕ, p ≤ m ∧ z = (x : ℂ) * p) (hy : ∃ q : ℕ, q ≤ m ∧ z = (y : ℂ) * q) :
+    z = 0 := by
+  obtain ⟨p, hp, hxp⟩ := hx
+  obtain ⟨q, hq, hyq⟩ := hy
+  by_cases hp0 : p = 0
+  · simpa [hp0] using hxp
+  by_cases hq0 : q = 0
+  · simpa [hq0] using hyq
+  exfalso
+  apply h p q (Nat.pos_of_ne_zero hp0) hp (Nat.pos_of_ne_zero hq0) hq
   apply Complex.ofReal_injective
-  simpa [mul_comm] using h
+  simpa [mul_comm] using hxp.symm.trans hyq
+
 private lemma add_offset_injective (i j k : ℕ) :
     Function.Injective (fun a : Fin 3 → ℕ => fun p => a p + offset i j k p) := by
   intro a b h; funext p; exact Nat.add_right_cancel (congrFun h p)
@@ -577,15 +400,8 @@ private lemma residual_darboux (r s t : ℝ) (α β γ : ℂ) (i j k : ℕ) (f I
   exact Finsupp.mapDomain_injective (M := ℂ) (add_offset_injective i j k) hmap
 
 private def minCoord (f : Poly3) (hf : f ≠ 0) (q : Fin 3) : ℕ :=
-  (Finset.image (fun a => a q) f.support).min' (by
-    rw [Finset.image_nonempty]
-    rw [Finset.nonempty_iff_ne_empty]
-    intro he
-    apply hf
-    ext a
-    by_contra hne
-    have : a ∈ f.support := Finsupp.mem_support_iff.mpr hne
-    simp [he] at this)
+  (Finset.image (fun a => a q) f.support).min'
+    (Finset.image_nonempty.mpr (Finsupp.support_nonempty_iff.mpr hf))
 
 private lemma minCoord_le (f : Poly3) (hf : f ≠ 0) (q : Fin 3) (a : Fin 3 → ℕ) (ha : a ∈ f.support) :
   minCoord f hf q ≤ a q := by
@@ -594,27 +410,20 @@ private lemma minCoord_le (f : Poly3) (hf : f ≠ 0) (q : Fin 3) (a : Fin 3 → 
 
 private lemma minCoord_attained (f : Poly3) (hf : f ≠ 0) (q : Fin 3) :
   ∃ a ∈ f.support, a q = minCoord f hf q := by
-  have hm := Finset.min'_mem (Finset.image (fun a => a q) f.support) (by
-    rw [Finset.image_nonempty]
-    rw [Finset.nonempty_iff_ne_empty]
-    intro he
-    apply hf
-    ext a
-    by_contra hne
-    have : a ∈ f.support := Finsupp.mem_support_iff.mpr hne
-    simp [he] at this)
-  rcases Finset.mem_image.mp hm with ⟨a, ha, h⟩
-  exact ⟨a, ha, h⟩
+  exact Finset.mem_image.mp (Finset.min'_mem (Finset.image (fun a => a q) f.support)
+    (Finset.image_nonempty.mpr (Finsupp.support_nonempty_iff.mpr hf)))
+
+private lemma offset_minCoord (f : Poly3) (hf : f ≠ 0) (q : Fin 3) :
+    offset (minCoord f hf 0) (minCoord f hf 1) (minCoord f hf 2) q = minCoord f hf q := by
+  fin_cases q <;> simp [offset]
 
 private lemma minima_factor (f : Poly3) (hf : f ≠ 0) :
   f = monomialMul (minCoord f hf 0) (minCoord f hf 1) (minCoord f hf 2)
     (divideMonomial (minCoord f hf 0) (minCoord f hf 1) (minCoord f hf 2) f) := by
   apply factor_divide
   intro a ha p
-  fin_cases p
-  · simpa [offset] using minCoord_le f hf 0 a ha
-  · simpa [offset] using minCoord_le f hf 1 a ha
-  · simpa [offset] using minCoord_le f hf 2 a ha
+  rw [offset_minCoord]
+  exact minCoord_le f hf p a ha
 
 private lemma residual_nonzero (f : Poly3) (hf : f ≠ 0) :
   divideMonomial (minCoord f hf 0) (minCoord f hf 1) (minCoord f hf 2) f ≠ 0 := by
@@ -643,15 +452,18 @@ private lemma residual_face (f : Poly3) (hf : f ≠ 0) (q : Fin 3) :
   have hadd : (fun p => a p + offset (minCoord f hf 0) (minCoord f hf 1) (minCoord f hf 2) p) = b := by
     funext p
     apply Nat.sub_add_cancel
-    fin_cases p
-    · simpa [offset] using minCoord_le f hf 0 b hb
-    · simpa [offset] using minCoord_le f hf 1 b hb
-    · simpa [offset] using minCoord_le f hf 2 b hb
+    rw [offset_minCoord]
+    exact minCoord_le f hf p b hb
   refine ⟨a, ?_, ?_⟩
   · rw [Finsupp.mem_support_iff, divide_apply, hadd]
     exact Finsupp.mem_support_iff.mp hb
-  · dsimp [a]
-    fin_cases q <;> simp [offset] at hbq ⊢ <;> omega
+  · simp [a, offset_minCoord, hbq]
+
+private lemma firstIntegral_of_cofactor_zero {r s t : ℝ} {α β γ : ℂ} {f : Poly3}
+    (hd : lvDeriv r s t f = cofactorMul α β γ f) (ha : α = 0) (hb : β = 0) (hg : γ = 0) :
+    FirstIntegral r s t f := by
+  rw [FirstIntegral, hd, ha, hb, hg]
+  simp [cofactorMul, Finsupp.sum, cofTerm]
 
 private lemma residual_first_integral (m : ℕ) (r s t : ℝ) (α β γ : ℂ) (f : Poly3)
     (hf : f ≠ 0) (hh : Homogeneous m f)
@@ -681,155 +493,31 @@ private lemma residual_first_integral (m : ℕ) (r s t : ℝ) (α β γ : ℂ) (
   have hgT := gamma_or_x1 (m-(i+j+k)) r s t α' β' γ' I hIhom hIdar hface0
   have haR := alpha_or_x3 (m-(i+j+k)) r s t α' β' γ' I hIhom hIdar hface2
   have hbR := beta_or_x3 (m-(i+j+k)) r s t α' β' γ' I hIhom hIdar hface2
-  rcases haS with ⟨aS, haSm, haS⟩
-  rcases hgS with ⟨gS, hgSm, hgS⟩
-  rcases hbT with ⟨bT, hbTm, hbT⟩
-  rcases hgT with ⟨gT, hgTm, hgT⟩
-  rcases haR with ⟨aR, haRm, haR⟩
-  rcases hbR with ⟨bR, hbRm, hbR⟩
   have hdeg : m - (i+j+k) ≤ m := Nat.sub_le _ _
-  rcases hcond with hcase | hcase
-  · rcases hcase with ⟨hs, hnon⟩
-    subst s
-    have ha0 : α' = 0 := by simpa using haS
-    have hg0 : γ' = 0 := by simpa using hgS
-    have hb0 : β' = 0 := by
-      have heq : (r : ℂ) * (bR : ℂ) = -(t : ℂ) * (bT : ℂ) := by
-        calc
-          (r : ℂ) * (bR : ℂ) = β' := hbR.symm
-          _ = -(t : ℂ) * (bT : ℂ) := hbT
-      by_cases hbR0 : bR = 0
-      · simpa [hbR0] using hbR
-      by_cases hbT0 : bT = 0
-      · simpa [hbT0] using hbT
-      exfalso
-      have hreal := real_nat_cast_neg_eq r t bR bT heq
-      exact hnon bR bT (by omega) (hbRm.trans hdeg) (by omega) (hbTm.trans hdeg) hreal
-    rw [FirstIntegral, hIdar]
-    have hz : cofactorMul α' β' γ' I = 0 := by
-      rw [ha0, hb0, hg0]
-      unfold cofactorMul
-      apply Finsupp.ext
-      intro x
-      simp [Finsupp.sum_apply, cofTerm]
-    exact hz
-  · rcases hcase with ⟨-, -, -, hRT, hST, hRS⟩
-    have ha0 : α' = 0 := by
-      have heq : (s : ℂ) * (aS : ℂ) = (r : ℂ) * (aR : ℂ) := by
-        calc
-          (s : ℂ) * (aS : ℂ) = -α' := by rw [haS]; ring
-          _ = (r : ℂ) * (aR : ℂ) := by rw [haR]; ring
-      by_cases aS0 : aS = 0
-      · simpa [aS0] using haS
-      by_cases aR0 : aR = 0
-      · simpa [aR0] using haR
-      exfalso
-      have hreal : (aR : ℝ) * (-r) = (aS : ℝ) * (-s) := by
-        apply Complex.ofReal_injective
-        simpa [mul_comm] using congrArg Neg.neg heq.symm
-      exact hRS aR aS (by omega) (haRm.trans hdeg) (by omega) (haSm.trans hdeg) hreal
-    have hb0 : β' = 0 := by
-      have heq : (r : ℂ) * (bR : ℂ) = -(t : ℂ) * (bT : ℂ) := by
-        calc
-          (r : ℂ) * (bR : ℂ) = β' := hbR.symm
-          _ = -(t : ℂ) * (bT : ℂ) := hbT
-      by_cases bR0 : bR = 0
-      · simpa [bR0] using hbR
-      by_cases bT0 : bT = 0
-      · simpa [bT0] using hbT
-      exfalso
-      have hreal := real_nat_cast_neg_eq r t bR bT heq
-      exact hRT bR bT (by omega) (hbRm.trans hdeg) (by omega) (hbTm.trans hdeg) hreal
-    have hg0 : γ' = 0 := by
-      have heq : (s : ℂ) * (gS : ℂ) = (t : ℂ) * (gT : ℂ) := by
-        calc
-          (s : ℂ) * (gS : ℂ) = γ' := hgS.symm
-          _ = (t : ℂ) * (gT : ℂ) := hgT
-      by_cases gS0 : gS = 0
-      · simpa [gS0] using hgS
-      by_cases gT0 : gT = 0
-      · simpa [gT0] using hgT
-      exfalso
-      have hreal : (gS : ℝ) * s = (gT : ℝ) * t := by
-        apply Complex.ofReal_injective
-        simpa [mul_comm] using heq
-      exact hST gS gT (by omega) (hgSm.trans hdeg) (by omega) (hgTm.trans hdeg) hreal
-    rw [FirstIntegral, hIdar]
-    have hz : cofactorMul α' β' γ' I = 0 := by
-      rw [ha0, hb0, hg0]
-      unfold cofactorMul
-      apply Finsupp.ext
-      intro x
-      simp [Finsupp.sum_apply, cofTerm]
-    exact hz
+  have hb0 (hRT : LotkaVolterraNonresonant m r (-t)) : β' = 0 :=
+    eq_zero_of_nonresonant (hRT.mono hdeg) hbR (by simpa only [Complex.ofReal_neg] using hbT)
+  rcases hcond with ⟨hs, hRT⟩ | ⟨-, -, -, hRT, hST, hRS⟩
+  · obtain ⟨_, _, ha⟩ := haS
+    obtain ⟨_, _, hg⟩ := hgS
+    have ha0 : α' = 0 := by simpa [hs] using ha
+    have hg0 : γ' = 0 := by simpa [hs] using hg
+    exact firstIntegral_of_cofactor_zero hIdar ha0 (hb0 hRT) hg0
+  · have ha0 : α' = 0 := eq_zero_of_nonresonant (hRS.mono hdeg)
+      (by simpa only [Complex.ofReal_neg] using haR) (by simpa only [Complex.ofReal_neg] using haS)
+    have hg0 : γ' = 0 := eq_zero_of_nonresonant (hST.mono hdeg) hgS hgT
+    exact firstIntegral_of_cofactor_zero hIdar ha0 (hb0 hRT) hg0
+
+private lemma cofactorCoefficient_eq_zero {α β γ : ℂ} {f : Poly3} (hf : f ≠ 0)
+    (h : cofactorMul α β γ f = 0) (q : Fin 3) : cofactorCoefficient α β γ q = 0 := by
+  obtain ⟨a, ha, hu⟩ := exists_unique_shift (Finsupp.support_nonempty_iff.mpr hf) q
+  apply mul_right_cancel₀ (Finsupp.mem_support_iff.mp ha)
+  rw [← cof_eval_unique α β γ f a q ha hu, h, zero_mul, Finsupp.zero_apply]
+
 private lemma cofactor_zero_of_nonzero (α β γ : ℂ) (f : Poly3) (hf : f ≠ 0)
     (h : cofactorMul α β γ f = 0) : α = 0 ∧ β = 0 ∧ γ = 0 := by
-  have hs : f.support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
-    intro he
-    apply hf
-    ext a
-    by_contra hne
-    have ha : a ∈ f.support := Finsupp.mem_support_iff.mpr hne
-    simp [he] at ha
-  obtain ⟨a0, ha0, hmax0⟩ := Finset.exists_max_image f.support (fun a => a 0) hs
-  obtain ⟨a1, ha1, hmax1⟩ := Finset.exists_max_image f.support (fun a => a 1) hs
-  obtain ⟨a2, ha2, hmax2⟩ := Finset.exists_max_image f.support (fun a => a 2) hs
-  have hu0 : ∀ d ∈ f.support, ∀ p : Fin 3, shift p d = shift 0 a0 → d = a0 ∧ p = 0 := by
-    intro d hd p heq
-    by_cases hp : p = 0
-    · subst p; constructor
-      · funext x; have hx := congrFun heq x; simp [shift] at hx; omega
-      · rfl
-    · have hx := congrFun heq 0
-      have hp' : (0 : Fin 3) ≠ p := Ne.symm hp
-      have he : d 0 = a0 0 + 1 := by simpa [shift, unit, hp, hp'] using hx
-      have hle := hmax0 d hd
-      omega
-  have hu1 : ∀ d ∈ f.support, ∀ p : Fin 3, shift p d = shift 1 a1 → d = a1 ∧ p = 1 := by
-    intro d hd p heq
-    by_cases hp : p = 1
-    · subst p; constructor
-      · funext x; have hx := congrFun heq x; simp [shift] at hx; omega
-      · rfl
-    · have hx := congrFun heq 1
-      have hp' : (1 : Fin 3) ≠ p := Ne.symm hp
-      have he : d 1 = a1 1 + 1 := by simpa [shift, unit, hp, hp'] using hx
-      have hle := hmax1 d hd
-      omega
-  have hu2 : ∀ d ∈ f.support, ∀ p : Fin 3, shift p d = shift 2 a2 → d = a2 ∧ p = 2 := by
-    intro d hd p heq
-    by_cases hp : p = 2
-    · subst p; constructor
-      · funext x; have hx := congrFun heq x; simp [shift] at hx; omega
-      · rfl
-    · have hx := congrFun heq 2
-      have hp' : (2 : Fin 3) ≠ p := Ne.symm hp
-      have he : d 2 = a2 2 + 1 := by simpa [shift, unit, hp, hp'] using hx
-      have hle := hmax2 d hd
-      omega
-  have h0 := congrArg (fun g : Poly3 => g (shift 0 a0)) h
-  have h1 := congrArg (fun g : Poly3 => g (shift 1 a1)) h
-  have h2 := congrArg (fun g : Poly3 => g (shift 2 a2)) h
-  rw [cof_eval_unique α β γ f a0 0 ha0 hu0] at h0
-  rw [cof_eval_unique α β γ f a1 1 ha1 hu1] at h1
-  rw [cof_eval_unique α β γ f a2 2 ha2 hu2] at h2
-  have hn0 := Finsupp.mem_support_iff.mp ha0
-  have hn1 := Finsupp.mem_support_iff.mp ha1
-  have hn2 := Finsupp.mem_support_iff.mp ha2
-  have hz0 : α = 0 := by
-    rcases (by simpa [cofactorCoefficient] using h0) with hα | hf0
-    · exact hα
-    · exact (hn0 hf0).elim
-  have hz1 : β = 0 := by
-    rcases (by simpa [cofactorCoefficient] using h1) with hβ | hf1
-    · exact hβ
-    · exact (hn1 hf1).elim
-  have hz2 : γ = 0 := by
-    rcases (by simpa [cofactorCoefficient] using h2) with hγ | hf2
-    · exact hγ
-    · exact (hn2 hf2).elim
-  exact ⟨hz0, hz1, hz2⟩
+  exact ⟨cofactorCoefficient_eq_zero hf h 0, cofactorCoefficient_eq_zero hf h 1,
+    cofactorCoefficient_eq_zero hf h 2⟩
+
 private theorem old_thm :
     ∀ (m : ℕ) (r s t : ℝ) (α β γ : ℂ) (f : Poly3),
       f ≠ 0 →

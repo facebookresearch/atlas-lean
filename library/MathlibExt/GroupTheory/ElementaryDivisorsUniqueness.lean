@@ -18,6 +18,7 @@ public import Mathlib.Data.Multiset.Filter
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Logic.Equiv.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
+import Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 @[expose] public section
 
@@ -62,115 +63,30 @@ private noncomputable def torsionCard (A : Type*) [AddCommGroup A] (p k : ℕ) :
 private theorem torsionCard_congr {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (e : A ≃+ B) (p k : ℕ) : torsionCard A p k = torsionCard B p k := by
   refine Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun x => ?_)
-  show (p ^ k : ℕ) • x = 0 ↔ (p ^ k : ℕ) • e x = 0
-  constructor
-  · intro hx
-    rw [← map_nsmul e (p ^ k) x, hx, map_zero]
-  · intro hx
-    have h : e ((p ^ k : ℕ) • x) = e 0 := by
-      rw [map_nsmul, hx, map_zero]
-    exact e.injective h
-
-/-- The torsion count of a single cyclic `p`-power group. -/
-private theorem torsionCard_zmod_pow (p : ℕ) (hp : 0 < p) (e k : ℕ) :
-    Nat.card {x : ZMod (p ^ e) // (p ^ k : ℕ) • x = 0} = p ^ min e k := by
-  classical
-  have hne : NeZero (p ^ e) := ⟨pow_ne_zero _ (Nat.pos_iff_ne_zero.mp hp)⟩
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  -- Transport the count to multiples below `p ^ e`.
-  have hbij : (Finset.univ.filter (fun x : ZMod (p ^ e) => (p ^ k : ℕ) • x = 0)).card
-      = ((Finset.range (p ^ e)).filter (fun v => p ^ e ∣ p ^ k * v)).card := by
-    refine Finset.card_nbij (fun x => ZMod.val x) ?_ ?_ ?_
-    · intro x hx
-      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, Finset.mem_range,
-        true_and] at hx ⊢
-      refine ⟨ZMod.val_lt x, ?_⟩
-      have hx0 : (↑(p ^ k) : ZMod (p ^ e)) * x = 0 := by
-        rwa [nsmul_eq_mul] at hx
-      have hx0' : (↑(p ^ k * ZMod.val x) : ZMod (p ^ e)) = 0 := by
-        rw [Nat.cast_mul, ZMod.natCast_zmod_val]
-        exact hx0
-      exact (ZMod.natCast_eq_zero_iff _ _).mp hx0'
-    · intro x _ y _ hxy
-      exact ZMod.val_injective _ hxy
-    · intro v hv
-      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hv
-      refine ⟨(v : ZMod (p ^ e)), ?_, ?_⟩
-      · simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and]
-        rw [nsmul_eq_mul, ← Nat.cast_mul]
-        exact (ZMod.natCast_eq_zero_iff _ _).mpr hv.2
-      · exact ZMod.val_natCast_of_lt hv.1
-  rw [hbij]
-  -- Count the multiples.
-  rcases lt_or_ge k e with hke | hke
-  · -- The condition is equivalent to `p ^ (e - k) ∣ v`.
-    have hcond : ∀ v : ℕ, p ^ e ∣ p ^ k * v ↔ p ^ (e - k) ∣ v := by
-      intro v
-      have hpow : p ^ e = p ^ k * p ^ (e - k) := by
-        rw [← pow_add, Nat.add_sub_cancel' hke.le]
-      rw [hpow, Nat.mul_dvd_mul_iff_left (pow_pos hp k)]
-    rw [Finset.filter_congr (fun v _ => hcond v)]
-    have hD : 0 < p ^ (e - k) := pow_pos hp _
-    have hsplit : p ^ e = p ^ (e - k) * p ^ k := by
-      rw [← pow_add, Nat.sub_add_cancel hke.le]
-    rw [hsplit, min_eq_right hke.le]
-    conv_rhs => rw [← Finset.card_range (p ^ k)]
-    refine Finset.card_nbij (fun v => v / p ^ (e - k)) ?_ ?_ ?_
-    · intro v hv
-      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hv ⊢
-      rw [Nat.div_lt_iff_lt_mul hD, mul_comm (p ^ k) (p ^ (e - k))]
-      exact hv.1
-    · intro v hv w hw hvw
-      simp only [Finset.mem_coe, Finset.mem_filter] at hv hw
-      have h1 : v = v / p ^ (e - k) * p ^ (e - k) := (Nat.div_mul_cancel hv.2).symm
-      have h2 : w = w / p ^ (e - k) * p ^ (e - k) := (Nat.div_mul_cancel hw.2).symm
-      have hvw' : v / p ^ (e - k) = w / p ^ (e - k) := hvw
-      rw [h1, h2, hvw']
-    · intro t ht
-      simp only [Finset.mem_coe, Finset.mem_range] at ht
-      refine ⟨t * p ^ (e - k), ?_, ?_⟩
-      · simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range]
-        refine ⟨?_, dvd_mul_left _ _⟩
-        rw [mul_comm (p ^ (e - k)) (p ^ k)]
-        exact Nat.mul_lt_mul_of_pos_right ht hD
-      · show (t * p ^ (e - k)) / p ^ (e - k) = t
-        rw [mul_comm, Nat.mul_div_right _ hD]
-  · -- Every `v` satisfies the condition.
-    have hcond : ∀ v : ℕ, p ^ e ∣ p ^ k * v :=
-      fun v => dvd_mul_of_dvd_left (pow_dvd_pow p hke) v
-    rw [Finset.filter_true_of_mem (fun v _ => hcond v), Finset.card_range,
-      min_eq_left hke]
+  change (p ^ k : ℕ) • x = 0 ↔ (p ^ k : ℕ) • e x = 0
+  rw [← map_nsmul, e.map_eq_zero_iff]
 
 /-- The torsion count of a direct sum of cyclic `p`-power groups. -/
 private theorem torsionCard_directSum_zmod (p : ℕ) (hp : 0 < p) {ι : Type*} [Fintype ι]
     (e : ι → ℕ) (k : ℕ) :
     torsionCard (⨁ i, ZMod (p ^ e i)) p k = ∏ i, p ^ min (e i) k := by
   classical
-  have hstep : Nat.card {x : ⨁ i, ZMod (p ^ e i) // (p ^ k : ℕ) • x = 0}
-      = ∏ i, Nat.card {x : ZMod (p ^ e i) // (p ^ k : ℕ) • x = 0} := by
-    calc Nat.card {x : ⨁ i, ZMod (p ^ e i) // (p ^ k : ℕ) • x = 0}
-        = Nat.card {y : ∀ i, ZMod (p ^ e i) // ∀ i, (p ^ k : ℕ) • y i = 0} := by
-          refine Nat.card_congr
-            (Equiv.subtypeEquiv (DirectSum.addEquivProd _).toEquiv fun x => ?_)
-          constructor
-          · intro hx i
-            have hcomp : ((p ^ k : ℕ) • x) i = 0 := by
-              rw [hx]; exact DFinsupp.zero_apply i
-            rw [DFinsupp.nsmul_apply] at hcomp
-            exact hcomp
-          · intro hx
-            apply DFinsupp.ext
-            intro i
-            rw [DFinsupp.nsmul_apply, DFinsupp.zero_apply]
-            exact hx i
-      _ = Nat.card (∀ i, {x : ZMod (p ^ e i) // (p ^ k : ℕ) • x = 0}) :=
-          Nat.card_congr
-            (Equiv.subtypePiEquivPi
-              (p := fun i (x : ZMod (p ^ e i)) => (p ^ k : ℕ) • x = 0))
-      _ = ∏ i, Nat.card {x : ZMod (p ^ e i) // (p ^ k : ℕ) • x = 0} := Nat.card_pi
-  unfold torsionCard
-  rw [hstep]
-  exact Finset.prod_congr rfl fun i _ => torsionCard_zmod_pow p hp (e i) k
+  rw [torsionCard_congr (DirectSum.addEquivProd _)]
+  calc
+    _ = Nat.card {y : ∀ i, ZMod (p ^ e i) // ∀ i, (p ^ k : ℕ) • y i = 0} :=
+      Nat.card_congr (Equiv.subtypeEquivRight fun _ => funext_iff)
+    _ = Nat.card (∀ i, {x : ZMod (p ^ e i) // (p ^ k : ℕ) • x = 0}) :=
+      Nat.card_congr (Equiv.subtypePiEquivPi (p := fun i (x : ZMod (p ^ e i)) =>
+        (p ^ k : ℕ) • x = 0))
+    _ = ∏ i, p ^ min (e i) k := by
+      rw [Nat.card_pi]
+      refine Finset.prod_congr rfl fun i _ => ?_
+      have : NeZero (p ^ e i) := ⟨(pow_pos hp _).ne'⟩
+      change Nat.card (nsmulAddMonoidHom (α := ZMod (p ^ e i)) (p ^ k)).ker = _
+      rw [IsAddCyclic.card_nsmulAddMonoidHom_ker, Nat.card_zmod]
+      rcases le_total (e i) k with h | h
+      · rw [min_eq_left h, Nat.gcd_eq_left (pow_dvd_pow p h)]
+      · rw [min_eq_right h, Nat.gcd_eq_right (pow_dvd_pow p h)]
 
 /-- The successive differences of `∑ i, min (e i) k` count the exponents `≥ k`. -/
 private theorem sum_min_eq_sum_min_add_filter_card {n : ℕ} (e : Fin n → ℕ) (k : ℕ)

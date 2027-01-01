@@ -12,6 +12,7 @@ public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Fintype.Card
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
 
 /-!
 # Hall's condition from degree bounds
@@ -63,61 +64,17 @@ theorem finiteRelationHall_of_bidegree
         (Finset.univ.filter fun target =>
           ∃ source ∈ sources, related source target).card := by
   intro sources
-  let targets : Finset Target :=
-    Finset.univ.filter fun target =>
-      ∃ source ∈ sources, related source target
-  have hleft : degree * sources.card <=
-      ∑ source ∈ sources,
-        (Finset.univ.filter (related source)).card := by
-    calc
-      degree * sources.card = ∑ _source ∈ sources, degree := by
-        simp [Nat.mul_comm]
-      _ <= ∑ source ∈ sources,
-          (Finset.univ.filter (related source)).card :=
-        Finset.sum_le_sum fun source _ => hsource source
-  have hcount :
-      (∑ source ∈ sources,
-          (Finset.univ.filter (related source)).card) =
-        ∑ target ∈ targets,
-          (sources.filter fun source => related source target).card := by
-    simp only [Finset.card_filter]
-    rw [Finset.sum_comm]
-    rw [show (∑ target : Target,
-        ∑ source ∈ sources, if related source target then 1 else 0) =
-        ∑ target ∈ targets,
-          ∑ source ∈ sources, if related source target then 1 else 0 by
-      symm
-      apply Finset.sum_subset (Finset.subset_univ targets)
-      intro target _ htargetNot
-      have hnone : ¬ ∃ source ∈ sources, related source target := by
-        simpa [targets] using htargetNot
-      apply Finset.sum_eq_zero
-      intro source hsourceMem
-      exact ite_eq_right_iff.mpr fun hrelated =>
-        absurd ⟨source, hsourceMem, hrelated⟩ hnone]
-  have hright :
-      (∑ target ∈ targets,
-          (sources.filter fun source => related source target).card) <=
-        degree * targets.card := by
-    calc
-      (∑ target ∈ targets,
-          (sources.filter fun source => related source target).card) <=
-          ∑ _target ∈ targets, degree := by
-        apply Finset.sum_le_sum
-        intro target _
-        calc
-          (sources.filter fun source => related source target).card <=
-              (Finset.univ.filter fun source =>
-                related source target).card := by
-            apply Finset.card_le_card
-            intro source hsourceFiltered
-            simp only [Finset.mem_filter] at hsourceFiltered ⊢
-            exact ⟨Finset.mem_univ source, hsourceFiltered.2⟩
-          _ <= degree := htarget target
-      _ = degree * targets.card := by simp [Nat.mul_comm]
-  have hmul : degree * sources.card <= degree * targets.card :=
-    hleft.trans (hcount ▸ hright)
-  exact Nat.le_of_mul_le_mul_left hmul hdegree
+  refine Nat.le_of_mul_le_mul_right ?_ hdegree
+  refine Finset.card_mul_le_card_mul related ?_ ?_
+  · intro source hs
+    refine (hsource source).trans (Finset.card_le_card ?_)
+    intro target ht
+    obtain ⟨hu, hr⟩ := Finset.mem_filter.mp ht
+    exact (Finset.mem_bipartiteAbove related).mpr
+      ⟨Finset.mem_filter.mpr ⟨hu, source, hs, hr⟩, hr⟩
+  · intro target _
+    refine le_trans ?_ (htarget target)
+    exact Finset.card_le_card (Finset.filter_subset_filter _ (Finset.subset_univ sources))
 
 /-- Hall's condition from degree bounds given by embeddings: an embedding of `Fin degree` into the
 targets related to each source gives the lower degree bound, and an embedding of the sources

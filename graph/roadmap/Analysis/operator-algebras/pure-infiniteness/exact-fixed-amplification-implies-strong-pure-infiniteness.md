@@ -9,6 +9,7 @@ Kirchberg and Sierakowski, in their accepted Münster J. Math. manuscript (Remar
 ## Depends on
 
 - [A fixed proper-infinite amplification descends in exact C*-algebras, as a statement](exact-fixed-amplification-implies-individual-proper-infiniteness.md).
+- [Strong pure infiniteness in two-corner form](strong-pure-infiniteness-via-two-corner-diagonalization.md).
 
 ## Proof depends on
 
@@ -17,10 +18,11 @@ Kirchberg and Sierakowski, in their accepted Münster J. Math. manuscript (Remar
 
 ## Expansion
 
-- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
+The linked definition gives the two-corner formulation of strong pure infiniteness. The remaining expansion should supply or link definitions of exactness, rectangular matrix comparison, proper infiniteness, and the fixed-amplification hypothesis, and document the intermediate steps for the two linked implications with exact locators in the challenge file and preprint.
 
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.WeakPureInfiniteness.exact_weaklyPurelyInfinite_stronglyPurelyInfinite` in the challenge file [lean/ComparatorChallenges/ExactInfiniteness.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ExactInfiniteness.lean#L170-L173), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ExactInfiniteness.json), which permits only the axioms propext, Quot.sound and Classical.choice.
 - E. Kirchberg and A. Sierakowski, *Filling families and strong pure infiniteness*, Münster J. Math., accepted manuscript, <https://www.uni-muenster.de/FB10/mjm/acc/mjm-Sierakowski.pdf>: Remark 3.2(iii).
 - OpenAI, *Weak pure infiniteness and O∞ absorption* (25 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Weak-pure-infiniteness-and-O-infinity-absorption-September-25-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

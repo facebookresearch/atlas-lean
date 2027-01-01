@@ -215,112 +215,14 @@ theorem Step.terminating : Relation.Terminating (Step (Atom := Atom)) := by
   intro q p h
   exact Step.measure_lt h
 
-/-- The premises of a typed cut. -/
-private theorem HasType.cut_premises {C : Context Atom} {a : Logic.CLL.Proposition Atom}
-    {p q : Proc Atom} (h : HasType C (.cut a p q)) :
-    ∃ X Y : Context Atom, C = X ∪ Y ∧ HasType (X.lift.insert (.var 0) a) p ∧
-      HasType (Y.lift.insert (.var 0) a.dual) q ∧ Finmap.Disjoint X Y := by
-  cases h
-  exact ⟨_, _, rfl, ‹_›, ‹_›, ‹_›⟩
-
-/-- A typed link joins two distinct channels at dual propositions. -/
-private theorem HasType.link_context {C : Context Atom} {w x : PiCalculus.Name}
-    (h : HasType C (.link w x)) :
-    ∃ a : Logic.CLL.Proposition Atom, w ≠ x ∧
-      C = ((∅ : Context Atom).insert w a.dual).insert x a := by
-  cases h
-  exact ⟨_, ‹_›, rfl⟩
-
-/-- A typed empty output holds exactly its subject, at `1`. -/
-private theorem HasType.emptyOutput_context {C : Context Atom} {x : PiCalculus.Name}
-    (h : HasType C (.emptyOutput x)) : C = (∅ : Context Atom).insert x .one := by
-  cases h
-  rfl
-
-/-- The premise of a typed empty input. -/
-private theorem HasType.emptyInput_premise {C : Context Atom} {x : PiCalculus.Name}
-    {p : Proc Atom} (h : HasType C (.emptyInput x p)) :
-    ∃ Γ : Context Atom, C = Γ.insert x .bot ∧ HasType Γ p ∧ x ∉ Γ := by
-  cases h
-  exact ⟨_, rfl, ‹_›, ‹_›⟩
-
-/-- A name in which the variable `c` is not free under `d` binders is a lift at `c + d`. -/
-private theorem exists_eq_liftName_add {x : PiCalculus.Name} {c d : ℕ}
-    (h : PiCalculus.Name.var c ∉ freeNameAt d x) :
-    ∃ x₀, x = PiCalculus.liftName (c + d) x₀ := by
-  rcases x with n | i
-  · exact ⟨.const n, rfl⟩
-  rcases Nat.lt_trichotomy i (c + d) with hi | rfl | hi
-  · exact ⟨.var i, by simp [PiCalculus.liftName, Nat.not_le.mpr hi]⟩
-  · exact absurd (by simp [freeNameAt, Nat.not_lt.mpr (Nat.le_add_left d c)]) h
-  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hi
-    exact ⟨.var (c + d + k), by simp [PiCalculus.liftName]⟩
-
-/-- A process in which the variable `c` is not free under `d` binders is a lift at
-`c + d`. -/
-private theorem Proc.exists_eq_liftAt_add {c : ℕ} (p : Proc Atom) :
-    ∀ {d : ℕ}, PiCalculus.Name.var c ∉ p.freeNamesAt d →
-      ∃ p₀ : Proc Atom, p = p₀.liftAt (c + d) := by
-  induction p with
-  | link x y =>
-    intro d h
-    simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
-    obtain ⟨⟨x₀, rfl⟩, ⟨y₀, rfl⟩⟩ := And.imp exists_eq_liftName_add exists_eq_liftName_add h
-    exact ⟨.link x₀ y₀, rfl⟩
-  | cut a p q ihp ihq =>
-    intro d h
-    simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
-    obtain ⟨⟨p₀, rfl⟩, ⟨q₀, rfl⟩⟩ := And.imp ihp ihq h
-    exact ⟨.cut a p₀ q₀, rfl⟩
-  | output x p q ihp ihq =>
-    intro d h
-    simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
-    obtain ⟨⟨⟨x₀, rfl⟩, ⟨p₀, rfl⟩⟩, ⟨q₀, rfl⟩⟩ :=
-      And.imp (And.imp exists_eq_liftName_add ihp) ihq h
-    exact ⟨.output x₀ p₀ q₀, rfl⟩
-  | input x p ih =>
-    intro d h
-    simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
-    obtain ⟨⟨x₀, rfl⟩, ⟨p₀, rfl⟩⟩ := And.imp exists_eq_liftName_add ih h
-    exact ⟨.input x₀ p₀, rfl⟩
-  | selectLeft x p ih =>
-    intro d h
-    simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
-    obtain ⟨⟨x₀, rfl⟩, ⟨p₀, rfl⟩⟩ := And.imp exists_eq_liftName_add ih h
-    exact ⟨.selectLeft x₀ p₀, rfl⟩
-  | selectRight x p ih =>
-    intro d h
-    simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
-    obtain ⟨⟨x₀, rfl⟩, ⟨p₀, rfl⟩⟩ := And.imp exists_eq_liftName_add ih h
-    exact ⟨.selectRight x₀ p₀, rfl⟩
-  | choice x p q ihp ihq =>
-    intro d h
-    simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
-    obtain ⟨⟨⟨x₀, rfl⟩, ⟨p₀, rfl⟩⟩, ⟨q₀, rfl⟩⟩ :=
-      And.imp (And.imp exists_eq_liftName_add ihp) ihq h
-    exact ⟨.choice x₀ p₀ q₀, rfl⟩
-  | emptyOutput x =>
-    intro d h
-    obtain ⟨x₀, rfl⟩ := exists_eq_liftName_add h
-    exact ⟨.emptyOutput x₀, rfl⟩
-  | emptyInput x p ih =>
-    intro d h
-    simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
-    obtain ⟨⟨x₀, rfl⟩, ⟨p₀, rfl⟩⟩ := And.imp exists_eq_liftName_add ih h
-    exact ⟨.emptyInput x₀ p₀, rfl⟩
-  | emptyChoice x =>
-    intro d h
-    obtain ⟨x₀, rfl⟩ := exists_eq_liftName_add h
-    exact ⟨.emptyChoice x₀, rfl⟩
-
 /-- In a well-typed cut premise, the continuation of an empty input on the cut channel is a lift
 at zero, so it does not use that channel. -/
 private theorem HasType.exists_liftAt_of_emptyInput_var_zero {C : Context Atom}
     {a : Logic.CLL.Proposition Atom} {r : Proc Atom}
     (h : HasType (C.lift.insert (.var 0) a) (.emptyInput (.var 0) r)) :
     ∃ r₀ : Proc Atom, r = r₀.liftAt 0 := by
-  obtain ⟨Δ, -, hr, h0⟩ := h.emptyInput_premise
-  exact Proc.exists_eq_liftAt_add (c := 0) r (d := 0) fun hm =>
+  obtain ⟨Δ, -, hr, h0⟩ := h.emptyInput_inv
+  exact exists_liftAt_of_not_mem r 0 (d := 0) rfl fun hm =>
     h0 (Finmap.mem_keys.mp (hr.freeNames_subset_keys hm))
 
 /-- The channel on which a process acts first, if it is an action. -/
@@ -383,7 +285,7 @@ private theorem HasType.exists_mem_of_not_isCut {C : Context Atom} {q : Proc Ato
   | none =>
     cases q with
     | link w x =>
-      obtain ⟨b, -, rfl⟩ := h.link_context
+      obtain ⟨b, -, rfl⟩ := h.link_inv
       exact ⟨x, Finmap.mem_insert.mpr (Or.inl rfl)⟩
     | cut b q₁ q₂ => exact absurd ⟨b, q₁, q₂, rfl⟩ hq
     | _ => cases hs
@@ -394,7 +296,7 @@ it acts on another channel. -/
 private theorem HasType.cut_reducible_of_left {Γ : Context Atom}
     {a : Logic.CLL.Proposition Atom} {p q : Proc Atom} (h : HasType Γ (.cut a p q))
     (hp : ¬ p.IsCut) (hsub : p.subject ≠ some (.var 0)) : ∃ r, Step (.cut a p q) r := by
-  obtain ⟨G, R, -, hpG, -, -⟩ := h.cut_premises
+  obtain ⟨G, R, -, hpG, -, -⟩ := h.cut_inv
   have h0 : PiCalculus.Name.var 0 ∈ G.lift.insert (.var 0) a :=
     Finmap.mem_insert.mpr (Or.inl rfl)
   cases hs : p.subject with
@@ -402,7 +304,7 @@ private theorem HasType.cut_reducible_of_left {Γ : Context Atom}
     cases p with
     | cut b p₁ p₂ => exact absurd ⟨b, p₁, p₂, rfl⟩ hp
     | link w z =>
-      obtain ⟨b, hwz, he⟩ := hpG.link_context
+      obtain ⟨b, hwz, he⟩ := hpG.link_inv
       have hw : w ∈ G.lift.insert (.var 0) a := by
         rw [he]
         exact Finmap.mem_insert.mpr (Or.inr (Finmap.mem_insert.mpr (Or.inl rfl)))
@@ -440,7 +342,7 @@ private theorem HasType.cut_reducible_of_left {Γ : Context Atom}
       exact ⟨_, Step.commChoice a x p₁ p₂ q⟩
     | emptyOutput y =>
       cases hs
-      rw [hpG.emptyOutput_context, Finmap.mem_insert] at h0
+      rw [hpG.emptyOutput_inv, Finmap.mem_insert] at h0
       rcases h0 with h0 | h0
       · exact absurd h0.symm hne
       · exact absurd h0 Finmap.notMem_empty
@@ -457,7 +359,7 @@ private theorem HasType.cut_reducible_principal {Γ : Context Atom}
     {a : Logic.CLL.Proposition Atom} {p q : Proc Atom} (h : HasType Γ (.cut a p q))
     (hp : p.subject = some (.var 0)) (hq : q.subject = some (.var 0)) :
     ∃ r, Step (.cut a p q) r := by
-  obtain ⟨G, R, -, hpG, hqR, -⟩ := h.cut_premises
+  obtain ⟨G, R, -, hpG, hqR, -⟩ := h.cut_inv
   obtain ⟨s, hs, tp⟩ := hpG.subjectType_of_subject hp
   obtain ⟨t, ht, tq⟩ := hqR.subjectType_of_subject hq
   rw [Finmap.lookup_insert, Option.some.injEq] at hs ht
@@ -492,16 +394,15 @@ private theorem HasType.cut_reducible_of_not_isCut {Γ : Context Atom}
 /-- Progress: every typed cut takes a reduction step. -/
 theorem HasType.reducible_of_isCut {Γ : Context Atom} {p : Proc Atom}
     (h : HasType Γ p) (hc : p.IsCut) : Relation.Reducible Step p := by
-  induction p generalizing Γ with
-  | cut a p q ihp ihq =>
-    obtain ⟨G, R, -, hp, hq, -⟩ := h.cut_premises
+  induction h with
+  | @cut _ _ a p q hp hq hd ihp ihq =>
     by_cases hqc : q.IsCut
-    · obtain ⟨q', hq'⟩ := ihq hq hqc
+    · obtain ⟨q', hq'⟩ := ihq hqc
       exact ⟨_, Step.cutRight a p hq'⟩
     by_cases hpc : p.IsCut
-    · obtain ⟨p', hp'⟩ := ihp hp hpc
+    · obtain ⟨p', hp'⟩ := ihp hpc
       exact ⟨_, Step.cutLeft a hp' q⟩
-    exact h.cut_reducible_of_not_isCut hpc hqc
+    exact (HasType.cut hp hq hd).cut_reducible_of_not_isCut hpc hqc
   | _ =>
     obtain ⟨_, _, _, he⟩ := hc
     cases he

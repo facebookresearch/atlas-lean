@@ -26,13 +26,14 @@ See also [Stationarity of the standard Gaussian](ou-marginal-std-gaussian.md).
 - [Density of the forward Ornstein–Uhlenbeck marginal relative to the standard Gaussian](ou-marginal-density.md)
 - [Ornstein–Uhlenbeck entropy decay for smooth densities](ou-entropy-decay-smooth.md)
 - [Gross' logarithmic Sobolev inequality](../../../../Probability/concentration-inequalities/transport-cost-inequalities/kl-div-with-density-std-gaussian-le.md)
-- [Lower semicontinuity of the Kullback–Leibler divergence](../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/lower-semicontinuity-under-weak-convergence/lower-semicontinuity-of-the-kl-divergence.md)
-
-## Expansion
-
-1. For smooth densities bounded above and away from zero with all derivatives bounded, show that the Ornstein–Uhlenbeck operators preserve these bounds and that entropy and Fisher information are finite.
-2. For finite initial relative entropy, construct densities of this class by truncating above and below, applying the Ornstein–Uhlenbeck operator for a short time and normalizing, with convergence in $L^1(\gamma^d)$ and convergence of the relative entropies.
-3. Establish weak convergence of the corresponding forward marginals at each fixed time and pass the decay bound to the limit by lower semicontinuity.
+- [Lower semicontinuity of the Kullback–Leibler divergence on a metric space](../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/lower-semicontinuity-under-weak-convergence/lower-semicontinuity-on-a-metric-space.md)
+- [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md), for convergence of truncated densities and of their entropies
+- [Prior reversibility of the pCN proposal](../../../../Probability/bayesian-statistics/function-space-mcmc/is-reversible-pcn-kernel.md), for the density of a forward marginal started from a truncated density
+- [The heat convolution is smooth at positive time](../../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/heat-convolution-smooth.md), for smoothness of this density
+- [Probit-Lipschitz property of Gaussian-smoothed functions](../../distribution-shift-and-robustness/certified-neural-network-verification/gaussian-smoothed-classifier-probit-lipschitzness.md), for a bound on its gradient
+- [Stationarity of the standard Gaussian](ou-marginal-std-gaussian.md), for the relative entropy of this marginal, together with the next two results
+- [Kl Div prod prod eq kl Div](../../../../InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence/reference-output-kl-identity/kl-div-prod-prod-eq-kl-div.md)
+- [Data-processing inequality for the Kullback–Leibler divergence](../../../../InformationTheory/information-inequalities/data-processing-inequality/kl-div-map-le.md)
 
 ## Sources
 

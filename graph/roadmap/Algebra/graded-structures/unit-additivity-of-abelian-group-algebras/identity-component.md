@@ -5,6 +5,8 @@ Let a cancellative commutative monoid $M$ with identity $1_M$ grade a commutativ
 ## Depends on
 
 - [Unit-additive rings](unit-additive.md)
+- [Internal direct sum decompositions](../internal-direct-sum-decompositions/statement.md)
+- [The identity of a graded ring lies in the identity component](../homogeneous-products-and-degree-zero-projection/the-identity-lies-in-the-identity-component.md), for the subring $R_{1_M}$
 - [Subring containing the identity](../../rings-and-fields/subring-with-identity.md)
 - [Sum support proj eq](../../../RingTheory/syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/projections-in-internally-graded-algebras/sum-support-proj-eq.md), for the additive decomposition into homogeneous components.
 
@@ -12,10 +14,7 @@ Let a cancellative commutative monoid $M$ with identity $1_M$ grade a commutativ
 
 - [Unit-additive rings](unit-additive.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-
-## Expansion
-
-For the descent implication of Epstein–Shapiro, Proposition 3.2 (p. 8), the needed component rule is that multiplication by an identity-degree element preserves each degree; multiplicativity of the projection is not needed.
+- [Units and nilpotent elements in the identity component of a graded ring](../homogeneous-products-and-degree-zero-projection/units-in-the-identity-component.md), for a sum of two units of $R_{1_M}$
 
 ## Sources
 

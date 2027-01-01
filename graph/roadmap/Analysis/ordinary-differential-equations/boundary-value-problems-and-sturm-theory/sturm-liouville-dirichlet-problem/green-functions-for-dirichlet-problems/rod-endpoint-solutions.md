@@ -14,9 +14,10 @@ where $\sinh t=(e^t-e^{-t})/2$. Here $v(0)=0$, $w(1)=0$, and $vw'-v'w$ has the c
 - [Wronskian](../../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md)
 - [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
-## Expansion
+## Proof depends on
 
-Attach differentiation of the exponential and the hyperbolic addition formula used for the two endpoint solutions in Example 10.13 (§10.3, p. 257).
+- [Derivative of the real exponential](real-exponential-derivative.md)
+- [Addition formula for the real hyperbolic sine](real-hyperbolic-sine-addition.md)
 
 ## Sources
 

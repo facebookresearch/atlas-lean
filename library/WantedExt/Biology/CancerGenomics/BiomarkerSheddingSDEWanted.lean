@@ -75,37 +75,4 @@ theorem_wanted squareRoot_moments {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : M
     MemLp (C t) 2 P ∧ ∫ ω, C t ω ∂P = meanCurve η c₀ f t ∧
       variance (C t) P = sqrtVariance σ η c₀ f t
 
-/-- **Mean detection time as the minimal solution of the backward equation.** Let `W` be a
-Brownian motion under the probability measure `P` (`IsBrownianReal`) with continuous paths,
-adapted to the filtration `F`, with every increment `W t - W s`, `s ≤ t`, independent of `F s`.
-Let `f` be continuously differentiable with `f t ≥ 0` for `t ≥ 0`, and let `η > 0` and `σ > 0`.
-Let `k (t₀, x)` be the mean detection delay `E [detectionDelay C t₀]` of every solution `C` of
-`dC = (f(t) - η C) dt + σ C dW` started at level `x ∈ (0, 1]` at time `t₀` (`IsSolutionFrom` with
-`g y = σ y`); in particular `k (0, c₀)` is the mean time for the solution started at `c₀` to reach
-level `1`. Then
-
-* every classical solution `u` of the backward equation (`IsBackwardSolution f η σ u`) that is
-  nonnegative on `[0, ∞) × (0, 1)` satisfies `k (t₀, x) ≤ u (t₀, x)` there;
-* if such a nonnegative classical solution exists, then `k` is finite on `[0, ∞) × (0, 1]` and
-  `(t, x) ↦ k (t, x)` is itself a classical solution of the backward equation.
-
-Source: P. Shrestha, Y. Fan and J. T. George, "Coupled SDE-ODE modeling of tumor-immune dynamics
-to infer biomarker release", Bulletin of Mathematical Biology (2026),
-<https://doi.org/10.1007/s11538-026-01665-9>, Lemma 6, Eqs. (9) and (10), and Appendix B.1.3,
-Eqs. (B18)–(B20). -/
-theorem_wanted meanDetectionTime_minimal {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ}
-    (hW : IsBrownianReal W P) (hWc : ∀ ω, Continuous fun t ↦ W t ω) (hWF : Adapted F W)
-    (hInd : ∀ s t, s ≤ t →
-      Indep (MeasurableSpace.comap (fun ω ↦ W t ω - W s ω) inferInstance) (F s) P)
-    {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) (hf0 : ∀ t, 0 ≤ t → 0 ≤ f t) {η σ : ℝ} (hη : 0 < η)
-    (hσ : 0 < σ) (k : ℝ≥0 → ℝ → ℝ≥0∞)
-    (hk : ∀ t₀ x, x ∈ Ioc (0 : ℝ) 1 → ∀ C, IsSolutionFrom P F W f η (fun y ↦ σ * y) t₀ x C →
-      k t₀ x = ∫⁻ ω, detectionDelay C t₀ ω ∂P) :
-    (∀ u, IsBackwardSolution f η σ u → (∀ t, 0 ≤ t → ∀ x ∈ Ioo (0 : ℝ) 1, 0 ≤ u t x) →
-        ∀ (t₀ : ℝ≥0) x, x ∈ Ioo (0 : ℝ) 1 → k t₀ x ≤ ENNReal.ofReal (u t₀ x)) ∧
-      ((∃ u, IsBackwardSolution f η σ u ∧ ∀ t, 0 ≤ t → ∀ x ∈ Ioo (0 : ℝ) 1, 0 ≤ u t x) →
-        (∀ (t₀ : ℝ≥0) x, x ∈ Ioc (0 : ℝ) 1 → k t₀ x ≠ ⊤) ∧
-          IsBackwardSolution f η σ fun t x ↦ (k t.toNNReal x).toReal)
-
 end WantedExt.Biology.CancerGenomics.BiomarkerSheddingSDEWanted

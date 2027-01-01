@@ -7,3 +7,4 @@
 - [Commutation of two bounded spectral integrals](spectral-integral-commute.md)
 - [Normality of bounded spectral integrals](spectral-integral-is-star-normal.md)
 - [Uniform limits give operator-norm spectral limits](tendsto-spectral-integral.md)
+- [Squared norm of a bounded spectral integral on a vector](spectral-integrals-against-the-spectral-measure-of-a-vector.md)

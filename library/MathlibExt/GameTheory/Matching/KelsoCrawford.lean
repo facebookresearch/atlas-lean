@@ -72,16 +72,16 @@ and the gross-substitutes condition (GS) on the set $M^j(s)$ of all profit-maxim
 workers: if $C\in M^j(s)$ and $s\le s'$, then some $C'\in M^j(s')$ contains the workers of $C$ whose
 salaries did not change. -/
 structure KelsoCrawfordMarket (F W : Type*) where
-  -- The feasible salaries `S(f, w)` of worker `w` at firm `f`.
+  /-- The feasible salaries `S(f, w)` of worker `w` at firm `f`. -/
   salaries : F → W → Finset ℝ
-  -- Worker `w`'s utility `u_w(f, s)` of working for firm `f` at salary `s`.
+  /-- Worker `w`'s utility `u_w(f, s)` of working for firm `f` at salary `s`. -/
   utility : W → F → ℝ → ℝ
   utility_strictMono : ∀ w f, StrictMono (utility w f)
-  -- Worker `w`'s utility of unemployment.
+  /-- Worker `w`'s utility of unemployment. -/
   reservation : W → ℝ
-  -- Firm `f`'s gross product `y_f(A)` of hiring the set `A` of workers.
+  /-- Firm `f`'s gross product `y_f(A)` of hiring the set `A` of workers. -/
   product : F → Finset W → ℝ
-  -- Firm `f`'s chosen hiring set `C_f(s)` at the salary vector `s`.
+  /-- Firm `f`'s chosen hiring set `C_f(s)` at the salary vector `s`. -/
   choice : F → (W → ℝ) → Finset W
   choice_mem_demand :
     ∀ f s, choice f s ∈ MechanismDesign.CombinatorialAuction.demand (product f) s

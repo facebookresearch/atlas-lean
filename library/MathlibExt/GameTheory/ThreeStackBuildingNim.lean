@@ -73,7 +73,8 @@ def Wins : ℕ → ℕ → ℕ → ℕ → Prop
 from heights $(a,b,c)$ precisely when their bitwise exclusive or is nonzero.
 
 Source: Duchêne, Dufour, Heubach and Larsson, [*Building Nim*](https://arxiv.org/pdf/1502.04068v2),
-arXiv:1502.04068v2, 27 August 2015, §1, Theorem 1.1 and the two-stage rule. -/
+arXiv:1502.04068v2, 27 August 2015, §1, Theorem 1.1 (Bouton's theorem for three heaps,
+credited there to Bouton) and the two-stage rule. -/
 theorem wins_zero_iff (a b c : ℕ) : Wins 0 a b c ↔ (a ^^^ b ^^^ c) ≠ 0 := by
   simp only [Wins, nim_iff, List.foldl_cons, List.foldl_nil]
   change (0 ^^^ a ^^^ b ^^^ c ≠ 0) ↔ _

@@ -32,6 +32,7 @@ example (f : ℂ → ℂ) (hf : Differentiable ℂ f)
     ∃ r : ℝ, R < r ∧ wimanMaximumModulus f r ≤
         wimanMaximumTerm f r *
           Real.log (wimanMaximumTerm f r) ^ (2 / 3 : ℝ) :=
-  exists_wiman_radius_two_thirds f hf htrans R
+  exists_wiman_radius_two_thirds f hf
+    (fun ⟨c, hc⟩ => htrans ⟨Polynomial.C c, by simpa using hc⟩) R
 
 end Complex

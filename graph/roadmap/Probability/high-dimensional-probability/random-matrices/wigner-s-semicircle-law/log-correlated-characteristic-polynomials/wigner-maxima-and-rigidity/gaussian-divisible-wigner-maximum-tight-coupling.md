@@ -20,6 +20,10 @@ is tight, where both [log-characteristic fields](../log-characteristic-polynomia
 
 - [Leading bulk maximum of Wigner log-characteristic polynomials](wigner-leading-log-characteristic-maximum.md)
 - [Eigenvalues of matrix Brownian motion follow Dyson Brownian motion](../../spectral-laws-and-dyson-bm/dyson-brownian-motion-of-matrix-eigenvalues.md)
+- [Bulk transport of the Dyson interpolation observable](dyson-interpolation-bulk-transport.md)
+- [Bulk eigenvalue relaxation with a log-characteristic shift](bulk-eigenvalue-relaxation-log-characteristic-shift.md)
+- [Tightness of the Wigner log-characteristic field along fixed bulk paths](wigner-log-characteristic-tightness-fixed-bulk-paths.md)
+- [Mesoscopic real-part maximum of Wigner log-characteristic polynomials](wigner-mesoscopic-real-log-characteristic-maximum.md)
 
 ## Informally uses
 
@@ -27,7 +31,8 @@ is tight, where both [log-characteristic fields](../log-characteristic-polynomia
 
 ## Expansion
 
-Isolate the randomly shifted comparison at the maximizing energy in the proof of Proposition 4.4, including control of the change in bulk interval and the centering term. For the events of that proof (pp. 194–197), record the log-field relaxation (4.15), p. 188, used for event A, which Bourgade–Lopatto–Zeitouni obtain by integrating Proposition 2.11 of Bourgade's *Extreme gaps between eigenvalues of Wigner matrices* over its parameter; Corollary A.4, p. 217, used for event D (p. 195); and the eigenvalue relaxation of Proposition 4.1, (4.4), p. 186, used for event B (p. 197), which they derive from Bourgade's homogenization theorem and his bound on $\bar u_k$ (Theorem 3.1 and Lemma 3.4 there; (4.5)–(4.7)). Besides the bulk theorem used for event G, record the separate mesoscopic real-part maximum law in Remark 1.12, (1.12), used for the narrow boundary strip in event F (p. 196). Include its deterministic bulk intervals whose lengths satisfy $\log |I_N|/\log N\to -1+\alpha$ with $0<\alpha<1$. The positive-height comparison alone is not the required input. For the Hermitian analogue, record the corresponding fixed-time GUE comparison and boundary-strip input.
+
+For the log-field comparison (4.15), p. 188, used with event D to control event A of Proposition 4.4, first extend the transport estimate in Bourgade’s Proposition 2.11: variances $1/N$ off the diagonal and $b/N$ on the diagonal give column sums $1+(b-1)/N$, not exactly $1$ unless $b=1$. For event B, the signed comparison of the rescaled displacement with the proposed shift in Proposition 4.1, (4.4), p. 186, remains to be proved. For event D, fixed-path tightness from the proof of Corollary A.4(ii) covers only paths in its specified bulk region. For example, $E=1.9$ and $t=0.9$ give $\operatorname{Re} E_t=1.9\cosh(0.45)>2$. Extend the tightness estimate to the paths needed, or justify a smaller time that keeps them in the admissible region. The deterministic mesoscopic maximum law (1.12), p. 168, controls the boundary strips in event F, separately from the leading bulk maximum used in event G. It remains to assemble the two-sided real-axis comparison at random near-maximizing energies, control the displacement of the bulk interval and the change in semicircle centering, and record the corresponding fixed-time GUE comparison and Hermitian boundary-strip estimate.
 
 ## Sources
 

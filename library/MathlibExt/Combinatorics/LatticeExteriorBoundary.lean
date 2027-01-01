@@ -38,7 +38,9 @@ namespace MathlibExt.Combinatorics.LatticeExteriorBoundary
 
 /-- **Exterior boundary of a finite subset of $\mathbb Z^d$.** For a finite set
 $S \subseteq \mathbb Z^d$, its exterior boundary is
+
 $$\partial_{\mathrm{ex}} S = \{ i \in S^c : d_\infty(i, S) \le 1 \},$$
+
 the set of points outside $S$ at distance at most $1$ from $S$ for the distance
 $d_\infty(i, j) = \max_k |i_k - j_k|$. It is the union over $j \in S$ of the cubes
 $\prod_k \{ j_k - 1, j_k, j_k + 1 \}$, with $S$ removed.

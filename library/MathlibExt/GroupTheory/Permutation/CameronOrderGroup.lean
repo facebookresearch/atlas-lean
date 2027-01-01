@@ -11,110 +11,44 @@ module
 public import MathlibExt.GroupTheory.Permutation.Order
 public import MathlibExt.GroupTheory.Permutation.HighlyHomogeneous
 public import MathlibExt.GroupTheory.Permutation.PointwiseTopology
-import Mathlib.Algebra.Order.Ring.Star
-import Mathlib.Algebra.Order.Star.Rat
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.GroupTheory.GroupAction.SubMulAction.Combination
-import Mathlib.Order.CompletePartialOrder
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+import Mathlib.Order.CountableDenseLinearOrder
 import Mathlib.Topology.Constructions
 
 @[expose] public section
 
 namespace MetaMathlibExt.CameronOrderGroupWanted
 
-private noncomputable def transPerm (c : ℚ) : Equiv.Perm ℚ where
-  toFun x := x + c
-  invFun x := x - c
-  left_inv x := by simp
-  right_inv x := by simp
-
-private theorem transPerm_mem (c : ℚ) : transPerm c ∈ MetaMathlibExt.orderAutSubgroup ℚ := by
-  intro a b
-  simp [transPerm]
-
 private noncomputable def scaleFun (M c x : ℚ) : ℚ :=
   if x ≤ M then x else M + (x - M) * c
-
-private noncomputable def scaleInvFun (M c x : ℚ) : ℚ :=
-  if x ≤ M then x else M + (x - M) / c
-
-/-- `scaleInvFun M c` is `scaleFun M c⁻¹`. -/
-private theorem scaleInvFun_eq (M c : ℚ) : scaleInvFun M c = scaleFun M c⁻¹ := by
-  funext x
-  simp [scaleInvFun, scaleFun, div_eq_mul_inv]
 
 /-- For `0 < c`, `scaleFun M c⁻¹` undoes `scaleFun M c`. -/
 private theorem scaleFun_inv_scaleFun (M c : ℚ) (hc : 0 < c) (x : ℚ) :
     scaleFun M c⁻¹ (scaleFun M c x) = x := by
   by_cases h : x ≤ M
   · simp [scaleFun, h]
-  · have hpos : 0 < (x - M) * c := mul_pos (by linarith) hc
-    have hle : ¬ (M + (x - M) * c ≤ M) := by linarith
+  · have hpos : 0 < (x - M) * c := mul_pos (sub_pos.mpr (lt_of_not_ge h)) hc
+    have hle : ¬ (M + (x - M) * c ≤ M) := (lt_add_of_pos_right M hpos).not_ge
     simp [scaleFun, h, hle, mul_inv_cancel_right₀ hc.ne']
 
-private theorem scale_left_inv (M c : ℚ) (hc : 0 < c) (x : ℚ) :
-    scaleInvFun M c (scaleFun M c x) = x := by
-  rw [scaleInvFun_eq]
-  exact scaleFun_inv_scaleFun M c hc x
-
-private theorem scale_right_inv (M c : ℚ) (hc : 0 < c) (x : ℚ) :
-    scaleFun M c (scaleInvFun M c x) = x := by
-  have h := scaleFun_inv_scaleFun M c⁻¹ (inv_pos.mpr hc) x
-  rwa [inv_inv, ← scaleInvFun_eq] at h
-
 private theorem scale_strictMono (M c : ℚ) (hc : 0 < c) : StrictMono (scaleFun M c) := by
-  intro a b hab
-  by_cases ha : a ≤ M
-  · by_cases hb : b ≤ M
-    · simp [scaleFun, ha, hb, hab]
-    · have hbM : M < b := lt_of_not_ge hb
-      have ha_eq : scaleFun M c a = a := by simp [scaleFun, ha]
-      have hb_eq : scaleFun M c b = M + (b - M) * c := by simp [scaleFun, hb]
-      rw [ha_eq, hb_eq]
-      have hpos : 0 < (b - M) * c := mul_pos (by linarith) hc
-      linarith
-  · by_cases hb : b ≤ M
-    · exfalso
-      exact ha (le_trans (le_of_lt hab) hb)
-    · simp only [scaleFun, ha, ↓reduceIte, hb, add_lt_add_iff_left]
-      have h1 : (a - M) * c < (b - M) * c := by
-        apply mul_lt_mul_of_pos_right _ hc
-        linarith
-      linarith
+  have hright : StrictMono fun x : ℚ => M + (x - M) * c := fun _ _ h =>
+    add_lt_add_right (mul_lt_mul_of_pos_right (sub_lt_sub_right h M) hc) M
+  refine strictMono_id.ite' hright (p := (· ≤ M)) (fun _ _ h hy => h.le.trans hy) ?_
+  intro x y hx hy _
+  exact hx.trans_lt (lt_add_of_pos_right M (mul_pos (sub_pos.mpr (lt_of_not_ge hy)) hc))
 
 private noncomputable def scalePerm (M c : ℚ) (hc : 0 < c) : Equiv.Perm ℚ where
   toFun := scaleFun M c
-  invFun := scaleInvFun M c
-  left_inv := scale_left_inv M c hc
-  right_inv := scale_right_inv M c hc
+  invFun := scaleFun M c⁻¹
+  left_inv := scaleFun_inv_scaleFun M c hc
+  right_inv x := by simpa only [inv_inv] using scaleFun_inv_scaleFun M c⁻¹ (inv_pos.mpr hc) x
 
 private theorem scalePerm_mem (M c : ℚ) (hc : 0 < c) : scalePerm M c hc ∈
-    MetaMathlibExt.orderAutSubgroup ℚ := by
-  intro a b
-  constructor
-  · intro h
-    exact scale_strictMono M c hc h
-  · intro h
-    have h' : scaleFun M c a < scaleFun M c b := h
-    by_contra hcon
-    rw [not_lt] at hcon
-    rcases lt_or_eq_of_le hcon with hlt | heq
-    · have hlt' : scaleFun M c b < scaleFun M c a :=
-        scale_strictMono M c hc hlt
-      linarith
-    · have heq' : scaleFun M c b = scaleFun M c a := by rw [heq]
-      linarith
-
-private theorem scalePerm_fix_of_le (M c : ℚ) (hc : 0 < c) (x : ℚ) (h : x ≤ M) :
-    scalePerm M c hc x = x := by
-  simp [scalePerm, scaleFun, h]
-
-private theorem scalePerm_of_gt (M c : ℚ) (hc : 0 < c) (x : ℚ) (h : ¬ x ≤ M) :
-    scalePerm M c hc x = M + (x - M) * c := by
-  simp [scalePerm, scaleFun, h]
+    MetaMathlibExt.orderAutSubgroup ℚ :=
+  fun _ _ => (scale_strictMono M c hc).lt_iff_lt.symm
 
 private theorem exists_perm_image_eq : ∀ (n : ℕ) (sx sy : Finset ℚ),
     sx.card = n → sy.card = n →
@@ -128,118 +62,46 @@ private theorem exists_perm_image_eq : ∀ (n : ℕ) (sx sy : Finset ℚ),
     exact ⟨1, (MetaMathlibExt.orderAutSubgroup ℚ).one_mem, by simp [hsx', hsy']⟩
   | succ n ih =>
     intro sx sy hsx hsy
-    have hsx_ne : sx.Nonempty := by
-      rw [← Finset.card_pos]
-      omega
-    have hsy_ne : sy.Nonempty := by
-      rw [← Finset.card_pos]
-      omega
-    set smax := sx.max' hsx_ne with hsmax_def
-    set tmax := sy.max' hsy_ne with htmax_def
+    have hsx_ne : sx.Nonempty := Finset.card_pos.mp (by omega)
+    have hsy_ne : sy.Nonempty := Finset.card_pos.mp (by omega)
+    let smax := sx.max' hsx_ne
+    let tmax := sy.max' hsy_ne
     have hsmax_mem : smax ∈ sx := Finset.max'_mem sx hsx_ne
     have htmax_mem : tmax ∈ sy := Finset.max'_mem sy hsy_ne
-    set sx' := sx.erase smax with hsx'_def
-    set sy' := sy.erase tmax with hsy'_def
-    have hsx'_card : sx'.card = n := by
-      rw [hsx'_def, Finset.card_erase_of_mem hsmax_mem, hsx]
-      omega
-    have hsy'_card : sy'.card = n := by
-      rw [hsy'_def, Finset.card_erase_of_mem htmax_mem, hsy]
-      omega
-    obtain ⟨τ, hτmem, hτmap⟩ := ih sx' sy' hsx'_card hsy'_card
-    set s' := τ smax with hs'_def
-    have hτmono : ∀ a b : ℚ, a < b ↔ τ a < τ b := hτmem
-    have hsy'_lt_s' : ∀ y ∈ sy', y < s' := by
+    let sx' := sx.erase smax
+    let sy' := sy.erase tmax
+    obtain ⟨τ, hτmem, hτmap⟩ := ih sx' sy'
+      (by simp [sx', Finset.card_erase_of_mem hsmax_mem, hsx])
+      (by simp [sy', Finset.card_erase_of_mem htmax_mem, hsy])
+    -- Place the pivot above the matched points and below both maxima, even if sy' is empty.
+    have hsep : ∀ y ∈ sy', ∀ z ∈ ({τ smax, tmax} : Finset ℚ), y < z := by
+      intro y hy z hz
+      rcases Finset.mem_insert.mp hz with rfl | hz
+      · rw [← hτmap] at hy
+        obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hy
+        exact (hτmem u smax).mp (Finset.lt_max'_of_mem_erase_max' sx hsx_ne hu)
+      · rw [Finset.mem_singleton.mp hz]
+        exact Finset.lt_max'_of_mem_erase_max' sy hsy_ne hy
+    obtain ⟨M, hM, hlt⟩ := Order.exists_between_finsets _ _ hsep
+    have hMs : M < τ smax := hlt _ (by simp)
+    have hMt : M < tmax := hlt _ (by simp)
+    let c := (tmax - M) / (τ smax - M)
+    have hc : 0 < c := div_pos (sub_pos.mpr hMt) (sub_pos.mpr hMs)
+    let ρ := scalePerm M c hc
+    have hfix : sy'.image ρ = sy' := by
+      refine (Finset.image_congr (g := id) ?_).trans Finset.image_id
       intro y hy
-      have hmem : y ∈ sy' := hy
-      rw [← hτmap] at hmem
-      rw [Finset.mem_image] at hmem
-      obtain ⟨s, hs_mem, hs_eq⟩ := hmem
-      have hs_lt : s < smax := Finset.lt_max'_of_mem_erase_max' sx hsx_ne hs_mem
-      have hlt : τ s < τ smax := (hτmono s smax).mp hs_lt
-      rw [← hs_eq]
-      exact hlt
-    have hsy'_lt_tmax : ∀ y ∈ sy', y < tmax := fun y hy =>
-      Finset.lt_max'_of_mem_erase_max' sy hsy_ne hy
-    by_cases hn : n = 0
-    · subst hn
-      have hsx'_empty : sx' = ∅ := Finset.card_eq_zero.mp hsx'_card
-      have hsy'_empty : sy' = ∅ := Finset.card_eq_zero.mp hsy'_card
-      have hsx_eq : sx = {smax} := by
-        have h : insert smax sx' = sx := Finset.insert_erase hsmax_mem
-        rw [hsx'_empty] at h
-        simpa using h.symm
-      have hsy_eq : sy = {tmax} := by
-        have h : insert tmax sy' = sy := Finset.insert_erase htmax_mem
-        rw [hsy'_empty] at h
-        simpa using h.symm
-      refine ⟨transPerm (tmax - smax), transPerm_mem _, ?_⟩
-      rw [hsx_eq, hsy_eq, Finset.image_singleton]
-      congr 1
-      show transPerm (tmax - smax) smax = tmax
-      simp [transPerm]
-    · have hsy'_ne : sy'.Nonempty := by
-        rw [← Finset.card_pos]
-        omega
-      set M := sy'.max' hsy'_ne with hM_def
-      have hM_mem : M ∈ sy' := Finset.max'_mem sy' hsy'_ne
-      have hM_lt_s' : M < s' := hsy'_lt_s' M hM_mem
-      have hM_lt_tmax : M < tmax := hsy'_lt_tmax M hM_mem
-      set c := (tmax - M) / (s' - M) with hc_def
-      have hc_pos : 0 < c := div_pos (by linarith) (by linarith)
-      set ρ := scalePerm M c hc_pos with hρ_def
-      have hρmem : ρ ∈ MetaMathlibExt.orderAutSubgroup ℚ := scalePerm_mem M c hc_pos
-      have hρ_fix : ∀ y ∈ sy', ρ y = y := by
-        intro y hy
-        apply scalePerm_fix_of_le
-        exact Finset.le_max' sy' y hy
-      have hs'M : s' - M ≠ 0 := ne_of_gt (by linarith)
-      have hρ_s' : ρ s' = tmax := by
-        have hnotle : ¬ s' ≤ M := by linarith
-        rw [scalePerm_of_gt M c hc_pos s' hnotle, hc_def]
-        field_simp
-        ring
-      refine ⟨ρ * τ, (MetaMathlibExt.orderAutSubgroup ℚ).mul_mem hρmem hτmem, ?_⟩
-      have hsx_eq : insert smax sx' = sx := Finset.insert_erase hsmax_mem
-      have hsy_eq : insert tmax sy' = sy := Finset.insert_erase htmax_mem
-      have hσ_smax : (ρ * τ) smax = tmax := by
-        rw [Equiv.Perm.mul_apply, ← hs'_def]
-        exact hρ_s'
-      have hmap_sx' : sx'.image (⇑(ρ * τ)) = sy' := by
-        have h1 : sx'.image (⇑(ρ * τ)) = sx'.image (⇑τ) := by
-          apply Finset.ext
-          intro z
-          simp only [Finset.mem_image]
-          constructor
-          · rintro ⟨s, hs, hse⟩
-            have hτs_mem : τ s ∈ sy' := by
-              have hmem : τ s ∈ sx'.image (⇑τ) := by
-                rw [Finset.mem_image]
-                exact ⟨s, hs, rfl⟩
-              rw [hτmap] at hmem
-              exact hmem
-            have hσs_eq : (ρ * τ) s = τ s := by
-              rw [Equiv.Perm.mul_apply]
-              exact hρ_fix (τ s) hτs_mem
-            exact ⟨s, hs, by rw [← hse, hσs_eq]⟩
-          · rintro ⟨s, hs, hse⟩
-            have hτs_mem : τ s ∈ sy' := by
-              have hmem : τ s ∈ sx'.image (⇑τ) := by
-                rw [Finset.mem_image]
-                exact ⟨s, hs, rfl⟩
-              rw [hτmap] at hmem
-              exact hmem
-            have hσs_eq : (ρ * τ) s = τ s := by
-              rw [Equiv.Perm.mul_apply]
-              exact hρ_fix (τ s) hτs_mem
-            exact ⟨s, hs, by rw [hσs_eq, hse]⟩
-        rw [h1, hτmap]
-      calc sx.image (⇑(ρ * τ))
-          = (insert smax sx').image (⇑(ρ * τ)) := by rw [hsx_eq]
-        _ = insert ((ρ * τ) smax) (sx'.image (⇑(ρ * τ))) := by
-            rw [Finset.image_insert]
-        _ = insert tmax sy' := by rw [hσ_smax, hmap_sx']
-        _ = sy := hsy_eq
+      exact ite_eq_left (hM y hy).le
+    have hmax : ρ (τ smax) = tmax := by
+      change scaleFun M c (τ smax) = tmax
+      simp [scaleFun, hMs.not_ge, c, mul_div_cancel₀ _ (sub_pos.mpr hMs).ne']
+    refine ⟨ρ * τ, (MetaMathlibExt.orderAutSubgroup ℚ).mul_mem (scalePerm_mem M c hc) hτmem, ?_⟩
+    calc sx.image (⇑(ρ * τ))
+        = (insert smax sx').image (⇑(ρ * τ)) :=
+          congrArg (Finset.image (⇑(ρ * τ))) (Finset.insert_erase hsmax_mem).symm
+      _ = insert (ρ (τ smax)) ((sx'.image τ).image ρ) := by
+          rw [Finset.image_insert, Finset.image_image]; rfl
+      _ = sy := by rw [hmax, hτmap, hfix]; exact Finset.insert_erase htmax_mem
 
 open scoped Pointwise in
 private theorem orderAut_isHighlyHomogeneous :

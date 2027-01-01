@@ -6,6 +6,10 @@ These pages supply the definitions, arithmetic estimates, and analytic asymptoti
 - [Saddle phase for Zudilin’s derivative forms](zudilin-saddle-phase.md)
 - [Floor minimum for Zudilin’s arithmetic cancellation](zudilin-cancellation-floor-minimum.md)
 - [First two cancellation levels for Zudilin’s four-value parameters](zudilin-first-cancellation-levels.md)
+- [Basic denominator bound for the Rhin–Viola double integral](rhin-viola-basic-denominator.md)
+- [Cyclic denominator bound for the Rhin–Viola double integral](rhin-viola-cyclic-denominator.md)
+- [A maximal denominator pair in the Rhin–Viola permutation orbit](rhin-viola-maximal-denominator-pair.md)
+- [Large-prime divisibility from the Rhin–Viola factorial ratios](rhin-viola-large-prime-divisibility.md)
 
 ## Reading order
 

@@ -1,0 +1,52 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import CSLibExt.Complexity.NPComplete.IntervalNumberAtMostKDefs
+
+/-!
+# UNIT 2-INTERVAL GRAPH RECOGNITION: definitions
+
+These definitions are used by the NP-completeness modules for unit 2-interval graph classes.
+
+Encoding: an instance `(n, es)` is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`; undecodable bitstrings and malformed instances are
+no-instances.
+-/
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.UnitTwoIntervalGraphRecognition
+
+open IntervalNumberAtMostK (IntervalNumberAtMostKInstance Graph WellFormed)
+
+/-- `H` is a unit 2-interval graph: each vertex `v` is assigned two disjoint closed intervals
+`[l v 0, l v 0 + 1]` and `[l v 1, l v 1 + 1]` of length `1`, and two distinct vertices are
+adjacent in `H` exactly when the unions of their intervals intersect. -/
+def IsUnitTwoIntervalGraph {n : ℕ} (H : SimpleGraph (Fin n)) : Prop :=
+  ∃ l : Fin n → Fin 2 → ℝ,
+    (∀ v, Set.Icc (l v 0) (l v 0 + 1) ∩ Set.Icc (l v 1) (l v 1 + 1) = ∅) ∧
+      ∀ u v, u ≠ v →
+        (H.Adj u v ↔
+          ((⋃ j, Set.Icc (l u j) (l u j + 1)) ∩ (⋃ j, Set.Icc (l v j) (l v j + 1))).Nonempty)
+
+/-- The graph of the instance is a unit 2-interval graph. -/
+def UnitTwoIntervalGraphRecognitionFeasible (i : IntervalNumberAtMostKInstance) : Prop :=
+  IsUnitTwoIntervalGraph (Graph i)
+
+open Classical in
+/-- UNIT 2-INTERVAL GRAPH RECOGNITION as a decision problem over bitstrings. -/
+noncomputable def unitTwoIntervalGraphRecognitionDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := IntervalNumberAtMostKInstance) x with
+  | some i => decide (WellFormed i ∧ UnitTwoIntervalGraphRecognitionFeasible i)
+  | none => false
+
+end MetaMathlibExt.Complexity.NPComplete.UnitTwoIntervalGraphRecognition

@@ -6,19 +6,33 @@ Different permitted choices in this Tamsamani reflection give comparison bicateg
 
 ## Depends on
 
-- [Recursive hom objects and parallel cells](recursive-hom-objects.md)
+- [Complete multi-fold Segal model structures](../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md)
+- [The hom category at height two](hom-objects-and-parallel-cells/two-fold-hom-category.md)
+- [Quillen adjunctions](../../../../Topology/homotopical-algebra/quillen-adjunctions-and-quillen-functors/is-quillen-adjunction.md)
+- [Quasi-categories and inner horn fillers](../../../../Topology/simplicial-homotopy-theory/quasi-category.md)
+- [The homotopy category functor on simplicial sets](../../../../Topology/simplicial-homotopy-theory/development-route/homotopy-category-functor.md)
 - [Bicategory](../bicategories-and-two-cells.md)
+- [Precomposition between hom-categories](../bicategorical-prerequisites/precomposing.md)
+- [Postcomposition between hom-categories](../bicategorical-prerequisites/postcomposing.md)
 - [Pseudofunctor](../pseudofunctors-transformations.md)
 - [Biequivalence and bicategory strictification](../biequivalence-strictification.md)
+- [Adjunction in a bicategory](../bicategorical-prerequisites/adjunctions.md)
+- [Strict bicategory](../bicategorical-prerequisites/strict-bicategories.md)
+
+## Proof depends on
+
+- [Right Quillen functors preserve fibrant objects](../../../../Topology/homotopical-algebra/quillen-adjunctions-and-quillen-functors/preserves-fibrant-objects-2.md)
+- [The image of an adjunction under a pseudofunctor](pseudofunctor-adjunctions.md)
 
 ## Expansion
 
-1. The complete two-fold Segal/Θ₂-space comparison and the two-quasi-category presentation, retaining their comparison maps.
-2. Ho(P), its objects, hom-categories, identities, composition and whiskering.
-3. The associator and unitors, with the actual triangle and pentagon equations from Tamsamani reflection.
-4. Choice comparison within the reflection, with identical objects and hom-categories and the full pseudofunctor constraints.
-5. Presentation weak equivalences inducing biequivalences, and preservation of adjunctions by the resulting pseudofunctors.
-6. The coherent nerve of a strict two-category fixture, including a nonidentity two-cell. The comparison P → N(Ho(P)) is an equivalence when P is two-truncated; no such equivalence is asserted for arbitrary P.
+1. The comparison with the fibrant Rezk $\Theta_2$-space $W$ and the two-quasi-category presentation $P$, with both sets of comparison maps.
+2. The objects of $\operatorname{Ho}(P)$ and, for each pair of objects $x,y$ of $P$, the hom quasicategory $\operatorname{Hom}_P(x,y)$ and its homotopy category.
+3. The reflection unit for the homotopy Tamsamani two-category of $P$, the identities and composition of $\operatorname{Ho}(P)$, and both whiskering functors.
+4. The associator and unitors of the reflected bicategory and their triangle and pentagon equations.
+5. The comparison pseudofunctors between reflection choices, with identical objects and hom-categories and the full pseudofunctor constraints.
+6. The biequivalence induced by a weak equivalence between fibrant two-quasi-category presentations and preservation of adjunctions by the induced pseudofunctor.
+7. The coherent nerve of a strict two-category with a nonidentity two-cell. For the coherent nerve functor $N$, the comparison $P \to N(\operatorname{Ho}(P))$ is an equivalence when $P$ is two-truncated; no such equivalence is asserted for arbitrary $P$.
 
 ## References
 

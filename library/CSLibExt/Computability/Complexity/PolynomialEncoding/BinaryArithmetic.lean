@@ -13,6 +13,7 @@ import CSLibExt.Computability.Complexity.Karp.PartitionMembership
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import MathlibExt.Computability.TuringMachine.Iteration
+import Mathlib.Tactic.Ring
 
 /-!
 # Computing with binary payloads
@@ -21,6 +22,8 @@ Addition reads the target produced by the PARTITION reduction on a two-entry lis
 Multiplication uses Horner's rule on the multiplier's bits, most significant first. Starting
 with the leading one already processed bounds the growth of the accumulator by two bits per
 step. A guard enforces this bound even on arbitrary strings presented to the step function.
+Signed integer maps represented as differences of two polynomial-time binary payloads
+(`PolySigned`) close under addition, subtraction, multiplication, equality and order tests.
 -/
 
 namespace Cslib.Complexity.PolynomialEncoding.FrameLoop
@@ -74,7 +77,7 @@ private theorem flip_run (r t : Bits) (k : ℕ) (hk : r.length ≤ k) :
       rw [he, ih _ _ (by simpa using hk)]
       simp
 
-private theorem polyFlip : IsPolyTime (List.reverse : Bits → Bits) := by
+public theorem polyFlip : IsPolyTime (List.reverse : List Bool → List Bool) := by
   have hs : IsPolyTime flipStep :=
     polyIte (polyFirstFrame.comp polyIsEmpty) polySelf
       (polyPack (polyFirstFrame.comp polyTail)
@@ -198,5 +201,170 @@ public theorem polyEncodeMul {a b : List Bool → List Bool} (ha : IsPolyTime a)
   · rfl
   · exact (step_run _ _ _ _ le_rfl (by
       simp [length_bitEncode_bits, length_delimit]; omega)).symm
+
+/-- **Polynomial-time difference representation of an integer-valued map.** Write $\mathrm{val}(p)$
+for the natural number that the binary decoding of natural numbers assigns to a bit string $p$,
+canonical or not: reading $\mathrm{true}$ as $1$ and $\mathrm{false}$ as $0$, the empty bit string
+has value $0$, and $p = (p_0, \dots, p_m)$ has value $\sum_{i < m} p_i 2^i + 2^m$ if $p_m = 1$ and
+$\sum_{i < m} p_i 2^i + 2^{m+1}$ if $p_m = 0$. A map $z$ from bit strings to $\mathbb{Z}$ admits a
+*polynomial-time difference representation* when there exist polynomial-time computable maps $p$ and
+$n$ from bit strings to bit strings such that $z(s) = \mathrm{val}(p(s)) - \mathrm{val}(n(s))$ for
+every bit string $s$. Polynomial-time computability refers to the canonical bitstring encoding of
+bit strings.
+
+Source: derived here. -/
+@[expose] public def PolySigned (z : List Bool → ℤ) : Prop :=
+  ∃ p n : List Bool → List Bool, IsPolyTime p ∧ IsPolyTime n ∧
+    ∀ s, z s = (decodeNat (p s) : ℤ) - decodeNat (n s)
+
+/-- **The zero integer map admits a polynomial-time difference representation.** Write
+$\mathrm{val}(p)$ for the natural number that the binary decoding of natural numbers assigns to a
+bit string $p$ (empty bit string $0$, and $(p_0, \dots, p_m)$ given value
+$\sum_{i < m} p_i 2^i + 2^m$ if $p_m = 1$ and $\sum_{i < m} p_i 2^i + 2^{m+1}$ if $p_m = 0$).
+There exist polynomial-time computable maps $p$ and $n$ from bit strings to bit strings such that
+$0 = \mathrm{val}(p(s)) - \mathrm{val}(n(s))$ for every bit string $s$, with respect to the
+canonical bitstring encoding of bit strings.
+
+Source: derived here. -/
+public theorem PolySigned.zero : PolySigned fun _ => 0 :=
+  ⟨fun _ => [], fun _ => [], polyConst [], polyConst [], fun _ => rfl⟩
+
+/-- **A polynomial-time natural-valued map admits a polynomial-time difference representation.**
+Write $\mathrm{val}(p)$ for the natural number that the binary decoding of natural numbers assigns
+to a bit string $p$, canonical or not. If $f$ is a polynomial-time computable map from bit strings
+to bit strings, then the map $s \mapsto \mathrm{val}(f(s)) \in \mathbb{Z}$ admits a
+polynomial-time difference representation, with respect to the canonical bitstring encoding of bit
+strings.
+
+Source: derived here. -/
+public theorem PolySigned.ofNat {f : List Bool → List Bool} (hf : IsPolyTime f) :
+    PolySigned fun s => (decodeNat (f s) : ℤ) :=
+  ⟨f, fun _ => [], hf, polyConst [], fun _ => (sub_zero _).symm⟩
+
+/-- **Sum of polynomial-time difference-represented integer maps.** If $x$ and $y$ are maps from
+bit strings to $\mathbb{Z}$ that each admit a polynomial-time difference representation, then so
+does $s \mapsto x(s) + y(s)$.
+
+Source: derived here. -/
+public theorem PolySigned.add {x y : List Bool → ℤ} (hx : PolySigned x) (hy : PolySigned y) :
+    PolySigned fun s => x s + y s := by
+  obtain ⟨p, n, hp, hn, ex⟩ := hx
+  obtain ⟨q, m, hq, hm, ey⟩ := hy
+  refine ⟨_, _, polyEncodeAdd hp hq, polyEncodeAdd hn hm, fun s => ?_⟩
+  simp [ex, ey]
+  ring
+
+/-- **Difference of polynomial-time difference-represented integer maps.** If $x$ and $y$ are maps
+from bit strings to $\mathbb{Z}$ that each admit a polynomial-time difference representation, then
+so does $s \mapsto x(s) - y(s)$.
+
+Source: derived here. -/
+public theorem PolySigned.sub {x y : List Bool → ℤ} (hx : PolySigned x) (hy : PolySigned y) :
+    PolySigned fun s => x s - y s := by
+  obtain ⟨p, n, hp, hn, ex⟩ := hx
+  obtain ⟨q, m, hq, hm, ey⟩ := hy
+  refine ⟨_, _, polyEncodeAdd hp hm, polyEncodeAdd hn hq, fun s => ?_⟩
+  simp [ex, ey]
+  ring
+
+/-- **Product of polynomial-time difference-represented integer maps.** If $x$ and $y$ are maps
+from bit strings to $\mathbb{Z}$ that each admit a polynomial-time difference representation, then
+so does $s \mapsto x(s) \cdot y(s)$.
+
+Source: derived here. -/
+public theorem PolySigned.mul {x y : List Bool → ℤ} (hx : PolySigned x) (hy : PolySigned y) :
+    PolySigned fun s => x s * y s := by
+  obtain ⟨p, n, hp, hn, ex⟩ := hx
+  obtain ⟨q, m, hq, hm, ey⟩ := hy
+  refine ⟨_, _, polyEncodeAdd (polyEncodeMul hp hq) (polyEncodeMul hn hm),
+    polyEncodeAdd (polyEncodeMul hp hm) (polyEncodeMul hn hq), fun s => ?_⟩
+  simp [ex, ey]
+  ring
+
+/-- **Equality of polynomial-time difference-represented integer maps is polynomial-time.** If $x$
+and $y$ are maps from bit strings to $\mathbb{Z}$ that each admit a polynomial-time difference
+representation, then the test sending a bit string $s$ to $\mathrm{true}$ when $x(s) = y(s)$ and to
+$\mathrm{false}$ otherwise is polynomial-time computable, with respect to the canonical bitstring
+encodings of bit strings and Booleans.
+
+Source: derived here. -/
+public theorem PolySigned.eq {x y : List Bool → ℤ} (hx : PolySigned x) (hy : PolySigned y) :
+    IsPolyTime fun s => decide (x s = y s) := by
+  obtain ⟨p, n, hp, hn, e⟩ := hx.sub hy
+  dsimp only at e
+  convert polyNatEq hp hn using 2 with s
+  rw [Bool.eq_iff_iff, decide_eq_true_iff, decide_eq_true_iff, ← sub_eq_zero, e s,
+    sub_eq_zero, Int.ofNat_inj]
+
+/-- **Strict order on polynomial-time difference-represented integer maps is polynomial-time.** If
+$x$ and $y$ are maps from bit strings to $\mathbb{Z}$ that each admit a polynomial-time difference
+representation, then the test sending a bit string $s$ to $\mathrm{true}$ when $x(s) < y(s)$ and to
+$\mathrm{false}$ otherwise is polynomial-time computable, with respect to the canonical bitstring
+encodings of bit strings and Booleans.
+
+Source: derived here. -/
+public theorem PolySigned.lt {x y : List Bool → ℤ} (hx : PolySigned x) (hy : PolySigned y) :
+    IsPolyTime fun s => decide (x s < y s) := by
+  obtain ⟨p, n, hp, hn, e⟩ := hx.sub hy
+  dsimp only at e
+  convert polyNatLt hp hn using 2 with s
+  rw [Bool.eq_iff_iff, decide_eq_true_iff, decide_eq_true_iff, ← sub_lt_zero, e s,
+    sub_lt_zero, Int.ofNat_lt]
+
+/-- **Non-strict order on polynomial-time difference-represented integer maps is polynomial-time.**
+If $x$ and $y$ are maps from bit strings to $\mathbb{Z}$ that each admit a polynomial-time
+difference representation, then the test sending a bit string $s$ to $\mathrm{true}$ when
+$x(s) \le y(s)$ and to $\mathrm{false}$ otherwise is polynomial-time computable, with respect to
+the canonical bitstring encodings of bit strings and Booleans.
+
+Source: derived here. -/
+public theorem PolySigned.le {x y : List Bool → ℤ} (hx : PolySigned x) (hy : PolySigned y) :
+    IsPolyTime fun s => decide (x s ≤ y s) := by
+  convert polyNotB (hy.lt hx) using 2 with s
+  rw [Bool.eq_iff_iff]
+  simp
+
+/-- **Signed integer decoded from a raw framed pair of binary naturals.** Write $uv$ for the
+concatenation of bit strings $u$ and $v$, and
+$\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for the
+self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. For a bit string $w$, let
+$\mathrm{first}(w)$ be the payload of the first self-delimiting frame of $w$ and
+$\mathrm{after}(w)$ the bits after that frame ($\mathrm{first}(\delta(p) r) = p$ and
+$\mathrm{after}(\delta(p) r) = r$; when $w$ has no complete first frame, $\mathrm{first}(w)$ holds
+the payload bits read before $w$ ends and $\mathrm{after}(w)$ is empty). Write $\mathrm{val}(p)$
+for the natural number assigned to $p$ by the binary decoding of natural numbers (canonical or
+not). Then the signed integer decoded from $w$ is
+$\mathrm{val}(\mathrm{first}(w)) - \mathrm{val}(\mathrm{after}(w)) \in \mathbb{Z}$.
+
+Source: derived here. -/
+@[expose] public def rawInt (w : List Bool) : ℤ :=
+  (decodeNat (firstFrame w) : ℤ) - decodeNat (afterFrame w)
+
+/-- **Decoding a pair of natural numbers gives its integer difference.** Let $\mathrm{first}(w)$
+be the payload of the first self-delimiting frame of $w$, $\mathrm{after}(w)$ the bits following
+that frame, and $\mathrm{val}$ the binary decoding of natural numbers. If a bit string $w$ decodes
+under the canonical pair encoding of $\mathbb{N} \times \mathbb{N}$ to $(a, b)$, then
+$\mathrm{val}(\mathrm{first}(w)) - \mathrm{val}(\mathrm{after}(w)) = a - b \in \mathbb{Z}$.
+
+Source: derived here. -/
+public theorem rawInt_decode {w : List Bool} {p : ℕ × ℕ} (h : bitDecode w = some p) :
+    rawInt w = (p.1 : ℤ) - p.2 := by
+  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
+  change some (decodeNat (firstFrame w)) = some p.1 at h₁
+  change some (decodeNat (afterFrame w)) = some p.2 at h₂
+  rw [rawInt, Option.some.inj h₁, Option.some.inj h₂]
+
+/-- **Signed integer from a polynomial-time bit-string map admits a polynomial-time difference
+representation.** Let $\mathrm{first}(w)$ be the payload of the first self-delimiting frame of $w$,
+$\mathrm{after}(w)$ the bits following that frame, and $\mathrm{val}$ the binary decoding of
+natural numbers. If $f$ is a polynomial-time computable map from bit strings to bit strings, then
+the map $s \mapsto \mathrm{val}(\mathrm{first}(f(s))) - \mathrm{val}(\mathrm{after}(f(s))) \in
+\mathbb{Z}$ admits a polynomial-time difference representation, with respect to the canonical
+bitstring encoding of bit strings.
+
+Source: derived here. -/
+public theorem PolySigned.ofRawInt {f : List Bool → List Bool} (hf : IsPolyTime f) :
+    PolySigned fun s => rawInt (f s) :=
+  ⟨_, _, hf.comp polyFirstFrame, hf.comp polyAfterFrame, fun _ => rfl⟩
 
 end Cslib.Complexity.PolynomialEncoding.FrameLoop

@@ -125,7 +125,7 @@ Functions*, INTEGERS 25 (2025), Article A73, Proposition 3 (`integers-2025-A73-p
 public theorem isMeteredParkingFunction_iff_of_le {m n t : ℕ} (ht : m - 1 ≤ t)
     (hmn : m ≤ n) (f : Fin m → Fin n) :
     IsMeteredParkingFunction t f ↔ IsPartialParkingFunction m n f := by
-  rw [← linSuccess_iff_isPartialParkingFunction m n f hmn]
+  rw [← linSuccess_iff_isPartialParkingFunction m n f]
   have h := (isMeteredParkingFunction_iff_of_le.prefix_agrees ht f m le_rfl).2
   simp only [List.take_of_length_le (by simp : (List.ofFn fun i => (f i : ℕ)).length ≤ m)] at h
   unfold IsMeteredParkingFunction LinSuccess

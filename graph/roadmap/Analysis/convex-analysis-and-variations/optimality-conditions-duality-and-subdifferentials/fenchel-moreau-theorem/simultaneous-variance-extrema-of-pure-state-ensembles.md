@@ -30,9 +30,17 @@ Only the common finite-dimensional domain condition $E\subset D(A)\cap D(B)$ is 
 
 ## Proof depends on
 
-- [Frame operator](../../../hilbert-spaces/frames-in-hilbert-spaces/frame-operator.md): Parseval frames on $E$, which correspond to ensembles.
-- [Spectral theorem for normal matrices](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): eigenbases of $R$ and $Y_A$, and a common eigenbasis of commuting $Y_A,Y_B$.
-- [Toeplitz–Hausdorff theorem](../../../operator-theory/spectral-theory/numerical-range-and-numerical-radius/toeplitz-hausdorff.md): a basis in which two traceless Hermitian matrices both have zero diagonal.
+- [Pure-state ensembles of a finite-rank density operator correspond to Parseval frames of its range](../../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/pure-state-ensembles-of-a-finite-rank-density-operator-and-parseval-frames.md): ensembles of $\rho$ correspond to Parseval frames of $E$ through $v_i=\sqrt{p_i}R^{-1/2}\psi_i$, and every ensemble has at least $r$ members.
+- [The equation RY + YR = 2X with R positive definite has a unique solution, and it is Hermitian](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/sylvester-and-lyapunov-matrix-equations/unique-hermitian-solution-of-ry-plus-yr-for-positive-definite-r.md): $Y_A$ is well defined and Hermitian.
+- [Ensemble-average variance of a finite-rank state against its two extremes](ensemble-average-variance-against-its-two-extremes.md): the two identities, the bounds $L_A\le V_A\le U_A$ and the equality cases.
+- [Simultaneous diagonalization theorem](../../../../QuantumInformation/not-yet-classified/part-01/commute-iff-exists-orthonormal-basis-for.md): commuting Hermitian $Y_A,Y_B$ have a common orthonormal eigenbasis, and conversely.
+- Two traceless Hermitian complex matrices of the same size are both made zero on the diagonal by one unitary (the library declaration `Matrix.exists_unitary_simultaneously_hollow`).
+- [Every unitary of a finite-dimensional complex inner product space is joined to the identity by a continuous path of unitaries](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/unitaries-in-finite-dimension-are-joined-to-the-identity-by-unitary-paths.md): a continuous path from a minimizing to a maximizing orthonormal basis.
+- [Linear maps on finite-dimensional spaces are continuous](../../../../Topology/topological-modules/linear-maps-on-finite-dimensional-spaces-are-continuous.md): along the path, $t\mapsto(A|_E)R^{1/2}u_k(t)$ and $t\mapsto Ru_k(t)$ are continuous.
+- [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): norms and, through polarization, inner products are continuous.
+- [Polarization identity for a real or complex inner product](../../../hilbert-spaces/inner-product-spaces-and-their-completions/complex-polarization-of-the-norm.md): inner products as combinations of norms.
+- [Continuity of division-ring operations](../../../../Topology/topological-rings-fields/topological-division-rings/continuity-of-division-ring-operations.md): the quotients $a_k(t)=\langle u_k(t),X_Au_k(t)\rangle/p_k(t)$ are continuous since $p_k(t)>0$.
+- [Spectral theorem for Hermitian matrices](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-hermitian-matrices.md): an orthonormal eigenbasis of the Hermitian $Y_A$, which minimizes $V_A$.
 - [Intermediate value theorem](../../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): every value between the two endpoints is attained.
 
 ## Related topics
@@ -41,18 +49,14 @@ Only the common finite-dimensional domain condition $E\subset D(A)\cap D(B)$ is 
 
 ## Expansion
 
-A good expansion links:
-
-- the correspondence $v_i=\sqrt{p_i}\,R^{-1/2}\psi_i$ between the ensembles of $\rho$ and the Parseval frames of $E$, for finite and countable families;
-- the frame identities $\sum_i\|Kv_i\|^2=\|K\|_{\rm HS}^2$ and $\sum_i\langle v_i,Hv_i\rangle=\operatorname{tr}H$ for a Parseval frame $(v_i)$ of $E$;
-- the unique Hermitian solution of $RY+YR=2X$ for positive definite $R$ and Hermitian $X$;
-- the identities $V_A-L_A=\sum_i\|R^{1/2}(Y_A-a_iI)v_i\|^2$ and $U_A-V_A=\sum_ip_i(a_i-m_A)^2$, where $a_i=\langle\psi_i,A\psi_i\rangle$;
-- a common orthonormal eigenbasis for commuting Hermitian matrices (Teschl, Problem 4.5, printed p. 138, poses the general case as an exercise);
-- an orthonormal basis in which two traceless Hermitian matrices both have zero diagonal;
-- a continuous path of unitaries joining the identity to a given unitary.
+- Link a page for the quantitative obstruction $(V_A-L_A)+(V_B-L_B)\ge\lambda_{\min}(R)\|[Y_A,Y_B]\|_{\rm HS}^2/(\Delta_A^2+\Delta_B^2)$ for every ensemble.
+- Link a page for an example of three observables without a common maximizing ensemble, and check the two- and three-observable maximum statements against G. Tóth and F. Fröwis, Phys. Rev. Research 4 (2022), 013075, §VII, (122), (124)–(126), p. 11 of arXiv:2109.06893v5.
+- Check the expectation and pure-state variance against [Gerald Teschl, *Mathematical Methods in Quantum Mechanics* (§2.1, (2.5)–(2.6), p. 64)][teschl2014mathematical], and the basis-independent trace against §6.3, Lemma 6.15, (6.28), pp. 167–168.
 
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=76), AMS Graduate Studies in Mathematics 157 (2014), §2.1, (2.5)–(2.6), printed p. 64, for expectations and pure-state variance; §6.3, Lemma 6.15, (6.28), printed pp. 167–168, for the basis-independent trace.
 
 G. Tóth and D. Petz, *Extremal properties of the variance and the quantum Fisher information*, Phys. Rev. A 87 (2013), 032324, Theorem 1, (5), and its proof in §II (arXiv:1109.2831v5), give attainment of the one-observable maximum. G. Tóth and F. Fröwis, *Uncertainty relations with the variance and the quantum Fisher information based on convex decompositions of density matrices*, Phys. Rev. Research 4 (2022), 013075, §III, (16), (18), (20), p. 3 of arXiv:2109.06893v5, give the finite-dimensional one-observable endpoints; §VII, (122), (124)–(126), p. 11, gives a common maximizing ensemble for two observables and shows this need not exist for three. The exactly rank-sized realisation of intermediate values and of a common maximum, commutation test for common minima, quantitative obstruction, and finite-rank extension to arbitrary Hilbert space with the indicated unbounded observables and countable ensembles are derived here.
+
+[teschl2014mathematical]: https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=76

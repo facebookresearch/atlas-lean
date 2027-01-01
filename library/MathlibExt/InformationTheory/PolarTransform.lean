@@ -65,29 +65,6 @@ private theorem prodJoint_snd (p : PMF α) (q : PMF β) :
   simp only [prodJoint, PMF.map_bind, PMF.map_comp, Function.comp_def, PMF.bind_const]
   exact PMF.map_id q
 
-private theorem map_prodJoint (p : PMF α) (q : PMF β) (f : α → γ) (g : β → δ) :
-    (prodJoint p q).map (Prod.map f g) = prodJoint (p.map f) (q.map g) := by
-  simp [prodJoint, PMF.map_bind, PMF.bind_map, PMF.map_comp, Function.comp_def, Prod.map]
-
-private theorem sum_toReal_pmf [Fintype α] (p : PMF α) : ∑ a, (p a).toReal = 1 := by
-  have h : ∑ a : α, p a = 1 := by simpa only [tsum_fintype] using p.tsum_coe
-  rw [← ENNReal.toReal_sum (fun a _ ↦ PMF.apply_ne_top p a), h, ENNReal.toReal_one]
-
-private theorem shannonEntropy_prodJoint [Fintype α] [Fintype β]
-    (p : PMF α) (q : PMF β) :
-    shannonEntropy (prodJoint p q) = shannonEntropy p + shannonEntropy q := by
-  unfold shannonEntropy
-  rw [← add_div]
-  congr 1
-  simp only [Fintype.sum_prod_type, prodJoint_apply, ENNReal.toReal_mul, Real.negMulLog_mul]
-  have inner (x : α) :
-      (∑ y, ((q y).toReal * Real.negMulLog (p x).toReal +
-        (p x).toReal * Real.negMulLog (q y).toReal)) =
-      Real.negMulLog (p x).toReal + (p x).toReal * (∑ y, Real.negMulLog (q y).toReal) := by
-    rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum, sum_toReal_pmf, one_mul]
-  simp_rw [inner]
-  rw [Finset.sum_add_distrib, ← Finset.sum_mul, sum_toReal_pmf, one_mul]
-
 local notation "fairBit" => PMF.uniformFintype Bool
 
 private theorem fairBit_apply (b : Bool) : fairBit b = (2 : ℝ≥0∞)⁻¹ := by

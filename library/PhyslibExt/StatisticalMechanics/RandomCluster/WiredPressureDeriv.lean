@@ -279,10 +279,12 @@ variable {d : ℕ}
 ## C. Box density-collapse hypothesis
 -/
 
-/-- Average wired density collapse: for every edge `e'` of `Λ_N` and every `t`, the average wired
-edge density of `Λ_n` converges to the wired infinite-volume density of `e'`. -/
+/-- Wired density collapse at `q = 2`: for every nearest-neighbour edge `e'` of `Λ_N` and every
+real `t`, the average edge density on `Λ_n` with its vertex boundary wired converges as `n → ∞`
+to the wired infinite-volume density of `e'` at `p = exp t / (1 + exp t)`. If `Λ_N` has no edges,
+the condition is vacuous. -/
 def wpd_AvgWiredDensityCollapse (N : ℕ) : Prop :=
-  ∀ (e' : Sym2 (boxVerts d N)) (t : ℝ),
+  ∀ e' ∈ (boxGraph d N).edgeFinset, ∀ t : ℝ,
     Tendsto (fun n => wpd_avgWiredDensity (boxGraph d n) (boxBoundary d n) 2 t) atTop
       (𝓝 (wiredEdgeDensity d 2 (edgeIncl d N e') (fsc_logistic t)))
 

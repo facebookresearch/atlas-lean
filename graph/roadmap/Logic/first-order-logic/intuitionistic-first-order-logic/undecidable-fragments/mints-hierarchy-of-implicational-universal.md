@@ -27,7 +27,7 @@ None. This is a definition.
 
 ## Related topics
 
-- [Undecidability of intuitionistic provability for $\Delta_2$ formulas](intuitionistic-provability-of-delta-2-formulas.md) is a theorem about a class defined here, not part of the definition.
+- [Undecidability of intuitionistic provability for $\Delta_2$ formulas](provability-of-delta-2-formulas-is-undecidable.md) is a theorem about a class defined here, not part of the definition.
 
 ## Sources
 

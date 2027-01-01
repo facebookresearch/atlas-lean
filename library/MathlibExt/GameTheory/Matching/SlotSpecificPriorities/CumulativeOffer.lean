@@ -49,9 +49,9 @@ open Finset MathlibExt.Order
 /- A proposal order: a rule that, given the proposals made so far and the set of agents that may
 propose, picks one of these agents. -/
 structure ProposalOrder (I X : Type*) where
-  -- The agent picked.
+  /-- The agent picked. -/
   select : List X → (E : Finset I) → E.Nonempty → I
-  -- The agent picked may propose.
+  /-- The agent picked may propose. -/
   select_mem : ∀ h E (hne : E.Nonempty), select h E hne ∈ E
 
 variable {I B X : Type*} [Fintype X] [DecidableEq X] [DecidableEq I] [DecidableEq B]

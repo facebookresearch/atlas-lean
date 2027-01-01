@@ -229,7 +229,16 @@ Source: J. Stevenson, V. Terauds and J. Sumner, "Rearrangement Events on Circula
 abbrev RearrangementAction (n : ℕ) :=
   DoubleCoset.Quotient (dihedral n : Set (hyperoctahedral n)) (dihedral n)
 
--- The action `𝒟ₙ α 𝒟ₙ` of `α`.
+/-- **Rearrangement action of a signed permutation.** For a signed permutation $\alpha$ in the
+hyperoctahedral group $H_n$, its rearrangement action is the double coset
+$\mathcal D_n \alpha \mathcal D_n$ of $\alpha$ by the dihedral subgroup $\mathcal D_n$ on both
+sides.
+
+Source: as defined on the repository page `rearrangement-action.md` in the folder
+`rearrangement-actions-on-circular-genomes/` of
+`graph/roadmap/Biology/bioinformatics/genome-rearrangements/`, which credits J. Stevenson,
+V. Terauds and J. Sumner, "Rearrangement Events on Circular Genomes", *Bull. Math. Biol.* 85
+(2023), 107 (Section 2.2), and gives no full reference for it (not read; unverified). -/
 abbrev actionOf (α : hyperoctahedral n) : RearrangementAction n :=
   DoubleCoset.mk (dihedral n) (dihedral n) α
 
@@ -952,11 +961,6 @@ private lemma card_parts_add (n : ℕ) :
       rw [p6, o6, sq]
       omega
 
--- The number of actions with three cuts.
-lemma card_cutCount_eq_three :
-    Nat.card {a : RearrangementAction n // a.cutCount = 3} = n ^ 2 / 3 - n / 2 := by
-  rw [card_cutCount_eq_three_aux, ← card_parts_add n, Nat.add_sub_cancel]
-
 /-! ### The symmetrizer of the dihedral subgroup -/
 
 /-- **Symmetrizer of the dihedral subgroup of a circular genome.** The element
@@ -1080,7 +1084,8 @@ theorem distinct_inversion_transposition_actions :
     Nat.card {a : RearrangementAction n // a.cutCount = 3} = n ^ 2 / 3 - n / 2 := by
   have hk := number_of_kCut_rearrangements (n := n)
   refine ⟨symmetrizer_mul_mul_eq_iff, fun α β h => ?_, cutCount_actionOf, fun α => hk.2.2.2.2.1 α,
-    fun α => hk.2.2.2.2.2.1 α, card_cutCount_eq_two, ?_, card_cutCount_eq_three⟩
+    fun α => hk.2.2.2.2.2.1 α, card_cutCount_eq_two, ?_,
+    by rw [card_cutCount_eq_three_aux, ← card_parts_add n, Nat.add_sub_cancel]⟩
   · obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ :=
       DoubleCoset.eq.1 ((symmetrizer_mul_mul_eq_iff α β).1 h)
     exact cuts_mul_mul hd₁ hd₂

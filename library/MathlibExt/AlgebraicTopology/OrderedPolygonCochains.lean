@@ -62,7 +62,7 @@ variable {V E T : Type} (R : Type) [AddCommGroup R]
   u (s t 2) * v (s t 0)
 
 -- Descend the cochain cup itself using its proven coordinate formula.
-@[expose] def descend {A B C : Type*} [AddCommGroup A] (N : AddSubgroup A)
+@[expose] def descend {A B C : Type*} [AddGroup A] (N : AddSubgroup A)
     (pair : A → A → B) (coord : B → C) (inj : Function.Injective coord)
     (formula : (A ⧸ N) → (A ⧸ N) → C)
     (eqn : ∀ u v, coord (pair u v) = formula (QuotientAddGroup.mk u) (QuotientAddGroup.mk v))

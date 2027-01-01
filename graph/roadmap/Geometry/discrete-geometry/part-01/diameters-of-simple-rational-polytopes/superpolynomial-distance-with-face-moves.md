@@ -9,6 +9,8 @@ Santos, who lets "$H(n,d)$ denote the maximum possible diameter of the graph of 
 ## Depends on
 
 - [Simplex algorithm and the polytope model](../../../convex-geometry/linear-and-integer-optimization/linear-programming/simplex-algorithm.md)
+- [Face-move graph](face-move-graph.md), whose shortest walks define the distances.
+- [Normalized objective gap between polytope vertices](normalized-objective-gap-between-polytope-vertices.md).
 - Bridge the finite rational half-space and finite convex-hull models; incidence of faces and distance in the graph with permitted moves.
 
 ## Proof depends on
@@ -16,13 +18,15 @@ Santos, who lets "$H(n,d)$ denote the maximum possible diameter of the graph of 
 A plan for a statement that no refereed source proves.
 
 - [Comparing face-move and ordinary graph distances](face-move-distance-comparison.md)
-- Analyze face moves in the constructed family and lower-bound the distance uniformly for all pairs with the normalized objective gap.
+- Analyze face moves in the constructed family and lower-bound the distance uniformly for all pairs with the normalized objective gap. Each value of the objective strictly between its values at the two endpoints of a walk is taken on a segment that joins two successive vertices of the walk, by linear interpolation. Estimate how many moves the crossings of such objective levels require, and show that the estimate survives the passage to bounded simple rational polytopes with exactly $n$ facets.
 
 ## Expansion
 
 A plan for a statement that no refereed source proves.
 
 The two formulations select the same kind of family and share the objective-gap clause. Endpoints have normalized gap one, so that clause implies the extremal distance bound; on the eventually connected graph, diameter is at least this distance. Thus the endpoint and diameter variants share one page.
+
+The gap condition restricts only the two endpoints of a walk, not its intermediate vertices. Neither the definition of the face-move graph nor the comparison with ordinary graph distances supplies a family with this property.
 
 ## Sources
 

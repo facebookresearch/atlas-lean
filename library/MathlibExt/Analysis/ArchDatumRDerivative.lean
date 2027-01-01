@@ -101,7 +101,7 @@ private theorem continuousOn_Gamma_ofReal {A B : ℝ} (hA : 0 < A) :
 
 private theorem re_add_natCast (s : ℂ) (j : ℕ) : (s + j).re = s.re + j := by simp
 
-private theorem norm_ofReal_add_natCast {x : ℝ} (hx : 0 < x) (j : ℕ) : ‖(x : ℂ) + j‖ = x + j := by
+private theorem norm_ofReal_add_natCast {x : ℝ} (hx : 0 ≤ x) (j : ℕ) : ‖(x : ℂ) + j‖ = x + j := by
   have e : ((x : ℂ) + (j : ℂ)) = ((x + j : ℝ) : ℂ) := by push_cast; ring
   have h0 : (0 : ℝ) ≤ x + j := by positivity
   rw [e, Complex.norm_of_nonneg h0]
@@ -160,7 +160,7 @@ private theorem norm_GammaSeq_le_of_re_pos {s : ℂ} (hs : 0 < s.re) {n : ℕ} (
   · refine Finset.prod_pos fun j _ => norm_pos_of_re_pos ?_
     rw [re_add_natCast, Complex.ofReal_re]; positivity
   · refine Finset.prod_le_prod₀ (fun j _ => norm_nonneg _) fun j _ => ?_
-    rw [norm_ofReal_add_natCast hs j, ← re_add_natCast]
+    rw [norm_ofReal_add_natCast hs.le j, ← re_add_natCast]
     exact Complex.re_le_norm _
 
 private theorem norm_Gamma_le_norm_Gamma_re {s : ℂ} (hs : 0 < s.re) : ‖Gamma s‖ ≤ ‖Gamma
@@ -177,14 +177,25 @@ private theorem exists_norm_Gamma_le_of_strip {A : ℝ} (B : ℝ) (hA : 0 < A) :
   exact ⟨K, fun s h1 h2 =>
     (norm_Gamma_le_norm_Gamma_re (hA.trans_le h1)).trans (hK s.re ⟨h1, h2⟩)⟩
 
-private theorem factor_le {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (y : ℝ) :
+private theorem factor_le {a b : ℝ} (hab : a ≤ b) (y : ℝ) :
     a * Real.sqrt (b ^ 2 + y ^ 2) ≤ Real.sqrt (a ^ 2 + y ^ 2) * b := by
-  have hb : 0 < b := ha.trans_le hab
   have h1 : (0 : ℝ) ≤ b ^ 2 + y ^ 2 := by positivity
   have h2 : (0 : ℝ) ≤ a ^ 2 + y ^ 2 := by positivity
-  refine (pow_le_pow_iff_left₀ (by positivity) (by positivity) two_ne_zero).1 ?_
-  rw [mul_pow, mul_pow, Real.sq_sqrt h1, Real.sq_sqrt h2]
-  nlinarith [mul_nonneg (sub_nonneg.2 (mul_le_mul hab hab ha.le hb.le)) (sq_nonneg y)]
+  rcases le_or_gt 0 a with ha | ha
+  · have hb : 0 ≤ b := ha.trans hab
+    refine (pow_le_pow_iff_left₀ (by positivity) (by positivity) two_ne_zero).1 ?_
+    rw [mul_pow, mul_pow, Real.sq_sqrt h1, Real.sq_sqrt h2]
+    nlinarith [mul_nonneg (sub_nonneg.2 (mul_le_mul hab hab ha hb)) (sq_nonneg y)]
+  · rcases le_or_gt 0 b with hb | hb
+    · nlinarith [Real.sqrt_nonneg (b ^ 2 + y ^ 2),
+        mul_nonneg (Real.sqrt_nonneg (a ^ 2 + y ^ 2)) hb]
+    · have key : (-b) * Real.sqrt (a ^ 2 + y ^ 2) ≤ (-a) * Real.sqrt (b ^ 2 + y ^ 2) := by
+        refine (pow_le_pow_iff_left₀ (mul_nonneg (by linarith) (Real.sqrt_nonneg _))
+          (mul_nonneg (by linarith) (Real.sqrt_nonneg _)) two_ne_zero).1 ?_
+        rw [mul_pow, mul_pow, Real.sq_sqrt h1, Real.sq_sqrt h2]
+        nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 hab) (by linarith : (0 : ℝ) ≤ -(a + b)))
+          (sq_nonneg y)]
+      linarith
 
 private theorem norm_GammaSeq_mul_le {x₁ x₂ : ℝ} (hx₁ : 0 < x₁) (hx : x₁ ≤ x₂) (y : ℝ) {n : ℕ}
     (hn : 0 < n) :
@@ -198,13 +209,13 @@ private theorem norm_GammaSeq_mul_le {x₁ x₂ : ℝ} (hx₁ : 0 < x₁) (hx : 
   rw [div_mul_div_comm, div_mul_div_comm]
   refine div_le_div_of_nonneg_left (by positivity) ?_ ?_
   · refine mul_pos (Finset.prod_pos fun j _ => ?_) (Finset.prod_pos fun j _ => ?_)
-    · rw [norm_ofReal_add_natCast hx₁ j]; positivity
+    · rw [norm_ofReal_add_natCast hx₁.le j]; positivity
     · rw [norm_ofReal_add_mul_I_add_natCast]; positivity
   · rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
     refine Finset.prod_le_prod₀ (fun j _ => by positivity) fun j _ => ?_
-    rw [norm_ofReal_add_natCast hx₁ j, norm_ofReal_add_natCast hx₂ j,
+    rw [norm_ofReal_add_natCast hx₁.le j, norm_ofReal_add_natCast hx₂.le j,
       norm_ofReal_add_mul_I_add_natCast, norm_ofReal_add_mul_I_add_natCast]
-    exact factor_le (by positivity) (by linarith) y
+    exact factor_le (by linarith) y
 
 private theorem norm_Gamma_mul_le {x₁ x₂ : ℝ} (hx₁ : 0 < x₁) (hx : x₁ ≤ x₂) (y : ℝ) :
     ‖Gamma (x₁ + y * I)‖ * ‖Gamma (x₂ : ℂ)‖ ≤ ‖Gamma (x₁ : ℂ)‖ * ‖Gamma (x₂ + y * I)‖ := by
@@ -423,14 +434,14 @@ private theorem one_add_abs_im_le {a : ℝ} {s : ℂ} (hs : a ≤ s.re) :
   rw [h3] at h2
   linarith [one_le_re_add hs]
 
-private theorem norm_add_le_mul {a b : ℝ} (hab : a < b) {s : ℂ} (hs : a ≤ s.re) (hs' : s.re ≤ b) :
+private theorem norm_add_le_mul {a b : ℝ} {s : ℂ} (hs : a ≤ s.re) (hs' : s.re ≤ b) :
     ‖s + ((1 - a : ℝ) : ℂ)‖ ≤ (b + 1 - a) * (1 + |s.im|) := by
   have h1 := Complex.norm_le_abs_re_add_abs_im (s + ((1 - a : ℝ) : ℂ))
   have h3 : (s + ((1 - a : ℝ) : ℂ)).im = s.im := by simp
   have h4 : (s + ((1 - a : ℝ) : ℂ)).re = s.re + (1 - a) := by
     rw [Complex.add_re, Complex.ofReal_re]
   rw [h3, h4, abs_of_pos (by linarith)] at h1
-  nlinarith [abs_nonneg s.im, mul_nonneg (sub_pos.2 hab).le (abs_nonneg s.im)]
+  nlinarith [abs_nonneg s.im, mul_nonneg (sub_nonneg.2 (hs.trans hs')) (abs_nonneg s.im)]
 
 private theorem norm_pow_add_pos {a : ℝ} {s : ℂ} (hs : a ≤ s.re) (N : ℕ) :
     0 < ‖(s + ((1 - a : ℝ) : ℂ)) ^ N‖ := by
@@ -448,11 +459,11 @@ private theorem one_add_abs_im_pow_le {a : ℝ} {s : ℂ} (hs : a ≤ s.re) (N :
   rw [norm_pow, ← mul_pow]
   exact pow_le_pow_left₀ (by positivity) (one_add_abs_im_le hs) N
 
-private theorem norm_pow_add_le {a b : ℝ} (hab : a < b) {s : ℂ} (hs : a ≤ s.re) (hs' : s.re ≤ b)
+private theorem norm_pow_add_le {a b : ℝ} {s : ℂ} (hs : a ≤ s.re) (hs' : s.re ≤ b)
     (N : ℕ) :
     ‖(s + ((1 - a : ℝ) : ℂ)) ^ N‖ ≤ ((b + 1 - a) * (1 + |s.im|)) ^ N := by
   rw [norm_pow]
-  exact pow_le_pow_left₀ (norm_nonneg _) (norm_add_le_mul hab hs hs') N
+  exact pow_le_pow_left₀ (norm_nonneg _) (norm_add_le_mul hs hs') N
 
 private theorem mul_le_div_mul_exp {κ : ℝ} (hκ : 0 < κ) (D : ℝ) {u : ℝ} (hu : 0 ≤ u) :
     D * u ≤ max D 0 / κ * Real.exp (κ * u) := by
@@ -464,12 +475,17 @@ private theorem mul_le_div_mul_exp {κ : ℝ} (hκ : 0 < κ) (D : ℝ) {u : ℝ}
     _ = max D 0 / κ * (κ * u) := h3
     _ ≤ max D 0 / κ * Real.exp (κ * u) := mul_le_mul_of_nonneg_left h1 h4
 
-private theorem strip_bound_of_edges (a b : ℝ) (hab : a < b) (N : ℕ) : ∃ c : ℝ, 0 < c ∧
+private theorem strip_bound_of_edges (a b : ℝ) (N : ℕ) : ∃ c : ℝ, 0 < c ∧
     ∀ (f : ℂ → ℂ) (M : ℝ), 0 ≤ M →
       DiffContOnCl ℂ f (Complex.re ⁻¹' Set.Ioo a b) →
       (∃ C D : ℝ, ∀ s : ℂ, a ≤ s.re → s.re ≤ b → ‖f s‖ ≤ C * Real.exp (D * |s.im|)) →
       (∀ s : ℂ, s.re = a ∨ s.re = b → ‖f s‖ ≤ M * (1 + |s.im|) ^ N) →
       ∀ s : ℂ, a ≤ s.re → s.re ≤ b → ‖f s‖ ≤ c * M * (1 + |s.im|) ^ N := by
+  -- For `b ≤ a` the strip is at most the line `re = a`, where the edge bound applies with `c = 1`.
+  rcases le_or_gt b a with hba | hab
+  · refine ⟨1, one_pos, fun f M _ _ _ hedge s hsa hsb => ?_⟩
+    rw [one_mul]
+    exact hedge s (Or.inl (le_antisymm (hsb.trans hba) hsa))
   have hba : 0 < b - a := sub_pos.2 hab
   have hb1 : 0 < b + 1 - a := by linarith
   refine ⟨2 ^ N * (b + 1 - a) ^ N, mul_pos (pow_pos two_pos N) (pow_pos hb1 N),
@@ -546,7 +562,7 @@ private theorem strip_bound_of_edges (a b : ℝ) (hab : a < b) (N : ℕ) : ∃ c
     rwa [norm_div, div_le_iff₀ hpos] at h
   calc ‖f s‖ ≤ 2 ^ N * M * ‖(s + ((1 - a : ℝ) : ℂ)) ^ N‖ := hPL'
     _ ≤ 2 ^ N * M * ((b + 1 - a) * (1 + |s.im|)) ^ N :=
-        mul_le_mul_of_nonneg_left (norm_pow_add_le hab hsa hsb N) (by positivity)
+        mul_le_mul_of_nonneg_left (norm_pow_add_le hsa hsb N) (by positivity)
     _ = 2 ^ N * (b + 1 - a) ^ N * M * (1 + |s.im|) ^ N := by rw [mul_pow]; ring
 
 end ArchWhittakerGrowth.Strip
@@ -1694,8 +1710,19 @@ private theorem leftLaws_datum {P : RealArchParam} (d : ArchDatumR P) : LeftLaws
 
 private theorem LeftLaws.reduce {P : RealArchParam} {G : Matrix (Fin 2) (Fin 2) ℝ → ℂ}
     (hG : LeftLaws P G) (x : ℝ)
-    {b : ℝ} (hb : b ≠ 0) (M : Matrix (Fin 2) (Fin 2) ℝ) :
+    {b : ℝ} (M : Matrix (Fin 2) (Fin 2) ℝ) :
     G (ArchR.unip x * (b • M)) = ArchR.psi x * (ArchR.centralChar P b * ((|b| : ℝ) : ℂ)) * G M := by
+  rcases eq_or_ne b 0 with rfl | hb
+  · -- The unipotent law at `x = 1 / 2`, where `psi (1 / 2) = -1`, gives `G 0 = -G 0`.
+    have hpsi : ArchR.psi (1 / 2) = -1 := by
+      unfold ArchR.psi
+      rw [show (2 * (Real.pi : ℂ) * I * ((1 / 2 : ℝ) : ℂ)) = Real.pi * I by push_cast; ring]
+      exact Complex.exp_pi_mul_I
+    have h0 : G 0 = 0 := by
+      have h := hG.unip (1 / 2) 0
+      rw [Matrix.mul_zero, hpsi] at h
+      linear_combination h / 2
+    simp [h0]
   rw [hG.unip, hG.central b M hb]
   ring
 
@@ -1705,7 +1732,7 @@ private theorem LeftLaws.diagOne_mul {P : RealArchParam} {G : Matrix (Fin 2) (Fi
     G (ArchR.diagOne y * g) = ArchR.psi (y * iwX g) *
       (ArchR.centralChar P (rowNorm g) * ((|rowNorm g| : ℝ) : ℂ)) * G
           (ArchR.diagOne (y * iwT g) * kPart g) := by
-  rw [diagOne_mul_iwasawa hg y, hG.reduce _ (rowNorm_pos hg).ne']
+  rw [diagOne_mul_iwasawa hg y, hG.reduce _]
 
 private theorem norm_psi (x : ℝ) : ‖ArchR.psi x‖ = 1 := by
   have h : (2 * (Real.pi : ℂ) * I * (x : ℂ)) = ((2 * Real.pi * x : ℝ) : ℂ) * I := by
@@ -1727,9 +1754,12 @@ private theorem norm_centralChar (P : RealArchParam) {z : ℝ} (hz : z ≠ 0) :
       · simp [sign_pos h]
   rw [h1, mul_one]
 
-private theorem norm_reduce_factor (P : RealArchParam) (x : ℝ) {b : ℝ} (hb : b ≠ 0) :
+private theorem norm_reduce_factor (P : RealArchParam) (x : ℝ) {b : ℝ} :
     ‖ArchR.psi x * (ArchR.centralChar P b * ((|b| : ℝ) : ℂ))‖ = |b| ^ P.centralExponent.re
         * |b| := by
+  -- Both sides vanish at `b = 0`.
+  rcases eq_or_ne b 0 with rfl | hb
+  · simp
   rw [norm_mul, norm_psi, one_mul, norm_mul, norm_centralChar P hb, Complex.norm_real,
       Real.norm_eq_abs, abs_abs]
 
@@ -1837,14 +1867,11 @@ private theorem leftMul_of_symm (n g : Matrix (Fin 2) (Fin 2) ℝ) : leftMul n
 
 private theorem derivW_unip_law {W : Matrix (Fin 2) (Fin 2) ℝ → ℂ}
     (hW : ∀ (x : ℝ) (g : Matrix (Fin 2) (Fin 2) ℝ),
-      W (ArchR.unip x * g) = ArchR.psi x * W g) (hWs : ContDiffOn ℝ (⊤ : ℕ∞)
-          (ArchR.asPi W) ArchR.glSet)
+      W (ArchR.unip x * g) = ArchR.psi x * W g)
     (X : Matrix (Fin 2) (Fin 2) ℝ) (x : ℝ) (g : Matrix (Fin 2) (Fin 2) ℝ) :
     derivW X W (ArchR.unip x * g) = ArchR.psi x * derivW X W g := by
   by_cases hg : g.det ≠ 0
   · have hng : (ArchR.unip x * g).det ≠ 0 := by rwa [Matrix.det_mul, det_unip, one_mul]
-    have hp : Matrix.of.symm g ∈ ArchR.glSet := of_symm_mem_glSet_iff.2 hg
-    have hnp : Matrix.of.symm (ArchR.unip x * g) ∈ ArchR.glSet := of_symm_mem_glSet_iff.2 hng
     have hlaw : ∀ q, ArchR.asPi W (leftMul (ArchR.unip x) q) = ArchR.psi x * ArchR.asPi W q := by
       intro q
       rw [leftMul_apply, asPi_of_symm, asPi_apply, hW]
@@ -1853,9 +1880,45 @@ private theorem derivW_unip_law {W : Matrix (Fin 2) (Fin 2) ℝ → ℂ}
     have hvec : leftMul (ArchR.unip x) (Matrix.of.symm (g * X)) = Matrix.of.symm
         (ArchR.unip x * g * X) := by
       rw [leftMul_of_symm, Matrix.mul_assoc]
+    have hu : ArchR.unip x * ArchR.unip (-x) = 1 := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [ArchR.unip, Matrix.mul_apply, Fin.sum_univ_two]
+    have hu' : ArchR.unip (-x) * ArchR.unip x = 1 := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [ArchR.unip, Matrix.mul_apply, Fin.sum_univ_two]
+    have hinv : ∀ q, leftMul (ArchR.unip x) (leftMul (ArchR.unip (-x)) q) = q := by
+      intro q
+      rw [leftMul_apply, leftMul_apply, Equiv.apply_symm_apply, ← Matrix.mul_assoc, hu,
+        Matrix.one_mul]
+      rfl
+    have hinv' : ∀ q, leftMul (ArchR.unip (-x)) (leftMul (ArchR.unip x) q) = q := by
+      intro q
+      rw [leftMul_apply, leftMul_apply, Equiv.apply_symm_apply, ← Matrix.mul_assoc, hu',
+        Matrix.one_mul]
+      rfl
+    -- No smoothness is needed: `F ∘ L = c • F` with `L` invertible and `c ≠ 0`, so `F` is
+    -- differentiable at `p` exactly when it is at `L p`, and otherwise both derivatives vanish.
+    have htr : ∀ {F : (Fin 2 → Fin 2 → ℝ) → ℂ}
+        {L Li : (Fin 2 → Fin 2 → ℝ) →L[ℝ] (Fin 2 → Fin 2 → ℝ)}, (∀ q, L (Li q) = q) →
+        (∀ q, Li (L q) = q) → ∀ {c : ℂ}, c ≠ 0 → (∀ q, F (L q) = c * F q) →
+        ∀ p v, fderiv ℝ F (L p) (L v) = c * fderiv ℝ F p v := by
+      intro F L Li hLi hLi' c hc h p v
+      by_cases hd : DifferentiableAt ℝ F p
+      · have hFL : DifferentiableAt ℝ F (L p) := by
+          have heq : F = fun q => c * F (Li q) := funext fun q => by rw [← h, hLi]
+          have hd' : DifferentiableAt ℝ F (Li (L p)) := by rw [hLi']; exact hd
+          rw [heq]
+          exact (hd'.comp (L p) Li.differentiableAt).const_mul c
+        exact fderiv_transport h hd hFL v
+      · have hFL : ¬ DifferentiableAt ℝ F (L p) := fun hFL => hd (by
+          have heq : F = fun q => c⁻¹ * F (L q) := funext fun q => by
+            rw [h, ← mul_assoc, inv_mul_cancel₀ hc, one_mul]
+          rw [heq]
+          exact (hFL.comp p L.differentiableAt).const_mul _)
+        rw [fderiv_zero_of_not_differentiableAt hd, fderiv_zero_of_not_differentiableAt hFL]
+        simp
     rw [derivW_eq_fderiv X W hng, derivW_eq_fderiv X W hg, ← hpt, ← hvec]
-    exact fderiv_transport hlaw (differentiableAt_of_smooth hWs hp)
-      (by rw [hpt]; exact differentiableAt_of_smooth hWs hnp) _
+    exact htr hinv hinv' (Complex.exp_ne_zero _) hlaw _ _
   · rw [not_ne_iff] at hg
     have hng : (ArchR.unip x * g).det = 0 := by rw [Matrix.det_mul, det_unip, one_mul, hg]
     rw [derivW_of_det_eq_zero X W hg, derivW_of_det_eq_zero X W hng, mul_zero]
@@ -1863,15 +1926,17 @@ private theorem derivW_unip_law {W : Matrix (Fin 2) (Fin 2) ℝ → ℂ}
 private theorem derivW_central_law {P : RealArchParam} {W : Matrix (Fin 2) (Fin 2) ℝ → ℂ}
     (hW : ∀ (z : ℝ) (g : Matrix (Fin 2) (Fin 2) ℝ), z ≠ 0 →
       W (z • g) = ArchR.centralChar P z * ((|z| : ℝ) : ℂ) * W g)
-    (hWs : ContDiffOn ℝ (⊤ : ℕ∞) (ArchR.asPi W) ArchR.glSet)
-    (X : Matrix (Fin 2) (Fin 2) ℝ) (z : ℝ) (g : Matrix (Fin 2) (Fin 2) ℝ) (hz : z ≠ 0) :
+    (X : Matrix (Fin 2) (Fin 2) ℝ) (z : ℝ) (g : Matrix (Fin 2) (Fin 2) ℝ) :
     derivW X W (z • g) = ArchR.centralChar P z * ((|z| : ℝ) : ℂ) * derivW X W g := by
+  -- At `z = 0`, `det (0 • g) = 0` and `|0| = 0`, so both sides vanish.
+  rcases eq_or_ne z 0 with rfl | hz
+  · have h0 : ((0 : ℝ) • g).det = 0 := by simp
+    rw [derivW_of_det_eq_zero X W h0]
+    simp
   by_cases hg : g.det ≠ 0
   · have hzg : (z • g).det ≠ 0 := by
       rw [Matrix.det_smul, Fintype.card_fin]
       exact mul_ne_zero (pow_ne_zero _ hz) hg
-    have hp : Matrix.of.symm g ∈ ArchR.glSet := of_symm_mem_glSet_iff.2 hg
-    have hzp : Matrix.of.symm (z • g) ∈ ArchR.glSet := of_symm_mem_glSet_iff.2 hzg
     have hlaw : ∀ q, ArchR.asPi W (leftMul (z • (1 : Matrix (Fin 2) (Fin 2) ℝ)) q) =
         (ArchR.centralChar P z * ((|z| : ℝ) : ℂ)) * ArchR.asPi W q := by
       intro q
@@ -1882,18 +1947,55 @@ private theorem derivW_central_law {P : RealArchParam} {W : Matrix (Fin 2) (Fin 
     have hvec : leftMul (z • (1 : Matrix (Fin 2) (Fin 2) ℝ)) (Matrix.of.symm (g * X)) =
         Matrix.of.symm (z • g * X) := by
       rw [leftMul_of_symm, Matrix.smul_mul, Matrix.one_mul, Matrix.smul_mul]
+    have hinv : ∀ q, leftMul (z • (1 : Matrix (Fin 2) (Fin 2) ℝ))
+        (leftMul (z⁻¹ • (1 : Matrix (Fin 2) (Fin 2) ℝ)) q) = q := by
+      intro q
+      rw [leftMul_apply, leftMul_apply, Equiv.apply_symm_apply, Matrix.smul_mul, Matrix.one_mul,
+        Matrix.smul_mul, Matrix.one_mul, smul_smul, mul_inv_cancel₀ hz, one_smul]
+      rfl
+    have hinv' : ∀ q, leftMul (z⁻¹ • (1 : Matrix (Fin 2) (Fin 2) ℝ))
+        (leftMul (z • (1 : Matrix (Fin 2) (Fin 2) ℝ)) q) = q := by
+      intro q
+      rw [leftMul_apply, leftMul_apply, Equiv.apply_symm_apply, Matrix.smul_mul, Matrix.one_mul,
+        Matrix.smul_mul, Matrix.one_mul, smul_smul, inv_mul_cancel₀ hz, one_smul]
+      rfl
+    have hc : ArchR.centralChar P z * ((|z| : ℝ) : ℂ) ≠ 0 := by
+      refine mul_ne_zero ?_ (by exact_mod_cast abs_ne_zero.2 hz)
+      intro h0
+      have := norm_centralChar P hz
+      rw [h0, norm_zero] at this
+      exact (Real.rpow_pos_of_pos (abs_pos.2 hz) _).ne' this.symm
+    -- No smoothness is needed: `F ∘ L = c • F` with `L` invertible and `c ≠ 0`, so `F` is
+    -- differentiable at `p` exactly when it is at `L p`, and otherwise both derivatives vanish.
+    have htr : ∀ {F : (Fin 2 → Fin 2 → ℝ) → ℂ}
+        {L Li : (Fin 2 → Fin 2 → ℝ) →L[ℝ] (Fin 2 → Fin 2 → ℝ)}, (∀ q, L (Li q) = q) →
+        (∀ q, Li (L q) = q) → ∀ {c : ℂ}, c ≠ 0 → (∀ q, F (L q) = c * F q) →
+        ∀ p v, fderiv ℝ F (L p) (L v) = c * fderiv ℝ F p v := by
+      intro F L Li hLi hLi' c hc h p v
+      by_cases hd : DifferentiableAt ℝ F p
+      · have hFL : DifferentiableAt ℝ F (L p) := by
+          have heq : F = fun q => c * F (Li q) := funext fun q => by rw [← h, hLi]
+          have hd' : DifferentiableAt ℝ F (Li (L p)) := by rw [hLi']; exact hd
+          rw [heq]
+          exact (hd'.comp (L p) Li.differentiableAt).const_mul c
+        exact fderiv_transport h hd hFL v
+      · have hFL : ¬ DifferentiableAt ℝ F (L p) := fun hFL => hd (by
+          have heq : F = fun q => c⁻¹ * F (L q) := funext fun q => by
+            rw [h, ← mul_assoc, inv_mul_cancel₀ hc, one_mul]
+          rw [heq]
+          exact (hFL.comp p L.differentiableAt).const_mul _)
+        rw [fderiv_zero_of_not_differentiableAt hd, fderiv_zero_of_not_differentiableAt hFL]
+        simp
     rw [derivW_eq_fderiv X W hzg, derivW_eq_fderiv X W hg, ← hpt, ← hvec]
-    exact fderiv_transport hlaw (differentiableAt_of_smooth hWs hp)
-      (by rw [hpt]; exact differentiableAt_of_smooth hWs hzp) _
+    exact htr hinv hinv' hc hlaw _ _
   · rw [not_ne_iff] at hg
     have hzg : (z • g).det = 0 := by rw [Matrix.det_smul, hg, mul_zero]
     rw [derivW_of_det_eq_zero X W hg, derivW_of_det_eq_zero X W hzg, mul_zero]
 
 private theorem leftLaws_derivW {P : RealArchParam} {W : Matrix (Fin 2) (Fin 2) ℝ → ℂ}
-    (hL : LeftLaws P W)
-    (hWs : ContDiffOn ℝ (⊤ : ℕ∞) (ArchR.asPi W) ArchR.glSet) (X : Matrix (Fin 2) (Fin 2) ℝ) :
+    (hL : LeftLaws P W) (X : Matrix (Fin 2) (Fin 2) ℝ) :
     LeftLaws P (derivW X W) :=
-  ⟨derivW_unip_law hL.unip hWs X, fun z g hz => derivW_central_law hL.central hWs X z g hz⟩
+  ⟨derivW_unip_law hL.unip X, fun z g _ => derivW_central_law hL.central X z g⟩
 
 private theorem fderiv_asPi_apply_eq_derivW (W : Matrix (Fin 2) (Fin 2) ℝ → ℂ)
     {g : Matrix (Fin 2) (Fin 2) ℝ}
@@ -2002,11 +2104,15 @@ private theorem env_mono {σ σ' N N' y : ℝ} (hy : y ≠ 0) (hσ : σ ≤ σ')
 
 private theorem env_rescale {σ N τ₀ : ℝ} (hσ : 0 ≤ σ) (hN : 0 ≤ N) (h0 : 0 < τ₀) (h1 : τ₀ ≤ 1)
     {t : ℝ} (ht : τ₀ ≤ |t|)
-    {y : ℝ} (hy : y ≠ 0) : env σ N (y * t) ≤ τ₀ ^ (-(σ + N)) * env σ N y := by
+    {y : ℝ} : env σ N (y * t) ≤ τ₀ ^ (-(σ + N)) * env σ N y := by
+  have hc1 : 1 ≤ τ₀ ^ (-(σ + N)) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos h0 h1 (by linarith)
+  -- At `y = 0` both sides involve `env σ N 0 ≥ 0`, and `τ₀ ^ (-(σ + N)) ≥ 1`.
+  rcases eq_or_ne y 0 with rfl | hy
+  · rw [zero_mul]
+    nlinarith [env_nonneg σ N 0]
   have htpos : 0 < |t| := lt_of_lt_of_le h0 ht
   have hypos : 0 < |y| := abs_pos.2 hy
   have habs : |y * t| = |y| * |t| := abs_mul y t
-  have hc1 : 1 ≤ τ₀ ^ (-(σ + N)) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos h0 h1 (by linarith)
   have hcσ : τ₀ ^ (-σ) ≤ τ₀ ^ (-(σ + N)) := Real.rpow_le_rpow_of_exponent_ge h0 h1 (by linarith)
   have hcN : τ₀ ^ (-N) ≤ τ₀ ^ (-(σ + N)) := Real.rpow_le_rpow_of_exponent_ge h0 h1 (by linarith)
   have hsplit : τ₀ ^ (-(σ + N)) = τ₀ ^ (-σ) * τ₀ ^ (-N) := by
@@ -2295,8 +2401,7 @@ private theorem dirDeriv_zero (W : Matrix (Fin 2) (Fin 2) ℝ → ℂ) {g : Matr
   rw [dirDeriv_eq_derivW W hg X hy (by simp), defoDir_zero, defo_zero]
 
 private theorem norm_dirDeriv_le {P : RealArchParam} {W : Matrix (Fin 2) (Fin 2) ℝ → ℂ}
-    (hL : LeftLaws P W)
-    (hWs : ContDiffOn ℝ (⊤ : ℕ∞) (ArchR.asPi W) ArchR.glSet) {C₁ σ N : ℝ} (hC₁ : 0 ≤ C₁)
+    (hL : LeftLaws P W) {C₁ σ N : ℝ}
         (hσ : 0 ≤ σ) (hN : 0 ≤ N)
     (henv : ∀ (y : ℝ) (k : Matrix (Fin 2) (Fin 2) ℝ), ArchR.IsK k → y ≠ 0 →
       ‖iteratedFDerivWithin ℝ 1 (ArchR.asPi W) ArchR.glSet
@@ -2310,19 +2415,22 @@ private theorem norm_dirDeriv_le {P : RealArchParam} {W : Matrix (Fin 2) (Fin 2)
         (C₁ * τ₀ ^ (-(σ + N)) * (‖mulCoords ℝ‖ * max 1 τ₁ *
             ‖(Matrix.of.symm (defoDir X τ) : Fin 2 → Fin 2 → ℝ)‖)) *
         env σ (N - 1) y := by
+  -- `0 ≤ C₁`: evaluate the envelope bound at `y = 1`, `k = 1`, where `env σ N 1 = 1`.
+  have hC₁ : 0 ≤ C₁ := by
+    have h := henv 1 1 (by unfold ArchR.IsK; exact one_mem _) one_ne_zero
+    rw [show env σ N 1 = 1 by simp [env], mul_one] at h
+    exact (norm_nonneg _).trans h
   set gτ := defo g X τ with hgτ
   have hgτdet : gτ.det ≠ 0 := by rw [hgτ, det_defo]; exact mul_ne_zero hg h1
-  have hrn : rowNorm gτ ≠ 0 := (rowNorm_pos hgτdet).ne'
   have hK : ArchR.IsK (kPart gτ) := isK_kPart hgτdet
-  have hLd : LeftLaws P (derivW (defoDir X τ) W) := leftLaws_derivW hL hWs _
+  have hLd : LeftLaws P (derivW (defoDir X τ) W) := leftLaws_derivW hL _
   have hyT : y * iwT gτ ≠ 0 := mul_ne_zero hy (fun h => by
     rw [h, abs_zero] at hT; exact absurd hT (not_le.2 hτ₀))
   rw [dirDeriv_eq_derivW W hg X hy h1, ← hgτ, hLd.diagOne_mul hgτdet y, norm_mul,
-      norm_reduce_factor P _ hrn]
+      norm_reduce_factor P _]
   have horb := norm_derivW_orbit_le (defoDir X τ) W hK hyT
   have henv1 := henv (y * iwT gτ) (kPart gτ) hK hyT
   have hresc : env σ N (y * iwT gτ) ≤ τ₀ ^ (-(σ + N)) * env σ N y := env_rescale hσ hN hτ₀ hτ₀1 hT
-      hy
   have hmax : max 1 |y * iwT gτ| ≤ max 1 τ₁ * max 1 |y| := by
     rw [abs_mul]
     refine max_le ?_ ?_
@@ -2514,9 +2622,12 @@ private theorem abs_le_iff_mem_Icc {t₀ τ : ℝ} : |τ| ≤ t₀ ↔ τ ∈ Ic
 
 private theorem exists_iwT_bounds {g : Matrix (Fin 2) (Fin 2) ℝ} (hg : g.det ≠ 0)
     (X : Matrix (Fin 2) (Fin 2) ℝ) {t₀ : ℝ}
-    (ht₀ : 0 < t₀) (hdet : ∀ τ : ℝ, |τ| ≤ t₀ → (1 / 2 : ℝ) ≤ (1 + τ • X).det) :
+    (hdet : ∀ τ : ℝ, |τ| ≤ t₀ → (1 / 2 : ℝ) ≤ (1 + τ • X).det) :
     ∃ τlo τhi : ℝ, 0 < τlo ∧ τlo ≤ 1 ∧ ∀ τ : ℝ, |τ| ≤ t₀ → τlo ≤ |iwT (defo g X τ)| ∧ |iwT
         (defo g X τ)| ≤ τhi := by
+  -- For `t₀ < 0` the statement is vacuous.
+  rcases lt_or_ge t₀ 0 with ht | ht₀
+  · exact ⟨1, 0, one_pos, le_rfl, fun τ hτ => absurd ((abs_nonneg τ).trans hτ) (not_le.2 ht)⟩
   have hdetτ : ∀ τ ∈ Icc (-t₀) t₀, (defo g X τ).det ≠ 0 := fun τ hτ =>
     det_defo_ne_zero hg hdet (abs_le_iff_mem_Icc.2 hτ)
   have hcont : ContinuousOn (fun τ : ℝ => |iwT (defo g X τ)|) (Icc (-t₀) t₀) := by
@@ -2543,10 +2654,13 @@ private theorem exists_iwT_bounds {g : Matrix (Fin 2) (Fin 2) ℝ} (hg : g.det �
 
 private theorem exists_factor_bound (P : RealArchParam) {g : Matrix (Fin 2) (Fin 2) ℝ}
     (hg : g.det ≠ 0)
-    (X : Matrix (Fin 2) (Fin 2) ℝ) {t₀ : ℝ} (ht₀ : 0 < t₀)
+    (X : Matrix (Fin 2) (Fin 2) ℝ) {t₀ : ℝ}
         (hdet : ∀ τ : ℝ, |τ| ≤ t₀ → (1 / 2 : ℝ) ≤ (1 + τ • X).det) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ τ : ℝ, |τ| ≤ t₀ →
       |rowNorm (defo g X τ)| ^ P.centralExponent.re * |rowNorm (defo g X τ)| ≤ B := by
+  -- For `t₀ < 0` the statement is vacuous.
+  rcases lt_or_ge t₀ 0 with ht | ht₀
+  · exact ⟨0, le_rfl, fun τ hτ => absurd ((abs_nonneg τ).trans hτ) (not_le.2 ht)⟩
   have hdetτ : ∀ τ ∈ Icc (-t₀) t₀, (defo g X τ).det ≠ 0 := fun τ hτ =>
     det_defo_ne_zero hg hdet (abs_le_iff_mem_Icc.2 hτ)
   have hrn : Continuous fun τ : ℝ => |rowNorm (defo g X τ)| := by
@@ -2565,10 +2679,13 @@ private theorem exists_factor_bound (P : RealArchParam) {g : Matrix (Fin 2) (Fin
       le_max_right _ _,
     fun τ hτ => (hmax (abs_le_iff_mem_Icc.1 hτ)).trans (le_max_left _ _)⟩
 
-private theorem exists_dir_bound (X : Matrix (Fin 2) (Fin 2) ℝ) {t₀ : ℝ} (ht₀ : 0 < t₀)
+private theorem exists_dir_bound (X : Matrix (Fin 2) (Fin 2) ℝ) {t₀ : ℝ}
     (hdet : ∀ τ : ℝ, |τ| ≤ t₀ → (1 / 2 : ℝ) ≤ (1 + τ • X).det) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ τ : ℝ, |τ| ≤ t₀ → ‖(Matrix.of.symm (defoDir X τ) : Fin 2 → Fin 2 → ℝ)‖ ≤
         B := by
+  -- For `t₀ < 0` the statement is vacuous.
+  rcases lt_or_ge t₀ 0 with ht | ht₀
+  · exact ⟨0, le_rfl, fun τ hτ => absurd ((abs_nonneg τ).trans hτ) (not_le.2 ht)⟩
   have hcontAt : ∀ τ ∈ Icc (-t₀) t₀,
       ContinuousAt (fun t : ℝ => (Matrix.of.symm (defoDir X t) : Fin 2 → Fin 2 → ℝ)) τ := by
     intro τ hτ
@@ -2597,27 +2714,30 @@ private theorem exists_dir_bound (X : Matrix (Fin 2) (Fin 2) ℝ) {t₀ : ℝ} (
 
 private theorem exists_value_domination {P : RealArchParam} {W : Matrix (Fin 2) (Fin 2) ℝ → ℂ}
     (hL : LeftLaws P W)
-    {C₀ σ N : ℝ} (hC₀ : 0 ≤ C₀) (hσ : 0 ≤ σ) (hN : 0 ≤ N)
+    {C₀ σ N : ℝ} (hσ : 0 ≤ σ) (hN : 0 ≤ N)
     (henv0 : ∀ (y : ℝ) (k : Matrix (Fin 2) (Fin 2) ℝ), ArchR.IsK k → y ≠ 0 →
       ‖iteratedFDerivWithin ℝ 0 (ArchR.asPi W) ArchR.glSet
           (ArchR.diagOneMulCoords y k)‖ ≤ C₀ * env σ N y)
     {g : Matrix (Fin 2) (Fin 2) ℝ} (hg : g.det ≠ 0) (X : Matrix (Fin 2) (Fin 2) ℝ) {t₀ : ℝ}
-        (ht₀ : 0 < t₀)
     (hdet : ∀ τ : ℝ, |τ| ≤ t₀ → (1 / 2 : ℝ) ≤ (1 + τ • X).det) :
     ∃ K₀ : ℝ, 0 ≤ K₀ ∧ ∀ τ : ℝ, |τ| ≤ t₀ → ∀ y : ℝ, y ≠ 0 → ‖W
         (ArchR.diagOne y * defo g X τ)‖ ≤ K₀ * env σ N y := by
-  obtain ⟨τlo, τhi, hlo, hlo1, hT⟩ := exists_iwT_bounds hg X ht₀ hdet
-  obtain ⟨B, hB, hfac⟩ := exists_factor_bound P hg X ht₀ hdet
+  -- `0 ≤ C₀`: evaluate the envelope bound at `y = 1`, `k = 1`, where `env σ N 1 = 1`.
+  have hC₀ : 0 ≤ C₀ := by
+    have h := henv0 1 1 (by unfold ArchR.IsK; exact one_mem _) one_ne_zero
+    rw [show env σ N 1 = 1 by simp [env], mul_one] at h
+    exact (norm_nonneg _).trans h
+  obtain ⟨τlo, τhi, hlo, hlo1, hT⟩ := exists_iwT_bounds hg X hdet
+  obtain ⟨B, hB, hfac⟩ := exists_factor_bound P hg X hdet
   refine ⟨B * (C₀ * τlo ^ (-(σ + N))), by positivity, fun τ hτ y hy => ?_⟩
   have hgτ : (defo g X τ).det ≠ 0 := det_defo_ne_zero hg hdet hτ
-  have hrn : rowNorm (defo g X τ) ≠ 0 := (rowNorm_pos hgτ).ne'
   have hK : ArchR.IsK (kPart (defo g X τ)) := isK_kPart hgτ
   have hyT : y * iwT (defo g X τ) ≠ 0 := mul_ne_zero hy (fun h => by
     have := (hT τ hτ).1; rw [h, abs_zero] at this; exact absurd this (not_le.2 hlo))
-  rw [hL.diagOne_mul hgτ y, norm_mul, norm_reduce_factor P _ hrn, norm_orbit_eq]
+  rw [hL.diagOne_mul hgτ y, norm_mul, norm_reduce_factor P _, norm_orbit_eq]
   have h0 := henv0 (y * iwT (defo g X τ)) (kPart (defo g X τ)) hK hyT
   have hres : env σ N (y * iwT (defo g X τ)) ≤ τlo ^ (-(σ + N)) * env σ N y :=
-    env_rescale hσ hN hlo hlo1 (hT τ hτ).1 hy
+    env_rescale hσ hN hlo hlo1 (hT τ hτ).1
   calc |rowNorm (defo g X τ)| ^ P.centralExponent.re * |rowNorm (defo g X τ)| *
         ‖iteratedFDerivWithin ℝ 0 (ArchR.asPi W) ArchR.glSet
             (ArchR.diagOneMulCoords (y * iwT (defo g X τ))
@@ -2627,24 +2747,27 @@ private theorem exists_value_domination {P : RealArchParam} {W : Matrix (Fin 2) 
     _ = B * (C₀ * τlo ^ (-(σ + N))) * env σ N y := by ring
 
 private theorem exists_dirDeriv_domination {P : RealArchParam} {W : Matrix (Fin 2) (Fin 2) ℝ → ℂ}
-    (hL : LeftLaws P W)
-    (hWs : ContDiffOn ℝ (⊤ : ℕ∞) (ArchR.asPi W) ArchR.glSet) {C₁ σ N : ℝ} (hC₁ : 0 ≤ C₁)
+    (hL : LeftLaws P W) {C₁ σ N : ℝ}
         (hσ : 0 ≤ σ) (hN : 0 ≤ N)
     (henv1 : ∀ (y : ℝ) (k : Matrix (Fin 2) (Fin 2) ℝ), ArchR.IsK k → y ≠ 0 →
       ‖iteratedFDerivWithin ℝ 1 (ArchR.asPi W) ArchR.glSet
           (ArchR.diagOneMulCoords y k)‖ ≤ C₁ * env σ N y)
     {g : Matrix (Fin 2) (Fin 2) ℝ} (hg : g.det ≠ 0) (X : Matrix (Fin 2) (Fin 2) ℝ) {t₀ : ℝ}
-        (ht₀ : 0 < t₀)
     (hdet : ∀ τ : ℝ, |τ| ≤ t₀ → (1 / 2 : ℝ) ≤ (1 + τ • X).det) :
     ∃ K₁ : ℝ, 0 ≤ K₁ ∧ ∀ τ : ℝ, |τ| ≤ t₀ → ∀ y : ℝ, y ≠ 0 → ‖dirDeriv W g X τ y‖ ≤ K₁ * env σ
         (N - 1) y := by
-  obtain ⟨τlo, τhi, hlo, hlo1, hT⟩ := exists_iwT_bounds hg X ht₀ hdet
-  obtain ⟨B, hB, hfac⟩ := exists_factor_bound P hg X ht₀ hdet
-  obtain ⟨BY, hBY, hdir⟩ := exists_dir_bound X ht₀ hdet
+  -- `0 ≤ C₁`: evaluate the envelope bound at `y = 1`, `k = 1`, where `env σ N 1 = 1`.
+  have hC₁ : 0 ≤ C₁ := by
+    have h := henv1 1 1 (by unfold ArchR.IsK; exact one_mem _) one_ne_zero
+    rw [show env σ N 1 = 1 by simp [env], mul_one] at h
+    exact (norm_nonneg _).trans h
+  obtain ⟨τlo, τhi, hlo, hlo1, hT⟩ := exists_iwT_bounds hg X hdet
+  obtain ⟨B, hB, hfac⟩ := exists_factor_bound P hg X hdet
+  obtain ⟨BY, hBY, hdir⟩ := exists_dir_bound X hdet
   refine ⟨B * (C₁ * τlo ^ (-(σ + N)) * (‖mulCoords ℝ‖ * max 1 τhi * BY)), by positivity,
       fun τ hτ y hy => ?_⟩
   have h1 : (1 + τ • X).det ≠ 0 := det_one_add_smul_ne_zero hdet hτ
-  have hmain := norm_dirDeriv_le hL hWs hC₁ hσ hN henv1 hg X h1 hlo hlo1 (hT τ hτ).1 (hT τ hτ).2 hy
+  have hmain := norm_dirDeriv_le hL hσ hN henv1 hg X h1 hlo hlo1 (hT τ hτ).1 (hT τ hτ).2 hy
   refine hmain.trans (mul_le_mul_of_nonneg_right ?_ (env_nonneg _ _ _))
   have hτpow : 0 ≤ τlo ^ (-(σ + N)) := Real.rpow_nonneg hlo.le _
   exact mul_le_mul (hfac τ hτ) (by gcongr; exact hdir τ hτ) (by positivity) hB
@@ -2655,7 +2778,7 @@ variable {P : RealArchParam} {W : Matrix (Fin 2) (Fin 2) ℝ → ℂ}
 
 private theorem zint_package (hL : LeftLaws P W) (hWs : ContDiffOn ℝ (⊤ : ℕ∞)
     (ArchR.asPi W) ArchR.glSet)
-    {C₀ C₁ σ N : ℝ} (hC₀ : 0 ≤ C₀) (hC₁ : 0 ≤ C₁) (hσ : 0 ≤ σ) (hN : 0 ≤ N)
+    {C₀ C₁ σ N : ℝ} (hσ : 0 ≤ σ)
     (henv0 : ∀ (y : ℝ) (k : Matrix (Fin 2) (Fin 2) ℝ), ArchR.IsK k → y ≠ 0 →
       ‖iteratedFDerivWithin ℝ 0 (ArchR.asPi W) ArchR.glSet
           (ArchR.diagOneMulCoords y k)‖ ≤ C₀ * env σ N y)
@@ -2674,9 +2797,10 @@ private theorem zint_package (hL : LeftLaws P W) (hWs : ContDiffOn ℝ (⊤ : �
         ‖(h : ℂ)⁻¹ * ((∫ y, ArchR.zetaIntegrand W (defo g X h) u a s y) - ∫ y,
             ArchR.zetaIntegrand W g u a s y) -
             ∫ y, ArchR.zetaIntegrand (derivW X W) g u a s y‖ ≤ ε) := by
+  have hN : 0 ≤ N := by linarith
   obtain ⟨t₀, ht₀, ht₀1, hdet⟩ := exists_defo_interval X
-  obtain ⟨K₀, hK₀, hdom0⟩ := exists_value_domination hL hC₀ hσ hN henv0 hg X ht₀ hdet
-  obtain ⟨K₁, hK₁, hdom1⟩ := exists_dirDeriv_domination hL hWs hC₁ hσ hN henv1 hg X ht₀ hdet
+  obtain ⟨K₀, hK₀, hdom0⟩ := exists_value_domination hL hσ hN henv0 hg X hdet
+  obtain ⟨K₁, hK₁, hdom1⟩ := exists_dirDeriv_domination hL hσ hN henv1 hg X hdet
   set α : ℝ := u.re + σ₁ - 2 with hα
   have hα0 : -1 < α - σ := by rw [hα]; linarith
   have hα1 : α - N < -1 := by rw [hα]; linarith
@@ -3054,7 +3178,7 @@ private theorem norm_le_of_edges {R C R' C' : Multiset ℂ} (hrelR : Multiset.Re
   obtain ⟨Ki, ci, hKi⟩ := exists_norm_inv_shiftFactor_le R C N A B
   obtain ⟨Kp, hKp⟩ := exists_norm_shiftPoly_le R C N A B
   set deg : ℕ := N * Multiset.card R + N * Multiset.card C with hdeg
-  obtain ⟨c, hc, hPL⟩ := strip_bound_of_edges A B hAB deg
+  obtain ⟨c, hc, hPL⟩ := strip_bound_of_edges A B deg
   set Ke : ℝ := max 1 Kd * max Kp 0 with hKe
   have hKe0 : 0 ≤ Ke := by positivity
   refine ⟨c * Ke * max Ki 0, (deg : ℝ) + ci, by positivity,
@@ -3234,11 +3358,10 @@ private theorem right_edge (d : ArchDatumR P) {g : Matrix (Fin 2) (Fin 2) ℝ} (
   set σ := Classical.choose (exists_envelopes d) with hσdef
   obtain ⟨hσ0, hall⟩ := Classical.choose_spec (exists_envelopes d)
   obtain ⟨N, hN⟩ := exists_nat_gt (σ₁ + u.re + 1)
-  obtain ⟨C₀, C₁, hC₀, hC₁, henv0, henv1⟩ := hall N
+  obtain ⟨C₀, C₁, -, -, henv0, henv1⟩ := hall N
   have hlo : 1 + σ < σ₁ + u.re := by rw [hσdef]; linarith
   have hhi : σ₁ + u.re < (N : ℝ) - 1 := by linarith
-  obtain ⟨t₀, ht₀, hpack, hmod⟩ := zint_package (leftLaws_datum d) d.smooth hC₀ hC₁ hσ0
-      (Nat.cast_nonneg N)
+  obtain ⟨t₀, ht₀, hpack, hmod⟩ := zint_package (leftLaws_datum d) d.smooth hσ0
     henv0 henv1 hg X u a σ₁ hlo hhi
   obtain ⟨t₁, ht₁, -, hdet⟩ := exists_defo_interval X
   have hid : ∀ s : ℂ, s.re = σ₁ → ∀ h : ℝ, h ≠ 0 → |h| ≤ t₁ →
@@ -3255,9 +3378,8 @@ private theorem right_edge (d : ArchDatumR P) {g : Matrix (Fin 2) (Fin 2) ℝ} (
     refine ⟨min δ t₁, lt_min hδ ht₁, fun s hs h hh hhδ => ?_⟩
     rw [hid s hs h hh (le_of_lt (lt_of_lt_of_le hhδ (min_le_right _ _)))]
     exact hm s hs h hh (lt_of_lt_of_le hhδ (min_le_left _ _))
-  · obtain ⟨K₁, hK₁, hdom1⟩ := exists_dirDeriv_domination (leftLaws_datum d) d.smooth hC₁ hσ0
-        (Nat.cast_nonneg N) henv1
-      hg X ht₁ hdet
+  · obtain ⟨K₁, hK₁, hdom1⟩ := exists_dirDeriv_domination (leftLaws_datum d) hσ0
+        (Nat.cast_nonneg N) henv1 hg X hdet
     set α : ℝ := u.re + σ₁ - 2 with hα
     have hα0 : -1 < α - σ := by rw [hα]; linarith
     have hα1' : α - ((N : ℝ) - 1) < -1 := by rw [hα]; linarith
@@ -3288,13 +3410,18 @@ private theorem right_edge (d : ArchDatumR P) {g : Matrix (Fin 2) (Fin 2) ℝ} (
 
 private theorem dq_strip (d : ArchDatumR P) {g : Matrix (Fin 2) (Fin 2) ℝ} (hg : g.det ≠ 0)
     (X : Matrix (Fin 2) (Fin 2) ℝ)
-    (u : ℂ) (a : ZMod 2) (A'' B'' : ℝ) (hAB'' : A'' ≤ B'') :
+    (u : ℂ) (a : ZMod 2) (A'' B'' : ℝ) :
     ∃ D : ℝ,
       (∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ h h' : ℝ, h ≠ 0 → |h| < δ → h' ≠ 0 → |h'| < δ →
         ∀ s : ℂ, A'' ≤ s.re → s.re ≤ B'' → ‖dq d g X u a h s - dq d g X u a h' s‖ ≤ ε * Real.exp
             (D * |s.im|)) ∧
       (∃ K δ : ℝ, 0 < δ ∧ ∀ h : ℝ, h ≠ 0 → |h| < δ →
         ∀ s : ℂ, A'' ≤ s.re → s.re ≤ B'' → ‖dq d g X u a h s‖ ≤ K * Real.exp (D * |s.im|)) := by
+  -- For `B'' < A''` both conjuncts are vacuous.
+  rcases lt_or_ge B'' A'' with hBA | hAB''
+  · exact ⟨0, fun _ _ => ⟨1, one_pos, fun _ _ _ _ _ _ _ h1 h2 =>
+        absurd (h1.trans h2) (not_le.2 hBA)⟩,
+      ⟨0, 1, one_pos, fun _ _ _ _ h1 h2 => absurd (h1.trans h2) (not_le.2 hBA)⟩⟩
   set Q := P.twist u a with hQ
   set u' : ℂ := -(u + P.centralExponent) with hu'
   set a' : ZMod 2 := a + P.centralSign with ha'
@@ -3465,7 +3592,7 @@ private def zetaEntire' (d : ArchDatumR P) (X g : Matrix (Fin 2) (Fin 2) ℝ) (u
 private theorem cauchySeq_dq (d : ArchDatumR P) {g : Matrix (Fin 2) (Fin 2) ℝ} (hg : g.det ≠ 0)
     (X : Matrix (Fin 2) (Fin 2) ℝ)
     (u : ℂ) (a : ZMod 2) (s : ℂ) : CauchySeq fun n => dq d g X u a (hseq n) s := by
-  obtain ⟨D, hC, -⟩ := dq_strip d hg X u a s.re s.re le_rfl
+  obtain ⟨D, hC, -⟩ := dq_strip d hg X u a s.re s.re
   refine Metric.cauchySeq_iff.2 fun ε hε => ?_
   have hw : 0 < Real.exp (D * |s.im|) := Real.exp_pos _
   obtain ⟨δ, hδ, hδC⟩ := hC (ε / 2 / Real.exp (D * |s.im|)) (by positivity)
@@ -3509,7 +3636,7 @@ private theorem tendstoLocallyUniformlyOn_dq (d : ArchDatumR P) {g : Matrix (Fin
       (isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const)
   · refine TendstoUniformlyOn.tendstoLocallyUniformlyOn ?_
     refine Metric.tendstoUniformlyOn_iff.2 fun ε hε => ?_
-    obtain ⟨D, hC, -⟩ := dq_strip d hg X u a (-(m : ℝ)) m (by linarith)
+    obtain ⟨D, hC, -⟩ := dq_strip d hg X u a (-(m : ℝ)) m
     have hW : 0 < Real.exp (|D| * m) := Real.exp_pos _
     obtain ⟨δ, hδ, hδC⟩ := hC (ε / 2 / Real.exp (|D| * m)) (by positivity)
     filter_upwards [eventually_abs_hseq_lt hδ] with n hn s hs
@@ -3550,9 +3677,7 @@ private theorem zetaEntire'_finiteOrder (d : ArchDatumR P) (X g : Matrix (Fin 2)
   by_cases hg : g.det = 0
   · refine ⟨0, 0, fun s _ _ => ?_⟩
     rw [zetaEntire'_of_det_eq_zero d X hg]; simp
-  rcases lt_or_ge B A with hBA | hAB
-  · exact ⟨0, 0, fun s h1 h2 => absurd (h1.trans h2) (not_le.2 hBA)⟩
-  obtain ⟨D, -, ⟨K, δ, hδ, hbd⟩⟩ := dq_strip d hg X u a A B hAB
+  obtain ⟨D, -, ⟨K, δ, hδ, hbd⟩⟩ := dq_strip d hg X u a A B
   refine ⟨K, D, fun s h1 h2 => ?_⟩
   refine le_of_tendsto ((tendsto_dq d hg X u a s).norm) ?_
   filter_upwards [eventually_abs_hseq_lt hδ] with n hn
@@ -3622,8 +3747,8 @@ variable {P : RealArchParam}
 private def derivDatum (d : ArchDatumR P) (X : Matrix (Fin 2) (Fin 2) ℝ) : ArchDatumR P where
   W := derivW X d.W
   smooth := smooth_derivW d.smooth X
-  unip_law := derivW_unip_law d.unip_law d.smooth X
-  central_law := fun z g hz => derivW_central_law d.central_law d.smooth X z g hz
+  unip_law := derivW_unip_law d.unip_law X
+  central_law := fun z g _ => derivW_central_law d.central_law X z g
   zetaEntire := fun g u a s => zetaEntire' d X g u a s
   zetaEntire_differentiable := fun g u a => differentiable_zetaEntire' d X g u a
   zeta_abscissa := derivAbscissa d

@@ -73,6 +73,14 @@ theorem inv_mul_schreierFactor (T : H.RightTransversal)
     T.2.equiv_fst_eq_mul_inv ((t : G) * g)]
   group
 
+private theorem schreierDecomposition_mul (T : H.RightTransversal)
+    (t : (T : Set G)) (g₁ g₂ : G) :
+    T.2.equiv ((t : G) * (g₁ * g₂)) =
+      (T.schreierFactor t g₁ * T.schreierFactor (T.schreierRep t g₁) g₂,
+        T.schreierRep (T.schreierRep t g₁) g₂) := by
+  rw [← mul_assoc, ← T.schreierFactor_mul_schreierRep t g₁, mul_assoc]
+  exact T.2.equiv_mul_left (T.schreierFactor t g₁) _
+
 /-- Successive right multiplication of representatives.
 
 For g₁,g₂ ∈ G, the representative obtained from tg₁g₂ is r(t,g₁g₂) = r(r(t,g₁),g₂). -/
@@ -80,29 +88,7 @@ theorem schreierRep_mul (T : H.RightTransversal)
     (t : (T : Set G)) (g₁ g₂ : G) :
     schreierRep T t (g₁ * g₂) =
       schreierRep T (schreierRep T t g₁) g₂ := by
-  change (T.2.equiv ((t : G) * (g₁ * g₂))).2 =
-    (T.2.equiv (((T.2.equiv ((t : G) * g₁)).2 : G) * g₂)).2
-  calc
-    (T.2.equiv ((t : G) * (g₁ * g₂))).2 =
-        (T.2.equiv
-          ((schreierFactor T t g₁ : G) *
-            ((schreierRep T t g₁ : G) * g₂))).2 := by
-      congr 2
-      calc
-        (t : G) * (g₁ * g₂) = ((t : G) * g₁) * g₂ :=
-          (mul_assoc _ _ _).symm
-        _ = ((schreierFactor T t g₁ : G) *
-              (schreierRep T t g₁ : G)) * g₂ := by
-          rw [schreierFactor_mul_schreierRep]
-        _ = (schreierFactor T t g₁ : G) *
-              ((schreierRep T t g₁ : G) * g₂) :=
-          mul_assoc _ _ _
-    _ = (T.2.equiv
-          (((T.2.equiv ((t : G) * g₁)).2 : G) * g₂)).2 := by
-      simpa only [schreierFactor, schreierRep] using congrArg Prod.snd
-          (T.2.equiv_mul_left
-            (schreierFactor T t g₁)
-            ((schreierRep T t g₁ : G) * g₂))
+  rw [schreierRep, schreierDecomposition_mul]
 
 /-- The multiplicative Schreier factor identity.
 
@@ -112,31 +98,7 @@ theorem schreierFactor_mul (T : H.RightTransversal)
     schreierFactor T t (g₁ * g₂) =
       schreierFactor T t g₁ *
         schreierFactor T (schreierRep T t g₁) g₂ := by
-  change (T.2.equiv ((t : G) * (g₁ * g₂))).1 =
-    (T.2.equiv ((t : G) * g₁)).1 *
-      (T.2.equiv (((T.2.equiv ((t : G) * g₁)).2 : G) * g₂)).1
-  calc
-    (T.2.equiv ((t : G) * (g₁ * g₂))).1 =
-        (T.2.equiv
-          ((schreierFactor T t g₁ : G) *
-            ((schreierRep T t g₁ : G) * g₂))).1 := by
-      congr 2
-      calc
-        (t : G) * (g₁ * g₂) = ((t : G) * g₁) * g₂ :=
-          (mul_assoc _ _ _).symm
-        _ = ((schreierFactor T t g₁ : G) *
-              (schreierRep T t g₁ : G)) * g₂ := by
-          rw [schreierFactor_mul_schreierRep]
-        _ = (schreierFactor T t g₁ : G) *
-              ((schreierRep T t g₁ : G) * g₂) :=
-          mul_assoc _ _ _
-    _ = (T.2.equiv ((t : G) * g₁)).1 *
-          (T.2.equiv
-            (((T.2.equiv ((t : G) * g₁)).2 : G) * g₂)).1 := by
-      simpa only [schreierFactor, schreierRep] using congrArg Prod.fst
-          (T.2.equiv_mul_left
-            (schreierFactor T t g₁)
-            ((schreierRep T t g₁ : G) * g₂))
+  rw [schreierFactor, schreierDecomposition_mul]
 
 /-- The representative after multiplication by one.
 
@@ -383,20 +345,11 @@ theorem factorTuple_partialProd (T : H.RightTransversal) {n : ℕ} (t : (T : Set
       (T.2.equiv ((t : G) * Fin.partialProd x i)).1 := by
   induction i using Fin.induction with
   | zero =>
-      rw [Fin.partialProd_zero, Fin.partialProd_zero, mul_one]
-      exact (T.2.equiv_fst_eq_one_of_mem_of_one_mem H.one_mem t.property).symm
+      rw [Fin.partialProd_zero, Fin.partialProd_zero]
+      exact (T.schreierFactor_one t).symm
   | succ i ih =>
       rw [Fin.partialProd_succ, Fin.partialProd_succ, ih]
-      unfold schreierFactorTuple schreierRepScan schreierFactor
-      let y := (t : G) * Fin.partialProd x i.castSucc
-      have hy := T.2.equiv_fst_mul_equiv_snd y
-      have hm := congrArg Prod.fst
-        (T.2.equiv_mul_left (T.2.equiv y).1 (((T.2.equiv y).2 : G) * x i))
-      have he : (t : G) * (Fin.partialProd x i.castSucc * x i) =
-          ((T.2.equiv y).1 : G) * (((T.2.equiv y).2 : G) * x i) := by
-        exact (mul_assoc _ _ _).symm.trans
-          ((congrArg (fun z : G => z * x i) hy).symm.trans (mul_assoc _ _ _))
-      exact hm.symm.trans (congrArg (fun z : G => (T.2.equiv z).1) he.symm)
+      exact (T.schreierFactor_mul t (Fin.partialProd x i.castSucc) (x i)).symm
 
 
 end Subgroup.RightTransversal

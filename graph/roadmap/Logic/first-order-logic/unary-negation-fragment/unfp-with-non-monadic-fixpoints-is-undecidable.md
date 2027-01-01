@@ -21,8 +21,10 @@ The source's claims beyond the statement above. Satisfiability is 2ExpTime-compl
 
 ## Proof depends on
 
-- [Containment of constant-free Datalog queries is undecidable on finite and on arbitrary structures](containment-of-constant-free-datalog-queries-is-undecidable.md)
-- [Constant-free Datalog queries are definable by negation-free formulas with non-monadic fixpoints](datalog-queries-as-negation-free-fixpoint-formulas.md)
+- [Constant-free Datalog queries on arbitrary structures](datalog-queries-on-arbitrary-structures.md)
+- [Containment of constant-free Datalog queries](constant-free-datalog-containment.md)
+- [Containment of constant-free Datalog queries is undecidable on finite and on arbitrary structures](undecidability-of-constant-free-datalog-containment.md)
+- [Constant-free Datalog queries are definable in UNFP with non-monadic fixpoints](datalog-queries-as-negation-free-fixpoint-formulas.md)
 - [Containment of Datalog queries as unsatisfiability of a sentence with non-monadic fixpoints](datalog-containment-as-unsatisfiability.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Decidability by multi-stack machines is closed under complement](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)

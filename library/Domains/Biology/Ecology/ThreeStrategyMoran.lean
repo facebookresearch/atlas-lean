@@ -319,20 +319,19 @@ theorem replaceProb_eq_zero_of_not_mixed {x : Fin 3 → ℕ}
   · exact replaceProb_eq_zero_of_left _ _ hk
   · exact replaceProb_eq_zero_of_right _ _ (Nat.le_zero.mp (hx k l hkl hk))
 
+private theorem weightedFitness_nonneg (hφ : PositiveFitness φ N) {x : State N} {k l : Fin 3}
+    (hkl : k ≠ l) (hk : 0 < x.1 k) (hl : 0 < x.1 l) (m : Fin 3) : 0 ≤ (x.1 m : ℝ) * φ m x := by
+  rcases Nat.eq_zero_or_pos (x.1 m) with h0 | hm
+  · simp [h0]
+  refine mul_nonneg (Nat.cast_nonneg _) ?_
+  by_cases hmk : m = k
+  · subst m; exact (hφ x k l hkl hk hl).le
+  · exact (hφ x m k hmk hm hk).le
+
 theorem totalFitness_pos (hφ : PositiveFitness φ N) {x : State N} {k l : Fin 3} (hkl : k ≠ l)
     (hk : 0 < x.1 k) (hl : 0 < x.1 l) : 0 < totalFitness φ x := by
-  unfold totalFitness
-  have hnn : ∀ m ∈ univ, 0 ≤ (x.1 m : ℝ) * φ m x := by
-    intro m _
-    rcases Nat.eq_zero_or_pos (x.1 m) with h0 | hm
-    · simp [h0]
-    · have : 0 < φ m x := by
-        by_cases hmk : m = k
-        · subst hmk; exact hφ x m l hkl hm hl
-        · exact hφ x m k hmk hm hk
-      positivity
   have hk' : 0 < (x.1 k : ℝ) * φ k x := mul_pos (by exact_mod_cast hk) (hφ x k l hkl hk hl)
-  exact lt_of_lt_of_le hk' (single_le_sum hnn (mem_univ k))
+  exact hk'.trans_le (single_le_sum (fun m _ => weightedFitness_nonneg hφ hkl hk hl m) (mem_univ k))
 
 theorem replaceProb_pos (hφ : PositiveFitness φ N) {x : State N} {k l : Fin 3} (hkl : k ≠ l)
     (hk : 0 < x.1 k) (hl : 0 < x.1 l) : 0 < replaceProb φ N x k l := by
@@ -373,17 +372,9 @@ theorem moveProb_le_one (hφ : PositiveFitness φ N) (x : State N) : moveProb φ
     rw [← sum_sum_replaceProb hφ hkl hk hl, moveProb]
     refine sum_le_sum fun m _ => ?_
     rw [← add_sum_erase _ _ (mem_univ m)]
-    have : 0 ≤ replaceProb φ N x m m := by
-      rcases Nat.eq_zero_or_pos (x.1 m) with h0 | hm
-      · rw [replaceProb_eq_zero_of_left _ _ h0]
-      · have hS := totalFitness_pos hφ hkl hk hl
-        have hfm : 0 < φ m x := by
-          by_cases hmk : m = k
-          · subst hmk; exact hφ x m l hkl hm hl
-          · exact hφ x m k hmk hm hk
-        unfold replaceProb
-        positivity
-    linarith
+    have hS := totalFitness_pos hφ hkl hk hl
+    exact le_add_of_nonneg_left (mul_nonneg
+      (div_nonneg (weightedFitness_nonneg hφ hkl hk hl m) hS.le) (by positivity))
   · have : moveProb φ N x = 0 := by
       refine sum_eq_zero fun k _ => sum_eq_zero fun l hl => ?_
       exact replaceProb_eq_zero_of_not_mixed hmix (Ne.symm (ne_of_mem_erase hl))
@@ -474,6 +465,19 @@ theorem transition_moveTo_pos (hφ : PositiveFitness φ N) {x : State N} {k l : 
 
 /-! ### Up- and down-steps of a type count -/
 
+-- Away from the current state, only replacements contribute to a transition event.
+private theorem sum_filter_transition (x : State N) (p : (Fin 3 → ℕ) → Prop) [dec : DecidablePred p]
+    (hx : ¬ p x) :
+    ∑ y : State N with p y.1, transition φ N x y =
+      ∑ m, ∑ l ∈ univ.erase m, if p (replace x m l) then replaceProb φ N x m l else 0 := by
+  have h := sum_transition_mul (φ := φ) x (fun y => if p y then 1 else 0)
+  simp only [hx, ite_false, sub_zero, zero_add, mul_ite, mul_one, mul_zero] at h
+  rw [sum_filter, h]
+  refine sum_congr rfl fun m _ => sum_congr rfl fun l _ => ?_
+  rcases Nat.eq_zero_or_pos (x.1 l) with hl | hl
+  · simp [replaceProb_eq_zero_of_right _ _ hl]
+  · rw [moveTo_val x hl]
+
 /-- **Up-step weights of the three-strategy Moran process as transition weights.** For any real
 fitness functions `φ`, a state `x` and a type `k`, the entries `transition φ N x y` at the states
 `y` with `y k = x k + 1` add up to `upProb φ N k x`. When `PositiveFitness φ N` holds,
@@ -485,28 +489,14 @@ Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (
 (27); derived here. -/
 theorem sum_filter_transition_up (x : State N) (k : Fin 3) :
     ∑ y : State N with y.1 k = x.1 k + 1, transition φ N x y = upProb φ N k x := by
-  rw [sum_filter]
-  have := sum_transition_mul (φ := φ) x (fun y => if (y : Fin 3 → ℕ) k = x.1 k + 1 then 1 else 0)
-  simp only [mul_ite, mul_one, mul_zero] at this
-  rw [this]
-  have hx0 : ¬ (x.1 k = x.1 k + 1) := by omega
-  simp only [hx0, ite_false, zero_add, sub_zero]
-  rw [upProb, Fintype.sum_eq_single k]
+  rw [sum_filter_transition x (fun y => y k = x.1 k + 1) (by omega), upProb,
+    Fintype.sum_eq_single k]
   · refine sum_congr rfl fun l hl => ?_
-    have hlk : l ≠ k := ne_of_mem_erase hl
-    by_cases hx : x.1 l = 0
-    · simp [replaceProb_eq_zero_of_right _ _ hx]
-    · rw [moveTo_val x (Nat.pos_of_ne_zero hx), replace_apply_left _ (Ne.symm hlk)]
-      simp
+    exact ite_eq_left (replace_apply_left _ (Ne.symm (ne_of_mem_erase hl)))
   · intro m hm
-    refine sum_eq_zero fun l hl => ?_
-    by_cases hx : x.1 l = 0
-    · simp [replaceProb_eq_zero_of_right _ _ hx]
-    · rw [moveTo_val x (Nat.pos_of_ne_zero hx)]
-      have : replace x m l k ≠ x.1 k + 1 := by
-        rw [replace_apply]
-        split_ifs <;> omega
-      simp [this]
+    refine sum_eq_zero fun l _ => ite_eq_right ?_
+    rw [replace_apply]
+    split_ifs <;> omega
 
 /-- **Down-step weights of the three-strategy Moran process as transition weights.** For any real
 fitness functions `φ`, a state `x` and a type `k`, the entries `transition φ N x y` at the states
@@ -519,29 +509,21 @@ Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (
 (27); derived here. -/
 theorem sum_filter_transition_down (x : State N) (k : Fin 3) :
     ∑ y : State N with y.1 k + 1 = x.1 k, transition φ N x y = downProb φ N k x := by
-  rw [sum_filter]
-  have := sum_transition_mul (φ := φ) x (fun y => if (y : Fin 3 → ℕ) k + 1 = x.1 k then 1 else 0)
-  simp only [mul_ite, mul_one, mul_zero] at this
-  rw [this]
-  have hx0 : ¬ (x.1 k + 1 = x.1 k) := by omega
-  simp only [hx0, ite_false, zero_add, sub_zero]
-  have hterm : ∀ m, ∀ l ∈ univ.erase m, (replaceProb φ N x m l *
-      (if (moveTo x m l : Fin 3 → ℕ) k + 1 = x.1 k then 1 else 0)) =
-      if l = k then replaceProb φ N x m l else 0 := by
+  rw [sum_filter_transition x (fun y => y k + 1 = x.1 k) (by omega)]
+  have hterm : ∀ m, ∀ l ∈ univ.erase m,
+      (if replace x m l k + 1 = x.1 k then replaceProb φ N x m l else 0) =
+        if l = k then replaceProb φ N x m l else 0 := by
     intro m l hl
-    have hlm : l ≠ m := ne_of_mem_erase hl
-    by_cases hx : x.1 l = 0
-    · simp [replaceProb_eq_zero_of_right _ _ hx]
-    rw [moveTo_val x (Nat.pos_of_ne_zero hx)]
     by_cases hlk : l = k
-    · subst hlk
-      rw [replace_apply_right _ (Ne.symm hlm)]
-      have : x.1 l - 1 + 1 = x.1 l := by omega
-      simp [this]
-    · have : replace x m l k + 1 ≠ x.1 k := by
-        rw [replace_apply]
-        split_ifs <;> omega
-      simp [this, hlk]
+    · subst l
+      rw [replace_apply_right _ (Ne.symm (ne_of_mem_erase hl)), ite_eq_left rfl]
+      rcases Nat.eq_zero_or_pos (x.1 k) with hx | hx
+      · simp [replaceProb_eq_zero_of_right _ _ hx]
+      · exact ite_eq_left (Nat.sub_add_cancel hx)
+    · rw [ite_eq_right hlk]
+      apply ite_eq_right
+      rw [replace_apply]
+      split_ifs <;> omega
   rw [sum_congr rfl fun m _ => sum_congr rfl (hterm m), downProb]
   simp only [sum_ite_eq', mem_erase, ne_eq, mem_univ, and_true]
   rw [← sum_filter]
@@ -848,6 +830,11 @@ theorem exists_border_ge (hφ : PositiveFitness φ N) (R : Set (State N)) {u : S
     exact hu y hy hyi) hx
   exact ⟨b, hb, hbi, by linarith⟩
 
+private theorem exists_reachable_vertex (hφ : PositiveFitness φ N) (hN : N ≠ 0) (y : State N) :
+    ∃ m n, 0 < (transition φ N ^ n) y (vertex N m) := by
+  obtain ⟨m, -, hm⟩ := exists_ne_zero_of_sum_ne_zero (y.2.trans_ne hN)
+  exact ⟨m, exists_pow_vertex_pos hφ m y (Nat.pos_of_ne_zero hm)⟩
+
 /-- **The three-strategy Moran fixation probabilities add up to one.** If `PositiveFitness φ N`
 holds and `N ≠ 0`, then `fixationProb φ N 0 x + fixationProb φ N 1 x + fixationProb φ N 2 x = 1` at
 every state `x`: one of the three types fixes with probability one.
@@ -862,13 +849,8 @@ theorem sum_fixationProb (hφ : PositiveFitness φ N) (hN : N ≠ 0) (x : State 
   refine Matrix.eq_of_harmonic hP (B := {y | ∃ m, y = vertex N m})
     (f := fun y => fixationProb φ N 0 y + fixationProb φ N 1 y + fixationProb φ N 2 y)
     (g := fun _ => 1) ?_ ?_ ?_ ?_ x
-  · intro y hy
-    have : ∃ m, 0 < y.1 m := by
-      by_contra! h
-      have : ∑ m, y.1 m = 0 := sum_eq_zero fun m _ => Nat.le_zero.mp (h m)
-      exact hN (y.2 ▸ this)
-    obtain ⟨m, hm⟩ := this
-    obtain ⟨n, hn⟩ := exists_pow_vertex_pos hφ m y hm
+  · intro y _
+    obtain ⟨m, n, hn⟩ := exists_reachable_vertex hφ hN y
     exact ⟨n, vertex N m, ⟨m, rfl⟩, hn⟩
   · intro y _
     simp only [mul_add, sum_add_distrib, ← fixationProb_eq_sum hφ]
@@ -975,13 +957,32 @@ theorem upProb_add_downProb_le_one (hφ : PositiveFitness φ N) (k : Fin 3) (x :
 -- has a positive entry at a monomorphic state.
 theorem exists_pow_vertices_pos (hφ : PositiveFitness φ N) (hN : N ≠ 0) (y : State N) :
     ∃ n, ∃ z ∈ {z : State N | ∃ m, z = vertex N m}, 0 < (transition φ N ^ n) y z := by
-  have : ∃ m, 0 < y.1 m := by
-    by_contra! h
-    have : ∑ m, y.1 m = 0 := sum_eq_zero fun m _ => Nat.le_zero.mp (h m)
-    exact hN (y.2 ▸ this)
-  obtain ⟨m, hm⟩ := this
-  obtain ⟨n, hn⟩ := exists_pow_vertex_pos hφ m y hm
+  obtain ⟨m, n, hn⟩ := exists_reachable_vertex hφ hN y
   exact ⟨n, vertex N m, ⟨m, rfl⟩, hn⟩
+
+private theorem exists_pos_steps (hφ : PositiveFitness φ N) (k : Fin 3) {i : ℕ}
+    (hi0 : 0 < i) (hiN : i < N) :
+    ∃ y : State N, y.1 k = i ∧ 0 < upProb φ N k y ∧ 0 < downProb φ N k y := by
+  obtain ⟨l, hlk⟩ := exists_ne k
+  have hk := edgeState_apply_left (Ne.symm hlk) hiN.le
+  have hk' : 0 < (edgeState N k l i).1 k := hk.symm ▸ hi0
+  have hl : 0 < (edgeState N k l i).1 l := by
+    rw [edgeState_apply_right (Ne.symm hlk) hiN.le]
+    exact Nat.sub_pos_of_lt hiN
+  exact ⟨edgeState N k l i, hk, upProb_pos hφ hlk hk' hl, downProb_pos hφ hlk hk' hl⟩
+
+private theorem apply_lt_of_not_vertex {y : State N} (hy : y ∉ {z | ∃ m, z = vertex N m})
+    (k : Fin 3) : y.1 k < N :=
+  lt_of_le_of_ne (apply_le y k) fun h => hy ⟨k, eq_vertex_of_apply_eq h⟩
+
+private theorem fixationProb_eq_on_vertices (hφ : PositiveFitness φ N) (hN : N ≠ 0) (k : Fin 3)
+    {f : ℕ → ℝ} (hf0 : f 0 = 0) (hfN : f N = 1) {z : State N} (hz : z ∈ {y | ∃ m, y = vertex N m}) :
+    f (z.1 k) = fixationProb φ N k z := by
+  obtain ⟨m, rfl⟩ := hz
+  by_cases hkm : k = m
+  · subst m
+    rw [vertex_apply_self, hfN, fixationProb_vertex_self hφ]
+  · rw [vertex_apply_of_ne hkm, hf0, fixationProb_of_absent hN (vertex_apply_of_ne hkm)]
 
 /-- **Coupling lower bound for the three-strategy Moran process.** Let `PositiveFitness φ N`
 hold, `N ≠ 0`, and let `k` be a type. Let `a`, `b` be the weights of a birth–death chain on
@@ -1003,39 +1004,23 @@ theorem bdFixationProb_le_fixationProb (hφ : PositiveFitness φ N) (hN : N ≠ 
   have hP := transition_mem_rowStochastic hφ
   have hbpos : ∀ i, 0 < i → i < N → 0 < b i := by
     intro i hi0 hiN
-    obtain ⟨l, hlk⟩ := exists_ne k
-    have hek := edgeState_apply_left (N := N) (Ne.symm hlk) hiN.le
-    have hel := edgeState_apply_right (N := N) (Ne.symm hlk) hiN.le
-    have h := (hcomp (edgeState N k l i) (by omega) (by omega)).2
-    have hpos := downProb_pos hφ (x := edgeState N k l i) hlk (by omega) (by omega)
-    rw [hek] at h
-    linarith
+    obtain ⟨y, rfl, -, hd⟩ := exists_pos_steps hφ k hi0 hiN
+    exact hd.trans_le (hcomp y hi0 hiN).2
   refine BirthDeathChain.fixationProb_comp_le_of_comparison hP (B := {z | ∃ m, z = vertex N m})
     (fun y _ => exists_pow_vertices_pos hφ hN y) hle ha0 hb0 haN hbN
     hbpos (κ := fun y => y.1 k) (fun y z hyz => transition_skipFree k hyz) (fun y hy => ?_)
     (fun y hy => ?_) (fun y _ => fixationProb_eq_sum hφ k y) ?_ x
-  · have := sum_filter_transition_up (φ := φ) y k
-    rw [this]
+  · rw [sum_filter_transition_up]
     rcases Nat.eq_zero_or_pos (y.1 k) with h0 | h0
     · rw [h0, ha0]; exact upProb_nonneg hφ k y
-    rcases lt_or_ge (y.1 k) N with hlt | hge
-    · exact (hcomp y h0 hlt).1
-    · exact absurd ⟨k, eq_vertex_of_apply_eq (le_antisymm (apply_le y k) hge)⟩ hy
-  · have := sum_filter_transition_down (φ := φ) y k
-    rw [this]
+    exact (hcomp y h0 (apply_lt_of_not_vertex hy k)).1
+  · rw [sum_filter_transition_down]
     rcases Nat.eq_zero_or_pos (y.1 k) with h0 | h0
     · rw [downProb_eq_zero_of_absent h0, h0, hb0]
-    rcases lt_or_ge (y.1 k) N with hlt | hge
-    · exact (hcomp y h0 hlt).2
-    · exact absurd ⟨k, eq_vertex_of_apply_eq (le_antisymm (apply_le y k) hge)⟩ hy
-  · rintro z ⟨m, rfl⟩
-    by_cases hmk : m = k
-    · subst hmk
-      simp only [vertex_apply_self]
-      rw [BirthDeathChain.fixationProb_self hle ha0 hb0 haN hbN, fixationProb_vertex_self hφ]
-    · simp only [vertex_apply_of_ne (Ne.symm hmk)]
-      rw [BirthDeathChain.fixationProb_zero hN hle ha0 hb0 haN hbN,
-        fixationProb_of_absent hN (vertex_apply_of_ne (Ne.symm hmk))]
+    exact (hcomp y h0 (apply_lt_of_not_vertex hy k)).2
+  · exact fun _ hz => (fixationProb_eq_on_vertices hφ hN k
+      (BirthDeathChain.fixationProb_zero hN hle ha0 hb0 haN hbN)
+      (BirthDeathChain.fixationProb_self hle ha0 hb0 haN hbN) hz).le
 
 /-- **Coupling upper bound for the three-strategy Moran process.** Let `PositiveFitness φ N`
 hold, `N ≠ 0`, and let `k` be a type. Let `a`, `b` be the weights of a birth–death chain on
@@ -1057,59 +1042,40 @@ theorem fixationProb_le_bdFixationProb (hφ : PositiveFitness φ N) (hN : N ≠ 
   have hP := transition_mem_rowStochastic hφ
   have hapos : ∀ i, 0 < i → i < N → 0 < a i := by
     intro i hi0 hiN
-    obtain ⟨l, hlk⟩ := exists_ne k
-    have hek := edgeState_apply_left (N := N) (Ne.symm hlk) hiN.le
-    have hel := edgeState_apply_right (N := N) (Ne.symm hlk) hiN.le
-    have h := (hcomp (edgeState N k l i) (by omega) (by omega)).1
-    have hpos := upProb_pos hφ (x := edgeState N k l i) hlk (by omega) (by omega)
-    rw [hek] at h
-    linarith
+    obtain ⟨y, rfl, hu, -⟩ := exists_pos_steps hφ k hi0 hiN
+    exact hu.trans_le (hcomp y hi0 hiN).1
   refine BirthDeathChain.le_fixationProb_comp_of_comparison hP (B := {z | ∃ m, z = vertex N m})
     (fun y _ => exists_pow_vertices_pos hφ hN y) hle ha0 hb0 haN hbN
     hapos (κ := fun y => y.1 k) (fun y z hyz => transition_skipFree k hyz) (fun y hy => ?_)
     (fun y hy => ?_) (fun y _ => fixationProb_eq_sum hφ k y) ?_ x
-  · have := sum_filter_transition_up (φ := φ) y k
-    rw [this]
+  · rw [sum_filter_transition_up]
     rcases Nat.eq_zero_or_pos (y.1 k) with h0 | h0
     · rw [upProb_eq_zero_of_absent h0, h0, ha0]
-    rcases lt_or_ge (y.1 k) N with hlt | hge
-    · exact (hcomp y h0 hlt).1
-    · exact absurd ⟨k, eq_vertex_of_apply_eq (le_antisymm (apply_le y k) hge)⟩ hy
-  · have := sum_filter_transition_down (φ := φ) y k
-    rw [this]
+    exact (hcomp y h0 (apply_lt_of_not_vertex hy k)).1
+  · rw [sum_filter_transition_down]
     rcases Nat.eq_zero_or_pos (y.1 k) with h0 | h0
     · rw [h0, hb0]; exact downProb_nonneg hφ k y
-    rcases lt_or_ge (y.1 k) N with hlt | hge
-    · exact (hcomp y h0 hlt).2
-    · exact absurd ⟨k, eq_vertex_of_apply_eq (le_antisymm (apply_le y k) hge)⟩ hy
-  · rintro z ⟨m, rfl⟩
-    by_cases hmk : m = k
-    · subst hmk
-      simp only [vertex_apply_self]
-      rw [BirthDeathChain.fixationProb_self hle ha0 hb0 haN hbN, fixationProb_vertex_self hφ]
-    · simp only [vertex_apply_of_ne (Ne.symm hmk)]
-      rw [BirthDeathChain.fixationProb_zero hN hle ha0 hb0 haN hbN,
-        fixationProb_of_absent hN (vertex_apply_of_ne (Ne.symm hmk))]
+    exact (hcomp y h0 (apply_lt_of_not_vertex hy k)).2
+  · exact fun _ hz => (fixationProb_eq_on_vertices hφ hN k
+      (BirthDeathChain.fixationProb_zero hN hle ha0 hb0 haN hbN)
+      (BirthDeathChain.fixationProb_self hle ha0 hb0 haN hbN) hz).ge
 
 
 /-! ### The extremizing states of the up- and down-step weights -/
 
+private theorem sum_erase_count (x : State N) (k : Fin 3) :
+    ∑ l ∈ univ.erase k, (x.1 l : ℝ) = N - x.1 k := by
+  rw [sum_erase_eq_sub (mem_univ k), ← Nat.cast_sum, x.2]
+
 theorem upProb_eq_mul (x : State N) (k : Fin 3) :
     upProb φ N k x = (x.1 k : ℝ) * φ k x / totalFitness φ x * (((N : ℝ) - x.1 k) / N) := by
-  have hs : ∑ l ∈ univ.erase k, (x.1 l : ℝ) = N - x.1 k := by
-    have : ((∑ l, x.1 l : ℕ) : ℝ) = N := by exact_mod_cast x.2
-    rw [Nat.cast_sum, ← add_sum_erase _ _ (mem_univ k)] at this
-    linarith
   unfold upProb replaceProb
-  rw [← mul_sum, ← sum_div, hs]
+  rw [← mul_sum, ← sum_div, sum_erase_count]
 
 theorem downProb_eq_mul (x : State N) (k : Fin 3) (hS : totalFitness φ x ≠ 0) :
     downProb φ N k x = (1 - (x.1 k : ℝ) * φ k x / totalFitness φ x) * ((x.1 k : ℝ) / N) := by
-  have hs : ∑ l ∈ univ.erase k, (x.1 l : ℝ) * φ l x = totalFitness φ x - x.1 k * φ k x := by
-    rw [totalFitness, ← add_sum_erase _ _ (mem_univ k)]
-    ring
   unfold downProb replaceProb
-  rw [← sum_mul, ← sum_div, hs, sub_div, div_self hS]
+  rw [← sum_mul, ← sum_div, sum_erase_eq_sub (mem_univ k), ← totalFitness, sub_div, div_self hS]
 
 /-- **Three-strategy Moran extremizers of `Z⁺` and `Z⁻` coincide.** If `PositiveFitness φ N` holds,
 then for two states `x`, `y` with the same number of individuals of type `k`,
@@ -1460,6 +1426,38 @@ private theorem moran_fractions {ck cl : ℝ} (hk : 0 < ck) (hl : 0 < cl) {N i :
     field_simp
     ring
 
+-- Replacing the other types by a fitter competitor increases the denominator of the
+-- reproduction probability of `k`, so the two step weights move in opposite directions.
+private theorem const_step_bounds {c : Fin 3 → ℝ} (hc : ∀ k, 0 < c k) {k : Fin 3} (l : Fin 3)
+    {y : State N} (hy0 : 0 < y.1 k) (hyN : y.1 k < N) :
+    ((∀ m, m ≠ k → c m ≤ c l) →
+      Moran.moranUp (c k / c l) N (y.1 k) ≤ upProb (constFitness c) N k y ∧
+      downProb (constFitness c) N k y ≤ Moran.moranDown (c k / c l) N (y.1 k)) ∧
+    ((∀ m, m ≠ k → c l ≤ c m) →
+      upProb (constFitness c) N k y ≤ Moran.moranUp (c k / c l) N (y.1 k) ∧
+      Moran.moranDown (c k / c l) N (y.1 k) ≤ downProb (constFitness c) N k y) := by
+  obtain ⟨l', hl'k, hl'⟩ := exists_ne_pos hyN
+  have hS := totalFitness_pos (positiveFitness_const hc (N := N)) (Ne.symm hl'k) hy0 hl'
+  obtain ⟨hup, hdown⟩ := moran_fractions (hc k) (hc l) hy0 hyN
+  have hk : 0 < (y.1 k : ℝ) * c k := mul_pos (by exact_mod_cast hy0) (hc k)
+  have hNk : 0 ≤ (N : ℝ) - y.1 k := sub_nonneg.mpr (by exact_mod_cast hyN.le)
+  have hD := add_pos_of_pos_of_nonneg hk (mul_nonneg hNk (hc l).le)
+  have compare {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
+      y.1 k * c k / t * ((N - y.1 k : ℝ) / N) ≤ y.1 k * c k / s * ((N - y.1 k : ℝ) / N) ∧
+      (1 - y.1 k * c k / s) * (y.1 k / N : ℝ) ≤ (1 - y.1 k * c k / t) * (y.1 k / N : ℝ) := by
+    have hfrac := div_le_div_of_nonneg_left hk.le hs hst
+    exact ⟨mul_le_mul_of_nonneg_right hfrac (div_nonneg hNk (Nat.cast_nonneg _)),
+      mul_le_mul_of_nonneg_right (sub_le_sub_left hfrac 1) (by positivity)⟩
+  rw [upProb_eq_mul, downProb_eq_mul _ _ hS.ne', hup, hdown]
+  constructor <;> intro hl
+  case' left => refine compare hS ?_
+  case' right => refine compare hD ?_
+  all_goals
+    unfold totalFitness constFitness
+    rw [← add_sum_erase _ _ (mem_univ k), ← sum_erase_count y k, sum_mul]
+    exact add_le_add le_rfl (sum_le_sum fun n hn =>
+      mul_le_mul_of_nonneg_left (hl n (ne_of_mem_erase hn)) (Nat.cast_nonneg _))
+
 /-- **Three-strategy Moran lower bound for constant fitnesses.** Let the types have constant
 fitnesses `c k > 0`, `N ≠ 0`, and let `l` be a type at least as fit as every type other than `k`:
 `c m ≤ c l` for every `m ≠ k`. Then
@@ -1477,32 +1475,7 @@ theorem moranFixation_le_fixationProb_const {c : Fin 3 → ℝ} (hc : ∀ k, 0 <
   rw [← bdFixationProb_moran hr hN (apply_le x k)]
   refine bdFixationProb_le_fixationProb (positiveFitness_const hc) hN k (moran_le hr)
     (moranUp_zero _) (Moran.moranDown_zero _ N) (Moran.moranUp_last _ N) (moranDown_self _)
-    (fun y hy0 hyN => ?_) x
-  obtain ⟨l', hl'k, hl'⟩ := exists_ne_pos hyN
-  have hS := totalFitness_pos (positiveFitness_const hc (N := N)) (Ne.symm hl'k) hy0 hl'
-  obtain ⟨hup, hdown⟩ := moran_fractions (hc k) (hc l) hy0 hyN
-  have hsum : ∑ n ∈ univ.erase k, (y.1 n : ℝ) = N - y.1 k := by
-    have : ((∑ n, y.1 n : ℕ) : ℝ) = N := by exact_mod_cast y.2
-    rw [Nat.cast_sum, ← add_sum_erase _ _ (mem_univ k)] at this
-    linarith
-  have hSle : totalFitness (constFitness c) y ≤ y.1 k * c k + ((N : ℝ) - y.1 k) * c l := by
-    unfold totalFitness constFitness
-    rw [← add_sum_erase _ _ (mem_univ k), ← hsum, sum_mul]
-    exact add_le_add le_rfl (sum_le_sum fun n hn =>
-      mul_le_mul_of_nonneg_left (hl n (ne_of_mem_erase hn)) (Nat.cast_nonneg _))
-  have hk' : (0 : ℝ) < y.1 k := by exact_mod_cast hy0
-  have hNk : (0 : ℝ) ≤ (N : ℝ) - y.1 k := by
-    have : (y.1 k : ℝ) < N := by exact_mod_cast hyN
-    linarith
-  have hNpos : (0 : ℝ) < N := by exact_mod_cast hy0.trans hyN
-  have hfrac : (y.1 k : ℝ) * c k / (y.1 k * c k + ((N : ℝ) - y.1 k) * c l) ≤
-      (y.1 k : ℝ) * c k / totalFitness (constFitness c) y :=
-    div_le_div_of_nonneg_left (by have := hc k; positivity) hS hSle
-  rw [upProb_eq_mul, downProb_eq_mul _ _ hS.ne', hup, hdown]
-  simp only [constFitness]
-  constructor
-  · exact mul_le_mul_of_nonneg_right hfrac (div_nonneg hNk hNpos.le)
-  · exact mul_le_mul_of_nonneg_right (by linarith) (div_nonneg hk'.le hNpos.le)
+    (fun y hy0 hyN => (const_step_bounds hc l hy0 hyN).1 hl) x
 
 /-- **Three-strategy Moran upper bound for constant fitnesses.** Let the types have constant
 fitnesses `c k > 0`, `N ≠ 0`, and let `l` be a type at most as fit as every type other than `k`:
@@ -1521,33 +1494,7 @@ theorem fixationProb_le_moranFixation_const {c : Fin 3 → ℝ} (hc : ∀ k, 0 <
   rw [← bdFixationProb_moran hr hN (apply_le x k)]
   refine fixationProb_le_bdFixationProb (positiveFitness_const hc) hN k (moran_le hr)
     (moranUp_zero _) (Moran.moranDown_zero _ N) (Moran.moranUp_last _ N) (moranDown_self _)
-    (fun y hy0 hyN => ?_) x
-  obtain ⟨l', hl'k, hl'⟩ := exists_ne_pos hyN
-  have hS := totalFitness_pos (positiveFitness_const hc (N := N)) (Ne.symm hl'k) hy0 hl'
-  obtain ⟨hup, hdown⟩ := moran_fractions (hc k) (hc l) hy0 hyN
-  have hsum : ∑ n ∈ univ.erase k, (y.1 n : ℝ) = N - y.1 k := by
-    have : ((∑ n, y.1 n : ℕ) : ℝ) = N := by exact_mod_cast y.2
-    rw [Nat.cast_sum, ← add_sum_erase _ _ (mem_univ k)] at this
-    linarith
-  have hSge : y.1 k * c k + ((N : ℝ) - y.1 k) * c l ≤ totalFitness (constFitness c) y := by
-    unfold totalFitness constFitness
-    rw [← add_sum_erase _ _ (mem_univ k), ← hsum, sum_mul]
-    exact add_le_add le_rfl (sum_le_sum fun n hn =>
-      mul_le_mul_of_nonneg_left (hl n (ne_of_mem_erase hn)) (Nat.cast_nonneg _))
-  have hk' : (0 : ℝ) < y.1 k := by exact_mod_cast hy0
-  have hNk : (0 : ℝ) ≤ (N : ℝ) - y.1 k := by
-    have : (y.1 k : ℝ) < N := by exact_mod_cast hyN
-    linarith
-  have hNpos : (0 : ℝ) < N := by exact_mod_cast hy0.trans hyN
-  have hD : 0 < y.1 k * c k + ((N : ℝ) - y.1 k) * c l := by have := hc k; have := hc l; positivity
-  have hfrac : (y.1 k : ℝ) * c k / totalFitness (constFitness c) y ≤
-      (y.1 k : ℝ) * c k / (y.1 k * c k + ((N : ℝ) - y.1 k) * c l) :=
-    div_le_div_of_nonneg_left (by have := hc k; positivity) hD hSge
-  rw [upProb_eq_mul, downProb_eq_mul _ _ hS.ne', hup, hdown]
-  simp only [constFitness]
-  constructor
-  · exact mul_le_mul_of_nonneg_right hfrac (div_nonneg hNk hNpos.le)
-  · exact mul_le_mul_of_nonneg_right (by linarith) (div_nonneg hk'.le hNpos.le)
+    (fun y hy0 hyN => (const_step_bounds hc l hy0 hyN).2 hl) x
 
 -- `moranFixation` in the form `(1 - r ^ (-i)) / (1 - r ^ (-N))` for `r ≠ 1`.
 private theorem moranFixation_eq_zpow {r : ℝ} (hr : r ≠ 1) (N i : ℕ) :

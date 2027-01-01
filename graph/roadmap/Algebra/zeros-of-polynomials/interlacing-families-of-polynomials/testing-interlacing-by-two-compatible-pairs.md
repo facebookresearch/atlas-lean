@@ -17,10 +17,9 @@ Then $f$ interlaces $g$ **if and only if both $(f,g)$ and $(xf,g)$ are compatibl
 - Savage–Visontai, proof of Lemma 2.5 (arXiv v3, p. 6), use the compatibility criterion they cite from Chudnovsky–Seymour, 3.5: for real-rooted inputs with positive leading coefficients, their root counts on each closed ray $[t,\infty)$ differ by at most one if and only if the pair is compatible.
 - For the extra zero of $xf$, use the multiset of roots of a product and the root of $x$ (Mathlib: `Polynomial.roots_mul`, `Polynomial.roots_X`). The proof of Lemma 2.5 counts this root on $[t,\infty)$ precisely for $t\le 0$.
 - [Descartes' rule of signs with parity](../descartes-rule-of-signs/exists-sign-variations-eq-roots-count-p.md) gives the sign fact used on v3 p. 6: a nonzero polynomial with nonnegative coefficients has no positive root.
-
-## Expansion
-
-Formalize Wagner's criterion as proved in Lemma 2.5, keeping the endpoint in the root count and the order of the two polynomials in (2.4).
+- [Compatibility by closed-ray root counts](compatibility-by-closed-ray-root-counts.md)
+- [Directed interlacing by closed-ray root counts](directed-interlacing-by-closed-ray-root-counts.md)
+- [Closed-ray root counts after multiplication by x](closed-ray-root-counts-after-multiplication-by-x.md)
 
 ## Related results
 

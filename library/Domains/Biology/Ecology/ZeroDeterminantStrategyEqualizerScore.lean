@@ -20,10 +20,12 @@ public import Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
 /-!
 # X sets Y's score: equalizer strategies
 
-This module defines `payoffY` and proves `equalizer_score`: for `R ≠ P` and memory-one strategies
-`p` of X and `q` of Y (`IsStrategy`), if `p` satisfies X's equalizer equations and
-`(1 - p₁) + p₄ ≠ 0`, then Y's payoff is fixed for every stationary distribution, including when
-the Markov matrix is singular. It uses `markovMatrix`, `IsStationary` and `IsStrategy` from
+This module defines `payoffY` and proves `equalizer_score`: for `R ≠ P` and arbitrary real
+four-vectors `p, q : Fin 4 → ℝ`, if `p` satisfies X's equalizer equations and
+`(1 - p₁) + p₄ ≠ 0`, then `v · S_Y` is fixed for every vector `v` satisfying
+`IsStationary (markovMatrix p q) v` (including when the matrix is singular); feasible memory-one
+strategies (`IsStrategy`, entries in `[0, 1]`) yield the probabilistic game interpretation as a
+special case. It uses `markovMatrix`, `IsStationary` and `IsStrategy` from
 `Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet`.
 
 If X's adjusted cooperation column is `α S_X + β S_Y + γ 1` for reals `α, β, γ` and
@@ -72,22 +74,23 @@ open Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
 theorem payoffY_eq_vec (R S T P : ℝ) : payoffY R S T P = ![R, T, S, P] := rfl
 
 /-- **X sets Y's score: equalizer strategies** (Press and Dyson 2012, eqs. (8)–(9)). Let `R ≠ P`,
-let `p` be a memory-one strategy with `p₂ = (p₁ (T - P) - (1 + p₄)(T - R)) / (R - P)`,
-`p₃ = ((1 - p₁)(P - S) + p₄ (R - S)) / (R - P)` and `(1 - p₁) + p₄ ≠ 0`. Then for every memory-one
-strategy `q` of Y and every stationary distribution `v` of `M(p, q)`,
-`v · S_Y = ((1 - p₁) P + p₄ R) / ((1 - p₁) + p₄)`. No nondegeneracy assumption `D(p, q, 1) ≠ 0` is
-needed: every stationary `v` satisfies `v · p̃ = 0`, since `p̃` is the sum of the first two columns
-of `M(p, q) - I`.
+and let `p : Fin 4 → ℝ` be any real four-vector satisfying
+`p₂ = (p₁ (T - P) - (1 + p₄)(T - R)) / (R - P)`,
+`p₃ = ((1 - p₁)(P - S) + p₄ (R - S)) / (R - P)`, and `(1 - p₁) + p₄ ≠ 0`. Then for every real
+four-vector `q : Fin 4 → ℝ` and every `v : Fin 4 → ℝ` satisfying
+`IsStationary (markovMatrix p q) v`,
+`v · S_Y = ((1 - p₁) P + p₄ R) / ((1 - p₁) + p₄)`. In particular, when `p` and `q` are feasible
+memory-one strategies (entries in `[0, 1]`), X unilaterally sets Y's expected score. No
+nondegeneracy assumption `D(p, q, 1) ≠ 0` is needed: every stationary `v` satisfies `v · p̃ = 0`,
+since `p̃` is the sum of the first two columns of `M(p, q) - I`.
 
 Source: Press and Dyson (2012), "X unilaterally sets Y's score", eqs. (8)–(9). -/
 public theorem equalizer_score {R S T P : ℝ} (hRP : R ≠ P) {p : Fin 4 → ℝ}
-    (hp : IsStrategy p) (hp2 : p 1 = (p 0 * (T - P) - (1 + p 3) * (T - R)) / (R - P))
+    (hp2 : p 1 = (p 0 * (T - P) - (1 + p 3) * (T - R)) / (R - P))
     (hp3 : p 2 = ((1 - p 0) * (P - S) + p 3 * (R - S)) / (R - P))
-    (hden : (1 - p 0) + p 3 ≠ 0) {q : Fin 4 → ℝ} (hq : IsStrategy q) {v : Fin 4 → ℝ}
+    (hden : (1 - p 0) + p 3 ≠ 0) {q : Fin 4 → ℝ} {v : Fin 4 → ℝ}
     (hv : IsStationary (markovMatrix p q) v) :
     v ⬝ᵥ payoffY R S T P = ((1 - p 0) * P + p 3 * R) / ((1 - p 0) + p 3) := by
-  have _ := hp
-  have _ := hq
   have hD : R - P ≠ 0 := sub_ne_zero.mpr hRP
   have h2 := (eq_div_iff hD).mp hp2
   have h3 := (eq_div_iff hD).mp hp3

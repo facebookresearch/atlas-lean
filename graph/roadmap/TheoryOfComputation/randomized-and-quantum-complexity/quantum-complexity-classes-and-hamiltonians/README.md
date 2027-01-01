@@ -14,6 +14,7 @@ BQP, QMA and quantum interactive proofs: error reduction, the local Hamiltonian 
 - [PSPACE is contained in QIP](pspace-subset-qip.md) — the lower bound on QIP.
   For the separate equality theorem, see [QIP = PSPACE](../interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/quantum-interactive-proofs-in-polynomial-space/qip-equals-pspace.md).
 - [QMA error reduction by parallel repetition](qma-error-reduction-by-parallel-repetition.md)
+- [Executing input-dependent lists of verifier gates with a length-uniform circuit](executing-classically-selected-verifier-gates.md)
 - [BQP is contained in QIP](bqp-is-contained-in-qip.md)
 - [Optimal provers exist in finite dimension](existence-of-optimal-provers-in-finite-dimension.md)
 - [Per-label Pauli measurement circuits](per-label-measurement/README.md)

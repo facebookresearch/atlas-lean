@@ -7,9 +7,8 @@ $$\mathcal E(f, g) = \frac{1}{2} \sum_{x, y} m(x) Q(x, y) \bigl(f(x) - f(y)\bigr
 
 which is equation (1.2.27) of Fukushima, Oshima and Takeda on a finite set. The diagonal entries
 of $Q$ contribute only through $k$. Fukushima, Oshima and Takeda assume $m$ symmetrising,
-$m(x) Q(x, y) = m(y) Q(y, x)$ (their (1.2.26)); the formula makes sense for every $(m, Q)$, and
-without detailed balance it is the form of the $m$-symmetrised generator (the Markov property
-below does not need detailed balance).
+$m(x) Q(x, y) = m(y) Q(y, x)$ (their (1.2.26)); the formula makes sense for every $(m, Q)$ (the
+Markov property below does not need detailed balance).
 
 On a finite set every bilinear form is closed. When $m > 0$, the off-diagonal entries of $Q$ are
 nonnegative and $k \ge 0$, the form is a Dirichlet form on $\ell^2(m)$ (see

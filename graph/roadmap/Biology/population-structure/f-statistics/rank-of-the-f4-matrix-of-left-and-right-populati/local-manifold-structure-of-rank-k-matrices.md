@@ -2,24 +2,14 @@
 
 Let $n,r\ge1$ and $0\le k\le\min(n,r)$, and let $F$ be a real $n\times r$ matrix of rank exactly $k$. Write $M_{\le k}$ and $M_k$ for the sets of real $n\times r$ matrices of rank at most $k$ and exactly $k$.
 
-- **Block criterion.** If $G=\begin{pmatrix}A&B\\C&D\end{pmatrix}$ with $A$ an invertible $k\times k$ block, then $\operatorname{rank}G=k+\operatorname{rank}(D-CA^{-1}B)$; in particular $\operatorname{rank}G=k$ if and only if the Schur complement $D-CA^{-1}B$ vanishes.
-- **Local structure.** There is a neighbourhood $U$ of $F$ with $M_{\le k}\cap U=M_k\cap U$, and $M_k$ is a smooth embedded submanifold of $\mathbb R^{n\times r}$ of dimension $k(n+r-k)$. After permuting rows and columns so that the leading $k\times k$ block of $F$ is invertible, $M_k\cap U$ is the graph $\{D=CA^{-1}B\}$ over the coordinates $(A,B,C)$, and its normal space at $F$ has dimension $(n-k)(r-k)$.
+[Permute the rows and columns](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/exists-is-unit-det-submatrix-of-rank-eq.md) so that the leading $k\times k$ block of $F$ is invertible. In this order write $G=\begin{pmatrix}A&B\\C&D\end{pmatrix}$, with $A$ of size $k\times k$. The matrices $G$ with $A$ invertible form an [open neighbourhood](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/is-open-set-of-is-unit-det-to-blocks.md) $U$ of $F$.
 
-For example, for $n=r=2$ and $k=1$, $M_1$ near a rank-one matrix is the hypersurface $\{\det G=0\}$, of dimension $3$ and codimension $1$.
+- **Block criterion.** For every $G\in U$, the [rank formula](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/rank-from-blocks-of-is-unit-det.md) is $\operatorname{rank}G=k+\operatorname{rank}(D-CA^{-1}B)$. The rank is exactly $k$ [if and only if the Schur complement vanishes](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/rank-from-blocks-eq-card-iff.md).
+- **Local structure.** On this chart [rank at most $k$ is equivalent to rank exactly $k$](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/rank-le-iff-rank-eq-of-is-unit-det-to-bl.md). The common set $M_{\le k}\cap U=M_k\cap U$ is the graph of the smooth map $(A,B,C)\mapsto CA^{-1}B$ over the open set of triples with $A$ invertible. The parameter space and the [smooth embedded submanifold $M_k$](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/exists-local-graph.md) both have dimension $k(n+r-k)$. The [normal space at $F$](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/finrank-normal-space.md) consists of the matrices $Y$ with $F^{\mathsf T}Y=0$ and $YF^{\mathsf T}=0$ and has dimension $(n-k)(r-k)$.
 
-## Proof depends on
+The chart includes $k=0$ (the empty block has determinant $1$) and $k=\min(n,r)$ (the block $D$ has no rows or no columns).
 
-- [Rank additivity for the Schur complement](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/rank-from-blocks-of-is-unit-det.md)
-- [Local manifold structure of the rank-k matrix locus](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/exists-local-graph.md)
-
-## Expansion
-
-A proof page must establish:
-
-- the block criterion, from the factorization $G=\begin{pmatrix}I&0\\CA^{-1}&I\end{pmatrix}\begin{pmatrix}A&0\\0&D-CA^{-1}B\end{pmatrix}\begin{pmatrix}I&A^{-1}B\\0&I\end{pmatrix}$;
-- openness of the set where a chosen $k\times k$ minor is invertible, which gives the neighbourhood $U$ on which rank at most $k$ forces rank exactly $k$;
-- smoothness of the graph map $(A,B,C)\mapsto CA^{-1}B$, and the dimension count $k^2+k(r-k)+k(n-k)=k(n+r-k)$, so the codimension is $nr-k(n+r-k)=(n-k)(r-k)$;
-- the case $n=r=2$, $k=1$.
+For $n=r=2$ and $k=1$, $M_1$ near any rank-one matrix is the hypersurface $\{\det G=0\}$, of [dimension $3$ and codimension $1$](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/finrank-normal-space-tangent-space-two-t.md).
 
 ## Sources
 

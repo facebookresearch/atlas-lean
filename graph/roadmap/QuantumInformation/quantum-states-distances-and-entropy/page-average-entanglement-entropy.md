@@ -17,12 +17,13 @@ The von Neumann entropy page of the graph uses $\log_2$; the formulas here are i
 
 ## Proof depends on
 
+- [Bounds for Page's entropy formula](bounds-for-page-s-entropy-formula.md): parts 2 and 3 from part 1
 - [Density matrices, pure states and reduced states](density-matrices-and-fidelity/density-matrices-and-reduced-states.md): the spectrum of $\rho_A$ as the squared Schmidt coefficients of $\psi$
 - [Von Neumann entropy and Holevo information](../quantum-shannon-theory/classical-quantum-information/von-neumann-entropy-and-holevo-information.md): the entropy as the Shannon entropy of the spectrum
 
 ## Expansion
 
-This node is to be broken down. The proof needs, as pages: the unitarily invariant probability measure on the unit sphere of $\mathbb{C}^{N}$ and its realization as a normalized complex Gaussian vector; the joint density of the eigenvalues of $\rho_A$, proportional to $\delta(1 - \sum_i \lambda_i)\prod_{i<j}(\lambda_i - \lambda_j)^2 \prod_i \lambda_i^{n-m}$ (the induced measure of Lloyd–Pagels and Życzkowski–Sommers, obtained from the complex Wishart law); the reduction of $\mathbb{E}\sum_i(-\lambda_i\ln\lambda_i)$ to a one-point function of the Laguerre ensemble by removing the trace constraint with a Gamma-distributed normalization; and the evaluation of that one-point integral by orthogonal-polynomial or digamma identities (Foong–Kanno, Sánchez-Ruiz, Sen). Part 2 follows from part 1 and the harmonic-number bounds $\tfrac{1}{2N+1} < H_N - \ln N - \gamma < \tfrac{1}{2N}$, applied to $H_{mn} - H_n$, with $m = 1$ checked separately. The connection to black holes (Page's argument that the radiation's entanglement entropy follows the smaller of the two subsystem sizes) is physics context, not part of the statement.
+This node is to be broken down. The proof needs, as pages: the unitarily invariant probability measure on the unit sphere of $\mathbb{C}^{N}$ and its realization as a normalized complex Gaussian vector; the joint density of the eigenvalues of $\rho_A$, proportional to $\delta(1 - \sum_i \lambda_i)\prod_{i<j}(\lambda_i - \lambda_j)^2 \prod_i \lambda_i^{n-m}$ (the induced measure of Lloyd–Pagels and Życzkowski–Sommers, obtained from the complex Wishart law); the reduction of $\mathbb{E}\sum_i(-\lambda_i\ln\lambda_i)$ to a one-point function of the Laguerre ensemble by removing the trace constraint with a Gamma-distributed normalization; and the evaluation of that one-point integral by orthogonal-polynomial or digamma identities (Foong–Kanno, Sánchez-Ruiz, Sen). Parts 2 and 3 follow from part 1 by the [bounds for Page's formula](bounds-for-page-s-entropy-formula.md). The connection to black holes (Page's argument that the radiation's entanglement entropy follows the smaller of the two subsystem sizes) is physics context, not part of the statement.
 
 ## Sources
 

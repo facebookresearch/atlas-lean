@@ -10,5 +10,5 @@ Give an exponential tail or corresponding first-moment summability lemma at fixe
 
 ## Sources
 
-- [Claimed statement: `OAI.PolynomialVacuumBridge.Corridor.finite_bridge_sums`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HoneycombBridgeFiniteness.lean#L60-L62)
-- [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/237.md)
+- OpenAI (2026), openai/math.
+- The only source given for this statement is OpenAI's published material (the openai/math repository), which we have not read; we have not checked the statement against a source.

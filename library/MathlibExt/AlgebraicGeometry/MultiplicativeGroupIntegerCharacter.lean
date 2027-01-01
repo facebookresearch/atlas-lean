@@ -33,7 +33,7 @@ open _root_.AlgebraicGeometry _root_.CategoryTheory
 open MathlibExt.AlgebraicGeometry AlgebraicWeightBundleModels
 
 /-- A Laurent monomial normalized to one at the identity has scalar coefficient one. -/
-private theorem normalized_laurent_monomial {K : Type*} [CommRing K]
+private theorem normalized_laurent_monomial {K : Type*} [Semiring K]
     (ε : LaurentPolynomial K →+* K) (x : LaurentPolynomial K) (c : K) (n : ℤ)
     (hC : ε (LaurentPolynomial.C c) = c) (hT : ε (LaurentPolynomial.T n) = 1)
     (hx : x = LaurentPolynomial.C c * LaurentPolynomial.T n) (he : ε x = 1) :

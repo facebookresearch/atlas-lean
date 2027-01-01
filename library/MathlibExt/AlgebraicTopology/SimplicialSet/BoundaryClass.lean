@@ -13,6 +13,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Nondegenerate
 import Mathlib.CategoryTheory.Limits.Preserves.SigmaConst
 import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+import MathlibExt.AlgebraicTopology.SimplicialSet.RelativeCellChains
 import MathlibExt.AlgebraicTopology.SimplicialSet.StdSimplexContraction
 import Mathlib.AlgebraicTopology.SimplicialSet.Homology.HomotopyInvariance
 
@@ -58,16 +59,11 @@ private abbrev topCell (n : ℕ) : Δ[n] _⦋n⦌ := objEquiv.{u}.symm (𝟙 ⦋
 private abbrev inc (n k : ℕ) := (boundary.{u} n).ι.app (op ⦋k⦌)
 private abbrev idx (n k : ℕ) := (Set.range (inc.{u} n k))ᶜ
 
-private def coords (n k : ℕ) :
-    ((boundary.{u} n).pair.chainComplex R).X k ≅ ∐ fun _ : idx n k ↦ R :=
-  ((boundary n).pair.isColimitCokernelCoforkChainComplexX R k).coconePointUniqueUpToIso
-    (isColimitSigmaConstCokernelCofork R (inc n k))
+private abbrev coords (n k : ℕ) := (P.{u} n).outsideChainIso R k
 
 private lemma quot_coords (n k : ℕ) :
-    ((boundary.{u} n).pair.chainComplexπ R).f k ≫ (coords R n k).hom =
-      (sigmaConstCokernelCofork R (inc n k)).π :=
-  ((boundary n).pair.isColimitCokernelCoforkChainComplexX R k).comp_coconePointUniqueUpToIso_hom
-    (isColimitSigmaConstCokernelCofork R (inc n k)) WalkingParallelPair.one
+    (π R n).f k ≫ (coords R n k).hom = (sigmaConstCokernelCofork R (inc.{u} n k)).π :=
+  (P n).quotient_outsideChainIso R k
 
 private abbrev uniqueTop (n : ℕ) : Unique (idx.{u} n n) := by
   refine { default := ⟨topCell n, ?_⟩, uniq := fun x ↦ ?_ }
@@ -106,17 +102,9 @@ theorem boundaryPairTopChainIso_hom (n : ℕ) : (boundaryPairTopChainIso R n).ho
     (Δ[n] : SSet.{u}).ιChainComplex (objEquiv.symm (𝟙 ⦋n⦌)) ≫
       ((boundary n).pair.chainComplexπ R).f n := by unfold boundaryPairTopChainIso; rfl
 
-private theorem term_zero_lt {k n : ℕ} (hk : k < n) : IsZero ((K R n).X k) := by
-  let _ : IsEmpty (idx.{u} n k) := ⟨fun x => x.property ⟨⟨x.val, by
-    rw [boundary_obj_eq_univ k n hk]; trivial⟩, rfl⟩⟩
-  have hz : IsZero (∐ fun _ : idx n k => R) := by
-    rw [IsZero.iff_id_eq_zero]
-    apply Sigma.hom_ext; intro i; exact isEmptyElim i
-  exact hz.of_iso (coords R n k)
-
-end Chains
-
-variable {C : Type w} [Category.{v} C] [Abelian C] [HasCoproducts.{u} C] (R : C)
+private theorem term_zero_lt {k n : ℕ} (hk : k < n) : IsZero ((K R n).X k) :=
+  (P n).isZero_chainX_of_surjective R k fun x => ⟨⟨x, by
+    rw [boundary_obj_eq_univ k n hk]; trivial⟩, rfl⟩
 
 private abbrev normalizedTrace (n : ℕ) : ((X.{u} n).normalizedChainComplex R).X n ⟶ R :=
   Cofan.IsColimit.desc ((X n).isColimitCofanNormalizedChainComplex R n) fun _ => 𝟙 R
@@ -166,50 +154,6 @@ private lemma outgoing_zero (n : ℕ) : (K R n).d n ((ComplexShape.down ℕ).nex
     rw [show (ComplexShape.down ℕ).next (n + 1) = n by simp]
     exact (term_zero_lt R (Nat.lt_succ_self n)).eq_zero_of_tgt _
 
-/-- **The identity simplex represents the relative fundamental class of a simplicial cell.**
-For $n\ge0$, the top simplicial homology of the standard simplex relative to its boundary is
-isomorphic to the coefficient object $R$ in any abelian category with the required coproducts.
-The map from $R$ is represented by the identity simplex with its boundary taken relatively.
-
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Example 2.23, p. 125, for the integral singular class of the geometric
-simplex. The simplicial-set identification with general coefficient objects is derived here. -/
-def boundaryPairClassIso (n : ℕ) : R ≅ (boundary.{u} n).pair.homology R n :=
-  boundaryPairTopChainIso R n ≪≫ ((K R n).iCyclesIso n _ rfl (outgoing_zero R n)).symm ≪≫
-    (K R n).isoHomologyπ (n + 1) n (by simp) (incoming_zero R n)
-
-/-- **The relative simplicial homology of a simplex vanishes away from its dimension.**
-Let $n,k\ge0$ with $k\ne n$. For the pair formed by the standard simplicial $n$-simplex and
-its boundary, the degree-$k$ homology is zero for any coefficient object $R$ in an abelian
-category admitting the coproducts needed for simplicial chains.
-
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Examples 2.17 and 2.23, pp. 118 and 125, for the geometric disk pair
-and the integral simplex class. The simplicial-set statement is derived here. -/
-theorem isZero_boundaryPairHomology {n k : ℕ} (h : k ≠ n) :
-    IsZero ((boundary.{u} n).pair.homology R k) := by
-  rcases lt_or_gt_of_ne h with hk | hk
-  · exact (exactAt_iff_isZero_homology ..).mp (.of_isZero (term_zero_lt R hk))
-  · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-    exact ((P n).homology_exact₃ R (j + 1) j).isZero_of_both_isZero
-      ((X n).isZero_homology_of_hasDimensionLT R (j + 1) (n + 1) (by omega))
-      ((B n).isZero_homology_of_hasDimensionLT R j n (by omega))
-
-theorem boundaryPairClassIso_hom (n : ℕ) :
-    let K := (boundary.{u} n).pair.chainComplex R
-    let c := (boundaryPairTopChainIso R n).hom
-    ∃ h : c ≫ K.d n ((ComplexShape.down ℕ).next n) = 0,
-      (boundaryPairClassIso R n).hom = K.liftCycles c _ rfl h ≫ K.homologyπ n := by
-  intro A c
-  refine ⟨by rw [outgoing_zero R n, comp_zero], ?_⟩
-  let e := (K R n).iCyclesIso n _ rfl (outgoing_zero R n)
-  change c ≫ e.inv ≫ _ = _
-  rw [isoHomologyπ_hom, ← Category.assoc]
-  congr 1
-  apply (cancel_mono ((K R n).iCycles n)).mp
-  rw [liftCycles_i, Category.assoc, show e.inv ≫ (K R n).iCycles n = 𝟙 _ from e.inv_hom_id,
-    Category.comp_id]
-
 -- Mathlib's ordered face inclusion, evaluated at the universal simplex.
 abbrev orientedBoundaryFacet {n : ℕ} (i : Fin (n + 2)) : (∂Δ[n + 1] : SSet.{u}) _⦋n⦌ :=
   yonedaEquiv (boundary.ι i)
@@ -237,10 +181,41 @@ private lemma facets_d (n : ℕ) :
   erw [zero_comp, Category.assoc, ← f.comm, ← Category.assoc, facets_incl, Category.assoc,
     d_comp_d, comp_zero]
 
+variable [CategoryWithHomology C]
+
+/-- **The identity simplex represents the relative fundamental class of a simplicial cell.**
+For $n\ge0$, the top simplicial homology of the standard simplex relative to its boundary is
+isomorphic to the coefficient object $R$ in any preadditive category with homology and the
+required coproducts; abelian categories with these coproducts are a special case. The map
+from $R$ is represented by the identity simplex with its boundary taken relatively.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.1, Example 2.23, p. 125, for the integral singular class of the geometric
+simplex. The simplicial-set identification with general coefficient objects is derived here. -/
+def boundaryPairClassIso (n : ℕ) : R ≅ (boundary.{u} n).pair.homology R n :=
+  boundaryPairTopChainIso R n ≪≫ ((K R n).iCyclesIso n _ rfl (outgoing_zero R n)).symm ≪≫
+    (K R n).isoHomologyπ (n + 1) n (by simp) (incoming_zero R n)
+
+theorem boundaryPairClassIso_hom (n : ℕ) :
+    let K := (boundary.{u} n).pair.chainComplex R
+    let c := (boundaryPairTopChainIso R n).hom
+    ∃ h : c ≫ K.d n ((ComplexShape.down ℕ).next n) = 0,
+      (boundaryPairClassIso R n).hom = K.liftCycles c _ rfl h ≫ K.homologyπ n := by
+  intro A c
+  refine ⟨by rw [outgoing_zero R n, comp_zero], ?_⟩
+  let e := (K R n).iCyclesIso n _ rfl (outgoing_zero R n)
+  change c ≫ e.inv ≫ _ = _
+  rw [isoHomologyπ_hom, ← Category.assoc]
+  congr 1
+  apply (cancel_mono ((K R n).iCycles n)).mp
+  rw [liftCycles_i, Category.assoc, show e.inv ≫ (K R n).iCycles n = 𝟙 _ from e.inv_hom_id,
+    Category.comp_id]
+
 /-- **The alternating sum of the oriented facets is a cycle on the boundary.** For $n\ge0$
-and an object $R$ of an abelian category admitting the coproducts for simplicial chains, the
-signed sum of the facet inclusions defines a morphism from $R$ to the degree-$n$ cycles of
-the boundary of the standard simplicial $(n+1)$-simplex. Facet $i$ has sign $(-1)^i$.
+and an object $R$ of a preadditive category with homology admitting the coproducts for
+simplicial chains (for example an abelian category with these coproducts), the signed sum of
+the facet inclusions defines a morphism from $R$ to the degree-$n$ cycles of the boundary of
+the standard simplicial $(n+1)$-simplex. Facet $i$ has sign $(-1)^i$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.1, p. 105, for the ordered integral boundary formula. The cycle in the
@@ -255,31 +230,6 @@ theorem orientedBoundaryCycle_chain (n : ℕ) :
         (∂Δ[n + 1] : SSet.{u}).ιChainComplex (R := R) (orientedBoundaryFacet i) :=
   HomologicalComplex.liftCycles_i ..
 
-/-- **The connecting map takes the relative cell class to the signed facet cycle.**
-Let $n\ge0$ and take coefficients in an object $R$ of an abelian category with the coproducts
-for simplicial chains. For the standard simplicial $(n+1)$-simplex relative to its boundary,
-the connecting map sends the identity-simplex morphism from $R$ to the homology class of the
-alternating sum of all facets. For an edge the resulting chain is the last vertex minus the first.
-
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, pp. 105, 117 and 125, for the ordered boundary signs, the description of
-the singular connecting map and the integral geometric simplex class. The formula on the
-simplicial-set pair for coefficient objects is derived here. -/
-theorem boundaryPairClassIso_hom_δ (n : ℕ) :
-    (boundaryPairClassIso R (n + 1)).hom ≫ (boundary.{u} (n + 1)).pair.homologyδ R (n + 1) n =
-      orientedBoundaryCycle R n ≫ ((∂Δ[n + 1] : SSet.{u}).chainComplex R).homologyπ n := by
-  let y : R ⟶ ((X.{u} (n + 1)).chainComplex R).X (n + 1) :=
-    (X (n + 1)).ιChainComplex (topCell (n + 1))
-  let c := (boundaryPairTopChainIso R (n + 1)).hom
-  have next : (ComplexShape.down ℕ).next (n + 1) = n := by simp
-  obtain ⟨h, eq⟩ := boundaryPairClassIso_hom R (n + 1)
-  rw [eq, Category.assoc]
-  have hz : c ≫ (K R (n + 1)).d (n + 1) n = 0 := by
-    rw [(term_zero_lt R (Nat.lt_succ_self n)).eq_zero_of_tgt ((K R (n + 1)).d (n + 1) n), comp_zero]
-  have z := ((P (n + 1)).shortExact_chainComplexShortComplex R).δ_eq
-    (n + 1) n rfl c hz y rfl (facets R n) (facets_incl R n) _ rfl
-  exact z
-
 private lemma isZero_simplex_positive (n k : ℕ) : IsZero ((X.{u} n).homology R (k + 1)) := by
   let v : (X n) _⦋0⦌ := obj₀Equiv.symm (Fin.last n)
   let a : X n ⟶ X 0 := SSet.const (topCell 0)
@@ -290,30 +240,12 @@ private lemma isZero_simplex_positive (n k : ℕ) : IsZero ((X.{u} n).homology R
     show SSet.const (X := X n) v = a ≫ b from (SSet.comp_const a v).symm,
     SSet.homologyMap_comp, hz.eq_zero_of_tgt (SSet.homologyMap a R (k + 1)), zero_comp]
 
-/-- **The signed facet cycle identifies positive top boundary homology with the coefficients.**
-For the boundary of the standard simplicial $(n+2)$-simplex, the class of the alternating
-facet cycle gives an isomorphism from the coefficient object $R$ to degree-$(n+1)$ simplicial
-homology. Here $R$ lies in an abelian category with the required coproducts.
-
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Examples 2.17 and 2.23, pp. 118 and 125, for the integral geometric
-pair and its boundary isomorphism in reduced homology. The simplicial positive-degree
-statement for coefficient objects is derived here. -/
-theorem isIso_orientedBoundaryClass (n : ℕ) :
-    IsIso (orientedBoundaryCycle R (n + 1) ≫
-      ((∂Δ[n + 2] : SSet.{u}).chainComplex R).homologyπ (n + 1)) := by
-  rw [← boundaryPairClassIso_hom_δ]
-  have : IsIso ((P (n + 2)).homologyδ R (n + 2) (n + 1)) :=
-    ((P (n + 2)).shortExact_chainComplexShortComplex R).isIso_δ _ _ rfl
-      (isZero_simplex_positive R (n + 2) (n + 1)) (isZero_simplex_positive R (n + 2) n)
-  exact @IsIso.comp_isIso _ _ _ _ _ (boundaryPairClassIso R (n + 2)).hom
-    ((P (n + 2)).homologyδ R (n + 2) (n + 1)) inferInstance this
-
 /-- **A map of simplicial pairs sends the cell class to its characteristic simplex.**
 Let $f:(\Delta[n],\partial\Delta[n])\to(Y,A)$ be a map of simplicial pairs, and let $R$
-be an object of an abelian category with the required coproducts. The image of the relative
-cell class in $H_n(Y,A;R)$ is represented by the image of the identity $n$-simplex under $f$,
-projected to the relative chains of $(Y,A)$.
+be an object of a preadditive category with homology and the required coproducts, for
+example an abelian category with these coproducts. The image of the relative cell class in
+$H_n(Y,A;R)$ is represented by the image of the identity $n$-simplex under $f$, projected to
+the relative chains of $(Y,A)$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.1, pp. 118 and 125, for induced relative singular maps and the integral
@@ -341,5 +273,70 @@ theorem boundaryPairClassIso_map {n : ℕ} {Q : SSetPair.{u}} (f : (boundary n).
     rfl
   · change (c ≫ cyclesMap φ n) ≫ _ = _ ≫ homologyMap φ n
     erw [eq, Category.assoc, Category.assoc, homologyπ_naturality]
+
+end Chains
+
+variable {C : Type w} [Category.{v} C] [Abelian C] [HasCoproducts.{u} C] (R : C)
+
+/-- **The relative simplicial homology of a simplex vanishes away from its dimension.**
+Let $n,k\ge0$ with $k\ne n$. For the pair formed by the standard simplicial $n$-simplex and
+its boundary, the degree-$k$ homology is zero for any coefficient object $R$ in an abelian
+category admitting the coproducts needed for simplicial chains.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.1, Examples 2.17 and 2.23, pp. 118 and 125, for the geometric disk pair
+and the integral simplex class. The simplicial-set statement is derived here. -/
+theorem isZero_boundaryPairHomology {n k : ℕ} (h : k ≠ n) :
+    IsZero ((boundary.{u} n).pair.homology R k) := by
+  rcases lt_or_gt_of_ne h with hk | hk
+  · exact (exactAt_iff_isZero_homology ..).mp (.of_isZero (term_zero_lt R hk))
+  · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+    exact ((P n).homology_exact₃ R (j + 1) j).isZero_of_both_isZero
+      ((X n).isZero_homology_of_hasDimensionLT R (j + 1) (n + 1) (by omega))
+      ((B n).isZero_homology_of_hasDimensionLT R j n (by omega))
+
+/-- **The connecting map takes the relative cell class to the signed facet cycle.**
+Let $n\ge0$ and take coefficients in an object $R$ of an abelian category with the coproducts
+for simplicial chains. For the standard simplicial $(n+1)$-simplex relative to its boundary,
+the connecting map sends the identity-simplex morphism from $R$ to the homology class of the
+alternating sum of all facets. For an edge the resulting chain is the last vertex minus the first.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.1, pp. 105, 117 and 125, for the ordered boundary signs, the description of
+the singular connecting map and the integral geometric simplex class. The formula on the
+simplicial-set pair for coefficient objects is derived here. -/
+theorem boundaryPairClassIso_hom_δ (n : ℕ) :
+    (boundaryPairClassIso R (n + 1)).hom ≫ (boundary.{u} (n + 1)).pair.homologyδ R (n + 1) n =
+      orientedBoundaryCycle R n ≫ ((∂Δ[n + 1] : SSet.{u}).chainComplex R).homologyπ n := by
+  let y : R ⟶ ((X.{u} (n + 1)).chainComplex R).X (n + 1) :=
+    (X (n + 1)).ιChainComplex (topCell (n + 1))
+  let c := (boundaryPairTopChainIso R (n + 1)).hom
+  have next : (ComplexShape.down ℕ).next (n + 1) = n := by simp
+  obtain ⟨h, eq⟩ := boundaryPairClassIso_hom R (n + 1)
+  rw [eq, Category.assoc]
+  have hz : c ≫ (K R (n + 1)).d (n + 1) n = 0 := by
+    rw [(term_zero_lt R (Nat.lt_succ_self n)).eq_zero_of_tgt ((K R (n + 1)).d (n + 1) n), comp_zero]
+  have z := ((P (n + 1)).shortExact_chainComplexShortComplex R).δ_eq
+    (n + 1) n rfl c hz y rfl (facets R n) (facets_incl R n) _ rfl
+  exact z
+
+/-- **The signed facet cycle identifies positive top boundary homology with the coefficients.**
+For the boundary of the standard simplicial $(n+2)$-simplex, the class of the alternating
+facet cycle gives an isomorphism from the coefficient object $R$ to degree-$(n+1)$ simplicial
+homology. Here $R$ lies in an abelian category with the required coproducts.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.1, Examples 2.17 and 2.23, pp. 118 and 125, for the integral geometric
+pair and its boundary isomorphism in reduced homology. The simplicial positive-degree
+statement for coefficient objects is derived here. -/
+theorem isIso_orientedBoundaryClass (n : ℕ) :
+    IsIso (orientedBoundaryCycle R (n + 1) ≫
+      ((∂Δ[n + 2] : SSet.{u}).chainComplex R).homologyπ (n + 1)) := by
+  rw [← boundaryPairClassIso_hom_δ]
+  have : IsIso ((P (n + 2)).homologyδ R (n + 2) (n + 1)) :=
+    ((P (n + 2)).shortExact_chainComplexShortComplex R).isIso_δ _ _ rfl
+      (isZero_simplex_positive R (n + 2) (n + 1)) (isZero_simplex_positive R (n + 2) n)
+  exact @IsIso.comp_isIso _ _ _ _ _ (boundaryPairClassIso R (n + 2)).hom
+    ((P (n + 2)).homologyδ R (n + 2) (n + 1)) inferInstance this
 
 end SSet.stdSimplex

@@ -65,18 +65,6 @@ private theorem jl_eq_one_of_pow {E : Type*} [NormedRing E] [NormedAlgebra ℂ E
     (IsUnit.mul_right_eq_zero (Units.oneSub (1 - P) hnorm).isUnit).mp hzero
   exact sub_eq_zero.mp hc
 
-/-- The bundled unitary commutator coerces to the product of coercions. -/
-private theorem jl_unitary_commutator_coe {E : Type*} [Monoid E] [StarMul E]
-    (U V : unitary E) :
-    (((⁅U, V⁆ : unitary E)) : E)
-      = (U : E) * (V : E) * star (U : E) * star (V : E) := by
-  have hUinv : ((U⁻¹ : unitary E) : E) = star ((U : unitary E) : E) := by
-    rw [← Unitary.star_eq_inv, Unitary.coe_star]
-  have hVinv : ((V⁻¹ : unitary E) : E) = star ((V : unitary E) : E) := by
-    rw [← Unitary.star_eq_inv, Unitary.coe_star]
-  rw [commutatorElement_def]
-  simp only [Submonoid.coe_mul, hUinv, hVinv]
-
 /-- Commutator estimate: for unitaries, `‖⁅U,V⁆ - 1‖ ≤ 2 ‖U - 1‖ ‖V - 1‖`. -/
 private theorem jl_norm_commutator_sub_one_le {E : Type*} [NormedRing E] [StarRing E]
     [CStarRing E] (u v : E) (hu : u ∈ unitary E) (hv : v ∈ unitary E) :
@@ -255,34 +243,6 @@ private theorem jl_dist_unitary (n : ℕ)
           Matrix (Fin n) (Fin n) ℂ)‖ := norm_sub_rev _ _
     _ = ‖((((g⁻¹ * h : Matrix.GeneralLinearGroup (Fin n) ℂ))) :
         Matrix (Fin n) (Fin n) ℂ) - 1‖ := enorm.symm
-
-/-- The bundled unitary commutator coerces to the GL commutator. -/
-private theorem jl_coe_commutator_GL (n : ℕ)
-    (g h : Matrix.GeneralLinearGroup (Fin n) ℂ)
-    (U V : unitary (Matrix (Fin n) (Fin n) ℂ))
-    (hU : (U : Matrix (Fin n) (Fin n) ℂ)
-        = ((g : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-          Matrix (Fin n) (Fin n) ℂ))
-    (hV : (V : Matrix (Fin n) (Fin n) ℂ)
-        = ((h : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-          Matrix (Fin n) (Fin n) ℂ)) :
-    (((⁅U, V⁆ : unitary (Matrix (Fin n) (Fin n) ℂ))) :
-      Matrix (Fin n) (Fin n) ℂ)
-      = (((⁅g, h⁆ : Matrix.GeneralLinearGroup (Fin n) ℂ)) :
-        Matrix (Fin n) (Fin n) ℂ) := by
-  have hgU : ((g : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-      Matrix (Fin n) (Fin n) ℂ)
-      ∈ unitary (Matrix (Fin n) (Fin n) ℂ) := by
-    rw [← hU]
-    exact U.2
-  have hhU : ((h : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-      Matrix (Fin n) (Fin n) ℂ)
-      ∈ unitary (Matrix (Fin n) (Fin n) ℂ) := by
-    rw [← hV]
-    exact V.2
-  rw [jl_unitary_commutator_coe, commutatorElement_def, hU, hV]
-  simp only [Units.val_mul]
-  rw [jl_coe_inv_eq_star n g hgU, jl_coe_inv_eq_star n h hhU]
 
 end jlBridge
 
@@ -507,290 +467,31 @@ private theorem jl_commute_of_commute_commutator {E : Type*} [NormedRing E]
     (U V : unitary E) (m : ℕ) (hm : 0 < m) (hUm : U ^ m = 1)
     (hcomm : U * ⁅U, V⁆ = ⁅U, V⁆ * U)
     (hV : ‖((V : unitary E) : E) - 1‖ < 1 / 2) : U * V = V * U := by
-  rcases subsingleton_or_nontrivial E with hsub | hnt
-  · have := hsub
-    have : Subsingleton (unitary E) :=
-      ⟨fun a b => Subtype.ext (Subsingleton.elim _ _)⟩
-    exact Subsingleton.elim _ _
-  · have := hnt
-    have hUC : Commute U ⁅U, V⁆ := hcomm
-    have ha : U * V * U⁻¹ = ⁅U, V⁆ * V := by
-      rw [commutatorElement_def]
-      group
-    have haU : U * V = ⁅U, V⁆ * V * U := by
-      have e : U * V = (U * V * U⁻¹) * U := by group
-      rw [e, ha]
-    have key : ∀ k : ℕ, U ^ k * V = ⁅U, V⁆ ^ k * V * U ^ k := by
-      intro k
-      induction k with
-      | zero => simp
-      | succ k ih =>
-        have hUkC : Commute (U ^ k) ⁅U, V⁆ := hUC.pow_left k
-        have hCC : ⁅U, V⁆ * ⁅U, V⁆ ^ k = ⁅U, V⁆ ^ k * ⁅U, V⁆ :=
-          ((Commute.refl ⁅U, V⁆).pow_right k).eq
-        calc U ^ (k + 1) * V
-            = (U ^ k * U) * V := by rw [pow_succ]
-          _ = U ^ k * (U * V) := by simp only [mul_assoc]
-          _ = U ^ k * (⁅U, V⁆ * V * U) := by rw [haU]
-          _ = (U ^ k * ⁅U, V⁆) * (V * U) := by simp only [mul_assoc]
-          _ = (⁅U, V⁆ * U ^ k) * (V * U) := by rw [hUkC.eq]
-          _ = ⁅U, V⁆ * ((U ^ k * V) * U) := by simp only [mul_assoc]
-          _ = ⁅U, V⁆ * ((⁅U, V⁆ ^ k * V * U ^ k) * U) := by rw [ih]
-          _ = ⁅U, V⁆ * (⁅U, V⁆ ^ k * V * (U ^ k * U)) := by
-              simp only [mul_assoc]
-          _ = (⁅U, V⁆ * (⁅U, V⁆ ^ k * V)) * (U ^ k * U) := by
-              simp only [mul_assoc]
-          _ = ((⁅U, V⁆ * ⁅U, V⁆ ^ k) * V) * (U ^ k * U) := by
-              simp only [mul_assoc]
-          _ = ((⁅U, V⁆ ^ k * ⁅U, V⁆) * V) * (U ^ k * U) := by rw [hCC]
-          _ = ⁅U, V⁆ ^ (k + 1) * V * U ^ (k + 1) := by
-              rw [pow_succ (⁅U, V⁆) k, pow_succ U k]
-    have hkeym := key m
-    rw [hUm] at hkeym
-    have hCmV : ⁅U, V⁆ ^ m * V = V := by simpa using hkeym.symm
-    have hmC : ⁅U, V⁆ ^ m = 1 := by
-      have h2 : ⁅U, V⁆ ^ m * V = 1 * V := by rw [hCmV, one_mul]
-      exact mul_right_cancel h2
-    have hUU : ∀ k : ℕ, ((((U ^ k : unitary E))) : E)
-          * (((((U ^ k)⁻¹ : unitary E))) : E) = 1 := by
-      intro k
-      have e1 : (((((U ^ k)⁻¹ : unitary E))) : E)
-          = star ((((U ^ k : unitary E))) : E) := by
-        rw [← Unitary.star_eq_inv, Unitary.coe_star]
-      rw [e1]
-      exact Unitary.mul_star_self_of_mem (U ^ k).2
-    have hbound : ∀ k : ℕ, ‖((((⁅U, V⁆ ^ k : unitary E))) : E) - 1‖
-        ≤ 2 * ‖((V : unitary E) : E) - 1‖ := by
-      intro k
-      have hCV : ⁅U, V⁆ ^ k * V = U ^ k * V * (U ^ k)⁻¹ := by
-        have e : ⁅U, V⁆ ^ k * V
-            = (⁅U, V⁆ ^ k * V * U ^ k) * (U ^ k)⁻¹ := by group
-        rw [e, ← key k]
-      have eC : ((((⁅U, V⁆ ^ k * V : unitary E))) : E)
-          = ((((U ^ k : unitary E))) : E) * ((((V : unitary E))) : E)
-            * (((((U ^ k)⁻¹ : unitary E))) : E) := by
-        rw [hCV]
-        simp only [Submonoid.coe_mul]
-      have hfirst : ‖((((⁅U, V⁆ ^ k * V : unitary E))) : E) - 1‖
-          = ‖((V : unitary E) : E) - 1‖ := by
-        have e2 : ((((U ^ k : unitary E))) : E)
-              * ((((V : unitary E)) : E) - 1)
-              * (((((U ^ k)⁻¹ : unitary E))) : E)
-            = ((((U ^ k : unitary E))) : E) * ((((V : unitary E))) : E)
-              * (((((U ^ k)⁻¹ : unitary E))) : E)
-              - (((((U ^ k : unitary E))) : E)
-                * (((((U ^ k)⁻¹ : unitary E))) : E)) := by
-          noncomm_ring
-        have eAB : ((((U ^ k : unitary E))) : E) * ((((V : unitary E))) : E)
-              * (((((U ^ k)⁻¹ : unitary E))) : E) - 1
-            = ((((U ^ k : unitary E))) : E)
-              * ((((V : unitary E)) : E) - 1)
-              * (((((U ^ k)⁻¹ : unitary E))) : E) := by
-          rw [e2, hUU k]
-        rw [eC, eAB, CStarRing.norm_mul_coe_unitary,
-          CStarRing.norm_coe_unitary_mul]
-      have hCk1 : ‖((((⁅U, V⁆ ^ k : unitary E))) : E)‖ = 1 :=
-        CStarRing.norm_coe_unitary _
-      have hsecond : ‖((((⁅U, V⁆ ^ k : unitary E))) : E)
-          * (1 - ((((V : unitary E))) : E))‖
-          ≤ ‖1 - ((((V : unitary E))) : E)‖ := by
-        calc ‖((((⁅U, V⁆ ^ k : unitary E))) : E)
-              * (1 - ((((V : unitary E))) : E))‖
-            ≤ ‖((((⁅U, V⁆ ^ k : unitary E))) : E)‖
-              * ‖1 - ((((V : unitary E))) : E)‖ := norm_mul_le _ _
-          _ = ‖1 - ((((V : unitary E))) : E)‖ := by rw [hCk1, one_mul]
-      have edecomp : ((((⁅U, V⁆ ^ k : unitary E))) : E) - 1
-          = (((((⁅U, V⁆ ^ k * V : unitary E))) : E) - 1)
-            + ((((⁅U, V⁆ ^ k : unitary E))) : E)
-              * (1 - ((((V : unitary E))) : E)) := by
-        simp only [Submonoid.coe_mul]
-        noncomm_ring
-      calc ‖((((⁅U, V⁆ ^ k : unitary E))) : E) - 1‖
-          = ‖((((⁅U, V⁆ ^ k * V : unitary E))) : E) - 1
-            + ((((⁅U, V⁆ ^ k : unitary E))) : E)
-              * (1 - ((((V : unitary E))) : E))‖ := by rw [edecomp]
-        _ ≤ ‖((((⁅U, V⁆ ^ k * V : unitary E))) : E) - 1‖
-            + ‖((((⁅U, V⁆ ^ k : unitary E))) : E)
-              * (1 - ((((V : unitary E))) : E))‖ := norm_add_le _ _
-        _ ≤ ‖((V : unitary E) : E) - 1‖ + ‖1 - ((V : unitary E) : E)‖ :=
-          add_le_add hfirst.le hsecond
-        _ = 2 * ‖((V : unitary E) : E) - 1‖ := by
-            rw [norm_sub_rev (1 : E) ((V : unitary E) : E)]
-            ring
-    have hClt : ∀ k < m, ‖((((⁅U, V⁆ : unitary E))) : E) ^ k - 1‖ < 1 := by
-      intro k _
-      rw [← SubmonoidClass.coe_pow]
-      calc ‖((((⁅U, V⁆ ^ k : unitary E))) : E) - 1‖
-          ≤ 2 * ‖((V : unitary E) : E) - 1‖ := hbound k
-        _ < 1 := by linarith [hV]
-    have hCpow : ((((⁅U, V⁆ : unitary E))) : E) ^ m = 1 := by
-      rw [← SubmonoidClass.coe_pow, hmC, OneMemClass.coe_one]
-    have hCeq := jl_eq_one_of_pow ((((⁅U, V⁆ : unitary E))) : E) m hm hCpow hClt
-    have hC1 : ⁅U, V⁆ = 1 := Subtype.ext hCeq
-    exact commutatorElement_eq_one_iff_mul_comm.mp hC1
+  have hUC : Commute U ⁅U, V⁆ := hcomm
+  apply commutatorElement_eq_one_iff_mul_comm.mp
+  apply Subtype.ext
+  refine jl_eq_one_of_pow _ m hm ?_ ?_
+  · rw [← SubmonoidClass.coe_pow, hUC.commutatorElement_pow_left, hUm,
+      commutatorElement_one_left, OneMemClass.coe_one]
+  intro k _
+  rw [← SubmonoidClass.coe_pow, hUC.commutatorElement_pow_left]
+  -- Multiplying on the right by V * W preserves the norm and leaves W * V - V * W.
+  let W := U ^ k
+  have hmul : ⁅W, V⁆ * (V * W) = W * V := by rw [commutatorElement_def]; group
+  rw [← CStarRing.norm_mul_coe_unitary _ (V * W), sub_mul, one_mul, ← Submonoid.coe_mul, hmul]
+  have hsub : (W : E) * (V : E) - (V : E) * (W : E) =
+      (W : E) * ((V : E) - 1) - ((V : E) - 1) * (W : E) := by
+    rw [mul_sub, sub_mul, mul_one, one_mul, sub_sub_sub_cancel_right]
+  rw [Submonoid.coe_mul, Submonoid.coe_mul, hsub]
+  refine (norm_sub_le _ _).trans_lt ?_
+  rw [CStarRing.norm_coe_unitary_mul, CStarRing.norm_mul_coe_unitary]
+  linarith
 
 section jlDescent
 open scoped Matrix.Norms.L2Operator
 
-/-- Iterated commutator sequence: `seq 0 = y`, `seq (k+1) = [x, seq k]`. -/
-private def jlSeq (n : ℕ) (x y : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-    ℕ → Matrix.GeneralLinearGroup (Fin n) ℂ
-  | 0 => y
-  | k + 1 => ⁅x, jlSeq n x y k⁆
-
-private theorem jlSeq_zero (n : ℕ) (x y : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-    jlSeq n x y 0 = y := by
-  rfl
-
-private theorem jlSeq_succ (n : ℕ) (x y : Matrix.GeneralLinearGroup (Fin n) ℂ)
-    (k : ℕ) : jlSeq n x y (k + 1) = ⁅x, jlSeq n x y k⁆ := by
-  rfl
-
-/-- Iterated commutators: halving distances, eventual triviality. -/
-private theorem jl_iterated_commutator (n : ℕ)
-    (G : Subgroup (Matrix.GeneralLinearGroup (Fin n) ℂ)) [Finite ↥G]
-    (hall : ∀ g : ↥G, ((((g : Matrix.GeneralLinearGroup (Fin n) ℂ))) :
-      Matrix (Fin n) (Fin n) ℂ) ∈ unitary (Matrix (Fin n) (Fin n) ℂ))
-    (x y : Matrix.GeneralLinearGroup (Fin n) ℂ) (hxG : x ∈ G) (hyG : y ∈ G)
-    (hx : ‖((((x : Matrix.GeneralLinearGroup (Fin n) ℂ))) :
-      Matrix (Fin n) (Fin n) ℂ) - 1‖ < 1 / 4)
-    (hy : ‖((((y : Matrix.GeneralLinearGroup (Fin n) ℂ))) :
-      Matrix (Fin n) (Fin n) ℂ) - 1‖ < 1 / 4) :
-    (∀ k, jlSeq n x y k ∈ G)
-      ∧ (∀ k, ‖((((jlSeq n x y k :
-        Matrix.GeneralLinearGroup (Fin n) ℂ))) :
-        Matrix (Fin n) (Fin n) ℂ) - 1‖ < 1 / 4)
-      ∧ (∀ k, ((((jlSeq n x y k :
-        Matrix.GeneralLinearGroup (Fin n) ℂ))) :
-        Matrix (Fin n) (Fin n) ℂ) ∈ unitary (Matrix (Fin n) (Fin n) ℂ))
-      ∧ ∃ j ≥ 1, jlSeq n x y j = 1 := by
-  have hxU : ((x : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-      Matrix (Fin n) (Fin n) ℂ) ∈ unitary (Matrix (Fin n) (Fin n) ℂ) :=
-    hall ⟨x, hxG⟩
-  have hcomm_mem : ∀ a b : Matrix.GeneralLinearGroup (Fin n) ℂ,
-      a ∈ G → b ∈ G → ⁅a, b⁆ ∈ G := by
-    intro a b ha hb
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-  have hcoe_comm : ∀ a b : Matrix.GeneralLinearGroup (Fin n) ℂ,
-      ((a : Matrix (Fin n) (Fin n) ℂ) ∈ unitary (Matrix (Fin n) (Fin n) ℂ)) →
-      ((b : Matrix (Fin n) (Fin n) ℂ) ∈ unitary (Matrix (Fin n) (Fin n) ℂ)) →
-      (((⁅a, b⁆ : Matrix.GeneralLinearGroup (Fin n) ℂ)) :
-        Matrix (Fin n) (Fin n) ℂ)
-        = (a : Matrix (Fin n) (Fin n) ℂ) * (b : Matrix (Fin n) (Fin n) ℂ)
-          * star (a : Matrix (Fin n) (Fin n) ℂ)
-          * star (b : Matrix (Fin n) (Fin n) ℂ) := by
-    intro a b ha hb
-    rw [commutatorElement_def]
-    simp only [Units.val_mul]
-    rw [jl_coe_inv_eq_star n a ha, jl_coe_inv_eq_star n b hb]
-  have hmem : ∀ k, jlSeq n x y k ∈ G := by
-    intro k
-    induction k with
-    | zero => rw [jlSeq_zero]; exact hyG
-    | succ k ih => rw [jlSeq_succ]; exact hcomm_mem x _ hxG ih
-  have hU : ∀ k, ((jlSeq n x y k : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-      Matrix (Fin n) (Fin n) ℂ) ∈ unitary (Matrix (Fin n) (Fin n) ℂ) := by
-    intro k
-    induction k with
-    | zero => rw [jlSeq_zero]; exact hall ⟨y, hyG⟩
-    | succ k ih =>
-      rw [jlSeq_succ, hcoe_comm x _ hxU ih]
-      exact mul_mem (mul_mem (mul_mem hxU ih) (Unitary.star_mem hxU))
-        (Unitary.star_mem ih)
-  have hhalf : ∀ k, ‖((jlSeq n x y (k + 1) :
-      Matrix.GeneralLinearGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) - 1‖
-      ≤ (1 / 2) * ‖((jlSeq n x y k : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-        Matrix (Fin n) (Fin n) ℂ) - 1‖ := by
-    intro k
-    rw [jlSeq_succ, hcoe_comm x _ hxU (hU k)]
-    refine le_trans (jl_norm_commutator_sub_one_le _ _ hxU (hU k)) ?_
-    have hx2 : 2 * ‖(x : Matrix (Fin n) (Fin n) ℂ) - 1‖ ≤ 1 / 2 := by
-      have hnn := norm_nonneg ((x : Matrix (Fin n) (Fin n) ℂ) - 1)
-      linarith
-    calc 2 * ‖(x : Matrix (Fin n) (Fin n) ℂ) - 1‖
-          * ‖((jlSeq n x y k : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-            Matrix (Fin n) (Fin n) ℂ) - 1‖
-        = (2 * ‖(x : Matrix (Fin n) (Fin n) ℂ) - 1‖)
-          * ‖((jlSeq n x y k : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-            Matrix (Fin n) (Fin n) ℂ) - 1‖ := by ring
-      _ ≤ (1 / 2) * ‖((jlSeq n x y k : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-          Matrix (Fin n) (Fin n) ℂ) - 1‖ :=
-        mul_le_mul_of_nonneg_right hx2 (norm_nonneg _)
-  have hb : ∀ k, ‖((jlSeq n x y k : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-      Matrix (Fin n) (Fin n) ℂ) - 1‖ < 1 / 4 := by
-    intro k
-    induction k with
-    | zero => rw [jlSeq_zero]; exact hy
-    | succ k ih =>
-      refine lt_of_le_of_lt (hhalf k) ?_
-      have hlt := mul_lt_mul_of_pos_left ih (show (0 : ℝ) < 1 / 2 by norm_num)
-      linarith
-  have hiter : ∀ (i d : ℕ), ‖((jlSeq n x y (i + d) :
-      Matrix.GeneralLinearGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) - 1‖
-      ≤ (1 / 2) ^ d * ‖((jlSeq n x y i :
-        Matrix.GeneralLinearGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ)
-        - 1‖ := by
-    intro i d
-    induction d with
-    | zero => simp
-    | succ d ih =>
-      have e : i + (d + 1) = (i + d) + 1 := by omega
-      rw [e]
-      calc ‖((jlSeq n x y ((i + d) + 1) :
-            Matrix.GeneralLinearGroup (Fin n) ℂ) :
-            Matrix (Fin n) (Fin n) ℂ) - 1‖
-          ≤ (1 / 2) * ‖((jlSeq n x y (i + d) :
-              Matrix.GeneralLinearGroup (Fin n) ℂ) :
-              Matrix (Fin n) (Fin n) ℂ) - 1‖ := hhalf _
-        _ ≤ (1 / 2) * ((1 / 2) ^ d * ‖((jlSeq n x y i :
-              Matrix.GeneralLinearGroup (Fin n) ℂ) :
-              Matrix (Fin n) (Fin n) ℂ) - 1‖) :=
-            mul_le_mul_of_nonneg_left ih (by norm_num)
-        _ = (1 / 2) ^ (d + 1) * ‖((jlSeq n x y i :
-              Matrix.GeneralLinearGroup (Fin n) ℂ) :
-              Matrix (Fin n) (Fin n) ℂ) - 1‖ := by ring
-  have hfinal : ∀ (p d : ℕ), d ≠ 0 → jlSeq n x y p = jlSeq n x y (p + d) →
-      ∃ j ≥ 1, jlSeq n x y j = 1 := by
-    intro p d hd heqpd
-    have hbound := hiter p d
-    rw [← heqpd] at hbound
-    have hpow : (1 / 2 : ℝ) ^ d < 1 :=
-      pow_lt_one₀ (by norm_num) (by norm_num) hd
-    have hN0 : ‖((jlSeq n x y p : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-        Matrix (Fin n) (Fin n) ℂ) - 1‖ = 0 := by
-      have hnnN := norm_nonneg (((jlSeq n x y p :
-        Matrix.GeneralLinearGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) - 1)
-      have hle : ‖((jlSeq n x y p : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-          Matrix (Fin n) (Fin n) ℂ) - 1‖ * (1 - (1 / 2) ^ d) ≤ 0 := by
-        nlinarith [hbound]
-      have hpos : (0 : ℝ) < 1 - (1 / 2) ^ d := by linarith
-      have hle0 : ‖((jlSeq n x y p : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-          Matrix (Fin n) (Fin n) ℂ) - 1‖ ≤ 0 := by
-        by_contra hc
-        rw [not_le] at hc
-        have hmul := mul_pos hc hpos
-        linarith
-      linarith
-    have hM : ((jlSeq n x y (p + d) : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-        Matrix (Fin n) (Fin n) ℂ) = 1 := by
-      rw [← heqpd]
-      exact sub_eq_zero.mp (norm_eq_zero.mp hN0)
-    exact ⟨p + d, by omega, Units.ext hM⟩
-  obtain ⟨i, j, hne, heq⟩ := Finite.exists_ne_map_eq_of_infinite
-    (fun k => (⟨jlSeq n x y k, hmem k⟩ : ↥G))
-  have hseq_eq : jlSeq n x y i = jlSeq n x y j := congrArg Subtype.val heq
-  refine ⟨hmem, hb, hU, ?_⟩
-  rcases lt_or_gt_of_ne hne with h | h
-  · obtain ⟨d, rfl⟩ : ∃ d, j = i + d := ⟨j - i, by omega⟩
-    have hd : d ≠ 0 := by omega
-    exact hfinal i d hd hseq_eq
-  · obtain ⟨d, rfl⟩ : ∃ d, i = j + d := ⟨i - j, by omega⟩
-    have hd : d ≠ 0 := by omega
-    exact hfinal j d hd hseq_eq.symm
-
 /-- Frobenius step: if `x` commutes with `⁅x, s⁆` and `s` is within
-`1 / 2` of `1`, then `x` commutes with `s`. Applies N7 to bundled unitaries. -/
+`1 / 2` of `1`, then `x` commutes with `s`. -/
 private theorem jl_frobenius_step (n : ℕ)
     (G : Subgroup (Matrix.GeneralLinearGroup (Fin n) ℂ)) [Finite ↥G]
     (x s : Matrix.GeneralLinearGroup (Fin n) ℂ) (hxG : x ∈ G)
@@ -804,69 +505,20 @@ private theorem jl_frobenius_step (n : ℕ)
     x * s = s * x := by
   have : CompleteSpace (Matrix (Fin n) (Fin n) ℂ) :=
     FiniteDimensional.completeSpace ℂ (Matrix (Fin n) (Fin n) ℂ)
-  have hxfin : IsOfFinOrder (⟨x, hxG⟩ : ↥G) := isOfFinOrder_of_finite _
-  have hmpos : 0 < orderOf (⟨x, hxG⟩ : ↥G) := hxfin.orderOf_pos
-  have hxpow : x ^ orderOf (⟨x, hxG⟩ : ↥G) = 1 := by
-    have h := pow_orderOf_eq_one (⟨x, hxG⟩ : ↥G)
-    have h2 := congrArg Subtype.val h
-    rw [SubmonoidClass.coe_pow, OneMemClass.coe_one] at h2
-    exact h2
-  have hxpowM : (x : Matrix (Fin n) (Fin n) ℂ)
-      ^ orderOf (⟨x, hxG⟩ : ↥G) = 1 := by
-    rw [← Units.val_pow_eq_pow_val, hxpow, Units.val_one]
-  have hUm : (⟨(x : Matrix (Fin n) (Fin n) ℂ), hxU⟩ :
-      unitary (Matrix (Fin n) (Fin n) ℂ)) ^ orderOf (⟨x, hxG⟩ : ↥G) = 1 := by
-    apply Subtype.ext
-    simp only [SubmonoidClass.coe_pow, OneMemClass.coe_one]
-    exact hxpowM
-  have hC : ((⁅(⟨(x : Matrix (Fin n) (Fin n) ℂ), hxU⟩ :
-      unitary (Matrix (Fin n) (Fin n) ℂ)),
-      (⟨(s : Matrix (Fin n) (Fin n) ℂ), hsU⟩ :
-        unitary (Matrix (Fin n) (Fin n) ℂ))⁆ :
-      unitary (Matrix (Fin n) (Fin n) ℂ)) : Matrix (Fin n) (Fin n) ℂ)
-      = (((⁅x, s⁆ : Matrix.GeneralLinearGroup (Fin n) ℂ)) :
-        Matrix (Fin n) (Fin n) ℂ) :=
-    jl_coe_commutator_GL n x s
-      (⟨(x : Matrix (Fin n) (Fin n) ℂ), hxU⟩ :
-        unitary (Matrix (Fin n) (Fin n) ℂ))
-      (⟨(s : Matrix (Fin n) (Fin n) ℂ), hsU⟩ :
-        unitary (Matrix (Fin n) (Fin n) ℂ)) rfl rfl
-  have hcommM : (x : Matrix (Fin n) (Fin n) ℂ)
-      * (((⁅x, s⁆ : Matrix.GeneralLinearGroup (Fin n) ℂ)) :
-        Matrix (Fin n) (Fin n) ℂ)
-      = (((⁅x, s⁆ : Matrix.GeneralLinearGroup (Fin n) ℂ)) :
-        Matrix (Fin n) (Fin n) ℂ) * (x : Matrix (Fin n) (Fin n) ℂ) := by
-    have h := congrArg (Units.val : Matrix.GeneralLinearGroup (Fin n) ℂ →
-      Matrix (Fin n) (Fin n) ℂ) hcomm
-    simpa [Units.val_mul] using h
-  have hcommU : (⟨(x : Matrix (Fin n) (Fin n) ℂ), hxU⟩ :
-      unitary (Matrix (Fin n) (Fin n) ℂ))
-        * ⁅(⟨(x : Matrix (Fin n) (Fin n) ℂ), hxU⟩ :
-          unitary (Matrix (Fin n) (Fin n) ℂ)),
-          (⟨(s : Matrix (Fin n) (Fin n) ℂ), hsU⟩ :
-            unitary (Matrix (Fin n) (Fin n) ℂ))⁆
-      = ⁅(⟨(x : Matrix (Fin n) (Fin n) ℂ), hxU⟩ :
-          unitary (Matrix (Fin n) (Fin n) ℂ)),
-          (⟨(s : Matrix (Fin n) (Fin n) ℂ), hsU⟩ :
-            unitary (Matrix (Fin n) (Fin n) ℂ))⁆
-        * (⟨(x : Matrix (Fin n) (Fin n) ℂ), hxU⟩ :
-          unitary (Matrix (Fin n) (Fin n) ℂ)) := by
-    apply Subtype.ext
-    simp only [Submonoid.coe_mul]
-    rw [hC]
-    exact hcommM
-  have key := jl_commute_of_commute_commutator
-    (⟨(x : Matrix (Fin n) (Fin n) ℂ), hxU⟩ :
-      unitary (Matrix (Fin n) (Fin n) ℂ))
-    (⟨(s : Matrix (Fin n) (Fin n) ℂ), hsU⟩ :
-      unitary (Matrix (Fin n) (Fin n) ℂ))
-    (orderOf (⟨x, hxG⟩ : ↥G)) hmpos hUm hcommU hsnorm
-  have keyM := congrArg (Subtype.val : unitary (Matrix (Fin n) (Fin n) ℂ) →
-    Matrix (Fin n) (Fin n) ℂ) key
-  simp only [Submonoid.coe_mul] at keyM
-  apply Units.ext
-  simp only [Units.val_mul]
-  exact keyM
+  let U : unitary (Matrix (Fin n) (Fin n) ℂ) := ⟨x, hxU⟩
+  let V : unitary (Matrix (Fin n) (Fin n) ℂ) := ⟨s, hsU⟩
+  have hU : Unitary.toUnits U = x := Units.ext rfl
+  have hV : Unitary.toUnits V = s := Units.ext rfl
+  have hpow : U ^ Nat.card G = 1 := by
+    apply Unitary.toUnits_injective
+    rw [map_pow, hU, map_one]
+    simpa only [SubmonoidClass.coe_pow, OneMemClass.coe_one] using
+      congrArg Subtype.val (pow_card_eq_one' (x := (⟨x, hxG⟩ : G)))
+  have hcommU : U * ⁅U, V⁆ = ⁅U, V⁆ * U := by
+    apply Unitary.toUnits_injective
+    rwa [map_mul, map_mul, map_commutatorElement, hU, hV]
+  have h := jl_commute_of_commute_commutator U V (Nat.card G) Nat.card_pos hpow hcommU hsnorm
+  simpa only [map_mul, hU, hV] using congrArg Unitary.toUnits h
 
 /-- Near-identity elements commute: `x * y = y * x`. -/
 private theorem jl_commute_of_near_one (n : ℕ)
@@ -879,46 +531,31 @@ private theorem jl_commute_of_near_one (n : ℕ)
     (hy : ‖((((y : Matrix.GeneralLinearGroup (Fin n) ℂ))) :
       Matrix (Fin n) (Fin n) ℂ) - 1‖ < 1 / 4) :
     x * y = y * x := by
-  obtain ⟨_hmem, hb, hU, j, hj1, hjseq⟩ :=
-    jl_iterated_commutator n G hall x y hxG hyG hx hy
-  have hxU : ((x : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-      Matrix (Fin n) (Fin n) ℂ) ∈ unitary (Matrix (Fin n) (Fin n) ℂ) :=
-    hall ⟨x, hxG⟩
-  have step : ∀ k, 1 ≤ k → jlSeq n x y (k + 1) = 1 → jlSeq n x y k = 1 := by
-    intro k hk1 hnext
-    obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
-    rw [jlSeq_succ] at hnext
-    have hcomm : x * ⁅x, jlSeq n x y k'⁆ = ⁅x, jlSeq n x y k'⁆ * x :=
-      commutatorElement_eq_one_iff_mul_comm.mp hnext
-    have hsnorm : ‖(((jlSeq n x y k' : Matrix.GeneralLinearGroup (Fin n) ℂ)) :
-        Matrix (Fin n) (Fin n) ℂ) - 1‖ < 1 / 2 :=
-      lt_trans (hb _) (by norm_num)
-    have hconcl := jl_frobenius_step n G x (jlSeq n x y k') hxG hxU (hU _)
-      hsnorm hcomm
-    rw [jlSeq_succ]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr hconcl
-  have key : ∀ d, d + 1 ≤ j → jlSeq n x y (j - d) = 1 := by
-    intro d
-    induction d with
-    | zero => intro _; simpa using hjseq
-    | succ d ih =>
-      intro hd
-      have h1 := ih (by omega)
-      have hk1 : 1 ≤ j - (d + 1) := by omega
-      have e : j - (d + 1) + 1 = j - d := by omega
-      have hnext : jlSeq n x y (j - (d + 1) + 1) = 1 := by
-        rw [e]
-        exact h1
-      exact step _ hk1 hnext
-  have h1 : jlSeq n x y 1 = 1 := by
-    have h := key (j - 1) (by omega)
-    have e : j - (j - 1) = 1 := by omega
-    rwa [e] at h
-  have hC1 : ⁅x, y⁆ = 1 := by
-    have h := h1
-    rw [show (1 : ℕ) = 0 + 1 from rfl, jlSeq_succ, jlSeq_zero] at h
-    exact h
-  exact commutatorElement_eq_one_iff_mul_comm.mp hC1
+  by_contra hxy
+  -- Minimize the distance to 1 among elements of G that do not commute with x.
+  let S := {s ∈ G | x * s ≠ s * x}
+  have hfin : S.Finite := (Set.toFinite (G : Set _)).subset fun _ hs => hs.1
+  obtain ⟨s, ⟨hsG, hxs⟩, hmin⟩ := Set.exists_min_image S
+    (fun g => ‖(g : Matrix (Fin n) (Fin n) ℂ) - 1‖) hfin ⟨y, hyG, hxy⟩
+  have hs : ‖(s : Matrix (Fin n) (Fin n) ℂ) - 1‖ < 1 / 2 :=
+    (hmin y ⟨hyG, hxy⟩).trans_lt (hy.trans (by norm_num))
+  have hspos : 0 < ‖(s : Matrix (Fin n) (Fin n) ℂ) - 1‖ := by
+    rw [norm_pos_iff, sub_ne_zero]
+    intro h
+    have he : s = 1 := Units.ext h
+    simp [he] at hxs
+  have hxU : (x : Matrix (Fin n) (Fin n) ℂ) ∈ unitary _ := hall ⟨x, hxG⟩
+  have hsU : (s : Matrix (Fin n) (Fin n) ℂ) ∈ unitary _ := hall ⟨s, hsG⟩
+  -- The commutator is closer still, so it commutes with x. Apply Frobenius once.
+  apply hxs
+  apply jl_frobenius_step n G x s hxG hxU hsU hs
+  by_contra hc
+  have hcG : ⁅x, s⁆ ∈ G := G.commutator_le_self (Subgroup.commutator_mem_commutator hxG hsG)
+  apply not_lt_of_ge (hmin ⁅x, s⁆ ⟨hcG, hc⟩)
+  simp only [commutatorElement_def, Units.val_mul, jl_coe_inv_eq_star n x hxU,
+    jl_coe_inv_eq_star n s hsU]
+  exact (jl_norm_commutator_sub_one_le _ _ hxU hsU).trans_lt
+    (mul_lt_of_lt_one_left hspos (by linarith))
 
 end jlDescent
 

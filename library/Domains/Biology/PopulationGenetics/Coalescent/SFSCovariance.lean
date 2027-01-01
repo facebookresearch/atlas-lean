@@ -124,6 +124,20 @@ structure SFSCondMoments (μ : Measure Ω) (m : MeasurableSpace Ω) (θ : ℝ)
   condExp_count_mul : ∀ i j, μ[fun ω => ξ i ω * ξ j ω | m] =ᵐ[μ]
     fun ω => (θ / 2) ^ 2 * (L i ω * L j ω) + if i = j then θ / 2 * L i ω else 0
 
+private lemma covariance_weighted_sum {μ : Measure Ω} [IsFiniteMeasure μ] {X : ℕ → Ω → ℝ}
+    (hX : ∀ i, MemLp (X i) 2 μ) (s : Finset ℕ) (a b : ℕ → ℝ) :
+    cov[fun ω => ∑ i ∈ s, a i * X i ω, fun ω => ∑ j ∈ s, b j * X j ω; μ] =
+      ∑ i ∈ s, ∑ j ∈ s, a i * b j * cov[X i, X j; μ] := by
+  rw [covariance_fun_sum_fun_sum' (X := fun i ω => a i * X i ω) (Y := fun j ω => b j * X j ω)
+    (fun i _ => (hX i).const_mul _) (fun j _ => (hX j).const_mul _)]
+  simp_rw [covariance_const_mul_left, covariance_const_mul_right, mul_assoc]
+
+private lemma covariance_self_weighted_sum {μ : Measure Ω} {X : ℕ → Ω → ℝ}
+    (hX : ∀ i, MemLp (X i) 2 μ) (s : Finset ℕ) (a : ℕ → ℝ) :
+    cov[fun ω => ∑ i ∈ s, a i * X i ω, fun ω => ∑ i ∈ s, a i * X i ω; μ] =
+      Var[fun ω => ∑ i ∈ s, a i * X i ω; μ] :=
+  covariance_self (memLp_finsetSum s fun i _ => (hX i).const_mul (a i)).aemeasurable
+
 namespace SFSCondMoments
 
 variable {μ : Measure Ω} [IsProbabilityMeasure μ] {m : MeasurableSpace Ω} {θ : ℝ}
@@ -168,12 +182,9 @@ theorem covariance_sum (h : SFSCondMoments μ m θ ξ L) (hm : m ≤ mΩ) (s : F
     cov[fun ω => ∑ i ∈ s, a i * ξ i ω, fun ω => ∑ j ∈ s, b j * ξ j ω; μ] =
       θ / 2 * ∑ i ∈ s, a i * b i * μ[L i] +
         (θ / 2) ^ 2 * cov[fun ω => ∑ i ∈ s, a i * L i ω, fun ω => ∑ j ∈ s, b j * L j ω; μ] := by
-  rw [covariance_fun_sum_fun_sum' (X := fun i ω => a i * ξ i ω) (Y := fun j ω => b j * ξ j ω)
-      (fun i _ => (h.memLp_count i).const_mul _) (fun j _ => (h.memLp_count j).const_mul _),
-    covariance_fun_sum_fun_sum' (X := fun i ω => a i * L i ω) (Y := fun j ω => b j * L j ω)
-      (fun i _ => (h.memLp_length i).const_mul _) (fun j _ => (h.memLp_length j).const_mul _)]
-  simp only [covariance_const_mul_left, covariance_const_mul_right, h.covariance_count hm,
-    mul_add, sum_add_distrib, mul_ite, mul_zero, sum_ite_eq, mul_sum]
+  rw [covariance_weighted_sum h.memLp_count, covariance_weighted_sum h.memLp_length]
+  simp only [h.covariance_count hm, mul_add, sum_add_distrib, mul_ite, mul_zero, sum_ite_eq,
+    mul_sum]
   congr 1
   · refine sum_congr rfl fun i hi => ?_
     simp only [hi, ↓reduceIte]
@@ -189,13 +200,8 @@ theorem variance_sum (h : SFSCondMoments μ m θ ξ L) (hm : m ≤ mΩ) (s : Fin
     Var[fun ω => ∑ i ∈ s, a i * ξ i ω; μ] =
       θ / 2 * ∑ i ∈ s, a i ^ 2 * μ[L i] +
         (θ / 2) ^ 2 * Var[fun ω => ∑ i ∈ s, a i * L i ω; μ] := by
-  have hξ : MemLp (fun ω => ∑ i ∈ s, a i * ξ i ω) 2 μ :=
-    memLp_finsetSum s fun i _ => (h.memLp_count i).const_mul _
-  have hL : MemLp (fun ω => ∑ i ∈ s, a i * L i ω) 2 μ :=
-    memLp_finsetSum s fun i _ => (h.memLp_length i).const_mul _
-  rw [← covariance_self hξ.aestronglyMeasurable.aemeasurable,
-    ← covariance_self hL.aestronglyMeasurable.aemeasurable, h.covariance_sum hm s a a]
-  simp only [sq]
+  simpa only [covariance_self_weighted_sum h.memLp_count,
+    covariance_self_weighted_sum h.memLp_length, sq] using h.covariance_sum hm s a a
 
 end SFSCondMoments
 
@@ -206,14 +212,7 @@ theorem variance_sum_eq_sum_covariance {μ : Measure Ω} [IsProbabilityMeasure �
     {L : ℕ → Ω → ℝ} (hL : ∀ i, MemLp (L i) 2 μ) (s : Finset ℕ) (c : ℕ → ℝ) :
     Var[fun ω => ∑ i ∈ s, c i * L i ω; μ] =
       ∑ i ∈ s, ∑ j ∈ s, c i * c j * cov[L i, L j; μ] := by
-  have hc : MemLp (fun ω => ∑ i ∈ s, c i * L i ω) 2 μ :=
-    memLp_finsetSum s fun i _ => (hL i).const_mul _
-  rw [← covariance_self hc.aestronglyMeasurable.aemeasurable,
-    covariance_fun_sum_fun_sum' (X := fun i ω => c i * L i ω) (Y := fun j ω => c j * L j ω)
-      (fun i _ => (hL i).const_mul _) (fun j _ => (hL j).const_mul _)]
-  simp only [covariance_const_mul_left, covariance_const_mul_right]
-  refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
-  ring
+  rw [← covariance_self_weighted_sum hL, covariance_weighted_sum hL]
 
 /-! ### Weights of Watterson's, Tajima's and the `D`-numerator statistics -/
 
@@ -223,34 +222,18 @@ theorem variance_sum_eq_sum_covariance {μ : Measure Ω} [IsProbabilityMeasure �
 noncomputable def tajimaNumWeight (n i : ℕ) : ℝ :=
   ((n : ℝ) - i) / (n.choose 2 : ℝ) * i - (tajimaA1 n)⁻¹
 
-private lemma sum_Ico_one_eq_range {f : ℕ → ℝ} (hf : f 0 = 0) (n : ℕ) :
-    ∑ i ∈ Ico 1 n, f i = ∑ i ∈ range n, f i := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  rw [range_eq_Ico, sum_eq_sum_Ico_succ_bot hn, hf, zero_add]
-
-private lemma sum_range_cast_pow (n : ℕ) :
-    ∑ i ∈ range n, (i : ℝ) = n * (n - 1) / 2 ∧
-    ∑ i ∈ range n, (i : ℝ) ^ 2 = n * (n - 1) * (2 * n - 1) / 6 ∧
-    ∑ i ∈ range n, (i : ℝ) ^ 3 = (n * (n - 1) / 2) ^ 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    obtain ⟨h1, h2, h3⟩ := ih
-    refine ⟨?_, ?_, ?_⟩ <;> rw [sum_range_succ] <;> push_cast
-    · rw [h1]; ring
-    · rw [h2]; ring
-    · rw [h3]; ring
-
 /-- `∑_{i=1}^{n-1} i (n - i)² = n² (n² - 1) / 12`. -/
 private lemma sum_mul_sub_sq (n : ℕ) :
-    ∑ i ∈ Ico 1 n, (i : ℝ) * ((n : ℝ) - i) ^ 2 = (n : ℝ) ^ 2 * ((n : ℝ) ^ 2 - 1) / 12 := by
-  rw [sum_Ico_one_eq_range (f := fun i : ℕ => (i : ℝ) * ((n : ℝ) - i) ^ 2) (by simp)]
-  obtain ⟨h1, h2, h3⟩ := sum_range_cast_pow n
-  have : ∀ i : ℕ, (i : ℝ) * ((n : ℝ) - i) ^ 2 =
-      (n : ℝ) ^ 2 * i - 2 * n * (i : ℝ) ^ 2 + (i : ℝ) ^ 3 := fun i => by ring
-  simp only [this, sum_add_distrib, sum_sub_distrib, ← mul_sum, h1, h2, h3]
-  ring
+    ∑ i ∈ Ico 1 n, ((n : ℝ) - i) ^ 2 * i = (n : ℝ) ^ 2 * ((n : ℝ) ^ 2 - 1) / 12 := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
+  -- Telescope the cubic summand directly instead of summing each power separately.
+  let F (i : ℕ) : ℝ :=
+    i * (i - 1) * (6 * (n : ℝ) ^ 2 - 4 * n * (2 * i - 1) + 3 * i * (i - 1)) / 12
+  have h (i : ℕ) : ((n : ℝ) - i) ^ 2 * i = F (i + 1) - F i := by
+    unfold F; push_cast; ring
+  simp only [h, sum_Ico_sub F hn]
+  unfold F; push_cast; ring
 
 private lemma choose_two_cast_pos {n : ℕ} (hn : 2 ≤ n) : (0 : ℝ) < (n.choose 2 : ℝ) := by
   exact_mod_cast Nat.choose_pos hn
@@ -258,28 +241,19 @@ private lemma choose_two_cast_pos {n : ℕ} (hn : 2 ≤ n) : (0 : ℝ) < (n.choo
 /-- The weights of `θ_π` sum to one: `∑_{i=1}^{n-1} (n - i) / C(n, 2) = 1`. -/
 private lemma sum_piWeight {n : ℕ} (hn : 2 ≤ n) :
     ∑ i ∈ Ico 1 n, ((n : ℝ) - i) / (n.choose 2 : ℝ) = 1 := by
-  have hC := choose_two_cast_pos hn
-  have hs : ∑ i ∈ Ico 1 n, ((n : ℝ) - i) = n * (n - 1) / 2 := by
-    have h0 := sum_Ico_one_eq_range (f := fun i : ℕ => (i : ℝ)) (by simp) n
-    rw [sum_sub_distrib, sum_const, Nat.card_Ico, nsmul_eq_mul, h0, (sum_range_cast_pow n).1,
-      Nat.cast_sub (by omega)]
-    push_cast
-    ring
-  rw [← sum_div, hs, Nat.cast_choose_two, div_self (by rw [← Nat.cast_choose_two]; exact hC.ne')]
+  rw [← sum_div, div_eq_one_iff_eq (choose_two_cast_pos hn).ne', Nat.cast_choose_two]
+  let F (i : ℕ) : ℝ := ((i : ℝ) - 1) * (2 * n - i) / 2
+  have h (i : ℕ) : (n : ℝ) - i = F (i + 1) - F i := by unfold F; push_cast; ring
+  simp only [h, sum_Ico_sub F (show 1 ≤ n by omega)]
+  unfold F; push_cast; ring
 
 /-- The `θ`-linear coefficient of `Var θ_π` from the SFS: for `n ≥ 2`,
 `∑_{i=1}^{n-1} ((n - i) / C(n, 2))² i = b₁ = (n + 1) / (3 (n - 1))` (Tajima 1983). -/
 theorem sum_piWeight_sq_mul {n : ℕ} (hn : 2 ≤ n) :
     ∑ i ∈ Ico 1 n, (((n : ℝ) - i) / (n.choose 2 : ℝ)) ^ 2 * i = tajimaB1 n := by
-  have hC := choose_two_cast_pos hn
-  have hn1 : (0 : ℝ) < n - 1 := by
-    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    linarith
-  have h : ∀ i : ℕ, (((n : ℝ) - i) / (n.choose 2 : ℝ)) ^ 2 * i =
-      ((n.choose 2 : ℝ) ^ 2)⁻¹ * ((i : ℝ) * ((n : ℝ) - i) ^ 2) := fun i => by
-    field_simp
-  have hC2 : (n.choose 2 : ℝ) = n * (n - 1) / 2 := Nat.cast_choose_two ℝ n
-  rw [sum_congr rfl fun i _ => h i, ← mul_sum, sum_mul_sub_sq, tajimaB1, hC2]
+  have hn1 : (0 : ℝ) < n - 1 := sub_pos.mpr (by exact_mod_cast show 1 < n from hn)
+  simp only [div_pow, div_mul_eq_mul_div₀, ← sum_div]
+  rw [sum_mul_sub_sq, tajimaB1, Nat.cast_choose_two]
   field_simp
   ring
 
@@ -448,18 +422,10 @@ theorem variance_watterson_kingman (hn : 2 ≤ n) (hT : ∀ k, Measurable (K.T k
       θ / tajimaA1 n + (θ / (2 * tajimaA1 n)) ^ 2 *
         Var[fun ω => ∑ i ∈ Ico 1 n, sfsLength n i (τ ω) (fun k => K.T k ω); μ] := by
   have ha := (tajimaA1_pos hn).ne'
-  have hdiv : ∀ X : ℕ → Ω → ℝ, (fun ω => (∑ i ∈ Ico 1 n, X i ω) / tajimaA1 n) =
-      fun ω => ∑ i ∈ Ico 1 n, (tajimaA1 n)⁻¹ * X i ω := fun X => by
-    funext ω
-    rw [div_eq_inv_mul, mul_sum]
-  rw [hdiv, variance_sum_kingman hT hτ hτ_law h_indep h, ← hdiv,
-    show (fun ω => (∑ i ∈ Ico 1 n, sfsLength n i (τ ω) (fun k => K.T k ω)) / tajimaA1 n) =
-      fun ω => (tajimaA1 n)⁻¹ * ∑ i ∈ Ico 1 n, sfsLength n i (τ ω) (fun k => K.T k ω) from
-      funext fun ω => div_eq_inv_mul _ _, variance_const_mul]
-  have hs : ∑ i ∈ Ico 1 n, (tajimaA1 n)⁻¹ ^ 2 / (i : ℝ) = (tajimaA1 n)⁻¹ ^ 2 * tajimaA1 n := by
-    rw [tajimaA1, mul_sum]
-    rfl
-  rw [hs]
+  have hs := variance_sum_kingman hT hτ hτ_law h_indep h (fun _ => 1)
+  simp only [one_mul, one_pow, one_div] at hs
+  rw [← tajimaA1] at hs
+  simp_rw [div_eq_inv_mul _ (tajimaA1 n), variance_const_mul, hs]
   field_simp
 
 /-- **Variance of a weighted SFS estimator** (Achaz 2009): under the hypotheses of
@@ -481,13 +447,10 @@ theorem variance_thetaWeighted_kingman (hT : ∀ k, Measurable (K.T k))
     Var[thetaWeighted n w ξ; μ] =
       θ * ∑ i ∈ Ico 1 n, w i ^ 2 * i + (θ / 2) ^ 2 *
         Var[thetaWeighted n w (fun i ω => sfsLength n i (τ ω) (fun k => K.T k ω)); μ] := by
-  have := variance_sum_kingman hT hτ hτ_law h_indep h (fun i => w i * i)
+  have hsq (x y : ℝ) : (x * y) ^ 2 / y = x ^ 2 * y := by
+    rw [mul_pow, mul_div_assoc, sq y, mul_self_div_self]
   unfold thetaWeighted
-  rw [this]
-  congr 2
-  refine sum_congr rfl fun i hi => ?_
-  have : (i : ℝ) ≠ 0 := by have := (mem_Ico.1 hi).1; positivity
-  field_simp
+  simpa only [hsq] using variance_sum_kingman hT hτ hτ_law h_indep h (fun i => w i * i)
 
 /-- **Variance of Tajima's `θ_π` from the SFS** (Tajima 1983, `n ≥ 2`): under the hypotheses
 of `variance_sum_kingman` (a probability measure, measurable Kingman holding times, an

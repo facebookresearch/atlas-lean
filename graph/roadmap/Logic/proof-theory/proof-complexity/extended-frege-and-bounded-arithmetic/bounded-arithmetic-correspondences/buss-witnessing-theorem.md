@@ -12,7 +12,9 @@ By cut elimination a proof of $\forall x\,\exists y\,\varphi$ can be assumed fre
 
 ## Depends on
 
-- [Buss's bounded arithmetic theories $S^i_2$ and $T^i_2$](buss-theories-s2i-and-t2i.md)
+- [Buss's theory $S^i_2$](buss-s2i.md)
+- [The bounded formula classes $\Sigma^b_i$](buss-sigma-b.md)
+- [The standard model of Buss's language](buss-standard-model.md)
 - [The class $\Sigma_k^p$](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/sigma-k.md)
 - [Polynomial time with an oracle](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pwith-oracle.md)
 

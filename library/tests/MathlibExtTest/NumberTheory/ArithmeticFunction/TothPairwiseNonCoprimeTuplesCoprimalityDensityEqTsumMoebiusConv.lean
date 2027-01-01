@@ -79,4 +79,44 @@ example : (∑' n : Fin 3 → ℕ,
     sum_singleton, c0, c1, c2, c3, k1, k2, k3, card_empty]
   ring
 
+open CoprimalityDensityMoebiusConv in
+-- With no edges, only the empty edge set contributes, and the indicator is `1`.
+example (D : Fin 2 → Prop) [DecidablePred D] :
+    (∑ F ∈ (∅ : Finset (Fin 2 × Fin 2)).powerset, (-1 : ℤ) ^ F.card *
+      ∏ i, (if i ∈ univ.filter (fun i => ∃ e ∈ F, e.1 = i ∨ e.2 = i)
+        then (if D i then 1 else 0) else 1)) = 1 := by
+  rw [← ite_forall_edges_eq_sum_powerset]
+  simp
+
+open CoprimalityDensityMoebiusConv in
+-- The factorizations of `2 ^ 2` into two factors match the exponent pairs summing to `2`.
+example : (Nat.finMulAntidiag 2 (2 ^ 2)).card = (Finset.Nat.antidiagonalTuple 2 2).card := by
+  simpa using sum_finMulAntidiag_prime_pow_eq_sum_antidiagonalTuple Nat.prime_two 2
+    (fun _ => (1 : ℕ))
+
+open CoprimalityDensityMoebiusConv in
+-- The factorization `2 · 3` of `6`, split along the coprime factors `2` and `3`.
+example : ∏ i, Nat.gcd (![2, 3] i) 2 = 2 ∧ ∏ i, Nat.gcd (![2, 3] i) 3 = 3 :=
+  prod_gcd_eq_of_mem_finMulAntidiag_mul (M := 2) (N := 3) (by decide)
+    (Nat.mem_finMulAntidiag.2 ⟨by simp [Fin.prod_univ_two], by norm_num⟩)
+
+open CoprimalityDensityMoebiusConv in
+-- Counting factorizations is multiplicative over coprime moduli.
+example : (Nat.finMulAntidiag 2 (2 * 3)).card =
+    (Nat.finMulAntidiag 2 2).card * (Nat.finMulAntidiag 2 3).card := by
+  simpa using sum_finMulAntidiag_mul_of_coprime (k := 2) (fun _ => (1 : ℕ))
+    (fun _ _ _ => (mul_one 1).symm) (M := 2) (N := 3) (by decide)
+
+open CoprimalityDensityMoebiusConv in
+-- `(1, 2)` is the shift of the factorization `(2, 3)` of `6`.
+example : (![1, 2] : Fin 2 → ℕ) ∈ (Nat.finMulAntidiag 2 6).image (fun m i => m i - 1) :=
+  mem_image_finMulAntidiag_sub_one_iff.2 (by simp [Fin.prod_univ_two])
+
+open CoprimalityDensityMoebiusConv in
+-- Shifting back and forth does not change a sum over the factorizations of `6`.
+example (φ : (Fin 2 → ℕ) → ℤ) :
+    ∑ n ∈ (Nat.finMulAntidiag 2 6).image (fun m i => m i - 1), φ (fun i => n i + 1) =
+      ∑ m ∈ Nat.finMulAntidiag 2 6, φ m :=
+  sum_image_finMulAntidiag_sub_one φ
+
 end MathlibExtTest.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesCoprimalityDensityEqTsumMoebiusConv

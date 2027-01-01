@@ -52,12 +52,6 @@ private theorem sq_isBigO_sub : (fun x => (x - x₀) ^ 2) =O[𝓝 x₀] fun x =>
   have := (isLittleO_pow_sub_sub (E' := ℝ) x₀ one_lt_two).isBigO
   simpa [Real.norm_eq_abs, sq_abs] using this
 
--- `x - x₀` is bounded near `x₀`.
-private theorem sub_isBigO_one : (fun x => x - x₀) =O[𝓝 x₀] fun _ => (1 : ℝ) := by
-  have h : Tendsto (fun x : ℝ => x - x₀) (𝓝 x₀) (𝓝 (x₀ - x₀)) :=
-    tendsto_id.sub tendsto_const_nhds
-  exact h.isBigO_one ℝ
-
 -- A function with a second-order expansion differs from its value by `O(x - x₀)`.
 private theorem sub_isBigO_of_sq {f : ℝ → ℝ} {a b : ℝ}
     (hf : (fun x => f x - a - (x - x₀) * b) =O[𝓝 x₀] fun x => (x - x₀) ^ 2) :

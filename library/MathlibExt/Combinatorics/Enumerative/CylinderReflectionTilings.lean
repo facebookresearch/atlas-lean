@@ -32,8 +32,9 @@ column. A reflected pair takes any design, while a fixed cell takes a design fix
   Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 20 (p. 12), Lemma 25
   (pp. 16–17), and Theorem 30, Equations (26a) and (26b) (pp. 19–20).
   <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kagey/kagey6.html>
-* `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`: `fixedTilingsEquiv` chooses
-  tiles on one representative per pair and on the fixed cells; `reflection_shift_solutions_odd`
+* `MathlibExt.Combinatorics.Enumerative.GridReflectionTilings`: `fixedTilingCount_of_involution`
+  counts the tilings fixed by an involution of the cells.
+* `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`: `reflection_shift_solutions_odd`
   identifies the unique fixed column when the width is odd.
 -/
 
@@ -69,64 +70,20 @@ private theorem card_fixedColumns {n : ℕ} [NeZero n] (hn : Even n) (a : ZMod n
       (Fintype.card_subtype_eq_or_eq_of_ne hne)
 
 private theorem fixedTilingCount_shiftedReflection {T : Type*} [Fintype T] [DecidableEq T]
-    (n m : ℕ) [NeZero n] [NeZero m] (a : ZMod n) (σ : Equiv.Perm T)
-    (hσ : Function.Involutive σ) :
+    (n m : ℕ) [NeZero n] [NeZero m] (a : ZMod n) (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) :
     let k := Fintype.card {x : ZMod n // -1 - x - a = x}
     fixedTilingCount (fun c => cellF n m (c.1 + a, c.2)) σ =
       Fintype.card T ^ ((n * m - k * m) / 2) * tileFixedCount σ 1 ^ (k * m) := by
-  classical
   intro k
-  let C := ZMod n × ZMod m
-  let r (x : ZMod n) := -1 - x - a
-  let φ (c : C) : C := (r c.1, c.2)
-  have hφ : Function.Involutive φ := fun c => Prod.ext (by dsimp [φ, r]; ring) rfl
-  let p (c : C) := c.1.val < (φ c).1.val
-  let q (c : C) := φ c = c
-  let p' (c : C) := (φ c).1.val < c.1.val
-  have hfixed (c : C) : q c ↔ r c.1 = c.1 :=
-    ⟨congrArg Prod.fst, fun h => Prod.ext h rfl⟩
-  have hval (c : C) : r c.1 = c.1 ↔ (φ c).1.val = c.1.val := by
-    change r c.1 = c.1 ↔ (r c.1).val = c.1.val
-    exact ⟨congrArg ZMod.val, fun h => ZMod.val_injective n h⟩
-  have hneq (c : C) : ¬q c ↔ (φ c).1.val ≠ c.1.val :=
-    not_congr ((hfixed c).trans (hval c))
-  have hflip (c : C) (hc : ¬q c) : p (φ c) ↔ ¬p c := by
-    have h := (hneq c).mp hc
-    simp only [p, hφ c]
-    omega
-  have hp (c : C) (hc : q c) : ¬p c := by simp [p, show φ c = c from hc]
-  -- The reflection bijects the representatives with the other cells in their pairs.
-  have hpair : Fintype.card (Subtype p) = Fintype.card (Subtype p') :=
-    Fintype.card_congr ((hφ.toPerm φ).subtypeEquiv fun c => by
-      change p c ↔ p' (φ c)
-      simp [p, p', hφ c])
-  have hnonfixed : Fintype.card {c // ¬q c} = Fintype.card (Subtype p) +
-      Fintype.card (Subtype p') := by
-    refine (Fintype.card_congr (Equiv.subtypeEquivRight fun c => ?_)).trans
-      (Fintype.card_subtype_or_disjoint p p' ?_)
-    · exact (hneq c).trans ⟨fun h => (lt_or_gt_of_ne h).symm,
-        fun h => h.elim ne_of_gt ne_of_lt⟩
-    · exact fun _ h₁ h₂ c hc => (lt_asymm (h₁ c hc) (h₂ c hc)).elim
-  have hcard : Fintype.card (Subtype q) = k * m := by
-    let e := (Equiv.subtypeEquivRight hfixed).trans
-      (Equiv.prodSubtypeFstEquivSubtypeProd (p := fun x : ZMod n => r x = x))
-    rw [Fintype.card_congr e, Fintype.card_prod, ZMod.card]
-  have htotal := Fintype.card_subtype_compl q
-  rw [hnonfixed, ← hpair, hcard] at htotal
-  simp only [C, Fintype.card_prod, ZMod.card] at htotal
-  have hrep : Fintype.card (Subtype p) = (n * m - k * m) / 2 := by omega
-  have hshift (c : C) : cellF n m (c.1 + a, c.2) = φ c := by
-    refine Prod.ext ?_ rfl
-    dsimp [cellF, φ, r]
-    ring
-  simp_rw [hshift]
-  calc
-    fixedTilingCount φ σ = Fintype.card
-        ((Subtype p → T) × (Subtype q → {d : T // σ d = d})) :=
-      Fintype.card_congr (fixedTilingsEquiv φ hφ p hp hflip σ hσ)
-    _ = _ := by
-      rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fun, hrep, hcard]
-      simp [tileFixedCount]
+  let φ (c : ZMod n × ZMod m) := cellF n m (c.1 + a, c.2)
+  have hφ : Function.Involutive φ := fun c => Prod.ext (by dsimp [φ, cellF]; ring) rfl
+  have hfixed (c : ZMod n × ZMod m) : φ c = c ↔ -1 - c.1 - a = c.1 := by
+    simp only [φ, cellF, Prod.ext_iff, and_true, sub_add_eq_sub_sub]
+  have hcard : Fintype.card {c // φ c = c} = k * m := by
+    rw [Fintype.card_congr ((Equiv.subtypeEquivRight hfixed).trans
+      (Equiv.prodSubtypeFstEquivSubtypeProd (p := fun x : ZMod n => -1 - x - a = x))),
+      Fintype.card_prod, ZMod.card]
+  rw [fixedTilingCount_of_involution φ hφ σ hσ, hcard, Fintype.card_prod, ZMod.card, ZMod.card]
 
 /-- **Fixed cylinder tilings of the reflection f, n even.** Let $T$ be a finite set of tile
 designs, let $\sigma$ be a permutation of $T$ with $\sigma^2 = 1$, and let $n, m \ge 1$ with $n$
@@ -146,14 +103,12 @@ public theorem cylinder_f_even {T : Type*} [Fintype T] [DecidableEq T]
       n * (Fintype.card T ^ (n * m / 2) +
         Fintype.card T ^ ((n * m - 2 * m) / 2) * tileFixedCount σ 1 ^ (2 * m)) := by
   classical
-  have htiles : Function.Involutive σ := fun t => by
-    simpa [sq] using DFunLike.congr_fun hσ t
   let A := Fintype.card T ^ (n * m / 2)
   let B := Fintype.card T ^ ((n * m - 2 * m) / 2) * tileFixedCount σ 1 ^ (2 * m)
   have hcount (a : ZMod n) :
       fixedTilingCount (fun c => cellF n m (c.1 + a, c.2)) σ =
         if Even a.val then A else B := by
-    rw [fixedTilingCount_shiftedReflection n m a σ htiles, card_fixedColumns hn]
+    rw [fixedTilingCount_shiftedReflection n m a σ hσ, card_fixedColumns hn]
     split_ifs <;> simp [A, B]
   suffices hsum : 2 * (∑ a : ZMod n, if Even a.val then A else B) = n * (A + B) by
     simpa only [cylinderShiftSum, hcount] using hsum
@@ -185,8 +140,6 @@ public theorem cylinder_f_odd {T : Type*} [Fintype T] [DecidableEq T]
     cylinderShiftSum n m (cellF n m) σ =
       n * Fintype.card T ^ ((n * m - m) / 2) * tileFixedCount σ 1 ^ m := by
   classical
-  have htiles : Function.Involutive σ := fun t => by
-    simpa [sq] using DFunLike.congr_fun hσ t
   have hcount (a : ZMod n) :
       fixedTilingCount (fun c => cellF n m (c.1 + a, c.2)) σ =
         Fintype.card T ^ ((n * m - m) / 2) * tileFixedCount σ 1 ^ m := by
@@ -196,7 +149,7 @@ public theorem cylinder_f_odd {T : Type*} [Fintype T] [DecidableEq T]
         using Set.ext_iff.mp (reflection_shift_solutions_odd n a hn) x)
     have hcard : Fintype.card {x : ZMod n // -1 - x - a = x} = 1 :=
       (Fintype.card_congr (Equiv.subtypeEquivRight hmem)).trans (Fintype.card_subtype_eq x₀)
-    rw [fixedTilingCount_shiftedReflection n m a σ htiles]
+    rw [fixedTilingCount_shiftedReflection n m a σ hσ]
     simp only [hcard, one_mul]
   rw [cylinderShiftSum, Finset.sum_const_nat (fun a _ => hcount a)]
   simp only [Finset.card_univ, ZMod.card, Nat.mul_assoc]

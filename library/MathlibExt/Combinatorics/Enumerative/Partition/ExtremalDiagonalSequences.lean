@@ -11,6 +11,7 @@ module
 public import MathlibExt.Combinatorics.Enumerative.Partition.DiagonalSequences
 public import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 import Mathlib.Data.List.GetD
@@ -227,6 +228,25 @@ private theorem le_normalForm (q : ℕ) (s : ℕ → ℕ) (h k : ℕ) (hh : 0 < 
         List.length_range', le_blocks_getD _ _ _ _ hh]
       omega
 
+-- The normal form is `j` on diagonal `j` for `1 ≤ j ≤ q` and is not `q + 1` on diagonal `q + 1`.
+-- For `L = q + s 1 + … + s q`, diagonal `L` is nonzero when `q > 0`, and diagonal `L + 1` is zero.
+private theorem normalForm_endpoints (q : ℕ) (s : ℕ → ℕ) :
+    (∀ j ∈ Icc 1 q, diagonalOfList (diagonalNormalForm q s) j = j) ∧
+      diagonalOfList (diagonalNormalForm q s) (q + 1) ≠ q + 1 ∧
+      (0 < q → diagonalOfList (diagonalNormalForm q s) (q + ∑ j ∈ Icc 1 q, s j) ≠ 0) ∧
+      diagonalOfList (diagonalNormalForm q s) (q + ∑ j ∈ Icc 1 q, s j + 1) = 0 := by
+  have h := le_normalForm q s
+  refine ⟨fun j hj => ?_, fun he => ?_, fun hq => ?_, ?_⟩
+  · obtain ⟨hj₁, hj₂⟩ := mem_Icc.mp hj
+    have hlo := (h j j hj₁).mpr ⟨le_rfl, hj₂, by omega⟩
+    have hhi := (h (j + 1) j (by omega)).mp
+    omega
+  · have := (h (q + 1) (q + 1) (by omega)).mp he.ge
+    omega
+  · exact Nat.ne_of_gt ((h 1 _ Nat.one_pos).mpr ⟨by omega, hq, le_rfl⟩)
+  · have := (h 1 (q + ∑ j ∈ Icc 1 q, s j + 1) Nat.one_pos).mp
+    omega
+
 private theorem diagonal_max (q : ℕ) (s : ℕ → ℕ) :
     diagonalSequence ↑(diagonalMaxPartition q s) = diagonalOfList (diagonalNormalForm q s) := by
   let row (i : ℕ) := q - i + ∑ j ∈ Icc (i + 1) q, s j
@@ -311,75 +331,20 @@ private def incHead : List ℕ → List ℕ
   | [] => []
   | g :: gs => (g + 1) :: gs
 
-private theorem incHead_injective : Function.Injective incHead := by
-  intro g h hgh
-  cases g <;> cases h <;> simp_all [incHead]
-
 -- There are `C(n + k, n)` weak compositions of `n` into `k + 1` parts.
 public theorem ncard_comps (k : ℕ) : ∀ n, (comps n (k + 1)).ncard = (n + k).choose n := by
-  induction k with
-  | zero =>
-    intro n
-    have : comps n 1 = {[n]} := by
-      ext g
-      simp only [comps, Set.mem_ofPred_eq, Set.mem_singleton_iff, List.length_eq_one_iff]
-      constructor
-      · rintro ⟨⟨a, rfl⟩, h⟩
-        simp_all
-      · rintro rfl
-        exact ⟨⟨n, rfl⟩, by simp⟩
-    simp [this]
-  | succ k ihk =>
-    intro n
-    induction n with
-    | zero =>
-      have : comps 0 (k + 1 + 1) = {List.replicate (k + 2) 0} := by
-        ext g
-        simp only [comps, Set.mem_ofPred_eq, Set.mem_singleton_iff, List.sum_eq_zero_iff,
-          List.eq_replicate_iff]
-      simp [this]
-    | succ n ihn =>
-      have hsplit : comps (n + 1) (k + 1 + 1) =
-          (List.cons 0 '' comps (n + 1) (k + 1)) ∪ (incHead '' comps n (k + 1 + 1)) := by
-        ext g
-        simp only [comps, Set.mem_union, Set.mem_image, Set.mem_ofPred_eq]
-        constructor
-        · rintro ⟨hlen, hsum⟩
-          match g, hlen, hsum with
-          | 0 :: g', hlen, hsum =>
-            exact Or.inl ⟨g', ⟨by simpa using hlen, by simpa using hsum⟩, rfl⟩
-          | (x + 1) :: g', hlen, hsum =>
-            refine Or.inr ⟨x :: g', ⟨by simpa using hlen, ?_⟩, rfl⟩
-            simp only [List.sum_cons] at hsum ⊢
-            omega
-        · rintro (⟨g', ⟨hlen, hsum⟩, rfl⟩ | ⟨g', ⟨hlen, hsum⟩, rfl⟩)
-          · exact ⟨by simpa using hlen, by simpa using hsum⟩
-          · match g', hlen, hsum with
-            | x :: g'', hlen, hsum =>
-              refine ⟨by simpa [incHead] using hlen, ?_⟩
-              simp only [incHead, List.sum_cons] at hsum ⊢
-              omega
-      have hA := ihk (n + 1)
-      have hB := ihn
-      have hA' : (List.cons 0 '' comps (n + 1) (k + 1)).ncard = (n + 1 + k).choose (n + 1) := by
-        rw [Set.ncard_image_of_injective _ (List.cons_injective), hA]
-      have hB' : (incHead '' comps n (k + 1 + 1)).ncard = (n + (k + 1)).choose n := by
-        rw [Set.ncard_image_of_injective _ incHead_injective, hB]
-      have hposA : 0 < (List.cons 0 '' comps (n + 1) (k + 1)).ncard := by
-        rw [hA']
-        exact Nat.choose_pos (by omega)
-      have hposB : 0 < (incHead '' comps n (k + 1 + 1)).ncard := by
-        rw [hB']
-        exact Nat.choose_pos (by omega)
-      rw [hsplit, Set.ncard_union_eq ?_ (Set.finite_of_ncard_pos hposA)
-        (Set.finite_of_ncard_pos hposB), hA', hB']
-      · rw [show n + 1 + (k + 1) = (n + k + 1) + 1 by omega, Nat.choose_succ_succ,
-          show n + 1 + k = n + k + 1 by omega, show n + (k + 1) = n + k + 1 by omega,
-          Nat.succ_eq_add_one]
-        omega
-      · rw [Set.disjoint_left]
-        rintro g ⟨g', _, rfl⟩ ⟨g'', _, h⟩
-        cases g'' <;> simp [incHead] at h
+  intro n
+  have h (m : ℕ) : comps n m = (fun f : Fin m →₀ ℕ => List.ofFn f) ''
+      (univ.finsuppAntidiag n : Finset (Fin m →₀ ℕ)) := by
+    ext g
+    constructor
+    · rintro ⟨rfl, rfl⟩
+      exact ⟨Finsupp.equivFunOnFinite.symm g.get, by simp [← List.sum_ofFn], by simp⟩
+    · rintro ⟨f, hf, rfl⟩
+      simpa [comps, List.sum_ofFn] using hf
+  rw [h, Set.ncard_image_of_injective _ fun _ _ e => DFunLike.coe_injective (List.ofFn_injective e),
+    Set.ncard_coe_finset, card_finsuppAntidiag_nat_eq_choose, card_univ, Fintype.card_fin,
+    show k + 1 + n - 1 = n + k by omega]
 
 /-! ### Peeling off the smallest letter -/
 
@@ -710,6 +675,15 @@ private theorem words_replicate {a c : ℕ} (hc : 0 < c) :
     refine List.isChain_iff_getElem.mpr fun i hi => ?_
     simp
 
+private theorem le_of_mem_sum_replicate {a b x : ℕ} {c : ℕ → ℕ}
+    (hx : x ∈ ∑ m ∈ Icc a b, Multiset.replicate (c m) m) : a ≤ x := by
+  obtain ⟨m, hm, hxm⟩ := Multiset.mem_sum.mp hx
+  exact Multiset.eq_of_mem_replicate hxm ▸ (mem_Icc.mp hm).1
+
+private theorem count_sum_replicate (s : Finset ℕ) (c : ℕ → ℕ) (m : ℕ) :
+    (∑ j ∈ s, Multiset.replicate (c j) j).count m = if m ∈ s then c m else 0 := by
+  simp [Multiset.count_sum', Multiset.count_replicate]
+
 private theorem ncard_words (r : ℕ) : ∀ (a : ℕ) (c : ℕ → ℕ), (∀ m ∈ Icc a (a + r), 0 < c m) →
     (words (∑ m ∈ Icc a (a + r), Multiset.replicate (c m) m) (a + r)).ncard =
       ∏ m ∈ Ico a (a + r), (c m + c (m + 1) - 1).choose (c m) := by
@@ -720,31 +694,11 @@ private theorem ncard_words (r : ℕ) : ∀ (a : ℕ) (c : ℕ → ℕ), (∀ m 
     rw [words_replicate (hc a (by simp)), Set.ncard_singleton]
   | succ r ih =>
     intro a c hc
-    have hIcc : Icc a (a + (r + 1)) = insert a (Icc (a + 1) (a + 1 + r)) := by
-      ext m
-      simp only [mem_insert, mem_Icc]
-      omega
-    have hIco : Ico a (a + (r + 1)) = insert a (Ico (a + 1) (a + 1 + r)) := by
-      ext m
-      simp only [mem_insert, mem_Ico]
-      omega
-    rw [hIcc, sum_insert (by simp), hIco, prod_insert (by simp),
-      show a + (r + 1) = a + 1 + r by omega]
-    have hF : ∀ x ∈ ∑ m ∈ Icc (a + 1) (a + 1 + r), Multiset.replicate (c m) m, a + 1 ≤ x := by
-      intro x hx
-      obtain ⟨m, hm, hxm⟩ := Multiset.mem_sum.mp hx
-      rw [Multiset.eq_of_mem_replicate hxm]
-      exact (mem_Icc.mp hm).1
-    have hcount : (∑ m ∈ Icc (a + 1) (a + 1 + r), Multiset.replicate (c m) m).count (a + 1) =
-        c (a + 1) := by
-      rw [Multiset.count_sum', sum_eq_single (a + 1)]
-      · simp
-      · intro m _ hm
-        rw [Multiset.count_replicate, ite_eq_right hm]
-      · intro h
-        exact absurd (by simp : a + 1 ∈ Icc (a + 1) (a + 1 + r)) h
-    rw [ncard_words_peel a (c a) _ _ (by omega) hF, ih (a + 1) c (fun m hm => hc m (by
-      simp only [mem_Icc] at hm ⊢; omega)), hcount]
+    rw [← insert_Icc_add_one_left_eq_Icc (Nat.le_add_right a (r + 1)), sum_insert (by simp),
+      prod_eq_prod_Ico_succ_bot (by omega), show a + (r + 1) = a + 1 + r by omega,
+      ncard_words_peel a (c a) _ _ (by omega) fun _ => le_of_mem_sum_replicate,
+      ih (a + 1) c (fun m hm => hc m (by simp only [mem_Icc] at hm ⊢; omega)),
+      count_sum_replicate, ite_eq_left (by simp)]
     obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (hc (a + 1) (by simp)).ne'
     rw [hk, ncard_comps k (c a), mul_comm, show c a + (k + 1) - 1 = c a + k by omega]
 
@@ -752,24 +706,37 @@ private theorem ncard_words (r : ℕ) : ∀ (a : ℕ) (c : ℕ → ℕ), (∀ m 
 public def freeWords (F : Multiset ℕ) : Set (List ℕ) :=
   {w | (w : Multiset ℕ) = F ∧ Vn w}
 
+private theorem vn_append_succ_iff {w : List ℕ} {k : ℕ} :
+    Vn (w ++ [k + 1]) ↔ Vn w ∧ ∀ x ∈ w.getLast?, k ≤ x := by
+  simp [Vn, List.isChain_append]
+
 -- A sentinel `a + 1` makes a trailing run of `a`s peel just like the other runs.
 public theorem ncard_freeWords_eq_words (a : ℕ) (F : Multiset ℕ) (hF : ∀ x ∈ F, a ≤ x) :
     (freeWords F).ncard = (words (F + {a + 1}) (a + 1)).ncard := by
   apply Set.ncard_congr (fun w _ => w ++ [a + 1])
   · rintro w ⟨hcoe, hv⟩
     refine ⟨by rw [← Multiset.coe_add, hcoe, Multiset.coe_singleton], ?_, by simp⟩
-    apply hv.append (by simp)
-    intro x hx y hy
-    have hxF : x ∈ F := hcoe ▸ Multiset.mem_coe.mpr (List.mem_of_mem_getLast? hx)
-    have := hF x hxF
-    simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hy
-    omega
+    refine vn_append_succ_iff.mpr ⟨hv, fun x hx => hF x ?_⟩
+    exact hcoe ▸ Multiset.mem_coe.mpr (List.mem_of_mem_getLast? hx)
   · intro u v _ _ h
     exact (List.append_left_inj _).mp h
   · rintro w ⟨hcoe, hv, hlast⟩
     obtain ⟨u, rfl⟩ := List.getLast?_eq_some_iff.mp hlast
     rw [← Multiset.coe_add, Multiset.coe_singleton, add_left_inj] at hcoe
     exact ⟨u, ⟨hcoe, hv.left_of_append⟩, rfl⟩
+
+-- If every letter of `F` is larger than `a` and `n` of them are `a + 1`, then adding `c` letters
+-- `a` multiplies the number of arrangements with steps up by at most one by `C(c + n, c)`.
+private theorem ncard_freeWords_peel (a c : ℕ) {F : Multiset ℕ} (hF : ∀ x ∈ F, a + 1 ≤ x) :
+    (freeWords (Multiset.replicate c a + F)).ncard =
+      (freeWords F).ncard * (c + F.count (a + 1)).choose c := by
+  have hF' : ∀ x ∈ F, a ≤ x := fun x hx => (Nat.le_succ a).trans (hF x hx)
+  rw [ncard_freeWords_eq_words a _ fun x hx => (Multiset.mem_add.mp hx).elim
+      (fun h => (Multiset.eq_of_mem_replicate h).ge) (hF' x),
+    add_assoc, ncard_words_peel a c _ _ le_rfl fun x hx => (Multiset.mem_add.mp hx).elim (hF x)
+      fun h => (Multiset.mem_singleton.mp h).ge,
+    ← ncard_freeWords_eq_words a F hF', Multiset.count_add, Multiset.count_singleton_self,
+    ncard_comps]
 
 -- The arrangements of `b m` copies of each `m` from `a` to `a + r` with steps up by at most one
 -- number `∏ C(b m + b (m + 1), b m)`.
@@ -780,57 +747,16 @@ public theorem ncard_freeWords (r : ℕ) : ∀ (a : ℕ) (b : ℕ → ℕ),
   | zero =>
     intro a b
     simp only [Nat.add_zero, Icc_self, sum_singleton, Ico_self, prod_empty]
-    have h : freeWords (Multiset.replicate (b a) a) = {List.replicate (b a) a} := by
+    have h : freeWords 0 = {[]} := by
       ext w
-      simp only [freeWords, Set.mem_ofPred_eq, Set.mem_singleton_iff]
-      constructor
-      · rintro ⟨hcoe, _⟩
-        rw [← Multiset.coe_replicate, Multiset.coe_eq_coe] at hcoe
-        exact List.perm_replicate.mp hcoe
-      · rintro rfl
-        refine ⟨Multiset.coe_replicate _ _, List.isChain_iff_getElem.mpr fun i hi => ?_⟩
-        simp
-    rw [h, Set.ncard_singleton]
+      simp +contextual [freeWords]
+    simpa [h] using ncard_freeWords_peel a (b a) (F := 0) (by simp)
   | succ r ih =>
     intro a b
-    have hIcc : Icc a (a + (r + 1)) = insert a (Icc (a + 1) (a + 1 + r)) := by
-      ext m
-      simp only [mem_insert, mem_Icc]
-      omega
-    have hIco : Ico a (a + (r + 1)) = insert a (Ico (a + 1) (a + 1 + r)) := by
-      ext m
-      simp only [mem_insert, mem_Ico]
-      omega
-    let F := ∑ m ∈ Icc (a + 1) (a + 1 + r), Multiset.replicate (b m) m
-    have hF : ∀ x ∈ F, a + 1 ≤ x := by
-      intro x hx
-      obtain ⟨m, hm, hxm⟩ := Multiset.mem_sum.mp hx
-      rw [Multiset.eq_of_mem_replicate hxm]
-      exact (mem_Icc.mp hm).1
-    have hcount : F.count (a + 1) = b (a + 1) := by
-      dsimp only [F]
-      rw [Multiset.count_sum', sum_eq_single (a + 1)]
-      · simp
-      · intro m _ hm
-        rw [Multiset.count_replicate, ite_eq_right hm]
-      · intro h
-        exact absurd (by simp : a + 1 ∈ Icc (a + 1) (a + 1 + r)) h
-    have hall : ∀ x ∈ Multiset.replicate (b a) a + F, a ≤ x := by
-      intro x hx
-      rcases Multiset.mem_add.mp hx with hx | hx
-      · rw [Multiset.eq_of_mem_replicate hx]
-      · exact (hF x hx).trans' (Nat.le_succ a)
-    have hsentinel : ∀ x ∈ F + {a + 1}, a + 1 ≤ x := by
-      intro x hx
-      rcases Multiset.mem_add.mp hx with hx | hx
-      · exact hF x hx
-      · rw [Multiset.mem_singleton.mp hx]
-    rw [hIcc, sum_insert (by simp), hIco, prod_insert (by simp)]
-    change (freeWords (Multiset.replicate (b a) a + F)).ncard = _
-    rw [ncard_freeWords_eq_words a _ hall, add_assoc, ncard_words_peel a (b a) _ _ le_rfl hsentinel,
-      ← ncard_freeWords_eq_words a F (fun x hx => (hF x hx).trans' (Nat.le_succ a)),
-      Multiset.count_add, hcount, Multiset.count_singleton_self, ncard_comps, mul_comm]
-    rw [ih a.succ b]
+    rw [← insert_Icc_add_one_left_eq_Icc (Nat.le_add_right a (r + 1)), sum_insert (by simp),
+      prod_eq_prod_Ico_succ_bot (by omega), show a + (r + 1) = a + 1 + r by omega,
+      ncard_freeWords_peel a (b a) fun _ => le_of_mem_sum_replicate, ih, count_sum_replicate,
+      ite_eq_left (by simp), mul_comm]
 
 /-! ### From partitions to words -/
 
@@ -1127,13 +1053,6 @@ private theorem card_diagonalClass_eq_ncard_words {n : ℕ} (p : Nat.Partition n
   rw [← Set.ncard_coe_finset]
   exact (rowEnds_bijOn p L hL').ncard_eq
 
-private theorem getLast?_cons_of_ne_nil {y : ℕ} {ys : List ℕ} (h : ys ≠ []) :
-    (y :: ys).getLast? = ys.getLast? := by
-  rw [List.getLast?_cons]
-  cases hl : ys.getLast? with
-  | none => exact absurd (List.getLast?_eq_none_iff.mp hl) h
-  | some t => rfl
-
 -- A word whose steps go up by at most one and which ends at `top` takes every value between
 -- any of its letters and `top`.
 private theorem mem_of_le_of_le {m top : ℕ} : ∀ {w : List ℕ} {x : ℕ}, Vn w → x ∈ w →
@@ -1151,10 +1070,10 @@ private theorem mem_of_le_of_le {m top : ℕ} : ∀ {w : List ℕ} {x : ℕ}, Vn
         have hz : z ≤ x + 1 := (List.isChain_cons.mp hv).1 z (by simp [hzs])
         apply List.mem_cons_of_mem
         apply mem_of_le_of_le (List.isChain_cons.mp hv).2 (x := z) (by simp [hzs])
-          (by rw [← getLast?_cons_of_ne_nil hne]; exact hlast) (by omega) hmt
+          (by rw [← List.getLast?_cons_of_ne_nil hne]; exact hlast) (by omega) hmt
     · have hne : ys ≠ [] := List.ne_nil_of_mem hx
       exact List.mem_cons_of_mem _ (mem_of_le_of_le (List.isChain_cons.mp hv).2 hx
-        (by rw [← getLast?_cons_of_ne_nil hne]; exact hlast) hxm hmt)
+        (by rw [← List.getLast?_cons_of_ne_nil hne]; exact hlast) hxm hmt)
 
 private theorem staircase_le_last {n : ℕ} {p : Nat.Partition n} {q L : ℕ}
     (hq : ∀ j ∈ Icc 1 q, diagonalSequence p.parts j = j)
@@ -1214,15 +1133,12 @@ public theorem rowEnds_eq_sum_replicate {n : ℕ} (p : Nat.Partition n) (q L : �
       Multiset.count_pos.mpr (Multiset.mem_coe.mpr hin)
     omega
   ext m
-  rw [Multiset.count_sum']
-  by_cases hm : m ∈ Icc q L
-  · rw [sum_eq_single m (fun j _ hj => by rw [Multiset.count_replicate, ite_eq_right hj])
-      (fun h => absurd hm h), Multiset.count_replicate_self, hcount m (mem_Icc.mp hm).2]
+  rw [count_sum_replicate]
+  split_ifs with hm
+  · rw [hcount m (mem_Icc.mp hm).2]
     have := hanti m hm
     omega
-  · rw [sum_eq_zero (fun j hj => by
-      rw [Multiset.count_replicate, ite_eq_right (by rintro rfl; exact hm hj)])]
-    rw [Multiset.count_eq_zero, Multiset.mem_coe]
+  · rw [Multiset.count_eq_zero, Multiset.mem_coe]
     intro hin
     exact hm (mem_Icc.mpr (hmem m hin))
 
@@ -1248,15 +1164,6 @@ private theorem rowLen_zero_eq_sup_parts {n : ℕ} (p : Nat.Partition n) :
     obtain ⟨i, _, rfl⟩ := List.mem_map.mp (show b ∈ μ.rowLens from hb)
     exact μ.rowLen_anti 0 i (Nat.zero_le i)
 
-private theorem le_card_parts_of_staircase {n : ℕ} {β : Nat.Partition n} {q : ℕ}
-    (hq : ∀ j ∈ Icc 1 q, diagonalSequence β.parts j = j) : q ≤ β.parts.card := by
-  by_contra! h
-  have hd := hq q (mem_Icc.mpr ⟨by omega, le_rfl⟩)
-  rw [diagonalSequence_eq] at hd
-  have hrow := filter_card_eq (hd.trans (card_range q).symm) β.parts.card (mem_range.mpr h)
-  rw [rowLen_eq_zero (colLen_zero_eq_card_parts β).le, Nat.zero_add] at hrow
-  omega
-
 -- The zero rows contribute the fixed suffix `q, q + 1, …, L`.
 public theorem drop_rowEnds_eq_range_iff {n : ℕ} (β : Nat.Partition n) {q L : ℕ} (hqL : q ≤ L) :
     (rowEnds β L).drop q = List.range' q (L + 1 - q) ↔ β.parts.card ≤ q := by
@@ -1277,6 +1184,81 @@ public theorem drop_rowEnds_eq_range_iff {n : ℕ} (β : Nat.Partition n) {q L :
     rw [List.getElem_drop, getElem_rowEnds, List.getElem_range'_1,
       rowLen_eq_zero (by rw [colLen_zero_eq_card_parts]; omega), Nat.zero_add]
 
+/-- Let $p$ be a partition of $n$ with empty diagonal $L+1$, and let $0 \le k \le L$.
+For a partition $\beta$, write $e_i(\beta)=\beta_i+i$ for its row ends, numbering rows from
+zero and padding with zero parts. Suppose the multiset of $e_0(p),\ldots,e_L(p)$ is $B$ plus
+one copy of each of $k,\ldots,L$. Then $\beta \mapsto (e_0(\beta),\ldots,e_{k-1}(\beta),k+1)$
+is a bijection from the partitions of $n$ with exactly $k$ parts and the same diagonal sequence
+as $p$ to the words with multiset of letters $B$ plus one copy of $k+1$, last letter $k+1$,
+and steps rising by at most one. For $k=0$ the prefix is empty.
+
+Proof adapted from the suffix argument for `card_diagonalClass_filter_card_parts_eq_of_lt`
+in `DiagonalSequencesCardDiagonalClassFilterCardPartsEqOfLt`. -/
+public theorem rowEnds_bijOn_filter_card_parts {n : ℕ} (p : Nat.Partition n) {L k : ℕ}
+    (hL' : diagonalSequence p.parts (L + 1) = 0) (hkL : k ≤ L) {B : Multiset ℕ}
+    (hB : (rowEnds p L : Multiset ℕ) = B + (Icc k L).val) :
+    Set.BijOn (fun β => (rowEnds β L).take k ++ [k + 1])
+      (↑((diagonalClass p).filter fun β => β.parts.card = k) : Set (Nat.Partition n))
+      (words (B + {k + 1}) (k + 1)) := by
+  let t := List.range' k (L + 1 - k)
+  change (rowEnds p L : Multiset ℕ) = B + t at hB
+  have hsplit (β : Nat.Partition n) (hβ : β.parts.card ≤ k) :
+      (rowEnds β L).take k ++ t = rowEnds β L := by
+    rw [show t = (rowEnds β L).drop k from ((drop_rowEnds_eq_range_iff β hkL).mpr hβ).symm,
+      List.take_append_drop]
+  -- For positive `k`, the step to `k + 1` tests whether row `k - 1` is nonempty.
+  have hparts (β : Nat.Partition n) : k ≤ β.parts.card ↔
+      ∀ x ∈ ((rowEnds β L).take k).getLast?, k ≤ x := by
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · simp
+    rw [List.getLast?_take, ite_eq_right hk.ne',
+      List.getElem?_eq_getElem (by rw [length_rowEnds]; omega), Option.some_or, getElem_rowEnds]
+    have hrow : 0 < (ofPartition β).rowLen (k - 1) ↔ k - 1 < β.parts.card := by
+      rw [← colLen_zero_eq_card_parts, ← mem_iff_lt_rowLen, mem_iff_lt_colLen]
+    simp only [Option.mem_def, Option.some.injEq, forall_eq']
+    omega
+  have hb := rowEnds_bijOn p L hL'
+  refine ⟨?_, ?_, ?_⟩
+  · intro β hβ
+    obtain ⟨hβ, hcard⟩ := mem_filter.mp hβ
+    obtain ⟨hcoe, hv, _⟩ := hb.mapsTo hβ
+    have he := congrArg (fun w : List ℕ => (w : Multiset ℕ)) (hsplit β hcard.le)
+    rw [← Multiset.coe_add, hcoe, hB, add_left_inj] at he
+    exact ⟨by rw [← Multiset.coe_add, he, Multiset.coe_singleton],
+      vn_append_succ_iff.mpr ⟨hv.take k, (hparts β).mp hcard.ge⟩, by simp⟩
+  · intro β hβ γ hγ heq
+    obtain ⟨hβ, hβk⟩ := mem_filter.mp hβ
+    obtain ⟨hγ, hγk⟩ := mem_filter.mp hγ
+    apply hb.injOn hβ hγ
+    change rowEnds β L = rowEnds γ L
+    rw [← hsplit β hβk.le, ← hsplit γ hγk.le, (List.append_left_inj _).mp heq]
+  · rintro w ⟨hcoe, hv, hlast⟩
+    obtain ⟨u, rfl⟩ := List.getLast?_eq_some_iff.mp hlast
+    rw [← Multiset.coe_add, Multiset.coe_singleton, add_left_inj] at hcoe
+    have hlen : u.length = k := by
+      have h := congrArg Multiset.card hB
+      rw [← hcoe] at h
+      simp only [Multiset.coe_card, length_rowEnds, Multiset.card_add, t, List.length_range'] at h
+      omega
+    obtain ⟨hvu, hu⟩ := vn_append_succ_iff.mp hv
+    have htlast : t.getLast? = some L := by
+      rw [List.getLast?_range', ite_eq_right (by omega), Nat.add_sub_of_le (by omega),
+        Nat.add_sub_cancel]
+    have hchain : Vn (u ++ t) := by
+      apply hvu.append ((List.isChain_range' k (L + 1 - k) 1).imp fun _ _ h => h.le)
+      intro x hx y hy
+      have hhead : t.head? = some k := by rw [List.head?_range', ite_eq_right (by omega)]
+      have hy' : y = k := Option.some.inj (hy.symm.trans hhead)
+      exact hy' ▸ (hu x hx).trans (Nat.le_succ x)
+    obtain ⟨β, hβ, hends⟩ := hb.surjOn (a := u ++ t)
+      ⟨by rw [← Multiset.coe_add, hcoe, hB], hchain, by simp [List.getLast?_append, htlast]⟩
+    change rowEnds β L = u ++ t at hends
+    have hle : β.parts.card ≤ k := (drop_rowEnds_eq_range_iff β hkL).mp (by
+      rw [hends, List.drop_left' hlen])
+    have htake : (rowEnds β L).take k = u := by rw [hends, List.take_left' hlen]
+    have hge : k ≤ β.parts.card := by rwa [hparts, htake]
+    exact ⟨β, mem_filter.mpr ⟨hβ, le_antisymm hle hge⟩, congrArg (· ++ [k + 1]) htake⟩
+
 -- Removing the fixed suffix subtracts one copy of each letter between `q` and `L`.
 private theorem card_diagonalClass_filter_eq_ncard_freeWords {n : ℕ} (p : Nat.Partition n)
     (q L : ℕ) (hq : ∀ j ∈ Icc 1 q, diagonalSequence p.parts j = j)
@@ -1285,78 +1267,14 @@ private theorem card_diagonalClass_filter_eq_ncard_freeWords {n : ℕ} (p : Nat.
     ((diagonalClass p).filter fun β => β.parts.card = q).card =
       (freeWords (∑ m ∈ Icc q L, Multiset.replicate
         (diagonalSequence p.parts m - diagonalSequence p.parts (m + 1)) m)).ncard := by
-  have hqL := staircase_le_last hq hL'
   let F := ∑ m ∈ Icc q L, Multiset.replicate
     (diagonalSequence p.parts m - diagonalSequence p.parts (m + 1)) m
-  let t := List.range' q (L + 1 - q)
-  have ht : (t : Multiset ℕ) = (Icc q L).val := by
-    have heq : t.toFinset = Icc q L := by
-      ext m
-      simp only [t, List.mem_toFinset, List.mem_range', Nat.one_mul, mem_Icc]
-      exact ⟨fun ⟨i, _, _⟩ => by omega, fun h => ⟨m - q, by omega, by omega⟩⟩
-    rw [← heq, List.toFinset_val, List.dedup_eq_self.mpr (by simp [t, List.nodup_range'])]
-  have hF : (rowEnds p L : Multiset ℕ) = F + t := by
-    rw [rowEnds_eq_sum_replicate p q L hq hq' hL hL', ht, ← sum_multiset_singleton]
+  have hF : (rowEnds p L : Multiset ℕ) = F + (Icc q L).val := by
+    rw [rowEnds_eq_sum_replicate p q L hq hq' hL hL', ← sum_multiset_singleton]
     simp only [F, Multiset.replicate_add, Multiset.replicate_one, sum_add_distrib]
-  have hlenF : F.card = q := by
-    have h := congrArg Multiset.card hF
-    simp only [Multiset.coe_card, length_rowEnds, Multiset.card_add, t, List.length_range'] at h
-    omega
-  have hsplit (β : Nat.Partition n) (hβ : β.parts.card ≤ q) :
-      (rowEnds β L).take q ++ t = rowEnds β L := by
-    change (rowEnds β L).take q ++ List.range' q (L + 1 - q) = rowEnds β L
-    rw [← (drop_rowEnds_eq_range_iff β hqL).mpr hβ, List.take_append_drop]
-  have hb := rowEnds_bijOn p L hL'
-  rw [← Set.ncard_coe_finset]
-  change _ = (freeWords F).ncard
-  apply Set.ncard_congr (fun β _ => (rowEnds β L).take q)
-  · intro β hβ
-    obtain ⟨hβ, hcard⟩ := mem_filter.mp hβ
-    obtain ⟨hcoe, hv, _⟩ := hb.mapsTo hβ
-    have he := congrArg (fun w : List ℕ => (w : Multiset ℕ)) (hsplit β hcard.le)
-    rw [← Multiset.coe_add, hcoe, hF, add_left_inj] at he
-    exact ⟨he, hv.take q⟩
-  · intro β γ hβ hγ heq
-    obtain ⟨hβ, hβq⟩ := mem_filter.mp hβ
-    obtain ⟨hγ, hγq⟩ := mem_filter.mp hγ
-    apply hb.injOn hβ hγ
-    change rowEnds β L = rowEnds γ L
-    rw [← hsplit β hβq.le, ← hsplit γ hγq.le, heq]
-  · rintro u ⟨hu, hv⟩
-    have hlen : u.length = q := by rw [← Multiset.coe_card, hu, hlenF]
-    have htlast : t.getLast? = some L := by
-      rw [List.getLast?_eq_getElem?, show t.length - 1 = L - q by simp [t]; omega,
-        List.getElem?_eq_getElem (by simp [t]; omega)]
-      simp only [t, List.getElem_range'_1]
-      congr 1
-      omega
-    have htchain : Vn t := by
-      apply List.isChain_iff_getElem.mpr
-      intro i _
-      simp only [t, List.getElem_range'_1]
-      omega
-    have hchain : Vn (u ++ t) := by
-      apply hv.append htchain
-      intro x hx y hy
-      have hxF : x ∈ F := hu ▸ Multiset.mem_coe.mpr (List.mem_of_mem_getLast? hx)
-      obtain ⟨m, hm, hxm⟩ := Multiset.mem_sum.mp hxF
-      have hxm := Multiset.eq_of_mem_replicate hxm
-      have hhead : t.head? = some q := by
-        change (List.range' q (L + 1 - q)).head? = some q
-        rw [List.head?_range', ite_eq_right (by omega)]
-      rw [hhead] at hy
-      simp only [Option.mem_def, Option.some.injEq] at hy
-      have := (mem_Icc.mp hm).1
-      omega
-    obtain ⟨β, hβ, hends⟩ := hb.surjOn (a := u ++ t)
-      ⟨by rw [← Multiset.coe_add, hu, hF], hchain, by simp [List.getLast?_append, htlast]⟩
-    change rowEnds β L = u ++ t at hends
-    have hle : β.parts.card ≤ q := (drop_rowEnds_eq_range_iff β hqL).mp (by
-      rw [hends, List.drop_left' hlen])
-    have hge : q ≤ β.parts.card := le_card_parts_of_staircase (by
-      rw [mem_diagonalClass_iff.mp hβ]
-      exact hq)
-    exact ⟨β, mem_filter.mpr ⟨hβ, le_antisymm hle hge⟩, by rw [hends, List.take_left' hlen]⟩
+  have bij := rowEnds_bijOn_filter_card_parts p hL' (staircase_le_last hq hL') hF
+  rw [← Set.ncard_coe_finset, bij.ncard_eq]
+  exact (ncard_freeWords_eq_words q F fun _ => le_of_mem_sum_replicate).symm
 
 /-! ### The distinct-parts representative -/
 
@@ -1449,59 +1367,29 @@ private theorem existsUnique_distinct_in_diagonalClass {n : ℕ} (p : Nat.Partit
   have hqmem : q ∈ rowEnds p L := List.mem_toFinset.mp (s.min'_mem hs)
   have hmin {x : ℕ} (hx : x ∈ F) : q ≤ x := s.min'_le _ (List.mem_toFinset.mpr hx)
   have hqL : q ≤ L := hmin (List.mem_of_mem_getLast? hl)
-  let t := List.range' q (L + 1 - q)
-  have hmem (x : ℕ) : x ∈ t ↔ q ≤ x ∧ x ≤ L := by
-    simp only [t, List.mem_range'_1]
-    omega
-  have ht : (t : Multiset ℕ) ≤ F :=
-    (Multiset.le_iff_subset (by simp [t, List.nodup_range'])).mpr fun x hx => by
-      obtain ⟨hqx, hxL⟩ := (hmem x).mp hx
+  have ht : (Icc q L).val ≤ F :=
+    (Multiset.le_iff_subset (Icc q L).nodup).mpr fun x hx => by
+      obtain ⟨hqx, hxL⟩ := mem_Icc.mp (show x ∈ Icc q L from hx)
       exact mem_of_le_of_le hc hqmem hl hqx hxL
-  let u := (F - (t : Multiset ℕ)).sort (· ≥ ·)
-  have hu : (u : Multiset ℕ) + (t : Multiset ℕ) = F := by
+  let u := (F - (Icc q L).val).sort (· ≥ ·)
+  have hu : F = (u : Multiset ℕ) + (Icc q L).val := by
     rw [Multiset.sort_eq, tsub_add_cancel_of_le ht]
-  have hlen : u.length = q := by
-    have h := congrArg Multiset.card hu
-    simp only [Multiset.card_add, Multiset.coe_card, F, length_rowEnds, t, List.length_range'] at h
-    omega
+  have bij := rowEnds_bijOn_filter_card_parts p hL' hqL hu
   have hus : u.SortedGE := (Multiset.pairwise_sort _ _).sortedGE
-  have htlast : t.getLast? = some L := by
-    rw [List.getLast?_eq_getElem?, show t.length - 1 = L - q by simp [t]; omega,
-      List.getElem?_eq_getElem (by simp [t]; omega)]
-    simp only [t, List.getElem_range'_1]
-    congr 1
-    omega
-  have htchain : Vn t := by
-    refine List.isChain_iff_getElem.mpr fun i _ => ?_
-    simp only [t, List.getElem_range'_1]
-    omega
-  have hchain : Vn (u ++ t) := by
-    apply (hus.isChain.imp (fun _ _ h => by omega)).append htchain
-    intro x hx y hy
-    have hxF : x ∈ F := hu ▸ Multiset.mem_add.mpr
-      (Or.inl (Multiset.mem_coe.mpr (List.mem_of_mem_getLast? hx)))
-    have hxy := hmin hxF
-    have hhead : t.head? = some q := by rw [List.head?_range', ite_eq_right (by omega)]
-    have hy' : y = q := Option.some.inj (hy.symm.trans hhead)
-    omega
-  obtain ⟨β, hβ, hends⟩ := hb.surjOn (a := u ++ t)
-    ⟨by rw [← Multiset.coe_add]; exact hu, hchain, by simp [List.getLast?_append, htlast]⟩
-  change rowEnds β L = u ++ t at hends
-  have hβq : β.parts.card = q := by
-    refine le_antisymm ((drop_rowEnds_eq_range_iff β hqL).mp (by
-      rw [hends, List.drop_left' hlen])) ?_
-    by_contra! h
-    have hi : β.parts.card < (rowEnds β L).length := by rw [length_rowEnds]; omega
-    have he : (rowEnds β L)[β.parts.card] = β.parts.card := by
-      rw [getElem_rowEnds, rowLen_eq_zero (by rw [colLen_zero_eq_card_parts]), Nat.zero_add]
-    have hmemβ : β.parts.card ∈ rowEnds β L := he ▸ List.getElem_mem hi
-    have hF := (hb.mapsTo hβ).1
-    have := hmin (hF ▸ Multiset.mem_coe.mpr hmemβ)
-    omega
+  have hw : u ++ [q + 1] ∈ words ((u : Multiset ℕ) + {q + 1}) (q + 1) := by
+    refine ⟨by rw [← Multiset.coe_add, Multiset.coe_singleton], ?_, by simp⟩
+    refine vn_append_succ_iff.mpr ⟨hus.isChain.imp (fun _ _ h => by omega), ?_⟩
+    intro x hx
+    apply hmin
+    rw [hu]
+    exact Multiset.mem_add.mpr (Or.inl (Multiset.mem_coe.mpr (List.mem_of_mem_getLast? hx)))
+  obtain ⟨β, hβ, hends⟩ := bij.surjOn hw
+  obtain ⟨hβp, hβq⟩ := mem_filter.mp hβ
+  have hβu : (rowEnds β L).take q = u := (List.append_left_inj _).mp hends
   have hnβ : β.parts.Nodup := (sortedGE_take_rowEnds_iff β (hβq.trans_le hqL)).mp (by
-    rw [hβq, hends, List.take_left' hlen]
+    rw [hβq, hβu]
     exact hus)
-  refine ⟨β, ⟨hβ, hnβ⟩, ?_⟩
+  refine ⟨β, ⟨hβp, hnβ⟩, ?_⟩
   rintro γ ⟨hγ, hnγ⟩
   have hγzero : diagonalSequence γ.parts (L + 1) = 0 := by
     rw [mem_diagonalClass_iff.mp hγ, hL']
@@ -1516,19 +1404,14 @@ private theorem existsUnique_distinct_in_diagonalClass {n : ℕ} (p : Nat.Partit
     apply IsLeast.unique (isLeast_rowEnds_of_nodup γ hγL hnγ)
     have hmemγ (x : ℕ) : x ∈ rowEnds γ L ↔ x ∈ F := by rw [← Multiset.mem_coe, hγF]
     exact ⟨(hmemγ q).mpr hqmem, fun x hx => hmin ((hmemγ x).mp hx)⟩
-  have hdrop := (drop_rowEnds_eq_range_iff γ hqL).mpr hγq.le
-  have hsplit : (rowEnds γ L).take q ++ t = rowEnds γ L := by
-    rw [show t = (rowEnds γ L).drop q from hdrop.symm, List.take_append_drop]
+  have hγ' : γ ∈ (diagonalClass p).filter (fun δ => δ.parts.card = q) := mem_filter.mpr ⟨hγ, hγq⟩
   have hprefix : ((rowEnds γ L).take q : Multiset ℕ) = (u : Multiset ℕ) := by
-    apply add_right_cancel (b := (t : Multiset ℕ))
-    rw [Multiset.coe_add, hsplit, hγF, hu]
+    simpa only [← Multiset.coe_add, Multiset.coe_singleton, add_left_inj] using (bij.mapsTo hγ').1
   have hsort := (sortedGE_take_rowEnds_iff γ hγL).mpr hnγ
   rw [hγq] at hsort
   have he : (rowEnds γ L).take q = u :=
     (Multiset.coe_eq_coe.mp hprefix).eq_of_sortedGE hsort hus
-  apply hb.injOn hγ hβ
-  change rowEnds γ L = rowEnds β L
-  rw [← hsplit, he, hends]
+  exact bij.injOn hγ' hβ (congrArg (· ++ [q + 1]) (he.trans hβu.symm))
 
 end card_diagonalClass_eq_prod_choose
 
@@ -1608,18 +1491,9 @@ public theorem sup_parts_mem_diagonalFirstPartSet {n : ℕ} (p : Nat.Partition n
   let a := p.parts.sup
   let L := q + ∑ i ∈ Icc 1 q, s i
   have htop : μ.rowLen 0 = a := rowLen_zero_eq_sup_parts p
-  have hfull (j : ℕ) (hj : j ∈ Icc 1 q) : diagonalSequence p.parts j = j := by
-    obtain ⟨hjpos, hjq⟩ := mem_Icc.mp hj
-    have h := (le_normalForm q s j j hjpos).mpr ⟨le_rfl, hjq, hjq.trans (Nat.le_add_right ..)⟩
-    rw [← hd] at h
-    rw [diagonalSequence_eq]
-    exact le_antisymm ((card_filter_le _ _).trans_eq (card_range j))
-      (h.trans_eq (diagonalSequence_eq p j))
-  have hzero : diagonalSequence p.parts (L + 1) = 0 := by
-    rw [hd]
-    by_contra! h
-    exact (Nat.not_succ_le_self L) ((le_normalForm q s 1 (L + 1) (by decide)).mp
-      (Nat.pos_of_ne_zero h)).2.2
+  have hn := normalForm_endpoints q s
+  rw [← hd] at hn
+  obtain ⟨hfull, hnotfull, hLpos, hzero⟩ := hn
   have haL : a ≤ L := by
     have h := add_le_of_diagonalSequence hzero (Nat.zero_le L)
     simpa only [Nat.add_zero, ← htop] using h
@@ -1639,19 +1513,10 @@ public theorem sup_parts_mem_diagonalFirstPartSet {n : ℕ} (p : Nat.Partition n
     have hq : q = 0 := by omega
     have hL : L = 0 := by simp [L, hq]
     omega
-  have hnotfull : diagonalSequence p.parts (q + 1) ≠ q + 1 := by
-    rw [hd]
-    intro he
-    have h := (le_normalForm q s (q + 1) (q + 1) (Nat.succ_pos q)).mp he.ge
-    omega
-  have hLpos : 0 < diagonalSequence p.parts L := by
-    rw [hd]
-    exact (le_normalForm q s 1 L (by decide)).mpr ⟨by omega, hqpos, le_rfl⟩
   have hcount (m : ℕ) (hm : m ∈ Icc q L) : (rowEnds p L : Multiset ℕ).count m =
       diagonalSequence p.parts m - diagonalSequence p.parts (m + 1) + 1 := by
-    rw [rowEnds_eq_sum_replicate p q L hfull hnotfull hLpos.ne' hzero, Multiset.count_sum',
-      sum_eq_single m (fun j _ hj => by rw [Multiset.count_replicate, ite_eq_right hj])
-        (fun h => absurd hm h), Multiset.count_replicate_self]
+    rw [rowEnds_eq_sum_replicate p q L hfull hnotfull (hLpos hqpos) hzero, count_sum_replicate,
+      ite_eq_left hm]
   have hqmem : q ∈ rowEnds p L := by
     rw [← Multiset.mem_coe, ← Multiset.count_pos, hcount q (mem_Icc.mpr ⟨le_rfl, by omega⟩)]
     exact Nat.succ_pos _
@@ -1665,7 +1530,7 @@ public theorem sup_parts_mem_diagonalFirstPartSet {n : ℕ} (p : Nat.Partition n
     exact hqmem.resolve_left (Ne.symm haq)
   have hchain : (a :: tail).IsChain (fun x y => y ≤ x + 1) := hsplit ▸ vn_rowEnds p L
   have hlast : tail.getLast? = some L := by
-    rw [← getLast?_cons_of_ne_nil (y := a) (List.ne_nil_of_mem hqtail), ← hsplit,
+    rw [← List.getLast?_cons_of_ne_nil (x := a) (List.ne_nil_of_mem hqtail), ← hsplit,
       getLast?_rowEnds, rowLen_eq_zero_of_diagonalSequence hzero le_rfl, Nat.zero_add]
   -- After the first endpoint the word reaches q, then crosses a again on the way to L.
   have hatail : a ∈ tail := mem_of_le_of_le (List.isChain_cons.mp hchain).2 hqtail hlast hqa haL
@@ -1800,21 +1665,9 @@ public theorem card_diagonalClass_of_two_le_s {n : ℕ} (p : Nat.Partition n) (q
   have threshold (h k : ℕ) (hh : 0 < h) :
       h ≤ d k ↔ h ≤ k ∧ h ≤ q ∧ k ≤ q + ∑ j ∈ Icc h q, s j := by
     simpa only [d, hd] using le_normalForm q s h k hh
-  have hstair (j : ℕ) (hj : j ∈ Icc 1 q) : d j = j := by
-    obtain ⟨hj₁, hj₂⟩ := mem_Icc.mp hj
-    have hlo := (threshold j j hj₁).mpr ⟨le_rfl, hj₂, hj₂.trans (Nat.le_add_right _ _)⟩
-    have hhi (h : j < d j) := ((threshold (j + 1) j (Nat.succ_pos _)).mp h).1
-    omega
-  have hnext : d (q + 1) ≠ q + 1 := by
-    intro heq
-    have := ((threshold (q + 1) (q + 1) (Nat.succ_pos _)).mp heq.ge).2.1
-    omega
-  have hlast : d L ≠ 0 :=
-    Nat.ne_of_gt ((threshold 1 L Nat.one_pos).mpr ⟨hq.trans hqL, hq, le_rfl⟩)
-  have hend : d (L + 1) = 0 := by
-    apply Nat.eq_zero_of_not_pos
-    intro h
-    exact (Nat.not_succ_le_self L) ((threshold 1 (L + 1) Nat.one_pos).mp h).2.2
+  have hn := normalForm_endpoints q s
+  rw [← hd] at hn
+  obtain ⟨hstair, hnext, hlast, hend⟩ := hn
   -- Crossing both heights `h + 1` and `h` in two steps would skip the block at `h`.
   have hgap (i : ℕ) : b i = 0 ∨ b (i + 1) = 0 := by
     by_contra! hb
@@ -1833,7 +1686,7 @@ public theorem card_diagonalClass_of_two_le_s {n : ℕ} (p : Nat.Partition n) (q
       ⟨by omega, by omega, by rw [hsum]; omega⟩
     exact (Nat.not_succ_le_self _) this
   constructor
-  · rw [card_diagonalClass_filter_card_parts_eq_q p q L hstair hnext hlast hend]
+  · rw [card_diagonalClass_filter_card_parts_eq_q p q L hstair hnext (hlast hq) hend]
     apply prod_eq_one
     intro i _
     change (b i + b (i + 1)).choose (b i) = 1
@@ -1843,7 +1696,7 @@ public theorem card_diagonalClass_of_two_le_s {n : ℕ} (p : Nat.Partition n) (q
       have htop := hstair q (mem_Icc.mpr ⟨hq, le_rfl⟩)
       have hrep := (threshold q (q + 1) hq).mpr ⟨Nat.le_succ q, le_rfl, by simpa using hsq⟩
       exact Nat.sub_eq_zero_of_le (htop.trans_le hrep)
-    rw [card_diagonalClass_eq_prod_choose p q L hstair hnext hlast hend]
+    rw [card_diagonalClass_eq_prod_choose p q L hstair hnext (hlast hq) hend]
     change (∏ i ∈ Ico q L, (b i + b (i + 1) + 1).choose (b i + 1)) =
       ∏ i ∈ Icc q L, (b i + 1)
     calc
@@ -1927,6 +1780,14 @@ private theorem sum_blocks (q : ℕ) (s : ℕ → ℕ) :
     rw [blocks_succ, List.sum_append, List.sum_const_nat, ih,
       sum_Icc_succ_top (by omega : 1 ≤ q + 1), Nat.mul_comm (s (q + 1)), Nat.add_comm]
 
+private theorem length_blocks (q : ℕ) (s : ℕ → ℕ) :
+    (blocks q s).length = ∑ j ∈ Icc 1 q, s j := by
+  induction q with
+  | zero => simp [blocks]
+  | succ q ih =>
+    rw [blocks_succ, List.length_append, List.length_replicate, ih,
+      sum_Icc_succ_top (by omega : 1 ≤ q + 1), Nat.add_comm]
+
 private theorem card_eq_tailWeight (q : ℕ) (s : ℕ → ℕ) :
     (diagonalClassOf ((q + 1) * (q + 2) / 2 + ∑ j ∈ Icc 1 (q + 1), j * s j)
       (diagonalOfList (diagonalNormalForm (q + 1) s))).card =
@@ -1949,7 +1810,7 @@ private theorem card_eq_tailWeight (q : ℕ) (s : ℕ → ℕ) :
     { parts := ↑(diagonalMinPartition (q + 1) s)
       parts_pos := fun hx => hpos _ (Multiset.mem_coe.mp hx)
       parts_sum := by simpa using hsum }
-  obtain ⟨_, hd, hparts⟩ := diagonalSequence_max_eq_min_and_multiset (q + 1) s
+  obtain ⟨_, hd, _⟩ := diagonalSequence_max_eq_min_and_multiset (q + 1) s
   change diagonalSequence p.parts = _ at hd
   have hclass : diagonalClassOf _ (diagonalOfList (diagonalNormalForm (q + 1) s)) =
       diagonalClass p := by
@@ -1960,45 +1821,20 @@ private theorem card_eq_tailWeight (q : ℕ) (s : ℕ → ℕ) :
     change List.range' 1 (q + 1) ++ blocks (q + 1) s = _
     rw [List.range'_concat]
     simp [List.append_assoc, Nat.add_comm]
-  let L := (diagonalNormalForm (q + 1) s).length
+  let L := q + 1 + ∑ j ∈ Icc 1 (q + 1), s j
   have hlen : L - (q + 1) = ((q + 1) :: blocks (q + 1) s).length - 1 := by
-    simp only [L, hsplit, List.length_append, List.length_range', List.length_cons]
-    omega
+    simp [L, length_blocks]
   have hget (i : ℕ) : diagonalOfList (diagonalNormalForm (q + 1) s) (q + 1 + i) =
       ((q + 1) :: blocks (q + 1) s).getD i 0 := by
     rw [diagonalOfList, hsplit]
     change ((0 :: List.range' 1 q) ++ _).getD _ _ = _
     rw [List.getD_append_right _ _ _ _ (by simp)]
     simp
-  have hstair (j : ℕ) (hj : j ∈ Icc 1 (q + 1)) : diagonalSequence p.parts j = j := by
-    rw [hd]
-    obtain ⟨hj₁, hj₂⟩ := mem_Icc.mp hj
-    have hlo := (le_normalForm (q + 1) s j j hj₁).mpr ⟨le_rfl, hj₂, by omega⟩
-    by_contra hne
-    have hhi : j + 1 ≤ diagonalOfList (diagonalNormalForm (q + 1) s) j := by omega
-    have := (le_normalForm (q + 1) s (j + 1) j (by omega)).mp hhi
-    omega
-  have hnext : diagonalSequence p.parts (q + 1 + 1) ≠ q + 1 + 1 := by
-    rw [hd]
-    intro heq
-    have hle : q + 1 + 1 ≤ diagonalOfList (diagonalNormalForm (q + 1) s) (q + 1 + 1) :=
-      heq.ge
-    have := (le_normalForm (q + 1) s _ _ (by omega)).mp hle
-    omega
-  have hlast : diagonalSequence p.parts L ≠ 0 := by
-    rw [hd, diagonalOfList]
-    have hL : 0 < L := by simp [L, hsplit]
-    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'
-    have hm' : m < (diagonalNormalForm (q + 1) s).length := by omega
-    rw [hm, List.getD_cons_succ, List.getD_eq_getElem _ _ hm']
-    have hmem := List.getElem_mem hm'
-    rw [← Multiset.mem_coe, hparts] at hmem
-    exact (hpos _ (Multiset.mem_coe.mp hmem)).ne'
-  have hend : diagonalSequence p.parts (L + 1) = 0 := by
-    rw [hd, diagonalOfList, List.getD_cons_succ]
-    exact List.getD_eq_default _ _ le_rfl
-  rw [hclass, card_diagonalClass_eq_prod_choose p (q + 1) L hstair hnext hlast hend, hd,
-    prod_Ico_eq_prod_range, hlen, tailWeight]
+  have hn := normalForm_endpoints (q + 1) s
+  rw [← hd] at hn
+  obtain ⟨hstair, hnext, hlast, hend⟩ := hn
+  rw [hclass, card_diagonalClass_eq_prod_choose p (q + 1) L hstair hnext (hlast q.succ_pos) hend,
+    hd, prod_Ico_eq_prod_range, hlen, tailWeight]
   apply prod_congr rfl
   intro i _
   rw [Nat.add_assoc (q + 1) i 1, Nat.add_assoc (q + 1) i 2]

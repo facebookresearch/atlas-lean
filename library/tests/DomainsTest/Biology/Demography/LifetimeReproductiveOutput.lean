@@ -109,7 +109,7 @@ theorem lifetimeMoments_eq (m : ℕ) : lifetimeMoments μ m 0 = 2 ^ m := by
 
 -- and the recursion's first moment agrees.
 example : lifetimeMoments μ 1 0 = 2 := by
-  have h := lifetime_reproductive_output_moments 1 1 one_pos one_pos 0 1 colStochastic
+  have h := lifetime_reproductive_output_moments 1 1 0 1 colStochastic
     spectralRadius_lt q μ isRewardProcess
   dsimp only at h
   have h1 := congrFun h.2.2.2.1 0

@@ -4,16 +4,29 @@ For each finite n ≥ 1, a map between complete fibrant n-fold Segal spaces sati
 
 ## Depends on
 
-- [Recursive hom objects and parallel cells](recursive-hom-objects.md)
+- [The hom object as an endpoint fibre](hom-objects-and-parallel-cells/endpoint-hom-fibre.md)
+- [Completeness of lower-height hom objects](hom-objects-and-parallel-cells/hom-completeness.md)
 - [Complete multi-fold Segal model structures](../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md)
 - [Segal and complete Segal-space presentations](../../../../Topology/simplicial-homotopy-theory/development-route/complete-segal-presentations.md)
+- [Essential image of a functor](../../../categories-and-functors/isomorphisms-equivalences-and-transport/essential-image-of-a-functor/statement.md)
+- [Homotopy fibre of a map of simplicial sets](../../../../Topology/simplicial-homotopy-theory/simplicial-homotopy-limits/homotopy-fibre.md)
+- [Weak equivalence of simplicial sets](../../../../Topology/simplicial-homotopy-theory/simplicial-derived-models/weak-equivalence.md)
+
+## Proof depends on
+
+- [A full, faithful and essentially surjective functor is an equivalence](../../../categories-and-functors/isomorphisms-equivalences-and-transport/functor-as-equivalence.md)
+- [Diagram model structures and realization](../../../../Topology/homotopical-algebra/model-category-development/diagram-models-realization.md)
+- [Reedy weak equivalences are objectwise weak equivalences](../../../../Topology/homotopical-algebra/reedy-model-structures-and-factorizations/weak-equivalence-iff-source.md)
+- [Enriched and monoidal left Bousfield localization](../../../../Topology/homotopical-algebra/model-category-development/left-bousfield-localization.md)
+- [The identity Quillen adjunction for equal cofibrations and nested weak equivalences](../../../../Topology/homotopical-algebra/identity-comparisons-between-two-explicit-model/identity-adjunction-is-quillen.md)
+- [Right Quillen functors preserve weak equivalences between fibrant objects](../../../../Topology/homotopical-algebra/quillen-adjunctions-and-quillen-functors/map-weak-equivalence-of-fibrant.md)
 
 ## Expansion
 
-1. The recursive hom-object criterion for complete n-fold Segal spaces and both directions of its equivalence with the localized weak class.
-2. The primary recognition theorem for Segal objects in Θₙ₋₁-spaces, with its stated essential-constancy and completeness hypotheses.
-3. The comparison with levelwise weak equivalences between complete fibrant objects in each presentation.
-4. The height-one complete Segal space criterion and the space-level base case of the recursion.
+1. The height-one recognition theorem for complete Segal spaces, with essential surjectivity on the homotopy category and weak homotopy equivalences on the mapping spaces of all pairs of objects.
+2. For $n > 1$, the equivalence between the recursive Dwyer–Kan criterion and localized weak equivalence for maps of complete fibrant $n$-fold Segal spaces.
+3. The diagram model structure and the local objects defining the complete Segal model over $\Theta_{n-1}$-spaces.
+4. The mapping-object and homotopy-category criterion for Segal objects in $\Theta_{n-1}$-spaces, with its essential-constancy hypothesis and the levelwise criterion restricted to complete fibrant objects.
 5. The ranges of the model comparisons, retaining noninvertible higher morphisms when n > 1.
 
 ## References

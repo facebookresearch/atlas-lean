@@ -1,6 +1,6 @@
 # Network origins of aggregate fluctuations
 
-A competitive multisector economy with Cobb–Douglas technologies, labor share $\alpha \in (0,1)$, a row-stochastic input–output matrix $W$ and log sectoral productivity shocks has the influence vector $v = \frac{\alpha}{n}[I - (1-\alpha)W^{\top}]^{-1}\mathbf 1$.
+A Cobb–Douglas input–output economy has a finite set of $n$ sectors, a labor share $\alpha \in (0,1)$, an input–output matrix $W$ with nonnegative entries and every row sum equal to one, distributions $F_i$ of the log sectoral productivity shocks $\varepsilon_i$ with shocks $z_i = e^{\varepsilon_i}$, a constant $A > 0$, a household that supplies one unit of labor and has utility $A \prod_i c_i^{1/n}$, and competitive sectors with technologies $x_i = z_i^{\alpha} \ell_i^{\alpha} \prod_j x_{ij}^{(1-\alpha) w_{ij}}$.
 
 ## Idea
 
@@ -8,7 +8,14 @@ The classical diversification argument says that independent shocks to $n$ secto
 
 ## Statements
 
-- [Cobb–Douglas input–output economy and its influence vector](cobb-douglas-input-output-economy-and-influence-vector.md)
+- [Cobb–Douglas input–output economy](cobb-douglas-input-output-economy.md)
+- [Joint law of the shocks of the Cobb–Douglas input–output economy](shock-law.md)
+- [Competitive equilibrium of the Cobb–Douglas input–output economy](is-competitive-equilibrium.md)
+- [Degree of a sector](degree.md)
+- [Average degree](average-degree.md)
+- [Coefficient of variation of the degrees](coefficient-of-variation.md)
+- [Influence vector](influence-vector.md)
+- [The Leontief inverse in the influence vector exists](is-unit-one-sub-smul-transpose.md)
 - [Aggregate output is an influence-weighted sum of sectoral shocks](aggregate-output-is-influence-weighted-sum-of-sectoral-shocks.md)
 - [Degree asymmetry bounds aggregate volatility from below](degree-asymmetry-bounds-aggregate-volatility-from-below.md)
 - [Star network economy](star-network-economy.md)

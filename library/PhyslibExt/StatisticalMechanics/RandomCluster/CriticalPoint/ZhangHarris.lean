@@ -396,7 +396,7 @@ lemma zih_complUnion_bound_of_finite_dependsOn
     {A B : Set (ConfigSpace (Sym2 (Site 2)))} (F : Finset (Sym2 (Site 2)))
     (hAdep : StatMech.DependsOn A F) (hBdep : StatMech.DependsOn B F)
     (hAinc : IsIncreasing A) (hBinc : IsIncreasing B)
-    (_hAm : MeasurableSet A) (hBm : MeasurableSet B) :
+    (hBm : MeasurableSet B) :
     (1 - halfMeasure.real A) * (1 - halfMeasure.real B) ≤
       1 - halfMeasure.real (A ∪ B) := by
   have hfkg := ih_harris_of_finite_dependsOn half_le_one F
@@ -415,7 +415,7 @@ lemma zih_complUnion_four_of_finite_dependsOn
     (hCdep : StatMech.DependsOn C F) (hDdep : StatMech.DependsOn D F)
     (hAinc : IsIncreasing A) (hBinc : IsIncreasing B)
     (hCinc : IsIncreasing C) (hDinc : IsIncreasing D)
-    (hAm : MeasurableSet A) (hBm : MeasurableSet B)
+    (hBm : MeasurableSet B)
     (hCm : MeasurableSet C) (hDm : MeasurableSet D) :
     (1 - halfMeasure.real A) * (1 - halfMeasure.real B) *
         (1 - halfMeasure.real C) * (1 - halfMeasure.real D) ≤
@@ -428,11 +428,11 @@ lemma zih_complUnion_four_of_finite_dependsOn
     simp only [Set.mem_union, hAdep omega omega' hagree, hBdep omega omega' hagree,
       hCdep omega omega' hagree]
   have h1 := zih_complUnion_bound_of_finite_dependsOn F hAdep hBdep
-    hAinc hBinc hAm hBm
+    hAinc hBinc hBm
   have h2 := zih_complUnion_bound_of_finite_dependsOn F hABdep hCdep
-    (hAinc.union hBinc) hCinc (hAm.union hBm) hCm
+    (hAinc.union hBinc) hCinc hCm
   have h3 := zih_complUnion_bound_of_finite_dependsOn F hABCdep hDdep
-    ((hAinc.union hBinc).union hCinc) hDinc ((hAm.union hBm).union hCm) hDm
+    ((hAinc.union hBinc).union hCinc) hDinc hDm
   have nC : 0 ≤ 1 - halfMeasure.real C := by
     linarith [measureReal_le_one (μ := halfMeasure) (s := C)]
   have nD : 0 ≤ 1 - halfMeasure.real D := by
@@ -491,7 +491,7 @@ lemma zih_complUnion_four_left (k N : ℕ) :
     exact zih_complUnion_four_of_finite_dependsOn (F m)
       (hdep 0 m) (hdep 1 m) (hdep 2 m) (hdep 3 m)
       (hinc 0 m) (hinc 1 m) (hinc 2 m) (hinc 3 m)
-      (hmeas 0 m) (hmeas 1 m) (hmeas 2 m) (hmeas 3 m)
+      (hmeas 1 m) (hmeas 2 m) (hmeas 3 m)
   let U : ℕ → Set (ConfigSpace (Sym2 (Site 2))) := fun m => ⋃ i : Fin 4, S i m
   have hUeq (m : ℕ) : U m = S 0 m ∪ S 1 m ∪ S 2 m ∪ S 3 m := by
     ext omega

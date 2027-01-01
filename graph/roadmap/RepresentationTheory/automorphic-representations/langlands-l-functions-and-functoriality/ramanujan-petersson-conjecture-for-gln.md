@@ -16,13 +16,14 @@ Scope and warning for general reductive groups: the naive statement that every c
 
 ## Expansion
 
-Break into: (1) local temperedness characterization for unramified representations of $\mathrm{GL}_n(K_v)$ ($\lvert \alpha_{v,i} \rvert = 1$) and archimedean places (Langlands parameters with bounded image); (2) equivalence with Deligne's bound $\lvert a_p \rvert \le 2 p^{(k-1)/2}$ for holomorphic cusp forms via adelization; (3) reduction of the conjecture for $\mathrm{GL}_n$ to Langlands functoriality of all symmetric powers $\mathrm{Sym}^m$ (Langlands 1970); and (4) distinction from general reductive groups via Arthur parameters and the Howe–Piatetski-Shapiro counterexample on $\mathrm{Sp}_4$.
+The weight-one case gives a classical instance of the unit-modulus condition: away from the level, both Hecke roots are roots of unity. The remaining steps are to give the local temperedness criteria at unramified finite and archimedean places, explain the adelic interpretation of Deligne’s higher-weight bound, state the hypotheses and argument for the symmetric-power reduction, and explain why the cuspidal statement for general reductive groups fails using Arthur parameters and the Howe–Piatetski-Shapiro counterexample.
 
 ## Depends on
 
 - [Jacquet–Shalika bounds on Satake parameters](../automorphic-representations-of-gl-n/jacquet-shalika-bounds.md), for the unconditional Jacquet–Shalika bound $\lvert \alpha_{v,i} \rvert < q_v^{1/2}$
 - [Tempered and unitary representations of GLₙ](../../reductive-groups-over-local-fields/representations-of-p-adic-gl-n/tempered-and-unitary-representations-of-gl-n.md), for the classification of tempered representations of $\mathrm{GL}_n$
 - [Satake pairs with a given local exponent](../../../NumberTheory/modular-forms-q-series/modular-forms/petersson-inner-product-and-l-functions/ramanujan-petersson-conjecture/is-satake-pair.md), for the classical Satake-pair formulation of the Ramanujan–Petersson bound
+- [Ramanujan–Petersson bound for weight-one Hecke eigenforms](ramanujan-petersson-bound-weight-one.md)
 
 ## Proof depends on
 
@@ -33,7 +34,7 @@ Break into: (1) local temperedness characterization for unramified representatio
 
 - I. Satake, "Spherical functions and Ramanujan conjecture", in *Algebraic Groups and Discontinuous Subgroups*, Proc. Sympos. Pure Math. 9, AMS, 1966, pp. 258–264 ([AMS](https://www.ams.org/books/pspum/009/)).
 - P. Deligne, "La conjecture de Weil. I", Publ. Math. IHÉS 43 (1974), 273–307, §8 ([Numdam](https://www.numdam.org/item/PMIHES_1974__43__273_0/)).
-- P. Deligne and J.-P. Serre, "Formes modulaires de poids 1", Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530 ([Numdam](https://www.numdam.org/item/ASENS_1974_4_7_4_507_0/)).
+- P. Deligne and J.-P. Serre, "Formes modulaires de poids 1", Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530 ([doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277)).
 - R. Howe and I. I. Piatetski-Shapiro, "A counterexample to the 'generalized Ramanujan conjecture' for (quasi-) split groups", Proc. Sympos. Pure Math. 33, Part 1, AMS, 1979, pp. 315–322 ([AMS](https://www.ams.org/books/pspum/033.1/)).
 - L. Lafforgue, "Chtoucas de Drinfeld et correspondance de Langlands", Invent. Math. 147 (2002), 1–241 ([DOI](https://doi.org/10.1007/s002220100174)).
 - S. W. Shin, "Galois representations arising from some compact Shimura varieties", Ann. of Math. (2) 173 (2011), 1645–1741 ([DOI](https://doi.org/10.4007/annals.2011.173.3.9)); A. Caraiani, "Local-global compatibility and the action of monodromy on nearby cycles", Duke Math. J. 161 (2012), 2311–2413 ([DOI](https://doi.org/10.1215/00127094-1723706)).

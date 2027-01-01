@@ -71,16 +71,6 @@ namespace LaneEmden3Cont
 /-- Clamp to `[-B, B]`. -/
 private noncomputable def clamp (B y : ℝ) : ℝ := max (-B) (min y B)
 
-private lemma clamp_lip (B : ℝ) : LipschitzWith 1 (clamp B) := by
-  apply LipschitzWith.of_dist_le_mul
-  intro x y
-  simp only [NNReal.coe_one, one_mul, Real.dist_eq, clamp]
-  calc |max (-B) (min x B) - max (-B) (min y B)|
-      = |max (min x B) (-B) - max (min y B) (-B)| := by rw [max_comm (-B), max_comm (-B)]
-    _ ≤ |min x B - min y B| := abs_max_sub_max_le_abs _ _ _
-    _ ≤ max |x - y| |B - B| := abs_min_sub_min_le_max _ _ _ _
-    _ = |x - y| := by simp
-
 private lemma clamp_abs_le {B : ℝ} (hB : 0 ≤ B) (y : ℝ) : |clamp B y| ≤ B := by
   unfold clamp
   rw [abs_le]
@@ -107,12 +97,11 @@ private lemma G_lip {r₀ B : ℝ} (hr₀ : 0 < r₀) (hB : 0 ≤ B) (t : ℝ) :
     rw [← Real.dist_eq]; exact le_trans (le_max_left _ _) (le_of_eq (Prod.dist_eq).symm)
   have hd2 : |x.2 - y.2| ≤ dist x y := by
     rw [← Real.dist_eq]; exact le_trans (le_max_right _ _) (le_of_eq (Prod.dist_eq).symm)
+  have hclamp : LipschitzWith 1 (clamp B) := (LipschitzWith.id.min_const B).const_max (-B)
   have hc2 : |clamp B x.2 - clamp B y.2| ≤ |x.2 - y.2| := by
-    have := (clamp_lip B).dist_le_mul x.2 y.2
-    simpa [Real.dist_eq] using this
+    simpa [Real.dist_eq] using hclamp.dist_le_mul x.2 y.2
   have hc1 : |clamp B x.1 - clamp B y.1| ≤ |x.1 - y.1| := by
-    have := (clamp_lip B).dist_le_mul x.1 y.1
-    simpa [Real.dist_eq] using this
+    simpa [Real.dist_eq] using hclamp.dist_le_mul x.1 y.1
   have hcube : |clamp B x.1 ^ 3 - clamp B y.1 ^ 3| ≤ 3 * B ^ 2 * |clamp B x.1 - clamp B y.1| := by
     calc |clamp B x.1 ^ 3 - clamp B y.1 ^ 3|
         ≤ |clamp B x.1 - clamp B y.1| * (3 : ℕ) * max |clamp B x.1| |clamp B y.1| ^ (3 - 1) :=
@@ -203,26 +192,6 @@ private lemma exists_sol {r₀ B : ℝ} (hr₀ : 0 < r₀) (hB : 0 ≤ B) (x₀ 
   obtain ⟨α, h0, hα⟩ := hPL.exists_eq_forall_mem_Icc_hasDerivWithinAt₀
   exact ⟨α, h0, hα⟩
 
-private lemma hd_fst {X : ℝ → ℝ × ℝ} {X' : ℝ × ℝ} {s : Set ℝ} {t : ℝ}
-    (h : HasDerivWithinAt X X' s t) : HasDerivWithinAt (fun u => (X u).1) X'.1 s t := by
-  have := (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivWithinAt t h
-  exact this
-
-private lemma hd_snd {X : ℝ → ℝ × ℝ} {X' : ℝ × ℝ} {s : Set ℝ} {t : ℝ}
-    (h : HasDerivWithinAt X X' s t) : HasDerivWithinAt (fun u => (X u).2) X'.2 s t := by
-  have := (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivWithinAt t h
-  exact this
-
-private lemma hd_fst' {X : ℝ → ℝ × ℝ} {X' : ℝ × ℝ} {t : ℝ}
-    (h : HasDerivAt X X' t) : HasDerivAt (fun u => (X u).1) X'.1 t := by
-  have := (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t h
-  exact this
-
-private lemma hd_snd' {X : ℝ → ℝ × ℝ} {X' : ℝ × ℝ} {t : ℝ}
-    (h : HasDerivAt X X' t) : HasDerivAt (fun u => (X u).2) X'.2 t := by
-  have := (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t h
-  exact this
-
 /-!
 
 ## C. The energy
@@ -251,8 +220,10 @@ private lemma box_of_En {B : ℝ} (hB : 0 ≤ B) {p : ℝ × ℝ}
 private lemma En_hasDerivWithinAt {X : ℝ → ℝ × ℝ} {X' : ℝ × ℝ} {s : Set ℝ} {t : ℝ}
     (h : HasDerivWithinAt X X' s t) :
     HasDerivWithinAt (fun u => En (X u)) ((X t).2 * X'.2 + (X t).1 ^ 3 * X'.1) s t := by
-  have h1 := hd_fst h
-  have h2 := hd_snd h
+  have h1 : HasDerivWithinAt (fun u => (X u).1) X'.1 s t :=
+    (hasFDerivAt_fst (𝕜 := ℝ) (p := X t)).comp_hasDerivWithinAt t h
+  have h2 : HasDerivWithinAt (fun u => (X u).2) X'.2 s t :=
+    (hasFDerivAt_snd (𝕜 := ℝ) (p := X t)).comp_hasDerivWithinAt t h
   have := ((h2.fun_pow 2).div_const 2).fun_add ((h1.fun_pow 4).div_const 4)
   change HasDerivWithinAt (fun u => (X u).2 ^ 2 / 2 + (X u).1 ^ 4 / 4) _ s t
   convert this using 1
@@ -411,14 +382,14 @@ theorem global_continuation (r₀ θ₀ v₀ : ℝ) (hr₀ : 0 < r₀) :
   · simp only [hX0, hx₀]
   · intro r hr
     have hG := hGtrue r hr (X r) (hbox r hr)
-    have h1 := hd_fst (hXdr r hr)
-    have h2 := hd_snd (hXdr r hr)
+    have h1 := hasFDerivAt_fst.comp_hasDerivWithinAt r (hXdr r hr)
+    have h2 := hasFDerivAt_snd.comp_hasDerivWithinAt r (hXdr r hr)
     rw [hG] at h1 h2
     exact ⟨h1, h2⟩
   · intro r hr
     have hG := hGtrue r hr.le (X r) (hbox r hr.le)
-    have h1 := hd_fst' (hXd r hr)
-    have h2 := hd_snd' (hXd r hr)
+    have h1 := hasFDerivAt_fst.comp_hasDerivAt r (hXd r hr)
+    have h2 := hasFDerivAt_snd.comp_hasDerivAt r (hXd r hr)
     rw [hG] at h1 h2
     exact ⟨h1, h2⟩
   · -- energy is nonincreasing for the true system

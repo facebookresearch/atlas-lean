@@ -17,7 +17,10 @@ None; this is a definition.
 
 ## Expansion
 
+
 The remaining prerequisite is the definition of an idempotent element.
+
+[Local rings are clean](local-rings-are-clean.md), so clean decompositions exist in the localizations of a commutative ring at its maximal ideals. The [local–global solvability theorem](clean-ring-local-global-solvability.md) shows that, over an algebra of a clean ring, a finite polynomial system has a solution in the algebra if it has a solution after localization at every maximal ideal of the base ring.
 
 ## Related results
 

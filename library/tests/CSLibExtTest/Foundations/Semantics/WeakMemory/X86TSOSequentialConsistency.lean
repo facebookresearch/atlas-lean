@@ -65,6 +65,12 @@ example : (coupled client tso).MTr (.start, initial.embed)
 example : Outcome client tso done (.start, initial.embed) labels (.halt true, result.embed) :=
   outcome_of_sc client ⟨True.intro, raw, run, rfl⟩
 
+-- The run and the outcome in one statement, for the same execution.
+example : (coupled client tso).MTr (.start, initial.embed) (raw.flatMap immediate)
+      (.halt true, result.embed) ∧
+    Outcome client tso done (.start, initial.embed) labels (.halt true, result.embed) :=
+  outcome_of_sc_immediate client done (.start, initial) (.halt true, result) raw run True.intro
+
 example : result.embed.memory false = true ∧ result.embed.memory true = true ∧
     (∀ p, result.embed.buffers p = []) ∧ result.embed.lockOwner = none := by decide +revert
 

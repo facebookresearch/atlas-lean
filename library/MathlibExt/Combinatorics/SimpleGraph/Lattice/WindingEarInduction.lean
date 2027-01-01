@@ -256,10 +256,10 @@ def wei_WindingSaturatingWitness : Prop :=
     ∀ (a : {e : Dart // IsBoundaryDart K e}),
       K ⊆ bpc_orbitFootprint K a → wei_WindingWitness K a
 
-/-- If one site `z0` of `K` is enclosed by the face loop and every site of `K` is joined to `z0` by
-a walk avoiding the loop, every site of `K` is enclosed. -/
+/-- If a site `z0` (not necessarily in `K`) is enclosed by the face loop and every site of `K`
+is joined to `z0` by a walk avoiding the loop, every site of `K` is enclosed. -/
 theorem wei_insideHalf_of_windingWitness (K : Set (Site 2))
-    (a : {e : Dart // IsBoundaryDart K e}) {z0 : Site 2} (_hz0 : z0 ∈ K)
+    (a : {e : Dart // IsBoundaryDart K e}) {z0 : Site 2}
     (hodd0 : ¬ Even (jec_rayCount z0 (mpl_orbitLoop K a)))
     (hInt : ∀ z, z ∈ K → ∃ p : (hypercubicLattice 2).Walk z z0,
       (∀ w ∈ p.support, w ∉ (mpl_orbitLoop K a).support)) :

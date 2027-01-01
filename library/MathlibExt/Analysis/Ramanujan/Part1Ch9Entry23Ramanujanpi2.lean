@@ -48,6 +48,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Order.IntermediateValue
+import MathlibExt.Analysis.SpecialFunctions.Trigonometric.TanBounds
 
 @[expose] public section
 
@@ -144,28 +145,6 @@ private lemma sqrt2_lt_two : Real.sqrt 2 < 2 := by
 private lemma sqrt2d2_lt_one : Real.sqrt 2 / 2 < 1 := by
   have h2 := sqrt2_lt_two
   linarith
-
-private lemma abs_tan_le_one_of_mem (x : ℝ) (hx : |x| ≤ Real.pi / 4) :
-    |Real.tan x| ≤ 1 := by
-  have hpi : 0 < Real.pi := Real.pi_pos
-  have hx1 : -(Real.pi / 4) ≤ x := (abs_le.mp hx).1
-  have hx2 : x ≤ Real.pi / 4 := (abs_le.mp hx).2
-  have hmem1 : x ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> linarith
-  have hmemPi : Real.pi / 4 ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> linarith
-  have hmemN : -Real.pi / 4 ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> linarith
-  have hle : Real.tan x ≤ 1 := by
-    have h := (Real.strictMonoOn_tan.le_iff_le hmem1 hmemPi).mpr hx2
-    rwa [Real.tan_pi_div_four] at h
-  have hge : (-1 : ℝ) ≤ Real.tan x := by
-    have h := (Real.strictMonoOn_tan.le_iff_le hmemN hmem1).mpr
-      (by linarith : -Real.pi / 4 ≤ x)
-    rw [show (-Real.pi / 4) = -(Real.pi / 4) by ring, Real.tan_neg,
-      Real.tan_pi_div_four] at h
-    linarith
-  exact abs_le.mpr ⟨by linarith, hle⟩
 
 private lemma abs_sin_le_sqrt2d2_of_mem (x : ℝ) (hx : |x| ≤ Real.pi / 4) :
     |Real.sin x| ≤ Real.sqrt 2 / 2 := by
@@ -602,16 +581,6 @@ private lemma abs_tan_le_tan_of_mem {r y : ℝ} (hr0 : 0 < r)
     rwa [Real.tan_zero] at h
   rw [abs_le]
   constructor <;> linarith
-
-private lemma tan_lt_one_of_le_pi_div_four {r : ℝ} (hr0 : 0 ≤ r)
-    (hr1 : r ≤ Real.pi / 4) : Real.tan r ≤ 1 := by
-  have hpi : 0 < Real.pi := Real.pi_pos
-  have hrmem : r ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> linarith
-  have hpmem : Real.pi / 4 ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> linarith
-  have h := (Real.strictMonoOn_tan.le_iff_le hrmem hpmem).mpr hr1
-  rwa [Real.tan_pi_div_four] at h
 
 private lemma abs_sin_lt_one_of_mem_Ioo {y : ℝ}
     (hy : y ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2)) : |Real.sin y| < 1 := by
@@ -2328,7 +2297,7 @@ private lemma continuousOn_L :
     have h := Set.mem_Icc.mp hx
     rw [abs_of_nonneg h.1]
     exact h.2
-  have htan := abs_tan_le_one_of_mem x habs
+  have htan := Real.abs_tan_le_one_of_abs_le_pi_div_four habs
   have h := norm_leftTerm_le_uniform htan j
   simpa [Real.norm_eq_abs] using h
 
@@ -2571,7 +2540,7 @@ theorem ramanujan_part1_ch9_entry23_ramanujanpi2 (x : ℝ)
         2 * ∑' k : ℕ, chapter9Entry23FactorialTerm x k -
           (1 / 4 : ℝ) *
             ∑' k : ℕ, chapter9Entry23FactorialTerm (2 * x) k := by
-  have htan := abs_tan_le_one_of_mem x hx
+  have htan := Real.abs_tan_le_one_of_abs_le_pi_div_four hx
   have hsinx : |Real.sin x| ≤ 1 :=
     le_trans (abs_sin_le_sqrt2d2_of_mem x hx) (le_of_lt sqrt2d2_lt_one)
   have hsin2x : |Real.sin (2 * x)| ≤ 1 := Real.abs_sin_le_one _

@@ -14,16 +14,17 @@ public import MathlibExt.AlgebraicGeometry.CrystallineFrobeniusNormalization
 /-!
 # Source-normalized native crystalline Frobenius comparison
 
-Construct original compatible PD stages and the native slice/Cartier/Ext
-comparison on every coefficient and finite point. The full crystal
-p-products are proved in
-`MathlibExt.AlgebraicGeometry.CrystallineFrobeniusNormalization`. The isomorphism and F/V properties
-of the already-defined native
-limit/tensor map are requested once, as
-`WantedExt.AlgebraicGeometry.SemiperfectDieudonneOperators.dieudonneFrobeniusVerschiebung`.
-No independent module isomorphism or invertible ring Frobenius is supplied.
+Fix Frobenius-compatible PD stages, a $p$-divisible group over the semiperfect base $R$, and a
+Cartier dual tower with Frobenius and Verschiebung maps. `crystallineFrobeniusSourceComparison`
+asks for continuous and exact restriction along Frobenius reindexing on the full crystalline site,
+with compatible comparisons of the structure sheaves, group sheaves and local Ext classes.
 
-Source: BBM82; Scholze--Weinstein1211.6357v2, Sections3.1 and4.1.
+## References
+
+* [P. Berthelot, L. Breen and W. Messing, *Théorie de Dieudonné cristalline
+  II*][berthelot-breen-messing1982] (not read; unverified).
+* [P. Scholze and J. Weinstein, *Moduli of p-divisible groups*
+  (§§3.1 and 4.1)][scholze-weinstein-moduli-v2] (not read; unverified).
 -/
 
 set_option autoImplicit false
@@ -42,19 +43,6 @@ open MathlibExt.AlgebraicGeometry.PDCrystallineFrobeniusMaps
 open MathlibExt.AlgebraicGeometry.CrystallineFrobeniusSourceComparison
 open MathlibExt.AlgebraicGeometry.NormalizedDieudonneFrobenius
 open MathlibExt.AlgebraicGeometry.DieudonneFrobeniusProjectionModels
-
-/-- Divided powers on the finite stages of $A_{\mathrm{cris}}$ compatible with Frobenius: let $p$ be
-a prime, $R$ a semiperfect ring of characteristic $p$, $A$ the universal PD hull of
-$W(R^\flat) \to R$ with its identification of residue ring with $R$, $F_0$ a PD endomorphism of $A$
-lifting the Witt vector Frobenius, and φ its completion on $A_{\mathrm{cris}}$. Then there are
-divided powers on the kernel of each $A_{\mathrm{cris}}/p^{n+1} \to R$, compatible with those of $A$
-and with the transition maps (`PDStages`), for which φ induces PD endomorphisms of all these stages
-compatible with the Frobenius of $R$ (`Compatibility`). -/
-public def_wanted crystallineFrobeniusPDStages
-    (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] [CharP R p]
-    (hR : IsSemiperfect p R) (A : UniversalEnvelope p R) (E : ResidueIdentification A)
-    (F₀ : HullFrobenius (A := A)) (φ : CompletedFrobenius F₀) :
-    {P : PDStages p R A E // Compatibility p R A E P F₀ φ}
 
 /-- Comparison of the crystalline Dieudonné module of a $p$-divisible group with that of its
 Frobenius twist: let $p$ be a prime, $R$ a semiperfect ring of characteristic $p$, $A$ the universal

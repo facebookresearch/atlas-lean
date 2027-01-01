@@ -13,6 +13,11 @@
 - [Henderson's mixed-model equations](is-mmesolution-iff.md)
 - [The MME solution is the GLS estimate and the BLUP](is-mmesolution-iff-gls.md)
 
+## Weighted least-squares lines
+
+- [The weighted least-squares line is a weighted mean of the secants through the data](weighted-least-squares-line-as-a-mean-of-secants.md)
+- [Conditional bias of a weighted least-squares line in terms of secants](conditional-bias-of-a-weighted-least-squares-line.md)
+
 ## Data reconciliation
 
 - [Weighted reconciliation of two meters](weighted-reconciliation-of-two-meters.md)

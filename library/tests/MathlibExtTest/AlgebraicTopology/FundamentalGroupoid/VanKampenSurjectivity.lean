@@ -20,7 +20,7 @@ variable {X ι : Type*} [TopologicalSpace X] (U : ι → Opens X) {x : X} (hx : 
 example {G : Type*} [Group G] (f g : FundamentalGroup X x →* G)
     (h : ∀ i, f.comp (map (ContinuousMap.subtypeVal (U i : Set X)) ⟨x, hx i⟩) =
       g.comp (map (ContinuousMap.subtypeVal (U i : Set X)) ⟨x, hx i⟩)) : f = g := by
-  apply (MonoidHom.cancel_right (vanKampen_surjective U hx hcover hinter)).mp
+  apply (MonoidHom.cancel_right (vanKampen_surjective U hx hcover fun i j _ ↦ hinter i j)).mp
   apply Monoid.CoprodI.ext_hom
   intro i
   apply MonoidHom.ext
@@ -29,7 +29,7 @@ example {G : Type*} [Group G] (f g : FundamentalGroup X x →* G)
 
 -- The loop decomposition forces the global group to be trivial if all local groups are trivial.
 example [∀ i, SimplyConnectedSpace (U i)] (p : Path x x) : fromPath (.mk p) = 1 := by
-  obtain ⟨w, hw⟩ := exists_prod_loops_of_openCover U hx hcover hinter p
+  obtain ⟨w, hw⟩ := exists_prod_loops_of_openCover U hx hcover (fun i j _ ↦ hinter i j) p
   rw [← hw]
   apply List.prod_eq_one
   intro a ha

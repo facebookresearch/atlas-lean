@@ -139,9 +139,6 @@ lemma ceil_eq_add_relRoundingError_mul (j : Fin n) (h : a j ≠ 0) :
   rw [relRoundingError, div_mul_cancel₀ _ h]
   ring
 
-lemma relRoundingError_lt_one_div (j : Fin n) (h : 0 < a j) : relRoundingError b a j < 1 / a j :=
-  div_lt_div_of_pos_right (by linarith [Int.ceil_lt_add_one (b * a j)]) h
-
 lemma maxRelRoundingError_nonneg (ha : ∀ j, 0 < a j) : 0 ≤ maxRelRoundingError b a :=
   Real.iSup_nonneg fun j => div_nonneg (sub_nonneg.2 (Int.le_ceil _)) (ha j).le
 
@@ -321,7 +318,7 @@ theorem roundingCorrectedDecomposition_spec {a : Fin n → ℝ} (ha : ∀ j, 0 <
   have hΔ0 : 0 ≤ maxRelRoundingError b a := maxRelRoundingError_nonneg ha
   have ha' : ∀ j, 0 < ⌈b * a j⌉ := fun j => Int.ceil_pos.2 (mul_pos hb (ha j))
   refine ⟨fun j => ⟨ha' j, div_nonneg (sub_nonneg.2 (Int.le_ceil _)) (ha j).le,
-      relRoundingError_lt_one_div j (ha j)⟩,
+      div_lt_div_of_pos_right (by linarith [Int.ceil_lt_add_one (b * a j)]) (ha j)⟩,
     fun c hc => ⟨ceil_mul_le_sum_ceil hb.le hc, sum_ceil_le_floor ha hb.le hc⟩,
     fun m c => mem_intDecompositions ha', fun c => ?_, fun hn => ?_, ?_, ?_, ?_⟩
   · -- Enumerating and filtering returns exactly the decompositions.

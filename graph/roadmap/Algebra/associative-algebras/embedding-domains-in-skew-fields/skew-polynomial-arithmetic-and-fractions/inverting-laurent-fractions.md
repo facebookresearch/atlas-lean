@@ -13,14 +13,14 @@ Here $D^{-1}$ and $N^{-1}$ are taken in $\operatorname{Frac}(Z)$, whereas $gD$ i
 ## Depends on
 
 - [Skew Laurent polynomials with an invertible variable](skew-laurent-ring.md)
-- [Centers for a twist of finite order](centers.md)
+- [The center of a skew Laurent polynomial ring over a field](center-of-the-skew-laurent-ring.md)
 - [Extending a skew Laurent ring over its center](central-scalar-extension.md)
 - [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 
 ## Proof depends on
 
 - [A single central denominator for a Laurent tensor](single-laurent-fraction.md)
-- [A skew Laurent polynomial has a common central multiple on both sides](central-multiple.md)
+- [A skew Laurent polynomial has a common central multiple on both sides](two-sided-central-multiple.md)
 
 ## Sources
 

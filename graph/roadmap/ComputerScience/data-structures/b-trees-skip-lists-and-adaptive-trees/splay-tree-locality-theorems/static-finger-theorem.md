@@ -14,7 +14,7 @@ Apply the weighted access lemma with weights $w(y) = 1/(d(f,y) + 1)^2$. The tota
 
 ## Depends on
 
-- [Finger distance and working-set numbers of an access sequence](finger-distance-and-working-set-numbers.md)
+- [Finger distance](finger-dist.md)
 - [Splay-tree potential](../splay-tree/potential.md)
 
 ## Proof depends on

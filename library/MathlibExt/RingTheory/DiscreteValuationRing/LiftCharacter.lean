@@ -49,10 +49,10 @@ artinian ring `K ⊗ H`, so by hypothesis every `h̄` lies in `K`; being integra
 
 ## References
 
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530: proof of Lemme 6.11, p. 522 ("Puisque ℋ est libre sur 𝔒, il existe un idéal
-  premier 𝔭 de ℋ contenu dans l'idéal maximal Ker (χ) et tel que 𝔭 ∩ 𝔒 = 0; c'est le noyau d'un
-  homomorphisme χ′ : ℋ → 𝔒 dont la réduction mod 𝔪 est χ").
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (proof of Lemme 6.11,
+  p. 522)][deligne1974formes], where, as ℋ is free over 𝔒, some prime ideal 𝔭 of ℋ contained in
+  the maximal ideal Ker(χ) has 𝔭 ∩ 𝔒 = 0 and is the kernel of a homomorphism χ′ : ℋ → 𝔒 whose
+  reduction mod 𝔪 is χ.
 -/
 
 @[expose] public section
@@ -75,8 +75,8 @@ $\operatorname{Ker}(\chi)$ with $\mathfrak{p} \cap \mathcal{O} = 0$. Here $k$ is
 `IsLocalRing.ResidueField O`, reduction modulo $\mathfrak{m}$ is `IsLocalRing.residue O`, and
 $\mathfrak{p} \cap \mathcal{O}$ is the preimage of $\mathfrak{p}$ under `algebraMap O H`.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, proof of Lemme 6.11, p. 522. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (proof of Lemme 6.11,
+p. 522)][deligne1974formes]. -/
 theorem IsDiscreteValuationRing.exists_algHom_residue_eq {O H : Type*} (K : Type*) [CommRing O]
     [IsDomain O] [IsDiscreteValuationRing O] [Field K] [Algebra O K] [IsFractionRing O K]
     [CommRing H] [Algebra O H] [Module.Free O H] [Module.Finite O H]

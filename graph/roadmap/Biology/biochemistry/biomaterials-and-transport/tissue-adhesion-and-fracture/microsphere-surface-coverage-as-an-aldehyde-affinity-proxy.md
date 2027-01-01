@@ -8,10 +8,6 @@ $$
 
 The assay uses this coverage to compare apparent aldehyde affinity across tissue samples. It reports an area fraction, not an absolute count of tissue amines per unit area.
 
-## Depends on
-
-None.
-
 ## Sources
 
 - N. Artzi, T. Shazly, A. B. Baker, A. Bon and E. R. Edelman, “Aldehyde-Amine Chemistry Enables Modulated Biosealants with Tissue-Specific Adhesion,” Advanced Materials 21, 3399–3403 (2009), <https://doi.org/10.1002/adma.200900340>; Figure 3A and Experimental, “Aldehyde affinity of soft tissue surfaces.”

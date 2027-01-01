@@ -21,9 +21,11 @@ public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.Combinatorics.Enumerative.AscentToDescentRearrangement
 public import MathlibExt.Combinatorics.Enumerative.NondecreasingParkingFunctionDyckWord
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionEnds
+public import MathlibExt.Combinatorics.Enumerative.ParkingInitialDescents
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionLastEntry
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionPeaklessTieless
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatistics
+public import MathlibExt.Combinatorics.Enumerative.UniqueParkingWords
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionValleyPlateau
 public import MathlibExt.Combinatorics.FineNumber
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionDescentGeneratingFunction
@@ -117,40 +119,11 @@ set_option quotPrecheck false in
 local notation "IsTstarDstar" w:max =>
   ∃ k : ℕ, ∀ i, (i.val < k → w i = Ordering.eq) ∧ (k ≤ i.val → w i = Ordering.gt)
 
-/-- **Parking functions with descent set $\{1, \dots, k\}$.** Let $n \ge 1$ and
-$0 \le k \le n - 1$. The number of parking functions $(a_1, \dots, a_n)$ of length $n$ whose descent
-set $\{i : 1 \le i \le n - 1,\ a_i > a_{i+1}\}$ is exactly $\{1, \dots, k\}$ (empty when $k = 0$)
-equals $\frac{1}{n}\binom{n}{k}\binom{2n-k}{n-k-1}$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Proposition 24
-(`jis-2024-24.8.6-prop-24`). -/
-public theorem_wanted parkingFunction_descentSet_initial_card (n k : ℕ) (hn : 1 ≤ n)
-    (hk : k ≤ n - 1) :
-    ((((pfSet n).filter (fun f => desSet f = Finset.Icc 1 k)).card : ℕ) : ℚ) =
-      1 / n * (n.choose k : ℚ) * ((2 * n - k).choose (n - k - 1) : ℚ)
-
 set_option quotPrecheck false in
 /-- Number of `α ∈ PTPF_m` whose first and last entries satisfy `r`. -/
 local notation "ptpfEnds" m:max r:max =>
   ((ptpfSet m).filter (fun f => ∃ i j : Fin m, i.val = 0 ∧ j.val + 1 = m ∧ r (f i) (f j))).card
 
-/-- **Statistic encodings with a unique parking function.** The statistic encoding of a parking
-function $(a_1, \dots, a_n)$ is the word $w_1 \cdots w_{n-1}$ over $\{A, D, T\}$ with $w_i = A$ if
-$a_i < a_{i+1}$, $w_i = D$ if $a_i > a_{i+1}$ and $w_i = T$ if $a_i = a_{i+1}$. For every
-$n \in \mathbb{N}$, a word over $\{A, D, T\}$ with one letter for each $1 \le i \le n - 1$ is the
-statistic encoding of exactly one parking function of length $n$ if and only if it consists of
-$A$'s followed by $T$'s or of $T$'s followed by $D$'s (either block may be empty).
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 52
-(`jis-2024-24.8.6-thm-52`). -/
-public theorem_wanted unique_parkingFunction_statEnc_iff (n : ℕ)
-    (w : Fin (n - 1) → Ordering) :
-    (∃! f : Fin n → Fin n, IsParkingFunction n f ∧ statEnc n f = w) ↔
-      (IsAstarTstar w) ∨ IsTstarDstar w
 
 end
 

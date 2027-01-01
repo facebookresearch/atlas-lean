@@ -15,6 +15,7 @@ public import MathlibExt.AlgebraicGeometry.HarmonicHolomorphicModulesHolomorphic
 public import MathlibExt.AlgebraicGeometry.HarmonicHolomorphicModulesHarmonicHolomorphicKernelSheafCondition
 public import MathlibExt.AlgebraicGeometry.HarmonicHolomorphicModulesHolomorphicCotangentSectionCalculus
 public import MathlibExt.AlgebraicGeometry.HarmonicHolomorphicModulesPluriharmonicHiggsIntegrable
+public import MathlibExt.AlgebraicGeometry.HarmonicHolomorphicModulesHarmonicHolomorphicFrameKernel
 
 /-!
 # Wanted native holomorphic-kernel, cotangent and Higgs constructions
@@ -52,20 +53,6 @@ open scoped Manifold ContDiff
 variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Coordinates n) M]
   {r : ℕ}
 
-/-- The actual integrable bar connection admits new local holomorphic frames. -/
-def_wanted pluriharmonic_local_holomorphic_frame [T2Space M] [SecondCountableTopology M]
-    [IsManifold 𝓘(ℝ, Coordinates n) ∞ M] [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
-    (B : SmoothComplexBundle n M r) (h : HermitianMetric B) (A : SmoothConnection B)
-    (hh : IsPluriharmonic B h A) (x : M) : LocalHolomorphicFrame B h A x
-
-/-- These same genuine frames identify the actual holomorphic kernel with finite free O-modules. -/
-def_wanted harmonic_holomorphic_frame_kernel
-    [IsManifold 𝓘(ℝ, Coordinates n) ∞ M] [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
-    (B : SmoothComplexBundle n M r)
-    (h : HermitianMetric B) (A : SmoothConnection B)
-    [SectionCalculus B (unitaryPart B h A)] [BarMultiplicationCalculus B h A]
-    (x : M) (F : LocalHolomorphicFrame B h A x) : KernelFrameModel B h A F
-
 variable [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
   (B : SmoothComplexBundle n M r) (h : HermitianMetric B) (A : SmoothConnection B)
   [SectionCalculus B (unitaryPart B h A)] [BarMultiplicationCalculus B h A]
@@ -75,14 +62,7 @@ variable [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
   [HasSheafify (Opens.grothendieckTopology M) AddCommGrpCat.{0}]
   [(Opens.grothendieckTopology M).WEqualsLocallyBijective AddCommGrpCat.{0}]
 
-/-- Native tensor/sheafification realizes these same finite free holomorphic frame coordinates. -/
-def_wanted harmonic_holomorphic_tensor_frame (x : M) (F : LocalHolomorphicFrame B h A x)
-    (C : KernelFrameModel B h A F) (p : ℕ) : TensorFrameModel B h A C p
-
 /-- Integrability supplies the actual holomorphic O-linear Higgs map with its extracted matrix formula. -/
 def_wanted pluriharmonic_holomorphic_higgs_model [T2Space M] [SecondCountableTopology M]
     [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
     (hh : IsPluriharmonic B h A) : HarmonicHiggsModel B h A
-
-/-- Construct the actual exterior-square map of this same normalized Higgs field. -/
-def_wanted harmonic_higgs_exterior_square (H : HarmonicHiggsModel B h A) : HiggsExteriorSquare B h A H

@@ -137,16 +137,15 @@ theorem isStrategy_iff_bounds {p : Fin 4 → ℝ} :
   · rintro ⟨h₀, h₁⟩ i
     exact ⟨h₀ i, h₁ i⟩
 
-/-- **Press–Dyson determinant lemma** (Press and Dyson 2012, eqs. (4)–(6)). For memory-one
-strategies `p, q` (components in `[0, 1]`), every stationary distribution `v` of `M(p, q)` with
-`D(p, q, 1) ≠ 0`, and every `f : Fin 4 → ℝ`, `v · f = D(p, q, f) / D(p, q, 1)`.
+/-- **Press–Dyson determinant lemma** (Press and Dyson 2012, eqs. (4)–(6)). For any real vectors
+`p, q : Fin 4 → ℝ` (no `[0, 1]` strategy bounds are needed for Cramer's rule), every stationary
+vector `v` of `M(p, q)` with `D(p, q, 1) ≠ 0`, and every `f : Fin 4 → ℝ`,
+`v · f = D(p, q, f) / D(p, q, 1)`.
 
 Source: Press and Dyson (2012), "Zero-determinant strategies", eqs. (4)–(6). -/
-public theorem dotProduct_eq_div_pdDet {p q : Fin 4 → ℝ} (hp : IsStrategy p)
-    (hq : IsStrategy q) {v : Fin 4 → ℝ} (hv : IsStationary (markovMatrix p q) v)
+public theorem dotProduct_eq_div_pdDet {p q : Fin 4 → ℝ}
+    {v : Fin 4 → ℝ} (hv : IsStationary (markovMatrix p q) v)
     (hD : pdDet p q 1 ≠ 0) (f : Fin 4 → ℝ) : v ⬝ᵥ f = pdDet p q f / pdDet p q 1 := by
-  have _ := hp
-  have _ := hq
   have h := congrArg (fun w => v ⬝ᵥ w) (mulVec_cramer (pdMatrix p q 1) f)
   rw [dotProduct_mulVec, stationary_vecMul_pdMatrix hv, dotProduct_smul,
     smul_eq_mul] at h

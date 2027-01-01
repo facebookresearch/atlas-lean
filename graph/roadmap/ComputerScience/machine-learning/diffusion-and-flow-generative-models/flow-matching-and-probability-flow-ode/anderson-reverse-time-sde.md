@@ -47,7 +47,7 @@ $$
 
 - [Diffusion hypotheses and backward filtration for time reversal](pardoux-diffusion-hypotheses.md)
 - [Weighted density estimate along the diffusion columns](weighted-density-estimate-for-time-reversal.md)
-- [Diffusion derivatives on the zero set of the density](diffusion-derivatives-on-the-density-zero-set.md)
+- [Directional zero-set locality for weak diffusion densities](directional-zero-set-locality-for-weak-diffusion-densities.md)
 - [Weighted square integral of a diffusion transition expectation](weighted-transition-estimate-for-time-reversal.md)
 - [A Brownian increment tested against a later diffusion value](brownian-increment-against-a-diffusion-observable.md)
 - [Score and optimal denoiser for Gaussian data](../gaussian-data-score-and-denoiser.md): Gaussian score special case

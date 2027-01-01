@@ -51,9 +51,9 @@ Article 25.8.3, Section 2. -/
 theorem secondOrderMValue_zero_one (a b p : ℤ) : secondOrderMValue a b p 0 1 = b := by
   simp [secondOrderMValue]
 
-/-- A zero of the denominator would have coprime coordinates that are both units after
+/- A zero of the denominator would have coprime coordinates that are both units after
 dividing out their gcd. -/
-private theorem secondOrderMValue_den_ne_zero {p r s : ℤ} (hp : p ≠ 0)
+theorem secondOrderMValue_den_ne_zero {p r s : ℤ} (hp : p ≠ 0)
     (hrs : (r, s) ≠ (0, 0)) : s ^ 2 - p * r * s - r ^ 2 ≠ 0 := by
   have hg : 0 < Int.gcd r s := Int.gcd_pos_iff.mpr (by grind)
   obtain ⟨g, u, v, hgpos, huv, rfl, rfl⟩ := Int.exists_gcd_one' hg

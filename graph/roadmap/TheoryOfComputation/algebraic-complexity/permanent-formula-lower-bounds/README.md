@@ -17,3 +17,4 @@
 ## Sources
 
 - OpenAI, *C_PermanentFormulaLowerBound.lean*, `openai/ten-proofs` at revision `94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`, lines 7–80 (not read; unverified)
+- The only source given for this statement is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read; we have not checked the statement against a source.

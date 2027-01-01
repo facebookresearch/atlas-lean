@@ -28,26 +28,18 @@ example : likelihood (n := 1) 0 (fun _ : ℕ => (1 / 4 : ℝ))
     (fun _ : ℕ => fun _ : InheritanceVector 1 => (1 / 2 : ℝ)) =
     ∑ w : InheritanceVector 1, forward (fun _ : ℕ => (1 / 4 : ℝ))
       (fun _ : ℕ => fun _ : InheritanceVector 1 => (1 / 2 : ℝ)) 0 w := by
-  apply likelihood_eq_forward
-  · intro i
-    norm_num
-  · intro i _ w
-    norm_num
+  exact likelihood_eq_forward _ _ _ _
 
 example : likelihood (n := 1) 1 (fun _ : ℕ => (1 / 4 : ℝ))
     (fun _ : ℕ => fun _ : InheritanceVector 1 => (1 / 2 : ℝ)) =
     ∑ w : InheritanceVector 1, forward (fun _ : ℕ => (1 / 4 : ℝ))
       (fun _ : ℕ => fun _ : InheritanceVector 1 => (1 / 2 : ℝ)) 1 w := by
-  apply likelihood_eq_forward
-  · intro i
-    norm_num
-  · intro i _ w
-    norm_num
+  exact likelihood_eq_forward _ _ _ _
 
-example (n : ℕ) (θ : ℕ → ℝ) (hθ : ∀ i, 0 ≤ θ i ∧ θ i ≤ 1 / 2)
-    (q : ℕ → InheritanceVector n → ℝ) (hq : ∀ i ≤ 0, ∀ w, 0 ≤ q i w ∧ q i w ≤ 1) :
+example (n : ℕ) (θ : ℕ → ℝ)
+    (q : ℕ → InheritanceVector n → ℝ) :
     likelihood (n := n) 0 θ q = ∑ w : InheritanceVector n, uniformPrior n * q 0 w := by
-  rw [likelihood_eq_forward n 0 θ hθ q hq]
+  rw [likelihood_eq_forward n 0 θ q]
   rfl
 
 end DomainsTest.Biology.StatisticalGenetics.LanderGreenLikelihoodEqForward

@@ -75,9 +75,9 @@ def pushoutTargetInclusion (f : FramedSquareZeroExtension S P)
   exact f.framingInclusion.comp (ψ.restrictScalars k)
 
 theorem pushoutTargetInclusion_smul
-    {φ : M.carrier →ₗ[↥S] N.carrier} {ψ : N.carrier →ₗ[↥S] P.carrier}
+    {χ : M.carrier →ₗ[↥S] P.carrier} {ψ : N.carrier →ₗ[↥S] P.carrier}
     {e : FramedSquareZeroExtension S M} {f : FramedSquareZeroExtension S P}
-    (r : RelativeHom (ψ.comp φ) e f) (a : ↥e.E) (n : N.carrier) :
+    (r : RelativeHom χ e f) (a : ↥e.E) (n : N.carrier) :
     pushoutTargetInclusion f ψ (e.proj.hom a • n) = r.hom a * pushoutTargetInclusion f ψ n := by
   letI := f.kerMod
   change (f.kerIso.symm (ψ (e.proj.hom a • n))).val =

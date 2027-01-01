@@ -10,15 +10,21 @@ with $\mathcal{L}_{\alpha, \theta} f = \frac{1}{2} x(1 - x) f'' + \bigl(\alpha x
 
 - [Allele frequency after one generation of two-way mutation](mutated-freq.md)
 - [Drift of the Wright–Fisher chain with mutation](integral-binomial-mutated-freq-drift.md)
+- [One generation of haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
+- [Binomial law as a probability measure](../../../../Probability/central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md)
+- [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Generator of the Wright–Fisher diffusion with selection and mutation](../wright-fisher-diffusion-with-selection-and-mutat/selection-mutation-generator.md)
 
 ## Proof depends on
 
+- [Infinitesimal variance of the Wright–Fisher chain with mutation](integral-binomial-mutated-freq-sq.md)
+- [The variance function x(1 − x) is 1-Lipschitz on the unit interval](../wright-fisher-diffusion-with-selection-and-mutat/abs-mul-one-sub-sub-le.md)
+- [One Wright–Fisher generation as a Bernstein approximation](../construction-and-markov-properties-of-wright-fisher/diffusion-limit-of-the-wright-fisher-model/integral-binomial-eq-bernstein-approxima.md)
+- [Fourth central moment bound for Bernstein weights](../../../../Analysis/approximation-theory/bernstein-approximation/bernstein-polynomials/fourth-moment-le.md)
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md)
+- [Continuous maps on a compact space are bounded](../../../../Topology/function-spaces/continuous-functions-on-compact-spaces/continuous-maps-on-a-compact-space-are-bounded.md)
+- [Taylor's theorem with the Lagrange remainder](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
 - [Wright–Fisher diffusion limit, generator form](../construction-and-markov-properties-of-wright-fisher/diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md)
-
-## Expansion
-
-1. A third-order Taylor expansion of $f$ with the first two moments of one generation of the chain and a bound on its third absolute moment, uniformly in $x$.
-2. A check: for $\alpha = \theta = 0$ it reduces to [the generator form of the diffusion limit](../construction-and-markov-properties-of-wright-fisher/diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md).
 
 ## Sources
 

@@ -206,31 +206,6 @@ theorem concentrationStep_inventory {V E : Type*} [Fintype V] [DecidableEq V]
         - (fun i => dt * (qout i / C i + k i) * (C i * c i)) :=
   concentrationStep_inventory_of incidence_mulVec tail head hC hbal
 
-/-- Conditional form of the total balance, given the
-canonical incidence and stock-level balance statements. -/
-private theorem concentrationStep_total_of {V E : Type*} [Fintype V]
-    [DecidableEq V] [Fintype E] [DecidableEq E]
-    (hinc : ∀ (tail head : E → V) (f : E → ℝ) (v : V),
-      (incidenceMatrix tail head).mulVec f v =
-        (∑ e ∈ (Finset.univ : Finset E).filter (fun e => head e = v), f e) -
-        (∑ e ∈ (Finset.univ : Finset E).filter (fun e => tail e = v), f e))
-    (hbalance : ∀ (tail head : E → V) (F : E → ℝ) {m m' s r : V → ℝ},
-      m' = m + (incidenceMatrix tail head).mulVec F + s - r →
-      ∑ v, m' v = ∑ v, m v + ∑ v, s v - ∑ v, r v)
-    (tail head : E → V) {C : V → ℝ}
-    (hC : ∀ i, C i ≠ 0) {dt : ℝ} {Q : E → ℝ} {qin cin qout k c : V → ℝ}
-    (hbal : IsCarrierBalanced tail head Q qin qout) :
-    ∑ i, C i * concentrationStep tail head C dt Q qin cin k c i
-      = ∑ i, C i * c i + ∑ i, dt * qin i * cin i
-        - ∑ i, dt * (qout i / C i + k i) * (C i * c i) := by
-  have hinv : (fun i => C i * concentrationStep tail head C dt Q qin cin k c i) =
-      (fun i => C i * c i)
-        + incidenceMatrix tail head *ᵥ (fun e => dt * Q e * c (tail e))
-        + (fun i => dt * qin i * cin i)
-        - (fun i => dt * (qout i / C i + k i) * (C i * c i)) :=
-    concentrationStep_inventory_of hinc tail head hC hbal
-  exact hbalance tail head _ hinv
-
 /-- Total stored mass after the step (via
 `stock_level_arc_balance`): initial total plus external
 source minus the retirement total. -/
@@ -242,8 +217,7 @@ theorem concentrationStep_total {V E : Type*} [Fintype V] [DecidableEq V]
     ∑ i, C i * concentrationStep tail head C dt Q qin cin k c i
       = ∑ i, C i * c i + ∑ i, dt * qin i * cin i
         - ∑ i, dt * (qout i / C i + k i) * (C i * c i) :=
-  concentrationStep_total_of incidence_mulVec stock_level_arc_balance
-    tail head hC hbal
+  stock_level_arc_balance tail head _ (concentrationStep_inventory tail head hC hbal)
 
 /-! ## C. Budget nonnegativity -/
 
@@ -331,61 +305,6 @@ theorem concentrationStep_nonneg {V E : Type*} [Fintype V] [DecidableEq V]
   concentrationStep_nonneg_of incidence_mulVec nonneg_transfer_step
     tail head hC hdt hQ hqin hcin hc hbal hbudget
 
-/-- Conditional form of the physical-capacity statement,
-given the canonical incidence, transfer-step, and
-stored-mass statements. -/
-private theorem storedMass_concentrationStep_nonneg_of {V E : Type*}
-    [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    (hinc : ∀ (tail head : E → V) (f : E → ℝ) (v : V),
-      (incidenceMatrix tail head).mulVec f v =
-        (∑ e ∈ (Finset.univ : Finset E).filter (fun e => head e = v), f e) -
-        (∑ e ∈ (Finset.univ : Finset E).filter (fun e => tail e = v), f e))
-    (htransfer : ∀ (tail head : E → V) {α F : E → ℝ} {δ m m' s r : V → ℝ},
-      (∀ v, 0 ≤ m v) → (∀ v, 0 ≤ s v) →
-      (∀ e, 0 ≤ α e) →
-      (∀ e, F e = α e * m (tail e)) →
-      (∀ v, r v = δ v * m v) →
-      (∀ v,
-        (∑ e ∈ (Finset.univ : Finset E).filter
-            (fun e => tail e = v), α e) + δ v ≤ 1) →
-      m' = m + (incidenceMatrix tail head) *ᵥ F + s - r →
-      ∀ v, 0 ≤ m' v)
-    (hmass : ∀ (vol phi rho_b Kd c : ℝ),
-      storedMass vol phi rho_b Kd c
-        = storedMassCoefficient vol phi rho_b Kd * c)
-    (hcoeff_pos : ∀ {vol phi rho_b Kd : ℝ},
-      0 < vol → 0 < phi → 0 ≤ rho_b → 0 ≤ Kd →
-      0 < storedMassCoefficient vol phi rho_b Kd)
-    (tail head : E → V)
-    {vol phi rho_b Kd : V → ℝ} (hvol : ∀ i, 0 < vol i) (hphi : ∀ i, 0 < phi i)
-    (hrho : ∀ i, 0 ≤ rho_b i) (hKd : ∀ i, 0 ≤ Kd i)
-    {dt : ℝ} (hdt : 0 ≤ dt) {Q : E → ℝ} (hQ : ∀ e, 0 ≤ Q e)
-    {qin cin qout k c : V → ℝ} (hqin : ∀ i, 0 ≤ qin i) (hcin : ∀ i, 0 ≤ cin i)
-    (hc : ∀ i, 0 ≤ c i) (hbal : IsCarrierBalanced tail head Q qin qout)
-    (hbudget : ∀ i, (∑ e ∈ (Finset.univ : Finset E).filter (fun e => tail e = i),
-        dt * Q e / storedMassCoefficient (vol (tail e)) (phi (tail e))
-          (rho_b (tail e)) (Kd (tail e)))
-        + dt * (qout i / storedMassCoefficient (vol i) (phi i) (rho_b i) (Kd i)
-          + k i) ≤ 1) :
-    ∀ i, 0 ≤ storedMass (vol i) (phi i) (rho_b i) (Kd i)
-        (concentrationStep tail head
-          (fun j => storedMassCoefficient (vol j) (phi j) (rho_b j) (Kd j))
-          dt Q qin cin k c i) ∧
-      0 ≤ concentrationStep tail head
-          (fun j => storedMassCoefficient (vol j) (phi j) (rho_b j) (Kd j))
-          dt Q qin cin k c i := by
-  have hC : ∀ i, 0 < (fun j => storedMassCoefficient (vol j) (phi j) (rho_b j)
-      (Kd j)) i :=
-    fun i => hcoeff_pos (hvol i) (hphi i) (hrho i) (hKd i)
-  have h := concentrationStep_nonneg_of hinc htransfer tail head hC hdt hQ
-    hqin hcin hc hbal hbudget
-  intro i
-  obtain ⟨hm, hc'⟩ := h i
-  constructor
-  · rw [hmass]
-    exact hm
-  · exact hc'
-
 /-- Physical headline: capacities are the
 `storedMassCoefficient` and the mass is `storedMass`. -/
 theorem storedMass_concentrationStep_nonneg {V E : Type*} [Fintype V]
@@ -407,10 +326,11 @@ theorem storedMass_concentrationStep_nonneg {V E : Type*} [Fintype V]
           dt Q qin cin k c i) ∧
       0 ≤ concentrationStep tail head
           (fun j => storedMassCoefficient (vol j) (phi j) (rho_b j) (Kd j))
-          dt Q qin cin k c i :=
-  storedMass_concentrationStep_nonneg_of incidence_mulVec
-    nonneg_transfer_step storedMass_eq_coefficient_mul
-    storedMassCoefficient_pos tail head hvol hphi hrho hKd hdt hQ hqin hcin hc
-    hbal hbudget
+          dt Q qin cin k c i := by
+  intro i
+  rw [storedMass_eq_coefficient_mul]
+  exact concentrationStep_nonneg tail head
+    (fun j => storedMassCoefficient_pos (hvol j) (hphi j) (hrho j) (hKd j))
+    hdt hQ hqin hcin hc hbal hbudget i
 
 end EarthScience.FixedCarrierTransport

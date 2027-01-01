@@ -211,37 +211,12 @@ private theorem not_adj_of_mem_cComponentsIn {H S : Finset V} (hS : S ∈ G.cCom
     {u w : V} (hu : u ∈ S) (hw : w ∈ H \ S) : ¬ G.bidir.Adj u w := by
   classical
   rw [cComponentsIn, Finset.mem_image] at hS
-  obtain ⟨v, hvH, hSv⟩ := hS
+  obtain ⟨v, -, rfl⟩ := hS
   rw [Finset.mem_sdiff] at hw
-  obtain ⟨hwH, hwS⟩ := hw
-  have hu' : u ∈ G.compIn H v := by
-    rw [hSv]
-    exact hu
-  have huH : u ∈ H := by
-    have h := hu'
-    unfold compIn at h
-    rw [Finset.mem_filter] at h
-    exact h.1
-  have huv : (G.induce ↑H).bidir.Reachable v u := by
-    have h := hu'
-    unfold compIn at h
-    rw [Finset.mem_filter] at h
-    exact (G.induce ↑H).mem_cComponent_iff.mp h.2
-  intro hadj
-  have hne : u ≠ w := G.bidir.ne_of_adj hadj
-  have hadjI : (G.induce ↑H).bidir.Adj u w := by
-    have hEq : (G.induce ↑H).bidir
-        = SimpleGraph.fromRel fun a b => a ∈ (↑H : Set V) ∧ b ∈ ↑H ∧ G.bidir.Adj a b := rfl
-    rw [hEq, SimpleGraph.fromRel_adj]
-    exact ⟨hne, Or.inl ⟨huH, hwH, hadj⟩⟩
-  have hreach : (G.induce ↑H).bidir.Reachable u w := hadjI.reachable
-  have hvw : (G.induce ↑H).bidir.Reachable v w := huv.trans hreach
-  have hwv : w ∈ G.compIn H v := by
-    unfold compIn
-    rw [Finset.mem_filter]
-    exact ⟨hwH, (G.induce ↑H).mem_cComponent_iff.mpr hvw⟩
-  rw [hSv] at hwv
-  exact hwS hwv
+  refine fun hadj => hw.2 ?_
+  simp only [compIn, Finset.mem_filter, mem_cComponent_iff] at hu ⊢
+  exact ⟨hw.1, hu.2.trans (SimpleGraph.Adj.reachable
+    ((SimpleGraph.fromRel_adj _ _ _).2 ⟨hadj.ne, .inl ⟨hu.1, hw.1, hadj⟩⟩))⟩
 
 end ADMG
 
@@ -267,46 +242,19 @@ theorem marginal_qFactor_restrict {H A Y : Finset {i : Fin n // i ∉ L}} (hAH :
     (hanc : ∀ ⦃u w⦄, (b.latentProjection L).dir u w → u ∈ H → w ∈ A → u ∈ A)
     (hYA : H ∩ Y ⊆ A) (v : {i : Fin n // i ∉ L} → α) :
     marginal (b.qFactor L H) (↑(H \ Y))ᶜ v = marginal (b.qFactor L A) (↑(A \ Y))ᶜ v := by
-  let _ : DecidableEq α := fun a b => Classical.propDecidable (a = b)
-  have hdisj : (↑(A \ Y) : Set {i : Fin n // i ∉ L}) ∩ (↑(H \ A) : Set {i : Fin n // i ∉ L})
-      = ∅ := by
+  classical
+  have hU : (↑(A \ Y) : Set {i : Fin n // i ∉ L})ᶜ ∪ (↑(H \ A))ᶜ = Set.univ := by
     ext x
-    simp only [Set.mem_inter_iff, Finset.mem_coe, Finset.mem_sdiff]
-    constructor
-    · rintro ⟨⟨hxA, -⟩, -, hxA'⟩
-      exact (hxA' hxA).elim
-    · intro hx
-      simp at hx
-  have hunion : (↑(A \ Y) : Set {i : Fin n // i ∉ L})ᶜ ∪ (↑(H \ A) : Set {i : Fin n // i ∉ L})ᶜ
-      = Set.univ := by
-    rw [← Set.compl_inter, hdisj, Set.compl_empty]
-  have hset : (↑(A \ Y) : Set {i : Fin n // i ∉ L}) ∪ (↑(H \ A) : Set {i : Fin n // i ∉ L})
-      = (↑(H \ Y) : Set {i : Fin n // i ∉ L}) := by
+    simp only [Set.mem_union, Set.mem_compl_iff, mem_coe, mem_sdiff, Set.mem_univ]
+    tauto
+  have hI : (↑(A \ Y) : Set {i : Fin n // i ∉ L})ᶜ ∩ (↑(H \ A))ᶜ = (↑(H \ Y))ᶜ := by
     ext x
-    simp only [Set.mem_union, Finset.mem_coe, Finset.mem_sdiff]
-    constructor
-    · rintro (⟨hxA, hxY⟩ | ⟨hxH, hxA⟩)
-      · exact ⟨hAH hxA, hxY⟩
-      · refine ⟨hxH, ?_⟩
-        intro hxY
-        exact hxA (hYA (Finset.mem_inter.mpr ⟨hxH, hxY⟩))
-    · rintro ⟨hxH, hxY⟩
-      by_cases hxA : x ∈ A
-      · exact Or.inl ⟨hxA, hxY⟩
-      · exact Or.inr ⟨hxH, hxA⟩
-  have hinter : (↑(A \ Y) : Set {i : Fin n // i ∉ L})ᶜ ∩ (↑(H \ A) : Set {i : Fin n // i ∉ L})ᶜ
-      = (↑(H \ Y) : Set {i : Fin n // i ∉ L})ᶜ := by
-    rw [← Set.compl_union, hset]
-  have hfun : marginal (b.qFactor L H) (↑(H \ A) : Set {i : Fin n // i ∉ L})ᶜ = b.qFactor L A :=
-    funext (fun w => marginal_qFactor_of_ancestral b L hAH hanc w)
-  calc marginal (b.qFactor L H) (↑(H \ Y) : Set {i : Fin n // i ∉ L})ᶜ v
-        = marginal (b.qFactor L H)
-          ((↑(A \ Y) : Set {i : Fin n // i ∉ L})ᶜ ∩ (↑(H \ A) : Set {i : Fin n // i ∉ L})ᶜ) v := by
-          rw [hinter]
-      _ = marginal (marginal (b.qFactor L H) (↑(H \ A) : Set {i : Fin n // i ∉ L})ᶜ)
-          (↑(A \ Y) : Set {i : Fin n // i ∉ L})ᶜ v :=
-          (marginal_marginal_of_union_eq_univ (b.qFactor L H) hunion v).symm
-      _ = marginal (b.qFactor L A) (↑(A \ Y) : Set {i : Fin n // i ∉ L})ᶜ v := by rw [hfun]
+    have h1 := @hAH x
+    have h2 := @hYA x
+    simp only [Set.mem_inter_iff, Set.mem_compl_iff, mem_coe, mem_sdiff, mem_inter] at h2 ⊢
+    tauto
+  rw [← hI, ← marginal_marginal_of_union_eq_univ _ hU,
+    funext (marginal_qFactor_of_ancestral b L hAH hanc)]
 
 /-- **C-component factorization inside a vertex set.** For a Bayesian network whose nodes take
 values in a finite nonempty type, with latent node set `L`, a set `H` of observed nodes and an
@@ -316,18 +264,11 @@ ID (Shpitser and Pearl, AAAI 2006, Lemma 4), with no semi-Markovian hypothesis. 
 theorem qFactor_eq_prod_cComponentsIn (H : Finset {i : Fin n // i ∉ L})
     (v : {i : Fin n // i ∉ L} → α) :
     b.qFactor L H v = ∏ S ∈ (b.latentProjection L).cComponentsIn H, b.qFactor L S v := by
-  let _ : DecidableEq α := fun a b => Classical.propDecidable (a = b)
-  have hpart := (b.latentProjection L).cComponentsIn_partition H
-  refine qFactor_eq_prod_of_not_adj b L _ ?_ ?_ ?_ v
-  · intro S hS T hT hST
-    exact hpart.2.2.1 S (Finset.mem_coe.mp hS) T (Finset.mem_coe.mp hT) hST
-  · exact hpart.2.2.2
-  · intro T hT T' hT' hTT u hu w hw
-    have hsub : T' ⊆ H := hpart.2.1 T' hT'
-    have hdis : Disjoint T T' := hpart.2.2.1 T hT T' hT' hTT
-    have hwT : w ∉ T := fun hh => (Finset.disjoint_left.mp hdis hh) hw
-    have hwHS : w ∈ H \ T := Finset.mem_sdiff.mpr ⟨hsub hw, hwT⟩
-    exact ADMG.not_adj_of_mem_cComponentsIn _ hT hu hwHS
+  classical
+  obtain ⟨-, hsub, hdisj, hU⟩ := (b.latentProjection L).cComponentsIn_partition H
+  exact qFactor_eq_prod_of_not_adj b L _ (fun S hS T hT => hdisj S hS T hT) hU
+    (fun T hT T' hT' hne u hu w hw => ADMG.not_adj_of_mem_cComponentsIn _ hT hu
+      (mem_sdiff.2 ⟨hsub T' hT' hw, fun h => disjoint_left.1 (hdisj T hT T' hT' hne) h hw⟩)) v
 
 /-- **The conditional chain of a c-component.** Let a Bayesian network whose nodes take values in
 a finite nonempty type have latent node set `L`, let `σ` be a topological order of its latent
@@ -345,82 +286,27 @@ theorem condChain_eval_qFactor
     (hP : ∀ w, P.eval (b.observedLaw L) w = b.qFactor L D w)
     {v : {i : Fin n // i ∉ L} → α} (hv : 0 < b.observedLaw L v) :
     (ADMG.condChain σ D S P).eval (b.observedLaw L) v = b.qFactor L S v := by
-  let _ : DecidableEq α := fun a b => Classical.propDecidable (a = b)
-  have hpart := (b.latentProjection L).cComponentsIn_partition D
-  have hSD : S ⊆ D := hpart.2.1 S hS
-  have hsep : ∀ u ∈ S, ∀ w ∈ D \ S, ¬ (b.latentProjection L).bidir.Adj u w :=
-    fun u hu w hw => ADMG.not_adj_of_mem_cComponentsIn _ hS hu hw
-  have hPfun : P.eval (b.observedLaw L) = b.qFactor L D := funext hP
-  have hset : ∀ C : Finset {i : Fin n // i ∉ L},
-      (↑C : Set {i : Fin n // i ∉ L}) ∪ (↑D : Set {i : Fin n // i ∉ L})ᶜ
-        = (↑(D \ C) : Set {i : Fin n // i ∉ L})ᶜ := by
-    intro C
+  classical
+  have hSD := ((b.latentProjection L).cComponentsIn_partition D).2.1 S hS
+  have hset (C : Finset {i : Fin n // i ∉ L}) :
+      (↑C : Set {i : Fin n // i ∉ L}) ∪ (↑D)ᶜ = (↑(D \ C))ᶜ := by
     ext x
-    simp only [Set.mem_union, Set.mem_compl_iff, Finset.mem_coe, Finset.mem_sdiff]
+    simp only [Set.mem_union, Set.mem_compl_iff, mem_coe, mem_sdiff]
     tauto
-  have hsub0 : ∀ i : {i : Fin n // i ∉ L}, (D.filter (fun u => σ u < σ i)) ⊆ D :=
-    fun i => Finset.filter_subset _ _
-  have hanc0 : ∀ i : {i : Fin n // i ∉ L}, ∀ ⦃u w⦄, (b.latentProjection L).dir u w → u ∈ D →
-      w ∈ D.filter (fun u => σ u < σ i) → u ∈ D.filter (fun u => σ u < σ i) := by
-    intro i u w huw huD hw
-    simp only [Finset.mem_filter] at hw ⊢
-    exact ⟨huD, lt_trans (hσ huw) hw.2⟩
-  have hsub1 : ∀ i ∈ S, ({i} ∪ D.filter (fun u => σ u < σ i)) ⊆ D :=
-    fun i hi => Finset.union_subset (Finset.singleton_subset_iff.mpr (hSD hi)) (hsub0 i)
-  have hanc1 : ∀ i ∈ S, ∀ ⦃u w⦄, (b.latentProjection L).dir u w → u ∈ D →
-      w ∈ ({i} ∪ D.filter (fun u => σ u < σ i)) → u ∈ ({i} ∪ D.filter (fun u => σ u < σ i)) := by
-    intro i hi u w huw huD hw
-    rcases Finset.mem_union.mp hw with hwi | hw
-    · rw [Finset.mem_singleton.mp hwi] at huw
-      exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨huD, hσ huw⟩)
-    · exact Finset.mem_union_right _ (hanc0 i huw huD hw)
-  have hfactor : ∀ i ∈ S,
-      marginal (b.qFactor L D) (↑({i} ∪ D.filter (fun u => σ u < σ i)) ∪ (↑D)ᶜ) v /
-        marginal (b.qFactor L D) (↑(D.filter (fun u => σ u < σ i)) ∪ (↑D)ᶜ) v =
-        b.qFactor L ({i} ∪ D.filter (fun u => σ u < σ i)) v /
-          b.qFactor L (D.filter (fun u => σ u < σ i)) v := by
-    intro i hi
-    rw [hset, hset,
-      marginal_qFactor_of_ancestral b L (hsub1 i hi) (hanc1 i hi) v,
-      marginal_qFactor_of_ancestral b L (hsub0 i) (hanc0 i) v]
-  have hL4 := qFactor_mul_prod_qFactor_pred b L hSD hsep σ v
-  have hpos : ∀ i ∈ S, 0 < b.qFactor L (D.filter (fun u => σ u < σ i)) v :=
-    fun i _ => qFactor_pos b L hv _
-  have hne : (∏ i ∈ S, b.qFactor L (D.filter (fun u => σ u < σ i)) v) ≠ 0 :=
-    ne_of_gt (Finset.prod_pos hpos)
-  calc (ADMG.condChain σ D S P).eval (b.observedLaw L) v
-        = ∏ i ∈ S, (marginal (b.qFactor L D) (↑({i} ∪ D.filter (fun u => σ u < σ i)) ∪ (↑D)ᶜ) v /
-          marginal (b.qFactor L D) (↑(D.filter (fun u => σ u < σ i)) ∪ (↑D)ᶜ) v) := by
-          rw [ADMG.condChain_eval, hPfun]
-      _ = ∏ i ∈ S, (b.qFactor L ({i} ∪ D.filter (fun u => σ u < σ i)) v /
-          b.qFactor L (D.filter (fun u => σ u < σ i)) v) :=
-          Finset.prod_congr rfl hfactor
-      _ = (∏ i ∈ S, b.qFactor L ({i} ∪ D.filter (fun u => σ u < σ i)) v) /
-          (∏ i ∈ S, b.qFactor L (D.filter (fun u => σ u < σ i)) v) :=
-          Finset.prod_div_distrib _ _
-      _ = b.qFactor L S v := by rw [← hL4, div_eq_iff hne]
-
-private theorem ids_aux_sum_eval
-    {H A : Finset {i : Fin n // i ∉ L}} {P : IdExpr {i : Fin n // i ∉ L}}
-    (hAH : A ⊆ H)
-    (hanc : ∀ ⦃u w⦄, (b.latentProjection L).dir u w → u ∈ H → w ∈ A → u ∈ A)
-    (hP : ∀ w, P.eval (b.observedLaw L) w = b.qFactor L H w)
-    (w : {i : Fin n // i ∉ L} → α) :
-    (IdExpr.sum (H \ A) P).eval (b.observedLaw L) w = b.qFactor L A w := by
-  have : DecidableEq α := fun a b => Classical.propDecidable (a = b)
-  simp only [IdExpr.eval]
-  have hPfun : P.eval (b.observedLaw L) = b.qFactor L H := funext hP
-  rw [hPfun]
-  exact marginal_qFactor_of_ancestral b L hAH hanc w
-
-private theorem ids_aux_line4_elem
-    {D S : Finset {i : Fin n // i ∉ L}} (hSD : S ⊆ D)
-    (w : {i : Fin n // i ∉ L} → α) :
-    marginal (b.qFactor L (D \ (D \ S))) (↑((D \ (D \ S)) \ S))ᶜ w
-      = b.qFactor L S w := by
-  have hDD : D \ (D \ S) = S := Finset.sdiff_sdiff_eq_self hSD
-  rw [hDD, Finset.sdiff_self, Finset.coe_empty, Set.compl_empty]
-  exact marginal_univ _ _
+  have hanc i ⦃u w⦄ (huw : (b.latentProjection L).dir u w) (hu : u ∈ D)
+      (hw : w = i ∨ w ∈ D.filter fun u => σ u < σ i) : u ∈ D.filter fun u => σ u < σ i := by
+    refine mem_filter.2 ⟨hu, ?_⟩
+    rcases hw with rfl | hw
+    exacts [hσ huw, (hσ huw).trans (mem_filter.1 hw).2]
+  rw [ADMG.condChain_eval, funext hP, prod_congr rfl fun i hi => by
+    rw [hset, hset, marginal_qFactor_of_ancestral b L
+        (union_subset (singleton_subset_iff.2 (hSD hi)) (filter_subset _ _))
+        (fun u w huw hu hw => mem_union_right _ (hanc i huw hu (by simpa using hw))) v,
+      marginal_qFactor_of_ancestral b L (filter_subset _ _)
+        (fun u w huw hu hw => hanc i huw hu (.inr hw)) v], prod_div_distrib,
+    ← qFactor_mul_prod_qFactor_pred b L hSD
+      (fun u hu w hw => ADMG.not_adj_of_mem_cComponentsIn _ hS hu hw) σ v]
+  exact mul_div_cancel_right₀ _ (prod_pos fun i _ => qFactor_pos b L hv _).ne'
 
 /-- **Restriction of the effect of `do(X)` to a subset (lines 2 and 3 of ID).** Let a Bayesian
 network whose nodes take values in a finite nonempty type have latent node set `L`, and let
@@ -434,17 +320,13 @@ private theorem marginal_qFactor_sdiff_restrict {C D X Y : Finset {i : Fin n // 
     (v : {i : Fin n // i ∉ L} → α) :
     marginal (b.qFactor L (C \ X)) (↑((C \ X) \ Y))ᶜ v
       = marginal (b.qFactor L (D \ X)) (↑((D \ X) \ Y))ᶜ v := by
-  have hAH : C \ X ⊆ D \ X := Finset.sdiff_subset_sdiff hCD (fun x hx => hx)
-  have hanc : ∀ ⦃u w⦄, (b.latentProjection L).dir u w → u ∈ D \ X → w ∈ C \ X → u ∈ C \ X := by
-    intro u w huw hu hw
-    obtain ⟨huD, huX⟩ := Finset.mem_sdiff.mp hu
-    obtain ⟨hwC, hwX⟩ := Finset.mem_sdiff.mp hw
-    exact Finset.mem_sdiff.mpr ⟨hCcl huw huD hwC hwX, huX⟩
-  have hsub : (D \ X) ∩ Y ⊆ C \ X := by
-    intro y hy
-    obtain ⟨-, hyY⟩ := Finset.mem_inter.mp hy
-    exact Finset.mem_sdiff.mpr ⟨hYC hyY, (Finset.disjoint_right.mp hXY) hyY⟩
-  exact (marginal_qFactor_restrict b L hAH hanc hsub v).symm
+  refine (marginal_qFactor_restrict b L (sdiff_subset_sdiff hCD subset_rfl) ?_ ?_ v).symm
+  · intro u w huw hu hw
+    rw [mem_sdiff] at hu hw ⊢
+    exact ⟨hCcl huw hu.1 hw.1 hw.2, hu.2⟩
+  · intro y hy
+    have hyY := (mem_inter.1 hy).2
+    exact mem_sdiff.2 ⟨hYC hyY, disjoint_right.1 hXY hyY⟩
 
 /-! ### The recursion invariant -/
 
@@ -467,178 +349,67 @@ theorem idRec_sound
     (hXD : X ⊆ D) (hYD : Y ⊆ D) (hXY : Disjoint X Y)
     (h : (b.latentProjection L).idRec σ Y X D P = .ok e) (v : {i : Fin n // i ∉ L} → α) :
     e.eval (b.observedLaw L) v = marginal (b.qFactor L (D \ X)) (↑((D \ X) \ Y))ᶜ v := by
-  refine ADMG.idRec.induct (b.latentProjection L) σ
-    (fun Y X D P =>
-      ∀ (e : IdExpr {i : Fin n // i ∉ L}) (v : {i : Fin n // i ∉ L} → α)
-        (hP : ∀ w, P.eval (b.observedLaw L) w = b.qFactor L D w)
-        (hXD : X ⊆ D) (hYD : Y ⊆ D) (hXY : Disjoint X Y)
-        (h : (b.latentProjection L).idRec σ Y X D P = Except.ok e),
-        e.eval (b.observedLaw L) v
-          = marginal (b.qFactor L (D \ X)) (↑((D \ X) \ Y))ᶜ v)
-    ?_ ?_ ?_ ?_ ?_ ?_ ?_ Y X D P e v hP hXD hYD hXY h
-  · intro Y D P e v hP hXD hYD hXY h
-    rw [ADMG.idRec.eq_def, ite_eq_left rfl] at h
-    simp only [Except.ok.injEq] at h
-    subst h
-    simp only [IdExpr.eval]
-    have hPfun : P.eval (b.observedLaw L) = b.qFactor L D := funext hP
-    rw [hPfun]
-    simp only [Finset.sdiff_empty]
-  · intro Y X D P hne hA ih e v hP hXD hYD hXY h
-    rw [ADMG.idRec.eq_def, ite_eq_right hne, dite_eq_left hA] at h
-    obtain ⟨⟨hXA, hYA, hXYA⟩, -, -, -, -⟩ :=
-      ADMG.idRec_invariants (b.latentProjection L) hXD hYD hXY
-    have hAD : (b.latentProjection L).ancIn D Y ⊆ D :=
-      ADMG.ancIn_subset (b.latentProjection L) D Y
-    have hP' : ∀ w, (IdExpr.sum (D \ (b.latentProjection L).ancIn D Y) P).eval
-        (b.observedLaw L) w
-        = b.qFactor L ((b.latentProjection L).ancIn D Y) w := by
-      intro w
-      exact ids_aux_sum_eval b L hAD
-        (fun u w huw hu hw => ADMG.ancIn_closed (b.latentProjection L) huw hu hw) hP w
-    have ih' := ih e v hP' hXA hYA hXYA h
-    have hAX : (b.latentProjection L).ancIn D Y \ (X ∩ (b.latentProjection L).ancIn D Y)
-        = (b.latentProjection L).ancIn D Y \ X := by
-      ext a
-      simp only [Finset.mem_sdiff, Finset.mem_inter]
-      tauto
-    rw [ih', hAX]
-    exact marginal_qFactor_sdiff_restrict b L hAD hYA hXY
-      (fun u w huw hu hw _ => ADMG.ancIn_closed (b.latentProjection L) huw hu hw) v
-  · intro Y X D P hne hA' hW ih e v hP hXD hYD hXY h
-    rw [ADMG.idRec.eq_def, ite_eq_right hne, dite_eq_right hA', dite_eq_left hW] at h
-    obtain ⟨-, ⟨hXD', hYD', hXY'⟩, -, -, -⟩ :=
-      ADMG.idRec_invariants (b.latentProjection L) hXD hYD hXY
-    have ih' := ih e v hP hXD' hYD' hXY' h
+  classical
+  fun_induction ADMG.idRec (b.latentProjection L) σ Y X D P generalizing e v with
+  | case1 Y D P =>
+    cases h
+    simp only [IdExpr.eval, funext hP, sdiff_empty]
+  | case2 Y X D P hne hA ih =>
+    obtain ⟨hXA, hYA, hXYA⟩ := (ADMG.idRec_invariants (b.latentProjection L) hXD hYD hXY).1
+    have hAD := ADMG.ancIn_subset (b.latentProjection L) D Y
+    have hcl ⦃u w⦄ := ADMG.ancIn_closed (b.latentProjection L) (D := D) (Y := Y) (u := u) (w := w)
+    rw [ih (fun w => ?_) hXA hYA hXYA h, sdiff_inter_self_right]
+    · exact marginal_qFactor_sdiff_restrict b L hAD hYA hXY
+        (fun u w huw hu hw _ => hcl huw hu hw) v
+    · simp only [IdExpr.eval, funext hP]
+      exact marginal_qFactor_of_ancestral b L hAD hcl w
+  | case3 Y X D P hne hA' hW ih =>
+    obtain ⟨hXD', hYD', hXY'⟩ := (ADMG.idRec_invariants (b.latentProjection L) hXD hYD hXY).2.1
     have hCD : (b.latentProjection L).ancCut D X Y ⊆ D := by
-      classical
       unfold ADMG.ancCut
-      exact Finset.filter_subset _ _
-    have hDW : D \ (X ∪ (D \ X) \ (b.latentProjection L).ancCut D X Y)
-        = (b.latentProjection L).ancCut D X Y \ X := by
+      exact filter_subset _ _
+    have hDW : D \ (X ∪ (D \ X) \ (b.latentProjection L).ancCut D X Y) =
+        (b.latentProjection L).ancCut D X Y \ X := by
       ext a
       have haD := @hCD a
-      simp only [Finset.mem_sdiff, Finset.mem_union]
+      simp only [mem_sdiff, mem_union]
       tauto
-    rw [ih', hDW]
-    exact marginal_qFactor_sdiff_restrict b L hCD
-      (ADMG.subset_ancCut (b.latentProjection L) hYD) hXY
-      (fun u w huw hu hw hwX => ADMG.ancCut_closed (b.latentProjection L) huw hu hw hwX) v
-  · intro Y X D P hne hA' hW' hT ih e v hP hXD hYD hXY h
-    rw [ADMG.idRec.eq_def, ite_eq_right hne, dite_eq_right hA', dite_eq_right hW',
-      dite_eq_left hT] at h
-    obtain ⟨es', hmap, he⟩ := ADMG.exists_of_bind_pure_eq_ok h
-    subst he
-    simp only [List.mapM_eq_ok_iff_forall₂] at hmap
-    have key : ∀ (w : {i : Fin n // i ∉ L} → α)
-        (l : List {S : Finset {i : Fin n // i ∉ L} //
-          S ∈ ((b.latentProjection L).cComponentsIn (D \ X)).toList})
-        (es : List (IdExpr {i : Fin n // i ∉ L})),
-        List.Forall₂
-          (fun (S : {S : Finset {i : Fin n // i ∉ L} //
-              S ∈ ((b.latentProjection L).cComponentsIn (D \ X)).toList})
-            (e : IdExpr {i : Fin n // i ∉ L}) =>
-            (b.latentProjection L).idRec σ ↑S (D \ ↑S) D P = .ok e) l es →
-        (es.map fun e => e.eval (b.observedLaw L) w).prod
-          = (l.map fun (S : {S : Finset {i : Fin n // i ∉ L} //
-            S ∈ ((b.latentProjection L).cComponentsIn (D \ X)).toList}) =>
-            b.qFactor L ↑S w).prod := by
-      intro w l
-      induction l with
-      | nil =>
-        intro es h
-        cases h
-        rfl
-      | cons hd tl ihl =>
-        intro es h
-        cases es with
-        | nil => cases h
-        | cons e_hd e_tl =>
-          rw [List.forall₂_cons] at h
-          obtain ⟨hhd, htl⟩ := h
-          have hSmem : (↑hd : Finset {i : Fin n // i ∉ L})
-              ∈ (b.latentProjection L).cComponentsIn (D \ X) :=
-            Finset.mem_toList.mp hd.2
-          obtain ⟨h1', h2', h3'⟩ :=
-            (ADMG.idRec_invariants (b.latentProjection L) hXD hYD hXY).2.2.1 _ hSmem
-          have ihd := ih hd e_hd w hP h1' h2' h3' hhd
-          have hhd_eval : e_hd.eval (b.observedLaw L) w = b.qFactor L ↑hd w := by
-            rw [ihd]
-            exact ids_aux_line4_elem b L h2' w
-          simp only [List.map_cons, List.prod_cons, hhd_eval, ihl _ htl]
-    have hE : ∀ w, (IdExpr.prodList es').eval (b.observedLaw L) w
-        = ((b.latentProjection L).cComponentsIn (D \ X)).prod
-          fun S => b.qFactor L S w := by
-      intro w
-      rw [IdExpr.eval_prodList, key w _ _ hmap]
-      have hatt : List.map
-          (fun (S : {S : Finset {i : Fin n // i ∉ L} //
-            S ∈ ((b.latentProjection L).cComponentsIn (D \ X)).toList}) =>
-            b.qFactor L ↑S w)
-          (((b.latentProjection L).cComponentsIn (D \ X)).toList.attach)
-          = List.map (fun S => b.qFactor L S w)
-          (((b.latentProjection L).cComponentsIn (D \ X)).toList) :=
-        List.attach_map_val
-          (l := ((b.latentProjection L).cComponentsIn (D \ X)).toList)
-          (f := fun S => b.qFactor L S w)
-      rw [hatt, Finset.prod_map_toList]
-    have hEfun : (IdExpr.prodList es').eval (b.observedLaw L) = b.qFactor L (D \ X) :=
-      funext fun w => by
-        rw [hE w]
-        exact (b.qFactor_eq_prod_cComponentsIn L (D \ X) w).symm
-    have hset : D \ (Y ∪ X) = (D \ X) \ Y := by
-      ext a
-      simp only [Finset.mem_sdiff, Finset.mem_union]
-      tauto
-    simp only [IdExpr.eval]
-    rw [hset, hEfun]
-  · intro Y X D P hne hA' hW' hT' hD e v hP hXD hYD hXY h
-    rw [ADMG.idRec.eq_def, ite_eq_right hne, dite_eq_right hA', dite_eq_right hW',
-      dite_eq_right hT',
-      dite_eq_left hD] at h
-    simp at h
-  · intro Y X D P hne hA' hW' hT' hD' h6 e v hP hXD hYD hXY h
-    rw [ADMG.idRec.eq_def, ite_eq_right hne, dite_eq_right hA', dite_eq_right hW',
-      dite_eq_right hT', dite_eq_right hD',
-      ite_eq_left h6] at h
-    simp only [Except.ok.injEq] at h
-    subst h
-    have hcond : (ADMG.condChain σ D (D \ X) P).eval (b.observedLaw L)
-        = b.qFactor L (D \ X) :=
-      funext fun w => condChain_eval_qFactor b L hσ h6 hP (hpos w)
-    simp only [IdExpr.eval]
-    rw [hcond]
-  · intro Y X D P hne hA' hW' hT' hD' h6' hne7 S' ih e v hP hXD hYD hXY h
-    rw [ADMG.idRec.eq_def, ite_eq_right hne, dite_eq_right hA', dite_eq_right hW',
-      dite_eq_right hT', dite_eq_right hD',
-      ite_eq_right h6'] at h
-    dsimp only at h
+    rw [ih hP hXD' hYD' hXY' h, hDW]
+    exact marginal_qFactor_sdiff_restrict b L hCD (ADMG.subset_ancCut _ hYD) hXY
+      (fun u w huw hu hw hwX => ADMG.ancCut_closed _ huw hu hw hwX) v
+  | case4 Y X D P hne hA' hW' hT ih =>
+    obtain ⟨es, hmap, rfl⟩ := ADMG.exists_of_bind_pure_eq_ok h
+    rw [List.mapM_eq_ok_iff_forall₂] at hmap
+    have hE : (IdExpr.prodList es).eval (b.observedLaw L) = b.qFactor L (D \ X) := by
+      funext w
+      rw [IdExpr.eval_prodList, qFactor_eq_prod_cComponentsIn, ← prod_map_toList,
+        ← List.attach_map_val (f := fun S => b.qFactor L S w)]
+      congr 1
+      clear h
+      generalize ((b.latentProjection L).cComponentsIn (D \ X)).toList.attach = l at hmap
+      induction hmap with
+      | nil => rfl
+      | @cons S e l es he _ ihl =>
+        obtain ⟨h1, h2, h3⟩ := (ADMG.idRec_invariants (b.latentProjection L) hXD hYD hXY).2.2.1 S.1
+          (mem_toList.1 S.2)
+        rw [List.map_cons, List.map_cons, ihl, ih S hP h1 h2 h3 he, Finset.sdiff_sdiff_eq_self h2,
+          Finset.sdiff_self, coe_empty, Set.compl_empty, marginal_univ]
+    simp only [IdExpr.eval, hE, union_comm Y, ← sdiff_sdiff_left]
+  | case5 => cases h
+  | case6 Y X D P hne hA' hW' hT' hD' h6 =>
+    cases h
+    simp only [IdExpr.eval, funext fun w => condChain_eval_qFactor b L hσ h6 hP (hpos w)]
+  | case7 Y X D P hne hA' hW' hT' hD' h6' hne7 S' ih =>
     have hmem : D \ X ∈ (b.latentProjection L).cComponentsIn (D \ X) := of_not_not hT'
-    have hchoose_mem : hne7.choose ∈ D \ X := hne7.choose_spec
-    have hsub : D \ X ⊆ S' :=
-      ADMG.line7_compIn_subset (b.latentProjection L) hmem hchoose_mem
-    have hSsub : S' ⊆ D :=
-      ADMG.compIn_subset (b.latentProjection L) D hne7.choose
-    have hSmem : S' ∈ (b.latentProjection L).cComponentsIn D := by
-      simp only [ADMG.cComponentsIn, Finset.mem_image]
-      exact ⟨hne7.choose, Finset.sdiff_subset hchoose_mem, rfl⟩
-    have hP' : ∀ w, (ADMG.condChain σ D S' P).eval (b.observedLaw L) w
-        = b.qFactor L S' w :=
-      fun w => condChain_eval_qFactor b L hσ hSmem hP (hpos w)
+    have hv : hne7.choose ∈ D \ X := hne7.choose_spec
+    have hSmem : S' ∈ (b.latentProjection L).cComponentsIn D :=
+      mem_image.2 ⟨_, sdiff_subset hv, rfl⟩
     obtain ⟨hXA, hYA, hXYA⟩ :=
-      (ADMG.idRec_invariants (b.latentProjection L) hXD hYD hXY).2.2.2.1 hmem _ hchoose_mem
-    have ih' := ih e v hP' hXA hYA hXYA h
-    have hAX : S' \ (X ∩ S') = S' \ X := by
-      ext a
-      simp only [Finset.mem_sdiff, Finset.mem_inter]
-      tauto
-    have hDXsub : D \ X ⊆ S' \ X := by
-      intro a ha
-      obtain ⟨-, haX⟩ := Finset.mem_sdiff.mp ha
-      exact Finset.mem_sdiff.mpr ⟨hsub ha, haX⟩
-    have hSeq : S' \ X = D \ X :=
-      le_antisymm (Finset.sdiff_subset_sdiff hSsub (fun x hx => hx)) hDXsub
-    rw [ih', hAX, hSeq]
+      (ADMG.idRec_invariants (b.latentProjection L) hXD hYD hXY).2.2.2.1 hmem _ hv
+    rw [ih (fun w => condChain_eval_qFactor b L hσ hSmem hP (hpos w)) hXA hYA hXYA h,
+      sdiff_inter_self_right, subset_antisymm
+        (sdiff_subset_sdiff (ADMG.compIn_subset (b.latentProjection L) D _) subset_rfl)
+        fun a ha => mem_sdiff.2 ⟨ADMG.line7_compIn_subset _ hmem hv ha, (mem_sdiff.1 ha).2⟩]
 
 /-! ### Soundness of ID -/
 
@@ -658,208 +429,49 @@ theorem doMarginal_eq_marginal_qFactor (X Y : Finset {i : Fin n // i ∉ L})
     (v : {i : Fin n // i ∉ L} → α) :
     b.doMarginal L X Y v = marginal (b.qFactor L (univ \ X)) (↑((univ \ X) \ Y))ᶜ v := by
   classical
-  have hSX : (univ \ X)ᶜ = X := by
-    ext u
-    simp only [Finset.mem_compl, Finset.mem_sdiff, Finset.mem_univ, true_and, not_not]
-  have hqfactor_eq : ∀ (o : {i : Fin n // i ∉ L} → α),
-      b.qFactor L (univ \ X) o =
-        (∑ z ∈ univ.filter (fun z : Fin n → α =>
-          ∀ i ∈ (↑((univ \ X).map (Function.Embedding.subtype _)) : Set (Fin n)),
-          z i = extendObs L o i),
-          (b.mutilateSet (X.map (Function.Embedding.subtype _)) (extendObs L o)).joint z) := by
-    intro o
-    simp only [qFactor, marginal, hSX]
-    rw [Finset.filter_congr_decidable _ (fun z : Fin n → α =>
-      ∀ i ∈ (↑((univ \ X).map (Function.Embedding.subtype _)) : Set (Fin n)),
-      z i = extendObs L o i) _]
-  simp only [doMarginal, marginal]
-  simp only [hqfactor_eq]
-  rw [Finset.filter_congr_decidable _ (fun z : Fin n → α =>
-    ∀ i ∈ (↑(Y.map (Function.Embedding.subtype _)) : Set (Fin n)),
-    z i = extendObs L v i) _]
-  rw [Finset.filter_congr_decidable _ (fun o : {i : Fin n // i ∉ L} → α =>
-    ∀ w ∈ ((↑((univ \ X) \ Y) : Set {i : Fin n // i ∉ L}))ᶜ, o w = v w) _]
-  change (∑ z ∈ univ.filter (fun z : Fin n → α =>
-      ∀ i ∈ (↑(Y.map (Function.Embedding.subtype _)) : Set (Fin n)),
-      z i = extendObs L v i),
-      (b.mutilateSet (X.map (Function.Embedding.subtype _)) (extendObs L v)).joint z) =
-    (∑ o ∈ univ.filter (fun o : {i : Fin n // i ∉ L} → α =>
-      ∀ w ∈ ((↑((univ \ X) \ Y) : Set {i : Fin n // i ∉ L}))ᶜ,
-      o w = v w),
-      ∑ z ∈ univ.filter (fun z : Fin n → α =>
-        ∀ i ∈ (↑((univ \ X).map (Function.Embedding.subtype _)) : Set (Fin n)),
-        z i = extendObs L o i),
-        (b.mutilateSet (X.map (Function.Embedding.subtype _)) (extendObs L o)).joint z)
-  have hcorr : ∀ (o : {i : Fin n // i ∉ L} → α) (z : Fin n → α),
-      (o ∈ univ.filter (fun o : {i : Fin n // i ∉ L} → α =>
-          ∀ w ∈ ((↑((univ \ X) \ Y) : Set {i : Fin n // i ∉ L}))ᶜ,
-          o w = v w) ∧
-        z ∈ univ.filter (fun z : Fin n → α =>
-          ∀ i ∈ (↑((univ \ X).map (Function.Embedding.subtype _)) : Set (Fin n)),
-          z i = extendObs L o i)) ↔
-        (o ∈ ({(fun u : {i : Fin n // i ∉ L} => if u ∈ X then v u else z (u : Fin n))} :
-            Finset ({i : Fin n // i ∉ L} → α)) ∧
-          z ∈ univ.filter (fun z : Fin n → α =>
-            ∀ i ∈ (↑((Y \ X).map (Function.Embedding.subtype _)) : Set (Fin n)),
-            z i = extendObs L v i)) := by
-    intro o z
-    constructor
-    · rintro ⟨ho, hz⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ho hz
-      constructor
-      swap
-      · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        intro i hi
-        simp only [Finset.mem_coe, Finset.mem_map, Function.Embedding.subtype_apply] at hi
-        obtain ⟨w, hw, rfl⟩ := hi
-        have hwY : w ∈ Y := (Finset.mem_sdiff.mp hw).1
-        have hwX : w ∉ X := (Finset.mem_sdiff.mp hw).2
-        have hwS : w ∈ univ \ X := Finset.mem_sdiff.mpr ⟨Finset.mem_univ w, hwX⟩
-        have h1 : z (w : Fin n) = extendObs L o (w : Fin n) :=
-          hz _ (Finset.mem_coe.mpr ((Finset.mem_map' (Function.Embedding.subtype _)).mpr hwS))
-        have hwC : w ∈ ((↑((univ \ X) \ Y) : Set {i : Fin n // i ∉ L}))ᶜ := by
-          change w ∉ (↑((univ \ X) \ Y) : Set {i : Fin n // i ∉ L})
-          simp only [Finset.mem_coe, Finset.mem_sdiff]
-          intro hcon
-          exact absurd hwY hcon.2
-        have h2 : o w = v w := ho w hwC
-        rw [h1, ids_aux_extendObs_apply L o w, h2, ids_aux_extendObs_apply L v w]
-      · simp only [Finset.mem_singleton]
-        funext u
-        by_cases huX : u ∈ X
-        · have huC : u ∈ ((↑((univ \ X) \ Y) : Set {i : Fin n // i ∉ L}))ᶜ := by
-            change u ∉ (↑((univ \ X) \ Y) : Set {i : Fin n // i ∉ L})
-            simp only [Finset.mem_coe, Finset.mem_sdiff]
-            intro hcon
-            exact absurd huX hcon.1.2
-          have h2 : o u = v u := ho u huC
-          rw [h2]
-          change v u = (if u ∈ X then v u else z (u : Fin n))
-          rw [ite_eq_left huX]
-        · have huS : u ∈ univ \ X := Finset.mem_sdiff.mpr ⟨Finset.mem_univ u, huX⟩
-          have h1 : z (u : Fin n) = extendObs L o (u : Fin n) :=
-            hz _ (Finset.mem_coe.mpr ((Finset.mem_map' (Function.Embedding.subtype _)).mpr huS))
-          have h3 : extendObs L o (u : Fin n) = o u := ids_aux_extendObs_apply L o u
-          change o u = (if u ∈ X then v u else z (u : Fin n))
-          rw [ite_eq_right huX, h1, h3]
-    · rintro ⟨hoEq, hzS⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hzS
-      simp only [Finset.mem_singleton] at hoEq
-      subst hoEq
-      constructor
-      · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        intro w hw
-        have hwN : w ∉ (↑((univ \ X) \ Y) : Set {i : Fin n // i ∉ L}) := hw
-        simp only [Finset.mem_coe, Finset.mem_sdiff] at hwN
-        by_cases hwX : w ∈ X
-        · change (if w ∈ X then v w else z (w : Fin n)) = v w
-          rw [ite_eq_left hwX]
-        · have hwY : w ∈ Y := by
-            by_contra hwY
-            exact hwN ⟨⟨Finset.mem_univ w, hwX⟩, hwY⟩
-          have hwYX : w ∈ Y \ X := Finset.mem_sdiff.mpr ⟨hwY, hwX⟩
-          have h1 : z (w : Fin n) = extendObs L v (w : Fin n) :=
-            hzS _ (Finset.mem_coe.mpr ((Finset.mem_map' (Function.Embedding.subtype _)).mpr hwYX))
-          change (if w ∈ X then v w else z (w : Fin n)) = v w
-          rw [ite_eq_right hwX, h1, ids_aux_extendObs_apply L v w]
-      · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        intro i hi
-        simp only [Finset.mem_coe, Finset.mem_map, Function.Embedding.subtype_apply] at hi
-        obtain ⟨u, hu, rfl⟩ := hi
-        have huX : u ∉ X := (Finset.mem_sdiff.mp hu).2
-        rw [ids_aux_extendObs_apply]
-        change z (u : Fin n) = (if u ∈ X then v u else z (u : Fin n))
-        rw [ite_eq_right huX]
-  have hsub : univ.filter (fun z : Fin n → α =>
-        ∀ i ∈ (↑(Y.map (Function.Embedding.subtype _)) : Set (Fin n)),
-        z i = extendObs L v i) ⊆
-      univ.filter (fun z : Fin n → α =>
-        ∀ i ∈ (↑((Y \ X).map (Function.Embedding.subtype _)) : Set (Fin n)),
-        z i = extendObs L v i) := by
-    intro z hz
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hz ⊢
-    intro i hi
-    simp only [Finset.mem_coe, Finset.mem_map, Function.Embedding.subtype_apply] at hi
-    obtain ⟨w, hw, rfl⟩ := hi
-    have hwY : w ∈ Y := (Finset.mem_sdiff.mp hw).1
-    exact hz _ (Finset.mem_coe.mpr ((Finset.mem_map' (Function.Embedding.subtype _)).mpr hwY))
-  have hvan : ∀ z ∈ univ.filter (fun z : Fin n → α =>
-        ∀ i ∈ (↑((Y \ X).map (Function.Embedding.subtype _)) : Set (Fin n)),
-        z i = extendObs L v i),
-      z ∉ univ.filter (fun z : Fin n → α =>
-        ∀ i ∈ (↑(Y.map (Function.Embedding.subtype _)) : Set (Fin n)),
-        z i = extendObs L v i) →
-      (b.mutilateSet (X.map (Function.Embedding.subtype _))
-        (extendObs L (fun u : {i : Fin n // i ∉ L} =>
-          if u ∈ X then v u else z (u : Fin n)))).joint z = 0 := by
-    intro z hzS hznL
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hzS hznL
-    rw [not_forall] at hznL
-    obtain ⟨i, hi⟩ := hznL
-    rw [not_imp] at hi
-    obtain ⟨hiY, hne⟩ := hi
-    simp only [Finset.mem_coe, Finset.mem_map, Function.Embedding.subtype_apply] at hiY
-    obtain ⟨w, hwY, rfl⟩ := hiY
-    have hwX : w ∈ X := by
-      by_contra hwX
-      have hwYX : w ∈ Y \ X := Finset.mem_sdiff.mpr ⟨hwY, hwX⟩
-      have hmem : (w : Fin n) ∈ (Y \ X).map (Function.Embedding.subtype _) :=
-        (Finset.mem_map' (Function.Embedding.subtype _)).mpr hwYX
-      exact hne (hzS _ (Finset.mem_coe.mpr hmem))
-    have hwXhat : (w : Fin n) ∈ X.map (Function.Embedding.subtype _) :=
-      (Finset.mem_map' (Function.Embedding.subtype _)).mpr hwX
-    have hval : extendObs L (fun u : {i : Fin n // i ∉ L} =>
-        if u ∈ X then v u else z (u : Fin n)) (w : Fin n) = extendObs L v (w : Fin n) := by
-      simp only [ids_aux_extendObs_apply]
-      rw [ite_eq_left hwX]
-    have hnc : z (w : Fin n) ≠ extendObs L (fun u : {i : Fin n // i ∉ L} =>
-        if u ∈ X then v u else z (u : Fin n)) (w : Fin n) := by
-      rw [hval]
-      exact hne
-    rw [BayesNet.joint_mutilateSet]
-    refine Finset.prod_eq_zero (Finset.mem_univ (w : Fin n)) ?_
-    rw [ite_eq_left hwXhat, ite_eq_right hnc]
-  have hsumm : ∀ z : Fin n → α,
-      (b.mutilateSet (X.map (Function.Embedding.subtype _)) (extendObs L v)).joint z =
-        (b.mutilateSet (X.map (Function.Embedding.subtype _))
-          (extendObs L (fun u : {i : Fin n // i ∉ L} =>
-            if u ∈ X then v u else z (u : Fin n)))).joint z := by
-    intro z
-    simp only [BayesNet.joint_mutilateSet]
-    apply Finset.prod_congr rfl
-    intro j _
+  -- on observed nodes, agreeing with the extension of `w` is agreeing with `w`
+  have hmem (S : Finset {i : Fin n // i ∉ L}) (w : {i : Fin n // i ∉ L} → α) (z : Fin n → α) :
+      (∀ i ∈ (↑(S.map (Function.Embedding.subtype _)) : Set (Fin n)), z i = extendObs L w i) ↔
+        ∀ u ∈ S, z u = w u := by
+    simp only [mem_coe, mem_map, forall_exists_index, and_imp]
+    exact ⟨fun h u hu => (h _ u hu rfl).trans (ids_aux_extendObs_apply L w u),
+      fun h _ u hu e => e ▸ (h u hu).trans (ids_aux_extendObs_apply L w u).symm⟩
+  -- the joint after `do(X)` depends on the observed assignment only through its values on `X`
+  have hJ (o : {i : Fin n // i ∉ L} → α) (ho : ∀ u ∈ X, o u = v u) :
+      (b.mutilateSet (X.map (Function.Embedding.subtype _)) (extendObs L o)).joint =
+        (b.mutilateSet (X.map (Function.Embedding.subtype _)) (extendObs L v)).joint := by
+    funext z
+    simp only [joint_mutilateSet]
+    refine prod_congr rfl fun j _ => ?_
     by_cases hj : j ∈ X.map (Function.Embedding.subtype _)
-    · rw [ite_eq_left hj, ite_eq_left hj]
-      have hval : extendObs L (fun u : {i : Fin n // i ∉ L} =>
-        if u ∈ X then v u else z (u : Fin n)) j = extendObs L v j := by
-        rw [Finset.mem_map] at hj
-        obtain ⟨u, huX, heq⟩ := hj
-        have heq' : (u : Fin n) = j := heq
-        subst heq'
-        simp only [ids_aux_extendObs_apply]
-        change (if u ∈ X then v u else z (u : Fin n)) = v u
-        rw [ite_eq_left huX]
-      by_cases hc : z j = extendObs L v j
-      · have hcL : z j = extendObs L (fun u : {i : Fin n // i ∉ L} =>
-        if u ∈ X then v u else z (u : Fin n)) j := by
-          rw [hval]
-          exact hc
-        rw [ite_eq_left hcL, ite_eq_left hc]
-      · have hcL : ¬ z j = extendObs L (fun u : {i : Fin n // i ∉ L} =>
-        if u ∈ X then v u else z (u : Fin n)) j := by
-          rw [hval]
-          exact hc
-        rw [ite_eq_right hcL, ite_eq_right hc]
-    · rw [ite_eq_right hj, ite_eq_right hj]
-  rw [Finset.sum_comm' (t' := univ.filter (fun z : Fin n → α =>
-      ∀ i ∈ (↑((Y \ X).map (Function.Embedding.subtype _)) : Set (Fin n)),
-      z i = extendObs L v i))
-    (s' := fun z : Fin n → α =>
-      ({(fun u : {i : Fin n // i ∉ L} => if u ∈ X then v u else z (u : Fin n))} :
-        Finset ({i : Fin n // i ∉ L} → α))) hcorr]
-  simp only [Finset.sum_singleton]
-  rw [← Finset.sum_subset hsub hvan]
-  exact Finset.sum_congr rfl (fun z _ => hsumm z)
+    · obtain ⟨u, hu, rfl⟩ := mem_map.1 hj
+      simp only [Function.Embedding.subtype_apply, ids_aux_extendObs_apply, ho u hu]
+    · simp only [hj, ite_false]
+  simp only [doMarginal, qFactor, marginal, hmem,
+    show (univ \ X)ᶜ = X by ext; simp]
+  rw [filter_congr_decidable _ (fun o : {i : Fin n // i ∉ L} → α =>
+    ∀ w ∈ (↑((univ \ X) \ Y) : Set {i : Fin n // i ∉ L})ᶜ, o w = v w) _]
+  -- both sides equal the sum over the `z` agreeing with `v` on `Y \ X`
+  trans ∑ z : Fin n → α with ∀ u ∈ Y \ X, z u = v u,
+    (b.mutilateSet (X.map (Function.Embedding.subtype _)) (extendObs L v)).joint z
+  · refine sum_subset (fun z => ?_) fun z hz hz' => ?_
+    · simp only [mem_filter, mem_univ, true_and, mem_sdiff]
+      exact fun h u hu => h u hu.1
+    · simp only [mem_filter, mem_univ, true_and, not_forall] at hz hz'
+      obtain ⟨u, huY, hne⟩ := hz'
+      have huX : u ∈ X := by_contra fun h => hne (hz u (mem_sdiff.2 ⟨huY, h⟩))
+      rw [joint_mutilateSet]
+      exact prod_eq_zero (mem_univ (u : Fin n)) (by simp [huX, hne, u.2, ids_aux_extendObs_apply])
+  · symm
+    refine (sum_congr rfl fun o ho => sum_congr rfl fun z _ =>
+      congrFun (hJ o fun u hu => ?_) z).trans ?_
+    · exact (mem_filter.1 ho).2 u (by simp [hu])
+    refine (sum_comm' (t' := {z : Fin n → α | ∀ u ∈ Y \ X, z u = v u})
+      (s' := fun z => {fun u => if u ∈ X then v u else z u}) fun o z => ?_).trans ?_
+    · simp only [mem_filter, mem_univ, true_and, mem_singleton, funext_iff, Set.mem_compl_iff,
+        mem_coe, mem_sdiff]
+      grind
+    · simp only [sum_singleton]
 
 /-- **Soundness of the ID algorithm.** Let a Bayesian network whose nodes take values in a finite
 nonempty type have latent node set `L`, let `σ` be a topological order of its latent projection

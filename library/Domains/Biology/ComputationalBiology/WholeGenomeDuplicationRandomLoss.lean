@@ -52,21 +52,54 @@ namespace Domains.Biology.ComputationalBiology.WholeGenomeDuplicationRandomLoss
 open MetaMathlibExt
 open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted (HasPattern)
 
--- One whole-genome duplication–random loss step from the genome `g` to the genome `h`: the whole of
--- `g` is duplicated in tandem into `g g`, and one copy of every gene is deleted. For a choice
--- `keep` of the surviving copy of each gene (`keep x` for the copy in the first `g`, otherwise the
--- copy in the second), `h` lists the genes `x` of `g` with `keep x`, in their order in `g`,
--- followed by the other genes of `g`, in their order in `g` (Bouvel and Pergola, Section 1.1).
+/-- **Whole-genome duplication–random loss step.** The genome $h$ is obtained from the genome $g$
+by one whole-genome duplication–random loss step: the whole of $g$ is duplicated in tandem into
+$g\,g$, and then one copy of every gene is deleted. The surviving copies from the first $g$ and
+those from the second keep their order, so $h$ lists the genes whose first copy survives, in their
+order in $g$, followed by the other genes, in their order in $g$.
+
+Allowing any list of genes as a genome is introduced here; the page's genomes are permutations.
+
+Source: as defined on the repository page
+`minimal-permutations-with-d-descents-in-the-whole-genome-duplication-random-loss-model.md` in the
+folder `duplication-random-loss-model-of-genome-rearrangement/` of
+`graph/roadmap/Biology/bioinformatics/genome-rearrangements/`, which credits [M. Bouvel and
+E. Pergola, *Posets and permutations in the duplication-loss model: minimal permutations with d
+descents*][bouvel2008posets] (Section 1 (Theorems 1–3, Proposition 1), Section 2 (Proposition 2,
+Theorem 4), Section 3 (Proposition 3, Theorem 5) and Section 4 (Theorem 6, Propositions 4–7))
+(not read; unverified). -/
 def IsStep {α : Type*} (g h : List α) : Prop :=
   ∃ keep : α → Bool, h = g.filter keep ++ g.filter fun x => !keep x
 
--- `Obtainable n k h`: the genome `h` of the genes `0, …, n - 1` is obtained from the identity
--- `0 1 ⋯ (n - 1)` (`List.finRange n`) by `k` whole-genome duplication–random loss steps.
+/-- **Genomes obtainable in $k$ steps.** For genes numbered $0, \dots, n - 1$, the genome $h$ is
+obtainable in $k$ steps when $k$ whole-genome duplication–random loss steps lead from the identity
+genome $0\,1 \cdots (n - 1)$ to $h$. The page numbers the genes $1, \dots, n$, so its identity is
+$1\,2 \cdots n$.
+
+Source: as defined on the repository page
+`minimal-permutations-with-d-descents-in-the-whole-genome-duplication-random-loss-model.md` in the
+folder `duplication-random-loss-model-of-genome-rearrangement/` of
+`graph/roadmap/Biology/bioinformatics/genome-rearrangements/`, which credits [M. Bouvel and
+E. Pergola, *Posets and permutations in the duplication-loss model: minimal permutations with d
+descents*][bouvel2008posets] (Section 1 (Theorems 1–3, Proposition 1), Section 2 (Proposition 2,
+Theorem 4), Section 3 (Proposition 3, Theorem 5) and Section 4 (Theorem 6, Propositions 4–7))
+(not read; unverified). -/
 def Obtainable (n : ℕ) : ℕ → List (Fin n) → Prop
   | 0, h => h = List.finRange n
   | k + 1, h => ∃ g, Obtainable n k g ∧ IsStep g h
 
--- The number `r(σ)` of maximal increasing substrings of the one-line notation of `σ`.
+/-- **Number of increasing runs.** For a permutation $\sigma$ of $\{0, \dots, n - 1\}$, $r(\sigma)$
+is the number of maximal increasing substrings of its one-line notation
+$\sigma(0)\,\sigma(1) \cdots \sigma(n - 1)$.
+
+Source: as defined on the repository page
+`minimal-permutations-with-d-descents-in-the-whole-genome-duplication-random-loss-model.md` in the
+folder `duplication-random-loss-model-of-genome-rearrangement/` of
+`graph/roadmap/Biology/bioinformatics/genome-rearrangements/`, which credits [M. Bouvel and
+E. Pergola, *Posets and permutations in the duplication-loss model: minimal permutations with d
+descents*][bouvel2008posets] (Section 1 (Theorems 1–3, Proposition 1), Section 2 (Proposition 2,
+Theorem 4), Section 3 (Proposition 3, Theorem 5) and Section 4 (Theorem 6, Propositions 4–7))
+(not read; unverified). -/
 def increasingRuns {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ :=
   ((List.ofFn σ).splitBy fun a b => decide (a < b)).length
 

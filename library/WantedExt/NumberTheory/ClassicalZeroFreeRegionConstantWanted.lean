@@ -11,6 +11,8 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 import Mathlib.NumberTheory.PrimeCounting
 import Batteries.Util.ProofWanted
+import MathlibExt.NumberTheory.ClassicalZeroFreeRegionConstant
+import MathlibExt.NumberTheory.ClassicalZeroFreeRegionConstantUpperBoundDlVP1899Holds
 
 /-!
 # Optimization Problem 8a: classical zero-free region constant
@@ -28,40 +30,6 @@ separately, with explicit nonemptiness and lower-boundedness guards.
 
 namespace MathlibExt.NumberTheory.ClassicalZeroFreeRegionConstantWanted
 
-/-- The classical zero-free boundary `1 - 1 / (R * log t)`. -/
-noncomputable def classicalZeroFreeThreshold (R t : ℝ) : ℝ :=
-  1 - 1 / (R * Real.log t)
-
-/-- A complex number lies in the open region excluded by a candidate `R` when
-its ordinate satisfies `|t| ≥ 2` and its real part satisfies the source's
-strict inequality `σ > 1 - 1 / (R * log |t|)`.
-
-Binder map: `R` is the candidate constant; `s.re` is `σ`; `s.im` is `t`.
-The first conjunct is also the domain guard making `Real.log |t|` positive.
--/
-def InClassicalZeroFreeRegion (R : ℝ) (s : ℂ) : Prop :=
-  2 ≤ |s.im| ∧ classicalZeroFreeThreshold R |s.im| < s.re
-
-/-- A candidate constant is admitted exactly when it is positive and the
-Riemann zeta function has no zero in its associated open region.
-
-Binder map: `R` is the source's constant and `s` ranges over every complex
-number `σ + it`.  Positivity excludes the totalized-division degeneration at
-`R = 0`.
--/
-def IsAdmissibleConstant (R : ℝ) : Prop :=
-  0 < R ∧ ∀ s : ℂ, InClassicalZeroFreeRegion R s → riemannZeta s ≠ 0
-
-/-- The set of all positive constants satisfying the source's zero-free
-condition. -/
-def admissibleConstants : Set ℝ :=
-  {R | IsAdmissibleConstant R}
-
-/-- `C₈ = R`, the optimized object itself: the infimum of all admissible
-classical zero-free-region constants. -/
-noncomputable def classicalZeroFreeRegionConstant : ℝ :=
-  sInf admissibleConstants
-
 /-- The description's assertion that `C₈` is the *least* admissible constant.
 Nonemptiness and boundedness are explicit so the totalized `sInf` API cannot
 silently supply a value for a degenerate family; `IsLeast` additionally states
@@ -72,25 +40,10 @@ def classicalZeroFreeRegionConstant_isLeast : Prop :=
     BddBelow admissibleConstants ∧
       IsLeast admissibleConstants classicalZeroFreeRegionConstant
 
-/-- The statement that `C₈ ≤ 34.82`. -/
-@[nolint defsWithUnderscore] -- Preserve the existing registered target name.
-def upperBound_dlVP1899 : Prop :=
-  classicalZeroFreeRegionConstant ≤ 34.82
-
-/-- The statement that `C₈ ≤ 19`. -/
-@[nolint defsWithUnderscore] -- Preserve the existing registered target name.
-def upperBound_RS1962 : Prop :=
-  classicalZeroFreeRegionConstant ≤ 19
-
 /-- The statement that `C₈ ≤ 9.64591`. -/
 @[nolint defsWithUnderscore] -- Preserve the existing registered target name.
 def upperBound_S1970 : Prop :=
   classicalZeroFreeRegionConstant ≤ 9.64591
-
-/-- The statement that `C₈ ≤ 8.463`. -/
-@[nolint defsWithUnderscore] -- Preserve the existing registered target name.
-def upperBound_F2002 : Prop :=
-  classicalZeroFreeRegionConstant ≤ 8.463
 
 /-- The statement that `C₈ ≤ 5.69693`. -/
 @[nolint defsWithUnderscore] -- Preserve the existing registered target name.
@@ -169,28 +122,6 @@ def upperBound_BTY2026_unpublishedConditional : Prop :=
   BTY2026ConditionalInputs →
     classicalZeroFreeRegionConstant ≤ 4.8594
 
-/-- `γ` is the ordinate of the lowest zeta zero in the upper half-plane and
-that zero has real part `1/2`.
-
-Binder map: the displayed zero is `1/2 + γ i`; the universal clause binds every
-zeta zero of positive ordinate and makes `γ` lowest.  The guard `2 ≤ γ` places
-the witness in the domain used by the optimized zero-free region and ensures
-the logarithm in the lower bound is positive.
--/
-def IsLowestPositiveZetaZeroOrdinate (γ : ℝ) : Prop :=
-  2 ≤ γ ∧
-    riemannZeta (Complex.mk (1 / 2) γ) = 0 ∧
-      ∀ s : ℂ, riemannZeta s = 0 → 0 < s.im → γ ≤ s.im
-
-/-- The symbolic lower-bound row.  The source's
-`≈ 0.755106` and `γ₁ = 14.1347…` are not promoted to exact equalities.
--/
-@[nolint defsWithUnderscore] -- Preserve the existing registered target name.
-def lowerBound_lowestZero_unconditional : Prop :=
-  ∃ γ₁ : ℝ,
-    IsLowestPositiveZetaZeroOrdinate γ₁ ∧
-      2 / Real.log γ₁ ≤ classicalZeroFreeRegionConstant
-
 /-- The source's conditional optimality statement for the symbolic lower
 bound.  It neither assumes nor proves the Riemann hypothesis. -/
 @[nolint defsWithUnderscore] -- Preserve the existing registered target name.
@@ -248,43 +179,6 @@ https://unsworks.unsw.edu.au/server/api/core/bitstreams/5a1ee4c0-45d5-46c8-ba39-
 theorem_wanted classicalZeroFreeRegionConstant_isLeast_holds : classicalZeroFreeRegionConstant_isLeast
 
 /--
-The statement that `classicalZeroFreeRegionConstant ≤ 34.82` (`upperBound_dlVP1899`).
-
-Mossinghoff and Trudgian (2015, §1) write (reference number omitted) that "de la Vallée Poussin
-established in 1899 that ζ(s) ≠ 0 in a region of the form σ > 1 − 1/(R₀ log|t|), where R₀ is a
-particular constant and |t| is sufficiently large", and list his value as R₀ = 30.4679 (Table 1).
-Mossinghoff, Trudgian and Yang (2024; arXiv:2212.06867, abstract) show "that the zeta-function has
-no zeros in the region σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2".
-
-Source: C. J. de la Vallée Poussin, Sur la fonction ζ(s) de Riemann et le nombre des nombres
-premiers inférieurs à une limite donnée, Mém. Couronnés Acad. Roy. Belgique 59 (1899), 1–74; M. J.
-Mossinghoff and T. S. Trudgian, Nonnegative trigonometric polynomials and a zero-free region for the
-Riemann zeta-function, J. Number Theory 157 (2015), 329–349,
-https://doi.org/10.1016/j.jnt.2015.05.010, §1 and Table 1 (quoted from arXiv:1410.3926); M. J.
-Mossinghoff, T. S. Trudgian and A. Yang, Explicit zero-free regions for the Riemann zeta-function,
-Res. Number Theory 10 (2024), no. 1, paper no. 11, https://doi.org/10.1007/s40993-023-00498-y.
--/
-theorem_wanted upperBound_dlVP1899_holds : upperBound_dlVP1899
-
-/--
-The statement that `classicalZeroFreeRegionConstant ≤ 19` (`upperBound_RS1962`).
-
-Mossinghoff and Trudgian (2015, Table 1) list Rosser and Schoenfeld (1962) with R₀ = 17.51631 for
-the classical zero-free region σ > 1 − 1/(R₀ log|t|). Mossinghoff, Trudgian and Yang (2024;
-arXiv:2212.06867, abstract) show "that the zeta-function has no zeros in the region
-σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2".
-
-Source: J. B. Rosser and L. Schoenfeld, Approximate formulas for some functions of prime numbers,
-Illinois J. Math. 6 (1962), 64–94, https://doi.org/10.1215/ijm/1255631807; M. J. Mossinghoff and T.
-S. Trudgian, Nonnegative trigonometric polynomials and a zero-free region for the Riemann
-zeta-function, J. Number Theory 157 (2015), 329–349, https://doi.org/10.1016/j.jnt.2015.05.010,
-Table 1 (quoted from arXiv:1410.3926); M. J. Mossinghoff, T. S. Trudgian and A. Yang, Explicit
-zero-free regions for the Riemann zeta-function, Res. Number Theory 10 (2024), no. 1, paper no. 11,
-https://doi.org/10.1007/s40993-023-00498-y.
--/
-theorem_wanted upperBound_RS1962_holds : upperBound_RS1962
-
-/--
 The statement that `classicalZeroFreeRegionConstant ≤ 9.64591` (`upperBound_S1970`).
 
 Mossinghoff and Trudgian (2015, §1 and Table 1) write that "Stechkin established his value of
@@ -303,24 +197,6 @@ Riemann zeta-function, Res. Number Theory 10 (2024), no. 1, paper no. 11,
 https://doi.org/10.1007/s40993-023-00498-y.
 -/
 theorem_wanted upperBound_S1970_holds : upperBound_S1970
-
-/--
-The statement that `classicalZeroFreeRegionConstant ≤ 8.463` (`upperBound_F2002`).
-
-Mossinghoff and Trudgian (2015, Table 1) list Ford (2002) with R₀ = 8.463 for the classical
-zero-free region σ > 1 − 1/(R₀ log|t|). Mossinghoff, Trudgian and Yang (2024; arXiv:2212.06867,
-abstract) show "that the zeta-function has no zeros in the region σ ≥ 1 − 1/(5.558691 log|t|) for
-|t| ≥ 2".
-
-Source: K. Ford, Zero-free regions for the Riemann zeta function, in Number Theory for the
-Millennium, II (Urbana, IL, 2000), A K Peters, 2002, 25–56; M. J. Mossinghoff and T. S. Trudgian,
-Nonnegative trigonometric polynomials and a zero-free region for the Riemann zeta-function, J.
-Number Theory 157 (2015), 329–349, https://doi.org/10.1016/j.jnt.2015.05.010, Table 1 (quoted from
-arXiv:1410.3926); M. J. Mossinghoff, T. S. Trudgian and A. Yang, Explicit zero-free regions for the
-Riemann zeta-function, Res. Number Theory 10 (2024), no. 1, paper no. 11,
-https://doi.org/10.1007/s40993-023-00498-y.
--/
-theorem_wanted upperBound_F2002_holds : upperBound_F2002
 
 /--
 The statement that `classicalZeroFreeRegionConstant ≤ 5.69693` (`upperBound_K2005`).
@@ -469,21 +345,6 @@ Source: C. Bellotti, T. Trudgian and A. Yang, Zero-free regions inspired by work
 arXiv:2603.21490v1 (23 March 2026, unrefereed), §1.
 -/
 theorem_wanted upperBound_BTY2026_unpublishedConditional_holds : upperBound_BTY2026_unpublishedConditional
-
-/--
-The statement that for some `γ₁` with `IsLowestPositiveZetaZeroOrdinate γ₁` (`2 ≤ γ₁`,
-`riemannZeta (Complex.mk (1 / 2) γ₁) = 0`, and `γ₁ ≤ s.im` for every zero `s` with `0 < s.im`),
-`2 / log γ₁ ≤ classicalZeroFreeRegionConstant` (`lowerBound_lowestZero_unconditional`).
-
-The catalogue Optimization Constants in Mathematics lists, for its constant C₈, the lower bound
-2/log γ₁ ≈ 0.755106 with the comment: "Unconditional: γ1 = 14.1347… is the ordinate of the lowest
-zero of ζ, and that zero has σ = 1/2, so any admissible R must satisfy 1/2 ≤ 1 − 1/(R log γ1)."
-
-Source: Optimization Constants in Mathematics (crowdsourced repository teorth/optimizationproblems),
-constant C₈, `constants/8a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`,
-https://github.com/teorth/optimizationproblems, known lower bounds.
--/
-theorem_wanted lowerBound_lowestZero_unconditional_holds : lowerBound_lowestZero_unconditional
 
 /--
 **The zero-free-region constant is 2 / log γ₁ under the Riemann hypothesis, as a statement.**

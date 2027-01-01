@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.Additive.Energy
 
+import Mathlib.Combinatorics.Additive.Convolution
 import Mathlib.Combinatorics.Additive.RuzsaCovering
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
@@ -39,52 +40,62 @@ section
 
 open Finset
 
-private def fiberCard {α β : Type*} [DecidableEq β]
-    (T : Finset α) (f : α → β) (b : β) : ℝ :=
-  ((T.filter fun a ↦ f a = b).card : ℝ)
+variable {G : Type*} [Group G] [DecidableEq G]
 
-private lemma sum_fiberCard {α β : Type*} [DecidableEq β]
-    (T : Finset α) (f : α → β) (S : Finset β) :
-    ∑ b ∈ S, fiberCard T f b = ((T.filter fun a ↦ f a ∈ S).card : ℝ) := by
-  unfold fiberCard
-  exact_mod_cast sum_card_fiberwise_eq_card_filter T S f
+/-- For finite sets `A`, `B`, `S` in a group, the numbers of representations `x = a * b` with
+`a ∈ A` and `b ∈ B`, summed over `x ∈ S`, count the pairs `(a, b) ∈ A × B` with `a * b ∈ S`;
+on the right these pairs are grouped by `b`. -/
+private lemma sum_convolution (A B S : Finset G) :
+    ∑ x ∈ S, (A.convolution B x : ℝ) = ∑ b ∈ B, ((A.filter fun a ↦ a * b ∈ S).card : ℝ) := by
+  have h : ∑ x ∈ S, (A.convolution B x : ℝ) =
+      (((A ×ˢ B).filter fun p ↦ p.1 * p.2 ∈ S).card : ℝ) := by
+    exact_mod_cast sum_card_fiberwise_eq_card_filter (A ×ˢ B) S fun p ↦ p.1 * p.2
+  rw [h]
+  simp only [natCast_card_filter, sum_product_right]
 
-private lemma card_mul_le_of_fibers {α β : Type*} [DecidableEq β]
-    (T : Finset α) (f : α → β) (S : Finset β) (t : ℝ)
-    (h : ∀ b ∈ S, t ≤ fiberCard T f b) : t * S.card ≤ T.card := by
-  calc
-    t * S.card = ∑ _b ∈ S, t := by simp [mul_comm]
-    _ ≤ ∑ b ∈ S, fiberCard T f b := sum_le_sum h
-    _ ≤ T.card := by rw [sum_fiberCard]; exact_mod_cast card_filter_le T _
+/-- For finite sets `A`, `B`, `S` in a group, the numbers of representations `x = a * b` with
+`a ∈ A` and `b ∈ B`, summed over `x ∈ S`, are at most `|A| |B|` in total. -/
+private lemma sum_convolution_le (A B S : Finset G) :
+    ∑ x ∈ S, (A.convolution B x : ℝ) ≤ A.card * B.card := by
+  rw [sum_convolution, mul_comm, ← nsmul_eq_mul]
+  exact sum_le_card_nsmul _ _ _ fun _ _ ↦ Nat.cast_le.mpr (card_filter_le _ _)
 
-private lemma popular_fibers {α β : Type*} [DecidableEq β]
-    (T : Finset α) (f : α → β) (Y : Finset β) {t M : ℝ} (ht : 0 ≤ t)
-    (hM : ∀ b ∈ Y, fiberCard T f b ≤ M)
-    (henergy : 2 * t * T.card ≤ ∑ b ∈ Y, fiberCard T f b ^ 2) :
-    ∃ S : Finset β, (∀ b, b ∈ S ↔ b ∈ Y ∧ t ≤ fiberCard T f b) ∧
-      t * T.card ≤ M * ((T.filter fun a ↦ f a ∈ S).card : ℝ) := by
-  classical
-  let S := Y.filter fun b ↦ t ≤ fiberCard T f b
-  refine ⟨S, fun _ ↦ mem_filter, ?_⟩
-  have h (b) (hb : b ∈ Y) :
-      fiberCard T f b ^ 2 ≤ t * fiberCard T f b +
-        if b ∈ S then M * fiberCard T f b else 0 := by
-    have hr : 0 ≤ fiberCard T f b := Nat.cast_nonneg _
-    by_cases hbS : b ∈ S
-    · simp only [hbS, ↓reduceIte, sq]
-      exact (mul_le_mul_of_nonneg_right (hM b hb) hr).trans
-        (le_add_of_nonneg_left (mul_nonneg ht hr))
-    · simp only [hbS, ↓reduceIte, add_zero, sq]
-      exact mul_le_mul_of_nonneg_right
-        (le_of_not_ge fun h ↦ hbS (mem_filter.mpr ⟨hb, h⟩)) hr
-  have hsum := sum_le_sum h
-  rw [sum_add_distrib, ← mul_sum, ← sum_filter, ← mul_sum] at hsum
-  have hfilter : Y.filter (· ∈ S) = S := by
-    rw [filter_mem_eq_inter, inter_eq_right.mpr (filter_subset _ _)]
-  rw [hfilter, sum_fiberCard, sum_fiberCard] at hsum
-  have htotal : ((T.filter fun a ↦ f a ∈ Y).card : ℝ) ≤ T.card := by
-    exact_mod_cast card_filter_le T _
-  linarith only [henergy, hsum, mul_le_mul_of_nonneg_left htotal ht]
+/-- Let `A`, `B`, `S` be finite sets in a group and `t` a real number. If every `x ∈ S` has at
+least `t` representations `x = a * b` with `a ∈ A` and `b ∈ B`, then `t |S| ≤ |A| |B|`. -/
+private lemma mul_card_le_of_le_convolution (A B S : Finset G) (t : ℝ)
+    (h : ∀ x ∈ S, t ≤ A.convolution B x) : t * S.card ≤ A.card * B.card := by
+  rw [mul_comm, ← nsmul_eq_mul]
+  exact (card_nsmul_le_sum S _ t h).trans (sum_convolution_le A B S)
+
+/-- Let `A` and `B` be finite sets in a group with `B` nonempty, and let `t ≥ 0` be a real number
+such that the multiplicative energy of `A` and `B` is at least `2 t |A| |B|`. Let `S` be the set of
+products in `A * B` with at least `t` representations. Then at least `t |A|` pairs
+`(a, b) ∈ A × B` have `a * b ∈ S`. -/
+private lemma popular_products (A B : Finset G) {t : ℝ} (ht : 0 ≤ t) (hB : B.Nonempty)
+    (hE : 2 * t * (A.card * B.card) ≤ A.mulEnergy B) :
+    ∃ S : Finset G, (∀ x, x ∈ S ↔ x ∈ A * B ∧ t ≤ A.convolution B x) ∧
+      t * A.card ≤ ∑ b ∈ B, ((A.filter fun a ↦ a * b ∈ S).card : ℝ) := by
+  refine ⟨(A * B).filter fun x ↦ t ≤ A.convolution B x, fun _ ↦ mem_filter, ?_⟩
+  have h (x : G) : (A.convolution B x : ℝ) ^ 2 ≤ t * A.convolution B x +
+      if t ≤ A.convolution B x then (B.card : ℝ) * A.convolution B x else 0 := by
+    have hr : (0 : ℝ) ≤ A.convolution B x := Nat.cast_nonneg _
+    have hM : (A.convolution B x : ℝ) ≤ B.card := Nat.cast_le.mpr convolution_le_card_right
+    split_ifs <;> nlinarith
+  have hsum := sum_le_sum (s := A * B) fun x _ ↦ h x
+  have hs : (A.mulEnergy B : ℝ) = ∑ x ∈ A * B, (A.convolution B x : ℝ) ^ 2 := by
+    exact_mod_cast mulEnergy_eq_sum_sq' A B
+  rw [← hs, sum_add_distrib, ← mul_sum, ← sum_filter, ← mul_sum] at hsum
+  rw [← sum_convolution]
+  apply le_of_mul_le_mul_left _ (show 0 < (B.card : ℝ) by exact_mod_cast hB.card_pos)
+  linarith only [hE, hsum, mul_le_mul_of_nonneg_left (sum_convolution_le A B (A * B)) ht]
+
+/-- Let `S` and `X` be finite sets in a group and `u`, `v` elements such that `u * x ∈ S` and
+`v * x ∈ S` for every `x ∈ X`. Then `u / v` has at least `|X|` representations as a quotient of
+two elements of `S`. -/
+private lemma card_le_convolution_inv {S X : Finset G} {u v : G}
+    (h : ∀ x ∈ X, u * x ∈ S ∧ v * x ∈ S) : X.card ≤ S.convolution S⁻¹ (u / v) := by
+  rw [div_eq_mul_inv, ← inv_inv u, ← card_smul_inter_smul]
+  exact card_le_card fun x hx ↦ by simpa [mem_inv_smul_finset_iff] using h x hx
 
 -- Average the sizes after deleting vertices incident to too many bad pairs.
 private lemma clean_neighborhood {α : Type*} (A : Finset α) (N : α → Finset α) (bad : α → α → Prop)
@@ -116,108 +127,45 @@ private lemma clean_neighborhood {α : Type*} (A : Finset α) (N : α → Finset
   obtain ⟨y, hy, hyD⟩ := exists_le_of_sum_le hA hmean
   exact ⟨y, hy, D y, filter_subset _ _, hyD, fun u hu ↦ (mem_filter.mp hu).2⟩
 
-variable {G : Type*} [Group G] [DecidableEq G]
-
-private lemma product_fiber_bound (A B : Finset G) (z : G) :
-    fiberCard (A ×ˢ B) (fun p ↦ p.1 * p.2) z ≤ A.card := by
-  apply Nat.cast_le.mpr
-  refine card_le_card_of_injOn Prod.fst
-    (fun _ hp ↦ (mem_product.mp (mem_filter.mp hp).1).1) ?_
-  intro p hp q hq he
-  have hmul := (mem_filter.mp hp).2.trans (mem_filter.mp hq).2.symm
-  exact Prod.ext he (mul_left_cancel (by simpa only [he] using hmul))
-
-private lemma popular_products (A : Finset G) (L : ℝ) (hL : 0 < L) (hA : A.Nonempty)
-    (hE : 2 * (A.card : ℝ) ^ 3 / L ≤ A.mulEnergy A) :
-    ∃ P : Finset G, (P.card : ℝ) ≤ L * A.card ∧
-      (A.card : ℝ) ^ 2 / L ≤ ∑ y ∈ A, ((A.filter fun x ↦ x * y ∈ P).card : ℝ) := by
-  have hn : 0 < (A.card : ℝ) := by exact_mod_cast hA.card_pos
-  have he : 2 * ((A.card : ℝ) / L) * ((A ×ˢ A).card : ℝ) ≤
-      ∑ b ∈ A * A, fiberCard (A ×ˢ A) (fun p ↦ p.1 * p.2) b ^ 2 := by
-    have hs : (A.mulEnergy A : ℝ) =
-        ∑ b ∈ A * A, fiberCard (A ×ˢ A) (fun p ↦ p.1 * p.2) b ^ 2 := by
-      unfold fiberCard
-      exact_mod_cast mulEnergy_eq_sum_sq' A A
-    rw [← hs, card_product, Nat.cast_mul]
-    convert hE using 1
-    ring
-  obtain ⟨P, hP, hm⟩ := popular_fibers (A ×ˢ A) (fun p ↦ p.1 * p.2) (A * A)
-    (div_nonneg hn.le hL.le) (fun b _ ↦ product_fiber_bound A A b) he
-  refine ⟨P, ?_, ?_⟩
-  · have hh := card_mul_le_of_fibers (A ×ˢ A) (fun p ↦ p.1 * p.2) P _ (fun b hb ↦ ((hP b).mp hb).2)
-    rw [card_product, Nat.cast_mul, div_mul_eq_mul_div] at hh
-    have hh' := (div_le_iff₀ hL).mp hh
-    apply le_of_mul_le_mul_left _ hn
-    simpa only [mul_assoc, mul_comm (A.card : ℝ) L] using hh'
-  · have hs : (((A ×ˢ A).filter fun p ↦ p.1 * p.2 ∈ P).card : ℝ) =
-        ∑ y ∈ A, ((A.filter fun x ↦ x * y ∈ P).card : ℝ) := by
-      simp only [natCast_card_filter, sum_product]
-      exact sum_comm
-    rw [hs, card_product, Nat.cast_mul] at hm
-    apply le_of_mul_le_mul_left _ hn
-    convert hm using 1
-    ring
-
 private lemma extraction (A : Finset G) (L : ℝ) (hL : 0 < L) (hA : A.Nonempty)
     (hE : 2 * (A.card : ℝ) ^ 3 / L ≤ A.mulEnergy A) :
     ∃ D ⊆ A, (A.card : ℝ) / (2 * L) ≤ D.card ∧
       ((D / D).card : ℝ) ≤ 1024 * L ^ 9 * A.card := by
   classical
-  obtain ⟨P, hP, he⟩ := popular_products A L hL hA hE
   have hn : 0 < (A.card : ℝ) := by exact_mod_cast hA.card_pos
+  obtain ⟨P, hP, he⟩ := popular_products A A (div_nonneg hn.le hL.le) hA
+    (by convert hE using 1; ring)
+  have hP' : (P.card : ℝ) ≤ L * A.card := by
+    have hh := mul_card_le_of_le_convolution A A P _ fun x hx ↦ ((hP x).mp hx).2
+    rw [div_mul_eq_mul_div, div_le_iff₀ hL] at hh
+    apply le_of_mul_le_mul_left _ hn
+    linarith only [hh]
   let N (y : G) := A.filter fun x ↦ x * y ∈ P
   let t := (A.card : ℝ) / (16 * L ^ 2)
   let k := (A.card : ℝ) / (8 * L)
-  let Q := (P / P).filter fun q ↦ t ≤ fiberCard (P ×ˢ P) (fun p ↦ p.1 / p.2) q
+  let Q := (A / A).filter fun q ↦ t ≤ P.convolution P⁻¹ q
   let bad (u v : G) := u / v ∉ Q
   have ht : 0 < t := by dsimp [t]; positivity
   have hk : 0 < k := by dsimp [k]; positivity
-  have hcount (u v : G) (hb : bad u v) :
-      (((A.filter fun y ↦ u ∈ N y ∧ v ∈ N y).card : ℕ) : ℝ) ≤ t := by
-    by_cases hq : u / v ∈ P / P
-    · have hf : fiberCard (P ×ˢ P) (fun p ↦ p.1 / p.2) (u / v) ≤ t :=
-        le_of_not_ge fun hh ↦ hb (mem_filter.mpr ⟨hq, hh⟩)
-      refine le_trans (Nat.cast_le.mpr (card_le_card_of_injOn
-        (fun y ↦ (u * y, v * y)) ?_ ?_)) hf
-      · intro y hy
-        obtain ⟨hu, hv⟩ := (mem_filter.mp hy).2
-        exact mem_filter.mpr ⟨mem_product.mpr ⟨(mem_filter.mp hu).2, (mem_filter.mp hv).2⟩,
-          by simp [div_eq_mul_inv, mul_assoc]⟩
-      · intro y _ z _ heq
-        exact mul_left_cancel (congrArg Prod.fst heq)
-    · rw [filter_eq_empty_iff.mpr]
-      · simpa using ht.le
-      · intro y _
-        rintro ⟨hu, hv⟩
-        apply hq
-        exact mem_div.mpr ⟨u * y, (mem_filter.mp hu).2, v * y, (mem_filter.mp hv).2,
-          by simp [div_eq_mul_inv, mul_assoc]⟩
   have hbtotal : ∑ y ∈ A, ∑ u ∈ N y, (((N y).filter (bad u)).card : ℝ) ≤
       k * ((A.card : ℝ) / (2 * L) * A.card) := by
-    let w (y u v : G) : ℝ := if u ∈ N y ∧ v ∈ N y ∧ bad u v then 1 else 0
+    let w (y u v : G) : ℝ := if u * y ∈ P ∧ v * y ∈ P ∧ bad u v then 1 else 0
     have hw (y : G) : ∑ u ∈ N y, (((N y).filter (bad u)).card : ℝ) =
         ∑ u ∈ A, ∑ v ∈ A, w y u v := by
-      change ∑ u ∈ A.filter (fun u ↦ u * y ∈ P),
-        (((N y).filter (bad u)).card : ℝ) = _
-      rw [sum_filter]
-      apply sum_congr rfl
-      intro u hu
-      by_cases hup : u * y ∈ P
-      · simp only [hup, ↓reduceIte, natCast_card_filter]
-        change (∑ v ∈ A.filter (fun v ↦ v * y ∈ P), if bad u v then (1 : ℝ) else 0) = _
-        rw [sum_filter]
-        exact sum_congr rfl fun v hv ↦ by simp [w, N, hu, hv, hup, ite_and]
-      · have huN : u ∉ N y := by simp [N, hup]
-        simp [w, huN, hup]
+      simp only [N, natCast_card_filter, sum_filter]
+      refine sum_congr rfl fun u _ ↦ ?_
+      by_cases h : u * y ∈ P <;> simp [w, h, ite_and]
     calc
       _ = ∑ u ∈ A, ∑ v ∈ A, ∑ y ∈ A, w y u v := by
         simp_rw [hw]
         rw [sum_comm]
         exact sum_congr rfl fun _ _ ↦ sum_comm
       _ ≤ ∑ _u ∈ A, ∑ _v ∈ A, t := by
-        refine sum_le_sum fun u _ ↦ sum_le_sum fun v _ ↦ ?_
+        refine sum_le_sum fun u hu ↦ sum_le_sum fun v hv ↦ ?_
         by_cases hb : bad u v
-        · simpa only [w, hb, and_true, ← natCast_card_filter] using hcount u v hb
+        · simp only [w, hb, and_true, ← natCast_card_filter]
+          exact (Nat.cast_le.mpr (card_le_convolution_inv fun y hy ↦ (mem_filter.mp hy).2)).trans
+            (le_of_not_ge fun hh ↦ hb (mem_filter.mpr ⟨div_mem_div hu hv, hh⟩))
         · simpa [w, hb] using ht.le
       _ = _ := by simp [t, k]; ring
   have he' : 2 * ((A.card : ℝ) / (2 * L)) * A.card ≤ ∑ y ∈ A, ((N y).card : ℝ) := by
@@ -229,8 +177,7 @@ private lemma extraction (A : Finset G) (L : ℝ) (hL : 0 < L) (hA : A.Nonempty)
       4 * k = (A.card : ℝ) / (2 * L) := by dsimp [k]; ring
       _ ≤ D.card := hsize
       _ ≤ (N y).card := Nat.cast_le.mpr (card_le_card hDN)
-  have hquot (q : G) (hq : q ∈ D / D) :
-      2 * k ≤ fiberCard (Q ×ˢ Q) (fun p ↦ p.1 / p.2) q := by
+  have hquot (q : G) (hq : q ∈ D / D) : 2 * k ≤ Q.convolution Q⁻¹ q := by
     obtain ⟨u, hu, v, hv, rfl⟩ := mem_div.mp hq
     let J := (N y).filter fun z ↦ ¬bad u z ∧ ¬bad v z
     have hcover : N y ⊆ (N y).filter (bad u) ∪ (N y).filter (bad v) ∪ J := by
@@ -241,139 +188,78 @@ private lemma extraction (A : Finset G) (L : ℝ) (hL : 0 < L) (hA : A.Nonempty)
       exact_mod_cast (card_le_card hcover).trans
         ((card_union_le _ _).trans (Nat.add_le_add_right (card_union_le _ _) _))
     refine (show 2 * k ≤ (J.card : ℝ) by linarith [hgood u hu, hgood v hv]).trans ?_
-    apply Nat.cast_le.mpr
-    refine card_le_card_of_injOn (fun z ↦ (u / z, v / z)) ?_ ?_
-    · intro z hz
-      obtain ⟨hu', hv'⟩ := (mem_filter.mp hz).2
-      exact mem_filter.mpr ⟨mem_product.mpr ⟨of_not_not hu', of_not_not hv'⟩,
-        by simp [div_eq_mul_inv, mul_assoc]⟩
-    · intro a _ b _ hab
-      exact div_right_injective (congrArg Prod.fst hab)
-  have hQ := card_mul_le_of_fibers (P ×ˢ P) (fun p ↦ p.1 / p.2) Q t
-    (fun _ h ↦ (mem_filter.mp h).2)
+    rw [← card_inv J]
+    refine Nat.cast_le.mpr (card_le_convolution_inv fun z hz ↦ ?_)
+    simpa [bad, div_eq_mul_inv] using (mem_filter.mp (mem_inv'.mp hz)).2
+  have hQ := mul_card_le_of_le_convolution P P⁻¹ Q t fun _ h ↦ (mem_filter.mp h).2
   have hQ' : (Q.card : ℝ) ≤ 16 * L ^ 4 * A.card := by
     apply le_of_mul_le_mul_left _ ht
     calc
-      _ ≤ ((P ×ˢ P).card : ℝ) := hQ
-      _ = (P.card : ℝ) ^ 2 := by simp [sq]
+      _ ≤ (P.card : ℝ) * P⁻¹.card := hQ
+      _ = (P.card : ℝ) ^ 2 := by rw [card_inv, sq]
       _ ≤ (L * A.card) ^ 2 := by gcongr
       _ = _ := by dsimp [t]; field_simp
   refine ⟨D, hDN.trans (filter_subset _ _), hsize, ?_⟩
   apply le_of_mul_le_mul_left _ (show 0 < 2 * k by positivity)
   calc
-    _ ≤ ((Q ×ˢ Q).card : ℝ) := card_mul_le_of_fibers _ _ _ _ hquot
-    _ = (Q.card : ℝ) ^ 2 := by simp [sq]
+    _ ≤ (Q.card : ℝ) * Q⁻¹.card := mul_card_le_of_le_convolution _ _ _ _ hquot
+    _ = (Q.card : ℝ) ^ 2 := by rw [card_inv, sq]
     _ ≤ (16 * L ^ 4 * A.card) ^ 2 := by gcongr
     _ = _ := by dsimp [k]; field_simp; ring
 
 -- The equality of left quotients in a rectangle is equivalent to that of its right quotients.
 private lemma quotient_energy (D : Finset G) : D.mulEnergy D⁻¹ = D⁻¹.mulEnergy D := by
-  rw [mulEnergy_eq_card_filter, mulEnergy_eq_card_filter]
-  let e : ((G × G) × G × G) ≃ ((G × G) × G × G) :=
-    { toFun := fun p ↦ ((p.2.1⁻¹, p.1.1), (p.2.2, p.1.2⁻¹))
-      invFun := fun p ↦ ((p.1.2, p.2.2⁻¹), (p.1.1⁻¹, p.2.1))
-      left_inv := by rintro ⟨⟨a, b⟩, c, d⟩; simp
-      right_inv := by rintro ⟨⟨a, b⟩, c, d⟩; simp }
-  apply card_equiv e
-  rintro ⟨⟨a, b⟩, c, d⟩
-  have he : a * b = c * d ↔ c⁻¹ * a = d * b⁻¹ := by
-    constructor
-    · intro h
-      simpa [mul_assoc] using congrArg (fun z ↦ c⁻¹ * z * b⁻¹) h
-    · intro h
-      simpa [mul_assoc] using congrArg (fun z ↦ c * z * b) h
-  simp only [e, Equiv.coe_fn_mk, mem_filter, mem_product, mem_inv', inv_inv, he]
-  tauto
-
-private lemma inverse_fiber (D : Finset G) (r : G) :
-    fiberCard (D⁻¹ ×ˢ D) (fun p ↦ p.1 * p.2) r⁻¹ =
-      fiberCard (D⁻¹ ×ˢ D) (fun p ↦ p.1 * p.2) r := by
-  unfold fiberCard
-  congr 1
-  let e : G × G ≃ G × G :=
-    { toFun := fun p ↦ (p.2⁻¹, p.1⁻¹)
-      invFun := fun p ↦ (p.2⁻¹, p.1⁻¹)
-      left_inv := by rintro ⟨a, b⟩; simp
-      right_inv := by rintro ⟨a, b⟩; simp }
-  apply card_equiv e
-  rintro ⟨a, b⟩
-  simp only [e, Equiv.coe_fn_mk, mem_filter, mem_product, mem_inv', inv_inv, ← mul_inv_rev]
-  rw [inv_eq_iff_eq_inv]
-  tauto
+  refine card_nbij' (fun p ↦ ((p.1.2⁻¹, p.2.2), (p.1.1, p.2.1⁻¹)))
+    (fun p ↦ ((p.2.1, p.1.1⁻¹), (p.2.2⁻¹, p.1.2))) ?_ ?_ (by simp [Set.LeftInvOn])
+    (by simp [Set.LeftInvOn]) <;>
+  · rintro ⟨⟨a, b⟩, c, d⟩ h
+    simp only [coe_filter, mem_product, mem_inv', Set.mem_ofPred_eq, inv_inv] at h ⊢
+    refine ⟨by tauto, ?_⟩
+    first
+    | rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← h.2, mul_inv_cancel_right]
+    | rw [eq_inv_mul_iff_mul_eq, ← mul_assoc, h.2, mul_inv_cancel_right]
 
 private lemma popular_right_quotients (D : Finset G) (M : ℝ) (hM : 0 < M)
     (hD : D.Nonempty) (hquot : ((D / D).card : ℝ) ≤ M * D.card) :
     ∃ R : Finset G, 1 ∈ R ∧ R⁻¹ = R ∧
-      (∀ r ∈ R, (D.card : ℝ) / (2 * M) ≤ fiberCard (D⁻¹ ×ˢ D) (fun p ↦ p.1 * p.2) r) ∧
+      (∀ r ∈ R, (D.card : ℝ) / (2 * M) ≤ D⁻¹.convolution D r) ∧
       ∃ g : G, (D.card : ℝ) / (2 * M) ≤ (((g • R) ∩ D).card : ℝ) := by
   have hn : 0 < (D.card : ℝ) := by exact_mod_cast hD.card_pos
-  have ht : 0 < (D.card : ℝ) / (2 * M) := by positivity
   have hc : (D.card : ℝ) ^ 4 ≤ ((D / D).card : ℝ) * D⁻¹.mulEnergy D := by
     have h : D.card ^ 4 ≤ (D / D).card * D.mulEnergy D⁻¹ := by
       simpa only [div_eq_mul_inv, card_inv, ← pow_add] using le_card_mul_mul_mulEnergy D D⁻¹
     rw [quotient_energy] at h
     exact_mod_cast h
-  have he : (D.card : ℝ) ^ 3 ≤ M * D⁻¹.mulEnergy D := by
+  have he : 2 * ((D.card : ℝ) / (2 * M)) * (D⁻¹.card * D.card) ≤ D⁻¹.mulEnergy D := by
     have hh := hc.trans (mul_le_mul_of_nonneg_right hquot (Nat.cast_nonneg _))
-    apply le_of_mul_le_mul_left _ hn
-    convert hh using 1 <;> ring
-  have hs : (D⁻¹.mulEnergy D : ℝ) =
-      ∑ b ∈ D⁻¹ * D, fiberCard (D⁻¹ ×ˢ D) (fun p ↦ p.1 * p.2) b ^ 2 := by
-    unfold fiberCard
-    exact_mod_cast mulEnergy_eq_sum_sq' D⁻¹ D
-  have he' : 2 * ((D.card : ℝ) / (2 * M)) * ((D⁻¹ ×ˢ D).card : ℝ) ≤
-      ∑ b ∈ D⁻¹ * D, fiberCard (D⁻¹ ×ˢ D) (fun p ↦ p.1 * p.2) b ^ 2 := by
-    rw [← hs, card_product, card_inv, Nat.cast_mul]
-    have hd : (D.card : ℝ) ^ 3 / M ≤ D⁻¹.mulEnergy D :=
-      (div_le_iff₀ hM).mpr (by simpa only [mul_comm M] using he)
-    convert hd using 1
+    apply le_of_mul_le_mul_left _ (mul_pos hM hn)
+    rw [card_inv]
+    convert hh using 1
     field_simp
-  have hm (b : G) (_ : b ∈ D⁻¹ * D) :
-      fiberCard (D⁻¹ ×ˢ D) (fun p ↦ p.1 * p.2) b ≤ D.card := by
-    simpa only [card_inv] using product_fiber_bound D⁻¹ D b
-  have hp := @popular_fibers (G × G) G _ (D⁻¹ ×ˢ D) (fun p ↦ p.1 * p.2) (D⁻¹ * D)
-    ((D.card : ℝ) / (2 * M)) (D.card : ℝ) ht.le hm he'
-  obtain ⟨R, hR, hmass⟩ := hp
-  have hnbr : ∑ _a ∈ D⁻¹, ((D.card : ℝ) / (2 * M)) ≤
-      ∑ a ∈ D⁻¹, (((D.filter fun b ↦ a * b ∈ R).card : ℕ) : ℝ) := by
-    have hfilter : (((D⁻¹ ×ˢ D).filter fun p ↦ p.1 * p.2 ∈ R).card : ℝ) =
-        ∑ a ∈ D⁻¹, (((D.filter fun b ↦ a * b ∈ R).card : ℕ) : ℝ) := by
-      simp only [natCast_card_filter, sum_product]
-    rw [hfilter, card_product, card_inv, Nat.cast_mul] at hmass
-    apply le_of_mul_le_mul_left _ hn
-    simp only [sum_const, card_inv, nsmul_eq_mul]
-    convert hmass using 1
-    ring
-  obtain ⟨a, ha, hdeg⟩ := exists_le_of_sum_le hD.inv hnbr
-  have hone : 1 ∈ R := by
-    refine (hR 1).mpr ⟨?_, hdeg.trans ?_⟩
-    · exact mem_mul.mpr ⟨a, ha, a⁻¹, mem_inv'.mp ha, mul_inv_cancel a⟩
-    · apply Nat.cast_le.mpr
-      refine card_le_card_of_injOn (fun b ↦ (b⁻¹, b)) ?_ (fun _ _ _ _ e ↦ congrArg Prod.snd e)
-      intro b hb
-      have hbD := (mem_filter.mp hb).1
-      exact mem_filter.mpr ⟨mem_product.mpr ⟨mem_inv.mpr ⟨b, hbD, rfl⟩, hbD⟩,
-        inv_mul_cancel b⟩
+  obtain ⟨R, hR, hmass⟩ := popular_products D⁻¹ D (by positivity) hD he
   have hsymm : R⁻¹ = R := by
     ext r
-    rw [mem_inv', hR, hR, inverse_fiber]
-    have hm : r⁻¹ ∈ D⁻¹ * D ↔ r ∈ D⁻¹ * D := by
-      rw [← mem_inv', mul_inv_rev, inv_inv]
-    rw [hm]
-  refine ⟨R, hone, hsymm, fun r hr ↦ ((hR r).mp hr).2, a⁻¹, hdeg.trans ?_⟩
-  apply Nat.cast_le.mpr
-  apply card_le_card
-  intro b hb
-  obtain ⟨hbD, hab⟩ := mem_filter.mp hb
-  exact mem_inter.mpr ⟨mem_smul_finset.mpr ⟨a * b, hab,
-    by simp [smul_eq_mul, ← mul_assoc]⟩, hbD⟩
+    rw [mem_inv', hR, hR, convolution_inv, inv_inv, ← mem_inv', mul_inv_rev, inv_inv]
+  obtain ⟨g, -, hg⟩ := exists_le_of_sum_le hD (f := fun _ ↦ (D.card : ℝ) / (2 * M))
+    (by simpa [mul_comm] using hmass)
+  have hgR : (D.card : ℝ) / (2 * M) ≤ (((g • R) ∩ D).card : ℝ) := by
+    refine hg.trans (Nat.cast_le.mpr ?_)
+    rw [← card_inv]
+    refine card_le_card fun x hx ↦ ?_
+    obtain ⟨hxD, hxR⟩ := mem_filter.mp (mem_inv'.mp hx)
+    rw [← hsymm, mem_inv', mul_inv_rev, inv_inv] at hxR
+    exact mem_inter.mpr ⟨inv_smul_mem_iff.mp hxR, by simpa using hxD⟩
+  refine ⟨R, (hR 1).mpr ⟨?_, hgR.trans ?_⟩, hsymm, fun r hr ↦ ((hR r).mp hr).2, g, hgR⟩
+  · simpa [nonempty_iff_ne_empty] using hD
+  · rw [← card_inter_smul_inv]
+    simpa using card_le_card (inter_subset_right (s₁ := g • R) (s₂ := D))
 
 -- A popular factor supplies many pairs in the two smaller product sets for each output.
 private lemma popular_quotient_growth (D R T : Finset G) (t : ℝ)
-    (hR : ∀ r ∈ R, t ≤ fiberCard (D⁻¹ ×ˢ D) (fun p ↦ p.1 * p.2) r) :
+    (hR : ∀ r ∈ R, t ≤ D⁻¹.convolution D r) :
     t * ((T * R * D⁻¹).card : ℝ) ≤ ((T * D⁻¹).card : ℝ) * (D / D).card := by
-  rw [div_eq_mul_inv, ← Nat.cast_mul, ← card_product]
-  apply card_mul_le_of_fibers _ (fun p ↦ p.1 * p.2)
+  rw [div_eq_mul_inv]
+  apply mul_card_le_of_le_convolution
   intro z hz
   obtain ⟨ar, har, c, hc, rfl⟩ := mem_mul.mp hz
   obtain ⟨a, ha, r, hr, rfl⟩ := mem_mul.mp har
@@ -389,7 +275,7 @@ private lemma popular_quotient_growth (D R T : Finset G) (t : ℝ)
 
 private lemma popular_quotient_powers (D R : Finset G) (M : ℝ) (hM : 0 < M)
     (hD : D.Nonempty) (hquot : ((D / D).card : ℝ) ≤ M * D.card)
-    (hR : ∀ r ∈ R, (D.card : ℝ) / (2 * M) ≤ fiberCard (D⁻¹ ×ˢ D) (fun p ↦ p.1 * p.2) r) :
+    (hR : ∀ r ∈ R, (D.card : ℝ) / (2 * M) ≤ D⁻¹.convolution D r) :
     ∀ j : ℕ, ((R ^ j).card : ℝ) ≤ (2 * M ^ 2) ^ j * D.card := by
   have hn : 0 < (D.card : ℝ) := by exact_mod_cast hD.card_pos
   have hstep (T : Finset G) :

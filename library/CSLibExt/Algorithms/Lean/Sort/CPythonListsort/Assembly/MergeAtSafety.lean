@@ -375,14 +375,9 @@ theorem mergeAtPendingUpdateTraced_thirdLast_access_order
   let written : MergeState κ ν :=
     { state with pending := state.pending.setIfInBounds i combined }
   have hi : i < state.pending.size := by omega
-  have hwriteResult :
-      (TraceResult.pendingRunWrite? state (Int.ofNat i) combined).result =
-        some written := by
-    simpa [written] using
-      pendingRunWrite_result_of_bounds state i combined hi
-  rw [TraceResult.trace_bind, hwriteResult]
+  rw [TraceResult.trace_bind, pendingRunWrite_result_of_bounds state i combined hi]
   dsimp only
-  rw [if_pos hthird]
+  rw [ite_eq_left hthird]
   have hiTwo : i + 2 < written.pending.size := by
     simp [written]
     omega
@@ -395,7 +390,7 @@ theorem mergeAtPendingUpdateTraced_thirdLast_access_order
   rw [TraceResult.trace_bind, hreadResult]
   simp [TraceResult.trace_pendingRunRead,
     TraceResult.trace_pendingRunWrite, TraceResult.map,
-    AccessTrace.compose, AccessTrace.singletonAccess, written]
+    AccessTrace.compose, AccessTrace.singletonAccess]
 
 /-- On the top-pair branch, the pending mutation performs only the combined
 run write; shrinking the logical pending array is not an indexed access. -/
@@ -408,21 +403,13 @@ theorem mergeAtPendingUpdateTraced_topPair_access_order
   unfold mergeAtPendingUpdateTraced?
   rw [TraceResult.accesses_recordSuccessPolicyEvent]
   let combined : PendingRun := { left with len := left.len + right.len }
-  let written : MergeState κ ν :=
-    { state with pending := state.pending.setIfInBounds i combined }
   have hi : i < state.pending.size := by omega
   have hnotThird : ¬ i + 3 = state.pending.size := by omega
-  have hwriteResult :
-      (TraceResult.pendingRunWrite? state (Int.ofNat i) combined).result =
-        some written := by
-    simpa [written] using
-      pendingRunWrite_result_of_bounds state i combined hi
-  rw [TraceResult.trace_bind, hwriteResult]
+  rw [TraceResult.trace_bind, pendingRunWrite_result_of_bounds state i combined hi]
   dsimp only
-  rw [if_neg hnotThird]
+  rw [ite_eq_right hnotThird]
   simp [TraceResult.trace_pendingRunWrite, TraceResult.pure,
-    AccessTrace.empty, AccessTrace.compose, AccessTrace.singletonAccess,
-    written]
+    AccessTrace.empty, AccessTrace.compose, AccessTrace.singletonAccess]
 
 private def mergeAtAfterTrimBTraced (call : MergeState κ ν)
     (left right : PendingRun) (firstB lastA : SortSliceEntry κ ν)
@@ -485,11 +472,11 @@ private def mergeAtAfterTrimATraced (call : MergeState κ ν)
           right.len.toNat (right.len.toNat - 1)).bind fun trimB =>
           mergeAtAfterTrimBTraced call left right firstB lastA trimA trimB
 
-private theorem mergeAtAfterTrimBTraced_memoryEvents_eq_nil
+private theorem mergeAtAfterTrimBTraced_trace
     (call : MergeState κ ν) (left right : PendingRun)
     (firstB lastA : SortSliceEntry κ ν) (trimA trimB : GallopResult) :
-    (mergeAtAfterTrimBTraced call left right firstB lastA trimA
-      trimB).trace.memoryEvents = [] := by
+    (mergeAtAfterTrimBTraced call left right firstB lastA trimA trimB).trace =
+      AccessTrace.empty := by
   unfold mergeAtAfterTrimBTraced
   split
   · rfl
@@ -520,23 +507,8 @@ private theorem mergeAtAfterTrimATraced_memoryEvents_eq_nil
       apply TraceResult.memoryEvents_bind_eq_nil
       · exact gallopLeftTraced_memoryEvents_eq_nil _ _ _ _ _
       · intro trimB
-        exact mergeAtAfterTrimBTraced_memoryEvents_eq_nil _ _ _ _ _ _ _
-
-/-- The second trimming tail cannot emit a logical run-policy event. -/
-private theorem mergeAtAfterTrimBTraced_policyEvents_eq_nil
-    (call : MergeState κ ν) (left right : PendingRun)
-    (firstB lastA : SortSliceEntry κ ν) (trimA trimB : GallopResult) :
-    (mergeAtAfterTrimBTraced call left right firstB lastA trimA
-      trimB).trace.policyEvents = [] := by
-  unfold mergeAtAfterTrimBTraced
-  split
-  · rfl
-  split
-  · rfl
-  dsimp only
-  split
-  · rfl
-  split <;> rfl
+        rw [mergeAtAfterTrimBTraced_trace]
+        rfl
 
 /-- Endpoint reads and both trimming gallops are policy-event-free.  Hence
 the pending-stack update remains the sole logical event of `merge_at`. -/
@@ -560,7 +532,8 @@ private theorem mergeAtAfterTrimATraced_policyEvents_eq_nil
       apply TraceResult.policyEvents_bind_eq_nil
       · exact gallopLeftTraced_policyEvents_eq_nil _ _ _ _ _
       · intro trimB
-        exact mergeAtAfterTrimBTraced_policyEvents_eq_nil _ _ _ _ _ _ _
+        rw [mergeAtAfterTrimBTraced_trace]
+        rfl
 
 private structure MergeAtTailSafetyPost (call : MergeState κ ν)
     (execution : TraceResult (MergeAtPreparation κ ν))
@@ -570,6 +543,26 @@ private structure MergeAtTailSafetyPost (call : MergeState κ ν)
   finishedSuccess : ∀ result, prepared = .finished result →
     result.returnCode = 0 ∧ result.fuelExhausted = false
   stateEq : prepared.state = call
+
+/-- A successful safe prefix preserves the tail's result, safety and state frame. -/
+private theorem MergeAtTailSafetyPost.bind {α} {call : MergeState κ ν}
+    {current : TraceResult α} {next : α → TraceResult (MergeAtPreparation κ ν)}
+    {value : α} {prepared : MergeAtPreparation κ ν}
+    (hresult : current.result = some value) (hsafe : MovementTraceSafe current)
+    (htail : MergeAtTailSafetyPost call (next value) prepared) :
+    MergeAtTailSafetyPost call (current.bind next) prepared where
+  resultEq := (TraceResult.bind_result_of_eq_some _ _ _ hresult).trans htail.resultEq
+  traceSafe := MovementTraceSafe.bind _ _ _ hresult hsafe htail.traceSafe
+  finishedSuccess := htail.finishedSuccess
+  stateEq := htail.stateEq
+
+/-- Choosing either merge direction preserves the call state and cannot finish early. -/
+private theorem MergeAtTailSafetyPost.of_dispatch (call : MergeAtCall κ ν)
+    {prepared : MergeAtPreparation κ ν}
+    (h : prepared = .mergeLo call ∨ prepared = .mergeHi call) :
+    MergeAtTailSafetyPost call.state (TraceResult.pure prepared) prepared := by
+  rcases h with rfl | rfl <;>
+    exact ⟨rfl, MovementTraceSafe.pure _, (fun _ hfinished => nomatch hfinished), rfl⟩
 
 private theorem mergeAtAfterTrimBTraced_safe (call : MergeState κ ν)
     (left right : PendingRun) (firstB lastA : SortSliceEntry κ ν)
@@ -596,57 +589,22 @@ private theorem mergeAtAfterTrimBTraced_safe (call : MergeState κ ν)
       cases hresult
       exact ⟨rfl, rfl⟩
     · rfl
-  · by_cases hshorter : left.len.toNat - trimA.index ≤ trimB.index
-    · let callsite : MergeAtCall κ ν :=
-        { state := call
-          ssa := Int.ofNat (left.base + trimA.index)
-          ssb := Int.ofNat right.base
-          na := left.len.toNat - trimA.index
-          nb := trimB.index
-          left := left
-          right := right
-          firstB := firstB
-          lastA := lastA
-          trimA := trimA
-          trimB := trimB }
-      let prepared : MergeAtPreparation κ ν := .mergeLo callsite
-      refine ⟨prepared, ?_⟩
-      constructor
-      · change (mergeAtAfterTrimBTraced call left right firstB lastA trimA trimB).erase = _
-        simp [mergeAtAfterTrimBTraced, hfuel, hnotPast, hzero, hshorter, prepared,
-          callsite]
-      · simpa [mergeAtAfterTrimBTraced, hfuel, hnotPast, hzero, hshorter,
-          prepared, callsite] using MovementTraceSafe.pure prepared
-      · intro result hresult
-        change MergeAtPreparation.mergeLo callsite =
-          MergeAtPreparation.finished result at hresult
-        cases hresult
-      · rfl
-    · let callsite : MergeAtCall κ ν :=
-        { state := call
-          ssa := Int.ofNat (left.base + trimA.index)
-          ssb := Int.ofNat right.base
-          na := left.len.toNat - trimA.index
-          nb := trimB.index
-          left := left
-          right := right
-          firstB := firstB
-          lastA := lastA
-          trimA := trimA
-          trimB := trimB }
-      let prepared : MergeAtPreparation κ ν := .mergeHi callsite
-      refine ⟨prepared, ?_⟩
-      constructor
-      · change (mergeAtAfterTrimBTraced call left right firstB lastA trimA trimB).erase = _
-        simp [mergeAtAfterTrimBTraced, hfuel, hnotPast, hzero, hshorter, prepared,
-          callsite]
-      · simpa [mergeAtAfterTrimBTraced, hfuel, hnotPast, hzero, hshorter,
-          prepared, callsite] using MovementTraceSafe.pure prepared
-      · intro result hresult
-        change MergeAtPreparation.mergeHi callsite =
-          MergeAtPreparation.finished result at hresult
-        cases hresult
-      · rfl
+  · let callsite : MergeAtCall κ ν :=
+      { state := call
+        ssa := Int.ofNat (left.base + trimA.index)
+        ssb := Int.ofNat right.base
+        na := left.len.toNat - trimA.index
+        nb := trimB.index
+        left := left
+        right := right
+        firstB := firstB
+        lastA := lastA
+        trimA := trimA
+        trimB := trimB }
+    simp only [mergeAtAfterTrimBTraced, hfuel, Bool.false_eq_true, ↓reduceIte, hnotPast, hzero]
+    split
+    · exact ⟨.mergeLo callsite, MergeAtTailSafetyPost.of_dispatch callsite (Or.inl rfl)⟩
+    · exact ⟨.mergeHi callsite, MergeAtTailSafetyPost.of_dispatch callsite (Or.inr rfl)⟩
 
 private theorem mergeAtAfterTrimATraced_safe (call : MergeState κ ν)
     (left right : PendingRun) (firstB : SortSliceEntry κ ν)
@@ -719,75 +677,12 @@ private theorem mergeAtAfterTrimATraced_safe (call : MergeState κ ν)
       ⟨htraceFuel, htracePushes, htraceBounds, htraceLive⟩
     rcases mergeAtAfterTrimBTraced_safe call left right firstB lastA
         trimA trimB htrimBFuel htrimBBound with ⟨prepared, htail⟩
-    have hgallopChainSafe : MovementTraceSafe
-        ((gallopLeftTraced? call
-          (.main call.data (Int.ofNat right.base)) lastA.key
-          right.len.toNat (right.len.toNat - 1)).bind fun trimB =>
-            mergeAtAfterTrimBTraced call left right firstB lastA trimA trimB) :=
-      MovementTraceSafe.bind _ _ trimB htrimBResult htrimBSafe htail.traceSafe
-    have hreadChainSafe : MovementTraceSafe
-        ((TraceResult.sortSliceKeysRead? call.data
-          (Int.ofNat lastIndex)).bind fun lastA =>
-            (gallopLeftTraced? call
-              (.main call.data (Int.ofNat right.base)) lastA.key
-              right.len.toNat (right.len.toNat - 1)).bind fun trimB =>
-                mergeAtAfterTrimBTraced call left right firstB lastA trimA
-                  trimB) :=
-      MovementTraceSafe.bind _ _ lastA hlastResult hlastSafe
-        hgallopChainSafe
-    have hgallopChainResult :
-        ((gallopLeftTraced? call
-          (.main call.data (Int.ofNat right.base)) lastA.key
-          right.len.toNat (right.len.toNat - 1)).bind fun trimB =>
-            mergeAtAfterTrimBTraced call left right firstB lastA trimA trimB).result =
-          some prepared := by
-      change
-        ((gallopLeftTraced? call
-          (.main call.data (Int.ofNat right.base)) lastA.key
-          right.len.toNat (right.len.toNat - 1)).bind fun trimB =>
-            mergeAtAfterTrimBTraced call left right firstB lastA trimA
-              trimB).erase = some prepared
-      rw [TraceResult.erase_bind]
-      have htrimBErase :
-          (gallopLeftTraced? call
-            (.main call.data (Int.ofNat right.base)) lastA.key
-            right.len.toNat (right.len.toNat - 1)).erase = some trimB := by
-        simpa [TraceResult.erase] using htrimBResult
-      rw [htrimBErase]
-      change (mergeAtAfterTrimBTraced call left right firstB lastA trimA
-        trimB).erase = some prepared
-      simpa [TraceResult.erase] using htail.resultEq
-    have hreadChainResult :
-        ((TraceResult.sortSliceKeysRead? call.data
-          (Int.ofNat lastIndex)).bind fun lastA =>
-            (gallopLeftTraced? call
-              (.main call.data (Int.ofNat right.base)) lastA.key
-              right.len.toNat (right.len.toNat - 1)).bind fun trimB =>
-                mergeAtAfterTrimBTraced call left right firstB lastA trimA
-                  trimB).result = some prepared := by
-      change
-        ((TraceResult.sortSliceKeysRead? call.data
-          (Int.ofNat lastIndex)).bind fun lastA =>
-            (gallopLeftTraced? call
-              (.main call.data (Int.ofNat right.base)) lastA.key
-              right.len.toNat (right.len.toNat - 1)).bind fun trimB =>
-                mergeAtAfterTrimBTraced call left right firstB lastA trimA
-                  trimB).erase = some prepared
-      rw [TraceResult.erase_bind]
-      have hlastErase :
-          (TraceResult.sortSliceKeysRead? call.data
-            (Int.ofNat lastIndex)).erase = some lastA := by
-        simpa [TraceResult.erase] using hlastResult
-      rw [hlastErase]
-      simpa [TraceResult.erase] using hgallopChainResult
     refine ⟨prepared, ?_⟩
-    constructor
-    · simpa [mergeAtAfterTrimATraced, hfuel, hnotPast, hzero, ssa, na,
-        lastIndex] using hreadChainResult
-    · simpa [mergeAtAfterTrimATraced, hfuel, hnotPast, hzero, ssa, na,
-        lastIndex] using hreadChainSafe
-    · exact htail.finishedSuccess
-    · exact htail.stateEq
+    simp only [mergeAtAfterTrimATraced, hfuel, Bool.false_eq_true, ↓reduceIte, hnotPast,
+      show left.len.toNat - trimA.index ≠ 0 from hzero]
+    apply MergeAtTailSafetyPost.bind hlastResult hlastSafe
+    apply MergeAtTailSafetyPost.bind htrimBResult htrimBSafe
+    exact htail
 
 set_option backward.privateInPublic true in
 set_option backward.privateInPublic.warn false in
@@ -842,6 +737,31 @@ theorem prepareMergeAtTraced_memoryEvents_eq_nil
         · rfl
   · rfl
 
+/-- An admitted pair passes both preparation guards; its two reads and the splice
+return the selected runs and the combined state. -/
+private theorem prepareMergeAtTraced_pending_step
+    {state : MergeState κ ν} {scanned i : Nat} {left right : PendingRun}
+    (hlayout : PendingLayout state scanned)
+    (hposition : i + 2 = state.pending.size ∨ i + 3 = state.pending.size)
+    (hleft : state.pending[i]? = some left) (hright : state.pending[i + 1]? = some right) :
+    (2 ≤ state.pending.size ∧ (i + 2 = state.pending.size ∨ i + 3 = state.pending.size)) ∧
+      (TraceResult.pendingRunRead? state (Int.ofNat i)).result = some left ∧
+      (TraceResult.pendingRunRead? state (Int.ofNat (i + 1))).result = some right ∧
+      ((0 : PySSize).slt left.len ∧ (0 : PySSize).slt right.len ∧
+        left.base + left.len.toNat = right.base) ∧
+      (mergeAtPendingUpdateTraced? state i left right).result =
+        some (mergeAtCombinedState state i left right) := by
+  have hgeometry := hlayout.adjacentPair_geometry hleft hright
+  refine ⟨⟨by omega, hposition⟩,
+    TraceResult.pendingRunRead_result_of_getElem? state i left hleft,
+    TraceResult.pendingRunRead_result_of_getElem? state (i + 1) right hright, ?_,
+    erase_mergeAtPendingUpdateTraced state i left right hposition⟩
+  exact ⟨pySSize_slt_zero_of_nonnegative_positive left.len
+      hgeometry.leftNonnegative hgeometry.leftPositive,
+    pySSize_slt_zero_of_nonnegative_positive right.len
+      hgeometry.rightNonnegative hgeometry.rightPositive,
+    hgeometry.adjacent⟩
+
 /-- On every source-admitted layout, the complete preparation prefix emits
 exactly the one logical merge event attached to the concrete pending splice.
 The event names the adjacent operands as they existed before either trimming
@@ -858,49 +778,9 @@ theorem prepareMergeAtTraced_policyEvent
         { index := i
           left := RunSpan.ofPendingRun left
           right := RunSpan.ofPendingRun right }] := by
-  have houter :
-      2 ≤ state.pending.size ∧
-        (i + 2 = state.pending.size ∨ i + 3 = state.pending.size) := by
-    omega
-  have hleftResult :
-      (TraceResult.pendingRunRead? state (Int.ofNat i)).result =
-        some left := by
-    change (TraceResult.pendingRunRead? state (Int.ofNat i)).erase = some left
-    rw [TraceResult.erase_pendingRunRead]
-    have hnonnegative : 0 ≤ Int.ofNat i := Int.natCast_nonneg _
-    rw [if_pos hnonnegative]
-    have htoi : (Int.ofNat i).toNat = i := rfl
-    rw [htoi]
-    exact hleft
-  have hrightResult :
-      (TraceResult.pendingRunRead? state (Int.ofNat (i + 1))).result =
-        some right := by
-    change
-      (TraceResult.pendingRunRead? state
-        (Int.ofNat (i + 1))).erase = some right
-    rw [TraceResult.erase_pendingRunRead]
-    have hnonnegative : 0 ≤ Int.ofNat (i + 1) := Int.natCast_nonneg _
-    rw [if_pos hnonnegative]
-    have htoi : (Int.ofNat (i + 1)).toNat = i + 1 := rfl
-    rw [htoi]
-    exact hright
-  have hgeometry := hlayout.adjacentPair_geometry hleft hright
-  have hadjacent : left.base + left.len.toNat = right.base := by
-    simpa [PendingRun.endIndex] using hgeometry.adjacent
-  have hguard :
-      (0 : PySSize).slt left.len ∧ (0 : PySSize).slt right.len ∧
-        left.base + left.len.toNat = right.base :=
-    ⟨pySSize_slt_zero_of_nonnegative_positive left.len
-        hgeometry.leftNonnegative hgeometry.leftPositive,
-      pySSize_slt_zero_of_nonnegative_positive right.len
-        hgeometry.rightNonnegative hgeometry.rightPositive,
-      hadjacent⟩
+  obtain ⟨houter, hleftResult, hrightResult, hguard, hupdateResult⟩ :=
+    prepareMergeAtTraced_pending_step hlayout hposition hleft hright
   let call := mergeAtCombinedState state i left right
-  have hupdateResult :
-      (mergeAtPendingUpdateTraced? state i left right).result = some call := by
-    change (mergeAtPendingUpdateTraced? state i left right).erase = some call
-    simpa [call] using
-      erase_mergeAtPendingUpdateTraced state i left right hposition
   have htailFree : ∀ firstB,
       ((gallopRightTraced? call
           (.main call.data (Int.ofNat left.base)) firstB.key
@@ -925,14 +805,14 @@ theorem prepareMergeAtTraced_policyEvent
         AccessTrace.singletonAccess]
     · exact htailFree
   unfold prepareMergeAtTraced?
-  rw [if_pos houter]
+  rw [ite_eq_left houter]
   rw [TraceResult.policyEvents_bind, hleftResult]
   simp only [TraceResult.trace_pendingRunRead, AccessTrace.singletonAccess,
     List.nil_append]
   rw [TraceResult.policyEvents_bind, hrightResult]
   simp only [TraceResult.trace_pendingRunRead, AccessTrace.singletonAccess,
     List.nil_append]
-  rw [if_pos hguard]
+  rw [ite_eq_left hguard]
   rw [TraceResult.policyEvents_bind, hupdateResult]
   rw [mergeAtPendingUpdateTraced_policyEvent state i left right hposition]
   simpa [call] using hafterUpdateFree
@@ -1017,53 +897,15 @@ theorem prepareMergeAtTraced_pending_access_prefix
             index := Int.ofNat (i + 1), extent := state.pending.size }] ++
         (mergeAtPendingUpdateTraced? state i left right).trace.accesses)
       (prepareMergeAtTraced? state i).trace.accesses := by
-  have houter :
-      2 ≤ state.pending.size ∧
-        (i + 2 = state.pending.size ∨ i + 3 = state.pending.size) := by
-    omega
-  have hleftResult :
-      (TraceResult.pendingRunRead? state (Int.ofNat i)).result =
-        some left := by
-    change (TraceResult.pendingRunRead? state (Int.ofNat i)).erase = some left
-    rw [TraceResult.erase_pendingRunRead]
-    have hnonnegative : 0 ≤ Int.ofNat i := Int.natCast_nonneg _
-    rw [if_pos hnonnegative]
-    simpa using hleft
-  have hrightResult :
-      (TraceResult.pendingRunRead? state
-        (Int.ofNat (i + 1))).result = some right := by
-    change
-      (TraceResult.pendingRunRead? state
-        (Int.ofNat (i + 1))).erase = some right
-    rw [TraceResult.erase_pendingRunRead]
-    have hnonnegative : 0 ≤ Int.ofNat (i + 1) := Int.natCast_nonneg _
-    rw [if_pos hnonnegative]
-    simpa using hright
-  have hgeometry := hlayout.adjacentPair_geometry hleft hright
-  have hadjacent : left.base + left.len.toNat = right.base := by
-    simpa [PendingRun.endIndex] using hgeometry.adjacent
-  have hguard :
-      (0 : PySSize).slt left.len ∧
-        (0 : PySSize).slt right.len ∧
-        left.base + left.len.toNat = right.base :=
-    ⟨pySSize_slt_zero_of_nonnegative_positive left.len
-        hgeometry.leftNonnegative hgeometry.leftPositive,
-      pySSize_slt_zero_of_nonnegative_positive right.len
-        hgeometry.rightNonnegative hgeometry.rightPositive,
-      hadjacent⟩
-  let call := mergeAtCombinedState state i left right
-  have hupdateResult :
-      (mergeAtPendingUpdateTraced? state i left right).result = some call := by
-    change (mergeAtPendingUpdateTraced? state i left right).erase = some call
-    simpa [call] using
-      erase_mergeAtPendingUpdateTraced state i left right hposition
+  obtain ⟨houter, hleftResult, hrightResult, hguard, hupdateResult⟩ :=
+    prepareMergeAtTraced_pending_step hlayout hposition hleft hright
   unfold prepareMergeAtTraced?
-  rw [if_pos houter]
+  rw [ite_eq_left houter]
   rw [TraceResult.trace_bind, hleftResult]
   dsimp only
   rw [TraceResult.trace_bind, hrightResult]
   dsimp only
-  rw [if_pos hguard]
+  rw [ite_eq_left hguard]
   rw [TraceResult.trace_bind, hupdateResult]
   dsimp only
   simp only [TraceResult.trace_pendingRunRead, AccessTrace.compose,
@@ -1273,11 +1115,6 @@ theorem prepareMergeAtTraced_safe
     ∃ prepared,
       MergeAtPreparationSafetyPost pre i
         (prepareMergeAtTraced? pre i) prepared := by
-  have hstack : 2 ≤ pre.pending.size := by omega
-  have houter :
-      2 ≤ pre.pending.size ∧
-        (i + 2 = pre.pending.size ∨ i + 3 = pre.pending.size) :=
-    ⟨hstack, hposition⟩
   have hi : i < pre.pending.size := by omega
   have hiOne : i + 1 < pre.pending.size := by omega
   let left := pre.pending[i]
@@ -1286,24 +1123,14 @@ theorem prepareMergeAtTraced_safe
     simp [left, Array.getElem?_eq_getElem hi]
   have hright : pre.pending[i + 1]? = some right := by
     simp [right, Array.getElem?_eq_getElem hiOne]
+  obtain ⟨houter, hleftReadResult, hrightReadResult, hguard, hupdateResult⟩ :=
+    prepareMergeAtTraced_pending_step hlayout hposition hleft hright
   have hgeometry := hlayout.adjacentPair_geometry hleft hright
-  have hadjacent : left.base + left.len.toNat = right.base := by
-    simpa [PendingRun.endIndex] using hgeometry.adjacent
-  have hguard :
-      (0 : PySSize).slt left.len ∧
-        (0 : PySSize).slt right.len ∧
-        left.base + left.len.toNat = right.base :=
-    ⟨pySSize_slt_zero_of_nonnegative_positive left.len
-        hgeometry.leftNonnegative hgeometry.leftPositive,
-      pySSize_slt_zero_of_nonnegative_positive right.len
-        hgeometry.rightNonnegative hgeometry.rightPositive,
-      hadjacent⟩
+  have hadjacent := hguard.2.2
   have hleftPositive := hgeometry.leftPositive
   have hrightPositive := hgeometry.rightPositive
   have hpairSpan := hgeometry.pairSpan
   have hscannedBound := hgeometry.scannedBound
-  have hleftGuard := hguard.1
-  have hrightGuard := hguard.2.1
   have hscanData :
       pre.basekeys + scanned ≤ pre.data.entries.size := by
     exact (Nat.add_le_add_left hgeometry.scannedBound pre.basekeys).trans
@@ -1319,30 +1146,17 @@ theorem prepareMergeAtTraced_safe
     omega
   have hrightMax : right.len.toNat ≤ PY_LIST_MAX := by
     omega
-  have hleftReadResult :
-      (TraceResult.pendingRunRead? pre (Int.ofNat i)).result = some left := by
-    simpa [left] using TraceResult.pendingRunRead_result_of_bounds pre i hi
   have hleftReadSafe :
       MovementTraceSafe
         (TraceResult.pendingRunRead? pre (Int.ofNat i)) :=
     pendingRunRead_safe pre (Int.ofNat i)
       ⟨Int.natCast_nonneg _, by simpa using hi⟩
-  have hrightReadResult :
-      (TraceResult.pendingRunRead? pre (Int.ofNat (i + 1))).result =
-        some right := by
-    simpa [right] using
-      TraceResult.pendingRunRead_result_of_bounds pre (i + 1) hiOne
   have hrightReadSafe :
       MovementTraceSafe
         (TraceResult.pendingRunRead? pre (Int.ofNat (i + 1))) :=
     pendingRunRead_safe pre (Int.ofNat (i + 1))
       ⟨Int.natCast_nonneg _, by simpa using hiOne⟩
   let call := mergeAtCombinedState pre i left right
-  have hupdateResult :
-      (mergeAtPendingUpdateTraced? pre i left right).result = some call := by
-    change (mergeAtPendingUpdateTraced? pre i left right).erase = some call
-    simpa [call] using
-      erase_mergeAtPendingUpdateTraced pre i left right hposition
   have hupdateSafe :
       MovementTraceSafe (mergeAtPendingUpdateTraced? pre i left right) :=
     mergeAtPendingUpdateTraced_safe pre i left right hposition
@@ -1393,107 +1207,19 @@ theorem prepareMergeAtTraced_safe
   rcases mergeAtAfterTrimATraced_safe call left right firstB trimA
       hleftEndCall hrightEndCall hrightPositive hrightMax
       htrimAFuel htrimABound with ⟨prepared, htail⟩
-  have htrimAChainSafe : MovementTraceSafe
-      ((gallopRightTraced? call
-        (.main call.data (Int.ofNat left.base)) firstB.key
-        left.len.toNat 0).bind fun trimA =>
-          mergeAtAfterTrimATraced call left right firstB trimA) :=
-    MovementTraceSafe.bind _ _ trimA htrimAResult htrimASafe
-      htail.traceSafe
-  have htrimAChainResult :
-      ((gallopRightTraced? call
-        (.main call.data (Int.ofNat left.base)) firstB.key
-        left.len.toNat 0).bind fun trimA =>
-          mergeAtAfterTrimATraced call left right firstB trimA).result =
-        some prepared :=
-    (TraceResult.bind_result_of_eq_some _ _ trimA htrimAResult).trans
-      htail.resultEq
-  have hfirstChainSafe : MovementTraceSafe
-      ((TraceResult.sortSliceKeysRead? call.data
-        (Int.ofNat right.base)).bind fun firstB =>
-          (gallopRightTraced? call
-            (.main call.data (Int.ofNat left.base)) firstB.key
-            left.len.toNat 0).bind fun trimA =>
-              mergeAtAfterTrimATraced call left right firstB trimA) :=
-    MovementTraceSafe.bind _ _ firstB hfirstResult hfirstSafe
-      htrimAChainSafe
-  have hfirstChainResult :
-      ((TraceResult.sortSliceKeysRead? call.data
-        (Int.ofNat right.base)).bind fun firstB =>
-          (gallopRightTraced? call
-            (.main call.data (Int.ofNat left.base)) firstB.key
-            left.len.toNat 0).bind fun trimA =>
-              mergeAtAfterTrimATraced call left right firstB trimA).result =
-        some prepared :=
-    (TraceResult.bind_result_of_eq_some _ _ firstB hfirstResult).trans
-      htrimAChainResult
-  have hupdateChainSafe : MovementTraceSafe
-      ((mergeAtPendingUpdateTraced? pre i left right).bind fun call =>
-        (TraceResult.sortSliceKeysRead? call.data
-          (Int.ofNat right.base)).bind fun firstB =>
-            (gallopRightTraced? call
-              (.main call.data (Int.ofNat left.base)) firstB.key
-              left.len.toNat 0).bind fun trimA =>
-                mergeAtAfterTrimATraced call left right firstB trimA) :=
-    MovementTraceSafe.bind _ _ call hupdateResult hupdateSafe
-      hfirstChainSafe
-  have hupdateChainResult :
-      ((mergeAtPendingUpdateTraced? pre i left right).bind fun call =>
-        (TraceResult.sortSliceKeysRead? call.data
-          (Int.ofNat right.base)).bind fun firstB =>
-            (gallopRightTraced? call
-              (.main call.data (Int.ofNat left.base)) firstB.key
-              left.len.toNat 0).bind fun trimA =>
-                mergeAtAfterTrimATraced call left right firstB trimA).result =
-        some prepared :=
-    (TraceResult.bind_result_of_eq_some _ _ call hupdateResult).trans
-      hfirstChainResult
-  have hrightChainSafe : MovementTraceSafe
-      ((TraceResult.pendingRunRead? pre (Int.ofNat (i + 1))).bind fun right =>
-        if (0 : PySSize).slt left.len ∧ (0 : PySSize).slt right.len ∧
-            left.base + left.len.toNat = right.base then
-          (mergeAtPendingUpdateTraced? pre i left right).bind fun call =>
-            (TraceResult.sortSliceKeysRead? call.data
-              (Int.ofNat right.base)).bind fun firstB =>
-                (gallopRightTraced? call
-                  (.main call.data (Int.ofNat left.base)) firstB.key
-                  left.len.toNat 0).bind fun trimA =>
-                    mergeAtAfterTrimATraced call left right firstB trimA
-    else TraceResult.failure) := by
-    apply MovementTraceSafe.bind _ _ right hrightReadResult hrightReadSafe
-    rw [if_pos hguard]
-    exact hupdateChainSafe
-  have hrightChainResult :
-      ((TraceResult.pendingRunRead? pre (Int.ofNat (i + 1))).bind fun right =>
-        if (0 : PySSize).slt left.len ∧ (0 : PySSize).slt right.len ∧
-            left.base + left.len.toNat = right.base then
-          (mergeAtPendingUpdateTraced? pre i left right).bind fun call =>
-            (TraceResult.sortSliceKeysRead? call.data
-              (Int.ofNat right.base)).bind fun firstB =>
-                (gallopRightTraced? call
-                  (.main call.data (Int.ofNat left.base)) firstB.key
-                  left.len.toNat 0).bind fun trimA =>
-                    mergeAtAfterTrimATraced call left right firstB trimA
-        else TraceResult.failure).result = some prepared := by
-    refine (TraceResult.bind_result_of_eq_some _ _ right
-      hrightReadResult).trans ?_
-    rw [if_pos hguard]
-    exact hupdateChainResult
-  have hfullSafe : MovementTraceSafe (prepareMergeAtTraced? pre i) := by
-    unfold prepareMergeAtTraced?
-    rw [if_pos houter]
-    apply MovementTraceSafe.bind _ _ left hleftReadResult hleftReadSafe
-    simpa [left, right] using hrightChainSafe
-  have hfullResult :
-      (prepareMergeAtTraced? pre i).result = some prepared := by
-    unfold prepareMergeAtTraced?
-    rw [if_pos houter]
-    exact (TraceResult.bind_result_of_eq_some _ _ left
-      hleftReadResult).trans (by simpa [left, right] using hrightChainResult)
+  have hfull : MergeAtTailSafetyPost call (prepareMergeAtTraced? pre i) prepared := by
+    rw [prepareMergeAtTraced?, ite_eq_left houter]
+    apply MergeAtTailSafetyPost.bind hleftReadResult hleftReadSafe
+    apply MergeAtTailSafetyPost.bind hrightReadResult hrightReadSafe
+    rw [ite_eq_left hguard]
+    apply MergeAtTailSafetyPost.bind hupdateResult hupdateSafe
+    apply MergeAtTailSafetyPost.bind hfirstResult hfirstSafe
+    apply MergeAtTailSafetyPost.bind htrimAResult htrimASafe
+    exact htail
   refine ⟨prepared, ?_⟩
   constructor
-  · exact hfullResult
-  · exact hfullSafe
+  · exact hfull.resultEq
+  · exact hfull.traceSafe
   · exact erase_prepareMergeAtTraced pre i
   · exact htail.finishedSuccess
   · rw [htail.stateEq]
@@ -1695,6 +1421,23 @@ private theorem prepareMergeAt_eq_some_of_post
     _ = (prepareMergeAtTraced? pre i).result := rfl
     _ = some prepared := hprep.resultEq
 
+private theorem mergeAtTraced_of_finish
+    {pre : MergeState κ ν} {i : Nat} {prepared : MergeAtPreparation κ ν}
+    {result : MergeAtResult κ ν}
+    (hprep : MergeAtPreparationSafetyPost pre i (prepareMergeAtTraced? pre i) prepared)
+    (hresult : (finishMergeAtPreparationTraced? prepared).result = some result)
+    (hsafe : MovementTraceSafe (finishMergeAtPreparationTraced? prepared))
+    (herase : (finishMergeAtPreparationTraced? prepared).erase =
+      finishMergeAtPreparation? prepared) :
+    (mergeAtTraced? pre i).result = some result ∧ MovementTraceSafe (mergeAtTraced? pre i) ∧
+      (mergeAtTraced? pre i).erase = mergeAt? pre i := by
+  unfold mergeAtTraced?
+  refine ⟨(TraceResult.bind_result_of_eq_some _ _ _ hprep.resultEq).trans hresult,
+    MovementTraceSafe.bind _ _ _ hprep.resultEq hprep.traceSafe hsafe, ?_⟩
+  rw [TraceResult.erase_bind, hprep.exactErasure, mergeAt?,
+    prepareMergeAt_eq_some_of_post pre i prepared hprep, mergeAt_bindOptionAcross_some]
+  exact herase
+
 private theorem pendingLayout_of_mergeAtTraced_result
     (pre : MergeState κ ν) (scanned i : Nat) (result : MergeAtResult κ ν)
     (hlayout : PendingLayout pre scanned)
@@ -1758,28 +1501,8 @@ private theorem mergeAt_safe_finished
       (prepareMergeAtTraced? pre i) (.finished early)) :
     ∃ result,
       MergeAtSafetyPost pre scanned i (mergeAtTraced? pre i) result := by
-  have hprepareRaw := prepareMergeAt_eq_some_of_post pre i (.finished early) hprep
-  have hfinishResult :
-      (finishMergeAtPreparationTraced? (.finished early)).result =
-        some early := rfl
-  have hfullResult : (mergeAtTraced? pre i).result = some early := by
-    unfold mergeAtTraced?
-    exact (TraceResult.bind_result_of_eq_some _ _
-      (MergeAtPreparation.finished early) hprep.resultEq).trans hfinishResult
-  have hfinishSafe :
-      MovementTraceSafe
-        (finishMergeAtPreparationTraced? (MergeAtPreparation.finished early)) :=
-    MovementTraceSafe.pure early
-  have hfullSafe : MovementTraceSafe (mergeAtTraced? pre i) := by
-    unfold mergeAtTraced?
-    exact MovementTraceSafe.bind _ _ (MergeAtPreparation.finished early)
-      hprep.resultEq hprep.traceSafe hfinishSafe
-  have hexact : (mergeAtTraced? pre i).erase = mergeAt? pre i := by
-    unfold mergeAtTraced?
-    rw [TraceResult.erase_bind, hprep.exactErasure]
-    unfold mergeAt?
-    rw [hprepareRaw, mergeAt_bindOptionAcross_some]
-    rfl
+  obtain ⟨hfullResult, hfullSafe, hexact⟩ :=
+    mergeAtTraced_of_finish (result := early) hprep rfl (MovementTraceSafe.pure early) rfl
   have hresultLayout := pendingLayout_of_mergeAtTraced_result pre scanned i
     early hlayout hfullResult hexact
   have hsuccess := hprep.finishedSuccess early rfl
@@ -1827,6 +1550,26 @@ private theorem mergeAt_safe_finished
         simpa [MergeMemorySnapshot.PhysicalBound,
           MergeMemorySnapshot.ofState, hStorage] using hbound }
 
+/-- For a trace consisting of one valid call, a bound threaded from the initial
+snapshot through that call bounds both the trace and the final snapshot. -/
+private theorem mergeAt_singleCall_memory
+    {trace : AccessTrace} {event : MergeMemoryCallEvent} {mode : Bool}
+    {start : MergeMemorySnapshot}
+    (hevents : trace.memoryEvents = [.mergeCall event]) (hvalid : event.Valid mode)
+    (hstart : event.before = start) (hbounded : event.before.PhysicalBound → event.Bounded) :
+    trace.memoryEventsValid mode ∧ trace.onlyMergeMemoryEvents ∧
+      (start.PhysicalBound → trace.mergeMemoryEventsBounded) ∧
+      trace.MergeMemorySegment start event.afterMerge ∧
+      (start.PhysicalBound → event.afterMerge.PhysicalBound) := by
+  have hbound : start.PhysicalBound → event.Bounded := by
+    rw [← hstart]
+    exact hbounded
+  refine ⟨?_, ?_, ?_, ⟨[event], hevents, hstart, rfl⟩, fun h => (hbound h).2.2.1⟩
+  · simp [AccessTrace.memoryEventsValid, hevents, MergeMemoryEvent.Valid, hvalid]
+  · simp [AccessTrace.onlyMergeMemoryEvents, hevents]
+  · intro h
+    simpa [AccessTrace.mergeMemoryEventsBounded, hevents] using hbound h
+
 private theorem mergeAt_safe_mergeLo
     (pre : MergeState κ ν) (scanned i : Nat) (call : MergeAtCall κ ν)
     (hlayout : PendingLayout pre scanned)
@@ -1861,28 +1604,16 @@ private theorem mergeAt_safe_mergeLo
       simpa only [finishMergeAtPreparationTraced?] using
         MovementTraceSafe.map _ _
           (MovementTraceSafe.recordSuccessMemoryEvent _ _ hloSafe)
-  have hfullResult : (mergeAtTraced? pre i).result = some result := by
-    unfold mergeAtTraced?
-    exact (TraceResult.bind_result_of_eq_some _ _
-      (MergeAtPreparation.mergeLo call) hprep.resultEq).trans hfinishResult
-  have hfullSafe : MovementTraceSafe (mergeAtTraced? pre i) := by
-    unfold mergeAtTraced?
-    exact MovementTraceSafe.bind _ _ (MergeAtPreparation.mergeLo call)
-      hprep.resultEq hprep.traceSafe hfinishSafe
   have hrawLo :
       mergeLo? call.state call.ssa call.ssb call.na call.nb =
         some loResult := by
     rw [← hlo.exactErasure]
     simpa [TraceResult.erase] using hlo.resultEq
-  have hexact : (mergeAtTraced? pre i).erase = mergeAt? pre i := by
-    unfold mergeAtTraced?
-    rw [TraceResult.erase_bind, hprep.exactErasure]
-    unfold mergeAt?
-    rw [hprepareRaw, mergeAt_bindOptionAcross_some]
-    simp [finishMergeAtPreparationTraced?, finishMergeAtPreparation?,
-      TraceResult.erase_map, TraceResult.erase_recordSuccessMemoryEvent,
-      hlo.exactErasure, hrawLo, mergeAtFromLo,
-      fromMergeLo_eq]
+  obtain ⟨hfullResult, hfullSafe, hexact⟩ :=
+    mergeAtTraced_of_finish hprep hfinishResult hfinishSafe (by
+      simp [finishMergeAtPreparationTraced?, finishMergeAtPreparation?,
+        TraceResult.erase_map, TraceResult.erase_recordSuccessMemoryEvent,
+        hlo.exactErasure, hrawLo, mergeAtFromLo, fromMergeLo_eq])
   have hresultLayout := pendingLayout_of_mergeAtTraced_result pre scanned i
     result hlayout hfullResult hexact
   have hcallBit : call.state.a.hasValues = pre.a.hasValues := by
@@ -1906,6 +1637,9 @@ private theorem mergeAt_safe_mergeLo
     rfl
   have hPrepSnapshot :=
     mergeAtPreparation_memorySnapshotFrame pre i (.mergeLo call) hprep
+  obtain ⟨hvalid, honly, hbounded, hsegment, hslots⟩ :=
+    mergeAt_singleCall_memory hMemoryEvents hcallValid hPrepSnapshot
+      (MergeMemoryCallEvent.mergeLoMemoryCallEvent_bounded _ call loResult hcallValid)
   refine ⟨result, ?_⟩
   exact
     { resultEq := hfullResult
@@ -1915,34 +1649,11 @@ private theorem mergeAt_safe_mergeLo
       accessesInBounds := hfullSafe.bounds
       tempAccessesLive := hfullSafe.tempLive
       noPushes := hfullSafe.noPushes
-      memoryEventsValid := by
-        simp [AccessTrace.memoryEventsValid, hMemoryEvents,
-          MergeMemoryEvent.Valid, hcallValid]
-      onlyMergeMemoryEvents := by
-        simp [AccessTrace.onlyMergeMemoryEvents, hMemoryEvents]
-      memoryEventsBounded := by
-        intro hBefore
-        have hBeforeCall : call.state.a.physicalSlots ≤
-            PY_SSIZE_T_MAX / PY_OBJECT_PTR_BYTES := by
-          have hStorage : call.state.a = pre.a := by
-            simpa [MergeAtPreparation.state] using hprep.storageFrame
-          simpa [MergeMemorySnapshot.PhysicalBound,
-            MergeMemorySnapshot.ofState, hStorage] using hBefore
-        have hBounded :=
-          MergeMemoryCallEvent.mergeLoMemoryCallEvent_bounded_of_post
-            pre.a.hasValues pre scanned i call
-            (mergeLoTraced? call.state call.ssa call.ssb call.na call.nb)
-            loResult hlo hcallBit hBeforeCall
-        simpa [AccessTrace.mergeMemoryEventsBounded, hMemoryEvents] using
-          hBounded
+      memoryEventsValid := hvalid
+      onlyMergeMemoryEvents := honly
+      memoryEventsBounded := hbounded
       memoryEventShape := Or.inr ⟨_, hMemoryEvents⟩
-      memorySegment := by
-        refine ⟨[MergeMemoryCallEvent.mergeLoMemoryCallEvent call loResult],
-          hMemoryEvents, ?_⟩
-        refine ⟨?_, ?_⟩
-        · simpa [MergeMemoryCallEvent.mergeLoMemoryCallEvent,
-            MergeAtPreparation.state] using hPrepSnapshot
-        · rfl
+      memorySegment := hsegment
       exactErasure := hexact
       tempInvariant := by
         simpa [result, mergeAtFromLo] using hlo.tempInvariant
@@ -1958,16 +1669,7 @@ private theorem mergeAt_safe_mergeLo
       logicalMerge :=
         mergeAt_logicalMerge_of_result pre scanned i (.mergeLo call) result
           hlayout hposition hprep.resultEq hfullResult hexact
-      physicalSlotsBound := by
-        intro hBefore
-        have hBeforeCall : call.state.a.physicalSlots ≤
-            PY_SSIZE_T_MAX / PY_OBJECT_PTR_BYTES := by
-          have hStorage : call.state.a = pre.a := by
-            simpa [MergeAtPreparation.state] using hprep.storageFrame
-          simpa [MergeMemorySnapshot.PhysicalBound,
-            MergeMemorySnapshot.ofState, hStorage] using hBefore
-        simpa [result, mergeAtFromLo, MergeMemorySnapshot.PhysicalBound,
-          MergeMemorySnapshot.ofState] using hlo.physicalSlotsBound hBeforeCall }
+      physicalSlotsBound := hslots }
 
 private theorem mergeAt_safe_mergeHi
     (pre : MergeState κ ν) (scanned i : Nat) (call : MergeAtCall κ ν)
@@ -2003,28 +1705,16 @@ private theorem mergeAt_safe_mergeHi
       simpa only [finishMergeAtPreparationTraced?] using
         MovementTraceSafe.map _ _
           (MovementTraceSafe.recordSuccessMemoryEvent _ _ hhiSafe)
-  have hfullResult : (mergeAtTraced? pre i).result = some result := by
-    unfold mergeAtTraced?
-    exact (TraceResult.bind_result_of_eq_some _ _
-      (MergeAtPreparation.mergeHi call) hprep.resultEq).trans hfinishResult
-  have hfullSafe : MovementTraceSafe (mergeAtTraced? pre i) := by
-    unfold mergeAtTraced?
-    exact MovementTraceSafe.bind _ _ (MergeAtPreparation.mergeHi call)
-      hprep.resultEq hprep.traceSafe hfinishSafe
   have hrawHi :
       mergeHi? call.state call.ssa call.ssb call.na call.nb =
         some hiResult := by
     rw [← hhi.exactErasure]
     simpa [TraceResult.erase] using hhi.resultEq
-  have hexact : (mergeAtTraced? pre i).erase = mergeAt? pre i := by
-    unfold mergeAtTraced?
-    rw [TraceResult.erase_bind, hprep.exactErasure]
-    unfold mergeAt?
-    rw [hprepareRaw, mergeAt_bindOptionAcross_some]
-    simp [finishMergeAtPreparationTraced?, finishMergeAtPreparation?,
-      TraceResult.erase_map, TraceResult.erase_recordSuccessMemoryEvent,
-      hhi.exactErasure, hrawHi, mergeAtFromHi,
-      fromMergeHi_eq]
+  obtain ⟨hfullResult, hfullSafe, hexact⟩ :=
+    mergeAtTraced_of_finish hprep hfinishResult hfinishSafe (by
+      simp [finishMergeAtPreparationTraced?, finishMergeAtPreparation?,
+        TraceResult.erase_map, TraceResult.erase_recordSuccessMemoryEvent,
+        hhi.exactErasure, hrawHi, mergeAtFromHi, fromMergeHi_eq])
   have hresultLayout := pendingLayout_of_mergeAtTraced_result pre scanned i
     result hlayout hfullResult hexact
   have hcallBit : call.state.a.hasValues = pre.a.hasValues := by
@@ -2048,6 +1738,9 @@ private theorem mergeAt_safe_mergeHi
     rfl
   have hPrepSnapshot :=
     mergeAtPreparation_memorySnapshotFrame pre i (.mergeHi call) hprep
+  obtain ⟨hvalid, honly, hbounded, hsegment, hslots⟩ :=
+    mergeAt_singleCall_memory hMemoryEvents hcallValid hPrepSnapshot
+      (MergeMemoryCallEvent.mergeHiMemoryCallEvent_bounded _ call hiResult hcallValid)
   refine ⟨result, ?_⟩
   exact
     { resultEq := hfullResult
@@ -2057,34 +1750,11 @@ private theorem mergeAt_safe_mergeHi
       accessesInBounds := hfullSafe.bounds
       tempAccessesLive := hfullSafe.tempLive
       noPushes := hfullSafe.noPushes
-      memoryEventsValid := by
-        simp [AccessTrace.memoryEventsValid, hMemoryEvents,
-          MergeMemoryEvent.Valid, hcallValid]
-      onlyMergeMemoryEvents := by
-        simp [AccessTrace.onlyMergeMemoryEvents, hMemoryEvents]
-      memoryEventsBounded := by
-        intro hBefore
-        have hBeforeCall : call.state.a.physicalSlots ≤
-            PY_SSIZE_T_MAX / PY_OBJECT_PTR_BYTES := by
-          have hStorage : call.state.a = pre.a := by
-            simpa [MergeAtPreparation.state] using hprep.storageFrame
-          simpa [MergeMemorySnapshot.PhysicalBound,
-            MergeMemorySnapshot.ofState, hStorage] using hBefore
-        have hBounded :=
-          MergeMemoryCallEvent.mergeHiMemoryCallEvent_bounded_of_post
-            pre.a.hasValues pre scanned i call
-            (mergeHiTraced? call.state call.ssa call.ssb call.na call.nb)
-            hiResult hhi hcallBit hBeforeCall
-        simpa [AccessTrace.mergeMemoryEventsBounded, hMemoryEvents] using
-          hBounded
+      memoryEventsValid := hvalid
+      onlyMergeMemoryEvents := honly
+      memoryEventsBounded := hbounded
       memoryEventShape := Or.inr ⟨_, hMemoryEvents⟩
-      memorySegment := by
-        refine ⟨[MergeMemoryCallEvent.mergeHiMemoryCallEvent call hiResult],
-          hMemoryEvents, ?_⟩
-        refine ⟨?_, ?_⟩
-        · simpa [MergeMemoryCallEvent.mergeHiMemoryCallEvent,
-            MergeAtPreparation.state] using hPrepSnapshot
-        · rfl
+      memorySegment := hsegment
       exactErasure := hexact
       tempInvariant := by
         simpa [result, mergeAtFromHi] using hhi.tempInvariant
@@ -2100,16 +1770,7 @@ private theorem mergeAt_safe_mergeHi
       logicalMerge :=
         mergeAt_logicalMerge_of_result pre scanned i (.mergeHi call) result
           hlayout hposition hprep.resultEq hfullResult hexact
-      physicalSlotsBound := by
-        intro hBefore
-        have hBeforeCall : call.state.a.physicalSlots ≤
-            PY_SSIZE_T_MAX / PY_OBJECT_PTR_BYTES := by
-          have hStorage : call.state.a = pre.a := by
-            simpa [MergeAtPreparation.state] using hprep.storageFrame
-          simpa [MergeMemorySnapshot.PhysicalBound,
-            MergeMemorySnapshot.ofState, hStorage] using hBefore
-        simpa [result, mergeAtFromHi, MergeMemorySnapshot.PhysicalBound,
-          MergeMemorySnapshot.ofState] using hhi.physicalSlotsBound hBeforeCall }
+      physicalSlotsBound := hslots }
 
 /-- End-to-end safety of a source-admitted `merge_at` operation.  The theorem
 composes the concrete preparation accesses with the selected traced merge and

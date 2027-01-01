@@ -16,13 +16,12 @@ The sign is strict for either edge value: the second derivative is negative at a
 - [Stationary edge test for the monodromy](stationary-edge-test-for-the-monodromy.md)
 - [Two integral formulas for the discriminant slope](two-integral-formulas-for-the-discriminant-slope.md)
 - [Spectral derivative in the endpoint Wronskian](spectral-derivative-in-the-endpoint-wronskian.md)
+- [Entire dependence of the principal matrix on the spectral parameter](../../boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/entire-principal-matrix.md)
+- [Gronwall inequality in integral form](../../existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md): bounds for $s$ and $c$ over one period, uniform for bounded spectral parameters.
+- [Cauchy's estimate for derivatives](../../../complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/cauchy-estimate-for-derivatives.md): the same for their derivatives in the spectral parameter.
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): differentiate in $E$ over a fixed period, with bounded parameter derivatives on compact parameter intervals and $r$ continuous; no $x$ derivative of $r$ is needed.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Cauchy schwarz](../../../../Probability/moments/variances-and-covariances/covariance-of-random-variables/cauchy-schwarz.md): with $r(x)\,dx$ normalized to a probability measure on $[0,\ell]$, equality requires $s$ and $c$ to be proportional almost everywhere.
-
-## Expansion
-
-Attach the endpoint derivatives obtained by applying (5.124) to the canonical solutions $s,c$ at $M(E)=\pm I$: see (5.126) and the following displays on p. 179. Use the second, division-free form of (5.123), then rule out equality in weighted Cauchy–Schwarz by the independent initial data. The normalized-mode formula (5.125) assumes $s(E,\ell)\ne0$ and is not used at this edge.
 
 ## Sources
 

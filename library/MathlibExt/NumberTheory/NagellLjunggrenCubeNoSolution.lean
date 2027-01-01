@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Data.ZMod.Defs
 import Mathlib.Algebra.Field.ZMod
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Order.Preorder.Finite
 import Mathlib.RingTheory.Int.Basic
@@ -34,9 +34,9 @@ namespace MetaMathlibExt
 
 namespace NagellLjunggren
 
-/-- Coordinates of `c + p A²B + q AB²` in the cubic order, where `A³ = a` and `B³ = b`.
-The basis elements satisfy `(A²B)² = a AB²`, `(AB²)² = b A²B`, and `A²B · AB² = ab`. -/
-@[ext] private structure Cubic (a b : ℤ) where
+/-- For integers $a,b$, an integer coordinate triple $(c,p,q)$ representing
+$c+pA^2B+qAB^2$ in the cubic order with $A^3=a$ and $B^3=b$. -/
+@[ext] public structure Cubic (a b : ℤ) where
   c : ℤ
   p : ℤ
   q : ℤ
@@ -45,12 +45,21 @@ namespace Cubic
 
 variable {a b : ℤ}
 
-private instance cubicOne : One (Cubic a b) := ⟨⟨1, 0, 0⟩⟩
+/-- For integers $a,b$, the commutative monoid of triples representing
+$c + p A^2 B + q A B^2$ under multiplication with $A^3 = a$ and $B^3 = b$.
+The identity is $(1,0,0)$. -/
+@[expose, instance_reducible] public def cubicCommMonoid : CommMonoid (Cubic a b) := by
+  refine { one := ⟨1, 0, 0⟩
+           mul := fun x y => ⟨x.c * y.c + a * b * (x.p * y.q + x.q * y.p),
+             x.c * y.p + x.p * y.c + b * x.q * y.q,
+             x.c * y.q + x.q * y.c + a * x.p * y.p⟩
+           one_mul := ?_, mul_one := ?_, mul_assoc := ?_, mul_comm := ?_ }
+  all_goals
+    intros
+    ext <;> dsimp only [HMul.hMul, Mul.mul, OfNat.ofNat, One.one] <;>
+      simp only [show ∀ x y : ℤ, Int.mul x y = x * y by intros; rfl] <;> ring
 
-private instance cubicMul : Mul (Cubic a b) :=
-  ⟨fun x y => ⟨x.c * y.c + a * b * (x.p * y.q + x.q * y.p),
-    x.c * y.p + x.p * y.c + b * x.q * y.q,
-    x.c * y.q + x.q * y.c + a * x.p * y.p⟩⟩
+attribute [local instance] cubicCommMonoid
 
 @[simp] private theorem c_one : (1 : Cubic a b).c = 1 := rfl
 
@@ -67,21 +76,20 @@ private instance cubicMul : Mul (Cubic a b) :=
 @[simp] private theorem q_mul (x y : Cubic a b) :
     (x * y).q = x.c * y.q + x.q * y.c + a * x.p * y.p := rfl
 
-private instance cubicCommMonoid : CommMonoid (Cubic a b) where
-  one_mul x := by ext <;> simp
-  mul_one x := by ext <;> simp
-  mul_assoc x y z := by ext <;> simp <;> ring
-  mul_comm x y := by ext <;> simp <;> ring
-
-private def norm (x : Cubic a b) : ℤ :=
+/-- The norm of the integer triple $(c,p,q)$ in the cubic order with integer parameters $a,b$
+is $c^3 + a^2 b p^3 + a b^2 q^3 - 3 a b c p q$. -/
+@[expose] public def norm (x : Cubic a b) : ℤ :=
   x.c ^ 3 + a ^ 2 * b * x.p ^ 3 + a * b ^ 2 * x.q ^ 3 - 3 * a * b * x.c * x.p * x.q
 
-private def normHom : Cubic a b →* ℤ where
+/-- The norm of the cubic order with integer parameters $a,b$, viewed as a multiplicative map
+into $\mathbb{Z}$. -/
+@[expose] public def normHom : Cubic a b →* ℤ where
   toFun := norm
   map_one' := by simp [norm]
   map_mul' _ _ := by simp [norm]; ring
 
-private def unit (x : Cubic a b) (h : norm x = 1) : (Cubic a b)ˣ :=
+/-- An element of norm one in the cubic order with integer parameters $a,b$, as a unit. -/
+@[expose] public def unit (x : Cubic a b) (h : norm x = 1) : (Cubic a b)ˣ :=
   let y : Cubic a b := ⟨x.c ^ 2 - a * b * x.p * x.q, b * x.q ^ 2 - x.c * x.p,
     a * x.p ^ 2 - x.c * x.q⟩
   have eq : x * y = 1 := by
@@ -168,7 +176,9 @@ private theorem direction_ne_one {x : Cubic a b} {e : ℤ} {k : ℕ}
   have : r = 0 := (mul_eq_zero.mp hp.symm).resolve_left (by positivity)
   simp [this] at hr
 
-private def realValue (A B : ℝ) (hA : A ^ 3 = a) (hB : B ^ 3 = b) : Cubic a b →* ℝ where
+/-- For real cube roots $A,B$ of integers $a,b$, respectively, the multiplicative map
+sending the integer triple $(c,p,q)$ to $c + p A^2 B + q A B^2$. -/
+@[expose] public def realValue (A B : ℝ) (hA : A ^ 3 = a) (hB : B ^ 3 = b) : Cubic a b →* ℝ where
   toFun x := x.c + x.p * (A ^ 2 * B) + x.q * (A * B ^ 2)
   map_one' := by simp
   map_mul' _ _ := by
@@ -176,8 +186,10 @@ private def realValue (A B : ℝ) (hA : A ^ 3 = a) (hB : B ^ 3 = b) : Cubic a b 
     rw [← hA, ← hB]
     ring
 
-/-- The real value times the squared absolute value of a complex conjugate is the norm. -/
-private theorem norm_identity {A B : ℝ} (hA : A ^ 3 = a) (hB : B ^ 3 = b) (x : Cubic a b) :
+/-- For real cube roots $A,B$ of integers $a,b$, put $P = p A^2 B$ and $Q = q A B^2$.
+For an integer triple $(c,p,q)$ in the cubic order with parameters $a,b$, twice its norm is
+$(c+P+Q)((c-P)^2+(P-Q)^2+(Q-c)^2)$. -/
+public theorem norm_identity {A B : ℝ} (hA : A ^ 3 = a) (hB : B ^ 3 = b) (x : Cubic a b) :
     let c : ℝ := x.c
     let p : ℝ := x.p * (A ^ 2 * B)
     let q : ℝ := x.q * (A * B ^ 2)
@@ -267,6 +279,8 @@ private theorem dependent {A B : ℝ} (hA : A ^ 3 = a) (hB : B ^ 3 = b)
   exact eq_div_iff_mul_eq'.2 heq.symm
 
 end Cubic
+
+attribute [local instance] Cubic.cubicCommMonoid
 
 open Cubic in
 /-- **A cubic Thue equation with consecutive coefficients.** Let $a,b,U,V$ be integers with

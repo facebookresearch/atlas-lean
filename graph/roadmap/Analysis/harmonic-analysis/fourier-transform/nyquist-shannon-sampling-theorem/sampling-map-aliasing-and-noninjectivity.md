@@ -6,8 +6,6 @@ For $T > 0$ and a function $x : \mathbb{R} \to \mathbb{C}$, the sampling map giv
 2. **Noninjectivity.** The function $x(t) = \sin(\pi t / T)$ is smooth and bounded, and $S_T x = 0$, but $x(T/2) = 1$. So $S_T$ is not injective on continuous (or smooth, bounded) functions. More generally, $S_T$ identifies any two functions whose difference vanishes on $T\mathbb{Z}$.
 3. **Periodic signals.** If $x$ is $NT$-periodic for an integer $N \ge 1$, then $S_T x$ is $N$-periodic: $(S_T x)_{n+N} = (S_T x)_n$. Its restriction to $\{0, \dots, N-1\}$ is therefore a vector on $\mathbb{Z}/N\mathbb{Z}$, to which the discrete Fourier transform applies.
 
-Part 1 holds because $e^{2\pi i k n} = 1$. Part 2 holds because $\sin(\pi n) = 0$ and $\sin(\pi/2) = 1$. For part 3, $x((n + N)T) = x(nT + NT) = x(nT)$. Recovery from samples needs an extra hypothesis such as a band limit.
-
 ## Background
 
 - [Sampling theorem for square-integrable band-limited functions](sampling-theorem-for-square-integrable-band-limited-functions.md): functions band-limited to $[-B, B]$ with $2BT \le 1$ are determined by their samples

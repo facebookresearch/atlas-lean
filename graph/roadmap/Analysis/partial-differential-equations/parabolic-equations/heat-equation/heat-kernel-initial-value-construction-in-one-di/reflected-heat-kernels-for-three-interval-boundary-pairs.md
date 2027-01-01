@@ -15,20 +15,18 @@ where for each $t>0$ the series converges absolutely and uniformly in $x,y\in[0,
 
 ## Proof depends on
 
+- [The reflected extension of data on an interval](reflected-extension-of-interval-data.md), for the data $H$ on the line
+- [The method of images on an interval](method-of-images-on-an-interval.md), for $u$ as the restriction of the line solution $w$
+- [Heat solutions on the line with odd or even data](symmetric-heat-solutions-on-the-line.md), for the boundary conditions
+- [The time-scaled heat solution is smooth at positive times](../joint-positive-time-smoothness-of-heat-evolution/heat-solution-cont-diff-on-scaled.md), for the continuous partial derivatives of $w$
+- [Time derivative of the time-scaled heat solution](heat-solution-has-deriv-at-time-scaled.md), for $w_t=kw_{xx}$
 - [The heat solution at positive times](heat-solution-of-pos.md)
-- [Time derivative of the time-scaled heat solution](heat-solution-has-deriv-at-time-scaled.md)
-- [Initial trace of the time-scaled heat solution](heat-solution-tendsto-zero-scaled.md)
+
+For the initial value the proof uses the joint continuity of the heat evolution up to time zero for continuous data of exponential growth, which main states in Lean without a page as `MathlibExt.Analysis.PDE.HeatKernel.heatSolution_continuous_of_exp_growth` (module `MathlibExt.Analysis.PDE.HeatKernelContinuity`); bounded data have exponential growth.
 
 ## Expansion
 
-A good expansion links:
-
-- a definition page for the reflected extension of $g$: the continuous function $H$ on $\mathbb R$ with $H=g$ on $[0,L]$, $H(-z)=s_0H(z)$ and $H(z+2L)=s_0s_LH(z)$;
-- a page for symmetric heat solutions on the line: for bounded continuous data $H$, the heat convolution vanishes at a point about which $H$ is odd and has zero $x$-derivative at a point about which $H$ is even;
-- a page for the method-of-images identity: on $[0,L]\times(0,\infty)$, the heat convolution of $H$ on the line equals $\int_0^LK_t(x,y)g(y)\,dy$;
-- a page for the joint initial trace: for bounded uniformly continuous data, the heat convolution tends to the datum at $x_0$ as $(x,t)\to(x_0,0)$ with $t>0$;
-- definition pages for the homogeneous Dirichlet and Neumann conditions at an endpoint of an interval for a solution of $u_t=ku_{xx}$;
-- [The heat convolution solves the heat equation](../heat-convolution-satisfies-heat-equation.md) and [The heat convolution is smooth at positive time](../heat-convolution-smooth.md), for the regularity of the line solution.
+The steps of the proof have pages, listed above. A good expansion adds definition pages for the homogeneous Dirichlet and Neumann conditions at an endpoint of an interval for a solution of $u_t=ku_{xx}$, which the statement spells out.
 
 ## Sources
 

@@ -26,13 +26,6 @@ The action is on the structures, not on their first Chern classes.
 - [Existence of a Spin-c structure by integral lifting](spin-c-existence-by-integral-lifting.md)
 - [The central extension and unitary lift](../pin-spin-and-spin-c-groups/spinc-group-and-exact-sequences.md)
 
-## Expansion
-
-Identify the line measuring the difference of two lifts over the same frame
-bundle and compare it with the cohomological difference class. Separate the
-criterion for this line to be trivial from the effect of the square character
-on the determinants.
-
 ## Sources
 
 - Robert E. Gompf, [*$\mathrm{Spin}^c$-structures and homotopy equivalences*](https://arxiv.org/pdf/math/9705218v2), Geometry & Topology 1 (1997), 41–50, Proposition 1 and its proof, pp. 44–45, for the free transitive action and the factor two, and Examples 2(a)–(b), p. 46.

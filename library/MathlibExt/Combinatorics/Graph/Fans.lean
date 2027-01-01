@@ -7,10 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from fairinternal/formal-math at `2a4dcd009357b93b103d542487dfaa3fa6765d77`.
-
 Original formalization by vonbers (@vonbo); ported with attribution.
-Source: formal-math commit `07f64577` (PR #5949).
 -/
 
 module
@@ -71,14 +68,8 @@ theorem fan_card_le_separator_card {V : Type*} (G : SimpleGraph V)
     have hmem : f i ∈ (F.path j).val.support := by rw [hij]; exact hfmem j
     have h := F.disjoint i j hne (f i) (hfmem i) hmem
     exact haC (h ▸ hfC i)
-  have hcard : (Finset.image f Finset.univ).card = k := by
-    rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin]
-  have hsub : Finset.image f Finset.univ ⊆ C := by
-    intro x hx
-    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
-    exact hfC i
-  calc k = (Finset.image f Finset.univ).card := hcard.symm
-    _ ≤ C.card := Finset.card_le_card hsub
+  simpa using Finset.card_le_card_of_injOn (s := Finset.univ) (t := C) f
+    (fun i _ => hfC i) hinj.injOn
 
 /-- Adjacency of the sink-augmented graph on `Option V`: old edges between
 `some`-vertices, and the fresh sink `none` joined exactly to `T`. -/
@@ -89,54 +80,17 @@ private def sinkAdj {V : Type*} (G : SimpleGraph V) (T : Finset V) :
   | none, some v => v ∈ T
   | none, none => False
 
-private theorem sinkAdj_symm {V : Type*} (G : SimpleGraph V) (T : Finset V) :
-    Std.Symm (sinkAdj G T) where
-  symm x y h := by
-    cases x with
-    | none =>
-        cases y with
-        | none => exact h
-        | some v => exact h
-    | some u =>
-        cases y with
-        | none => exact h
-        | some v => exact G.adj_symm h
-
-private theorem sinkAdj_irrefl {V : Type*} (G : SimpleGraph V) (T : Finset V) :
-    Std.Irrefl (sinkAdj G T) where
-  irrefl x h := by
-    cases x with
-    | none => exact h
-    | some u => exact G.irrefl h
-
 /-- The sink-augmented graph: `G` on the `some`-vertices plus a fresh sink
 `none` joined exactly to `T`. -/
 private def sinkGraph {V : Type*} (G : SimpleGraph V) (T : Finset V) :
     SimpleGraph (Option V) where
   Adj := sinkAdj G T
-  symm := sinkAdj_symm G T
-  loopless := sinkAdj_irrefl G T
-
-/-- A `G`-walk ending in `T` extends to a sink-graph walk ending at the sink,
-appending the final sink edge. -/
-private noncomputable def walkToSinkSnoc {V : Type*} (G : SimpleGraph V)
-    (T : Finset V) {u v : V} (w : G.Walk u v) :
-    v ∈ T →
-      { p : (sinkGraph G T).Walk (some u) none //
-        p.support = w.support.map some ++ [none] } := by
-  induction w with
-  | nil =>
-      rename_i u
-      intro hv
-      have h' : (sinkGraph G T).Adj (some u) none := hv
-      refine ⟨SimpleGraph.Walk.cons h' SimpleGraph.Walk.nil, ?_⟩
-      simp [SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil]
-  | @cons a b c hab tail ih =>
-      intro hv
-      obtain ⟨p', hp'⟩ := ih hv
-      have h' : (sinkGraph G T).Adj (some a) (some b) := hab
-      refine ⟨SimpleGraph.Walk.cons h' p', ?_⟩
-      simp [SimpleGraph.Walk.support_cons, hp']
+  symm := ⟨by
+    intro x y h
+    cases x <;> cases y <;> first | exact h | exact G.adj_symm h⟩
+  loopless := ⟨by
+    intro x h
+    cases x <;> first | exact h | exact G.irrefl h⟩
 
 /-- A sink-graph walk ending at the sink splits off a final sink edge: it
 contains a walk from the same start to a vertex of `T` that avoids the sink,
@@ -147,53 +101,16 @@ private theorem decomp_sink_walk {V : Type*} (G : SimpleGraph V) (T : Finset V)
     ∃ (t : V) (_ : t ∈ T) (q' : (sinkGraph G T).Walk x (some t)),
       (∀ v ∈ q'.support, v ≠ none) ∧
         (∀ v ∈ q'.support, v ∈ q.support) ∧ q'.support.Nodup := by
-  induction q with
-  | nil =>
-      intro hy _ hx
-      exact absurd hy hx
-  | @cons a b c hab tail ih =>
-      intro hy hnodup hx
-      subst hy
-      rw [SimpleGraph.Walk.support_cons] at hnodup
-      cases b with
-      | none =>
-          cases a with
-          | none => exact absurd rfl hx
-          | some s =>
-              refine ⟨s, hab, SimpleGraph.Walk.nil, ?_, ?_, ?_⟩
-              · intro v hv
-                simp only [SimpleGraph.Walk.support_nil,
-                  List.mem_singleton] at hv
-                subst hv
-                simp
-              · intro v hv
-                simp only [SimpleGraph.Walk.support_nil,
-                  List.mem_singleton] at hv
-                subst hv
-                simp
-              · simp [SimpleGraph.Walk.support_nil]
-      | some b' =>
-          have htail_nodup : tail.support.Nodup :=
-            (List.nodup_cons.mp hnodup).2
-          obtain ⟨t, ht, q', hnone, hsub, hn'⟩ :=
-            ih rfl htail_nodup (by simp)
-          refine ⟨t, ht, SimpleGraph.Walk.cons hab q', ?_, ?_, ?_⟩
-          · intro v hv
-            rw [SimpleGraph.Walk.support_cons, List.mem_cons] at hv
-            rcases hv with rfl | hv
-            · exact hx
-            · exact hnone v hv
-          · intro v hv
-            rw [SimpleGraph.Walk.support_cons, List.mem_cons] at hv
-            rcases hv with rfl | hv
-            · rw [SimpleGraph.Walk.support_cons, List.mem_cons]
-              exact Or.inl rfl
-            · rw [SimpleGraph.Walk.support_cons, List.mem_cons]
-              exact Or.inr (hsub v hv)
-          · rw [SimpleGraph.Walk.support_cons, List.nodup_cons]
-            refine ⟨?_, hn'⟩
-            intro hcon
-            exact (List.nodup_cons.mp hnodup).1 (hsub a hcon)
+  induction q using SimpleGraph.Walk.concatRec with
+  | Hnil => exact fun hy _ hx => absurd hy hx
+  | @Hconcat x y z p h _ =>
+      rintro rfl hn _
+      rw [SimpleGraph.Walk.support_concat, List.nodup_append] at hn
+      cases y with
+      | none => exact False.elim h
+      | some t =>
+          exact ⟨t, h, p, fun v hv => hn.2.2 v hv none List.mem_cons_self,
+            fun _ hv => p.support_subset_support_concat h hv, hn.1⟩
 
 /-- A sink-graph walk avoiding the sink projects to a `G`-walk with the
 `getD`-mapped support. -/
@@ -202,86 +119,17 @@ private noncomputable def walkOfSink {V : Type*} (G : SimpleGraph V)
     (∀ v ∈ q.support, v ≠ none) →
     { p : G.Walk (Option.getD x d) (Option.getD y d) //
       p.support = q.support.map (fun z => Option.getD z d) } := by
-  induction q with
-  | nil =>
-      intro _
-      refine ⟨SimpleGraph.Walk.nil, ?_⟩
-      simp [SimpleGraph.Walk.support_nil]
-  | @cons a b c hab tail ih =>
-      intro hall
-      rw [SimpleGraph.Walk.support_cons] at hall
-      have ha : a ≠ none := hall a List.mem_cons_self
-      have hb : b ≠ none :=
-        hall b (List.mem_cons_of_mem _ tail.start_mem_support)
-      cases a with
-      | none => exact absurd rfl ha
-      | some a' =>
-          cases b with
-          | none => exact absurd rfl hb
-          | some b' =>
-              obtain ⟨p', hp'⟩ :=
-                ih (fun v hv => hall v (List.mem_cons_of_mem _ hv))
-              have hab' : G.Adj (Option.getD (some a') d)
-                  (Option.getD (some b') d) := hab
-              refine ⟨SimpleGraph.Walk.cons hab' p', ?_⟩
-              simp only [SimpleGraph.Walk.support_cons, hp',
-                show ((some a' :: tail.support).map fun z => Option.getD z d) =
-                  (Option.getD (some a') d) ::
-                    (tail.support.map fun z => Option.getD z d) from rfl]
-
-/-- Mapping a duplicate-free `none`-free list through `getD` keeps it
-duplicate-free. -/
-private theorem nodup_map_getD_of_none_free {V : Type*} {d : V}
-    {l : List (Option V)} :
-    l.Nodup → (∀ v ∈ l, v ≠ none) →
-      (l.map fun z => Option.getD z d).Nodup := by
-  induction l with
-  | nil =>
-      intro _ _
-      exact List.nodup_nil
-  | cons x xs ih =>
-      intro hnodup hall
-      have hx : x ≠ none := hall x List.mem_cons_self
-      have hxs : ∀ v ∈ xs, v ≠ none :=
-        fun v hv => hall v (List.mem_cons_of_mem _ hv)
-      have hnodup' : xs.Nodup := (List.nodup_cons.mp hnodup).2
-      have hxmem : x ∉ xs := (List.nodup_cons.mp hnodup).1
-      rw [show ((x :: xs).map fun z => Option.getD z d) =
-        (Option.getD x d) :: (xs.map fun z => Option.getD z d) from rfl,
-        List.nodup_cons]
-      refine ⟨?_, ih hnodup' hxs⟩
-      intro hcon
-      obtain ⟨y, hymem, hyeq⟩ := List.mem_map.mp hcon
-      cases x with
-      | none => exact absurd rfl hx
-      | some x' =>
-          cases y with
-          | none => exact (hxs _ hymem) rfl
-          | some y' =>
-              have hyeq' : y' = x' := hyeq
-              subst hyeq'
-              exact hxmem hymem
-
-/-- A walk in an induced subgraph projects to a walk in the ambient graph whose
-support lies in the inducing set. -/
-private theorem induceWalk_to_walk {V : Type*} (G : SimpleGraph V) (S : Set V)
-    {a b : S} (q : (G.induce S).Walk a b) :
-    ∃ w : G.Walk a.val b.val, ∀ v ∈ w.support, v ∈ S := by
-  induction q with
-  | nil =>
-      rename_i u
-      refine ⟨SimpleGraph.Walk.nil, fun v hv => ?_⟩
-      rw [SimpleGraph.Walk.support_nil, List.mem_singleton] at hv
-      subst hv
-      exact u.property
-  | @cons x y _ h q ih =>
-      obtain ⟨w, hw⟩ := ih
-      refine ⟨SimpleGraph.Walk.cons (SimpleGraph.induce_adj.mp h) w,
-        fun v hv => ?_⟩
-      rw [SimpleGraph.Walk.support_cons, List.mem_cons] at hv
-      rcases hv with rfl | hv
-      · exact x.property
-      · exact hw v hv
+  intro hnone
+  let S := {v : Option V | v ≠ none}
+  let project : (sinkGraph G T).induce S →g G :=
+    ⟨fun v => v.val.getD d, by
+      rintro ⟨u, hu⟩ ⟨v, hv⟩
+      obtain ⟨u, rfl⟩ := Option.ne_none_iff_exists'.mp hu
+      obtain ⟨v, rfl⟩ := Option.ne_none_iff_exists'.mp hv
+      exact fun h => h⟩
+  refine ⟨(q.induce S hnone).map project, ?_⟩
+  rw [SimpleGraph.Walk.support_map, SimpleGraph.Walk.support_induce]
+  exact List.attachWith_map_val (f := fun z => z.getD d) hnone
 
 /-- One leg of the fan under construction: an endpoint in `T` with a `G`-walk
 from `a` whose vertices lie on the corresponding Menger path. -/
@@ -293,7 +141,7 @@ private structure FanLeg {V : Type*} (G : SimpleGraph V) (a : V) (T : Finset V)
   walk : G.Walk a endpoint
   walk_nodup : walk.support.Nodup
   walk_mem : ∀ v ∈ walk.support,
-    some v ∈ (paths ⟨i.val, lt_of_lt_of_le i.isLt hkn⟩).val.support
+    some v ∈ (paths (i.castLE hkn)).val.support
 
 /-- Fan version of Menger's theorem for `k`-connected graphs: every vertex `a`
 sends a `k`-fan to every set `B` of at least `k` vertices not containing `a`. -/
@@ -310,101 +158,47 @@ theorem exists_fan_of_isVertexConnected {V : Type*} [Fintype V]
   obtain ⟨n, paths, C, hdisj, hcut, hcard, -, -⟩ :=
     menger_vertex_max_min (G := sinkGraph G T) (some a) none hst hadj
   have hkn : k ≤ n := by
-    have hle : k ≤ C.card := by
-      by_contra hlt
-      rw [not_le] at hlt
-      have himg : (T.image some).card = k := by
-        rw [Finset.card_image_of_injective _
-          (fun _ _ h => Option.some_inj.mp h), hTcard]
-      have hnotsub : ¬ T.image some ⊆ C := by
-        intro hsub
-        have hle2 := Finset.card_le_card hsub
-        omega
-      obtain ⟨x, hximg, hxC⟩ := Finset.not_subset.mp hnotsub
-      obtain ⟨t, htT, rfl⟩ := Finset.mem_image.mp hximg
-      obtain ⟨hsC, hzC, hhit⟩ :=
-        (isSTVertexCut_iff_walkSeparator (sinkGraph G T) (some a) none C).mp
-          hcut
-      have hC₀mem : ∀ v : V,
-          v ∈ Finset.univ.filter (fun v => some v ∈ C) ↔ some v ∈ C := by
-        intro v
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      have hC₀card :
-          (Finset.univ.filter (fun v => some v ∈ C)).card ≤ C.card := by
-        have hsub : (Finset.univ.filter (fun v => some v ∈ C)).image some ⊆ C := by
-          intro y hy
-          obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hy
-          exact (hC₀mem v).mp hv
-        have hle3 := Finset.card_le_card hsub
-        rwa [Finset.card_image_of_injective _
-          (fun _ _ h => Option.some_inj.mp h)] at hle3
-      have haC₀ : a ∉ Finset.univ.filter (fun v => some v ∈ C) :=
-        fun h => hsC ((hC₀mem a).mp h)
-      have htC₀ : t ∉ Finset.univ.filter (fun v => some v ∈ C) :=
-        fun h => hxC ((hC₀mem t).mp h)
-      have hC₀lt : (Finset.univ.filter (fun v => some v ∈ C)).card < k := by
-        omega
-      have hconn := hG.2 _ hC₀lt
-      have hsS : a ∈ ((Finset.univ.filter (fun v => some v ∈ C) :
-          Finset V) : Set V)ᶜ :=
-        (Set.mem_compl_iff _ _).mpr (fun h2 => haC₀ (Finset.mem_coe.mp h2))
-      have htS : t ∈ ((Finset.univ.filter (fun v => some v ∈ C) :
-          Finset V) : Set V)ᶜ :=
-        (Set.mem_compl_iff _ _).mpr (fun h2 => htC₀ (Finset.mem_coe.mp h2))
-      obtain ⟨q⟩ := hconn ⟨a, hsS⟩ ⟨t, htS⟩
-      obtain ⟨w, hw⟩ := induceWalk_to_walk G _ q
-      have hwC₀ : ∀ v ∈ w.support,
-          v ∉ Finset.univ.filter (fun v => some v ∈ C) := by
-        intro v hv hcon
-        exact (Set.mem_compl_iff _ _).mp (hw v hv) (Finset.mem_coe.mpr hcon)
-      obtain ⟨p, hp⟩ := walkToSinkSnoc G T w htT
-      obtain ⟨y, hy, hyC⟩ := hhit p
-      rw [hp, List.mem_append] at hy
-      rcases hy with hy | hy
-      · obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hy
-        exact hwC₀ v hv ((hC₀mem v).mpr hyC)
-      · simp only [List.mem_singleton] at hy
-        subst hy
-        exact hzC hyC
-    omega
-  have hidx : ∀ {i j : Fin k}, i ≠ j →
-      (⟨i.val, lt_of_lt_of_le i.isLt hkn⟩ : Fin n) ≠
-        ⟨j.val, lt_of_lt_of_le j.isLt hkn⟩ := by
-    intro i j hne hcon
-    have h2 := congrArg Fin.val hcon
-    have hval : i.val = j.val := h2
-    exact hne (Fin.ext hval)
-  have hex : ∀ i : Fin k, ∃ _ : FanLeg G a T paths hkn i, True := by
+    rw [← hcard]
+    by_contra! hlt
+    obtain ⟨hsC, hzC, hhit⟩ :=
+      (isSTVertexCut_iff_walkSeparator (sinkGraph G T) (some a) none C).mp hcut
+    have hsmall := C.card_eraseNone_le.trans_lt hlt
+    obtain ⟨t, htT, htC⟩ := Finset.exists_mem_notMem_of_card_lt_card (hsmall.trans_eq hTcard.symm)
+    have haC : a ∉ C.eraseNone := fun h => hsC (Finset.mem_eraseNone.mp h)
+    obtain ⟨q⟩ := hG.connected_induce_compl _ hsmall ⟨a, haC⟩ ⟨t, htC⟩
+    let incl : G.induce (C.eraseNone : Set V)ᶜ →g sinkGraph G T :=
+      ⟨fun v => some v.val, fun h => h⟩
+    have hedge : (sinkGraph G T).Adj (some t) none := htT
+    obtain ⟨y, hy, hyC⟩ := hhit ((q.map incl).concat hedge)
+    rw [SimpleGraph.Walk.support_concat, SimpleGraph.Walk.support_map,
+      List.mem_append, List.mem_singleton] at hy
+    rcases hy with hy | rfl
+    · obtain ⟨v, -, rfl⟩ := List.mem_map.mp hy
+      exact v.property (Finset.mem_eraseNone.mpr hyC)
+    · exact hzC hyC
+  have hex : ∀ i : Fin k, Nonempty (FanLeg G a T paths hkn i) := by
     intro i
-    have hnodup :=
-      (paths ⟨i.val, lt_of_lt_of_le i.isLt hkn⟩).property.support_nodup
+    have hnodup := (paths (i.castLE hkn)).property.support_nodup
     obtain ⟨t, ht, q', hnone, hsub, hq'nodup⟩ :=
       decomp_sink_walk G T _ rfl hnodup (by simp)
     obtain ⟨Q, hQsup⟩ := walkOfSink G T a q' hnone
-    refine ⟨⟨t, ht, Q, ?_, ?_⟩, trivial⟩
-    · rw [hQsup]
-      exact nodup_map_getD_of_none_free hq'nodup hnone
-    · intro v hv
-      rw [hQsup] at hv
-      obtain ⟨x, hx, hxeq⟩ := List.mem_map.mp hv
-      have hxne := hnone x hx
-      cases x with
-      | none => exact absurd rfl hxne
-      | some w =>
-          have hxeq' : w = v := hxeq
-          subst hxeq'
-          exact hsub _ hx
-  choose hleg _htrue using hex
+    have hmap : Q.support.map some = q'.support := by
+      rw [hQsup, List.map_map]
+      refine (List.map_congr_left ?_).trans (List.map_id _)
+      intro x hx
+      obtain ⟨u, rfl⟩ := Option.ne_none_iff_exists'.mp (hnone x hx)
+      rfl
+    refine ⟨⟨t, ht, Q, List.Nodup.of_map some (hmap.symm ▸ hq'nodup), ?_⟩⟩
+    intro v hv
+    apply hsub
+    rw [← hmap]
+    exact List.mem_map_of_mem hv
+  let hleg (i : Fin k) := Classical.choice (hex i)
   have hleg_disj : ∀ i j : Fin k, i ≠ j → ∀ v, v ∈ (hleg i).walk.support →
       v ∈ (hleg j).walk.support → v = a := by
     intro i j hne v hvi hvj
-    have hmemI : some v ∈
-        (paths ⟨i.val, lt_of_lt_of_le i.isLt hkn⟩).val.support :=
-      (hleg i).walk_mem v hvi
-    have hmemJ : some v ∈
-        (paths ⟨j.val, lt_of_lt_of_le j.isLt hkn⟩).val.support :=
-      (hleg j).walk_mem v hvj
-    rcases hdisj _ _ (hidx hne) _ hmemI hmemJ with h | h
+    rcases hdisj _ _ ((Fin.castLE_injective hkn).ne hne) _
+      ((hleg i).walk_mem v hvi) ((hleg j).walk_mem v hvj) with h | h
     · exact Option.some_inj.mp h
     · simp at h
   refine ⟨Fan.mk (fun i => (hleg i).endpoint)

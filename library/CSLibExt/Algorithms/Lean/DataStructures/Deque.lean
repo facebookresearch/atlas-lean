@@ -200,27 +200,24 @@ def popBack : Deque α → Option (α × Deque α)
       | [] => none
       | value :: rest => some (value, ⟨[], rest⟩)
 
+/-- Popping the back of a deque $d$ with front list $f$ and back list $b$ is popping the front of
+the deque with front list $b$ and back list $f$, with the two lists of the remaining deque swapped
+back. -/
+private theorem popBack_eq_map_popFront_swap (d : Deque α) :
+    d.popBack = (popFront ⟨d.back, d.front⟩).map fun p => (p.1, ⟨p.2.back, p.2.front⟩) := by
+  cases d with
+  | mk front back =>
+      cases back with
+      | cons value back' => rfl
+      | nil => cases h : front.reverse <;> simp [popBack, popFront, h]
+
 /-- **Popping the back fails exactly on empty deques.** For every deque $d$, popping the back of
 $d$ returns no result if and only if the sequence represented by $d$ is empty. -/
 @[simp]
 theorem popBack_eq_none_iff (d : Deque α) :
     d.popBack = none ↔ contents d = [] := by
-  cases d with
-  | mk front back =>
-      cases back with
-      | cons value back' => simp [popBack, contents]
-      | nil =>
-          cases h : front.reverse with
-          | nil =>
-              have hfront : front = [] := by
-                have hrev := congrArg List.reverse h
-                simpa using hrev
-              simp [popBack, contents, hfront]
-          | cons value rest' =>
-              have hfront : front ≠ [] := by
-                rintro rfl
-                simp at h
-              simp [popBack, contents, h, hfront]
+  rw [popBack_eq_map_popFront_swap, Option.map_eq_none_iff, popFront_eq_none_iff]
+  simp [contents, and_comm]
 
 /-- **Popping the back of a deque.** If popping the back of a deque $d$ succeeds and returns an
 element $x$ and a deque $d'$, then the sequence represented by $d$ is the sequence represented by
@@ -229,27 +226,12 @@ theorem contents_eq_append_of_popBack_eq_some
     {d : Deque α} {last : α} {rest : Deque α}
     (h : d.popBack = some (last, rest)) :
     contents d = contents rest ++ [last] := by
-  cases d with
-  | mk front back =>
-      cases back with
-      | cons value back' =>
-          simp [popBack] at h
-          obtain ⟨hlast, hrest⟩ := h
-          cases hlast
-          cases hrest
-          simp [contents, List.append_assoc]
-      | nil =>
-          cases hr : front.reverse with
-          | nil => simp [popBack, hr] at h
-          | cons value rest' =>
-              simp [popBack, hr] at h
-              obtain ⟨hlast, hrest⟩ := h
-              cases hlast
-              cases hrest
-              have hfront : front = rest'.reverse ++ [last] := by
-                have hrev := congrArg List.reverse hr
-                simpa using hrev
-              simp [contents, hfront]
+  rw [popBack_eq_map_popFront_swap, Option.map_eq_some_iff] at h
+  obtain ⟨⟨head, swapped⟩, hpop, hswap⟩ := h
+  simp only [Prod.mk.injEq] at hswap
+  obtain ⟨rfl, rfl⟩ := hswap
+  have hcons := contents_eq_cons_of_popFront_eq_some hpop
+  simpa [contents] using congrArg List.reverse hcons
 
 end Deque
 

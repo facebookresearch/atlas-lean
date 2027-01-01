@@ -15,7 +15,7 @@ import Mathlib.Tactic.NormNum
 open MetaMathlibExt
 
 example {K : Type*} [NormedField K] [NormedAlgebra ℚ_[2] K] [IsUltrametricDist K]
-    (hK : Module.finrank ℚ_[2] K = 2) (t : K) (ht : t ^ 2 = 2) :
+    (t : K) (ht : t ^ 2 = 2) :
     ‖4 + 2 * t‖ ^ 2 < ‖2 + t‖ ^ 2 := by
-  obtain ⟨_,a,_,b⟩ := ramified_dyadic_sqrt_two_four_absolute_values hK t ht
+  obtain ⟨_,a,_,b⟩ := ramified_dyadic_sqrt_two_four_absolute_values t ht
   rw [a,b]; norm_num

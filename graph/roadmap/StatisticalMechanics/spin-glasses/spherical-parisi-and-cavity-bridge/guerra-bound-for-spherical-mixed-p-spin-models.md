@@ -23,10 +23,11 @@ where the infimum is over all distribution functions $x$ given by triplets $(k, 
 - [Ruelle probability cascades](ruelle-probability-cascades.md): the cascade that Guerra's interpolation compares $H_N$ with
 - [Talagrand's positivity principle for spin-glass overlaps](talagrand-positivity-principle.md): nonnegativity of the overlaps, which extends the bound to mixtures with odd $p \ge 3$
 - [Ghirlanda–Guerra overlap identities](../interpolation-and-cavity-methods/ghirlanda-guerra-identities.md): the identities from which the positivity principle is deduced
+- [Free-energy stability under a spherical mixed p-spin perturbation](spherical-mixed-p-spin-perturbation-free-energy-stability.md): adding Chen’s perturbation changes the normalized expected log partition function by a quantity tending to zero, so it preserves the limsup
 
 ## Expansion
 
-Break into, following Chen §3 and the works it cites: (1) Guerra's replica-symmetry-breaking interpolation in spherical models (Talagrand 2006, Section 3), which gives the bound when no $p$-spin interaction with odd $p \ge 3$ is present; (2) the extension to general mixtures through Talagrand's positivity principle for the overlap, deduced from the Ghirlanda–Guerra identities obtained by a perturbation of the Hamiltonian (Talagrand 2003; Talagrand, *Mean-Field Models for Spin Glasses*, Section 12.3 and Theorem 14.4.4).
+The [free-energy stability lemma](spherical-mixed-p-spin-perturbation-free-energy-stability.md) shows that the perturbed and unperturbed normalized expected log partition functions have the same limsup. The remaining steps are to develop the spherical Guerra interpolation for mixtures with no odd interactions of order at least three (Talagrand 2006, §3), and to explain how the Ghirlanda–Guerra identities, obtained by perturbing the Hamiltonian, yield Talagrand’s positivity principle and how that principle extends the interpolation bound to general mixtures (Talagrand 2003; Talagrand 2011, §12.3 and Theorem 14.4.4).
 
 ## Remarks
 

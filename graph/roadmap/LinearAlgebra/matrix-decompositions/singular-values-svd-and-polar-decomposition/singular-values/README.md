@@ -19,6 +19,9 @@ ones. The singular value decomposition writes $T$ in orthonormal bases as a diag
 ## Statements
 
 - [Singular values of a linear map](singular-values.md)
+- [When a singular value vanishes](singular-values-eq-zero-iff-le-finrank-range.md): the rank determines where the zero tail starts
+- [Principal angles of two subspaces of the same dimension](principal-angles-of-two-subspaces.md)
+- [Triangle inequality for the vectors of principal angles](triangle-inequality-for-principal-angles.md)
 
 ## Background
 

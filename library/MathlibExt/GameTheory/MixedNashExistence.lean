@@ -67,45 +67,14 @@ private def IsRawMixedNash {ι : Type*} [Fintype ι] [DecidableEq ι] {A : ι �
     ∀ i, ∀ τ : A i → ℝ, (∀ a, 0 ≤ τ a) → ∑ a, τ a = 1 →
       rawExpectedPayoff u (Function.update σ i τ) i ≤ rawExpectedPayoff u σ i
 
+open Convexity.StdSimplex in
 /-- The set of mixed profiles is compact. -/
 private theorem isCompact_mixedProfileSet {ι : Type*} (A : ι → Type*) [∀ i, Fintype (A i)] :
     IsCompact (mixedProfileSet A) := by
-  have hEq : mixedProfileSet A =
-      Set.pi Set.univ (fun i => {f : A i → ℝ | (∀ a, 0 ≤ f a) ∧ ∑ a, f a = 1}) := by
-    ext σ
-    simp [mixedProfileSet]
-  rw [hEq]
-  apply isCompact_univ_pi
-  intro i
-  have hBox : IsCompact (Set.pi Set.univ (fun _ : A i => Set.Icc (0 : ℝ) 1)) :=
-    isCompact_univ_pi (fun _ => isCompact_Icc)
-  have hClosed : IsClosed {f : A i → ℝ | (∀ a, 0 ≤ f a) ∧ ∑ a, f a = 1} := by
-    have h1 : IsClosed {f : A i → ℝ | ∀ a, 0 ≤ f a} := by
-      have : {f : A i → ℝ | ∀ a, 0 ≤ f a} = ⋂ a, (fun f => f a) ⁻¹' Set.Ici 0 := by
-        ext f
-        simp
-      rw [this]
-      exact isClosed_iInter (fun a => IsClosed.preimage (continuous_apply a) isClosed_Ici)
-    have hcont : Continuous (fun f : A i → ℝ => ∑ a, f a) :=
-      continuous_finsetSum Finset.univ (fun a _ => continuous_apply a)
-    have h2 : IsClosed {f : A i → ℝ | ∑ a, f a = 1} :=
-      isClosed_eq hcont continuous_const
-    have : {f : A i → ℝ | (∀ a, 0 ≤ f a) ∧ ∑ a, f a = 1} =
-        {f : A i → ℝ | ∀ a, 0 ≤ f a} ∩ {f : A i → ℝ | ∑ a, f a = 1} := by
-      ext f
-      simp
-    rw [this]
-    exact h1.inter h2
-  have hSub : {f : A i → ℝ | (∀ a, 0 ≤ f a) ∧ ∑ a, f a = 1} ⊆
-      Set.pi Set.univ (fun _ : A i => Set.Icc (0 : ℝ) 1) := by
-    intro f hf a _
-    obtain ⟨hnn, hsum⟩ := hf
-    constructor
-    · exact hnn a
-    · calc f a ≤ ∑ b, f b :=
-            Finset.single_le_sum (fun b _ => hnn b) (Finset.mem_univ a)
-        _ = 1 := hsum
-  exact hBox.of_isClosed_subset hClosed hSub
+  convert isCompact_univ_pi fun i =>
+    isCompact_range (isEmbedding_toFun_comp_weights ℝ (A i)).continuous using 1
+  ext σ
+  simp [mixedProfileSet, range_toFun_comp_weights]
 
 /-- The set of mixed profiles is convex. -/
 private theorem convex_mixedProfileSet {ι : Type*} (A : ι → Type*) [∀ i, Fintype (A i)] :

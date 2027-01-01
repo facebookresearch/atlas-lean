@@ -16,11 +16,11 @@ $H_2(\delta) = -\delta \log_2 \delta - (1 - \delta) \log_2 (1 - \delta)$ is the 
 in bits, every such set of codes of dimension $k = \lfloor r n \rfloor$ contains a code of
 minimum distance at least $\lceil \delta n \rceil$, for all large $n$.
 The family used for good CSS codes, the duals of weakly self-dual codes, is not uniform on all of $\mathbb{F}_2^n$; its own
-count is on the page on [counting weakly self-dual codes](counting-weakly-self-dual-codes.md).
+count is on the page on [dual incidence from two extension counts](weakly-self-dual-dual-incidence-count.md).
 
 ## Related topics
 
-- [Counting weakly self-dual codes](counting-weakly-self-dual-codes.md): the same counting for the duals of weakly self-dual codes
+- [Uniform incidence in the duals of weakly self-dual codes](weakly-self-dual-dual-uniformity.md): the smaller set of words used in the CSS argument.
 
 ## Sources
 

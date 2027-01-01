@@ -50,52 +50,13 @@ theorem hall_equalFiber_iff_card_fibers
       forall k : K, Fintype.card {a : A // f a = k} <=
         Fintype.card {b : B // g b = k} := by
   classical
-  constructor
-  · intro h k
-    let S : Finset A := Finset.univ.filter fun a => f a = k
-    by_cases hS : S.Nonempty
-    · have hneighbor :
-          (Finset.univ.filter fun b => exists a, a ∈ S /\ f a = g b) =
-            Finset.univ.filter fun b => g b = k := by
-        ext b
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        constructor
-        · rintro ⟨a, haS, hab⟩
-          have hak : f a = k := by simpa [S] using haS
-          exact hab.symm.trans hak
-        · intro hbk
-          obtain ⟨a, haS⟩ := hS
-          refine ⟨a, haS, ?_⟩
-          have hak : f a = k := by simpa [S] using haS
-          exact hak.trans hbk.symm
-      have hhall := h S
-      rw [hneighbor] at hhall
-      simpa [S, Fintype.card_subtype] using hhall
-    · have hempty : Fintype.card {a : A // f a = k} = 0 := by
-        rw [Fintype.card_subtype]
-        simpa [S] using Finset.not_nonempty_iff_eq_empty.mp hS
-      rw [hempty]
-      exact Nat.zero_le _
-  · intro hfiber S
-    let T : Finset K := S.image f
-    have hneighbor :
-        (Finset.univ.filter fun b => exists a, a ∈ S /\ f a = g b) =
-          Finset.univ.filter fun b => g b ∈ T := by
-      ext b
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      simp [T]
-    rw [Finset.card_eq_sum_card_image f S, hneighbor,
-      ← Finset.sum_card_fiberwise_eq_card_filter Finset.univ T g]
-    apply Finset.sum_le_sum
-    intro k hk
-    calc
-      (S.filter fun a => f a = k).card <=
-          (Finset.univ.filter fun a => f a = k).card := by
-        exact Finset.card_le_card (Finset.filter_subset_filter _ S.subset_univ)
-      _ = Fintype.card {a : A // f a = k} := by
-        rw [Fintype.card_subtype]
-      _ <= Fintype.card {b : B // g b = k} := hfiber k
-      _ = (Finset.univ.filter fun b => g b = k).card := by
-        rw [Fintype.card_subtype]
+  simp only [Fintype.card_subtype]
+  refine ⟨fun h k => ?_, fun h S => ?_⟩
+  · refine (h {a | f a = k}).trans (card_le_card fun b => ?_)
+    simp +contextual [eq_comm]
+  · rw [card_eq_sum_card_image f S]
+    refine (sum_le_sum fun k _ =>
+      (card_le_card (filter_subset_filter _ S.subset_univ)).trans (h k)).trans_eq ?_
+    simp [sum_card_fiberwise_eq_card_filter]
 
 end Fintype

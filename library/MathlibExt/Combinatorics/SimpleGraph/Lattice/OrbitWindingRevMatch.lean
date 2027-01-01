@@ -122,7 +122,7 @@ theorem owr_revMatch_of_inclusions (K : Set (Site 2)) {a : Site 2}
       bdEdge (jec_leftRegion Vc) s(x, y) → bdEdge K s(x, y) :=
   owr_revMatch_of_subset_and_noCross K Vc hsub (owr_noCross_of_interior K Vc hKsub)
 
-/-- `OrbitWindingRevMatch` from the exterior hypothesis `hExt`, a site `z0 ∈ K` with odd ray count,
+/-- `OrbitWindingRevMatch` from the exterior hypothesis `hExt`, a site `z0` with odd ray count,
 and lattice paths from every site of `K` to `z0` avoiding the orbit loop. The exterior hypothesis
 `hExt` fails whenever the orbit of `e` contains the leftward dart out of a leftmost site of `K`
 (`owr_exists_not_exteriorHyp`); no boundary dart is shown here to satisfy it. -/
@@ -131,13 +131,13 @@ theorem owr_revMatch_of_winding (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
     (hExt : ∀ z, z ∉ K → ∃ z0 : Site 2, ∃ p : (hypercubicLattice 2).Walk z z0,
       (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support) ∧
       (∀ q ∈ (olb_orbitLoop K hK e he).support, z0 0 ≤ q 0))
-    {z0 : Site 2} (hz0K : z0 ∈ K)
+    {z0 : Site 2}
     (hodd0 : ¬ Even (jec_rayCount z0 (olb_orbitLoop K hK e he)))
     (hInt : ∀ z, z ∈ K → ∃ p : (hypercubicLattice 2).Walk z z0,
       (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support)) :
     OrbitWindingRevMatch K hK e he :=
   ofw_revMatch_of_match K hK e he
-    (pbs_bdEdgeMatch_of_winding K hK e he hExt hz0K hodd0 hInt)
+    (pbs_bdEdgeMatch_of_winding K hK e he hExt hodd0 hInt)
 
 /-- `OrbitWindingRevMatch` from the exterior hypothesis `hExt` and the inclusion of `K` in the
 winding region. The exterior hypothesis `hExt` fails whenever the orbit of `e` contains the leftward
@@ -163,14 +163,14 @@ theorem owr_orbitSeparates_of_winding (K : Set (Site 2)) (hK : K.Finite) (e : Da
     (hExt : ∀ z, z ∉ K → ∃ z0 : Site 2, ∃ p : (hypercubicLattice 2).Walk z z0,
       (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support) ∧
       (∀ q ∈ (olb_orbitLoop K hK e he).support, z0 0 ≤ q 0))
-    {z0 : Site 2} (hz0K : z0 ∈ K)
+    {z0 : Site 2}
     (hodd0 : ¬ Even (jec_rayCount z0 (olb_orbitLoop K hK e he)))
     (hInt : ∀ z, z ∈ K → ∃ p : (hypercubicLattice 2).Walk z z0,
       (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support))
     (hcov : OrbitCoversBoundaryEdges K e) :
     OrbitSeparates K e :=
   osp_orbitSeparates_of_match_cover K hK e he
-    (pbs_bdEdgeMatch_of_winding K hK e he hExt hz0K hodd0 hInt) hcov
+    (pbs_bdEdgeMatch_of_winding K hK e he hExt hodd0 hInt) hcov
 
 end Lattice
 

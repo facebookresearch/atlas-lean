@@ -15,7 +15,7 @@ open MetaMathlibExt Nat
 -- The squarefree case: finitely many solutions with `x - 1` or `x + 1` squarefree.
 example : {p : ℕ × ℕ | p.1 ! + 1 = p.2 ^ 2 ∧
     ((p.2 - 1).IsPowerFree 2 ∨ (p.2 + 1).IsPowerFree 2)}.Finite :=
-  brocardRamanujan_powerFree_finite 2 le_rfl
+  brocardRamanujan_powerFree_finite 2
 
 -- The solution `4! + 1 = 5 ^ 2` lies in the set for `k = 7`, since `x + 1 = 6` is `7`-free.
 example : ((4, 5) : ℕ × ℕ) ∈ {p : ℕ × ℕ | p.1 ! + 1 = p.2 ^ 2 ∧

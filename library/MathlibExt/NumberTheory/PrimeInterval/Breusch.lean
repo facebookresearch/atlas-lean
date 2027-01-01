@@ -211,10 +211,8 @@ lemma overlap (X : ℝ) (hX : (5600 * 4762 / 3 : ℝ) ≤ X) :
 
 -- Main contradiction at level n.
 /-- **Endgame contradiction in Breusch's theorem.** Let $n \ge 4762$ be a natural number. If
-there is no prime $p$ with $1890n < p \le 2100n$ and $n$ satisfies the endgame upper-bound
-inequality, then we have a contradiction. -/
+$n$ satisfies the endgame upper-bound inequality `UpperIneq n`, then we have a contradiction. -/
 lemma main_contra (n : ℕ) (hn : 4762 ≤ n)
-    (_hA : ∀ p : ℕ, p.Prime → 1890 * n < p → p ≤ 2100 * n → False)
     (hupper : UpperIneq n) : False := by
   unfold UpperIneq at hupper
   have hn1 : 1 ≤ n := by omega
@@ -267,7 +265,7 @@ theorem analytic_at_X (X : ℝ) (hX : (5600 * 4762 / 3 : ℝ) ≤ X)
       have hle : (2100 : ℝ) * (n : ℝ) ≤ (9 / 8 : ℝ) * X := by linarith [hnlo]
       linarith [hhiR, hle]
     exact ⟨p, hp, h1, h2⟩
-  exact main_contra n hn0 hA (hU n (by omega) hA)
+  exact main_contra n hn0 (hU n (by omega) hA)
 
 /-- **Breusch's theorem from the upper bound.** For a natural number $n$ write
 $L(n) = \sum_{m \mid 210} \mu(m) \log \binom{2100n/m}{210n/m}$, where $\mu$ is the Möbius function.

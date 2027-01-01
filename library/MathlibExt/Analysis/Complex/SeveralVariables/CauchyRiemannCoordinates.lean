@@ -40,7 +40,7 @@ complex linear, and `differentiableAt_iff_restrictScalars` concludes. Physlib's 
 
 ## References
 
-* [J. Lebl, *Tasty Bits of Several Complex Variables* (§1.1) (not read; unverified)][lebl2026scv]
+* [J. Lebl, *Tasty Bits of Several Complex Variables* (§1.1)][lebl2026scv]
 -/
 
 open Complex
@@ -96,8 +96,8 @@ $\partial f / \partial \bar z_j = \tfrac12 (\partial f / \partial x_j + i\, \par
 y_j)$, $1 \le j \le n$, vanish.
 
 Source: [J. Lebl, *Tasty Bits of Several Complex Variables* (§1.1, the coordinate Wirtinger
-operators and the alternative definition preceding Proposition 1.1.3, p. 15) (not read;
-unverified)][lebl2026scv]. The proof is derived here. -/
+operators and the alternative definition preceding Proposition 1.1.3, p. 15)][lebl2026scv]. The
+proof is derived here. -/
 theorem differentiableOn_iff_contDiffOn_and_barDerivAlong_eq_zero {U : Set (Fin n → ℂ)}
     (hU : IsOpen U) {f : (Fin n → ℂ) → ℂ} :
     DifferentiableOn ℂ f U ↔ ContDiffOn ℝ 1 f U ∧

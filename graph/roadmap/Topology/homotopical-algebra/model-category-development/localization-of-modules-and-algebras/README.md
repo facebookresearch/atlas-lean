@@ -25,14 +25,18 @@ a separate question.
 - [The telescope of suspended coefficient actions](module-telescope.md)
 - [Maps out of the localization telescope](module-universal-property.md)
 - [Algebraic localization of a graded module](graded-module-localization.md)
+- [Existence and uniqueness of the algebraic localization of a graded module](existence-of-graded-module-localizations.md)
 - [Graded homotopy groups of a localized module](graded-homotopy.md)
-- [Relative smash, order and iterated coefficient localization](relative-smash.md)
+- [Coefficient localization as a relative smash product](coefficient-localization-as-a-relative-smash.md)
+- [Coefficient localization is independent of the order of the inverted classes](independence-of-the-order-of-inverted-classes.md)
+- [Iterated coefficient localization](iterated-coefficient-localization.md)
 - [Localization of a product in the derived module category](localized-product.md)
 
 ## Localization at a cell module
 
 - [Equivalences, local objects and localization at a module](module-locality.md)
-- [Local modules and extension across acyclic subcomplex inclusions](local-lifting.md)
+- [Strict extension into an E-local module](strict-extension-into-an-e-local-module.md)
+- [Testing E-locality by acyclic cell inclusions](testing-e-locality-by-acyclic-cell-inclusions.md)
 - [Free associative algebras preserve equivalences detected by a cell module](free-associative.md)
 - [Pushing out an acyclic algebra subcomplex inclusion](cell-pushouts.md)
 - [Localization of a cell associative algebra](cell-algebras.md)
@@ -41,14 +45,19 @@ a separate question.
 
 - [Smashing localization of modules](smashing.md)
 - [Extension to the localized algebra on finite cell modules](finite-cell.md)
-- [Both adjoints of restriction along an algebra unit](scalar-adjoints.md)
+- [Coinduction from the regular algebra bimodule](coinduction-from-the-regular-algebra-bimodule.md)
+- [The derived adjoint triple at an algebra unit](the-derived-adjoint-triple-at-an-algebra-unit.md)
 - [Three descriptions of the category of local modules](local-categories.md)
 - [Detecting smashing by restriction of scalars](smashing-criterion.md)
 - [Wolbert’s comparison for smashing localization](smashing-equivalence.md)
 
 ## The Bousfield interpretation of coefficient inversion
 
-- [The Bousfield localization map for coefficient inversion](homogeneous-bousfield.md)
+For $E=R[X^{-1}]$, the first two statements give the two conditions for
+$M\to E\wedge_R^{\mathbf L}M$ to be the Bousfield localization of $M$ at $E$.
+
+- [The coefficient inversion map is an equivalence after smashing](coefficient-inversion-equivalence.md)
+- [Locality of the target of coefficient inversion](coefficient-inversion-local-target.md)
 - [Realizing coefficient localization as a cell algebra unit](cell-unit.md)
 
 ## Further scope

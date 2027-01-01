@@ -34,24 +34,37 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Cohomological dimension of a profinite group](cohomological-dimension.md), for $\operatorname{scd} G$ and
-  $\operatorname{cd}_P G$
-- [Cup products for profinite groups](discrete-coefficients/cup-products.md), for the duality pairings
-- [Corestriction for open subgroups](discrete-coefficients/change-of-group/corestriction.md),
-  for the corestrictions in $D_i(A)$
-- [Tate cohomology of profinite groups](discrete-coefficients/tate-cohomology-of-profinite-groups.md), for the
-  duality of class formations
-- [Level-compact modules](discrete-coefficients/level-compact-modules.md), for the formation modules of (3.1.11)
+- [Cohomology of a profinite group with discrete coefficients](discrete-coefficients/cohomology-with-discrete-coefficients.md)
+- [Cohomological dimension of a profinite group](cohomological-dimension.md)
+- [Strict cohomological dimension](strict-cohomological-dimension.md)
+- [Cohomological $p$-dimension](cohomological-pdimension.md)
+- [Strict cohomological $p$-dimension](strict-cohomological-pdimension.md)
+- [The group of continuous circle-valued characters](../../../../Topology/topological-groups/pontryagin-dual-groups/the-group-of-continuous-circle-valued-characters.md)
+- [Corestriction for open subgroups](discrete-coefficients/change-of-group/corestriction.md)
+- [The action of the quotient on the cohomology of a normal subgroup](discrete-coefficients/change-of-group/action-of-the-quotient-on-the-cohomology-of-a-normal-subgroup.md)
+- [Cup products for profinite groups](discrete-coefficients/cup-products.md)
+- [Subgroup invariants](subgroup-invariants.md)
+- [Tate cohomology groups of a finite group](../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md)
+- [Cup products in Tate cohomology](../../cup-products/cup-products-in-tate-cohomology.md)
+- [Tate cohomology of profinite groups](discrete-coefficients/tate-cohomology-of-profinite-groups.md)
+- [Level-compact modules](discrete-coefficients/level-compact-modules.md)
 
 ## Proof depends on
 
-- [Restriction, corestriction, inflation and Tate's theorem in group cohomology](../../restriction-corestriction-inflation-and-tate-s-theorem.md),
-  for the finite-group results, Tate's theorem among them, from which the profinite statements pass to the limit
+- [Transitivity of inflation, restriction and corestriction](discrete-coefficients/change-of-group/transitivity-of-inflation-restriction-and-corestriction.md)
+- [Conjugation commutes with inflation, restriction and corestriction](discrete-coefficients/change-of-group/conjugation-commutes-with-inflation-restriction-and-corestriction.md)
+- [Positive-degree continuous cohomology of a profinite group with discrete coefficients is torsion](exists-nsmul-eq-zero-of-discrete-topolog.md)
+- [Cohomology commutes with direct limits](discrete-coefficients/cohomology-commutes-with-direct-limits.md)
+- [The long exact cohomology sequence](discrete-coefficients/long-exact-cohomology-sequence.md)
+- [Functoriality and the connecting homomorphisms](discrete-coefficients/change-of-group/functoriality-and-connecting-homomorphisms.md)
+- [Restriction, corestriction, inflation and Tate's theorem in group cohomology](../../restriction-corestriction-inflation-and-tate-s-theorem.md)
 - [Shapiro's lemma for profinite groups](discrete-coefficients/shapiro-s-lemma.md), used in the proofs of (3.4.1)
   and (3.4.6)
 - [Properties of cohomological dimension](properties-of-cohomological-dimension.md), for (3.3.4) and (3.3.5) in
   these proofs; the proof of (3.4.1) also uses Proposition (3.3.11), as Neukirch–Schmidt–Wingberg cite it there,
   which an expansion of this node states
+- [The long exact Tate cohomology sequence of level-compact modules](discrete-coefficients/long-exact-tate-cohomology-sequence-of-level-compact-modules.md)
+- [Pontryagin duality and the self-duality of local fields](../../../../Analysis/harmonic-analysis/pontryagin-duality-and-self-duality-of-local-fields.md)
 
 ## Sources
 

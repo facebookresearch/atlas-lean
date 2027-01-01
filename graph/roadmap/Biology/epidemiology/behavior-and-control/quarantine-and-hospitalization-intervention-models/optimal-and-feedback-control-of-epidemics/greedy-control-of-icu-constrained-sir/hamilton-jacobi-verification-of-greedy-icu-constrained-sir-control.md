@@ -6,7 +6,7 @@ $$
 \dot s = -\beta(1-a)\,s\,i, \qquad \dot i = \big(\beta(1-a)s - \gamma\big)\,i,
 $$
 
-with $0 < \gamma < \beta(1-\bar a)$ and $(s_0, i_0)$ in the triangle $\{s, i \ge 0,\ s + i \le 1\}$. An ICU capacity imposes the state constraint $i(t) \le i^*$. The **green zone** $\mathcal{G} = \{s_0 \le \phi(i_0)\}$ is the set of states that respect the constraint with no intervention, and the **yellow zone** $\mathcal{Y} = \{s_0 \le \psi(i_0)\}$ the set that can be kept below $i^*$ by some admissible control; here $x = \phi(i) \ge \gamma/\beta$ solves $-x + \frac{\gamma}{\beta}\log x = i - i^* + \frac{\gamma}{\beta}\log\frac{\gamma}{\beta} - \frac{\gamma}{\beta}$, and $\psi$ is defined the same way with $\gamma/\beta$ replaced by $\gamma/(\beta(1-\bar a))$.
+with $0 < \gamma < \beta(1-\bar a)$ and $(s_0, i_0)$ in the positive-coordinate triangle $\mathbb{T}_+ = \{s > 0,\ i > 0,\ s + i \le 1\}$. An ICU capacity imposes the state constraint $i(t) \le i^*$. Within $\mathbb{T}_+$, the **green zone** $\mathcal{G} = \{(s_0, i_0) \in \mathbb{T}_+ : i_0 \le i^*,\ s_0 \le \phi(i_0)\}$ is the set of states that respect the constraint with no intervention, and the **yellow zone** $\mathcal{Y} = \{(s_0, i_0) \in \mathbb{T}_+ : i_0 \le i^*,\ s_0 \le \psi(i_0)\}$ the set that can be kept at or below $i^*$ by some admissible control; here $x = \phi(i) \ge \gamma/\beta$ solves $-x + \frac{\gamma}{\beta}\log x = i - i^* + \frac{\gamma}{\beta}\log\frac{\gamma}{\beta} - \frac{\gamma}{\beta}$, and $\psi$ is defined the same way with $\gamma/\beta$ replaced by $\gamma/(\beta(1-\bar a))$.
 
 **Control problem.** For $(s_0, i_0) \in \mathcal{Y}$ minimize, over controls keeping $i \le i^*$,
 
@@ -22,7 +22,7 @@ $$
 
 It does nothing until the state is about to leave $\mathcal{Y}$, then applies $\bar a$ along $s = \psi(i)$ and, once $i = i^*$, the minimal control $1 - \gamma/(\beta s)$ that holds $i$ at capacity.
 
-**Theorem.** The cost $W = J(\cdot, \cdot, a^*)$ of the greedy policy is explicit: $W = 0$ on $\mathcal{G}$; for states whose uncontrolled trajectory first hits the capacity line at $(s_1, i^*)$,
+**Theorem.** On the positive-coordinate yellow zone $\mathcal{Y} \subset \mathbb{T}_+$, the cost $W = J(\cdot, \cdot, a^*)$ of the greedy policy is explicit: $W = 0$ on $\mathcal{G}$; for states whose uncontrolled trajectory first hits the capacity line at $(s_1, i^*)$,
 
 $$
 W(s_0, i_0) = \frac{1}{\gamma i^*}\int_{\gamma/\beta}^{s_1} l_1\Big(u, i^*, 1 - \frac{\gamma}{\beta u}\Big)\,du, \qquad s_1 - s_0 - i_0 + i^* - \frac{\gamma}{\beta}\log\frac{s_1}{s_0} = 0,
@@ -34,7 +34,7 @@ $$
 W(s_0, i_0) = \frac{1}{\beta(1-\bar a)}\int_{c}^{s_2} \frac{l_1\big(s,\ \theta^* - s + c\log s,\ \bar a\big)}{s\,\big(\theta^* - s + c\log s\big)}\,ds + W(c, i^*), \qquad c = \frac{\gamma}{\beta(1-\bar a)}, \quad \theta^* = i^* + c - c\log c,
 $$
 
-where $\log s_2 = \frac{\beta(1-\bar a)}{\gamma\bar a}\big(s_0 + i_0 - \frac{\gamma}{\beta}\log s_0 - \theta^*\big)$, $\theta^* - s + c\log s = \psi^{-1}(s)$ is the value of $i$ on that boundary, and $W(c, i^*) = \frac{1}{\gamma i^*}\int_{\gamma/\beta}^{c} l_1\big(u, i^*, 1 - \frac{\gamma}{\beta u}\big)\,du$ is the previous formula with $s_1 = c$. (The source's Lemma 1 prints $l_1$ in case 3 with two arguments; its proof evaluates it at the control $\bar a$, as here.) If $l_1$ is continuous, $W$ is continuous and differentiable almost everywhere on $\mathcal{Y}$. Put $\tilde l_1(s, i, a) = l_1(s,i,a)/(\gamma i a)$. If the cost per unit of control at the point where the greedy policy acts (on the capacity line, or on the boundary $s = \psi(i)$) is at most $\min_{a \in (0, \bar a]} \tilde l_1(s_0, i_0, a)$, then $W$ satisfies the Hamilton–Jacobi equation
+where $\log s_2 = \frac{\beta(1-\bar a)}{\gamma\bar a}\big(s_0 + i_0 - \frac{\gamma}{\beta}\log s_0 - \theta^*\big)$, $\theta^* - s + c\log s = \psi^{-1}(s)$ is the value of $i$ on that boundary, and $W(c, i^*) = \frac{1}{\gamma i^*}\int_{\gamma/\beta}^{c} l_1\big(u, i^*, 1 - \frac{\gamma}{\beta u}\big)\,du$ is the previous formula with $s_1 = c$. (The source's Lemma 1 prints $l_1$ in case 3 with two arguments; its proof evaluates it at the control $\bar a$, as here.) If $l_1$ is continuous, $W$ is continuous and differentiable almost everywhere on $\mathcal{Y}$. For $(s, i) \in (0, \infty)^2$ and $a \in (0, \bar a]$, put $\tilde l_1(s, i, a) = l_1(s,i,a)/(\gamma i a)$. If the cost per unit of control at the point where the greedy policy acts (on the capacity line, or on the boundary $s = \psi(i)$) is at most $\min_{a \in (0, \bar a]} \tilde l_1(s_0, i_0, a)$, then $W$ satisfies the Hamilton–Jacobi equation
 
 $$
 \sup_{a \in [0, \bar a]}\Big\{\partial_s W\,\beta(1-a)s i - \partial_i W\,\big(\beta(1-a)s - \gamma\big)i - l_1(s,i,a)\,\mathbf{1}_{s \ge \phi(i)}\Big\} = 0

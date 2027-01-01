@@ -21,7 +21,7 @@ None.
 
 ## Expansion
 
-A mathematical treatment needs a source-backed constitutive model of yield-stress fluids with fitted parameters, flow of such a fluid through a needle or catheter (pressure drop versus flow rate, plug flow), and a micromechanical model of platelet reinforcement depending on aspect ratio and dispersion.
+A mathematical treatment needs a source-backed constitutive model of yield-stress fluids with fitted parameters, flow of such a fluid through a needle or catheter (pressure drop versus flow rate, plug flow; for the Bingham law see the [flow rate of a Bingham fluid in a circular tube](../../../../Physics/fluid-mechanics/laminar-flow-ports/bingham-tube-flow-rate.md)), and a micromechanical model of platelet reinforcement depending on aspect ratio and dispersion.
 
 ## Sources
 

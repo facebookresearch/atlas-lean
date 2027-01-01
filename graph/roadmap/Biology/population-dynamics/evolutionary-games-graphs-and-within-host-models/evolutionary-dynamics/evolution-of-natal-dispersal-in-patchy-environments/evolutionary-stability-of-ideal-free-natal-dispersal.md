@@ -1,35 +1,51 @@
 # Evolutionary stability of ideal free natal dispersal
 
-**Competition model.** Two ecologically identical species with densities $u_i, v_i$ differ only in their natal dispersal matrices $(d_{ij})$ and $(D_{ij})$:
+The matrix criterion and continuous-time stability results below are stated in Lean without proof.
+
+Let $I$ be a finite set of patches, possibly empty. For a nonnegative matrix indexed by $I$, irreducibility means that the directed graph of its positive entries has a path of positive length between every ordered pair of vertices, including a vertex and itself.
+
+**Key inequality.** A nonnegative real matrix $A=(a_{ij})_{i,j\in I}$ is line-sum-symmetric (each row sum equals the corresponding column sum) if and only if
 
 $$
-\Delta u_i = s_i(u_i + v_i) \sum_j d_{ij} f_j(u_j + v_j) u_j - m_i(u_i + v_i) u_i, \qquad \Delta v_i = s_i(u_i + v_i) \sum_j D_{ij} f_j(u_j + v_j) v_j - m_i(u_i + v_i) v_i,
+\sum_{i,j} a_{ij} \frac{x_i}{x_j} \ge \sum_{i,j} a_{ij} \quad \text{for every } x\in\mathbb R^I\text{ with all }x_i>0.
 $$
 
-under the assumptions of [Source–sink dichotomy for natal dispersal models](source-sink-dichotomy-for-natal-dispersal-models.md). When all patches are sources ($g_i(0) > 1$) with carrying capacities $u_i^*$, $(d_{ij})$ is an *ideal free dispersal strategy* if $\sum_j d_{ij} f_j(u_j^*) u_j^* = f_i(u_i^*) u_i^*$ for all $i$.
+For irreducible line-sum-symmetric $A$, equality holds for such an $x$ if and only if $x_i=x_j$ for all $i,j$.
 
-**Key inequality.** A nonnegative $n \times n$ matrix $A$ is line-sum-symmetric (each row sum equals the corresponding column sum) iff
+**Continuous-time competition model.** Two populations with densities $u_i,v_i$ differ only in their natal dispersal matrices $d,D$. Put $z_i=u_i+v_i$. Their equations are
 
 $$
-\sum_{i,j} a_{ij} \frac{x_i}{x_j} \ge \sum_{i,j} a_{ij} \quad \text{for all } x_1, \dots, x_n > 0,
+\begin{aligned}
+\dot u_i &= s_i(z_i)\sum_j d_{ij}f_j(z_j)u_j-m_i(z_i)u_i,\\
+\dot v_i &= s_i(z_i)\sum_j D_{ij}f_j(z_j)v_j-m_i(z_i)v_i.
+\end{aligned}
 $$
 
-and for irreducible line-sum-symmetric $A$ equality holds iff all $x_i$ coincide.
+Use the density assumptions of the [source–sink model](source-sink-dichotomy-for-natal-dispersal-models.md):
 
-**Theorem.** Items 1 and 2 assume (A1)–(A4), that $(D_{ij})$ satisfies (A1), and that $g_i(0) > 1$ for all $i$.
+- (A1) A dispersal matrix is nonnegative and irreducible, with each column summing to one.
+- (A2) The functions $s_i,f_i,m_i:\mathbb R\to\mathbb R$ are continuous and positive on $[0,\infty)$. There $s_i,f_i$ are nonincreasing and $m_i$ is nondecreasing.
+- (A3) The map $x\mapsto xf_i(x)$ is strictly increasing on $[0,\infty)$.
+- (A4) The fitness $g_i=s_if_i/m_i$ is strictly decreasing on $[0,\infty)$ and tends to a limit below one at infinity.
 
-1. If $(d_{ij})$ is ideal free and $(D_{ij})$ is not, then $(u^*, 0)$ is globally asymptotically stable among nonnegative, not identically zero initial data: the ideal free strategy excludes every other strategy, and cannot be invaded.
-2. If both are ideal free, the nonnegative equilibria are $(0,0)$ and the segment $\{(\alpha u^*, (1-\alpha) u^*) : 0 \le \alpha \le 1\}$; if $f_i$, $s_i$, $m_i$ are continuously differentiable with $f_i'(x) + s_i'(x) - m_i'(x) < 0$ for all $x \ge 0$ and $1 \le i \le n$ and, for the discrete-time model, also $\frac{\partial}{\partial x}\big(s_i(x+y)\,d_{ii}\,f_i(x+y)\,x + (1 - m_i(x+y))\,x\big) > 0$ for all $x, y \ge 0$ and $1 \le i \le n$, the set $E$ of these equilibria other than $(0,0)$, i.e. this segment, is an attractor, and every solution starting in its basin of attraction converges to a single point of $E$.
-3. *(Sinks.)* Assume instead (A2)–(A4), that $(D_{ij})$ satisfies (A1), and that for some $k < n$, $g_i(0) > 1$ if and only if $1 \le i \le k$, and $g_i(0) < 1$ for some $i > k$. Let $u_i^* > 0$ be the unique solution of $g_i(u_i^*) = 1$ for $i \le k$ and $u_i^* = 0$ for $i > k$. A sedentary resident (no dispersal, $\Delta u_i = s_i f_i u_i - m_i u_i$ with total density as argument) competing against any species with dispersal matrix $(D_{ij})$ satisfying (A1) wins: $(u^*, 0)$ is globally asymptotically stable among positive initial data, because irreducible dispersal necessarily loses offspring to sinks. The corresponding statement for an ideal free resident is stated as a conjecture.
+A strategy $d$ is ideal free at $u^*$ if $\sum_j d_{ij} f_j(u_j^*)u_j^*=f_i(u_i^*)u_i^*$ for every $i$.
 
-## Depends on
+Write $X=\mathbb R^I\times\mathbb R^I$ and $C=\{w\in X:w\ge 0\}$, with componentwise order. Consider all trajectories $w=(u,v):\mathbb R\to X$ that stay in $C$ for $t\ge 0$ and satisfy the equations at every $t\ge 0$, with a two-sided derivative even at zero. Global asymptotic stability of $a$ among specified initial data means that every such trajectory from those data tends to $a$ as $t\to\infty$, and for each $\varepsilon>0$ there is $\delta>0$ such that every such trajectory starting within $\delta$ of $a$ stays within $\varepsilon$ of $a$ for all $t\ge 0$, in the maximum norm.
 
-- [Source–sink dichotomy for natal dispersal models](source-sink-dichotomy-for-natal-dispersal-models.md)
+**Stability statements.** Assume (A2)–(A4) and that $D$ satisfies (A1). For items 1 and 2, assume also that $d$ satisfies (A1) and that every patch is a source: $g_i(0)>1$. Take any $u^*$ with $u_i^*>0$ and $g_i(u_i^*)=1$ for every $i$.
 
-## Expansion
+1. If $d$ is ideal free at $u^*$ and $D$ is not, then $(u^*,0)$ is globally asymptotically stable among initial data in $C$ with $u(0)\ne 0$.
+2. If both strategies are ideal free at $u^*$, the zeros of the right-hand side in $C$ are $(0,0)$ and the segment $E=\{(\alpha u^*,(1-\alpha)u^*):0\le\alpha\le 1\}$. Suppose further that $f_i,s_i,m_i$ are continuously differentiable on $[0,\infty)$ and $f_i'(x)+s_i'(x)-m_i'(x)<0$ for every $i$ and $x\ge 0$, using right derivatives at zero. Then $E$ is an attractor and each trajectory in its basin converges to a single point of $E$, in the precise sense below.
+3. Instead, let the resident be sedentary ($d$ is the identity) and suppose $g_i(0)<1$ for at least one patch. Take any $u^*$ with $u_i^*>0$ and $g_i(u_i^*)=1$ wherever $g_i(0)>1$, and $u_i^*=0$ elsewhere. Then $(u^*,0)$ is globally asymptotically stable among initial data with $u_i(0)>0$ and $v_i(0)>0$ for every $i$.
 
-At $(u^*, 0)$ a rare invader has growth rate zero: $(u^*, 0)$ is only neutrally stable, so linearization does not decide its stability. The proof applies the line-sum-symmetric inequality to the offspring-flow matrix $(d_{ij} f_j(u_j^*) u_j^*)$ of the ideal free resident twice: to show that the two-species system has no positive (coexistence) equilibrium (Lemma 5.1), and that the semi-trivial equilibrium $(0, v^*)$ of the invader alone is unstable whenever it exists (Lemma 5.2). With $(0,0)$, $(u^*,0)$ and $(0,v^*)$ the only nonnegative equilibria, the theory of strongly monotone (competitive) dynamical systems, available through the structure ensured by (A3), forces convergence to $(u^*, 0)$. Because dispersal and demography enter multiplicatively (dispersal acts on newborns), these results require new methods compared with models of lifelong (breeding) dispersal, where they enter additively.
+For the attraction and convergence assertions in item 2, take any map $\Phi:\mathbb R\times X\to X$ such that, for every $p\in C$, $\Phi(0,p)=p$ and $t\mapsto\Phi(t,p)$ is a trajectory as above. For $B\subseteq C$ write
+
+$$
+\omega_\Phi(B)=\bigcap_{T\ge 0}\overline{\{\Phi(t,p):t\ge T,\ p\in B\}}.
+$$
+
+For every such $\Phi$ there is a compact $K\subseteq C$ containing a relative neighborhood of each point of $E$ in $C$ with $\omega_\Phi(K)=E$. For every $p\in C$ with $\omega_\Phi(\{p\})\subseteq E$, there is a $q\in E$ such that $\omega_\Phi(\{p\})=\{q\}$ and $\Phi(t,p)\to q$ as $t\to\infty$.
 
 ## Sources
 
-- R. S. Cantrell, C. Cosner, Y. Lou, S. J. Schreiber, "Evolution of natal dispersal in spatially heterogenous environments", arXiv:1608.08314 (2016): Definition 3.1 (ideal free dispersal strategy), Theorem 2 (line-sum-symmetric matrices), Theorems 3 and 4 (evolutionary stability and neutrality of ideal free strategies), Section 3.2 (Theorem 5 and Conjecture 1, sedentary residents in source–sink landscapes). <https://doi.org/10.48550/arXiv.1608.08314> Published version: Mathematical biosciences 283 (2017): 136-144, <https://doi.org/10.1016/j.mbs.2016.11.003>.
+- R. S. Cantrell, C. Cosner, Y. Lou, S. J. Schreiber, "Evolution of natal dispersal in spatially heterogenous environments", arXiv:1608.08314 (2016): Definition 3.1 (ideal free dispersal strategy), Theorem 2 (line-sum-symmetric matrices), Theorems 3 and 4 (evolutionary stability and neutrality of ideal free strategies), Section 3.2 (Theorem 5 and Conjecture 1, sedentary residents in source–sink landscapes) (not read; unverified). <https://doi.org/10.48550/arXiv.1608.08314> Published version: Mathematical biosciences 283 (2017): 136-144 (not read; unverified), <https://doi.org/10.1016/j.mbs.2016.11.003>.

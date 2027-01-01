@@ -20,9 +20,6 @@ is [Pitman's merger rate](merger-rate.md) $\lambda_{b, k_1}$; the consistency re
 ## Depends on
 
 - [Pitman's merger rate](merger-rate.md)
-
-## Related topics
-
 - [Pitman's consistency relation](merger-rate-consistent.md)
 
 ## Sources

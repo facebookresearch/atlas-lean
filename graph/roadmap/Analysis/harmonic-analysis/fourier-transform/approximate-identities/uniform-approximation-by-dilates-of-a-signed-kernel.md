@@ -20,10 +20,8 @@ The supremum is over all spatial points for this uniformly continuous representa
 ## Proof depends on
 
 - [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
-
-## Expansion
-
-Attach the near-ball estimate from uniform continuity and the vanishing absolute tail of the dilates for the endpoint statement following Kinnunen’s Theorem 3.18, p. 70.
+- [Haar integral under scalar dilation](../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/smooth-multiple-and-cone-point-asymptotics/cone-point-asymptotics/haar-integral-under-scalar-dilation.md): $\int_{\mathbb R^n}K_\varepsilon(y)f(x-y)\,dy=\int_{\mathbb R^n}K(z)f(x-\varepsilon z)\,dz$ for Lebesgue measure.
+- [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): $\int_{|z|>R}|K(z)|\,dz\to0$ as $R\to\infty$.
 
 ## Sources
 

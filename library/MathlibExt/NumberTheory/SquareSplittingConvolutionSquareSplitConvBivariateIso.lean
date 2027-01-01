@@ -37,34 +37,12 @@ squarefree part.
 
 namespace MetaMathlibExt
 
-namespace squareSplitConv_bivariate_iso
-
--- The squarefree and square-root parts of `u * v ^ 2` are `u` and `v`.
-private theorem squareSplit_coords {u v : ℕ} (hu : Squarefree u) (hv : v ≠ 0) :
-    squareSplitU (u * v ^ 2) = u ∧ squareSplitV (u * v ^ 2) = v := by
-  have hn : u * v ^ 2 ≠ 0 := mul_ne_zero hu.ne_zero (pow_ne_zero 2 hv)
-  have hroot : Nat.floorRoot 2 (u * v ^ 2) = v := by
-    apply Nat.eq_of_factorization_eq (Nat.floorRoot_ne_zero.mpr ⟨by decide, hn⟩) hv
-    intro p
-    rw [Nat.factorization_floorRoot, Finsupp.floorDiv_apply, Nat.factorization_mul hu.ne_zero
-      (pow_ne_zero 2 hv), Nat.factorization_pow]
-    change (u.factorization p + 2 * v.factorization p) / 2 = v.factorization p
-    have := hu.natFactorization_le_one p
-    omega
-  have hV : squareSplitV (u * v ^ 2) = v := by
-    simpa [Nat.floorRoot, hn, squareSplitV] using hroot
-  have huv := squareSplitU_mul_squareSplitV_sq hn
-  rw [hV] at huv
-  exact ⟨Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero (pow_ne_zero 2 hv)) huv, hV⟩
-
-end squareSplitConv_bivariate_iso
-
-open squareSplitConv_bivariate_iso
-
 /-- **Square-splitting convolution as a bivariate Dirichlet convolution.** Let $\star$ be the
 square-splitting convolution. For all complex arithmetic functions $f$ and $g$, every squarefree
 natural number $u$ and every natural number $v \ge 1$,
+
 $$(f \star g)(u v^2) = \sum_{u_1 \mid u} \sum_{v_1 \mid v} f(u_1 v_1^2)\, g((u/u_1)(v/v_1)^2).$$
+
 Moreover, for every function $F : \mathbb{N} \times \mathbb{N} \to \mathbb{C}$ there is exactly
 one complex arithmetic function $f$ with $f(u v^2) = F(u, v)$ for every squarefree $u$ and every
 $v \ge 1$.
@@ -85,15 +63,15 @@ public theorem squareSplitConv_bivariate_iso :
     ∀ F : ℕ → ℕ → ℂ, ∃! f : ArithmeticFunction ℂ,
       ∀ u v, Squarefree u → 0 < v → f (u * v ^ 2) = F u v := by
   refine ⟨fun f g u v hu hv => ?_, fun F => ?_⟩
-  · obtain ⟨hU, hV⟩ := squareSplit_coords hu hv.ne'
+  · obtain ⟨hU, hV⟩ := squareSplit_coords_of_squarefree hu hv.ne'
     have hinj : Set.InjOn (fun x : ℕ × ℕ => x.1 * x.2 ^ 2) ↑(u.divisors ×ˢ v.divisors) := by
       rintro ⟨a, b⟩ hab ⟨c, d⟩ hcd h
       obtain ⟨ha, hb⟩ := Finset.mem_product.mp hab
       obtain ⟨hc, hd⟩ := Finset.mem_product.mp hcd
-      have h₁ := squareSplit_coords (hu.squarefree_of_dvd (Nat.dvd_of_mem_divisors ha))
-        (Nat.pos_of_mem_divisors hb).ne'
-      have h₂ := squareSplit_coords (hu.squarefree_of_dvd (Nat.dvd_of_mem_divisors hc))
-        (Nat.pos_of_mem_divisors hd).ne'
+      have h₁ := squareSplit_coords_of_squarefree
+        (hu.squarefree_of_dvd (Nat.dvd_of_mem_divisors ha)) (Nat.pos_of_mem_divisors hb).ne'
+      have h₂ := squareSplit_coords_of_squarefree
+        (hu.squarefree_of_dvd (Nat.dvd_of_mem_divisors hc)) (Nat.pos_of_mem_divisors hd).ne'
       change a * b ^ 2 = c * d ^ 2 at h
       rw [h] at h₁
       exact Prod.ext (h₁.1.symm.trans h₂.1) (h₁.2.symm.trans h₂.2)
@@ -105,7 +83,7 @@ public theorem squareSplitConv_bivariate_iso :
       (pow_dvd_pow_of_dvd hb' 2)]
   · refine ⟨⟨fun n => if n = 0 then 0 else F (squareSplitU n) (squareSplitV n), by simp⟩,
       fun u v hu hv => ?_, fun f hf => ?_⟩
-    · obtain ⟨hU, hV⟩ := squareSplit_coords hu hv.ne'
+    · obtain ⟨hU, hV⟩ := squareSplit_coords_of_squarefree hu hv.ne'
       have hn : u * v ^ 2 ≠ 0 := mul_ne_zero hu.ne_zero (pow_ne_zero 2 hv.ne')
       change (if u * v ^ 2 = 0 then 0 else F (squareSplitU (u * v ^ 2))
         (squareSplitV (u * v ^ 2))) = F u v
@@ -114,7 +92,7 @@ public theorem squareSplitConv_bivariate_iso :
       rcases eq_or_ne n 0 with rfl | hn
       · simp
       obtain ⟨a, b, -, hb, rfl, ha⟩ := Nat.sq_mul_squarefree_of_pos (Nat.pos_of_ne_zero hn)
-      obtain ⟨hU, hV⟩ := squareSplit_coords ha hb.ne'
+      obtain ⟨hU, hV⟩ := squareSplit_coords_of_squarefree ha hb.ne'
       have hn : a * b ^ 2 ≠ 0 := mul_ne_zero ha.ne_zero (pow_ne_zero 2 hb.ne')
       rw [mul_comm, hf a b ha hb]
       change F a b = if a * b ^ 2 = 0 then 0 else F (squareSplitU (a * b ^ 2))

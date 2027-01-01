@@ -9,3 +9,5 @@ The construction allows any finite chain of steps, including a chain of length z
 ## Statements
 
 - [Definition of reflexive transitive closure (`Relation.ReflTransGen`)](definition-of-reflexive-transitive-closure.md).
+- [Monotonicity of reflexive transitive closure](monotonicity-of-reflexive-transitive-closure.md).
+- [Reflexive transitive closure of a preorder](reflexive-transitive-closure-of-a-preorder.md).

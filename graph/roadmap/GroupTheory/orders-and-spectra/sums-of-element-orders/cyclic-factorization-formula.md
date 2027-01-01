@@ -1,6 +1,6 @@
 # Prime-factorization formula for a cyclic order sum
 
-Let $n=\prod_{i=1}^r p_i^{a_i}$, where the $p_i$ are distinct primes and each $a_i\geq 1$. Then
+Let $n=\prod_{i=1}^r p_i^{a_i}$, where the $p_i$ are distinct primes and the $a_i$ are positive integers. Then
 
 $$
 \psi(C_n)=\prod_{i=1}^r\frac{p_i^{2a_i+1}+1}{p_i+1}.

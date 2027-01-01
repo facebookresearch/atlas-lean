@@ -72,6 +72,6 @@ example : IsStrategy ![1, 1, 1 / 2, 0] ∧
 
 example : (0 : ℝ) = 0 ∧ (![1, 1, 0, 0] : Fin 4 → ℝ) = ![1, 1, 0, 0] :=
   own_score_singular (R := 3) (S := 0) (T := 5) (P := 1)
-    (by norm_num) (by norm_num) (by norm_num) concrete_columns.1 singular_representation
+    (by norm_num) (by norm_num) concrete_columns.1 singular_representation
 
 end DomainsTest.Biology.Ecology.ZeroDeterminantStrategyOwnScoreSingular

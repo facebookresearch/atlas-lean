@@ -17,11 +17,7 @@ For a function ($r=0$), the sum is empty and the derivative is the ordinary diff
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Construct the induced connection on covariant tensor powers, starting with the dual connection. Identify its components under changes of coordinates, including the scalar case.
+- [The connection on covariant tensors determined by evaluation](connection-on-covariant-tensors-by-evaluation.md), for the dual connection and the change of all lower indices, including the direction of differentiation.
 
 ## Sources
 

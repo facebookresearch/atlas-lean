@@ -4,17 +4,23 @@ Let $d \ge 1$ be an integer and $N = \mathbb{Z} \oplus \mathbb{Z} i \oplus \math
 
 ## Depends on
 
-None.
+- [Quaternion conjugation in coordinates](../../../Algebra/associative-algebras/splitting-of-quaternion-algebras/conjugation-in-coordinates.md): the integer lattice has parameters $(-1,0,-1)$ in this presentation.
+- [Positive definite matrix](../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def.md): test the Gram matrix in the two copies of the coordinate basis.
+- [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 
 ## Proof depends on
 
-- [Lagrange's four-square theorem](../../../NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares/lagrange-four-square-theorem.md)
+- [Lagrange's four-square theorem](../../../NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares/lagrange-four-square-theorem.md): represent $d-1$, allowing all four entries to vanish when $d=1$.
+- [Hermitian forms on two copies of the integer quaternions](hermitian-forms-on-two-copies-of-the-integer-quaternions.md): use diagonal entries $1,d$ and the quaternion with those four coordinates.
+- [Determinant of the real part of a quaternionic form](determinant-of-the-real-part-of-a-quaternionic-form.md): compute the determinant of the resulting integral pairing.
+- [Real part of a Hamilton quaternion product](../../../Algebra/associative-algebras/splitting-of-quaternion-algebras/real-part-of-a-hamilton-quaternion-product.md): complete the square in the first quaternion variable to test positivity.
+- [A quaternion times its conjugate has no imaginary component](../../../Algebra/associative-algebras/splitting-of-quaternion-algebras/product-with-conjugate-is-scalar.md): evaluate the squared length after left multiplication by the chosen quaternion.
 
 ## Expansion
 
-- Define the quaternion conjugation $b \mapsto \bar b$ on $N$ (used without definition in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, 1.6, p. 207).
-- Define the Hermitian forms on $N \oplus N$ over the quaternions (used without definition in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, 1.6, p. 207).
-- Prove that for integers $a, c > 0$ and a quaternion $b$ with integer coefficients, the real part $B$ of the Hermitian form on $N \oplus N$ with matrix $\begin{pmatrix} a & b \\ \bar b & c \end{pmatrix}$ satisfies $\det B = (ac - b \bar b)^4$ (stated without proof in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, 1.6, p. 207).
+Verify the construction with diagonal entries $1,d$ against the cited argument,
+including divisibility of every pairing on the second copy, not just of the
+diagonal values.
 
 ## Sources
 

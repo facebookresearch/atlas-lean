@@ -34,7 +34,8 @@ to each series coefficient. There is no torsion restriction on $A$ or $B$.
 ## Proof depends on
 
 - [The Euler-product map on big Witt vectors](euler-product-map.md), for recovering the factors in order of degree
-- [Big Witt ghost coordinates from the logarithmic derivative](ghost-log-derivative.md), for comparing the two operations
+- [Unique factorization into inverse Witt factors](unique-witt-factorization.md), for bijectivity
+- [Big Witt ghost coordinates from the logarithmic derivative](ghost-log-derivative.md) and [the logarithmic derivative of a product](formal-log-derivative-product-rule.md), for comparing the two operations
 - [Torsion-free abelian group](../../../../../GroupTheory/abelian-groups/direct-sum-cancellation-for-torsion-free-abelian/is-torsion-free-add-group.md)
 - [First partial derivatives and the constant coefficient determine a series](../../../../formal-power-series/partial-derivatives-of-multivariate-power-series/formal-partial-derivative/uniqueness-from-first-partials.md), for the quotient of two series over a torsion-free ring
 - [Multivariate polynomials over a commutative semiring](../../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), for specializing universal coordinates over the integers

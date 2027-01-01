@@ -176,19 +176,22 @@ private theorem coordinates_integral (R : Type) [CommRing R] (r : R) (n : ℕ)
   ext i
   simp [Module.Basis.equivFun_apply, Module.Basis.baseChange_repr_tmul, Algebra.smul_def]
 private noncomputable def baseRestriction (R : Type) [CommRing R] (r : R) (n : ℕ)
-    (L : Lattice R r n) (g : GL (Fin n) R) (hL : L.module = standard R r n) :
+    (L : Lattice R r n) (g : GL (Fin n) R) (hL : L.module.map
+      ((integralEquiv R r n g).toLinearMap.restrictScalars R) = L.module) :
     L.module ≃ₗ[R] L.module :=
   ((integralEquiv R r n g).restrictScalars R).submoduleMap L.module |>.trans
-    (LinearEquiv.ofEq _ _ (by rw [hL]; exact standard_map_integral_eq R r n g))
+    (LinearEquiv.ofEq _ _ hL)
 private noncomputable def coordinateMatrix (R : Type) [CommRing R] (r : R) (n : ℕ)
     (L : Lattice R r n) (b : Module.Basis (Fin n) R L.module)
-    (g : GL (Fin n) R) (hL : L.module = standard R r n) : GL (Fin n) R :=
+    (g : GL (Fin n) R) (hL : L.module.map
+      ((integralEquiv R r n g).toLinearMap.restrictScalars R) = L.module) : GL (Fin n) R :=
   Matrix.GeneralLinearGroup.toLin.symm
     (LinearMap.GeneralLinearGroup.ofLinearEquiv
       (b.equivFun.symm.trans ((baseRestriction R r n L g hL).trans b.equivFun)))
 private theorem coordinates_action_integral (R : Type) [CommRing R] (r : R) (n : ℕ)
     (L : Lattice R r n) (b : Module.Basis (Fin n) R L.module)
-    (g : GL (Fin n) R) (hL : L.module = standard R r n) (v : L.module) :
+    (g : GL (Fin n) R) (hL : L.module.map
+      ((integralEquiv R r n g).toLinearMap.restrictScalars R) = L.module) (v : L.module) :
     PeriodLatticePluckerBounds.coordinates R r n L b (integralEquiv R r n g v.val) =
       ((coordinateMatrix R r n L b g hL).val.map (algebraMap R (FractionRing R r))).mulVec
         (PeriodLatticePluckerBounds.coordinates R r n L b v.val) := by
@@ -209,7 +212,8 @@ private theorem coordinates_action_integral (R : Type) [CommRing R] (r : R) (n :
   simp [Module.Basis.equivFun_apply, Matrix.mulVec, dotProduct, map_sum, map_mul]
 private theorem coordinates_action (R : Type) [CommRing R] (r : R) (n : ℕ)
     (L : Lattice R r n) (b : Module.Basis (Fin n) R L.module)
-    (g : GL (Fin n) R) (hL : L.module = standard R r n) (v : Ambient R r n) :
+    (g : GL (Fin n) R) (hL : L.module.map
+      ((integralEquiv R r n g).toLinearMap.restrictScalars R) = L.module) (v : Ambient R r n) :
     PeriodLatticePluckerBounds.coordinates R r n L b (integralEquiv R r n g v) =
       ((coordinateMatrix R r n L b g hL).val.map (algebraMap R (FractionRing R r))).mulVec
         (PeriodLatticePluckerBounds.coordinates R r n L b v) := by
@@ -239,7 +243,8 @@ private noncomputable def coordinateColumns (R : Type) [CommRing R] (r : R) (n :
   fun i j ↦ PeriodLatticePluckerBounds.coordinates R r n L b (v j).val i
 private theorem minor_latticeMap (R : Type) [CommRing R] (r : R) (n : ℕ)
     (L M : Lattice R r n) (b : Module.Basis (Fin n) R L.module)
-    (g : GL (Fin n) R) (hL : L.module = standard R r n) (k : ℕ)
+    (g : GL (Fin n) R) (hL : L.module.map
+      ((integralEquiv R r n g).toLinearMap.restrictScalars R) = L.module) (k : ℕ)
     (rows : Fin k → Fin n) (v : Fin k → M.module) :
     PeriodLatticePluckerBounds.minor R r n L (latticeMap R r n g M) b k rows
       (fun j ↦ latticeEquiv R r n g M (v j)) =
@@ -254,7 +259,8 @@ private theorem minor_latticeMap (R : Type) [CommRing R] (r : R) (n : ℕ)
   rfl
 private theorem determinantModule_latticeMap (R : Type) [CommRing R] (r : R) (n : ℕ)
     (L M : Lattice R r n) (b : Module.Basis (Fin n) R L.module)
-    (g : GL (Fin n) R) (hL : L.module = standard R r n) :
+    (g : GL (Fin n) R) (hL : L.module.map
+      ((integralEquiv R r n g).toLinearMap.restrictScalars R) = L.module) :
     PeriodLatticePluckerBounds.determinantModule R r n L (latticeMap R r n g M) b =
       PeriodLatticePluckerBounds.determinantModule R r n L M b := by
   let q := latticeEquiv R r n g M
@@ -287,7 +293,8 @@ private theorem determinantModule_latticeMap (R : Type) [CommRing R] (r : R) (n 
     exact hg
 private theorem pluckerBound_latticeMap (R : Type) [CommRing R] (r : R) (n : ℕ)
     (L M : Lattice R r n) (b : Module.Basis (Fin n) R L.module)
-    (g : GL (Fin n) R) (hL : L.module = standard R r n) (weight : Fin n → ℤ)
+    (g : GL (Fin n) R) (hL : L.module.map
+      ((integralEquiv R r n g).toLinearMap.restrictScalars R) = L.module) (weight : Fin n → ℤ)
     (hb : PeriodLatticePluckerBounds.IsBoundedBy R r n L M b weight) :
     PeriodLatticePluckerBounds.IsBoundedBy R r n L (latticeMap R r n g M) b weight := by
   refine ⟨hb.1, ?_, ?_⟩
@@ -380,7 +387,8 @@ private theorem representationBounded_mul (p : ℕ) [Fact p.Prime] {E : MixedFie
             (DeRhamPlus p T.affine.pair)) = _
         rw [representedModule_mul p K T s x G n ρ g a b, B.normalized] }
   exact ⟨F, B', pluckerBound_latticeMap (DeRhamPlus p T.affine.pair) x.value n
-    F.lattice B.lattice F.basis ga F.normalized W.weight hb⟩
+    F.lattice B.lattice F.basis ga
+    (by rw [F.normalized]; exact standard_map_integral_eq _ x.value n ga) W.weight hb⟩
 
 private def regularValue (E : Type) [CommRing E] (G : Over (Spec (.of E))) [GrpObj G]
     (X : Over (Spec (.of E)))
@@ -615,7 +623,8 @@ namespace WantedExt.AlgebraicGeometry.MeromorphicPeriodPositions
 open MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositions (periodElement_changeFrames)
 
 /-- For a fixed completed comparison, replacing either integral frame preserves the
-representation-lattice Plücker bound. -/
+representation-lattice Plücker bound. The group scheme $G$ need not be reductive; the reductive
+case, the setting of Fargues--Scholze, is a special case. -/
 public theorem periodBound_frame_independence
     (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : CoefficientData p E)
     (R : AffineRealization p) (I : IntegerPresentation p K)
@@ -636,7 +645,6 @@ public theorem periodBound_frame_independence
     (M : Hecke p E.field G H P d U)
     (left : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).left)
     (right : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).right)
-    [ReductiveGroupSchemeModels.IsReductive (Spec (.of E.field)) G]
     (left' : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).left)
     (right' : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).right)
     (μ : Cocharacter E.field G) :

@@ -31,6 +31,9 @@ else:
 
 SCRIPTS = Path(__file__).resolve().parent  # scripts/graph/
 ROOT = SCRIPTS.parents[1]
+# A test that reads nothing committed but the tools, on a repository of its own making: CI leaves it out of a push that
+# touches no tool (ci.yml, `Test the slow graph scripts`).
+tool_test = unittest.skipIf(os.environ.get("ATLAS_TOOL_TESTS") == "skip", "no tool changed (ATLAS_TOOL_TESTS=skip)")
 
 
 def rendered(text: str) -> str:
@@ -2020,6 +2023,7 @@ class SplitConflicts(unittest.TestCase):
         self.git("checkout", "-q", "main")
 
 
+@tool_test
 @unittest.skipUnless(shutil.which("git"), "git is not installed")
 class Batches(unittest.TestCase):
     """make, verify and base on a repository whose main merges pull requests as the merge queue does."""
@@ -3160,7 +3164,8 @@ class Batches(unittest.TestCase):
             ("far", "3"), ("s1", "4"), ("s2", "5"), ("held", "6"), ("kindless", "7"), ("field", "8"), ("part", "9"),
             ("unlisted", "f0"), ("extra", "0f"), ("twice", "ab"), ("mixed", "cd"), ("listed", "dc"), ("gapped", "fe"),
             ("renamed", "ef"), ("wgap", "ac"), ("vanish", "ca"), ("kept", "bd"), ("pre", "db"), ("shouty", "ae"),
-            ("fenced", "ea"), ("inst", "af"), ("bold", "fa"), ("dep", "b2"), ("proofdep", "b3"), ("moved", "b1"))}
+            ("fenced", "ea"), ("inst", "af"), ("bold", "fa"), ("dep", "b2"), ("proofdep", "b3"), ("moved", "b1"),
+            ("defdep", "b4"), ("sorried", "b5"))}
         sylow, basics = "Algebra/groups/sylow-theorems", "Algebra/groups/group-basics"
         seed = {"source": "mathgraph", "node": "mg_1", "revision": "r"}
         self.planned(f"{sylow}/sylow-counting.md", a["one"], {"org.atlas-wiki": {
@@ -3210,10 +3215,11 @@ class Batches(unittest.TestCase):
         fenced.write_text(fenced.read_text().replace("Fenced holds.\n", "Fenced holds.\n\n```\n## Depends on\n```\n\n"
                                                                           "More prose.\n"))
         self.planned(f"{sylow}/inst.md", a["inst"], {"org.atlas-wiki": {"kind": "instance"}})
-        # Pages whose own `## Depends on`, or `## Proof depends on`, links a linked page, which the declaration's Lean
-        # may not record.
+        # Pages whose own `## Depends on`, or `## Proof depends on`, links a page.
         self.planned(f"{sylow}/dep.md", a["dep"], depends=True)
         self.planned(f"{sylow}/proof-dep.md", a["proofdep"], proof="sylow.md")
+        self.planned(f"{sylow}/def-dep.md", a["defdep"], {"org.atlas-wiki": {"kind": "def"}}, depends=True)
+        self.planned(f"{sylow}/sorried.md", a["sorried"], depends=True)
         self.planned(f"{sylow}/moved.md", a["moved"])
         groups, wanted = "library/MathlibExt/Algebra/Groups.lean", "library/WantedExt/Algebra/SylowWanted.lean"
         (self.root / groups).write_text((self.root / groups).read_text().replace(
@@ -3272,7 +3278,7 @@ class Batches(unittest.TestCase):
         self.merge(21, lambda: self.add(groups, "listed_thm"))
         self.bodies["21"] = {"body": f"- Graph: {a['listed']}\n",
                              "html": f'<ul dir="auto">\n<li>Graph: {a["listed"]}</li>\n</ul>'}
-        # A page whose own `## Depends on` links a planned page: not linked.
+        # A page whose own `## Depends on` links a planned page, and a proved result: linked.
         self.merge(22, lambda: self.add(wanted, "gap_thm"), f"Graph: {a['gapped']}\n")
         # Two candidates as the merge added them, though later Lean takes one away: not linked.
         self.merge(23, lambda: (self.add(wanted, "ren_a"), self.add(wanted, "ren_b")), f"Graph: {a['renamed']}\n")
@@ -3297,9 +3303,14 @@ class Batches(unittest.TestCase):
         self.merge(33, lambda: self.add(groups, "bold_thm"))
         self.bodies["33"] = {"body": f"**Graph:** {a['bold']}\n",
                              "html": f'<p dir="auto"><strong>Graph:</strong> {a["bold"]}</p>'}
-        # One candidate each, but the page's own dependency sections link a page: not linked.
+        # The page's own dependency sections link a page: linked to a proved result or a definition, whose Lean records
+        # what it needs, but not to a result left with a `sorry`.
         self.merge(34, lambda: self.add(wanted, "dep_thm"), f"Graph: {a['dep']}\n")
         self.merge(35, lambda: self.add(wanted, "proofdep_thm"), f"Graph: {a['proofdep']}\n")
+        self.merge(40, lambda: self.declare(wanted, "def", "defdep_def"), f"Graph: {a['defdep']}\n")
+        self.merge(41, lambda: self.write("library/MathlibExt/Algebra/Sorried.lean", "namespace Ext\n\n/-- sorried_thm "
+                                          "holds. -/\ntheorem sorried_thm : True := by sorry\n\nend Ext\n"),
+                   f"Graph: {a['sorried']}\nPlace: MathlibExt/Algebra/Sorried -> Algebra/groups | Sylow theorems\n")
         # A word that is no article id, and a label in another case: notes, and the declarations get their pages.
         self.merge(36, lambda: self.add(groups, "odd_thm"), "Graph: af_ABC123, new\n")
         self.merge(37, lambda: self.add(groups, "cased_thm"), f"graph: af_{'e' * 24}\n")
@@ -3317,7 +3328,8 @@ class Batches(unittest.TestCase):
             "object": [{"location": {"declaration": "Ext.count_one"}}],
             "extensions": {"org.atlas-wiki": {"seed": seed}}})[1])
         linked = {a["one"]: "Ext.count_one", a["part"]: "Ext.part_thm", a["twice"]: "Ext.twice_b",
-                  a["mixed"]: "Ext.mixed_near"}
+                  a["mixed"]: "Ext.mixed_near", a["gapped"]: "Ext.gap_thm", a["dep"]: "Ext.dep_thm",
+                  a["proofdep"]: "Ext.proofdep_thm", a["defdep"]: "Ext.defdep_def"}
         for article, name in linked.items():
             self.assertEqual(rows[article]["object"], [{"location": {"declaration": name}}])
         self.assertEqual({article: row for article, row in rows.items() if article in before and article not in linked},
@@ -3325,19 +3337,23 @@ class Batches(unittest.TestCase):
         roadmap = self.root / "graph/roadmap"
         page = (roadmap / sylow / "sylow-counting.md").read_text()
         self.assertEqual(page, "# Sylow counting\n\nSylow counting holds.\n\n## Sources\n\n- A book.\n")
+        # A linked page loses its own dependency sections: the build writes those its Lean records.
+        for name in ("gapped", "dep", "proof-dep", "def-dep"):
+            self.assertNotIn("epends on", (roadmap / sylow / f"{name}.md").read_text())
         pages = {path.name for path in roadmap.rglob("*.md")}
         withheld = ["far_thm", "held_fix", "several_a", "several_b", "shared_thm", "two_a", "two_b", "kindless_thm",
-                    "unlisted_thm", "extra_thm", "field_thm", "node_thm", "gap_thm", "ren_a", "wgap_stmt", "van_b",
-                    "shouty_thm", "fenced_thm", "inst_helper", "dep_thm", "proofdep_thm", "mv_b"]
-        for name in ["count_one", "part_thm", "twice_b", "mixed_near", *withheld]:
+                    "unlisted_thm", "extra_thm", "field_thm", "node_thm", "ren_a", "wgap_stmt", "van_b",
+                    "shouty_thm", "fenced_thm", "inst_helper", "sorried_thm", "mv_b"]
+        for name in ["count_one", "part_thm", "twice_b", "mixed_near", "gap_thm", "dep_thm", "proofdep_thm", "defdep_def",
+                     *withheld]:
             self.assertNotIn(name.replace("_", "-") + ".md", pages)
         for name in ("rings-thm.md", "edited-thm.md", "hidden-thm.md", "mismatch-thm.md", "twice-a.md", "mixed-far.md",
                      "listed-thm.md", "nobody-thm.md", "bold-thm.md", "odd-thm.md", "cased-thm.md"):
             self.assertIn(name, pages)
         self.assertNotIn("van-a.md", pages)
         self.assertNotIn("mv-a.md", pages)
-        self.assertIn("- 4 planned pages that merged pull requests' `Graph:` lines name linked to a declaration; 21 "
-                      "left for an editor, and 22 declarations that may state them given no page.", text)
+        self.assertIn("- 8 planned pages that merged pull requests' `Graph:` lines name linked to a declaration; 19 "
+                      "left for an editor, and 20 declarations that may state them given no page.", text)
         self.assertEqual((roadmap / sylow / "fenced.md").read_text(), "# Fenced\n\nFenced holds.\n\n```\n## Depends on\n"
                          "```\n\nMore prose.\n\n## Sources\n\n- A book.\n")
         for line in (f"- linked `{a['one']}` (kind `theorem`) to `Ext.count_one` (a Lean `theorem`), from #1's `Graph:` "
@@ -3370,26 +3386,25 @@ class Batches(unittest.TestCase):
                      "counterparts and its seed: linking it is an editor's call; given no page: `Ext.extra_thm`",
                      f"`{a['field']}` (`Algebra/groups/in-field.md`): #15 adds documented declarations that could state "
                      "it, but the page sits right in a field's folder, in no topic; given no page: `Ext.field_thm`",
-                     f"`{a['gapped']}` (`{sylow}/gapped.md`): #22 names it; its own dependency sections link 1 page(s), "
-                     "such as `sylow-several.md`, and the batch cannot tell whether the declaration's Lean records them: "
-                     "linking it is an editor's call; given no page: `Ext.gap_thm`",
-                     f"`{a['dep']}` (`{sylow}/dep.md`): #34 names it; its own dependency sections link 1 page(s), such as "
-                     "`../sylow-theorems/sylow.md`, and the batch cannot tell whether the declaration's Lean records them: "
-                     "linking it is an editor's call; given no page: `Ext.dep_thm`",
-                     f"`{a['proofdep']}` (`{sylow}/proof-dep.md`): #35 names it; its own dependency sections link 1 "
-                     "page(s), such as `sylow.md`, and the batch cannot tell whether the declaration's Lean records them: "
-                     "linking it is an editor's call; given no page: `Ext.proofdep_thm`",
+                     f"- linked `{a['dep']}` (kind `theorem`) to `Ext.dep_thm` (a Lean `theorem`), from #34's `Graph:` "
+                     f"line: `{sylow}/dep.md`\n",
+                     f"- linked `{a['defdep']}` (kind `def`) to `Ext.defdep_def` (a Lean `def`), from #40's `Graph:` "
+                     f"line: `{sylow}/def-dep.md`\n",
+                     f"`{a['sorried']}` (`{sylow}/sorried.md`): #41 names it; its own dependency sections link 1 page(s), "
+                     "such as `../sylow-theorems/sylow.md`, and `Ext.sorried_thm`, its one candidate, is not complete, so "
+                     "its Lean may not record all of them: linking it is an editor's call; given no page: "
+                     "`Ext.sorried_thm`",
                      "#36: 1 word(s) of its `Graph:` line that start like an article id left out: an article id is "
                      "`af_` and 24 lower-case hexadecimal digits",
                      "#37: 1 line(s) labelled as a `Graph:` line in another case left out: only `Graph:` counts",
                      f"`{a['renamed']}` (`{sylow}/renamed.md`): #23 adds 2 documented declarations in its topic that "
                      "could state it; given no page: `Ext.ren_a`",
                      f"`{a['wgap']}` (`{sylow}/wanted-gap.md`): #25 names it; its own dependency sections link 1 "
-                     "page(s), such as `pre-wanted.md`, and the batch cannot tell whether the declaration's Lean records "
-                     "them: linking it is an editor's call; given no page: `Ext.wgap_stmt`",
-                     f"`{a['shouty']}` (`{sylow}/shouty.md`): #30 names it; its own dependency sections link 1 page(s), "
-                     "such as `../sylow-theorems/sylow.md`, and the batch cannot tell whether the declaration's Lean "
-                     "records them: linking it is an editor's call; given no page: `Ext.shouty_thm`",
+                     "page(s), such as `pre-wanted.md`, and `Ext.wgap_stmt`, its one candidate, is not complete, so its "
+                     "Lean may not record all of them: linking it is an editor's call; given no page: `Ext.wgap_stmt`",
+                     f"`{a['shouty']}` (`{sylow}/shouty.md`): #30 names it; the batch cannot drop its own dependency "
+                     "sections exactly as Autoform reads them: linking it is an editor's call; given no page: "
+                     "`Ext.shouty_thm`",
                      f"`{a['fenced']}` (`{sylow}/fenced.md`): #31 names it; the batch cannot drop its own dependency "
                      "sections exactly as Autoform reads them: linking it is an editor's call; given no page: "
                      "`Ext.fenced_thm`",
@@ -3425,10 +3440,9 @@ class Batches(unittest.TestCase):
         self.addCleanup(written.unlink, True)
         result = self.tool("verify", commit, "--body", str(written))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("once the 4 planned pages of the link plan are linked, withholding 22 declarations",
+        self.assertIn("once the 8 planned pages of the link plan are linked, withholding 20 declarations",
                       result.stdout)
-        self.assertIn("The declarations it withholds, so with no page: Ext.dep_thm, Ext.extra_thm, Ext.far_thm, ",
-                      result.stdout)
+        self.assertIn("The declarations it withholds, so with no page: Ext.extra_thm, Ext.far_thm, ", result.stdout)
         self.assertEqual(written.read_text(), text)
 
     def test_what_replaced_a_candidate_is_withheld_for_any_page_left_unlinked(self) -> None:
@@ -3438,7 +3452,7 @@ class Batches(unittest.TestCase):
         self.planned(f"{sylow}/two-renamed.md", two)
         self.planned(f"{sylow}/several-renamed.md", several)
         self.base = self.commit("planned pages")
-        # A page the batch keeps for an editor, whose one candidate a later pull request renames.
+        # A page whose own dependency sections link a page, whose one candidate a later pull request renames.
         self.merge(1, lambda: self.add(wanted, "kr_a"), f"Graph: {kept}\n")
         self.merge(2, lambda: (self.remove(wanted, "kr_a"), self.add(wanted, "kr_b")))
         # A page two pull requests name, one of whose candidates a later pull request renames.
@@ -3454,10 +3468,9 @@ class Batches(unittest.TestCase):
         pages = {path.name for path in (self.root / "graph/roadmap").rglob("*.md")}
         for name in ("kr-b.md", "mr-a2.md", "mr-c.md", "ar-2.md", "ar-3.md"):
             self.assertNotIn(name, pages)
-        for line in (f"- `{kept}` (`{sylow}/kept-renamed.md`): #1 names it; its own dependency sections link 1 page(s), "
-                     "such as `../sylow-theorems/sylow.md`, and the batch cannot tell whether the declaration's Lean "
-                     "records them: linking it is an editor's call; `Ext.kr_a` is gone or deprecated on `main` now, and "
-                     "the pull requests that took it away add `Ext.kr_b` in its topic; given no page: `Ext.kr_b`\n",
+        for line in (f"- `{kept}` (`{sylow}/kept-renamed.md`): `Ext.kr_a`, the one declaration in its topic that #1 adds "
+                     "and that could state it, is gone or deprecated on `main` now, and the pull requests that took it "
+                     "away add these in its topic; given no page: `Ext.kr_b`\n",
                      f"- `{two}` (`{sylow}/two-renamed.md`): #3, #4 name it, and the batch does not choose between them; "
                      "`Ext.mr_a` is gone or deprecated on `main` now, and the pull requests that took it away add "
                      "`Ext.mr_a2` in its topic; given no page: `Ext.mr_a2`, `Ext.mr_c`\n",
@@ -3654,8 +3667,9 @@ class Batches(unittest.TestCase):
         for name in ("br-b.md", "u-b.md", "in-b.md", "s-b.md", "s-far2.md", "s-near.md", "mo-b.md"):
             self.assertNotIn(name, pages)
         self.assertIn("br-y.md", pages)
-        for line in (f"`Ext.br_a` is gone or deprecated on `main` now, and the pull requests that took it away add "
-                     "`Ext.br_b` in its topic; given no page: `Ext.br_b`\n",
+        for line in (f"- `{bridged}` (`{sylow}/bridged.md`): `Ext.br_a`, the one declaration in its topic that #1 adds "
+                     "and that could state it, is gone or deprecated on `main` now, and the pull requests that took it "
+                     "away add these in its topic; given no page: `Ext.br_b`\n",
                      f"- `{unplaced}` (`{sylow}/unplaced-renamed.md`): `Ext.u_a`, the one declaration that #4 adds and "
                      "that could state it, is gone or deprecated on `main` now, and the pull requests that took it away "
                      "add these; given no page: `Ext.u_b`\n",
@@ -6755,8 +6769,8 @@ class Batches(unittest.TestCase):
 
     def test_a_merge_of_trees_within_a_merge_of_trees_stops_the_list(self) -> None:
         # A merge of trees on the line another merges, one that is no landing carried onto an older main (its first
-        # parent is the line's own commit, not a state of main): merged_list.py and the list's check stop on it, naming
-        # it, rather than skip its pull requests.
+        # parent is the line's own commit, not a state of main) and that brings a pull request: merged_list.py and the
+        # list's check stop on it, naming it, rather than skip that pull request.
         self.lean_only_merges()
         start = self.git("rev-parse", "main")
         self.git("switch", "-q", "-c", "trees")
@@ -6765,6 +6779,11 @@ class Batches(unittest.TestCase):
         self.git("switch", "-q", "-c", "inner-trees")
         self.write("inner.txt", "An inner line.\n")
         self.commit("An inner line of trees")
+        self.git("switch", "-q", "-c", "topic-20")
+        self.write("twenty.txt", "Pull request 20.\n")
+        self.commit("Pull request 20")
+        self.git("switch", "-q", "inner-trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #20 from someone/topic-20", "topic-20")
         self.git("switch", "-q", "trees")
         self.git("merge", "-q", "--no-ff", "-m", "Merge internal-main tree 20 into tree 21", "inner-trees")
         nested = self.git("rev-parse", "HEAD")
@@ -6775,7 +6794,7 @@ class Batches(unittest.TestCase):
                                 capture_output=True, text=True)
         problem = (f"{nested} (`Merge internal-main tree 20 into tree 21`) merges trees on the line of trees that "
                    f"{trees} merges: a list reads no merge of trees within another, but a landing onto an older main "
-                   "carried")
+                   "carried or one that brings no pull request")
         self.assertEqual((result.returncode, result.stdout), (1, ""))
         self.assertEqual(result.stderr, f"merged_list.py: {problem}\n")
         merges = self.git("log", "--first-parent", "--reverse", "--format=%H", f"{self.base}..{start}").split()
@@ -6784,6 +6803,87 @@ class Batches(unittest.TestCase):
         result = self.tool("make", "--base", self.base, "--merged", path)
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn(f"error: --merged {path} cannot be checked: {problem}", result.stderr)
+
+    def test_a_merge_of_trees_that_brings_no_pull_request_gives_nothing(self) -> None:
+        # A kit's line of trees lands each reviewed change as a merge `Merge: <its head's subject>`. One that brings no
+        # pull request, made on the kit's base or on a newer main (whose pull requests main's own first-parent history
+        # lists), gives nothing, and the list reads the rest of the line. One whose change brings a pull request's
+        # merge or squash still stops the list, naming it, whatever that pull request's number.
+        self.lean_only_merges()
+        start = self.git("rev-parse", "main")
+        self.git("switch", "-q", "-c", "trees")
+        self.write("tree.txt", "The tree's own line.\n")
+        self.commit("Start tree 22")
+        self.git("switch", "-q", "-c", "submission", start)
+        self.write("submission.txt", "A reviewed change.\n")
+        self.commit("State a lemma")
+        self.git("switch", "-q", "main")
+        self.merge(40, lambda: self.write("forty.txt", "Forty.\n"))
+        newer = self.git("rev-parse", "main")
+        self.git("switch", "-q", "-c", "later-submission", newer)
+        self.write("later.txt", "A change made on a newer main.\n")
+        self.commit("State a corollary")
+        self.git("switch", "-q", "trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge: State a lemma", "submission")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge: State a corollary", "later-submission")
+        self.git("switch", "-q", "-c", "topic-41")
+        self.write("forty-one.txt", "Pull request 41.\n")
+        self.commit("Pull request 41")
+        self.git("switch", "-q", "trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #41 from someone/topic-41", "topic-41")
+        landed = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", f"Merge 3 changes onto {newer[:12]}", "trees")
+        head = self.git("rev-parse", "HEAD")
+        listed = self.merged_list(self.base)["merged"]
+        self.assertEqual([entry["number"] for entry in listed], [1, 2, 3, 4, 40, 41])
+        self.assertEqual(listed[-1]["commit"], landed)
+        path = self.merged_file(self.merged_list(self.base))
+        check = subprocess.run([sys.executable, "-c", "import sys; from pathlib import Path; sys.path.insert(0, 'scripts/graph'); "
+                                "import graph_batch as batch; "
+                                f"print(len(batch.read_merged(Path({path!r}), {self.base!r}, {head!r}).merged))"],
+                               cwd=self.root, capture_output=True, text=True)
+        self.assertEqual((check.returncode, check.stdout), (0, "6\n"), check.stderr)
+
+        def stops(change: str, bring) -> None:
+            # A change on a new line of trees that brings a pull request (bring() makes it on the change's branch):
+            # the list stops at its landing.
+            self.git("switch", "-q", "main")
+            self.git("reset", "-q", "--hard", head)
+            self.git("switch", "-q", "-C", "trees-2")
+            self.write("tree-2.txt", f"The line for {change}.\n")
+            self.commit("Start tree 23")
+            self.git("switch", "-q", "-C", "stacked", head)
+            bring()
+            self.write("stacked.txt", f"{change}.\n")
+            self.commit(change)
+            self.git("switch", "-q", "trees-2")
+            self.git("merge", "-q", "--no-ff", "-m", f"Merge: {change}", "stacked")
+            nested = self.git("rev-parse", "HEAD")
+            self.git("switch", "-q", "main")
+            self.git("merge", "-q", "--no-ff", "-m", f"Merge 1 changes onto {head[:12]}", "trees-2")
+            refused = subprocess.run([sys.executable, str(SCRIPTS.parent / "landing" / "merged_list.py"), self.base, "HEAD"],
+                                     cwd=self.root, capture_output=True, text=True)
+            self.assertEqual(refused.returncode, 1, refused.stdout)
+            self.assertIn(f"{nested} (`Merge: {change}`) merges trees on the line of trees", refused.stderr)
+
+        def merged_pull_request(number: int):
+            def bring() -> None:
+                self.git("switch", "-q", "-C", f"topic-{number}-again")
+                self.write(f"again-{number}.txt", f"Pull request {number} again.\n")
+                self.commit(f"Pull request {number} again")
+                self.git("switch", "-q", "stacked")
+                self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/topic-{number}",
+                         f"topic-{number}-again")
+            return bring
+
+        def squashed_pull_request() -> None:
+            self.write("squashed.txt", "Pull request 43, squashed.\n")
+            self.commit(f"Squashes #43 at {head[:12]}")
+
+        stops("State a lemma on pull request 42", merged_pull_request(42))
+        stops("State a lemma on a second merge of pull request 41", merged_pull_request(41))
+        stops("State a lemma on pull request 43", squashed_pull_request)
 
     def test_a_landing_carried_onto_an_older_main_gives_its_pull_requests(self) -> None:
         # C26b's cut, carried: a line of trees landed onto main (a merge of trees whose first parent is main), a sync
@@ -6825,11 +6925,17 @@ class Batches(unittest.TestCase):
                                 f"print(len(batch.read_merged(Path({path!r}), {self.base!r}, {head!r}).merged))"],
                                cwd=self.root, capture_output=True, text=True)
         self.assertEqual((check.returncode, check.stdout), (0, "8\n"), check.stderr)
-        # A merge of trees on a carried landing's own line that is no landing carried still stops the list.
+        # A merge of trees on a carried landing's own line that is no landing carried, and that brings a pull request,
+        # still stops the list.
         self.git("switch", "-q", "-c", "deeper", "trees")
         self.git("switch", "-q", "-c", "side-trees")
         self.write("side.txt", "A side line.\n")
         self.commit("A side line of trees")
+        self.git("switch", "-q", "-c", "topic-35")
+        self.write("thirty-five.txt", "Thirty-five.\n")
+        self.commit("Pull request 35")
+        self.git("switch", "-q", "side-trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #35 from someone/topic-35", "topic-35")
         self.git("switch", "-q", "deeper")
         self.git("merge", "-q", "--no-ff", "-m", "Merge tree 2 into tree 1", "side-trees")
         nested = self.git("rev-parse", "HEAD")

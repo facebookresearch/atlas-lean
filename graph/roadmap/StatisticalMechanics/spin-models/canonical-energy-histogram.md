@@ -1,6 +1,6 @@
 # Canonical probabilities from an energy histogram
 
-Let $X$ be a finite nonempty set of microstates and $K$ a positive integer. Give each $x\in X$ a label $b(x)\in\{0,\ldots,K-1\}$, and give label $j$ a real energy $e_j$. Assume $E(x)=e_{b(x)}$. Let $g_j$ count the states with label $j$. Fix inverse temperature $\beta>0$ and write $p(x)=e^{-\beta E(x)}/Z$ for the canonical probability of a microstate.
+Let $X$ be a finite nonempty set of microstates and $K \in \mathbb{N}$ (note $K > 0$ follows automatically from $X \ne \varnothing$ and $b : X \to \{0, \dots, K - 1\}$). Give each $x\in X$ a label $b(x)\in\{0,\ldots,K-1\}$, and give label $j$ a real energy $e_j$. Assume $E(x)=e_{b(x)}$. Let $g_j$ count the states with label $j$. Fix any real inverse temperature $\beta \in \mathbb{R}$ (no $\beta > 0$ assumption is needed) and write $p(x)=e^{-\beta E(x)}/Z$ for the canonical probability of a microstate.
 
 The partition function, probability of a label, and mean energy of the whole system are determined by these integer counts:
 
@@ -24,19 +24,7 @@ For example, take labels $0,1,2$ with energies $0,\epsilon,2\epsilon$, $\epsilon
 
 The source's claims beyond the statement above. After equation (1.31) ("A Comment on the Microcanonical vs Canonical Ensembles"), Tong writes the partition function as a sum over distinct energy levels, $Z=\sum_{\{E_i\}}\Omega(E_i)e^{-\beta E_i}$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Partition function of a finite system](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md)
-- [Boltzmann probability of a state](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob.md)
-- [Mean energy of the Boltzmann distribution](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/mean-energy.md)
-
-Proof prerequisites:
-
-- [Positive partition function on a nonempty state space](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function-pos.md)
-- [Boltzmann probability of a state](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob.md)
-- [Mean energy as a weighted sum divided by the partition function](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/mean-energy-eq-div.md)
+The formulas use the finite-system [partition function](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md), [Boltzmann probability](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob.md), and [mean energy](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/mean-energy.md).
 
 ## Sources
 

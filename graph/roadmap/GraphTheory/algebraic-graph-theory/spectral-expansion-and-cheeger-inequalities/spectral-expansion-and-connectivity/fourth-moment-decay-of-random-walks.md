@@ -1,19 +1,28 @@
 # Fourth moments decay along expander walks
 
-Let $G$ be a regular multigraph on a finite vertex set with walk operator $W$ and spectral expansion $\lambda = \lambda(G)$. For every $f : V \to \mathbb{R}$ with $\mathbb{E}_v f(v) = 0$ and all $s, t \ge 0$,
+Let $G$ be a regular undirected multigraph with finite vertex set $V$ and finite edge-label set $L$.
+Its rotation map is an involution of $V \times L$: the image $(w,j)$ of $(v,i)$ means that
+label $i$ at $v$ leads to $w$ with reverse label $j$.
+The [normalized walk](../../../graph-families-and-operations/expansion-and-mixing/expander-graph-operations/walk-operator.md)
+$W$ averages the values at the neighbours of a vertex, counting one per label.
+Write $\mathbb{E}_v$ for the uniform average over $V$. An empty average is zero, so $W=0$ in degree zero.
 
-$$\mathbb{E}_v \bigl(W^{s+t} f\bigr)(v)^4 \le \bigl(\lambda^{4s} + \lambda^{2t}\bigr)\, \mathbb{E}_v f(v)^4, \qquad\text{in particular}\qquad \mathbb{E}_v (W^{2t} f)^4 \le 2\lambda^{2t}\, \mathbb{E}_v f^4.$$
+The [absolute spectral expansion](../../../graph-families-and-operations/expansion-and-mixing/expander-graph-operations/spectral-expansion.md)
+$\lambda$ is the infimum of the numbers $c \ge 0$ such that
+$\mathbb{E}_v (Wh)(v)^2 \le c^2 \mathbb{E}_v h(v)^2$ for every mean-zero $h : V \to \mathbb{R}$.
 
-## Remarks
+For every $f : V \to \mathbb{R}$, one step cannot increase the fourth moment:
 
-Moreover $W$ never increases fourth moments. This is the $L^4$ contraction of a reversible Markov operator with a spectral gap, obtained without interpolation.
+$$\mathbb{E}_v (Wf)(v)^4 \le \mathbb{E}_v f(v)^4.$$
 
-Jensen's inequality gives $(Wf)^2 \le W(f^2)$ pointwise. Put $g = W^s f$; then $(W^t g)^4 \le (W^t g^2)^2$, and $g^2$ is its mean $m = \mathbb{E} g^2 \le \lambda^{2s}\mathbb{E} f^2$ plus a mean-zero part whose second moment $W^t$ shrinks by $\lambda^{2t}$. Combining with $(\mathbb{E} f^2)^2 \le \mathbb{E} f^4$ gives the bound.
+If $\mathbb{E}_v f(v) = 0$, then for all nonnegative integers $s,t$,
+with $W^0$ the identity and $\lambda^0=1$ even when $\lambda=0$,
 
-## Depends on
+$$\mathbb{E}_v (W^{s+t} f)(v)^4 \le (\lambda^{4s} + \lambda^{2t})\, \mathbb{E}_v f(v)^4.$$
 
-- [Walk Lambda](../../../graph-families-and-operations/expansion-and-mixing/expander-graph-operations/spectral-expansion.md)
-- [Normalized Walk](../../../graph-families-and-operations/expansion-and-mixing/expander-graph-operations/walk-operator.md)
+In particular,
+
+$$\mathbb{E}_v (W^{2t} f)(v)^4 \le 2\lambda^{2t}\, \mathbb{E}_v f(v)^4.$$
 
 ## Sources
 

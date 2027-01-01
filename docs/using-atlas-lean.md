@@ -1,9 +1,13 @@
 # Using Atlas-Lean
 
+Atlas-Lean is the Lean library of [ATLAS](../README.md). It extends Mathlib, CSLib and
+Physlib with more results in mathematics, computer science and physics. Import one, and
+you can use it in your own Lean project without proving it again.
+
 ## Depend on Atlas-Lean from your Lean project
 
-A Lean project that uses Atlas-Lean needs three files. The first,
-`lean-toolchain`, names the same Lean version as Atlas-Lean:
+Your project needs three files. The first, `lean-toolchain`, names the same Lean version
+as Atlas-Lean:
 
 ```text
 leanprover/lean4:v4.36.0
@@ -19,29 +23,17 @@ defaultTargets = ["AtlasExample"]
 [[require]]
 name = "atlas"
 git = "https://github.com/facebookresearch/atlas-lean"
-rev = "24c77411d37f17e76626a2f859fddc562bb36fcd"
+rev = "6d89e34ee5873e5e097c6a6f01df46d3ada0a478"
 
 [[lean_lib]]
 name = "AtlasExample"
 ```
 
-The third is your library's root file, `AtlasExample.lean`; the next section
-gives a first one.
+Pin `rev` to a commit of `main` and copy that commit's `lean-toolchain`; when you move the
+pin, update both together.
 
-Pin a commit of `main` and copy that commit's `lean-toolchain`; when you move
-the pin, update both together.
-
-Then fetch the dependencies and build:
-
-```sh
-lake update
-lake exe cache get
-lake build
-```
-
-The cache step fetches Mathlib's prebuilt files. The CSLib, Physlib and
-Atlas-Lean modules your imports need are compiled from source, so the first
-build can take a while.
+The third, `AtlasExample.lean`, holds the Lean code you want to build. The next section
+gives you a first one, then builds the project.
 
 ## Try an example
 
@@ -58,6 +50,18 @@ import MathlibExt.Combinatorics.Enumerative.BellStirlingSum
 #check MetaMathlibExt.bell_eq_sum_stirlingSecond
 ```
 
+With all three files in place, fetch the dependencies and build:
+
+```sh
+lake update
+lake exe cache get
+lake build
+```
+
+The cache step fetches Mathlib's prebuilt files. The CSLib, Physlib and
+Atlas-Lean modules your imports need are compiled from source, so the first
+build can take a while.
+
 If `lake build` finishes without errors and `#check` prints the theorem's
 statement, your project has imported Atlas-Lean successfully:
 
@@ -67,7 +71,7 @@ MetaMathlibExt.bell_eq_sum_stirlingSecond (n : ℕ) : n.bell = ∑ k ∈ Finset.
 
 You can now use the theorem in your own proofs without having to prove it
 again. The proof is in
-[`BellStirlingSum.lean`](https://github.com/facebookresearch/atlas-lean/blob/24c77411d37f17e76626a2f859fddc562bb36fcd/MathlibExt/Combinatorics/Enumerative/BellStirlingSum.lean).
+[`BellStirlingSum.lean`](https://github.com/facebookresearch/atlas-lean/blob/6d89e34ee5873e5e097c6a6f01df46d3ada0a478/MathlibExt/Combinatorics/Enumerative/BellStirlingSum.lean).
 
 ## The libraries
 
@@ -77,12 +81,14 @@ documentation in [`docs/`](README.md).
 
 ## Building a checkout
 
-To build Atlas-Lean itself from a clone, fetch Mathlib's build, then build
-what you work on:
+To build Atlas-Lean itself from a clone, run these commands from the repository root.
+Replace the example module with the one you're working on:
 
 ```sh
-lake exe cache get               # Mathlib and its dependencies
-lake build MathlibExt.Foo.Bar    # one module and what it imports
+# Fetch Mathlib and its dependencies, already built
+lake exe cache get
+# Build one module and what it imports
+lake build MathlibExt.QuantumInformation.Finite.InstructionNets
 ```
 
 ATLAS has no downloadable build: Lake compiles CSLib, Physlib and ATLAS's own

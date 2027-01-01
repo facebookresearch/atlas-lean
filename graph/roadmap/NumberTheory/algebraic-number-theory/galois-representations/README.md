@@ -12,10 +12,13 @@
 - [Cyclotomic character and Tate twists](cyclotomic-character/exists-cyclotomic-character-tate-twists.md)
 - [Conductor of an ℓ-adic representation](conductor-of-an-l-adic-representation.md)
 - [Conductor of the ℓ-adic representation of a newform](conductor-of-the-l-adic-representation-of-a-newform.md)
-- [Galois representations attached to polarized regular algebraic cuspidal representations over CM fields](galois-representations-attached-to-polarized-cuspidal-representations.md)
+- [Polarized automorphic pairs and their weights](polarized-automorphic-pairs-and-weights.md)
+- [Galois representations of polarized cuspidal pairs and local–global compatibility](local-global-compatibility-for-polarized-pairs.md), with the normalized local Langlands correspondence
+- [Galois representations attached to polarized regular algebraic cuspidal representations over CM fields](galois-representations-attached-to-polarized-cuspidal-representations.md), with partial local Langlands laws for the window bound
 - [Window bound for Tate–Shafarevich groups of Tate twists over subfields of cyclotomic fields](tate-shafarevich-window-bound-over-cyclotomic-subfields.md)
 - [Derivation of the Tate–Shafarevich window bound from automorphic Galois representations](derivation-of-the-tate-shafarevich-window-bound.md)
 - [Arboreal Galois representations](arboreal-galois-representations/README.md)
+- [Galois groups of generic iterates](generic-iterate-galois-groups/README.md)
 - [Cyclotomic character](cyclotomic-character/README.md)
 - [Decomposition groups at p](decomposition-groups-at-p/README.md)
 - [Mazur's principle](mazur-s-principle/README.md)

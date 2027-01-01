@@ -6,7 +6,9 @@ $$\mathbb{E}\big[C(s_1, s_2)\big] = \frac12 .$$
 
 Consider $N \ge 2$ players updating by pairwise comparison with mutation probability $u = 1$. At each update, either one uniformly chosen player revises or all players revise, depending on the update scheme. Each revising player draws a new reactive strategy independently and uniformly from the unit square. In the stationary law, the players' strategies are independent uniform draws. Under this law, the expected average of $C$ over ordered pairs of distinct players is $1/2$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cooperation rate between reactive strategies](cooperation-rate-between-reactive-strategies.md)
 

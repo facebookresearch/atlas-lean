@@ -102,10 +102,7 @@ private lemma continuousOn_div_id (hf : ContinuousOn f (Ioi 0)) :
 
 private lemma intervalIntegrable_div_id (hf : ContinuousOn f (Ioi 0)) {x y : ℝ} (hx : 0 < x)
     (hy : 0 < y) : IntervalIntegrable (fun t => f t / t) volume x y :=
-  ((continuousOn_div_id hf).mono fun t ht => by
-    rcases le_total x y with h | h
-    · rw [uIcc_of_le h] at ht; exact lt_of_lt_of_le hx ht.1
-    · rw [uIcc_of_ge h] at ht; exact lt_of_lt_of_le hy ht.1).intervalIntegrable
+  ((continuousOn_div_id hf).mono (ordConnected_Ioi.uIcc_subset hx hy)).intervalIntegrable
 
 private lemma hasDerivAt_logIntegral (hf : ContinuousOn f (Ioi 0)) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (logIntegral f) (f x / x) x :=
@@ -113,64 +110,48 @@ private lemma hasDerivAt_logIntegral (hf : ContinuousOn f (Ioi 0)) {x : ℝ} (hx
     ((continuousOn_div_id hf).stronglyMeasurableAtFilter isOpen_Ioi x hx)
     ((continuousOn_div_id hf).continuousAt (isOpen_Ioi.mem_nhds hx))
 
+/-- For `x > 0`, the integral of `c / y` from one to `x` is `c * log x`. -/
+private lemma logIntegral_const (c : ℝ) {x : ℝ} (hx : 0 < x) :
+    logIntegral (fun _ => c) x = c * log x := by
+  simp only [logIntegral, div_eq_mul_inv, intervalIntegral.integral_const_mul,
+    integral_inv_of_pos one_pos hx, inv_one, mul_one]
+
 private lemma logIntegral_le_of_le_one (hf : ContinuousOn f (Ioi 0)) (hfm : ∀ y ∈ Ioc 0 1, m ≤ f y)
     {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1) : logIntegral f x ≤ m * log x := by
-  have hint1 : IntervalIntegrable (fun t => m * t⁻¹) volume x 1 := by
-    refine (ContinuousOn.mul continuousOn_const (continuousOn_inv₀.mono ?_)).intervalIntegrable
-    intro t ht
-    rw [uIcc_of_le hx1] at ht
-    exact ne_of_gt (lt_of_lt_of_le hx0 ht.1)
-  have hmono : ∫ t in x..1, m * t⁻¹ ≤ ∫ t in x..1, f t / t := by
-    refine intervalIntegral.integral_mono_on hx1 hint1 (intervalIntegrable_div_id hf hx0 one_pos) ?_
-    intro t ht
-    have ht0 : 0 < t := lt_of_lt_of_le hx0 ht.1
-    rw [div_eq_mul_inv]
-    exact mul_le_mul_of_nonneg_right (hfm t ⟨ht0, ht.2⟩) (inv_nonneg.mpr ht0.le)
-  have hcalc : ∫ t in x..1, m * t⁻¹ = -(m * log x) := by
-    rw [intervalIntegral.integral_const_mul, integral_inv_of_pos hx0 one_pos, one_div, log_inv]
-    ring
-  have hsymm : logIntegral f x = -∫ t in x..1, f t / t := by
-    unfold logIntegral
-    rw [intervalIntegral.integral_symm]
-  rw [hsymm]
-  linarith
+  rw [← logIntegral_const m hx0]
+  simp only [logIntegral, intervalIntegral.integral_symm x 1, neg_le_neg_iff]
+  refine intervalIntegral.integral_mono_on hx1
+    (intervalIntegrable_div_id continuousOn_const hx0 one_pos)
+    (intervalIntegrable_div_id hf hx0 one_pos) fun t ht => ?_
+  have ht0 := hx0.trans_le ht.1
+  exact div_le_div_of_nonneg_right (hfm t ⟨ht0, ht.2⟩) ht0.le
 
 private lemma logIntegral_le_of_one_le (hf : ContinuousOn f (Ioi 0)) (hfM : ∀ y > 0, |f y| ≤ M)
     {x : ℝ} (hx1 : 1 ≤ x) : logIntegral f x ≤ M * log x := by
   have hx0 : 0 < x := lt_of_lt_of_le one_pos hx1
-  have hint1 : IntervalIntegrable (fun t => M * t⁻¹) volume 1 x := by
-    refine (ContinuousOn.mul continuousOn_const (continuousOn_inv₀.mono ?_)).intervalIntegrable
-    intro t ht
-    rw [uIcc_of_le hx1] at ht
-    exact ne_of_gt (lt_of_lt_of_le one_pos ht.1)
-  have hmono : ∫ t in (1:ℝ)..x, f t / t ≤ ∫ t in (1:ℝ)..x, M * t⁻¹ := by
-    refine intervalIntegral.integral_mono_on hx1 (intervalIntegrable_div_id hf one_pos hx0) hint1 ?_
-    intro t ht
-    have ht0 : 0 < t := lt_of_lt_of_le one_pos ht.1
-    rw [div_eq_mul_inv]
-    exact mul_le_mul_of_nonneg_right ((le_abs_self _).trans (hfM t ht0)) (inv_nonneg.mpr ht0.le)
-  have hcalc : ∫ t in (1:ℝ)..x, M * t⁻¹ = M * log x := by
-    rw [intervalIntegral.integral_const_mul, integral_inv_of_pos one_pos hx0, div_one]
-  unfold logIntegral
-  linarith
+  rw [← logIntegral_const M hx0, logIntegral, logIntegral]
+  refine intervalIntegral.integral_mono_on hx1 (intervalIntegrable_div_id hf one_pos hx0)
+    (intervalIntegrable_div_id continuousOn_const one_pos hx0) fun t ht => ?_
+  have ht0 := one_pos.trans_le ht.1
+  exact div_le_div_of_nonneg_right ((le_abs_self _).trans (hfM t ht0)) ht0.le
+
+/-- For `x > 0` and `κ ≥ 0`, the bound `logIntegral f x ≤ m * log x` implies
+`exp (κ * logIntegral f x) ≤ x ^ (κ * m)`. -/
+private lemma exp_logIntegral_le_rpow {x : ℝ} (hx : 0 < x) (hκ : 0 ≤ κ)
+    (h : logIntegral f x ≤ m * log x) : rexp (κ * logIntegral f x) ≤ x ^ (κ * m) := by
+  rw [rpow_def_of_pos hx, mul_comm (log x), mul_assoc]
+  exact exp_le_exp.mpr (mul_le_mul_of_nonneg_left h hκ)
 
 private lemma exp_logIntegral_le_of_le_one (hf : ContinuousOn f (Ioi 0))
     (hfm : ∀ y ∈ Ioc 0 1, m ≤ f y)
     (hκ : 0 ≤ κ) {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1) :
-    rexp (κ * logIntegral f x) ≤ x ^ (κ * m) := by
-  rw [rpow_def_of_pos hx0]
-  apply exp_le_exp.mpr
-  have := logIntegral_le_of_le_one hf hfm hx0 hx1
-  nlinarith [mul_le_mul_of_nonneg_left this hκ]
+    rexp (κ * logIntegral f x) ≤ x ^ (κ * m) :=
+  exp_logIntegral_le_rpow hx0 hκ (logIntegral_le_of_le_one hf hfm hx0 hx1)
 
 private lemma exp_logIntegral_le_of_one_le (hf : ContinuousOn f (Ioi 0)) (hfM : ∀ y > 0, |f y| ≤ M)
     (hκ : 0 ≤ κ) {x : ℝ} (hx1 : 1 ≤ x) :
-    rexp (κ * logIntegral f x) ≤ x ^ (κ * M) := by
-  have hx0 : 0 < x := lt_of_lt_of_le one_pos hx1
-  rw [rpow_def_of_pos hx0]
-  apply exp_le_exp.mpr
-  have := logIntegral_le_of_one_le hf hfM hx1
-  nlinarith [mul_le_mul_of_nonneg_left this hκ]
+    rexp (κ * logIntegral f x) ≤ x ^ (κ * M) :=
+  exp_logIntegral_le_rpow (one_pos.trans_le hx1) hκ (logIntegral_le_of_one_le hf hfM hx1)
 
 private lemma profile_of_pos {x : ℝ} (hx : 0 < x) :
     profile f κ b x = x⁻¹ * rexp (-x / b) * rexp (κ * logIntegral f x) := by
@@ -184,45 +165,26 @@ private lemma profile_nonneg (x : ℝ) : 0 ≤ profile f κ b x := by
   · positivity
   · exact le_rfl
 
+private lemma inv_mul_exp_logIntegral_le (hf : ContinuousOn f (Ioi 0))
+    (hfm : ∀ y ∈ Ioc 0 1, m ≤ f y)
+    (hfM : ∀ y > 0, |f y| ≤ M) (hκ : 0 ≤ κ) {x : ℝ} (hx : 0 < x) :
+    x⁻¹ * rexp (κ * logIntegral f x) ≤ x ^ (κ * m - 1) + x ^ (κ * M - 1) := by
+  simp only [rpow_sub_one hx.ne', div_eq_inv_mul]
+  rw [← mul_add]
+  apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr hx.le)
+  rcases le_total x 1 with h | h
+  · exact le_add_of_le_of_nonneg (exp_logIntegral_le_of_le_one hf hfm hκ hx h) (by positivity)
+  · exact le_add_of_nonneg_of_le (by positivity) (exp_logIntegral_le_of_one_le hf hfM hκ h)
+
 private lemma profile_le (hf : ContinuousOn f (Ioi 0)) (hfm : ∀ y ∈ Ioc 0 1, m ≤ f y)
     (hfM : ∀ y > 0, |f y| ≤ M) (hκ : 0 ≤ κ) (hb : 0 < b) {x : ℝ} (hx : 0 < x) :
     profile f κ b x ≤ rexp (1 / b) * (x ^ (κ * m - 1) * rexp (-(1 / b) * x ^ (1 : ℝ))) +
       x ^ (κ * M - 1) * rexp (-(1 / b) * x ^ (1 : ℝ)) := by
-  rw [profile_of_pos hx, rpow_one]
-  have hexp : -(1 / b) * x = -x / b := by ring
-  rw [hexp]
-  rcases le_total x 1 with h1 | h1
-  · have hE := exp_logIntegral_le_of_le_one hf hfm hκ hx h1
-    have hA : x⁻¹ * rexp (-x / b) * rexp (κ * logIntegral f x) ≤
-        rexp (1 / b) * (x ^ (κ * m - 1) * rexp (-x / b)) := by
-      have hxm : x ^ (κ * m - 1) = x ^ (κ * m) * x⁻¹ := by
-        rw [rpow_sub_one hx.ne', div_eq_mul_inv]
-      have h1b : 1 ≤ rexp (1 / b) * rexp (-x / b) := by
-        rw [← exp_add]; apply one_le_exp
-        rw [← add_div]; apply div_nonneg _ hb.le; linarith
-      have hpos : 0 ≤ x⁻¹ * x ^ (κ * m) := by positivity
-      calc x⁻¹ * rexp (-x / b) * rexp (κ * logIntegral f x)
-          ≤ x⁻¹ * 1 * x ^ (κ * m) := by
-            gcongr
-            · exact exp_le_one_iff.mpr
-                (by rw [neg_div]; exact neg_nonpos.mpr (div_nonneg hx.le hb.le))
-        _ = (x⁻¹ * x ^ (κ * m)) * 1 := by ring
-        _ ≤ (x⁻¹ * x ^ (κ * m)) * (rexp (1 / b) * rexp (-x / b)) :=
-            mul_le_mul_of_nonneg_left h1b hpos
-        _ = rexp (1 / b) * (x ^ (κ * m - 1) * rexp (-x / b)) := by rw [hxm]; ring
-    have hB : 0 ≤ x ^ (κ * M - 1) * rexp (-x / b) := by positivity
-    linarith
-  · have hE := exp_logIntegral_le_of_one_le hf hfM hκ h1
-    have hxM : x ^ (κ * M - 1) = x ^ (κ * M) * x⁻¹ := by
-      rw [rpow_sub_one hx.ne', div_eq_mul_inv]
-    have hA : x⁻¹ * rexp (-x / b) * rexp (κ * logIntegral f x) ≤
-        x ^ (κ * M - 1) * rexp (-x / b) := by
-      rw [hxM]
-      calc x⁻¹ * rexp (-x / b) * rexp (κ * logIntegral f x)
-          ≤ x⁻¹ * rexp (-x / b) * x ^ (κ * M) := by gcongr
-        _ = x ^ (κ * M) * x⁻¹ * rexp (-x / b) := by ring
-    have hB : 0 ≤ rexp (1 / b) * (x ^ (κ * m - 1) * rexp (-x / b)) := by positivity
-    linarith
+  rw [profile_of_pos hx, rpow_one, show -(1 / b) * x = -x / b by ring, mul_right_comm x⁻¹]
+  refine (mul_le_mul_of_nonneg_right (inv_mul_exp_logIntegral_le hf hfm hfM hκ hx)
+    (exp_pos (-x / b)).le).trans ?_
+  rw [add_mul]
+  exact add_le_add_left (le_mul_of_one_le_left (by positivity) (one_le_exp (by positivity))) _
 
 private lemma continuousOn_profile (hf : ContinuousOn f (Ioi 0)) :
     ContinuousOn (profile f κ b) (Ioi 0) := by
@@ -235,12 +197,17 @@ private lemma continuousOn_profile (hf : ContinuousOn f (Ioi 0)) :
     · exact continuous_exp.comp_continuousOn (continuousOn_const.mul hF)
   exact h.congr fun x hx => profile_of_pos hx
 
+/-- If `m > 0` bounds `f` below on `(0, 1]`, `M` bounds `|f|` above on `(0, ∞)` and
+`κ > 0`, then both powers in the profile bound have exponents greater than `-1`. -/
+private lemma profile_exponents (hm : 0 < m) (hfm : ∀ y ∈ Ioc 0 1, m ≤ f y)
+    (hfM : ∀ y > 0, |f y| ≤ M) (hκ : 0 < κ) : -1 < κ * m - 1 ∧ -1 < κ * M - 1 := by
+  have hmM := (hfm 1 ⟨one_pos, le_rfl⟩).trans ((le_abs_self _).trans (hfM 1 one_pos))
+  constructor <;> linarith [mul_pos hκ hm, mul_pos hκ (hm.trans_le hmM)]
+
 private lemma integrableOn_profile (hf : ContinuousOn f (Ioi 0)) (hm : 0 < m)
     (hfm : ∀ y ∈ Ioc 0 1, m ≤ f y) (hfM : ∀ y > 0, |f y| ≤ M) (hκ : 0 < κ) (hb : 0 < b) :
     IntegrableOn (profile f κ b) (Ioi 0) := by
-  have hmM : m ≤ M := (hfm 1 ⟨one_pos, le_rfl⟩).trans ((le_abs_self _).trans (hfM 1 one_pos))
-  have hs1 : -1 < κ * m - 1 := by nlinarith
-  have hs2 : -1 < κ * M - 1 := by nlinarith
+  obtain ⟨hs1, hs2⟩ := profile_exponents hm hfm hfM hκ
   have hg1 := integrableOn_rpow_mul_exp_neg_mul_rpow hs1 one_pos (one_div_pos.mpr hb)
   have hg2 := integrableOn_rpow_mul_exp_neg_mul_rpow hs2 one_pos (one_div_pos.mpr hb)
   have hg := (hg1.const_mul (rexp (1 / b))).add hg2
@@ -269,32 +236,11 @@ private lemma hasDerivAt_exp_logIntegral (hf : ContinuousOn f (Ioi 0)) {x : ℝ}
 private lemma tendsto_exp_logIntegral_zero (hf : ContinuousOn f (Ioi 0)) (hm : 0 < m)
     (hfm : ∀ y ∈ Ioc 0 1, m ≤ f y) (hκ : 0 < κ) :
     Tendsto (fun x => rexp (κ * logIntegral f x)) (𝓝[>] 0) (𝓝 0) := by
-  have h0 : Tendsto (fun x : ℝ => x ^ (κ * m)) (𝓝[>] 0) (𝓝 0) := by
-    have hc : ContinuousAt (fun x : ℝ => x ^ (κ * m)) 0 :=
-      continuousAt_rpow_const 0 _ (Or.inr (by positivity))
-    have := hc.tendsto
-    rw [zero_rpow (by positivity : κ * m ≠ 0)] at this
-    exact this.mono_left nhdsWithin_le_nhds
+  have h0 : Tendsto (fun x : ℝ => x ^ (κ * m)) (𝓝[>] 0) (𝓝 0) :=
+    tendsto_nhdsWithin_of_tendsto_nhds (tendsto_id.rpow_const_nhds_zero (mul_pos hκ hm))
   refine squeeze_zero' (Eventually.of_forall fun x => (exp_pos _).le) ?_ h0
   filter_upwards [Ioo_mem_nhdsGT one_pos] with x hx
   exact exp_logIntegral_le_of_le_one hf hfm hκ.le hx.1 hx.2.le
-
-private lemma inv_mul_exp_logIntegral_le (hf : ContinuousOn f (Ioi 0))
-    (hfm : ∀ y ∈ Ioc 0 1, m ≤ f y)
-    (hfM : ∀ y > 0, |f y| ≤ M) (hκ : 0 ≤ κ) {x : ℝ} (hx : 0 < x) :
-    x⁻¹ * rexp (κ * logIntegral f x) ≤ x ^ (κ * m - 1) + x ^ (κ * M - 1) := by
-  rw [rpow_sub_one hx.ne', rpow_sub_one hx.ne']
-  rcases le_total x 1 with h1 | h1
-  · have := exp_logIntegral_le_of_le_one hf hfm hκ hx h1
-    have h2 : 0 ≤ x ^ (κ * M) / x := by positivity
-    have h3 : x⁻¹ * rexp (κ * logIntegral f x) ≤ x ^ (κ * m) / x := by
-      rw [div_eq_inv_mul]; gcongr
-    linarith
-  · have := exp_logIntegral_le_of_one_le hf hfM hκ h1
-    have h2 : 0 ≤ x ^ (κ * m) / x := by positivity
-    have h3 : x⁻¹ * rexp (κ * logIntegral f x) ≤ x ^ (κ * M) / x := by
-      rw [div_eq_inv_mul]; gcongr
-    linarith
 
 private lemma continuousOn_exp_logIntegral (hf : ContinuousOn f (Ioi 0)) :
     ContinuousOn (fun y => rexp (κ * logIntegral f y)) (Ioi 0) := fun _ hy =>
@@ -304,9 +250,7 @@ private lemma intervalIntegrable_deriv_exp_logIntegral (hf : ContinuousOn f (Ioi
     (hfm : ∀ y ∈ Ioc 0 1, m ≤ f y) (hfM : ∀ y > 0, |f y| ≤ M) (hκ : 0 < κ) {x : ℝ}
     (hx : 0 < x) :
     IntervalIntegrable (fun y => rexp (κ * logIntegral f y) * (κ * (f y / y))) volume 0 x := by
-  have hmM : m ≤ M := (hfm 1 ⟨one_pos, le_rfl⟩).trans ((le_abs_self _).trans (hfM 1 one_pos))
-  have hs1 : -1 < κ * m - 1 := by nlinarith
-  have hs2 : -1 < κ * M - 1 := by nlinarith
+  obtain ⟨hs1, hs2⟩ := profile_exponents hm hfm hfM hκ
   have hg : IntervalIntegrable (fun y => κ * M * (y ^ (κ * m - 1) + y ^ (κ * M - 1))) volume 0 x :=
     ((intervalIntegral.intervalIntegrable_rpow' hs1).add
       (intervalIntegral.intervalIntegrable_rpow' hs2)).const_mul (κ * M)
@@ -379,28 +323,41 @@ private lemma stationaryDensity_of_pos' {x : ℝ} (hx : 0 < x) :
       x⁻¹ * rexp (-x / b) * rexp (κ * logIntegral f x) / ∫ y in Ioi 0, profile f κ b y := by
   rw [stationaryDensity, profile_of_pos hx]
 
+/-- Derivative of the exponential decay factor, with division by zero read as zero. -/
+private lemma hasDerivAt_exp_neg_div (x b : ℝ) :
+    HasDerivAt (fun y => rexp (-y / b)) (rexp (-x / b) * (-1 / b)) x :=
+  ((hasDerivAt_id' x).neg.div_const b).exp
+
+/-- The exponential decay factor tends to one as its argument tends to zero from above. -/
+private lemma tendsto_exp_neg_div (b : ℝ) :
+    Tendsto (fun x : ℝ => rexp (-x / b)) (𝓝[>] 0) (𝓝 1) := by
+  simpa using (hasDerivAt_exp_neg_div 0 b).continuousAt.continuousWithinAt (s := Ioi 0) |>.tendsto
+
+private lemma hasDerivAt_mul_stationaryDensity (hf : ContinuousOn f (Ioi 0)) {x : ℝ} (hx : 0 < x) :
+    HasDerivAt (fun y => y * stationaryDensity f κ b y)
+      ((κ * f x - x / b) * stationaryDensity f κ b x) x := by
+  set Z := ∫ y in Ioi 0, profile f κ b y with hZ
+  have hEq : (fun y => y * stationaryDensity f κ b y) =ᶠ[𝓝 x]
+      fun y => rexp (-y / b) * rexp (κ * logIntegral f y) * Z⁻¹ := by
+    filter_upwards [Ioi_mem_nhds hx] with y hy
+    rw [stationaryDensity_of_pos' hy, ← hZ, div_eq_mul_inv]
+    have hy0 : y ≠ 0 := ne_of_gt hy
+    field_simp
+  refine ((((hasDerivAt_exp_neg_div x b).mul (hasDerivAt_exp_logIntegral hf hx)).mul_const
+    Z⁻¹).congr_of_eventuallyEq hEq).congr_deriv ?_
+  rw [stationaryDensity_of_pos' hx, ← hZ]
+  have hx0 : x ≠ 0 := ne_of_gt hx
+  rw [div_eq_mul_inv]
+  field_simp
+  ring
+
 private theorem isBurstStationary_stationaryDensity (hf : ContinuousOn f (Ioi 0)) (hm : 0 < m)
     (hfm : ∀ y ∈ Ioc 0 1, m ≤ f y) (hfM : ∀ y > 0, |f y| ≤ M) (hκ : 0 < κ) (hb : 0 < b) :
     IsBurstStationary f κ b (stationaryDensity f κ b) := by
   intro x hx
   set Z := ∫ y in Ioi 0, profile f κ b y with hZ
   have hZpos : 0 < Z := integral_profile_pos hf hm hfm hfM hκ hb
-  -- the function y * u y near x
-  have hEq : (fun y => y * stationaryDensity f κ b y) =ᶠ[𝓝 x]
-      fun y => rexp (-y / b) * rexp (κ * logIntegral f y) / Z := by
-    filter_upwards [Ioi_mem_nhds hx] with y hy
-    rw [stationaryDensity_of_pos' hy, ← hZ]
-    have hy0 : (y : ℝ) ≠ 0 := ne_of_gt hy
-    field_simp
-  have hd : HasDerivAt (fun y => rexp (-y / b) * rexp (κ * logIntegral f y) / Z)
-      ((rexp (-x / b) * (-1 / b) * rexp (κ * logIntegral f x) +
-        rexp (-x / b) * (rexp (κ * logIntegral f x) * (κ * (f x / x)))) / Z) x := by
-    have h1 : HasDerivAt (fun y => rexp (-y / b)) (rexp (-x / b) * (-1 / b)) x := by
-      have : HasDerivAt (fun y : ℝ => -y / b) (-1 / b) x := by
-        simpa using ((hasDerivAt_id x).neg.div_const b)
-      exact this.exp
-    exact (h1.mul (hasDerivAt_exp_logIntegral hf hx)).div_const Z
-  refine (hd.congr_of_eventuallyEq hEq).congr_deriv ?_
+  refine (hasDerivAt_mul_stationaryDensity hf hx).congr_deriv ?_
   -- compute the convolution integral
   have hconv : ∫ y in (0:ℝ)..x, f y * stationaryDensity f κ b y * (b⁻¹ * rexp (-(x - y) / b)) =
       (b⁻¹ * rexp (-x / b) / (κ * Z)) *
@@ -425,7 +382,6 @@ private theorem isBurstStationary_stationaryDensity (hf : ContinuousOn f (Ioi 0)
   have hZ0 : Z ≠ 0 := ne_of_gt hZpos
   have hb0 : b ≠ 0 := ne_of_gt hb
   field_simp
-  ring
 
 private lemma stationaryDensity_nonneg (x : ℝ) : 0 ≤ stationaryDensity f κ b x :=
   div_nonneg (profile_nonneg x) (setIntegral_nonneg measurableSet_Ioi fun y _ => profile_nonneg y)
@@ -442,13 +398,44 @@ private lemma integral_stationaryDensity (hf : ContinuousOn f (Ioi 0)) (hm : 0 <
   rw [integral_div]
   exact div_self (integral_profile_pos hf hm hfm hfM hκ hb).ne'
 
+private lemma eqOn_stationaryDensity_of_eq_const_mul (hf : ContinuousOn f (Ioi 0)) (hm : 0 < m)
+    (hfm : ∀ y ∈ Ioc 0 1, m ≤ f y) (hfM : ∀ y > 0, |f y| ≤ M) (hκ : 0 < κ) (hb : 0 < b)
+    {u : ℝ → ℝ} {c : ℝ} (hu1 : ∫ x in Ioi 0, u x = 1)
+    (hu_eq : ∀ x > 0, u x = c * profile f κ b x) : EqOn u (stationaryDensity f κ b) (Ioi 0) := by
+  have hZpos := integral_profile_pos hf hm hfm hfM hκ hb
+  have hnorm : c * ∫ y in Ioi 0, profile f κ b y = 1 := by
+    rw [← hu1, ← integral_const_mul]
+    exact setIntegral_congr_fun measurableSet_Ioi fun x hx => (hu_eq x hx).symm
+  intro x hx
+  rw [hu_eq x hx, stationaryDensity, eq_div_iff hZpos.ne']
+  calc c * profile f κ b x * ∫ y in Ioi 0, profile f κ b y
+      = profile f κ b x * (c * ∫ y in Ioi 0, profile f κ b y) := by ring
+    _ = profile f κ b x := by rw [hnorm, mul_one]
+
+/-- On the positive half-line, a function with zero derivative equals its value at one. -/
+private lemma eq_at_one_of_deriv_zero {u : ℝ → ℝ} (hu : ∀ x > 0, HasDerivAt u 0 x) :
+    ∀ x > 0, u x = u 1 := fun _ hx =>
+  isOpen_Ioi.is_const_of_deriv_eq_zero isPreconnected_Ioi
+    (fun y hy => (hu y hy).differentiableAt.differentiableWithinAt)
+    (fun y hy => (hu y hy).deriv) hx one_pos
+
+/-- On the positive half-line, two solutions of `y' = g y` with continuous `g` are
+proportional if the second is nonzero at one. -/
+private lemma eq_ratio_mul_of_linear_ode {u v g : ℝ → ℝ} (hg : ContinuousOn g (Ioi 0))
+    (hu : ∀ x > 0, HasDerivAt u (g x * u x) x) (hv : ∀ x > 0, HasDerivAt v (g x * v x) x)
+    (hv1 : v 1 ≠ 0) : ∀ x > 0, u x = u 1 / v 1 * v x := by
+  have h := MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Ioi hg
+    (d := fun y => u y - u 1 / v 1 * v y)
+    (fun t ht => ((hu t ht).sub ((hv t ht).const_mul _)).congr_deriv (by ring))
+    (mem_Ioi.mpr one_pos) (by rw [div_mul_cancel₀ _ hv1, sub_self])
+  exact fun x hx => sub_eq_zero.mp (h x hx)
+
 private theorem eqOn_stationaryDensity_of_isBurstStationary (hf : ContinuousOn f (Ioi 0))
     (hm : 0 < m)
     (hfm : ∀ y ∈ Ioc 0 1, m ≤ f y) (hfM : ∀ y > 0, |f y| ≤ M) (hκ : 0 < κ) (hb : 0 < b)
     {u : ℝ → ℝ} (hu : IntegrableOn u (Ioi 0)) (hu1 : ∫ x in Ioi 0, u x = 1)
     (hst : IsBurstStationary f κ b u) : EqOn u (stationaryDensity f κ b) (Ioi 0) := by
-  have hmM : m ≤ M := (hfm 1 ⟨one_pos, le_rfl⟩).trans ((le_abs_self _).trans (hfM 1 one_pos))
-  have hM0 : 0 ≤ M := hm.le.trans hmM
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hfM 1 one_pos)
   -- `u` is continuous on `(0, ∞)`
   have hucont : ∀ x > 0, ContinuousAt u x := by
     intro x hx
@@ -486,26 +473,18 @@ private theorem eqOn_stationaryDensity_of_isBurstStationary (hf : ContinuousOn f
     have : rexp (-(x - y) / b) = rexp (-x / b) * rexp (y / b) := by
       rw [← exp_add]; congr 1; ring
     rw [this]; ring
-  have hexpd : ∀ x : ℝ, HasDerivAt (fun y => rexp (-y / b)) (rexp (-x / b) * (-1 / b)) x := by
-    intro x
-    have : HasDerivAt (fun y : ℝ => -y / b) (-1 / b) x := by
-      simpa using ((hasDerivAt_id x).neg.div_const b)
-    exact this.exp
+  have hee (x : ℝ) : rexp (-x / b) * rexp (x / b) = 1 := by
+    rw [neg_div, exp_neg, inv_mul_cancel₀ (exp_pos _).ne']
   set φ : ℝ → ℝ := fun x => x * u x - κ * (rexp (-x / b) * W x) with hφdef
   have hφ : ∀ x > 0, HasDerivAt φ 0 x := by
     intro x hx
     have h1 := hst x hx
     rw [hconv x hx] at h1
-    have h3 := h1.sub (((hexpd x).mul (hWd x hx)).const_mul κ)
+    have h3 := h1.sub (((hasDerivAt_exp_neg_div x b).mul (hWd x hx)).const_mul κ)
     convert h3 using 1
     simp only [hg]
-    have hee : rexp (-x / b) * rexp (x / b) = 1 := by
-      rw [← exp_add, show -x / b + x / b = 0 by ring, exp_zero]
-    linear_combination (κ * f x * u x) * hee
-  have hφc : ∀ x > 0, φ x = φ 1 := fun x hx =>
-    IsOpen.is_const_of_deriv_eq_zero isOpen_Ioi isPreconnected_Ioi
-      (fun y (hy : y ∈ Ioi (0:ℝ)) => (hφ y hy).differentiableAt.differentiableWithinAt)
-      (fun y (hy : y ∈ Ioi (0:ℝ)) => (hφ y hy).deriv) (mem_Ioi.mpr hx) (mem_Ioi.mpr one_pos)
+    linear_combination (κ * f x * u x) * hee x
+  have hφc := eq_at_one_of_deriv_zero hφ
   have hWlim : Tendsto W (𝓝[>] 0) (𝓝 0) := by
     have hc := intervalIntegral.continuousOn_primitive_interval' (hgint 1 one_pos)
       (left_mem_uIcc (a := (0:ℝ)) (b := 1))
@@ -517,11 +496,7 @@ private theorem eqOn_stationaryDensity_of_isBurstStationary (hf : ContinuousOn f
       exact nhdsWithin_mono _ (by rw [uIcc_of_le zero_le_one]; exact Ioo_subset_Icc_self)
     exact hcw.mono_left hle
   have hlim : Tendsto (fun x => x * u x) (𝓝[>] 0) (𝓝 (φ 1)) := by
-    have hexpc : Tendsto (fun x : ℝ => rexp (-x / b)) (𝓝[>] 0) (𝓝 1) := by
-      have hcont : Continuous (fun x : ℝ => rexp (-x / b)) := by fun_prop
-      have := (hcont.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
-      simpa using this
-    have := tendsto_const_nhds (x := φ 1) |>.add ((hexpc.mul hWlim).const_mul κ)
+    have := tendsto_const_nhds (x := φ 1) |>.add (((tendsto_exp_neg_div b).mul hWlim).const_mul κ)
     simp only [mul_zero, add_zero] at this
     refine this.congr' ?_
     filter_upwards [self_mem_nhdsWithin] with x hx
@@ -566,74 +541,21 @@ private theorem eqOn_stationaryDensity_of_isBurstStationary (hf : ContinuousOn f
     convert hWd x hx using 1
     simp only [hg]
     rw [hux x hx]
-    have hee : rexp (-x / b) * rexp (x / b) = 1 := by
-      rw [← exp_add, show -x / b + x / b = 0 by ring, exp_zero]
     rw [show f x * (κ * (rexp (-x / b) * W x) / x) * rexp (x / b) =
-      κ * (f x / x) * W x * (rexp (-x / b) * rexp (x / b)) by ring, hee, mul_one]
+      κ * (f x / x) * W x * (rexp (-x / b) * rexp (x / b)) by ring, hee x, mul_one]
   have hEode : ∀ x > 0, HasDerivAt (fun y => rexp (κ * logIntegral f y))
       ((κ * (f x / x)) * rexp (κ * logIntegral f x)) x := fun x hx => by
     have := hasDerivAt_exp_logIntegral (κ := κ) hf hx
     convert this using 1
     ring
-  have hWE : ∀ x > 0,
-      W x = W 1 / rexp (κ * logIntegral f 1) * rexp (κ * logIntegral f x) := by
-    have h0 := MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Ioi
-      (g := fun x => κ * (f x / x)) (continuousOn_const.mul (continuousOn_div_id hf))
-      (d := fun y => W y - W 1 / rexp (κ * logIntegral f 1) * rexp (κ * logIntegral f y))
-      (fun t ht => ((hWode t ht).sub ((hEode t ht).const_mul _)).congr_deriv (by ring))
-      (mem_Ioi.mpr one_pos) (by rw [div_mul_cancel₀ _ (exp_pos _).ne', sub_self])
-    intro x hx
-    linarith [h0 x hx]
+  have hWE := eq_ratio_mul_of_linear_ode (g := fun x => κ * (f x / x))
+    (continuousOn_const.mul (continuousOn_div_id hf)) hWode hEode (exp_pos _).ne'
   set K0 := W 1 / rexp (κ * logIntegral f 1) with hK0
   have hu_eq : ∀ x > 0, u x = (κ * K0) * profile f κ b x := by
     intro x hx
     rw [profile_of_pos hx, hux x hx, hWE x hx]
     field_simp [ne_of_gt hx]
-  have hZpos := integral_profile_pos hf hm hfm hfM hκ hb
-  have hnorm : (κ * K0) * ∫ y in Ioi 0, profile f κ b y = 1 := by
-    rw [← hu1, ← integral_const_mul]
-    exact setIntegral_congr_fun measurableSet_Ioi fun x hx => (hu_eq x hx).symm
-  intro x hx
-  rw [hu_eq x hx, stationaryDensity, eq_div_iff hZpos.ne']
-  calc κ * K0 * profile f κ b x * ∫ y in Ioi 0, profile f κ b y
-      = profile f κ b x * ((κ * K0) * ∫ y in Ioi 0, profile f κ b y) := by ring
-    _ = profile f κ b x := by rw [hnorm, mul_one]
-
-private lemma hasDerivAt_mul_stationaryDensity (hf : ContinuousOn f (Ioi 0)) {x : ℝ} (hx : 0 < x) :
-    HasDerivAt (fun y => y * stationaryDensity f κ b y)
-      ((κ * f x - x / b) * stationaryDensity f κ b x) x := by
-  set Z := ∫ y in Ioi 0, profile f κ b y with hZ
-  have hEq : (fun y => y * stationaryDensity f κ b y) =ᶠ[𝓝 x]
-      fun y => rexp (-y / b) * rexp (κ * logIntegral f y) * Z⁻¹ := by
-    filter_upwards [Ioi_mem_nhds hx] with y hy
-    rw [stationaryDensity_of_pos' hy, ← hZ, div_eq_mul_inv]
-    have hy0 : y ≠ 0 := ne_of_gt hy
-    field_simp
-  have h1 : HasDerivAt (fun y => rexp (-y / b)) (rexp (-x / b) * (-1 / b)) x := by
-    have : HasDerivAt (fun y : ℝ => -y / b) (-1 / b) x := by
-      simpa using ((hasDerivAt_id x).neg.div_const b)
-    exact this.exp
-  refine (((h1.mul (hasDerivAt_exp_logIntegral hf hx)).mul_const Z⁻¹).congr_of_eventuallyEq
-    hEq).congr_deriv ?_
-  rw [stationaryDensity_of_pos' hx, ← hZ]
-  have hx0 : x ≠ 0 := ne_of_gt hx
-  rw [div_eq_mul_inv]
-  field_simp
-  ring
-
-private lemma eqOn_stationaryDensity_of_eq_const_mul (hf : ContinuousOn f (Ioi 0)) (hm : 0 < m)
-    (hfm : ∀ y ∈ Ioc 0 1, m ≤ f y) (hfM : ∀ y > 0, |f y| ≤ M) (hκ : 0 < κ) (hb : 0 < b)
-    {u : ℝ → ℝ} {c : ℝ} (hu1 : ∫ x in Ioi 0, u x = 1)
-    (hu_eq : ∀ x > 0, u x = c * profile f κ b x) : EqOn u (stationaryDensity f κ b) (Ioi 0) := by
-  have hZpos := integral_profile_pos hf hm hfm hfM hκ hb
-  have hnorm : c * ∫ y in Ioi 0, profile f κ b y = 1 := by
-    rw [← hu1, ← integral_const_mul]
-    exact setIntegral_congr_fun measurableSet_Ioi fun x hx => (hu_eq x hx).symm
-  intro x hx
-  rw [hu_eq x hx, stationaryDensity, eq_div_iff hZpos.ne']
-  calc c * profile f κ b x * ∫ y in Ioi 0, profile f κ b y
-      = profile f κ b x * (c * ∫ y in Ioi 0, profile f κ b y) := by ring
-    _ = profile f κ b x := by rw [hnorm, mul_one]
+  exact eqOn_stationaryDensity_of_eq_const_mul hf hm hfm hfM hκ hb hu1 hu_eq
 
 /-- **Probability current of the degradation-noise operon model.** For a regulation function
 $f$, a degradation rate $\gamma$, a production parameter $\kappa_d$ and a noise amplitude
@@ -694,10 +616,7 @@ private theorem eqOn_stationaryDensity_of_isReflectingStationary (hf : Continuou
     EqOn u (stationaryDensity f (2 * γ * κd / σ ^ 2) (σ ^ 2 / (2 * γ))) (Ioi 0) := by
   obtain ⟨hdiff, hJd, hJlim⟩ := hst
   set J := degradationCurrent f γ κd σ u with hJdef
-  have hJc : ∀ x > 0, J x = J 1 := fun x hx =>
-    IsOpen.is_const_of_deriv_eq_zero isOpen_Ioi isPreconnected_Ioi
-      (fun y (hy : y ∈ Ioi (0:ℝ)) => (hJd y hy).differentiableAt.differentiableWithinAt)
-      (fun y (hy : y ∈ Ioi (0:ℝ)) => (hJd y hy).deriv) (mem_Ioi.mpr hx) (mem_Ioi.mpr one_pos)
+  have hJc := eq_at_one_of_deriv_zero hJd
   have hJ1 : J 1 = 0 := by
     have h2 : Tendsto J (𝓝[>] 0) (𝓝 (J 1)) :=
       tendsto_const_nhds.congr' (eventually_nhdsWithin_of_forall fun y hy => (hJc y hy).symm)
@@ -722,25 +641,12 @@ private theorem eqOn_stationaryDensity_of_isReflectingStationary (hf : Continuou
   have hY : ∀ x > 0, HasDerivAt (fun y => rexp (-y / bw) * rexp (κe * logIntegral f y))
       ((κe * (f x / x) - 1 / bw) * (rexp (-x / bw) * rexp (κe * logIntegral f x))) x := by
     intro x hx
-    have h1 : HasDerivAt (fun y => rexp (-y / bw)) (rexp (-x / bw) * (-1 / bw)) x := by
-      have : HasDerivAt (fun y : ℝ => -y / bw) (-1 / bw) x := by
-        simpa using ((hasDerivAt_id x).neg.div_const bw)
-      exact this.exp
-    convert h1.mul (hasDerivAt_exp_logIntegral hf hx) using 1
+    convert (hasDerivAt_exp_neg_div x bw).mul (hasDerivAt_exp_logIntegral hf hx) using 1
     ring
   have hY1 : rexp (-1 / bw) * rexp (κe * logIntegral f 1) ≠ 0 :=
     (mul_pos (exp_pos _) (exp_pos _)).ne'
-  have hvY : ∀ x > 0, x * u x = 1 * u 1 / (rexp (-1 / bw) * rexp (κe * logIntegral f 1)) *
-      (rexp (-x / bw) * rexp (κe * logIntegral f x)) := by
-    have h0 := MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Ioi
-      (g := fun x => κe * (f x / x) - 1 / bw)
-      ((continuousOn_const.mul (continuousOn_div_id hf)).sub continuousOn_const)
-      (d := fun y => y * u y - 1 * u 1 / (rexp (-1 / bw) * rexp (κe * logIntegral f 1)) *
-        (rexp (-y / bw) * rexp (κe * logIntegral f y)))
-      (fun t ht => ((hv t ht).sub ((hY t ht).const_mul _)).congr_deriv (by ring))
-      (mem_Ioi.mpr one_pos) (by rw [div_mul_cancel₀ _ hY1, sub_self])
-    intro x hx
-    linarith [h0 x hx]
+  have hvY := eq_ratio_mul_of_linear_ode (g := fun x => κe * (f x / x) - 1 / bw)
+    ((continuousOn_const.mul (continuousOn_div_id hf)).sub continuousOn_const) hv hY hY1
   refine eqOn_stationaryDensity_of_eq_const_mul hf hm hfm hfM hκe0 hbw0 hu1 (c := 1 * u 1 /
     (rexp (-1 / bw) * rexp (κe * logIntegral f 1))) fun x hx => ?_
   rw [profile_of_pos hx]
@@ -788,15 +694,11 @@ private lemma continuousOn_inducibleRegulation (hK : 0 < K) :
 private lemma logIntegral_inducibleRegulation (hK : 0 < K) (hn : n ≠ 0) {x : ℝ} (hx : 0 < x) :
     logIntegral (inducibleRegulation K n) x =
       K⁻¹ * log x + (1 - K⁻¹) / n * (log (K + x ^ n) - log (K + 1)) := by
-  have hpos : ∀ y ∈ uIcc 1 x, 0 < y := by
-    intro y hy
-    rcases le_total 1 x with h | h
-    · rw [uIcc_of_le h] at hy; linarith [hy.1]
-    · rw [uIcc_of_ge h] at hy; linarith [hy.1]
+  have hpos : uIcc 1 x ⊆ Ioi 0 := ordConnected_Ioi.uIcc_subset one_pos hx
   set G : ℝ → ℝ := fun y => K⁻¹ * log y + (1 - K⁻¹) / n * log (K + y ^ n) with hG
   have hGd : ∀ y ∈ uIcc 1 x, HasDerivAt G (inducibleRegulation K n y / y) y := by
     intro y hy
-    have hy0 : 0 < y := hpos y hy
+    have hy0 : 0 < y := hpos hy
     have hyn : 0 < y ^ n := rpow_pos_of_pos hy0 n
     have h1 : HasDerivAt (fun y => K + y ^ n) (n * y ^ (n - 1)) y := by
       simpa using (hasDerivAt_rpow_const (p := n) (Or.inl (ne_of_gt hy0))).const_add K
@@ -807,9 +709,7 @@ private lemma logIntegral_inducibleRegulation (hK : 0 < K) (hn : n ≠ 0) {x : �
     have hKy : K + y ^ n ≠ 0 := by positivity
     field_simp
     ring
-  have hint : IntervalIntegrable (fun y => inducibleRegulation K n y / y) volume 1 x := by
-    refine (ContinuousOn.div ((continuousOn_inducibleRegulation hK).mono fun y hy => hpos y hy)
-      continuousOn_id fun y hy => ne_of_gt (hpos y hy)).intervalIntegrable
+  have hint := intervalIntegrable_div_id (continuousOn_inducibleRegulation (n := n) hK) one_pos hx
   unfold logIntegral
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hGd hint]
   simp only [hG, log_one, one_rpow, mul_zero, zero_add]
@@ -838,39 +738,33 @@ private lemma profile_inducibleRegulation (hK : 0 < K) (hn : n ≠ 0) {x : ℝ} 
   field_simp
   ring
 
+/-- For `K > 0` and `n ≠ 0`, the integral of the inducible profile factors out the
+same constant as its pointwise formula on the positive half-line. -/
+private lemma integral_profile_inducible (hK : 0 < K) (hn : n ≠ 0) :
+    ∫ y in Ioi 0, profile (inducibleRegulation K n) κ b y =
+      (K + 1) ^ (-(κ / n * (1 - 1 / K))) * ∫ y in Ioi 0, rexp (-y / b) * y ^ (κ / K - 1) *
+        (K + y ^ n) ^ (κ / n * (1 - 1 / K)) := by
+  rw [← integral_const_mul]
+  exact setIntegral_congr_fun measurableSet_Ioi fun y hy => profile_inducibleRegulation hK hn hy
+
 private theorem stationaryDensity_inducibleRegulation (hK : 0 < K) (hn : n ≠ 0) {x : ℝ}
     (hx : 0 < x) :
     stationaryDensity (inducibleRegulation K n) κ b x =
       rexp (-x / b) * x ^ (κ / K - 1) * (K + x ^ n) ^ (κ / n * (1 - 1 / K)) /
         ∫ y in Ioi 0, rexp (-y / b) * y ^ (κ / K - 1) * (K + y ^ n) ^ (κ / n * (1 - 1 / K)) := by
   have hc : 0 < (K + 1) ^ (-(κ / n * (1 - 1 / K))) := rpow_pos_of_pos (by linarith) _
-  have hint : ∫ y in Ioi 0, profile (inducibleRegulation K n) κ b y =
-      (K + 1) ^ (-(κ / n * (1 - 1 / K))) * ∫ y in Ioi 0, rexp (-y / b) * y ^ (κ / K - 1) *
-        (K + y ^ n) ^ (κ / n * (1 - 1 / K)) := by
-    rw [← integral_const_mul]
-    exact setIntegral_congr_fun measurableSet_Ioi fun y hy => profile_inducibleRegulation hK hn hy
-  rw [stationaryDensity, hint, profile_inducibleRegulation hK hn hx, mul_div_mul_left _ _ hc.ne']
+  rw [stationaryDensity, integral_profile_inducible hK hn, profile_inducibleRegulation hK hn hx,
+    mul_div_mul_left _ _ hc.ne']
 
 private lemma hasDerivAt_stationaryDensity (hf : ContinuousOn f (Ioi 0)) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (stationaryDensity f κ b)
       (stationaryDensity f κ b x * (κ * f x / x - 1 / b - 1 / x)) x := by
-  set Z := ∫ y in Ioi 0, profile f κ b y with hZ
-  have hEq : stationaryDensity f κ b =ᶠ[𝓝 x]
-      fun y => y⁻¹ * rexp (-y / b) * rexp (κ * logIntegral f y) * Z⁻¹ := by
-    filter_upwards [Ioi_mem_nhds hx] with y hy
-    rw [stationaryDensity_of_pos' hy, ← hZ, div_eq_mul_inv]
-  have h1 : HasDerivAt (fun y => rexp (-y / b)) (rexp (-x / b) * (-1 / b)) x := by
-    have : HasDerivAt (fun y : ℝ => -y / b) (-1 / b) x := by
-      simpa using ((hasDerivAt_id x).neg.div_const b)
-    exact this.exp
-  have h0 : HasDerivAt (fun y : ℝ => y⁻¹) (-(x ^ 2)⁻¹) x := hasDerivAt_inv (ne_of_gt hx)
-  refine ((((h0.mul h1).mul (hasDerivAt_exp_logIntegral hf hx)).mul_const Z⁻¹).congr_of_eventuallyEq
-    hEq).congr_deriv ?_
-  simp only [Pi.mul_apply]
-  rw [stationaryDensity_of_pos' hx, ← hZ, div_eq_mul_inv]
-  have hx0 : x ≠ 0 := ne_of_gt hx
-  field_simp
-  ring
+  have hd := (hasDerivAt_mul_stationaryDensity (κ := κ) (b := b) hf hx).div
+    (hasDerivAt_id' x) hx.ne'
+  refine (hd.congr_of_eventuallyEq ?_).congr_deriv ?_
+  · filter_upwards [Ioi_mem_nhds hx] with y hy
+    exact (mul_div_cancel_left₀ _ (mem_Ioi.mp hy).ne').symm
+  · field_simp
 
 private theorem deriv_stationaryDensity_eq_zero_iff (hf : ContinuousOn f (Ioi 0)) (hm : 0 < m)
     (hfm : ∀ y ∈ Ioc 0 1, m ≤ f y) (hfM : ∀ y > 0, |f y| ≤ M) (hκ : 0 < κ) (hb : 0 < b)
@@ -945,14 +839,19 @@ private lemma lt_burstLevel (hK : 1 < K) (hb : 0 < b) {x : ℝ} (hx : 0 < x) :
   have hxb : 0 < x + b := by linarith
   exact mul_lt_mul_of_pos_left (by linarith) hxb
 
+/-- For `K > 1` and `b > 0`, the burst level exceeds any given value somewhere to the
+right of any positive `x`. -/
+private lemma exists_gt_burstLevel (hK : 1 < K) (hb : 0 < b) {x : ℝ} (hx : 0 < x) (c : ℝ) :
+    ∃ y > x, c < burstLevel K n b y := by
+  let y := max (x + 1) (b * c)
+  have hxy : x < y := (lt_add_one x).trans_le (le_max_left _ _)
+  have hc : c ≤ y / b := by rw [le_div_iff₀ hb, mul_comm]; exact le_max_right _ _
+  exact ⟨y, hxy, (hc.trans_lt (lt_add_one _)).trans (lt_burstLevel hK hb (hx.trans hxy))⟩
+
 private lemma tendsto_burstLevel_zero (hb : 0 < b) (hn : 0 < n) :
     Tendsto (burstLevel K n b) (𝓝[>] 0) (𝓝 K) := by
-  have hpow : Tendsto (fun x : ℝ => x ^ n) (𝓝[>] 0) (𝓝 0) := by
-    have := (continuousAt_rpow_const 0 n (Or.inr hn.le)).tendsto
-    rw [zero_rpow hn.ne'] at this
-    exact this.mono_left nhdsWithin_le_nhds
-  have hid : Tendsto (fun x : ℝ => x) (𝓝[>] 0) (𝓝 0) := tendsto_nhdsWithin_of_tendsto_nhds
-    (continuous_id.tendsto 0)
+  have hid : Tendsto (fun x : ℝ => x) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
+  have hpow := hid.rpow_const_nhds_zero hn
   have := ((hid.add_const b).mul (hpow.const_add K)).div ((hpow.const_add 1).const_mul b)
     (by simp [hb.ne'])
   simp only [zero_add, add_zero, mul_one] at this
@@ -960,11 +859,8 @@ private lemma tendsto_burstLevel_zero (hb : 0 < b) (hn : 0 < n) :
 
 private lemma tendsto_tangency_zero (hn : 1 < n) :
     Tendsto (tangency K n b) (𝓝[>] 0) (𝓝 K) := by
-  have hpow : ∀ q : ℝ, 0 < q → Tendsto (fun x : ℝ => x ^ q) (𝓝[>] 0) (𝓝 0) := by
-    intro q hq
-    have := (continuousAt_rpow_const 0 q (Or.inr hq.le)).tendsto
-    rw [zero_rpow hq.ne'] at this
-    exact this.mono_left nhdsWithin_le_nhds
+  have hpow : ∀ q : ℝ, 0 < q → Tendsto (fun x : ℝ => x ^ q) (𝓝[>] 0) (𝓝 0) :=
+    fun _ hq => tendsto_nhdsWithin_of_tendsto_nhds (tendsto_id.rpow_const_nhds_zero hq)
   have h := ((((hpow (2 * n) (by linarith)).sub ((hpow n (by linarith)).const_mul
     ((K - 1) * (n - (K + 1) / (K - 1))))).sub ((hpow (n - 1) (by linarith)).const_mul
     (n * b * (K - 1)))).add_const K)
@@ -1052,13 +948,8 @@ private lemma burstLevel_shape (hK : 1 < K) (hb : 0 < b) (hn : 0 < n) {x₁ x₂
       rw [interior_Ici] at hx
       rw [deriv_burstLevel hK hb (hx2.trans hx)]
       exact div_neg_of_neg_of_pos (hneg x hx) (hden x (hx2.trans hx))
-    set X := max (x₂ + 1) (b * burstLevel K n b x₂) with hX
-    have hX2 : x₂ < X := lt_of_lt_of_le (by linarith) (le_max_left _ _)
-    have h1 := hanti (mem_Ici.mpr le_rfl) (mem_Ici.mpr hX2.le) hX2
-    have h2 := lt_burstLevel (n := n) hK hb (hx2.trans hX2)
-    have h3 : burstLevel K n b x₂ ≤ X / b := by
-      rw [le_div_iff₀ hb, mul_comm]; exact le_max_right _ _
-    linarith
+    obtain ⟨X, hX, hBX⟩ := exists_gt_burstLevel (n := n) hK hb hx2 (burstLevel K n b x₂)
+    exact hBX.not_ge (hanti (mem_Ici.mpr le_rfl) (mem_Ici.mpr hX.le) hX).le
   have hmono3 : StrictMonoOn (burstLevel K n b) (Ici x₂) := by
     refine strictMonoOn_of_deriv_pos (convex_Ici x₂) (hcontB _ fun x hx => hx2.trans_le hx) ?_
     intro x hx
@@ -1213,32 +1104,20 @@ private lemma integral_explicit_pos (hK : 1 < K) (hn : n ≠ 0) (hκ : 0 < κ) (
     0 < ∫ y in Ioi 0, rexp (-y / b) * y ^ (κ / K - 1) * (K + y ^ n) ^ (κ / n * (1 - 1 / K)) := by
   obtain ⟨hf, hfm, hfM⟩ := inducible_hyps (n := n) hK
   have hZ := integral_profile_pos hf (inv_pos.mpr (by linarith)) hfm hfM hκ hb
-  have hint : ∫ y in Ioi 0, profile (inducibleRegulation K n) κ b y =
-      (K + 1) ^ (-(κ / n * (1 - 1 / K))) * ∫ y in Ioi 0, rexp (-y / b) * y ^ (κ / K - 1) *
-        (K + y ^ n) ^ (κ / n * (1 - 1 / K)) := by
-    rw [← integral_const_mul]
-    exact setIntegral_congr_fun measurableSet_Ioi fun y hy =>
-      profile_inducibleRegulation (by linarith) hn hy
-  rw [hint] at hZ
+  rw [integral_profile_inducible (zero_lt_one.trans hK) hn] at hZ
   have hc : 0 < (K + 1) ^ (-(κ / n * (1 - 1 / K))) := rpow_pos_of_pos (by linarith) _
   exact pos_of_mul_pos_right hZ hc.le
 
 private lemma tendsto_explicit_rest (hK : 1 < K) (hn : 0 < n) (I : ℝ) :
     Tendsto (fun x : ℝ => rexp (-x / b) * (K + x ^ n) ^ (κ / n * (1 - 1 / K)) / I) (𝓝[>] 0)
       (𝓝 (K ^ (κ / n * (1 - 1 / K)) / I)) := by
-  have hpow : Tendsto (fun x : ℝ => x ^ n) (𝓝[>] 0) (𝓝 0) := by
-    have := (continuousAt_rpow_const 0 n (Or.inr hn.le)).tendsto
-    rw [zero_rpow hn.ne'] at this
-    exact this.mono_left nhdsWithin_le_nhds
-  have hexp : Tendsto (fun x : ℝ => rexp (-x / b)) (𝓝[>] 0) (𝓝 1) := by
-    have hcont : Continuous (fun x : ℝ => rexp (-x / b)) := by fun_prop
-    have := (hcont.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
-    simpa using this
+  have hpow : Tendsto (fun x : ℝ => x ^ n) (𝓝[>] 0) (𝓝 0) :=
+    tendsto_nhdsWithin_of_tendsto_nhds (tendsto_id.rpow_const_nhds_zero hn)
   have h2 : Tendsto (fun x : ℝ => (K + x ^ n) ^ (κ / n * (1 - 1 / K))) (𝓝[>] 0)
       (𝓝 (K ^ (κ / n * (1 - 1 / K)))) := by
     have := (hpow.const_add K).rpow_const (p := κ / n * (1 - 1 / K)) (Or.inl (by simp; linarith))
     simpa using this
-  have := (hexp.mul h2).div_const I
+  have := ((tendsto_exp_neg_div b).mul h2).div_const I
   simpa using this
 
 private theorem stationaryDensity_inducible_tendsto_top (hK : 1 < K) (hn : 0 < n) (hκ : 0 < κ)
@@ -1261,10 +1140,8 @@ private theorem stationaryDensity_inducible_tendsto_zero (hK : 1 < K) (hn : 0 < 
   set I := ∫ y in Ioi 0, rexp (-y / b) * y ^ (κ / K - 1) * (K + y ^ n) ^ (κ / n * (1 - 1 / K))
   have hI := integral_explicit_pos (n := n) hK hn.ne' hκ hb
   have hs : 0 < κ / K - 1 := by rw [sub_pos, one_lt_div (by linarith)]; exact hκK
-  have hpow : Tendsto (fun x : ℝ => x ^ (κ / K - 1)) (𝓝[>] 0) (𝓝 0) := by
-    have := (continuousAt_rpow_const 0 (κ / K - 1) (Or.inr hs.le)).tendsto
-    rw [zero_rpow hs.ne'] at this
-    exact this.mono_left nhdsWithin_le_nhds
+  have hpow : Tendsto (fun x : ℝ => x ^ (κ / K - 1)) (𝓝[>] 0) (𝓝 0) :=
+    tendsto_nhdsWithin_of_tendsto_nhds (tendsto_id.rpow_const_nhds_zero hs)
   have h := hpow.mul (tendsto_explicit_rest (κ := κ) (b := b) hK hn I)
   rw [zero_mul] at h
   refine h.congr' ?_
@@ -1275,26 +1152,48 @@ private theorem stationaryDensity_inducible_tendsto_zero (hK : 1 < K) (hn : 0 < 
 private lemma exists_root_right (hK : 1 < K) (hb : 0 < b) {x₂ : ℝ} (hx2 : 0 < x₂)
     (hlo : burstLevel K n b x₂ < κ) :
     ∃ r ∈ Ioi x₂, burstLevel K n b r = κ := by
-  set X := max (x₂ + 1) (b * κ) with hXdef
-  have hX : x₂ < X := lt_of_lt_of_le (by linarith) (le_max_left _ _)
-  have hBX : κ < burstLevel K n b X := by
-    have h1 := lt_burstLevel (n := n) hK hb (hx2.trans hX)
-    have h2 : κ ≤ X / b := by rw [le_div_iff₀ hb, mul_comm]; exact le_max_right _ _
-    linarith
-  obtain ⟨r, hr, hBr⟩ := intermediate_value_Icc hX.le
-    ((continuousOn_burstLevel hb).mono fun y hy => hx2.trans_le hy.1) ⟨hlo.le, hBX.le⟩
-  refine ⟨r, lt_of_le_of_ne hr.1 ?_, hBr⟩
-  rintro rfl
-  linarith
+  obtain ⟨X, hX, hBX⟩ := exists_gt_burstLevel (n := n) hK hb hx2 κ
+  obtain ⟨r, hr, hBr⟩ := intermediate_value_Ioo hX.le
+    ((continuousOn_burstLevel hb).mono fun y hy => hx2.trans_le hy.1) ⟨hlo, hBX⟩
+  exact ⟨r, hr.1, hBr⟩
 
 private lemma exists_root_mid {x₁ x₂ : ℝ} (hb : 0 < b) (h0 : 0 < x₁) (h12 : x₁ < x₂)
     (hlo : burstLevel K n b x₂ < κ) (hhi : κ < burstLevel K n b x₁) :
-    ∃ r ∈ Ioo x₁ x₂, burstLevel K n b r = κ := by
-  obtain ⟨r, hr, hBr⟩ := intermediate_value_Icc' h12.le
-    ((continuousOn_burstLevel hb).mono fun y hy => h0.trans_le hy.1) ⟨hlo.le, hhi.le⟩
-  refine ⟨r, ⟨lt_of_le_of_ne hr.1 ?_, lt_of_le_of_ne hr.2 ?_⟩, hBr⟩
-  · rintro rfl; linarith
-  · rintro rfl; linarith
+    ∃ r ∈ Ioo x₁ x₂, burstLevel K n b r = κ :=
+  intermediate_value_Ioo' h12.le
+    ((continuousOn_burstLevel hb).mono fun _ hy => h0.trans_le hy.1) ⟨hlo, hhi⟩
+
+/-- For `K > 1`, `κ > 0`, `b > 0` and `0 < r₂ < x₂`, suppose the burst level is below
+`κ` on `(r₂, x₂]` and strictly increasing on `[x₂, ∞)`. The density has a unique local
+maximum on `[r₂, ∞)`, attained strictly to the right of `r₂`. -/
+private lemma unique_right_peak (hK : 1 < K) (hκ : 0 < κ) (hb : 0 < b) {r₂ x₂ : ℝ}
+    (hr₂ : r₂ ∈ Ioo 0 x₂) (hbelow : ∀ x ∈ Ioc r₂ x₂, burstLevel K n b x < κ)
+    (hm : StrictMonoOn (burstLevel K n b) (Ici x₂)) :
+    ∃ r₃ > r₂, ∀ x ≥ r₂,
+      IsLocalMax (stationaryDensity (inducibleRegulation K n) κ b) x ↔ x = r₃ := by
+  obtain ⟨r₃, hr₃, hBr₃⟩ := exists_root_right hK hb (hr₂.1.trans hr₂.2) (hbelow x₂ ⟨hr₂.2, le_rfl⟩)
+  change x₂ < r₃ at hr₃
+  have h23 := hr₂.2.trans hr₃
+  have hlt : ∀ x ∈ Ioo r₂ r₃, burstLevel K n b x < κ := by
+    intro x hx
+    rcases le_or_gt x x₂ with h | h
+    · exact hbelow x ⟨hx.1, h⟩
+    · exact (hm h.le hr₃.le hx.2).trans_eq hBr₃
+  have hgt : ∀ x > r₃, κ < burstLevel K n b x := fun _ hx =>
+    hBr₃.symm.trans_lt (hm hr₃.le (hr₃.trans hx).le hx)
+  have hmono := strictMonoOn_sd hK hκ hb hr₂.1 hlt
+  have hanti := strictAntiOn_sd (q := r₃ + 1) hK hκ hb (hr₂.1.trans h23) fun x hx => hgt x hx.1
+  refine ⟨r₃, h23, fun x hx => ⟨fun hmax => ?_, ?_⟩⟩
+  · rcases hx.eq_or_lt with rfl | hx
+    · exact absurd hmax (not_isLocalMax_of_strictMonoOn h23 hmono)
+    have hBx := burstLevel_eq_of_isLocalMax hK hκ hb (hr₂.1.trans hx) hmax
+    rcases lt_trichotomy x r₃ with h | h | h
+    · exact absurd hBx (hlt x ⟨hx, h⟩).ne
+    · exact h
+    · exact absurd hBx (hgt x h).ne'
+  · rintro rfl
+    exact isLocalMax_of_mono_anti h23 (lt_add_one _) (hmono.monotoneOn.mono Ioc_subset_Icc_self)
+      (hanti.antitoneOn.mono Ico_subset_Icc_self)
 
 private theorem bimodal_type_one (hK : 1 < K) (hb : 0 < b) (hn : 0 < n) (hκ : 0 < κ) {x₁ x₂ : ℝ}
     (h0 : 0 < x₁) (h12 : x₁ < x₂) (hroots : ∀ x > 0, tangency K n b x = 0 ↔ x = x₁ ∨ x = x₂)
@@ -1302,49 +1201,25 @@ private theorem bimodal_type_one (hK : 1 < K) (hb : 0 < b) (hn : 0 < n) (hκ : 0
     Tendsto (stationaryDensity (inducibleRegulation K n) κ b) (𝓝[>] 0) atTop ∧
       ∃ r, 0 < r ∧ ∀ x > 0,
         (IsLocalMax (stationaryDensity (inducibleRegulation K n) κ b) x ↔ x = r) := by
-  have hx2 : 0 < x₂ := h0.trans h12
   obtain ⟨hm1, hm3, hmid⟩ := burstLevel_shape hK hb hn h0 h12 hroots
   have hKx1 : K < burstLevel K n b x₁ := K_le_burstLevel hb hn hm1 ⟨h0, le_rfl⟩
   have ha := hmid (by linarith)
   obtain ⟨r₂, hr₂, hBr₂⟩ := exists_root_mid hb h0 h12 hlo (by linarith)
-  obtain ⟨r₃, hr₃, hBr₃⟩ := exists_root_right hK hb hx2 hlo
-  have hr₃2 : x₂ < r₃ := hr₃
+  obtain ⟨r₃, h23, hpeak⟩ := unique_right_peak hK hκ hb ⟨h0.trans hr₂.1, hr₂.2⟩
+    (fun _ hx => (ha (Ioo_subset_Icc_self hr₂) ⟨(hr₂.1.trans hx.1).le, hx.2⟩ hx.1).trans_eq hBr₂)
+    hm3
   have S1 : ∀ x ∈ Ioo 0 r₂, κ < burstLevel K n b x := by
     intro x hx
     rcases le_or_gt x x₁ with h | h
     · linarith [K_le_burstLevel hb hn hm1 ⟨hx.1, h⟩]
     · have := ha ⟨h.le, (hx.2.trans hr₂.2).le⟩ ⟨hr₂.1.le, hr₂.2.le⟩ hx.2
       linarith
-  have S2 : ∀ x ∈ Ioo r₂ r₃, burstLevel K n b x < κ := by
-    intro x hx
-    rcases le_or_gt x x₂ with h | h
-    · have := ha ⟨hr₂.1.le, hr₂.2.le⟩ ⟨(hr₂.1.trans hx.1).le, h⟩ hx.1
-      linarith
-    · have := hm3 (mem_Ici.mpr h.le) (mem_Ici.mpr hr₃2.le) hx.2
-      linarith
-  have S3 : ∀ x ∈ Ioi r₃, κ < burstLevel K n b x := by
-    intro x hx
-    have := hm3 (mem_Ici.mpr hr₃2.le) (mem_Ici.mpr (hr₃2.trans hx).le) hx
-    linarith
-  have hr₂pos : 0 < r₂ := h0.trans hr₂.1
-  have h23 : r₂ < r₃ := hr₂.2.trans hr₃2
-  have hr₃pos : 0 < r₃ := hr₂pos.trans h23
-  have hu_mono := strictMonoOn_sd (n := n) hK hκ hb hr₂pos S2
-  have hu_anti := strictAntiOn_sd (n := n) (q := r₃ + 1) hK hκ hb hr₃pos fun x hx => S3 x hx.1
-  refine ⟨stationaryDensity_inducible_tendsto_top hK hn hκ hb hhi, r₃, hr₃pos,
-    fun x hx => ⟨fun hmax => ?_, ?_⟩⟩
-  · have hBx := burstLevel_eq_of_isLocalMax hK hκ hb hx hmax
-    rcases lt_trichotomy x r₂ with h | h | h
-    · exact absurd hBx (ne_of_gt (S1 x ⟨hx, h⟩))
-    · rw [h] at hmax
-      exact absurd hmax (not_isLocalMax_of_strictMonoOn h23 hu_mono)
-    · rcases lt_trichotomy x r₃ with h' | h' | h'
-      · exact absurd hBx (ne_of_lt (S2 x ⟨h, h'⟩))
-      · exact h'
-      · exact absurd hBx (ne_of_gt (S3 x h'))
-  · rintro rfl
-    exact isLocalMax_of_mono_anti h23 (by linarith) (hu_mono.monotoneOn.mono Ioc_subset_Icc_self)
-      (hu_anti.antitoneOn.mono Ico_subset_Icc_self)
+  refine ⟨stationaryDensity_inducible_tendsto_top hK hn hκ hb hhi, r₃,
+    (h0.trans hr₂.1).trans h23, fun x hx => ?_⟩
+  rcases lt_or_ge x r₂ with h | h
+  · exact iff_of_false (fun hmax => (S1 x ⟨hx, h⟩).ne'
+      (burstLevel_eq_of_isLocalMax hK hκ hb hx hmax)) (h.trans h23).ne
+  · exact hpeak x h
 
 private theorem bimodal_type_two (hK : 1 < K) (hb : 0 < b) (hn : 0 < n) (hκ : 0 < κ) {x₁ x₂ : ℝ}
     (h0 : 0 < x₁) (h12 : x₁ < x₂) (hroots : ∀ x > 0, tangency K n b x = 0 ↔ x = x₁ ∨ x = x₂)
@@ -1352,20 +1227,20 @@ private theorem bimodal_type_two (hK : 1 < K) (hb : 0 < b) (hn : 0 < n) (hκ : 0
     Tendsto (stationaryDensity (inducibleRegulation K n) κ b) (𝓝[>] 0) (𝓝 0) ∧
       ∃ r₁ r₃, 0 < r₁ ∧ r₁ < r₃ ∧ ∀ x > 0,
         (IsLocalMax (stationaryDensity (inducibleRegulation K n) κ b) x ↔ x = r₁ ∨ x = r₃) := by
-  have hx2 : 0 < x₂ := h0.trans h12
   obtain ⟨hm1, hm3, hmid⟩ := burstLevel_shape hK hb hn h0 h12 hroots
   have ha := hmid (hlo.trans hhi)
   -- the first root, in `(0, x₁)`
   have hev : ∀ᶠ y in 𝓝[>] (0:ℝ), burstLevel K n b y < κ ∧ y ∈ Ioo 0 x₁ :=
     ((tendsto_burstLevel_zero hb hn).eventually (gt_mem_nhds hKκ)).and (Ioo_mem_nhdsGT h0)
   obtain ⟨a, ha1, ha2⟩ := hev.exists
-  obtain ⟨r₁, hr₁, hBr₁⟩ := intermediate_value_Icc ha2.2.le
-    ((continuousOn_burstLevel hb).mono fun y hy => ha2.1.trans_le hy.1) ⟨ha1.le, hhi.le⟩
-  have hr₁pos : 0 < r₁ := ha2.1.trans_le hr₁.1
-  have hr₁1 : r₁ < x₁ := lt_of_le_of_ne hr₁.2 (by rintro rfl; linarith)
+  obtain ⟨r₁, hr₁, hBr₁⟩ := intermediate_value_Ioo ha2.2.le
+    ((continuousOn_burstLevel hb).mono fun y hy => ha2.1.trans_le hy.1) ⟨ha1, hhi⟩
+  have hr₁pos : 0 < r₁ := ha2.1.trans hr₁.1
+  have hr₁1 : r₁ < x₁ := hr₁.2
   obtain ⟨r₂, hr₂, hBr₂⟩ := exists_root_mid hb h0 h12 hlo hhi
-  obtain ⟨r₃, hr₃, hBr₃⟩ := exists_root_right hK hb hx2 hlo
-  have hr₃2 : x₂ < r₃ := hr₃
+  obtain ⟨r₃, h23, hpeak⟩ := unique_right_peak hK hκ hb ⟨h0.trans hr₂.1, hr₂.2⟩
+    (fun _ hx => (ha (Ioo_subset_Icc_self hr₂) ⟨(hr₂.1.trans hx.1).le, hx.2⟩ hx.1).trans_eq hBr₂)
+    hm3
   have T1 : ∀ x ∈ Ioo 0 r₁, burstLevel K n b x < κ := by
     intro x hx
     have := hm1 ⟨hx.1, (hx.2.trans hr₁1).le⟩ ⟨hr₁pos, hr₁1.le⟩ hx.2
@@ -1377,45 +1252,23 @@ private theorem bimodal_type_two (hK : 1 < K) (hb : 0 < b) (hn : 0 < n) (hκ : 0
       linarith
     · have := ha ⟨h.le, (hx.2.trans hr₂.2).le⟩ ⟨hr₂.1.le, hr₂.2.le⟩ hx.2
       linarith
-  have T3 : ∀ x ∈ Ioo r₂ r₃, burstLevel K n b x < κ := by
-    intro x hx
-    rcases le_or_gt x x₂ with h | h
-    · have := ha ⟨hr₂.1.le, hr₂.2.le⟩ ⟨(hr₂.1.trans hx.1).le, h⟩ hx.1
-      linarith
-    · have := hm3 (mem_Ici.mpr h.le) (mem_Ici.mpr hr₃2.le) hx.2
-      linarith
-  have T4 : ∀ x ∈ Ioi r₃, κ < burstLevel K n b x := by
-    intro x hx
-    have := hm3 (mem_Ici.mpr hr₃2.le) (mem_Ici.mpr (hr₃2.trans hx).le) hx
-    linarith
   have h12' : r₁ < r₂ := hr₁1.trans hr₂.1
-  have hr₂pos : 0 < r₂ := hr₁pos.trans h12'
-  have h23 : r₂ < r₃ := hr₂.2.trans hr₃2
-  have hr₃pos : 0 < r₃ := hr₂pos.trans h23
   have hu1 := strictMonoOn_sd (n := n) (p := r₁ / 2) (q := r₁) hK hκ hb (by linarith)
     fun x hx => T1 x ⟨by linarith [hx.1], hx.2⟩
   have hu2 := strictAntiOn_sd (n := n) hK hκ hb hr₁pos T2
-  have hu3 := strictMonoOn_sd (n := n) hK hκ hb hr₂pos T3
-  have hu4 := strictAntiOn_sd (n := n) (q := r₃ + 1) hK hκ hb hr₃pos fun x hx => T4 x hx.1
   refine ⟨stationaryDensity_inducible_tendsto_zero hK hn hκ hb hKκ, r₁, r₃, hr₁pos,
     h12'.trans h23, fun x hx => ⟨fun hmax => ?_, ?_⟩⟩
   · have hBx := burstLevel_eq_of_isLocalMax hK hκ hb hx hmax
     rcases lt_trichotomy x r₁ with h | h | h
     · exact absurd hBx (ne_of_lt (T1 x ⟨hx, h⟩))
     · exact Or.inl h
-    · rcases lt_trichotomy x r₂ with h' | h' | h'
-      · exact absurd hBx (ne_of_gt (T2 x ⟨h, h'⟩))
-      · rw [h'] at hmax
-        exact absurd hmax (not_isLocalMax_of_strictMonoOn h23 hu3)
-      · rcases lt_trichotomy x r₃ with h'' | h'' | h''
-        · exact absurd hBx (ne_of_lt (T3 x ⟨h', h''⟩))
-        · exact Or.inr h''
-        · exact absurd hBx (ne_of_gt (T4 x h''))
+    · rcases lt_or_ge x r₂ with h' | h'
+      · exact absurd hBx (T2 x ⟨h, h'⟩).ne'
+      · exact Or.inr ((hpeak x h').mp hmax)
   · rintro (rfl | rfl)
     · exact isLocalMax_of_mono_anti (by linarith) h12' (hu1.monotoneOn.mono Ioc_subset_Icc_self)
         (hu2.antitoneOn.mono Ico_subset_Icc_self)
-    · exact isLocalMax_of_mono_anti h23 (by linarith) (hu3.monotoneOn.mono Ioc_subset_Icc_self)
-        (hu4.antitoneOn.mono Ico_subset_Icc_self)
+    · exact (hpeak _ h23.le).mpr rfl
 
 private lemma tangency_ten_four_one (x : ℝ) :
     tangency 10 4 1 x = x ^ 8 - 25 * x ^ 4 - 36 * x ^ 3 + 10 := by

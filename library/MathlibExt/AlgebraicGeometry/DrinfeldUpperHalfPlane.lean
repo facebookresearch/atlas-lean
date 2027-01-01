@@ -61,7 +61,9 @@ The group `PGL(2, K₀)` acts on the projective line `OnePoint K` by Möbius tra
 
 * `pmoebius` reads `∞` as `0`, so it is the Möbius transformation only where the image is
   finite: on the upper half plane (`coe_pmoebius_of_mem`), or for a representative whose
-  denominator does not vanish (`pmoebius_mk`). Every construction below only applies it there:
+  denominator does not vanish. It always agrees with the affine formula `moebius` of any
+  representative (`pmoebius_mk`), since at a pole both read `0`. Every construction below only
+  applies it where the image is finite:
   the parameters of `thetaFactor`, `theta` and `ThetaMultipliable`, and the points `a`, `z₀` of
   `period`, are points of the upper half plane, and `IsAutomorphicWithMultiplier` reads the action
   on `OnePoint K`, so that no `K₀`-rational point sent to `∞` is replaced by `0`.
@@ -73,8 +75,9 @@ The group `PGL(2, K₀)` acts on the projective line `OnePoint K` by Möbius tra
   is `0`, the product converges to `0`, and `theta` and `period` return this totalized value, which
   is neither a normalized theta function nor an analytic period.
 * `theta` is the unconditional infinite product `∏'`. It is the limit of the products only when
-  they converge (`ThetaMultipliable`); otherwise `∏'` returns `1`. The coefficient field is a
-  Hausdorff topological ring, so that the limit is unique (`theta_eq_of_hasProd`).
+  they converge (`ThetaMultipliable`); otherwise `∏'` returns `1`. The coefficient field carries a
+  Hausdorff topology, so that the limit is unique (`theta_eq_of_hasProd`); the topology need not
+  be compatible with the ring operations, and a Hausdorff topological field is the special case.
 -/
 
 @[expose] public section
@@ -140,8 +143,9 @@ theorem mk_smul_eq [DecidableEq K] (g : GL (Fin 2) K₀) (x : OnePoint K) :
   Matrix.ProjGenLinGroup.mk_smul _ g x
 
 /-- The affine Möbius formula `(a z + b) / (c z + d)` of `g = !![a, b; c, d]` at `z : K`, with the
-entries of `g` mapped to `K`. At a pole (`c z + d = 0`) it takes Lean's value `x / 0 = 0`;
-`pmoebius_mk` identifies it with the projective action away from the pole. -/
+entries of `g` mapped to `K`. At a pole (`c z + d = 0`) it takes Lean's value `x / 0 = 0`.
+`pmoebius_mk` identifies it with `pmoebius`, the affine reading of the projective action: away
+from the pole this is the projective action itself, and at the pole both read `0`. -/
 def moebius (g : GL (Fin 2) K₀) (z : K) : K :=
   (algebraMap K₀ K (g 0 0) * z + algebraMap K₀ K (g 0 1)) /
     (algebraMap K₀ K (g 1 0) * z + algebraMap K₀ K (g 1 1))
@@ -162,19 +166,22 @@ variable {K} in
 When `g` sends `z` to `∞` (which happens only for `K₀`-rational `z`) the result is `0`, not a
 point of the projective line, so `pmoebius` is the Möbius transformation only where the image is
 finite: on the upper half plane (`coe_pmoebius_of_mem`), or for a representative of `g` whose
-denominator does not vanish at `z` (`pmoebius_mk`). -/
+denominator does not vanish at `z`. For every representative `g` and every `z` it is the affine
+formula `moebius` (`pmoebius_mk`); at a pole both read `0`. -/
 noncomputable def pmoebius [DecidableEq K] (g : PGL(2, K₀)) (z : K) : K :=
   toAffine (g • (z : OnePoint K))
 
 variable {K} in
-/-- Away from the pole of a representative `g`, `pmoebius` is the Möbius formula of `g`. -/
-theorem pmoebius_mk [DecidableEq K] (g : GL (Fin 2) K₀) (z : K)
-    (hz : algebraMap K₀ K (g 1 0) * z + algebraMap K₀ K (g 1 1) ≠ 0) :
+/-- `pmoebius` is the Möbius formula of any representative `g`, at every `z`. Away from the pole
+of `g` this is the projective action; at the pole (`c z + d = 0`) both sides are `0`, since `g`
+sends `z` to `∞`, which `pmoebius` reads as `0`, and `moebius` divides by `0`. -/
+theorem pmoebius_mk [DecidableEq K] (g : GL (Fin 2) K₀) (z : K) :
     pmoebius K₀ (Matrix.ProjGenLinGroup.mk g) z = moebius K₀ K g z := by
   rw [pmoebius, mk_smul_eq, gl_smul_def, OnePoint.smul_some_eq_ite]
-  simp only [Matrix.GeneralLinearGroup.map_apply] at *
-  rw [ite_eq_right (by simpa using hz)]
-  rfl
+  simp only [Matrix.GeneralLinearGroup.map_apply]
+  split_ifs with h
+  · simp [moebius, h]
+  · rfl
 
 end Moebius
 
@@ -233,7 +240,7 @@ theorem pmoebius_mem_upperHalfPlane {z : K} (hz : z ∈ upperHalfPlane K₀ K) (
   induction g using Matrix.ProjGenLinGroup.induction_on with
   | _ g =>
     have hden := moebius_denom_ne_zero_of_mem K₀ hz g
-    rw [pmoebius_mk K₀ g z hden, mem_upperHalfPlane_iff]
+    rw [pmoebius_mk K₀ g z, mem_upperHalfPlane_iff]
     rw [mem_upperHalfPlane_iff] at hz
     intro t ht
     rw [moebius, eq_div_iff hden] at ht
@@ -272,10 +279,12 @@ section Theta
 variable {K₀ : Type*} [Field K₀] {K : Type*} [Field K] [Algebra K₀ K] {G : Type*} [Group G]
 
 /-- The cross-ratio `[z, z₀; x, y] = ((z - x) (z₀ - y)) / ((z - y) (z₀ - x))` of four points of
-`K`. For distinct `x`, `y` and `z₀ ∉ {x, y}` it is the value at `z` of the Möbius function with a
-zero at `x` and a pole at `y` that takes the value `1` at `z₀`. When `z = y` or `z₀ = x` the
-denominator vanishes and the value is `0` (`x / 0 = 0`). -/
-def crossRatio (z z₀ x y : K) : K := ((z - x) * (z₀ - y)) / ((z - y) * (z₀ - x))
+a division ring `K`. When `K` is a field (the setting of the source), for distinct `x`, `y` and
+`z₀ ∉ {x, y}` it is the value at `z` of the Möbius function with a zero at `x` and a pole at `y`
+that takes the value `1` at `z₀`. When `z = y` or `z₀ = x` the denominator vanishes and the value
+is `0` (`x / 0 = 0`). -/
+def crossRatio {K : Type*} [DivisionRing K] (z z₀ x y : K) : K :=
+  ((z - x) * (z₀ - y)) / ((z - y) * (z₀ - x))
 
 /-- The factor `[z, z₀; γ a, γ b]` of the theta function attached to `ρ : G →* PGL(2, K₀)` at
 `γ : G`. The parameters `a` and `b` are points of the upper half plane, so `pmoebius K₀ (ρ γ) a`
@@ -293,28 +302,32 @@ infinite product in `K`. It is normalized at `z₀` only when `z₀` avoids the 
 (`γ a ≠ z₀` and `γ b ≠ z₀` for every `γ`), which the source's theorems assume and this definition
 does not: if `z₀ = γ a` or `z₀ = γ b`, the `γ`-th factor is `0`, the product converges to `0`, and
 `theta` is this totalized value, not a theta function. It is the limit of the finite products only
-when they converge (`ThetaMultipliable`); otherwise `∏'` returns `1`. `K` is a Hausdorff
-topological ring, so that this limit is unique (`theta_eq_of_hasProd`). The formula itself does
-not use `[IsTopologicalRing K] [T2Space K]`; they only restrict the setting. -/
+when they converge (`ThetaMultipliable`); otherwise `∏'` returns `1`. `K` carries a Hausdorff
+topology, so that this limit is unique (`theta_eq_of_hasProd`). The topology need not be
+compatible with the ring operations: a Hausdorff topological field, as in the source, is the
+special case. The formula itself does not use `[T2Space K]`; it is kept because a convergent
+product can have several limits in a non-Hausdorff space, and only with it is `theta` the limit of
+the products (`theta_eq_of_hasProd`). -/
 @[nolint unusedArguments]
-noncomputable def theta [DecidableEq K] [TopologicalSpace K] [IsTopologicalRing K] [T2Space K]
+noncomputable def theta [DecidableEq K] [TopologicalSpace K] [T2Space K]
     (ρ : G →* PGL(2, K₀)) (a b : upperHalfPlane K₀ K) (z₀ : K) (z : K) : K :=
   ∏' γ : G, thetaFactor ρ a b z₀ z γ
 
 /-- The theta product converges at `z`: the factors `thetaFactor ρ a b z₀ z γ` are
-(unconditionally) multipliable in the Hausdorff topological ring `K`. A product with a factor `0`
+(unconditionally) multipliable in the topological space `K`. A product with a factor `0`
 converges (to `0`), so this does not exclude the degenerate normalization points `z₀ = γ a` and
-`z₀ = γ b`; the source states that orbit avoidance separately. As for `theta`, the hypotheses
-`[IsTopologicalRing K] [T2Space K]` only restrict the setting. -/
-@[nolint unusedArguments]
-def ThetaMultipliable [DecidableEq K] [TopologicalSpace K] [IsTopologicalRing K] [T2Space K]
+`z₀ = γ b`; the source states that orbit avoidance separately. Convergence needs no compatibility
+of the topology with the ring operations and no Hausdorff condition; the source's Hausdorff
+topological field is the special case. -/
+def ThetaMultipliable [DecidableEq K] [TopologicalSpace K]
     (ρ : G →* PGL(2, K₀)) (a b : upperHalfPlane K₀ K) (z₀ z : K) : Prop :=
   Multipliable (thetaFactor ρ a b z₀ z)
 
 /-- When the factors have product `x`, the theta function takes the value `x`: the limit of a
-convergent product is unique because `K` is Hausdorff. -/
-theorem theta_eq_of_hasProd [DecidableEq K] [TopologicalSpace K] [IsTopologicalRing K]
-    [T2Space K] {ρ : G →* PGL(2, K₀)} {a b : upperHalfPlane K₀ K} {z₀ z x : K}
+convergent product is unique because `K` is Hausdorff. No compatibility of the topology with the
+ring operations is needed; a Hausdorff topological field is the special case. -/
+theorem theta_eq_of_hasProd [DecidableEq K] [TopologicalSpace K] [T2Space K]
+    {ρ : G →* PGL(2, K₀)} {a b : upperHalfPlane K₀ K} {z₀ z x : K}
     (h : HasProd (thetaFactor ρ a b z₀ z) x) : theta ρ a b z₀ z = x :=
   h.tprod_eq
 
@@ -348,12 +361,12 @@ def IsInvariant [DecidableEq K] (ρ : G →* PGL(2, K₀)) (Ω : Set K) (f : K �
 /-- The period `θ(a, α a; β z₀)` of `ρ` at `α, β : G`, for points `a` and `z₀` of the upper half
 plane: the theta function with parameters `a` and `α a = pmoebius K₀ (ρ α) a`, normalized at `z₀`,
 evaluated at `β z₀ = pmoebius K₀ (ρ β) z₀`. Both images are actual points of the upper half plane
-(`pmoebius_mem_upperHalfPlane`). Like `theta`, it needs a Hausdorff topological ring `K`. It is the
+(`pmoebius_mem_upperHalfPlane`). Like `theta`, it needs a Hausdorff topology on `K`. It is the
 analytic period only when `z₀` avoids the orbit of `a` (which is also the orbit of `α a`) and the
 theta product converges at `β z₀`, as the source's theorem on periods assumes; the definition
 requires neither. If `z₀ = γ a` for some `γ`, the `γ`-th factor is `0` and `period` is the
 totalized value `0`: for the trivial group it is `1` when `a ≠ z₀` and `0` when `a = z₀`. -/
-noncomputable def period [DecidableEq K] [TopologicalSpace K] [IsTopologicalRing K] [T2Space K]
+noncomputable def period [DecidableEq K] [TopologicalSpace K] [T2Space K]
     (ρ : G →* PGL(2, K₀)) (a z₀ : upperHalfPlane K₀ K) (α β : G) : K :=
   theta ρ a ⟨pmoebius K₀ (ρ α) a, pmoebius_mem_upperHalfPlane K₀ a.2 (ρ α)⟩ z₀
     (pmoebius K₀ (ρ β) z₀)

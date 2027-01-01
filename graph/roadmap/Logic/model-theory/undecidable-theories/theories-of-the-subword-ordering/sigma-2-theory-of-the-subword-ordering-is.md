@@ -1,6 +1,6 @@
 # The Σ₂ theory of the subword ordering is undecidable
 
-Whether an $\exists^*\forall^*$ sentence about words ordered by the subsequence relation is true is undecidable, even with three variables (in the logic with constants), and even without constants over a fixed alphabet, answering a question of Kuske.
+Truth in the subsequence ordering is undecidable for $\Sigma_2$ sentences, even in the three-variable fragment when word constants are allowed, and even over a fixed alphabet when no constants are allowed. This answers a question of Kuske. The three-variable bound applies to formulas as written, without converting them to prenex form.
 
 **Theorem (Karandikar and Schnoebelen).** For the [first-order logic of the subword ordering](first-order-logic-of-the-subword-ordering.md):
 
@@ -18,10 +18,10 @@ In particular the $\mathrm{FO}^3$ theory of the basic logic is undecidable, wher
 ## Proof depends on
 
 - [The Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
-
-## Expansion
-
-Clause 1 encodes the Post correspondence problem. The key observation is that, in the basic logic, membership of a word in certain regular languages and the projection of a word onto a subalphabet can be defined by $\Sigma_2 \cap \mathrm{FO}^3$ formulas (Lemma 3.3); an instance $(u_1, v_1), \dots, (u_n, v_n)$ then has a solution iff there are words $x \in (1u_1 + \cdots + nu_n)^+$ and $x' \in (1v_1 + \cdots + nv_n)^+$ with equal projections onto the index letters $\{1, \dots, n\}$ and onto the PCP alphabet, which is a $\Sigma_2$ sentence. Clause 2 removes the constants: a $\Sigma_2$ formula of the pure logic defines all letters and the needed constant words up to an automorphism (mirroring) of the structure, using Simon's congruence (Lemmas 4.2 and 4.3). Clause 3 reduces instead from a variant of PCP that is undecidable for a fixed alphabet and fixed pairs, with only a prefix word as input (Lemma 4.5).
+- [Post correspondence reduces to three-variable Σ₂ truth with word constants](pcp-reduction-to-basic-subword-logic.md)
+- [Bounded words can be named up to renaming and reversal](pure-subword-naming-up-to-reversal.md)
+- [Undecidability of prefix correspondence with fixed tiles](fixed-tiles-prefix-correspondence-undecidable.md)
+- [Prefix correspondence with fixed tiles reduces to pure Σ₂ truth over a fixed alphabet](fixed-prefix-pcp-reduction-to-pure-subword-logic.md)
 
 ## Sources
 

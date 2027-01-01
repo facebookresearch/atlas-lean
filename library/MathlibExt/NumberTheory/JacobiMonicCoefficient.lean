@@ -81,4 +81,17 @@ public theorem jacobi_monic_coefficient (χ φ : MulChar F ℂ) (h : χ ≠ 1 �
       apply sum_congr rfl; intro c _
       simp [eval_finsetSum, Fin.sum_univ_succ]
 
+-- The same sums indexed by the monic degree-`n` polynomials themselves, through Mathlib's
+-- `monicEquivDegreeLT` and `degreeLTEquiv`. No docstring on purpose: this bridge adds no page.
+public theorem jacobi_monic_coefficient_subtype (χ φ : MulChar F ℂ) (h : χ ≠ 1 ∨ φ ≠ 1)
+    (n : ℕ) :
+    let e := (monicEquivDegreeLT (R := F) n).trans (degreeLTEquiv F n).toEquiv
+    let _inst := Fintype.ofEquiv (Fin n → F) e.symm
+    (∑ A : {P : F[X] // P.Monic ∧ P.natDegree = n}, χ (A.val.eval 0) * φ (A.val.eval 1)) =
+      if n = 0 then 1 else if n = 1 then χ (-1) * jacobiSum χ φ else 0 := by
+  intro e _inst
+  rw [← Equiv.sum_comp e.symm]
+  refine (jacobi_monic_coefficient χ φ h n).trans ?_
+  rcases n with _ | _ | n <;> simp
+
 end FiniteField

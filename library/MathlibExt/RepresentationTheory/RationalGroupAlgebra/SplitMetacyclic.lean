@@ -11,7 +11,8 @@ module
 public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.NumberTheory.Cyclotomic.Basic
 
-import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
+import Mathlib.LinearAlgebra.Matrix.Unique
+import Mathlib.NumberTheory.Cyclotomic.Gal
 import Mathlib.RingTheory.Norm.Transitivity
 import Mathlib.RingTheory.SimpleRing.Matrix
 import Mathlib.RingTheory.ZMod.UnitsCyclic
@@ -66,43 +67,21 @@ private abbrev DecompositionC (p n m s : ℕ) :=
 
 namespace MetacyclicProof
 
-private def imageIdeal {R S : Type*} [Ring R] [Ring S]
-    (f : R →+* S) (hf : Function.Surjective f) (I : TwoSidedIdeal R) :
-    TwoSidedIdeal S :=
-  TwoSidedIdeal.mk' (f '' I)
-    ⟨0, I.zero_mem, map_zero f⟩
-    (by
-      rintro _ _ ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩
-      exact ⟨x + y, I.add_mem hx hy, map_add f x y⟩)
-    (by
-      rintro _ ⟨x, hx, rfl⟩
-      exact ⟨-x, I.neg_mem hx, map_neg f x⟩)
-    (by
-      intro s _ hx
-      obtain ⟨x, hx, rfl⟩ := hx
-      obtain ⟨a, rfl⟩ := hf s
-      exact ⟨a * x, I.mul_mem_left _ _ hx, map_mul f a x⟩)
-    (by
-      intro _ s hx
-      obtain ⟨x, hx, rfl⟩ := hx
-      obtain ⟨a, rfl⟩ := hf s
-      exact ⟨x * a, I.mul_mem_right _ _ hx, map_mul f x a⟩)
-
 private lemma exists_one_zero {R S T : Type*} [Ring R] [Ring S] [Ring T]
     [IsSimpleRing S] (f : R →+* S) (g : R →+* T)
     (hf : Function.Surjective f)
     (h : ∃ x : R, g x = 0 ∧ f x ≠ 0) :
     ∃ x : R, f x = 1 ∧ g x = 0 := by
   obtain ⟨x, hg, hfx⟩ := h
-  have hx : f x ∈ imageIdeal f hf (TwoSidedIdeal.ker g) := by
-    change ∃ y ∈ TwoSidedIdeal.ker g, f y = f x - 0
-    rw [sub_zero]
-    exact ⟨x, (TwoSidedIdeal.mem_ker g).mpr hg, rfl⟩
-  have hh := IsSimpleRing.one_mem_of_ne_zero_mem _ hfx hx
-  change ∃ y ∈ TwoSidedIdeal.ker g, f y = 1 - 0 at hh
-  rw [sub_zero] at hh
-  obtain ⟨a, ha, hfa⟩ := hh
-  exact ⟨a, hfa, (TwoSidedIdeal.mem_ker g).mp ha⟩
+  have : ((RingHom.ker g).map f).IsTwoSided := ⟨fun b hc ↦ by
+    obtain ⟨a, ha, rfl⟩ := (Ideal.mem_map_iff_of_surjective f hf).mp hc
+    obtain ⟨b, rfl⟩ := hf b
+    rw [← map_mul]
+    exact Ideal.mem_map_of_mem f (Ideal.mul_mem_right b _ ha)⟩
+  have hh := IsSimpleRing.one_mem_of_ne_zero_mem ((RingHom.ker g).map f).toTwoSided hfx
+    (Ideal.mem_toTwoSided.mpr (Ideal.mem_map_of_mem f hg))
+  obtain ⟨a, ha, hfa⟩ := (Ideal.mem_map_iff_of_surjective f hf).mp (Ideal.mem_toTwoSided.mp hh)
+  exact ⟨a, hfa, ha⟩
 
 private lemma exists_separator {R : Type*} [Ring R] {ι : Type*}
     {S : ι → Type*} [∀ i, Ring (S i)]
@@ -283,39 +262,33 @@ private def metacyclicLift {N M : ℕ} [NeZero N] [NeZero M]
 private lemma metacyclicLift_inl {N M : ℕ} [NeZero N] [NeZero M]
     {F R : Type*} [Field F] [Ring R] [Algebra F R]
     (φ : Multiplicative (ZMod M) →* MulAut (Multiplicative (ZMod N)))
-    (r : ZMod N) (hφ) (A B : R) (hA : A ^ N = 1) (hB : B ^ M = 1) (hcomm)
-    (j : ℕ) :
+    (r : ZMod N) (hφ) (A B : R) (hA : A ^ N = 1) (hB : B ^ M = 1) (hcomm) :
     metacyclicLift (F := F) φ r hφ A B hA hB hcomm
-      (MonoidAlgebra.single (SemidirectProduct.inl
-        (Multiplicative.ofAdd (j : ZMod N))) 1) = A ^ j := by
-  simp [metacyclicLift, semidirectRepresentation, periodicPower_nat]
+      (MonoidAlgebra.single (SemidirectProduct.inl (Multiplicative.ofAdd 1)) 1) = A := by
+  simpa [metacyclicLift, semidirectRepresentation] using periodicPower_nat N A hA 1
 
 private lemma metacyclicLift_inr {N M : ℕ} [NeZero N] [NeZero M]
     {F R : Type*} [Field F] [Ring R] [Algebra F R]
     (φ : Multiplicative (ZMod M) →* MulAut (Multiplicative (ZMod N)))
-    (r : ZMod N) (hφ) (A B : R) (hA : A ^ N = 1) (hB : B ^ M = 1) (hcomm)
-    (j : ℕ) :
+    (r : ZMod N) (hφ) (A B : R) (hA : A ^ N = 1) (hB : B ^ M = 1) (hcomm) :
     metacyclicLift (F := F) φ r hφ A B hA hB hcomm
-      (MonoidAlgebra.single (SemidirectProduct.inr
-        (Multiplicative.ofAdd (j : ZMod M))) 1) = B ^ j := by
-  simp [metacyclicLift, semidirectRepresentation, periodicPower_nat]
+      (MonoidAlgebra.single (SemidirectProduct.inr (Multiplicative.ofAdd 1)) 1) = B := by
+  simpa [metacyclicLift, semidirectRepresentation] using periodicPower_nat M B hB 1
 
 private def blockDiagonal {F V : Type*} [CommRing F] [AddCommGroup V] [Module F V]
-    {ι : Type*} (c : ι → Module.End F V) : Module.End F (ι → V) where
-  toFun v i := c i (v i)
-  map_add' _ _ := by ext; simp
-  map_smul' _ _ := by ext; simp
+    {ι : Type*} : (ι → Module.End F V) →ₐ[F] Module.End F (ι → V) where
+  toFun c := LinearMap.piMap c
+  map_one' := rfl
+  map_mul' _ _ := rfl
+  map_zero' := rfl
+  map_add' _ _ := rfl
+  commutes' _ := rfl
 
-private lemma blockDiagonal_mul {F V : Type*} [CommRing F] [AddCommGroup V] [Module F V]
-    {ι : Type*} (c d : ι → Module.End F V) :
-    blockDiagonal (c * d) = blockDiagonal c * blockDiagonal d := rfl
-
-private lemma blockDiagonal_pow {F V : Type*} [CommRing F] [AddCommGroup V] [Module F V]
-    {ι : Type*} (c : ι → Module.End F V) (j : ℕ) :
-    blockDiagonal c ^ j = blockDiagonal (c ^ j) := by
-  induction j with
-  | zero => rfl
-  | succ j ih => rw [pow_succ, ih, ← blockDiagonal_mul, pow_succ]
+/-- The block-diagonal endomorphism of `ι → V` with blocks `c` acts on the coordinate `i` of a
+vector by `c i`. -/
+private lemma blockDiagonal_apply {F V : Type*} [CommRing F] [AddCommGroup V] [Module F V]
+    {ι : Type*} (c : ι → Module.End F V) (v : ι → V) (i : ι) :
+    blockDiagonal c v i = c i (v i) := rfl
 
 private def shiftN {F V : Type*} [CommRing F] [AddCommGroup V] [Module F V]
     (T : Module.End F V) (d : ℕ) (hd : 0 < d) (j : ℕ) :
@@ -358,14 +331,8 @@ private lemma shiftN_multiple {F V : Type*} [CommRing F] [AddCommGroup V] [Modul
   apply LinearMap.ext
   intro v
   funext i
-  simp [shiftN, blockDiagonal, Nat.add_mul_div_left _ _ hd,
+  simp [shiftN, blockDiagonal_apply, Nat.add_mul_div_left _ _ hd,
     Nat.div_eq_of_lt i.isLt, Nat.mod_eq_of_lt i.isLt]
-
-private lemma shiftN_period {F V : Type*} [CommRing F] [AddCommGroup V] [Module F V]
-    (T : Module.End F V) (d : ℕ) (hd : 0 < d) (j : ℕ) (hT : T ^ j = 1) :
-    shiftN T d hd 1 ^ (d * j) = 1 := by
-  rw [shiftN_pow, shiftN_multiple, hT]
-  rfl
 
 private def entryOperator {F V : Type*} [CommRing F] [AddCommGroup V] [Module F V]
     {ι : Type*} [DecidableEq ι] (i j : ι) (f : Module.End F V) :
@@ -387,13 +354,6 @@ private lemma sum_entryOperator {F V : Type*} [CommRing F] [AddCommGroup V] [Mod
   simp only [Pi.single_apply, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   change (∑ j, f (Pi.single j (v j)) i) = f v i
   rw [← Finset.sum_apply, ← map_sum, Finset.univ_sum_single]
-
-private lemma sum_single_pow_eq_aeval {F G A : Type*} [Field F] [Group G]
-    [Ring A] [Algebra F A] (f : MonoidAlgebra F G →ₐ[F] A) (g : G)
-    (q : Polynomial F) :
-    f (Polynomial.aeval (MonoidAlgebra.single g (1 : F)) q) =
-      Polynomial.aeval (f (MonoidAlgebra.single g 1)) q := by
-  exact (Polynomial.aeval_algHom_apply f _ _).symm
 
 private lemma block_full_of_entries {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     {ι : Type*} [Finite ι] [DecidableEq ι]
@@ -420,12 +380,12 @@ private lemma entry_from_diagonal_shift {F V : Type*} [Field F] [AddCommGroup V]
       rw [Nat.add_div_right _ hd, Nat.div_eq_of_lt j.isLt, zero_add]
     have hemod : (j.val + d) % d = j.val := by
       rw [Nat.add_mod_right, Nat.mod_eq_of_lt j.isLt]
-    simp only [mul_apply_eq_comp, blockDiagonal, LinearMap.coe_mk, AddHom.coe_mk,
+    simp only [mul_apply_eq_comp, blockDiagonal_apply, LinearMap.coe_mk, AddHom.coe_mk,
       Pi.single_eq_same, shiftN, he, hediv, hemod, pow_one, entryOperator]
     change f (Tinv (T (v j))) = f (v j)
     rw [← mul_apply_eq_comp Tinv T, hT]
     rfl
-  · simp [blockDiagonal, entryOperator, Pi.single_eq_of_ne hai]
+  · simp [blockDiagonal_apply, entryOperator, Pi.single_eq_of_ne hai]
 
 private lemma full_of_diagonal_and_shift {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     (T : Module.End F V) (hT : IsUnit T) (d : ℕ) (hd : 0 < d)
@@ -463,7 +423,7 @@ private lemma diagonal_twisted_span {F K : Type*} [Field F] [Field K] [Algebra F
   have hpow (j : ℕ) :
       blockDiagonal (fun _ : ι ↦ twistedOperator c σ ^ j) ∈ S := by
     have hh := S.pow_mem hT j
-    rwa [blockDiagonal_pow] at hh
+    rwa [← map_pow] at hh
   have htw (a : ι → K) (τ : K ≃ₐ[F] K) :
       blockDiagonal (fun i ↦ twistedOperator (a i) τ) ∈ S := by
     obtain ⟨j, _, hj⟩ := (isOfFinOrder_of_finite σ).mem_zpowers_iff_mem_range_orderOf.mp
@@ -472,7 +432,7 @@ private lemma diagonal_twisted_span {F K : Type*} [Field F] [Field K] [Algebra F
     have hv : v ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ ↦
       (map_ne_zero (σ ^ i)).mpr hc
     have hh := S.mul_mem (hdiag (fun i ↦ a i / v)) (hpow j)
-    rw [← blockDiagonal_mul] at hh
+    rw [← map_mul] at hh
     convert hh using 1
     apply congrArg blockDiagonal
     funext i
@@ -488,8 +448,7 @@ private lemma diagonal_twisted_span {F K : Type*} [Field F] [Field K] [Algebra F
     apply LinearMap.ext
     intro x
     funext i
-    simp only [LinearMap.sum_apply, blockDiagonal, LinearMap.coe_mk, AddHom.coe_mk,
-      Finset.sum_apply]
+    simp only [LinearMap.sum_apply, blockDiagonal_apply, Finset.sum_apply]
     rw [← LinearMap.sum_apply]
     exact congrArg (fun g : Module.End F K ↦ g (x i)) (hb i).symm
   rw [he]
@@ -530,13 +489,8 @@ private lemma semilinear_diagonal_commutes {F K : Type*} [Field F] [Field K] [Al
   ac_rfl
 
 private def diagonalLmulHom {F K : Type*} [Field F] [Field K] [Algebra F K]
-    (ι : Type*) : (ι → K) →ₐ[F] Module.End F (ι → K) where
-  toFun a := blockDiagonal (fun i ↦ Algebra.lmul F K (a i))
-  map_zero' := by apply LinearMap.ext; intro v; funext i; simp [blockDiagonal]
-  map_one' := by apply LinearMap.ext; intro v; funext i; simp [blockDiagonal]
-  map_add' := by intro a b; apply LinearMap.ext; intro v; funext i; simp [blockDiagonal]
-  map_mul' := by intro a b; apply LinearMap.ext; intro v; funext i; simp [blockDiagonal, mul_assoc]
-  commutes' := by intro r; apply LinearMap.ext; intro v; funext i; simp [blockDiagonal, Algebra.smul_def]
+    (ι : Type*) : (ι → K) →ₐ[F] Module.End F (ι → K) :=
+  blockDiagonal.comp ((Algebra.lmul F K).compLeft ι)
 
 private lemma all_diagonals_of_distinct_minpolys {F K : Type*} [Field F] [Field K] [Algebra F K]
     {ι : Type*} [Finite ι] (a : ι → K)
@@ -626,10 +580,6 @@ private lemma shift_representation_surjective {F K : Type*} [Field F] [Field K]
   have hmem : y ∈ S := hfull ▸ Algebra.mem_top
   exact hmem
 
-private lemma finrank_groupAlgebra {F G : Type*} [Field F] [Fintype G] :
-    Module.finrank F (MonoidAlgebra F G) = Fintype.card G := by
-  exact Module.finrank_eq_card_basis (MonoidAlgebra.basis G F)
-
 private lemma cyclic_shift_relation {F K : Type*} [Field F] [Field K] [Algebra F K]
     (d : ℕ) (hd : 0 < d) (c z : K) (σ : K ≃ₐ[F] K) (r : ℕ)
     (hσ : σ z = z ^ (r ^ d)) :
@@ -638,37 +588,20 @@ private lemma cyclic_shift_relation {F K : Type*} [Field F] [Field K] [Algebra F
     diagonalLmulHom (F := F) (Fin d) (fun i ↦ z ^ (r ^ i.val)) ^ r *
       shiftN (twistedOperator c σ) d hd 1 := by
   rw [← map_pow]
-  apply shift_semiconjugates
-  intro i
+  refine shift_semiconjugates _ d hd (fun i ↦ Algebra.lmul F K (z ^ (r ^ i.val)))
+    (fun i ↦ Algebra.lmul F K ((z ^ (r ^ i.val)) ^ r)) fun i ↦ ?_
   by_cases hi : i.val + 1 < d
   · have he : i.val + 1 < d := hi
     simp only [Nat.div_eq_of_lt he, pow_zero, one_mul, mul_one,
-      Nat.mod_eq_of_lt he, Pi.pow_apply]
+      Nat.mod_eq_of_lt he]
     congr 1
     rw [← pow_mul, pow_succ]
   · have he : i.val + 1 = d := by omega
-    simp only [he, Nat.div_self hd, pow_one, Nat.mod_self,
-      pow_zero, Pi.pow_apply]
+    simp only [he, Nat.div_self hd, pow_one, Nat.mod_self, pow_zero]
     have hz : (z ^ (r ^ i.val)) ^ r = z ^ (r ^ d) := by
       rw [← pow_mul, ← pow_succ, he]
     rw [hz]
     exact semilinear_diagonal_commutes c z _ σ hσ
-
-private lemma cyclic_shift_period {F K : Type*} [Field F] [Field K] [Algebra F K]
-    (d D j : ℕ) (hd : 0 < d) (c : K) (σ : K ≃ₐ[F] K)
-    (w : F) (hσ : σ ^ D = 1)
-    (hc : ∏ i ∈ Finset.range D, (σ ^ i) c = algebraMap F K w)
-    (hw : w ^ j = 1) :
-    shiftN (twistedOperator c σ) d hd 1 ^ (d * D * j) = 1 := by
-  have hT : twistedOperator c σ ^ D = algebraMap F (Module.End F K) w := by
-    rw [twistedOperator_pow, hσ, hc]
-    apply LinearMap.ext
-    intro x
-    simp [twistedOperator, Algebra.smul_def]
-  have hT' : twistedOperator c σ ^ (D * j) = 1 := by
-    rw [pow_mul, hT, ← map_pow, hw, map_one]
-  rw [mul_assoc]
-  exact shiftN_period _ d hd (D * j) hT'
 
 private lemma cyclic_shift_power_scalar {F K : Type*} [Field F] [Field K] [Algebra F K]
     (d D : ℕ) (hd : 0 < d) (c : K) (σ : K ≃ₐ[F] K)
@@ -680,7 +613,7 @@ private lemma cyclic_shift_power_scalar {F K : Type*} [Field F] [Field K] [Algeb
   apply LinearMap.ext
   intro x
   funext i
-  simp [blockDiagonal, twistedOperator, Algebra.smul_def]
+  simp [blockDiagonal_apply, twistedOperator, Algebra.smul_def]
 
 private lemma primitive_diagonal_period {F K : Type*} [Field F] [Field K] [Algebra F K]
     (d N r : ℕ) (z : K) (hz : z ^ N = 1) :
@@ -823,45 +756,27 @@ set_option backward.isDefEq.respectTransparency false
 
 namespace MetacyclicCyclotomic
 
-private lemma finrank_primePower (p e : ℕ) (hp : p.Prime) :
-    Module.finrank ℚ (CyclotomicField (p ^ e) ℚ) = (p ^ e).totient := by
-  let : NeZero (p ^ e) := ⟨pow_ne_zero e hp.ne_zero⟩
-  exact IsCyclotomicExtension.finrank (K := ℚ) (n := p ^ e)
-    (CyclotomicField (p ^ e) ℚ) (Polynomial.cyclotomic.irreducible_rat
-    (pow_pos hp.pos e))
+private lemma finrank_primePower (p e : ℕ) (hp : p.Prime) (K : Type*) [Field K] [Algebra ℚ K]
+    [IsCyclotomicExtension {p ^ e} ℚ K] : Module.finrank ℚ K = (p ^ e).totient :=
+  have : NeZero p := ⟨hp.ne_zero⟩
+  IsCyclotomicExtension.finrank K (Polynomial.cyclotomic.irreducible_rat (NeZero.pos (p ^ e)))
 
 private lemma adjoin_over_larger_field {K F L : Type*} [Field K] [Field F] [Field L]
     [Algebra K F] [Algebra K L] [Algebra F L] [IsScalarTower K F L]
     {z : L} (hz : Algebra.adjoin K {z} = ⊤) : Algebra.adjoin F {z} = ⊤ := by
-  apply Algebra.eq_top_iff.mpr
-  intro x
-  have hx : x ∈ Algebra.adjoin K {z} := hz ▸ Algebra.mem_top
-  induction hx using Algebra.adjoin_induction with
-  | mem y hy => exact Algebra.subset_adjoin hy
-  | algebraMap a =>
-    rw [IsScalarTower.algebraMap_apply K F L]
-    exact Subalgebra.algebraMap_mem _ _
-  | add x y hx hy hix hiy => exact Subalgebra.add_mem _ hix hiy
-  | mul x y hx hy hix hiy => exact Subalgebra.mul_mem _ hix hiy
+  rw [← Algebra.adjoin_adjoin_of_tower K, hz]
+  exact top_unique Algebra.subset_adjoin
 
 private lemma relative_finrank {p v l : ℕ} (hp : p.Prime) (hl : 1 ≤ l) (hlv : l ≤ v)
     {K : Type*} [Field K] [Algebra ℚ K] [IsCyclotomicExtension {p ^ v} ℚ K]
     (F : IntermediateField ℚ K) [IsCyclotomicExtension {p ^ l} ℚ F] :
     Module.finrank F K = p ^ (v - l) := by
-  let : NeZero (p ^ v) := ⟨pow_ne_zero v hp.ne_zero⟩
-  let : NeZero (p ^ l) := ⟨pow_ne_zero l hp.ne_zero⟩
-  let : FiniteDimensional ℚ K := IsCyclotomicExtension.finiteDimensional {p ^ v} ℚ K
   have hmul := Module.finrank_mul_finrank ℚ F K
-  have hK : Module.finrank ℚ K = (p ^ v).totient :=
-    IsCyclotomicExtension.finrank (K := ℚ) (n := p ^ v) K
-      (Polynomial.cyclotomic.irreducible_rat (pow_pos hp.pos v))
-  have hF : Module.finrank ℚ F = (p ^ l).totient :=
-    by
-      convert IsCyclotomicExtension.finrank (K := ℚ) (n := p ^ l) F
-        (Polynomial.cyclotomic.irreducible_rat (pow_pos hp.pos l)) using 1
-      congr 1
-      exact Subsingleton.elim _ _
-  rw [hK, hF] at hmul
+  have hF : Module.finrank ℚ F = (p ^ l).totient := by
+    convert finrank_primePower p l hp F using 1
+    congr 1
+    exact Subsingleton.elim _ _
+  rw [finrank_primePower p v hp K, hF] at hmul
   have hv : 1 ≤ v := le_trans hl hlv
   rw [Nat.totient_prime_pow hp hl,
     Nat.totient_prime_pow hp hv] at hmul
@@ -922,57 +837,16 @@ private lemma automorphism_powers_product {F K : Type*} [Field F] [Field K]
     [Algebra F K] [FiniteDimensional F K] [IsGalois F K]
     (σ : K ≃ₐ[F] K) (hσ : ∀ τ : K ≃ₐ[F] K, τ ∈ Subgroup.zpowers σ)
     (z : K) :
-    ∏ i ∈ Finset.range (Module.finrank F K), (σ ^ i) z =
-      algebraMap K K (algebraMap F K (Algebra.norm F z)) := by
+    ∏ i ∈ Finset.range (Module.finrank F K), (σ ^ i) z = algebraMap F K (Algebra.norm F z) := by
   classical
-  rw [Algebra.algebraMap_self, RingHom.id_apply,
-    Algebra.norm_eq_prod_automorphisms]
-  have ho := orderOf_eq_card_of_forall_mem_zpowers hσ
-  rw [IsGalois.card_aut_eq_finrank] at ho
-  let e : Fin (Module.finrank F K) ≃ (K ≃ₐ[F] K) :=
-    (finCongr ho.symm).trans
-      ((finEquivZPowers (isOfFinOrder_of_finite σ)).trans
-        ((MulEquiv.subgroupCongr ((Subgroup.zpowers σ).eq_top_iff'.mpr hσ)).toEquiv.trans
-          (Subgroup.topEquiv : (⊤ : Subgroup (K ≃ₐ[F] K)) ≃* _).toEquiv))
-  rw [Finset.prod_range]
-  exact Fintype.prod_equiv e _ _ (fun i ↦ by simp [e, finEquivZPowers_apply])
+  rw [Algebra.norm_eq_prod_automorphisms, ← IsCyclic.image_range_orderOf hσ,
+    ← IsGalois.card_aut_eq_finrank, ← orderOf_eq_card_of_forall_mem_zpowers hσ,
+    Finset.prod_image (by simpa using pow_injOn_Iio_orderOf)]
 
 private lemma primePower_pow_root {K : Type*} [Field K] {p v l : ℕ}
     (hp : p.Prime) (hlv : l ≤ v) {z : K} (hz : IsPrimitiveRoot z (p ^ v)) :
-    IsPrimitiveRoot (z ^ (p ^ (v - l))) (p ^ l) := by
-  have hh := hz.pow_of_dvd (pow_ne_zero (v - l) hp.ne_zero)
-    (pow_dvd_pow p (Nat.sub_le v l))
-  have hq : p ^ v / p ^ (v - l) = p ^ l := by
-    have he : p ^ v = p ^ (v - l) * p ^ l := by
-      rw [← pow_add, Nat.sub_add_cancel hlv]
-    rw [he, Nat.mul_div_right _ (pow_pos hp.pos _)]
-  rwa [hq] at hh
-
-private lemma exists_zeta_power_automorphism {d : ℕ} [NeZero d]
-    {K : Type*} [Field K] [Algebra ℚ K] [IsCyclotomicExtension {d} ℚ K]
-    (z : K) (hz : IsPrimitiveRoot z d) (u : (ZMod d)ˣ) :
-    ∃ σ : K ≃ₐ[ℚ] K, σ z = z ^ (u : ZMod d).val := by
-  let : CharZero K := charZero_of_injective_algebraMap (algebraMap ℚ K).injective
-  let pb := hz.powerBasis ℚ
-  let z' := z ^ (u : ZMod d).val
-  have hz' : IsPrimitiveRoot z' d := hz.pow_of_coprime _ (ZMod.val_coe_unit_coprime u)
-  let pb' := hz'.powerBasis ℚ
-  have hmin : minpoly ℚ pb.gen = minpoly ℚ pb'.gen := by
-    simp only [pb, pb', IsPrimitiveRoot.powerBasis_gen]
-    exact (hz.minpoly_eq_cyclotomic_of_irreducible
-      (Polynomial.cyclotomic.irreducible_rat (NeZero.pos d))).symm.trans
-      (hz'.minpoly_eq_cyclotomic_of_irreducible
-        (Polynomial.cyclotomic.irreducible_rat (NeZero.pos d)))
-  refine ⟨pb.equivOfMinpoly pb' hmin, ?_⟩
-  exact pb.equivOfMinpoly_gen pb' hmin
-
-private lemma aut_eq_of_zeta_eq {d : ℕ} [NeZero d] {K : Type*}
-    [Field K] [Algebra ℚ K] [IsCyclotomicExtension {d} ℚ K]
-    (z : K) (hz : IsPrimitiveRoot z d) {σ τ : K ≃ₐ[ℚ] K}
-    (h : σ z = τ z) : σ = τ := by
-  apply AlgEquiv.coe_toAlgHom_injective
-  apply (hz.powerBasis ℚ).algHom_ext
-  exact h
+    IsPrimitiveRoot (z ^ (p ^ (v - l))) (p ^ l) :=
+  hz.pow (pow_pos hp.pos v) (by rw [← pow_add, Nat.sub_add_cancel hlv])
 
 private lemma adjoin_pow_cyclotomic {p v l : ℕ} (hp : p.Prime) (hlv : l ≤ v)
     {K : Type*} [Field K] [Algebra ℚ K] [IsCyclotomicExtension {p ^ v} ℚ K]
@@ -983,52 +857,6 @@ private lemma adjoin_pow_cyclotomic {p v l : ℕ} (hp : p.Prime) (hlv : l ≤ v)
   let : Algebra.IsIntegral ℚ K := IsCyclotomicExtension.integral {p ^ v} ℚ K
   convert (primePower_pow_root hp hlv hz).intermediateField_adjoin_isCyclotomicExtension ℚ using 1
   exact Subsingleton.elim _ _
-
-private lemma automorphism_order_from_generator {d : ℕ} [NeZero d]
-    {K : Type*} [Field K] [Algebra ℚ K] [IsCyclotomicExtension {d} ℚ K]
-    (z : K) (hz : IsPrimitiveRoot z d) (r : ℕ) (σ : K ≃ₐ[ℚ] K)
-    (hσ : σ z = z ^ r) : orderOf σ = orderOf (r : ZMod d) := by
-  have hpow (j : ℕ) : (σ ^ j) z = z ^ (r ^ j) := by
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [pow_succ', AlgEquiv.mul_apply, ih, map_pow, hσ, ← pow_mul, pow_succ']
-  apply orderOf_eq_orderOf_iff.mpr
-  intro j
-  constructor
-  · intro h
-    have hh := hpow j
-    rw [h, AlgEquiv.one_apply] at hh
-    have hmod : r ^ j ≡ 1 [MOD d] := by
-      have hp : z ^ (r ^ j) = z ^ 1 := by simpa using hh.symm
-      simpa only [← hz.eq_orderOf] using
-        (hz.isOfFinOrder (NeZero.ne d)).pow_eq_pow_iff_modEq.mp hp
-    rw [← Nat.cast_pow, ← Nat.cast_one]
-    exact (ZMod.natCast_eq_natCast_iff _ _ _).mpr hmod
-  · intro h
-    apply aut_eq_of_zeta_eq z hz
-    rw [hpow, AlgEquiv.one_apply]
-    have hh : ((r ^ j : ℕ) : ZMod d) = (1 : ℕ) := by simpa using h
-    exact (pow_eq_pow_of_modEq ((ZMod.natCast_eq_natCast_iff _ _ _).mp hh)
-      hz.pow_eq_one).trans (pow_one z)
-
-private lemma automorphism_restrict_fixed {K : Type*} [Field K] [Algebra ℚ K]
-    (F : IntermediateField ℚ K) (σ : K ≃ₐ[ℚ] K)
-    (h : ∀ x : F, σ x = x) :
-    ∃ τ : K ≃ₐ[F] K, ∀ x, τ x = σ x := by
-  refine ⟨{ σ.toRingEquiv with commutes' := ?_ }, fun _ ↦ rfl⟩
-  exact h
-
-private lemma fixed_adjoin_of_fixed {K : Type*} [Field K] [Algebra ℚ K]
-    (σ : K ≃ₐ[ℚ] K) (z : K) (hz : σ z = z) :
-    ∀ x : IntermediateField.adjoin ℚ {z}, σ x = x := by
-  rintro ⟨x, hx⟩
-  induction hx using IntermediateField.adjoin_induction with
-  | mem y hy => simpa only [Set.mem_singleton_iff.mp hy] using hz
-  | algebraMap a => exact σ.commutes a
-  | add x y hx hy hix hiy => rw [map_add, hix, hiy]
-  | mul x y hx hy hix hiy => rw [map_mul, hix, hiy]
-  | inv x hx hix => rw [map_inv₀, hix]
 
 private lemma exists_relative_automorphism {p v l : ℕ} (hp : p.Prime)
     (hl : 1 ≤ l) (hlv : l ≤ v)
@@ -1047,20 +875,22 @@ private lemma exists_relative_automorphism {p v l : ℕ} (hp : p.Prime)
   let : IsGalois ℚ K := IsCyclotomicExtension.isGalois {p ^ v} ℚ K
   let F := IntermediateField.adjoin ℚ {z ^ (p ^ (v - l))}
   let : IsCyclotomicExtension {p ^ l} ℚ F := adjoin_pow_cyclotomic hp hlv z hz
-  obtain ⟨σ, hσ⟩ := exists_zeta_power_automorphism z hz r
-  have hfixed : σ (z ^ (p ^ (v - l))) = z ^ (p ^ (v - l)) := by
-    rw [map_pow, hσ, pow_right_comm]
+  have hirr := Polynomial.cyclotomic.irreducible_rat (NeZero.pos (p ^ v))
+  let e := IsCyclotomicExtension.autEquivPow K hirr
+  have hσ : e.symm r z = z ^ (r : ZMod (p ^ v)).val := by
+    simpa [e] using
+      IsCyclotomicExtension.autEquivPow_apply_of_pow_eq_one K hirr (e.symm r) hz.pow_eq_one
+  have hfixed : e.symm r ∈ F.fixingSubgroup := by
+    refine (IntermediateField.mem_fixingSubgroup_iff _ _).mpr
+      ((IntermediateField.forall_mem_adjoin_smul_eq_self_iff ℚ (e.symm r)).mpr ?_)
+    rintro _ rfl
+    rw [AlgEquiv.smul_def, map_pow, hσ, pow_right_comm]
     exact (pow_eq_pow_of_modEq hfix (primePower_pow_root hp hlv hz).pow_eq_one).trans
       (pow_one _)
-  obtain ⟨τ, hτ⟩ := automorphism_restrict_fixed F σ (fixed_adjoin_of_fixed σ _ hfixed)
-  refine ⟨τ, (hτ z).trans hσ, ?_⟩
-  have hsigma : τ.restrictScalars ℚ = σ := AlgEquiv.ext hτ
+  let τ := F.fixingSubgroupEquiv ⟨e.symm r, hfixed⟩
+  refine ⟨τ, hσ, ?_⟩
   have ho : orderOf τ = p ^ (v - l) := by
-    rw [← orderOf_injective (AlgEquiv.restrictScalarsHom ℚ)
-      (AlgEquiv.restrictScalarsHom_injective ℚ) τ,
-      AlgEquiv.restrictScalarsHom_apply, hsigma,
-      automorphism_order_from_generator z hz _ σ hσ]
-    simpa only [ZMod.natCast_zmod_val] using hr
+    rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, MulEquiv.orderOf_eq, ← orderOf_units, hr]
   have htop : Subgroup.zpowers τ = ⊤ := by
     apply (Subgroup.card_eq_iff_eq_top (Subgroup.zpowers τ)).mp
     rw [Nat.card_zpowers, IsGalois.card_aut_eq_finrank, relative_finrank hp hl hlv F, ho]
@@ -1157,6 +987,17 @@ private lemma pow_congr_mod {K : Type*} [Field K] {N : ℕ} {z : K}
     z ^ i = z ^ j :=
   pow_eq_pow_of_modEq ((ZMod.natCast_eq_natCast_iff _ _ _).mp h) hz
 
+/-- If `z` is a primitive `N`-th root of unity with `N ≠ 0` and `r` has multiplicative order `k`
+modulo `N`, then the powers `z ^ (r ^ i)` with `i < k` are pairwise distinct. -/
+private lemma orbit_injective {K : Type*} [Field K] {N k r : ℕ} {z : K}
+    (hz : IsPrimitiveRoot z N) (hN : N ≠ 0) (hr : orderOf (r : ZMod N) = k) :
+    Function.Injective (fun i : Fin k ↦ z ^ (r ^ i.val)) := by
+  subst k
+  intro i j hij
+  have he := (hz.isOfFinOrder hN).pow_eq_pow_iff_modEq.mp hij
+  rw [← hz.eq_orderOf, ← ZMod.natCast_eq_natCast_iff, Nat.cast_pow, Nat.cast_pow] at he
+  exact Fin.ext (pow_injOn_Iio_orderOf i.isLt j.isLt he)
+
 private lemma full_cyclotomic_diagonals {p h v L r : ℕ} (hp : p.Prime)
     (hh : 1 ≤ h) (hhL : h ≤ L) (hLv : L ≤ v)
     {K : Type*} [Field K] [Algebra ℚ K] [IsCyclotomicExtension {p ^ v} ℚ K]
@@ -1166,9 +1007,7 @@ private lemma full_cyclotomic_diagonals {p h v L r : ℕ} (hp : p.Prime)
     (∀ i : Fin (p ^ (L - h)),
       Algebra.adjoin F {z ^ (r ^ i.val)} = ⊤) ∧
     Function.Injective (fun i : Fin (p ^ (L - h)) ↦ minpoly F (z ^ (r ^ i.val))) := by
-  let : NeZero (p ^ v) := ⟨pow_ne_zero v hp.ne_zero⟩
-  let : NeZero (p ^ L) := ⟨pow_ne_zero L hp.ne_zero⟩
-  let : FiniteDimensional ℚ K := IsCyclotomicExtension.finiteDimensional {p ^ v} ℚ K
+  have : NeZero p := ⟨hp.ne_zero⟩
   let F := IntermediateField.adjoin ℚ {z ^ (p ^ (v - L))}
   let : IsCyclotomicExtension {p ^ L} ℚ F := adjoin_pow_cyclotomic hp hLv z hz
   have hprim (i : ℕ) : IsPrimitiveRoot (z ^ (r ^ i)) (p ^ v) :=
@@ -1184,73 +1023,151 @@ private lemma full_cyclotomic_diagonals {p h v L r : ℕ} (hp : p.Prime)
     change (z ^ (r ^ i)) ^ (p ^ (v - L)) =
       (z ^ (p ^ (v - L))) ^ (r ^ i)
     exact pow_right_comm z _ _
-  rw [hmin i.val, hmin j.val] at hij
-  have hw : w ^ (r ^ i.val) = w ^ (r ^ j.val) := by
-    have hc := congrArg (fun f : Polynomial F ↦ f.coeff 0) hij
-    simpa only [Polynomial.coeff_sub, Polynomial.coeff_C, sub_right_inj, ite_true] using hc
-  have hprimw : IsPrimitiveRoot w (p ^ L) := by
-    apply (IsPrimitiveRoot.coe_submonoidClass_iff).mp
-    exact primePower_pow_root hp hLv hz
-  have he : r ^ i.val ≡ r ^ j.val [MOD p ^ L] := by
-    simpa only [← hprimw.eq_orderOf] using
-      (hprimw.isOfFinOrder (pow_ne_zero _ hp.ne_zero)).pow_eq_pow_iff_modEq.mp hw
-  have he' : (r : ZMod (p ^ L)) ^ i.val = (r : ZMod (p ^ L)) ^ j.val := by
-    simpa only [Nat.cast_pow] using (ZMod.natCast_eq_natCast_iff _ _ _).mpr he
-  exact Fin.ext (pow_injOn_Iio_orderOf (by simp [hrL]) (by simp [hrL]) he')
+  rw [hmin i.val, hmin j.val, sub_right_inj, Polynomial.C_inj] at hij
+  have hprimw : IsPrimitiveRoot w (p ^ L) :=
+    IsPrimitiveRoot.coe_submonoidClass_iff.mp (primePower_pow_root hp hLv hz)
+  exact orbit_injective hprimw (NeZero.ne _) hrL hij
 
-private lemma orbit_scalar_power {p h t L r : ℕ}
+private lemma orbit_scalar_power {p h t r : ℕ}
     {K : Type*} [Field K] (z : K) (hz : z ^ (p ^ (h + t)) = 1)
-    (hfix : (r : ZMod (p ^ h)) = 1) :
-    ∀ i : Fin (p ^ (L - h)), (z ^ (r ^ i.val)) ^ (p ^ t) = z ^ (p ^ t) := by
-  intro i
+    (hfix : (r : ZMod (p ^ h)) = 1) (i : ℕ) : (z ^ (r ^ i)) ^ (p ^ t) = z ^ (p ^ t) := by
   rw [pow_right_comm]
   have hz' : (z ^ (p ^ t)) ^ (p ^ h) = 1 := by
     rw [← pow_mul, ← pow_add, add_comm, hz]
-  have hmod : ((r ^ i.val : ℕ) : ZMod (p ^ h)) = (1 : ℕ) := by
+  have hmod : ((r ^ i : ℕ) : ZMod (p ^ h)) = (1 : ℕ) := by
     rw [Nat.cast_pow, hfix, one_pow, Nat.cast_one]
   exact (pow_congr_mod hz' hmod).trans (pow_one _)
 
-private lemma build_shift_block {p n m h t L r qA qB : ℕ}
-    (hp : p.Prime) (hh : 1 ≤ h) (hhL : h ≤ L) (hLv : L ≤ h + t)
-    (hvn : h + t ≤ n) (htm : t ≤ m)
-    (hrp : Nat.Coprime r p)
-    (hr : ∀ v ≤ n, orderOf (r : ZMod (p ^ v)) = p ^ (v - h))
-    (φ : Multiplicative (ZMod (p ^ m)) →*
-      MulAut (Multiplicative (ZMod (p ^ n))))
-    (hφ : φ (Multiplicative.ofAdd 1) (Multiplicative.ofAdd 1) =
-      Multiplicative.ofAdd (r : ZMod (p ^ n)))
-    {K : Type*} [Field K] [Algebra ℚ K]
-    [IsCyclotomicExtension {p ^ (h + t)} ℚ K]
-    (z : K) (hz : IsPrimitiveRoot z (p ^ (h + t)))
-    (ζ : IntermediateField.adjoin ℚ {z ^ (p ^ (h + t - L))})
-    (hζ : IsPrimitiveRoot ζ (p ^ L))
-    (hζA : z ^ (p ^ t) = algebraMap _ K (ζ ^ qA))
-    (hζB : (ζ ^ qB) ^ (p ^ (m - t)) = 1)
-    (hgens : Algebra.adjoin ℚ {ζ ^ qA, ζ ^ qB} = ⊤)
-    (c : K) (hc : c ≠ 0)
-    (hnorm : Algebra.norm (IntermediateField.adjoin ℚ
-      {z ^ (p ^ (h + t - L))}) c = ζ ^ qB) :
-    Nonempty (BlockData p L (p ^ t) (h + t) qA qB
-      (Multiplicative (ZMod (p ^ n)) ⋊[φ] Multiplicative (ZMod (p ^ m)))
-      (SemidirectProduct.inl (Multiplicative.ofAdd 1))
-      (SemidirectProduct.inr (Multiplicative.ofAdd 1))) := by
-  let : NeZero (p ^ n) := ⟨pow_ne_zero n hp.ne_zero⟩
-  let : NeZero (p ^ m) := ⟨pow_ne_zero m hp.ne_zero⟩
-  let : NeZero (p ^ L) := ⟨pow_ne_zero L hp.ne_zero⟩
-  let : NeZero (p ^ (h + t)) := ⟨pow_ne_zero (h + t) hp.ne_zero⟩
-  let : FiniteDimensional ℚ K := IsCyclotomicExtension.finiteDimensional {p ^ (h + t)} ℚ K
-  let : IsGalois ℚ K := IsCyclotomicExtension.isGalois {p ^ (h + t)} ℚ K
+private lemma adjoin_pair_top_left {F : Type*} [Field F] [Algebra ℚ F] (z w : F)
+    (hz : Algebra.adjoin ℚ {z} = ⊤) : Algebra.adjoin ℚ {z, w} = ⊤ := by
+  apply top_unique
+  rw [← hz]
+  exact Algebra.adjoin_mono (by intro x hx; simp only [Set.mem_singleton_iff] at hx; simp [hx])
+
+private lemma adjoin_pair_top_right {F : Type*} [Field F] [Algebra ℚ F] (z w : F)
+    (hw : Algebra.adjoin ℚ {w} = ⊤) : Algebra.adjoin ℚ {z, w} = ⊤ := by
+  rw [Set.pair_comm]
+  exact adjoin_pair_top_left w z hw
+
+private lemma units_lift_inverse {p h L : ℕ} (hp : p.Prime) (hhL : h ≤ L)
+    (a : (ZMod (p ^ h))ˣ) :
+    ∃ l : ℕ, Nat.Coprime l (p ^ L) ∧ (l * (a : ZMod (p ^ h)).val : ZMod (p ^ h)) = 1 := by
+  let : NeZero (p ^ L) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  let : NeZero (p ^ h) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  obtain ⟨u, hu⟩ := ZMod.unitsMap_surjective (pow_dvd_pow p hhL) a⁻¹
+  refine ⟨(u : ZMod (p ^ L)).val, ZMod.val_coe_unit_coprime u, ?_⟩
+  have he : ((u : ZMod (p ^ L)).val : ZMod (p ^ h)) = (a⁻¹ : (ZMod (p ^ h))ˣ) := by
+    have hc := congrArg (fun x : (ZMod (p ^ h))ˣ ↦ (x : ZMod (p ^ h))) hu
+    simpa only [ZMod.unitsMap_val, ZMod.cast_eq_val] using hc
+  rw [he, ZMod.natCast_zmod_val]
+  exact Units.inv_mul a
+
+/-- There is block data `BlockData p L d v qA qB` for the semidirect product of cyclic groups of
+orders `N` and `M` with action `φ`, taken at its two standard generators. -/
+private abbrev HasBlock {N M : ℕ} (φ : Multiplicative (ZMod M) →* MulAut (Multiplicative (ZMod N)))
+    (p L d v qA qB : ℕ) : Prop :=
+  Nonempty (BlockData p L d v qA qB (Multiplicative (ZMod N) ⋊[φ] Multiplicative (ZMod M))
+    (SemidirectProduct.inl (Multiplicative.ofAdd 1))
+    (SemidirectProduct.inr (Multiplicative.ofAdd 1)))
+
+section Blocks
+
+variable {p n m h r : ℕ} (hp : p.Prime)
+  (hr : ∀ v ≤ n, orderOf (r : ZMod (p ^ v)) = p ^ (v - h))
+  (φ : Multiplicative (ZMod (p ^ m)) →* MulAut (Multiplicative (ZMod (p ^ n))))
+  (hφ : φ (Multiplicative.ofAdd 1) (Multiplicative.ofAdd 1) =
+    Multiplicative.ofAdd (r : ZMod (p ^ n)))
+
+include hp hr hφ
+
+/-- A block obtained from the cyclic shift by `σ` twisted by `c`. The prime `p`, the action `φ`
+sending the generator to its `r`-th power, and the orders `p ^ (v - h)` of `r` modulo `p ^ v` for
+`v ≤ n` are as in this section, with `h ≤ n`. Suppose `v ≤ n`, `v ≤ h + t` and `t ≤ m`, let `K / F`
+be a finite Galois extension of fields of characteristic zero whose automorphisms are all powers of
+`σ`, and let `F` be a `p ^ L`-th cyclotomic extension of `ℚ` with a primitive `p ^ L`-th root of
+unity `ζ`. Let `z` in `K` be such that every `z ^ (r ^ i)` is a primitive `p ^ v`-th root of unity,
+`z ^ (p ^ t) = ζ ^ qA` and `σ z = z ^ (r ^ d)`, where `0 < d` and `d * [K : F] = p ^ t`, and let
+`c ≠ 0` in `K` have norm `ζ ^ qB`. If the `p ^ (m - t)`-th power of `ζ ^ qB` is `1`, `ζ ^ qA` and
+`ζ ^ qB` generate `F` over `ℚ`, each `z ^ (r ^ i)` with `i < d` generates `K` over `F`, and these
+elements have pairwise distinct minimal polynomials over `F`, then the block exists. -/
+private lemma shift_block {t v L d qA qB : ℕ} (hhn : h ≤ n) (hvn : v ≤ n) (hvh : v ≤ h + t)
+    (htm : t ≤ m) {F K : Type*} [Field F] [Field K] [Algebra ℚ F] [Algebra ℚ K] [Algebra F K]
+    [FiniteDimensional F K] [IsGalois F K] [IsCyclotomicExtension {p ^ L} ℚ F]
+    (z : K) (hz : ∀ i, IsPrimitiveRoot (z ^ (r ^ i)) (p ^ v))
+    (ζ : F) (hζ : IsPrimitiveRoot ζ (p ^ L)) (hζA : z ^ (p ^ t) = algebraMap F K (ζ ^ qA))
+    (hζB : (ζ ^ qB) ^ (p ^ (m - t)) = 1) (hgens : Algebra.adjoin ℚ {ζ ^ qA, ζ ^ qB} = ⊤)
+    (hd : 0 < d) (hdD : d * Module.finrank F K = p ^ t)
+    (c : K) (hc : c ≠ 0) (hnorm : Algebra.norm F c = ζ ^ qB)
+    (σ : K ≃ₐ[F] K) (hσgen : ∀ τ : K ≃ₐ[F] K, τ ∈ Subgroup.zpowers σ)
+    (hσ : σ z = z ^ (r ^ d)) (hg : ∀ i : Fin d, Algebra.adjoin F {z ^ (r ^ i.val)} = ⊤)
+    (hne : Function.Injective (fun i : Fin d ↦ minpoly F (z ^ (r ^ i.val)))) :
+    HasBlock φ p L (p ^ t) v qA qB := by
+  have : NeZero p := ⟨hp.ne_zero⟩
+  have hz0 : IsPrimitiveRoot z (p ^ v) := by simpa using hz 0
+  have hσD : σ ^ Module.finrank F K = 1 := by
+    rw [← IsGalois.card_aut_eq_finrank, ← orderOf_eq_card_of_forall_mem_zpowers hσgen]
+    exact pow_orderOf_eq_one σ
+  let A := diagonalLmulHom (F := F) (Fin d) (fun i ↦ z ^ (r ^ i.val))
+  let B := shiftN (twistedOperator c σ) d hd 1
+  have hA : A ^ (p ^ n) = 1 :=
+    primitive_diagonal_period d _ r z ((hz0.pow_eq_one_iff_dvd _).mpr (pow_dvd_pow p hvn))
+  have hBpow : B ^ (p ^ t) = algebraMap F _ (ζ ^ qB) := by
+    rw [← hdD]
+    exact cyclic_shift_power_scalar d _ hd c σ _ hσD
+      (by rw [automorphism_powers_product σ hσgen, hnorm])
+  have hB : B ^ (p ^ m) = 1 := by
+    rw [← Nat.add_sub_of_le htm, pow_add, pow_mul, hBpow, ← map_pow, hζB, map_one]
+  have hcomm : B * A = A ^ (r : ZMod (p ^ n)).val * B := by
+    rw [ZMod.val_natCast, ← pow_eq_pow_mod _ hA]
+    exact cyclic_shift_relation d hd c z σ r hσ
+  let ρ := metacyclicLift (F := ℚ) φ (r : ZMod (p ^ n)) hφ A B hA hB hcomm
+  have hρA := metacyclicLift_inl (F := ℚ) φ (r : ZMod (p ^ n)) hφ A B hA hB hcomm
+  have hρB := metacyclicLift_inr (F := ℚ) φ (r : ZMod (p ^ n)) hφ A B hA hB hcomm
+  have hApow : A ^ (p ^ t) = algebraMap F _ (ζ ^ qA) := by
+    rw [← map_pow]
+    apply LinearMap.ext
+    intro x
+    funext i
+    change (z ^ (r ^ i.val)) ^ (p ^ t) * x i = (ζ ^ qA) • x i
+    rw [Algebra.smul_def, orbit_scalar_power z ((hz0.pow_eq_one_iff_dvd _).mpr (pow_dvd_pow p hvh))
+      (pow_one_of_order hhn hr), hζA]
+  have hsurj : Function.Surjective ρ := by
+    apply shift_representation_surjective d ρ hd σ c hc hσgen
+      (fun i ↦ z ^ (r ^ i.val)) (fun i ↦ IsIntegral.of_finite F _) hg hne ⟨_, hρA⟩ ⟨_, hρB⟩
+    apply contains_scalars_of_generators ρ.range (ζ ^ qA) (ζ ^ qB) _ _ hgens
+    · rw [← hApow]
+      exact ρ.range.pow_mem ⟨_, hρA⟩ _
+    · rw [← hBpow]
+      exact ρ.range.pow_mem ⟨_, hρB⟩ _
+  apply transport_block _ _ hp ζ hζ ρ hsurj (by simpa [Module.finrank_pi_fintype] using hdD)
+  · rw [hρA, hApow]
+  · rw [hρB, hBpow]
+  · rw [hρA]
+    exact diagonal_cyclotomic _ (NeZero.pos _) fun i ↦ hz i.val
+
+/-- The block over the `p ^ L`-th cyclotomic field cut out of a `p ^ (h + t)`-th one, with the prime
+`p`, the action `φ` by `r`-th powers and the orders of `r` as in this section. Here `p` is odd, `r`
+is coprime to `p`, `1 ≤ h ≤ L ≤ h + t ≤ n` and `t ≤ m`, the number `l` is coprime to `p ^ L`, and
+the exponents satisfy `p ^ (h + t - L) * (l * qA) ≡ p ^ t` modulo `p ^ (h + t)`,
+`p ^ L ∣ qB * p ^ (m - t)`, and `qA = 1` or `qB = 1`. -/
+private lemma build_shift_block {t L l qA qB : ℕ} (hodd : Odd p) (hh : 1 ≤ h) (hhL : h ≤ L)
+    (hLv : L ≤ h + t) (hvn : h + t ≤ n) (htm : t ≤ m) (hrp : Nat.Coprime r p)
+    (hl : Nat.Coprime l (p ^ L))
+    (hqA : p ^ (h + t - L) * (l * qA) ≡ p ^ t [MOD p ^ (h + t)])
+    (hqB : p ^ L ∣ qB * p ^ (m - t)) (hq : qA = 1 ∨ qB = 1) :
+    HasBlock φ p L (p ^ t) (h + t) qA qB := by
+  have : NeZero p := ⟨hp.ne_zero⟩
+  let K := CyclotomicField (p ^ (h + t)) ℚ
+  let z := IsCyclotomicExtension.zeta (p ^ (h + t)) ℚ K
+  have hz := IsCyclotomicExtension.zeta_spec (p ^ (h + t)) ℚ K
   let F := IntermediateField.adjoin ℚ {z ^ (p ^ (h + t - L))}
+  let w : F := ⟨z ^ (p ^ (h + t - L)), IntermediateField.mem_adjoin_simple_self _ _⟩
+  let : IsGalois ℚ K := IsCyclotomicExtension.isGalois {p ^ (h + t)} ℚ K
   let : IsCyclotomicExtension {p ^ L} ℚ F := adjoin_pow_cyclotomic hp hLv z hz
+  have hζ : IsPrimitiveRoot (w ^ l) (p ^ L) := (IsPrimitiveRoot.coe_submonoidClass_iff.mp
+    (primePower_pow_root hp hLv hz)).pow_of_coprime l hl
+  have hgen := IsCyclotomicExtension.adjoin_primitive_root_eq_top (A := ℚ) (B := F) hζ
   let d := p ^ (L - h)
-  let D := p ^ (h + t - L)
-  have hd : 0 < d := pow_pos hp.pos _
-  have hdim : Module.finrank F K = D := relative_finrank hp (le_trans hh hhL) hLv F
-  have hdD : d * D = p ^ t := by
-    dsimp [d, D]
-    rw [← pow_add]
-    congr 1
-    omega
   let u : (ZMod (p ^ (h + t)))ˣ := ZMod.unitOfCoprime (r ^ d)
     ((hrp.pow_left d).pow_right (h + t))
   have hfixu : (u : ZMod (p ^ (h + t))).val ≡ 1 [MOD p ^ L] := by
@@ -1267,446 +1184,127 @@ private lemma build_shift_block {p n m h t L r qA qB : ℕ}
     exact action_power_order hp hhL hLv (hr (h + t) hvn)
   obtain ⟨σ, hσz, hσgen⟩ := exists_relative_automorphism hp
     (le_trans hh hhL) hLv z hz u hfixu huorder
-  have hσ : σ z = z ^ (r ^ d) := by
-    rw [hσz]
+  obtain ⟨hg, hne⟩ := full_cyclotomic_diagonals hp hh hhL hLv z hz hrp
+    (hr L (le_trans hLv hvn))
+  refine shift_block hp hr φ hφ (by omega) hvn le_rfl htm z
+    (fun i ↦ hz.pow_of_coprime _ ((hrp.pow_left i).pow_right _)) (w ^ l) hζ ?_ ?_ ?_
+    (d := d) (pow_pos hp.pos _) ?_ (z ^ (l * qB)) (pow_ne_zero _ (hz.ne_zero (NeZero.ne _))) ?_
+    σ hσgen ?_ hg hne
+  · change z ^ (p ^ t) = ((z ^ (p ^ (h + t - L))) ^ l) ^ qA
+    rw [← pow_mul, ← pow_mul]
+    exact (pow_eq_pow_of_modEq hqA hz.pow_eq_one).symm
+  · rw [← pow_mul]
+    exact (hζ.pow_eq_one_iff_dvd _).mpr hqB
+  · rcases hq with rfl | rfl <;> rw [pow_one]
+    · exact adjoin_pair_top_left _ _ hgen
+    · exact adjoin_pair_top_right _ _ hgen
+  · rw [relative_finrank hp (le_trans hh hhL) hLv F, ← pow_add]
+    congr 1
+    omega
+  · rw [map_pow, relative_norm hp hodd (le_trans hh hhL) hLv F z hz w rfl, pow_mul]
+  · rw [hσz]
     apply pow_congr_mod hz.pow_eq_one
     simp [u]
-  have hσD : σ ^ D = 1 := by
-    have ho := orderOf_eq_card_of_forall_mem_zpowers hσgen
-    rw [IsGalois.card_aut_eq_finrank, hdim] at ho
-    exact ho ▸ pow_orderOf_eq_one σ
-  have hprod : ∏ i ∈ Finset.range D, (σ ^ i) c = algebraMap F K (ζ ^ qB) := by
-    rw [← hdim, automorphism_powers_product σ hσgen, hnorm]
-    rfl
-  let T := twistedOperator c σ
-  let A := diagonalLmulHom (F := F) (Fin d) (fun i ↦ z ^ (r ^ i.val))
-  let B := shiftN T d hd 1
-  have hA : A ^ (p ^ n) = 1 := by
-    apply primitive_diagonal_period
-    exact (hz.pow_eq_one_iff_dvd _).mpr (pow_dvd_pow p hvn)
-  have hB : B ^ (p ^ m) = 1 := by
-    have he : d * D * p ^ (m - t) = p ^ m := by
-      rw [hdD, ← pow_add, Nat.add_sub_of_le htm]
-    rw [← he]
-    exact cyclic_shift_period d D (p ^ (m - t)) hd c σ (ζ ^ qB) hσD hprod hζB
-  have hcomm : B * A = A ^ (r : ZMod (p ^ n)).val * B := by
-    have hcomm0 := cyclic_shift_relation d hd c z σ r hσ
-    have hpow : A ^ r = A ^ (r : ZMod (p ^ n)).val := by
-      rw [ZMod.val_natCast]
-      exact pow_eq_pow_mod _ hA
-    exact hcomm0.trans (congrArg (fun x ↦ x * B) hpow)
-  let ρ := metacyclicLift (F := ℚ) φ (r : ZMod (p ^ n)) hφ A B hA hB hcomm
-  have hρA : ρ (MonoidAlgebra.single (SemidirectProduct.inl (Multiplicative.ofAdd 1)) 1) = A := by
-    simpa only [Nat.cast_one, pow_one] using
-      metacyclicLift_inl (F := ℚ) φ (r : ZMod (p ^ n)) hφ A B hA hB hcomm 1
-  have hρB : ρ (MonoidAlgebra.single (SemidirectProduct.inr (Multiplicative.ofAdd 1)) 1) = B := by
-    simpa only [Nat.cast_one, pow_one] using
-      metacyclicLift_inr (F := ℚ) φ (r : ZMod (p ^ n)) hφ A B hA hB hcomm 1
-  have hApow : A ^ (p ^ t) = algebraMap F _ (ζ ^ qA) := by
-    rw [show A = diagonalLmulHom (F := F) (Fin d) (fun i ↦ z ^ (r ^ i.val)) from rfl,
-      ← map_pow]
-    apply LinearMap.ext
-    intro x
-    funext i
-    change (z ^ (r ^ i.val)) ^ (p ^ t) * x i = (algebraMap F K (ζ ^ qA)) * x i
-    rw [orbit_scalar_power (L := L) z hz.pow_eq_one
-      (pow_one_of_order (le_trans (Nat.le_add_right h t) hvn) hr), hζA]
-  have hBpow : B ^ (p ^ t) = algebraMap F _ (ζ ^ qB) := by
-    rw [← hdD]
-    exact cyclic_shift_power_scalar d D hd c σ _ hσD hprod
-  have hsurj : Function.Surjective ρ := by
-    obtain ⟨hg, hne⟩ := full_cyclotomic_diagonals hp hh hhL hLv z hz hrp
-      (hr L (le_trans hLv hvn))
-    apply shift_representation_surjective d ρ hd σ c hc hσgen
-      (fun i ↦ z ^ (r ^ i.val)) (fun i ↦ IsIntegral.of_finite F _) hg hne
-    · exact ⟨_, hρA⟩
-    · exact ⟨_, hρB⟩
-    · apply contains_scalars_of_generators ρ.range (ζ ^ qA) (ζ ^ qB)
-      · rw [← hApow]
-        exact ρ.range.pow_mem ⟨_, hρA⟩ _
-      · rw [← hBpow]
-        exact ρ.range.pow_mem ⟨_, hρB⟩ _
-      · exact hgens
-  have hvdim : Module.finrank F (Fin d → K) = p ^ t := by
-    rw [Module.finrank_pi_fintype]
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hdim]
-    exact hdD
-  apply transport_block _ _ hp ζ hζ ρ hsurj hvdim
-  · rw [hρA]
-    exact hApow
-  · rw [hρB]
-    exact hBpow
-  · rw [hρA]
-    exact diagonal_cyclotomic _ (pow_pos hp.pos _) fun i ↦
-      hz.pow_of_coprime _ ((hrp.pow_left i.val).pow_right _)
 
-private lemma adjoin_pair_top_left {F : Type*} [Field F] [Algebra ℚ F] (z w : F)
-    (hz : Algebra.adjoin ℚ {z} = ⊤) : Algebra.adjoin ℚ {z, w} = ⊤ := by
-  apply top_unique
-  rw [← hz]
-  exact Algebra.adjoin_mono (by intro x hx; simp only [Set.mem_singleton_iff] at hx; simp [hx])
-
-private lemma adjoin_pair_top_right {F : Type*} [Field F] [Algebra ℚ F] (z w : F)
-    (hw : Algebra.adjoin ℚ {w} = ⊤) : Algebra.adjoin ℚ {z, w} = ⊤ := by
-  rw [Set.pair_comm]
-  exact adjoin_pair_top_left w z hw
-
-private lemma base_block {p n m h t r : ℕ}
-    (hp : p.Prime) (hodd : Odd p) (hh : 1 ≤ h)
+private lemma base_block {t : ℕ} (hodd : Odd p) (hh : 1 ≤ h)
     (hvn : h + t ≤ n) (htm : t ≤ m) (hrp : Nat.Coprime r p)
-    (hr : ∀ v ≤ n, orderOf (r : ZMod (p ^ v)) = p ^ (v - h))
-    (φ : Multiplicative (ZMod (p ^ m)) →*
-      MulAut (Multiplicative (ZMod (p ^ n))))
-    (hφ : φ (Multiplicative.ofAdd 1) (Multiplicative.ofAdd 1) =
-      Multiplicative.ofAdd (r : ZMod (p ^ n)))
     (j : Fin (p ^ min h (m - t))) :
-    Nonempty (BlockData p h (p ^ t) (h + t) 1
-      (p ^ (h - min h (m - t)) * j.val)
-      (Multiplicative (ZMod (p ^ n)) ⋊[φ] Multiplicative (ZMod (p ^ m)))
-      (SemidirectProduct.inl (Multiplicative.ofAdd 1))
-      (SemidirectProduct.inr (Multiplicative.ofAdd 1))) := by
-  let : NeZero (p ^ (h + t)) := ⟨pow_ne_zero _ hp.ne_zero⟩
-  let : NeZero (p ^ h) := ⟨pow_ne_zero _ hp.ne_zero⟩
-  let K := CyclotomicField (p ^ (h + t)) ℚ
-  let z := IsCyclotomicExtension.zeta (p ^ (h + t)) ℚ K
-  have hz := IsCyclotomicExtension.zeta_spec (p ^ (h + t)) ℚ K
-  let F := IntermediateField.adjoin ℚ {z ^ (p ^ (h + t - h))}
-  let ζ : F := ⟨z ^ (p ^ (h + t - h)), IntermediateField.mem_adjoin_simple_self _ _⟩
-  let : IsCyclotomicExtension {p ^ h} ℚ F := adjoin_pow_cyclotomic hp (Nat.le_add_right _ _) z hz
-  have hζ : IsPrimitiveRoot ζ (p ^ h) := by
-    apply IsPrimitiveRoot.coe_submonoidClass_iff.mp
-    exact primePower_pow_root hp (Nat.le_add_right _ _) hz
-  let q := p ^ (h - min h (m - t)) * j.val
-  have hn : Algebra.norm F z = ζ :=
-    relative_norm hp hodd hh (Nat.le_add_right _ _) F z hz ζ rfl
-  refine build_shift_block hp hh (le_refl h) (Nat.le_add_right _ _) hvn htm hrp hr φ hφ
-    z hz ζ hζ ?_ ?_ ?_ (z ^ q) ?_ ?_
-  · simp [ζ]
-  · have hd : p ^ h ∣ q * p ^ (m - t) := by
-      rw [show q * p ^ (m - t) =
-        (p ^ (h - min h (m - t)) * p ^ (m - t)) * j.val by dsimp [q]; ac_rfl]
-      exact dvd_mul_of_dvd_left (by
-        rw [← pow_add]
-        exact pow_dvd_pow p (by omega)) _
-    rw [← pow_mul]
-    exact (hζ.pow_eq_one_iff_dvd _).mpr hd
-  · apply adjoin_pair_top_left
-    simpa only [pow_one] using IsCyclotomicExtension.adjoin_primitive_root_eq_top hζ
-  · exact pow_ne_zero q (hz.ne_zero (NeZero.ne _))
-  · rw [map_pow, hn]
-
-private lemma units_lift_inverse {p h L : ℕ} (hp : p.Prime) (hhL : h ≤ L)
-    (a : (ZMod (p ^ h))ˣ) :
-    ∃ l : ℕ, Nat.Coprime l (p ^ L) ∧ (l * (a : ZMod (p ^ h)).val : ZMod (p ^ h)) = 1 := by
-  let : NeZero (p ^ L) := ⟨pow_ne_zero _ hp.ne_zero⟩
-  let : NeZero (p ^ h) := ⟨pow_ne_zero _ hp.ne_zero⟩
-  obtain ⟨u, hu⟩ := ZMod.unitsMap_surjective (pow_dvd_pow p hhL) a⁻¹
-  refine ⟨(u : ZMod (p ^ L)).val, ZMod.val_coe_unit_coprime u, ?_⟩
-  have he : ((u : ZMod (p ^ L)).val : ZMod (p ^ h)) = (a⁻¹ : (ZMod (p ^ h))ˣ) := by
-    have hc := congrArg (fun x : (ZMod (p ^ h))ˣ ↦ (x : ZMod (p ^ h))) hu
-    simpa only [ZMod.unitsMap_val, ZMod.cast_eq_val] using hc
-  rw [he, ZMod.natCast_zmod_val]
-  exact Units.inv_mul a
-
-private lemma tail_block_small {p n m h t L r : ℕ}
-    (hp : p.Prime) (hodd : Odd p) (hh : 1 ≤ h)
-    (hhL : h < L) (hLv : L ≤ h + t) (hLm : L ≤ m - t)
-    (hvn : h + t ≤ n) (htm : t ≤ m) (hrp : Nat.Coprime r p)
-    (hr : ∀ v ≤ n, orderOf (r : ZMod (p ^ v)) = p ^ (v - h))
-    (φ : Multiplicative (ZMod (p ^ m)) →*
-      MulAut (Multiplicative (ZMod (p ^ n))))
-    (hφ : φ (Multiplicative.ofAdd 1) (Multiplicative.ofAdd 1) =
-      Multiplicative.ofAdd (r : ZMod (p ^ n)))
-    (a : (ZMod (p ^ h))ˣ) :
-    Nonempty (BlockData p L (p ^ t) (h + t)
-      (p ^ (L - h) * (a : ZMod (p ^ h)).val) 1
-      (Multiplicative (ZMod (p ^ n)) ⋊[φ] Multiplicative (ZMod (p ^ m)))
-      (SemidirectProduct.inl (Multiplicative.ofAdd 1))
-      (SemidirectProduct.inr (Multiplicative.ofAdd 1))) := by
-  let : NeZero (p ^ (h + t)) := ⟨pow_ne_zero _ hp.ne_zero⟩
-  let : NeZero (p ^ L) := ⟨pow_ne_zero _ hp.ne_zero⟩
-  let : NeZero (p ^ h) := ⟨pow_ne_zero _ hp.ne_zero⟩
-  let K := CyclotomicField (p ^ (h + t)) ℚ
-  let z := IsCyclotomicExtension.zeta (p ^ (h + t)) ℚ K
-  have hz := IsCyclotomicExtension.zeta_spec (p ^ (h + t)) ℚ K
-  let F := IntermediateField.adjoin ℚ {z ^ (p ^ (h + t - L))}
-  let w : F := ⟨z ^ (p ^ (h + t - L)), IntermediateField.mem_adjoin_simple_self _ _⟩
-  let : IsCyclotomicExtension {p ^ L} ℚ F := adjoin_pow_cyclotomic hp hLv z hz
-  have hw : IsPrimitiveRoot w (p ^ L) := by
-    apply IsPrimitiveRoot.coe_submonoidClass_iff.mp
-    exact primePower_pow_root hp hLv hz
-  obtain ⟨l, hl, hla⟩ := units_lift_inverse hp hhL.le a
-  let ζ := w ^ l
-  have hζ : IsPrimitiveRoot ζ (p ^ L) := hw.pow_of_coprime l hl
-  refine build_shift_block hp hh hhL.le hLv hvn htm hrp hr φ hφ z hz ζ hζ
-    ?_ ?_ ?_ (z ^ l) ?_ ?_
-  · have he : p ^ (h + t - L) * p ^ (L - h) = p ^ t := by
-      rw [← pow_add]; congr 1; omega
-    change z ^ (p ^ t) = ((z ^ (p ^ (h + t - L))) ^ l) ^
-      (p ^ (L - h) * (a : ZMod (p ^ h)).val)
-    rw [← pow_mul, ← pow_mul]
-    have hexp : p ^ (h + t - L) * (l * (p ^ (L - h) * (a : ZMod (p ^ h)).val)) =
-        p ^ t * (l * (a : ZMod (p ^ h)).val) := by rw [← he]; ac_rfl
-    rw [hexp, pow_mul]
-    have hz' := primePower_pow_root hp (Nat.le_add_right h t) hz
-    simp only [Nat.add_sub_cancel_left] at hz'
-    symm
-    exact (pow_congr_mod hz'.pow_eq_one
-      (by simpa only [Nat.cast_mul, Nat.cast_one] using hla)).trans (pow_one _)
-  · simp only [pow_one]
-    exact (hζ.pow_eq_one_iff_dvd _).mpr (pow_dvd_pow p hLm)
-  · apply adjoin_pair_top_right
-    simpa only [pow_one] using IsCyclotomicExtension.adjoin_primitive_root_eq_top hζ
-  · exact pow_ne_zero l (hz.ne_zero (NeZero.ne _))
-  · rw [map_pow, relative_norm hp hodd (le_trans hh hhL.le) hLv F z hz w rfl, pow_one]
-
-private lemma tail_block_large {p n m h t L r : ℕ}
-    (hp : p.Prime) (hh : 1 ≤ h)
-    (hvL : h + t ≤ L) (hLm : L ≤ m - t)
-    (hvn : h + t ≤ n) (htm : t ≤ m) (hrp : Nat.Coprime r p)
-    (hr : ∀ v ≤ n, orderOf (r : ZMod (p ^ v)) = p ^ (v - h))
-    (φ : Multiplicative (ZMod (p ^ m)) →*
-      MulAut (Multiplicative (ZMod (p ^ n))))
-    (hφ : φ (Multiplicative.ofAdd 1) (Multiplicative.ofAdd 1) =
-      Multiplicative.ofAdd (r : ZMod (p ^ n)))
-    (a : (ZMod (p ^ h))ˣ) :
-    Nonempty (BlockData p L (p ^ t) (h + t)
-      (p ^ (L - h) * (a : ZMod (p ^ h)).val) 1
-      (Multiplicative (ZMod (p ^ n)) ⋊[φ] Multiplicative (ZMod (p ^ m)))
-      (SemidirectProduct.inl (Multiplicative.ofAdd 1))
-      (SemidirectProduct.inr (Multiplicative.ofAdd 1))) := by
-  let : NeZero (p ^ n) := ⟨pow_ne_zero n hp.ne_zero⟩
-  let : NeZero (p ^ m) := ⟨pow_ne_zero m hp.ne_zero⟩
-  let : NeZero (p ^ L) := ⟨pow_ne_zero L hp.ne_zero⟩
-  let : NeZero (p ^ (h + t)) := ⟨pow_ne_zero (h + t) hp.ne_zero⟩
-  let : NeZero (p ^ h) := ⟨pow_ne_zero h hp.ne_zero⟩
-  let K := CyclotomicField (p ^ L) ℚ
-  let ζ := IsCyclotomicExtension.zeta (p ^ L) ℚ K
-  have hζ := IsCyclotomicExtension.zeta_spec (p ^ L) ℚ K
-  have hu : ¬p ∣ (a : ZMod (p ^ h)).val := by
-    have hc := (ZMod.val_coe_unit_coprime a).of_dvd_right (dvd_pow_self p (by omega : h ≠ 0))
-    intro hd
-    exact hp.not_dvd_one (hc.gcd_eq_one ▸ Nat.dvd_gcd hd (dvd_refl p))
-  have ha : Nat.Coprime (a : ZMod (p ^ h)).val p := (hp.coprime_iff_not_dvd.mpr hu).symm
-  let z := (ζ ^ (p ^ (L - (h + t)))) ^ (a : ZMod (p ^ h)).val
-  have hz : IsPrimitiveRoot z (p ^ (h + t)) :=
-    (primePower_pow_root hp hvL hζ).pow_of_coprime _ (ha.pow_right _)
-  let d := p ^ t
-  have hd : 0 < d := pow_pos hp.pos _
-  let A := diagonalLmulHom (F := K) (Fin d) (fun i ↦ z ^ (r ^ i.val))
-  let T : Module.End K K := Algebra.lmul K K ζ
-  let B := shiftN T d hd 1
-  have hA : A ^ (p ^ n) = 1 :=
-    primitive_diagonal_period d _ r z ((hz.pow_eq_one_iff_dvd _).mpr (pow_dvd_pow p hvn))
-  have hBpow : B ^ d = algebraMap K (Module.End K (Fin d → K)) ζ := by
-    rw [shiftN_pow]
-    have he := shiftN_multiple T d hd 1
-    simp only [mul_one, pow_one] at he
-    rw [he]
-    rfl
-  have hB : B ^ (p ^ m) = 1 := by
-    have he : p ^ m = d * p ^ (m - t) := by
-      dsimp [d]; rw [← pow_add, Nat.add_sub_of_le htm]
-    rw [he, pow_mul, hBpow, ← map_pow]
-    have he := (hζ.pow_eq_one_iff_dvd _).mpr (pow_dvd_pow p hLm)
-    rw [he, map_one]
-  have hfix : z ^ (r ^ d) = z := by
-    have he : ((r ^ d : ℕ) : ZMod (p ^ (h + t))) = (1 : ℕ) := by
-      rw [Nat.cast_pow, Nat.cast_one]
-      have ho := hr (h + t) hvn
-      simpa only [Nat.add_sub_cancel_left, ho] using
-        pow_orderOf_eq_one (r : ZMod (p ^ (h + t)))
-    exact (pow_congr_mod hz.pow_eq_one he).trans (pow_one _)
-  have hcomm0 : B * A = A ^ r * B := by
-    have he := cyclic_shift_relation d hd ζ z (1 : K ≃ₐ[K] K) r hfix.symm
-    have heT : twistedOperator ζ (1 : K ≃ₐ[K] K) = T := by
-      apply LinearMap.ext
-      intro x
-      simp [T, twistedOperator]
-    simpa only [heT] using he
-  have hcomm : B * A = A ^ (r : ZMod (p ^ n)).val * B := by
-    rw [ZMod.val_natCast, ← pow_eq_pow_mod _ hA]
-    exact hcomm0
-  let ρ := metacyclicLift (F := ℚ) φ (r : ZMod (p ^ n)) hφ A B hA hB hcomm
-  have hρA : ρ (MonoidAlgebra.single (SemidirectProduct.inl (Multiplicative.ofAdd 1)) 1) = A := by
-    simpa only [Nat.cast_one, pow_one] using
-      metacyclicLift_inl (F := ℚ) φ (r : ZMod (p ^ n)) hφ A B hA hB hcomm 1
-  have hρB : ρ (MonoidAlgebra.single (SemidirectProduct.inr (Multiplicative.ofAdd 1)) 1) = B := by
-    simpa only [Nat.cast_one, pow_one] using
-      metacyclicLift_inr (F := ℚ) φ (r : ZMod (p ^ n)) hφ A B hA hB hcomm 1
-  have hApow : A ^ d = algebraMap K _
-      (ζ ^ (p ^ (L - h) * (a : ZMod (p ^ h)).val)) := by
-    dsimp only [A]
-    rw [← map_pow]
-    apply LinearMap.ext
-    intro x
-    funext i
-    change (z ^ (r ^ i.val)) ^ d * x i = _
-    have he := orbit_scalar_power (h := h) (t := t) (L := h + t)
-      z hz.pow_eq_one
-      (pow_one_of_order (le_trans (Nat.le_add_right h t) hvn) hr)
-      (show Fin (p ^ ((h + t) - h)) from ⟨i.val, by simp [d]⟩)
-    change (z ^ (r ^ i.val)) ^ (p ^ t) = z ^ (p ^ t) at he
-    rw [he]
-    change z ^ d * x i = (ζ ^ (p ^ (L - h) * (a : ZMod (p ^ h)).val)) * x i
-    congr 1
-    dsimp [z, d]
-    rw [← pow_mul, ← pow_mul]
-    congr 1
-    have he : p ^ (L - (h + t)) * p ^ t = p ^ (L - h) := by
-      rw [← pow_add]; congr 1; omega
-    rw [← he]
-    ac_rfl
-  have hscalars : ∀ x : K, algebraMap K (Module.End K (Fin d → K)) x ∈ ρ.range := by
-    apply contains_scalars_of_generators ρ.range ζ ζ
-    · rw [← hBpow]
-      exact ρ.range.pow_mem ⟨_, hρB⟩ _
-    · rw [← hBpow]
-      exact ρ.range.pow_mem ⟨_, hρB⟩ _
-    · simpa using IsCyclotomicExtension.adjoin_primitive_root_eq_top hζ
-  have hsurj : Function.Surjective ρ := by
-    apply shift_representation_surjective d ρ hd (1 : K ≃ₐ[K] K) ζ
-      (hζ.ne_zero (NeZero.ne _)) (fun τ ↦ by
-        have : τ = 1 := Subsingleton.elim _ _
-        rw [this]
-        exact Subgroup.one_mem _)
-      (fun i ↦ z ^ (r ^ i.val)) (fun i ↦ IsIntegral.of_finite K _) (fun i ↦ by
-        apply Algebra.eq_top_iff.mpr
-        intro x
-        exact Subalgebra.algebraMap_mem _ x)
-    · intro i j hij
-      have he : z ^ (r ^ i.val) = z ^ (r ^ j.val) := by
-        simpa only [minpoly.eq_X_sub_C', sub_right_inj, Polynomial.C_inj] using hij
-      have he' := (hz.isOfFinOrder (NeZero.ne _)).pow_eq_pow_iff_modEq.mp he
-      rw [← hz.eq_orderOf] at he'
-      have heq : (r : ZMod (p ^ (h + t))) ^ i.val =
-          (r : ZMod (p ^ (h + t))) ^ j.val := by
-        simpa only [Nat.cast_pow] using (ZMod.natCast_eq_natCast_iff _ _ _).mpr he'
-      apply Fin.ext
-      exact pow_injOn_Iio_orderOf (by simp [hr (h + t) hvn, d])
-        (by simp [hr (h + t) hvn, d]) heq
-    · exact ⟨_, hρA⟩
-    · exact ⟨_, hρB⟩
-    · exact hscalars
-  apply transport_block _ _ hp ζ hζ ρ hsurj (by simp [d])
-  · rw [hρA]
-    exact hApow
-  · rw [hρB, pow_one]
-    exact hBpow
-  · rw [hρA]
-    exact diagonal_cyclotomic _ (pow_pos hp.pos _) fun i ↦
-      hz.pow_of_coprime _ ((hrp.pow_left i.val).pow_right _)
-
-private lemma scalar_block {p n m h L r qA qB : ℕ}
-    (hp : p.Prime) (hhn : h ≤ n)
-    (hr : ∀ v ≤ n, orderOf (r : ZMod (p ^ v)) = p ^ (v - h))
-    (φ : Multiplicative (ZMod (p ^ m)) →*
-      MulAut (Multiplicative (ZMod (p ^ n))))
-    (hφ : φ (Multiplicative.ofAdd 1) (Multiplicative.ofAdd 1) =
-      Multiplicative.ofAdd (r : ZMod (p ^ n)))
-    {K : Type*} [Field K] [Algebra ℚ K] [IsCyclotomicExtension {p ^ L} ℚ K]
-    (ζ : K) (hζ : IsPrimitiveRoot ζ (p ^ L))
-    (hA : (ζ ^ qA) ^ (p ^ h) = 1) (hB : (ζ ^ qB) ^ (p ^ m) = 1)
-    (hg : Algebra.adjoin ℚ {ζ ^ qA, ζ ^ qB} = ⊤)
-    (v : ℕ) (hv : IsPrimitiveRoot (ζ ^ qA) (p ^ v)) :
-    Nonempty (BlockData p L 1 v qA qB
-      (Multiplicative (ZMod (p ^ n)) ⋊[φ] Multiplicative (ZMod (p ^ m)))
-      (SemidirectProduct.inl (Multiplicative.ofAdd 1))
-      (SemidirectProduct.inr (Multiplicative.ofAdd 1))) := by
-  let : NeZero (p ^ n) := ⟨pow_ne_zero n hp.ne_zero⟩
-  let : NeZero (p ^ m) := ⟨pow_ne_zero m hp.ne_zero⟩
-  have hA' : (ζ ^ qA) ^ (p ^ n) = 1 := by
-    obtain ⟨d, hd⟩ := pow_dvd_pow p hhn
-    rw [hd, pow_mul, hA, one_pow]
-  have hpow : (ζ ^ qA) ^ r = ζ ^ qA := by
-    have hf := pow_one_of_order hhn hr
-    exact (pow_congr_mod hA (by simpa only [Nat.cast_one] using hf)).trans (pow_one _)
-  have hcomm : ζ ^ qB * ζ ^ qA = (ζ ^ qA) ^ (r : ZMod (p ^ n)).val * ζ ^ qB := by
-    rw [ZMod.val_natCast, ← pow_eq_pow_mod _ hA', hpow, mul_comm]
-  let f := metacyclicLift (F := ℚ) φ (r : ZMod (p ^ n)) hφ (ζ ^ qA) (ζ ^ qB) hA' hB hcomm
-  have hfa : f (MonoidAlgebra.single (SemidirectProduct.inl (Multiplicative.ofAdd 1)) 1) = ζ ^ qA := by
-    simpa only [Nat.cast_one, pow_one] using
-      metacyclicLift_inl (F := ℚ) φ (r : ZMod (p ^ n)) hφ _ _ hA' hB hcomm 1
-  have hfb : f (MonoidAlgebra.single (SemidirectProduct.inr (Multiplicative.ofAdd 1)) 1) = ζ ^ qB := by
-    simpa only [Nat.cast_one, pow_one] using
-      metacyclicLift_inr (F := ℚ) φ (r : ZMod (p ^ n)) hφ _ _ hA' hB hcomm 1
-  have hsurj : Function.Surjective f := by
-    apply f.range_eq_top.mp
-    apply top_unique
-    rw [← hg]
-    apply Algebra.adjoin_le
-    intro x hx
-    rcases Set.mem_insert_iff.mp hx with rfl | hx
-    · exact ⟨_, hfa⟩
-    · rcases Set.mem_singleton_iff.mp hx with rfl
-      exact ⟨_, hfb⟩
-  let e : K ≃ₐ[K] Module.End K K :=
-    (AlgEquiv.toOpposite K K).trans (AlgEquiv.moduleEndSelf K)
-  let ρ := (e.restrictScalars ℚ).toAlgHom.comp f
-  apply transport_block _ _ hp ζ hζ ρ (e.surjective.comp hsurj) (Module.finrank_self K)
-  · change e (f _) ^ 1 = _
-    rw [pow_one, hfa]
-    exact e.commutes _
-  · change e (f _) ^ 1 = _
-    rw [pow_one, hfb]
-    exact e.commutes _
-  · change Polynomial.aeval (e (f _)) _ = 0
-    rw [hfa]
-    exact (Polynomial.aeval_algHom_apply (e.restrictScalars ℚ).toAlgHom _ _).trans
-      ((congrArg e (primitive_aeval_cyclotomic (pow_pos hp.pos _) hv)).trans e.map_zero)
-
-private lemma linear_base {p n m h v r : ℕ} (hp : p.Prime) (hhn : h ≤ n) (hvh : v ≤ h)
-    (hr : ∀ w ≤ n, orderOf (r : ZMod (p ^ w)) = p ^ (w - h))
-    (φ : Multiplicative (ZMod (p ^ m)) →*
-      MulAut (Multiplicative (ZMod (p ^ n))))
-    (hφ : φ (Multiplicative.ofAdd 1) (Multiplicative.ofAdd 1) =
-      Multiplicative.ofAdd (r : ZMod (p ^ n))) (j : Fin (p ^ min v m)) :
-    Nonempty (BlockData p v 1 v 1 (p ^ (v - min v m) * j.val)
-      (Multiplicative (ZMod (p ^ n)) ⋊[φ] Multiplicative (ZMod (p ^ m)))
-      (SemidirectProduct.inl (Multiplicative.ofAdd 1))
-      (SemidirectProduct.inr (Multiplicative.ofAdd 1))) := by
-  let : NeZero (p ^ v) := ⟨pow_ne_zero v hp.ne_zero⟩
-  let K := CyclotomicField (p ^ v) ℚ
-  let ζ := IsCyclotomicExtension.zeta (p ^ v) ℚ K
-  have hζ := IsCyclotomicExtension.zeta_spec (p ^ v) ℚ K
-  apply scalar_block hp hhn hr φ hφ ζ hζ
-  · rw [pow_one]
-    exact (hζ.pow_eq_one_iff_dvd _).mpr (pow_dvd_pow p hvh)
-  · rw [← pow_mul]
-    apply (hζ.pow_eq_one_iff_dvd _).mpr
-    rw [show (p ^ (v - min v m) * j.val) * p ^ m =
-      (p ^ (v - min v m) * p ^ m) * j.val by ac_rfl, ← pow_add]
+    HasBlock φ p h (p ^ t) (h + t) 1 (p ^ (h - min h (m - t)) * j.val) := by
+  refine build_shift_block hp hr φ hφ (l := 1) hodd hh le_rfl (Nat.le_add_right _ _) hvn htm hrp
+    (Nat.coprime_one_left _) ?_ ?_ (.inl rfl)
+  · rw [Nat.add_sub_cancel_left, mul_one, mul_one]
+  · rw [mul_right_comm, ← pow_add]
     exact dvd_mul_of_dvd_left (pow_dvd_pow p (by omega)) _
-  · apply adjoin_pair_top_left
-    simpa only [pow_one] using IsCyclotomicExtension.adjoin_primitive_root_eq_top hζ
-  · simpa only [pow_one] using hζ
 
-private lemma linear_tail {p n m h v L r : ℕ} (hp : p.Prime) (hhn : h ≤ n) (hvh : v ≤ h)
-    (hvL : v < L) (hLm : L ≤ m)
-    (hr : ∀ w ≤ n, orderOf (r : ZMod (p ^ w)) = p ^ (w - h))
-    (φ : Multiplicative (ZMod (p ^ m)) →*
-      MulAut (Multiplicative (ZMod (p ^ n))))
-    (hφ : φ (Multiplicative.ofAdd 1) (Multiplicative.ofAdd 1) =
-      Multiplicative.ofAdd (r : ZMod (p ^ n))) (a : (ZMod (p ^ v))ˣ) :
-    Nonempty (BlockData p L 1 v (p ^ (L - v) * (a : ZMod (p ^ v)).val) 1
-      (Multiplicative (ZMod (p ^ n)) ⋊[φ] Multiplicative (ZMod (p ^ m)))
-      (SemidirectProduct.inl (Multiplicative.ofAdd 1))
-      (SemidirectProduct.inr (Multiplicative.ofAdd 1))) := by
-  let : NeZero (p ^ L) := ⟨pow_ne_zero L hp.ne_zero⟩
-  let : NeZero (p ^ v) := ⟨pow_ne_zero v hp.ne_zero⟩
+private lemma tail_block_small {t L : ℕ} (hodd : Odd p) (hh : 1 ≤ h)
+    (hhL : h < L) (hLv : L ≤ h + t) (hLm : L ≤ m - t)
+    (hvn : h + t ≤ n) (htm : t ≤ m) (hrp : Nat.Coprime r p) (a : (ZMod (p ^ h))ˣ) :
+    HasBlock φ p L (p ^ t) (h + t) (p ^ (L - h) * (a : ZMod (p ^ h)).val) 1 := by
+  obtain ⟨l, hl, hla⟩ := units_lift_inverse hp hhL.le a
+  refine build_shift_block hp hr φ hφ hodd hh hhL.le hLv hvn htm hrp hl ?_ ?_ (.inr rfl)
+  · have he : p ^ t = p ^ (h + t - L) * p ^ (L - h) := by
+      rw [← pow_add]; congr 1; omega
+    have hla' : l * (a : ZMod (p ^ h)).val ≡ 1 [MOD p ^ h] :=
+      (ZMod.natCast_eq_natCast_iff _ _ _).mp (by simpa only [Nat.cast_mul, Nat.cast_one] using hla)
+    have hmul := hla'.mul_left' (p ^ t)
+    rw [← pow_add, add_comm t, mul_one] at hmul
+    convert hmul using 1
+    rw [he]
+    ac_rfl
+  · rw [one_mul]
+    exact pow_dvd_pow p hLm
+
+/-- The block in which the `p ^ L`-th cyclotomic field is both the ground field and the extension,
+with the prime `p`, the action `φ` by `r`-th powers and the orders of `r` as in this section. Here
+`h ≤ n`, `v ≤ n`, `v - h ≤ m` and `r` is coprime to `p`. The exponents are such that, for each
+primitive `p ^ L`-th root of unity `ζ` in that field, `ζ ^ e` is a primitive `p ^ v`-th root of
+unity, and they satisfy `e * p ^ (v - h) = qA`, `p ^ L ∣ qB * p ^ (m - (v - h))`, and
+`qA = 1` or `qB = 1`. -/
+private lemma field_block {v L e qA qB : ℕ} (hhn : h ≤ n) (hvn : v ≤ n) (htm : v - h ≤ m)
+    (hrp : Nat.Coprime r p)
+    (he : ∀ ζ : CyclotomicField (p ^ L) ℚ, IsPrimitiveRoot ζ (p ^ L) →
+      IsPrimitiveRoot (ζ ^ e) (p ^ v))
+    (hqA : e * p ^ (v - h) = qA) (hqB : p ^ L ∣ qB * p ^ (m - (v - h))) (hq : qA = 1 ∨ qB = 1) :
+    HasBlock φ p L (p ^ (v - h)) v qA qB := by
+  have : NeZero p := ⟨hp.ne_zero⟩
   let K := CyclotomicField (p ^ L) ℚ
   let ζ := IsCyclotomicExtension.zeta (p ^ L) ℚ K
   have hζ := IsCyclotomicExtension.zeta_spec (p ^ L) ℚ K
-  have ha : IsPrimitiveRoot (ζ ^ (p ^ (L - v) * (a : ZMod (p ^ v)).val)) (p ^ v) := by
-    rw [pow_mul]
-    exact (primePower_pow_root hp hvL.le hζ).pow_of_coprime _ (ZMod.val_coe_unit_coprime a)
-  apply scalar_block hp hhn hr φ hφ ζ hζ
-  · exact (ha.pow_eq_one_iff_dvd _).mpr (pow_dvd_pow p hvh)
-  · rw [pow_one]
-    exact (hζ.pow_eq_one_iff_dvd _).mpr (pow_dvd_pow p hLm)
-  · apply adjoin_pair_top_right
-    simpa only [pow_one] using IsCyclotomicExtension.adjoin_primitive_root_eq_top hζ
-  · exact ha
+  have hgen := IsCyclotomicExtension.adjoin_primitive_root_eq_top (A := ℚ) (B := K) hζ
+  refine shift_block hp hr φ hφ hhn hvn (by omega) htm (F := K) (ζ ^ e)
+    (fun i ↦ (he ζ hζ).pow_of_coprime _ ((hrp.pow_left i).pow_right _)) ζ hζ ?_ ?_ ?_
+    (pow_pos hp.pos _) (by rw [Module.finrank_self, mul_one])
+    (ζ ^ qB) (pow_ne_zero _ (hζ.ne_zero (NeZero.ne _))) (by rw [Algebra.norm_self]; rfl)
+    1 (fun τ ↦ Subsingleton.elim 1 τ ▸ Subgroup.one_mem _) ?_
+    (fun i ↦ Algebra.eq_top_iff.mpr fun x ↦ Subalgebra.algebraMap_mem _ x) ?_
+  · rw [← pow_mul, hqA]
+    rfl
+  · rw [← pow_mul]
+    exact (hζ.pow_eq_one_iff_dvd _).mpr hqB
+  · rcases hq with rfl | rfl <;> rw [pow_one]
+    · exact adjoin_pair_top_left _ _ hgen
+    · exact adjoin_pair_top_right _ _ hgen
+  · refine (pow_one _).symm.trans (pow_congr_mod (he ζ hζ).pow_eq_one ?_)
+    rw [Nat.cast_one, Nat.cast_pow, ← hr v hvn, pow_orderOf_eq_one]
+  · intro i j hij
+    refine orbit_injective (he ζ hζ) (NeZero.ne _) (hr v hvn) ?_
+    simpa only [minpoly.eq_X_sub_C', sub_right_inj, Polynomial.C_inj] using hij
+
+private lemma tail_block_large {t L : ℕ} (hh : 1 ≤ h) (hvL : h + t ≤ L) (hLm : L ≤ m - t)
+    (hvn : h + t ≤ n) (htm : t ≤ m) (hrp : Nat.Coprime r p) (a : (ZMod (p ^ h))ˣ) :
+    HasBlock φ p L (p ^ t) (h + t) (p ^ (L - h) * (a : ZMod (p ^ h)).val) 1 := by
+  have ha : Nat.Coprime (a : ZMod (p ^ h)).val p :=
+    (ZMod.val_coe_unit_coprime a).of_dvd_right (dvd_pow_self p (by omega : h ≠ 0))
+  have he : p ^ (L - h) = p ^ (L - (h + t)) * p ^ t := by
+    rw [← pow_add]; congr 1; omega
+  simpa only [Nat.add_sub_cancel_left] using field_block hp hr φ hφ (v := h + t) (L := L)
+    (e := p ^ (L - (h + t)) * (a : ZMod (p ^ h)).val) (by omega) hvn (by omega) hrp
+    (fun ζ hζ ↦ pow_mul ζ _ _ ▸
+      (primePower_pow_root hp hvL hζ).pow_of_coprime _ (ha.pow_right _))
+    (by rw [Nat.add_sub_cancel_left, he]; ac_rfl)
+    (by rw [Nat.add_sub_cancel_left, one_mul]; exact pow_dvd_pow p hLm) (.inr rfl)
+
+private lemma linear_base {v : ℕ} (hhn : h ≤ n) (hvh : v ≤ h) (hrp : Nat.Coprime r p)
+    (j : Fin (p ^ min v m)) :
+    HasBlock φ p v 1 v 1 (p ^ (v - min v m) * j.val) := by
+  simpa only [Nat.sub_eq_zero_of_le hvh, pow_zero] using field_block hp hr φ hφ (v := v) (L := v)
+    (e := 1) hhn (by omega) (by omega) hrp (fun ζ hζ ↦ by rwa [pow_one])
+    (by rw [Nat.sub_eq_zero_of_le hvh, pow_zero, mul_one])
+    (by
+      rw [mul_right_comm, ← pow_add]
+      exact dvd_mul_of_dvd_left (pow_dvd_pow p (by omega)) _) (.inl rfl)
+
+private lemma linear_tail {v L : ℕ} (hhn : h ≤ n) (hvh : v ≤ h) (hvL : v < L) (hLm : L ≤ m)
+    (hrp : Nat.Coprime r p) (a : (ZMod (p ^ v))ˣ) :
+    HasBlock φ p L 1 v (p ^ (L - v) * (a : ZMod (p ^ v)).val) 1 := by
+  simpa only [Nat.sub_eq_zero_of_le hvh, pow_zero] using field_block hp hr φ hφ (v := v) (L := L)
+    (e := p ^ (L - v) * (a : ZMod (p ^ v)).val) hhn (by omega) (by omega) hrp
+    (fun ζ hζ ↦ pow_mul ζ _ _ ▸
+      (primePower_pow_root hp hvL.le hζ).pow_of_coprime _ (ZMod.val_coe_unit_coprime a))
+    (by rw [Nat.sub_eq_zero_of_le hvh, pow_zero, mul_one])
+    (by rw [one_mul]; exact pow_dvd_pow p (by omega)) (.inr rfl)
+
+end Blocks
 
 end MetacyclicConstruction
 
@@ -1714,19 +1312,20 @@ namespace MetacyclicSeparation
 
 open MetacyclicProof MetacyclicConstruction
 
-private lemma separate_cyclotomic {G : Type*} [Group G] (a : G)
+/-- If `f x` is a root of the `n`-th cyclotomic polynomial over `ℚ`, `g x` is a root of the `m`-th
+one, `n ≠ m` and the target `A` of `f` is nontrivial, then some element of the group algebra is
+killed by `g` but not by `f`. -/
+private lemma separate_cyclotomic {G : Type*} [Group G] (x : MonoidAlgebra ℚ G)
     {A B : Type*} [Ring A] [Ring B] [Nontrivial A] [Algebra ℚ A] [Algebra ℚ B]
     (f : MonoidAlgebra ℚ G →ₐ[ℚ] A) (g : MonoidAlgebra ℚ G →ₐ[ℚ] B)
     (n m : ℕ) (hnm : n ≠ m)
-    (hf : Polynomial.aeval (f (MonoidAlgebra.single a 1)) (Polynomial.cyclotomic n ℚ) = 0)
-    (hg : Polynomial.aeval (g (MonoidAlgebra.single a 1)) (Polynomial.cyclotomic m ℚ) = 0) :
-    ∃ x : MonoidAlgebra ℚ G, g x = 0 ∧ f x ≠ 0 := by
-  let q := Polynomial.cyclotomic m ℚ
-  refine ⟨Polynomial.aeval (MonoidAlgebra.single a 1) q, ?_, ?_⟩
-  · rw [sum_single_pow_eq_aeval]
-    exact hg
-  · rw [sum_single_pow_eq_aeval]
-    exact (Polynomial.aeval_ne_zero_of_isCoprime
+    (hf : Polynomial.aeval (f x) (Polynomial.cyclotomic n ℚ) = 0)
+    (hg : Polynomial.aeval (g x) (Polynomial.cyclotomic m ℚ) = 0) :
+    ∃ y : MonoidAlgebra ℚ G, g y = 0 ∧ f y ≠ 0 := by
+  refine ⟨Polynomial.aeval x (Polynomial.cyclotomic m ℚ), ?_, ?_⟩ <;>
+    rw [← Polynomial.aeval_algHom_apply]
+  · exact hg
+  · exact (Polynomial.aeval_ne_zero_of_isCoprime
       (Polynomial.cyclotomic.isCoprime_rat hnm) _).resolve_left (not_not.mpr hf)
 
 private lemma scalar_map_injective {F : Type*} [Field F] {d : ℕ} (hd : 0 < d) :
@@ -1757,11 +1356,6 @@ private lemma distinct_root_powers {F : Type*} [Field F] {N : ℕ}
     {z : F} (hz : IsPrimitiveRoot z N) {i j : ℕ} (hi : i < N) (hj : j < N)
     (hij : i ≠ j) : z ^ i ≠ z ^ j := fun h ↦ hij (hz.pow_inj hi hj h)
 
-private lemma scaled_index_injective {p h e : ℕ} (hp : p.Prime) :
-    Function.Injective (fun i : Fin (p ^ e) ↦ p ^ (h - e) * i.val) := by
-  intro i j hij
-  exact Fin.ext (Nat.mul_left_cancel (pow_pos hp.pos _) hij)
-
 private lemma scaled_index_lt {p h e : ℕ} (hp : p.Prime) (he : e ≤ h) (i : Fin (p ^ e)) :
     p ^ (h - e) * i.val < p ^ h := by
   have hmul := Nat.mul_lt_mul_of_pos_left i.isLt (pow_pos hp.pos (h - e))
@@ -1774,21 +1368,6 @@ private lemma separation_reverse {R A B : Type*} [Ring R] [Ring A] [Ring B]
   obtain ⟨x, hfx, hgx⟩ := exists_one_zero f g hf h
   exact ⟨1 - x, by rw [map_sub, map_one, hfx, sub_self], by
     rw [map_sub, map_one, hgx, sub_zero]; exact one_ne_zero⟩
-
-private lemma separate_cyclotomic_power {G : Type*} [Group G] (a : G) (d : ℕ)
-    {A B : Type*} [Ring A] [Ring B] [Nontrivial A] [Algebra ℚ A] [Algebra ℚ B]
-    (f : MonoidAlgebra ℚ G →ₐ[ℚ] A) (g : MonoidAlgebra ℚ G →ₐ[ℚ] B)
-    (n m : ℕ) (hnm : n ≠ m)
-    (hf : Polynomial.aeval (f (MonoidAlgebra.single a 1) ^ d) (Polynomial.cyclotomic n ℚ) = 0)
-    (hg : Polynomial.aeval (g (MonoidAlgebra.single a 1) ^ d) (Polynomial.cyclotomic m ℚ) = 0) :
-    ∃ x : MonoidAlgebra ℚ G, g x = 0 ∧ f x ≠ 0 := by
-  let q := Polynomial.cyclotomic m ℚ
-  refine ⟨Polynomial.aeval (MonoidAlgebra.single a 1 ^ d) q, ?_, ?_⟩
-  · rw [← Polynomial.aeval_algHom_apply, map_pow]
-    exact hg
-  · rw [← Polynomial.aeval_algHom_apply, map_pow]
-    exact (Polynomial.aeval_ne_zero_of_isCoprime
-      (Polynomial.cyclotomic.isCoprime_rat hnm) _).resolve_left (not_not.mpr hf)
 
 private lemma scalar_cyclotomic {F A : Type*} [Field F] [Ring A] [Algebra ℚ F] [Algebra ℚ A]
     [Algebra F A] [IsScalarTower ℚ F A] {n : ℕ} (hn : 0 < n) {z : F}
@@ -1852,29 +1431,24 @@ private lemma make_nonlinear {p n m h t r : ℕ}
     (hφ : φ (Multiplicative.ofAdd 1) (Multiplicative.ofAdd 1) =
       Multiplicative.ofAdd (r : ZMod (p ^ n)))
     (i : Index p h (m - t)) :
-    Nonempty (BlockData p (level i) (p ^ t) (h + t) (firstPower i) (secondPower i)
-      (Multiplicative (ZMod (p ^ n)) ⋊[φ] Multiplicative (ZMod (p ^ m)))
-      (SemidirectProduct.inl (Multiplicative.ofAdd 1))
-      (SemidirectProduct.inr (Multiplicative.ofAdd 1))) := by
+    HasBlock φ p (level i) (p ^ t) (h + t) (firstPower i) (secondPower i) := by
   rcases i with j | ⟨L, a⟩
-  · exact base_block hp hodd hh hvn htm hrp hr φ hφ j
+  · exact base_block hp hr φ hφ hodd hh hvn htm hrp j
   · by_cases hLv : L.val ≤ h + t
-    · exact tail_block_small hp hodd hh (by omega) hLv L.prop.2 hvn htm hrp hr φ hφ a
-    · exact tail_block_large hp hh (by omega) L.prop.2 hvn htm hrp hr φ hφ a
+    · exact tail_block_small hp hr φ hφ hodd hh (by omega) hLv L.prop.2 hvn htm hrp a
+    · exact tail_block_large hp hr φ hφ hh (by omega) L.prop.2 hvn htm hrp a
 
 private lemma make_linear {p n m h v r : ℕ} (hp : p.Prime) (hhn : h ≤ n) (hvh : v ≤ h)
+    (hrp : Nat.Coprime r p)
     (hr : ∀ w ≤ n, orderOf (r : ZMod (p ^ w)) = p ^ (w - h))
     (φ : Multiplicative (ZMod (p ^ m)) →*
       MulAut (Multiplicative (ZMod (p ^ n))))
     (hφ : φ (Multiplicative.ofAdd 1) (Multiplicative.ofAdd 1) =
       Multiplicative.ofAdd (r : ZMod (p ^ n))) (i : Index p v m) :
-    Nonempty (BlockData p (level i) 1 v (firstPower i) (secondPower i)
-      (Multiplicative (ZMod (p ^ n)) ⋊[φ] Multiplicative (ZMod (p ^ m)))
-      (SemidirectProduct.inl (Multiplicative.ofAdd 1))
-      (SemidirectProduct.inr (Multiplicative.ofAdd 1))) := by
+    HasBlock φ p (level i) 1 v (firstPower i) (secondPower i) := by
   rcases i with j | ⟨L, a⟩
-  · exact linear_base hp hhn hvh hr φ hφ j
-  · exact linear_tail hp hhn hvh (by omega) L.prop.2 hr φ hφ a
+  · exact linear_base hp hr φ hφ hhn hvh hrp j
+  · exact linear_tail hp hr φ hφ hhn hvh (by omega) L.prop.2 hrp a
 
 private lemma separates_base {G : Type*} [Group G] (a b : G) {p H M d v : ℕ}
     (hp : p.Prime) (hd : 0 < d) (i j : Fin (p ^ min H M)) (hij : i ≠ j)
@@ -1888,7 +1462,7 @@ private lemma separates_base {G : Type*} [Group G] (a b : G) {p H M d v : ℕ}
   · rw [pow_one]
     exact distinct_root_powers f.primitive
       (scaled_index_lt hp (min_le_left H M) i) (scaled_index_lt hp (min_le_left H M) j)
-      (fun h ↦ hij (scaled_index_injective hp h))
+      (fun h ↦ hij (Fin.ext (Nat.mul_left_cancel (pow_pos hp.pos _) h)))
 
 private lemma separates_tail_same_level {G : Type*} [Group G] (a b : G) {p H L d v : ℕ}
     (hp : p.Prime) (hHL : H ≤ L) (hd : 0 < d)
@@ -1918,11 +1492,11 @@ private lemma separates_tail_levels {G : Type*} [Group G] (a b : G) {p H L L' d 
     (g : BlockData p L' d v (p ^ (L' - H) * (j : ZMod (p ^ H)).val) 1 G a b) :
     ∃ x, g.hom x = 0 ∧ f.hom x ≠ 0 := by
   let : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
-  apply separate_cyclotomic_power b d f.hom g.hom (p ^ L) (p ^ L')
+  apply separate_cyclotomic (.single b 1 ^ d) f.hom g.hom (p ^ L) (p ^ L')
     (fun he ↦ hLL ((Nat.pow_right_injective hp.two_le) he))
-  · rw [f.b_power, pow_one]
+  · rw [map_pow, f.b_power, pow_one]
     exact scalar_cyclotomic (pow_pos hp.pos _) f.primitive
-  · rw [g.b_power, pow_one]
+  · rw [map_pow, g.b_power, pow_one]
     exact scalar_cyclotomic (pow_pos hp.pos _) g.primitive
 
 private lemma separates_tail_base {G : Type*} [Group G] (a b : G) {p H L M d v : ℕ}
@@ -1970,28 +1544,14 @@ namespace MetacyclicCounting
 
 open MetacyclicAssembly MetacyclicProof MetacyclicCyclotomic
 
-private def rangeEquivFin (l u : ℕ) : Range l u ≃ Fin (u + 1 - l) where
-  toFun i := ⟨i.val - l, by have := i.prop; omega⟩
-  invFun i := ⟨l + i.val, by have := i.isLt; omega⟩
-  left_inv i := by apply Subtype.ext; have := i.prop; simp [Nat.add_sub_of_le this.1]
-  right_inv i := by apply Fin.ext; simp
-
 private lemma sum_rangeIndex {A : Type*} [AddCommMonoid A] (f : ℕ → A) (l u : ℕ) :
     (∑ i : Range l u, f i.val) = ∑ j ∈ Finset.range (u + 1 - l), f (l + j) := by
-  rw [Finset.sum_range]
-  exact Fintype.sum_equiv (rangeEquivFin l u) _ _ fun i ↦ by
-    change f i.val = f (l + (i.val - l))
-    rw [Nat.add_sub_of_le i.prop.1]
+  rw [← Finset.sum_Ico_eq_sum_range]
+  exact (Finset.sum_subtype _ (by simp) f).symm
 
 private lemma sum_totient_prime_pow (p : ℕ) (hp : p.Prime) (m : ℕ) :
     ∑ i ∈ Finset.range (m + 1), (p ^ i).totient = p ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.sum_range_succ, ih, Nat.totient_prime_pow_succ hp, pow_succ]
-    have he : p ^ m * (p - 1) + p ^ m = p ^ m * p := by
-      rw [← Nat.mul_succ, Nat.succ_eq_add_one, Nat.sub_add_cancel hp.one_lt.le]
-    simpa only [mul_comm, add_comm] using he
+  rw [← Nat.sum_divisors_prime_pow hp, Nat.sum_totient]
 
 private lemma sum_totient_interval (p l u : ℕ) (hp : p.Prime) (hlu : l ≤ u) :
     (∑ i : Range (l + 1) u, (p ^ i.val).totient) + p ^ l = p ^ u := by
@@ -2019,7 +1579,7 @@ private lemma finrank_shell (p H M d : ℕ) (hp : p.Prime) :
   have hf (i : Index p H M) : Module.finrank ℚ (Component p H M d i) =
       d * d * (p ^ level i).totient := by
     rw [Module.finrank_matrix, Fintype.card_fin,
-      finrank_primePower p (level i) hp]
+      finrank_primePower p (level i) hp (CyclotomicField _ ℚ)]
   rw [Module.finrank_pi_fintype]
   simp_rw [hf]
   rw [Fintype.sum_sum_type, Fintype.sum_sigma]
@@ -2136,7 +1696,7 @@ private lemma total_separates {p h m s : ℕ} (hp : p.Prime) {G : Type*} [Group 
       exact shell_separates (H := h) (M := m - t.val) (v := h + t.val) (d := p ^ t.val)
         a b hp (pow_pos hp.pos _)
         (fun x ↦ f (.inr ⟨t, x⟩)) i j (fun hx ↦ hij (by subst j; rfl))
-  · exact separate_cyclotomic a (f i).hom (f j).hom _ _
+  · exact separate_cyclotomic (.single a 1) (f i).hom (f j).hom _ _
       (fun hx ↦ he ((Nat.pow_right_injective hp.two_le) hx))
       (f i).a_cyclotomic (f j).a_cyclotomic
 
@@ -2180,7 +1740,7 @@ private lemma total_decomposition {p n m h s r : ℕ}
   have hf (i : TotalIndex p h m s) : Nonempty (BlockData p (totalLevel i) (totalDimension i)
       (totalExponent i) (totalFirst i) (totalSecond i) G a b) := by
     rcases i with ⟨v, i⟩ | ⟨t, i⟩
-    · exact make_linear hp (by omega) v.prop.2 hr φ hφ i
+    · exact make_linear hp (by omega) v.prop.2 hrp hr φ hφ i
     · exact make_nonlinear hp hodd hh (by have := t.prop; omega)
         (le_trans t.prop.2 hsm) hrp hr φ hφ i
   let f (i : TotalIndex p h m s) := (hf i).some
@@ -2194,7 +1754,7 @@ private lemma total_decomposition {p n m h s r : ℕ}
     (Multiplicative (ZMod (p ^ n)) × Multiplicative (ZMod (p ^ m)))
     SemidirectProduct.equivProd.symm
   apply algEquiv_of_surjective_of_finrank_eq ρ hsurj
-  rw [finrank_groupAlgebra, total_finrank p h m s hp hh hsm]
+  rw [Module.finrank_eq_card_basis (MonoidAlgebra.basis G ℚ), total_finrank p h m s hp hh hsm]
   rw [Fintype.card_eq_nat_card, SemidirectProduct.card]
   rw [Nat.card_congr Multiplicative.toAdd, Nat.card_congr Multiplicative.toAdd,
     Nat.card_zmod, Nat.card_zmod, ← pow_add, hn]
@@ -2208,24 +1768,17 @@ open MetacyclicProof MetacyclicArithmetic MetacyclicCyclotomic MetacyclicConstru
 
 private def piSigma {F : Type*} [CommSemiring F] {ι : Type*} {J : ι → Type*}
     (A : (i : ι) → J i → Type*) [∀ i j, Semiring (A i j)] [∀ i j, Algebra F (A i j)] :
-    ((ij : Sigma J) → A ij.1 ij.2) ≃ₐ[F] ((i : ι) → (j : J i) → A i j) where
-  toFun f i j := f ⟨i, j⟩
-  invFun f ij := f ij.1 ij.2
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-  commutes' _ := rfl
+    ((ij : Sigma J) → A ij.1 ij.2) ≃ₐ[F] ((i : ι) → (j : J i) → A i j) :=
+  .ofLinearEquiv (LinearEquiv.piCurry F A) rfl fun _ _ ↦ rfl
 
-private def functionCongr {F A : Type*} [CommSemiring F] [Semiring A] [Algebra F A]
-    {ι κ : Type*} (e : ι ≃ κ) : (ι → A) ≃ₐ[F] (κ → A) where
-  toFun f k := f (e.symm k)
-  invFun f i := f (e i)
-  left_inv f := by funext i; simp
-  right_inv f := by funext i; simp
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-  commutes' _ := rfl
+/-- As an `F`-algebra, the product of a family of `F`-algebras over a disjoint union `ι ⊕ Σ k, J k`
+is the product of its part over `ι` and, for each `k`, its part over `J k`. -/
+private def piSumSigma {F : Type*} [CommSemiring F] {ι κ : Type*} {J : κ → Type*}
+    (A : ι ⊕ Sigma J → Type*) [∀ i, Semiring (A i)] [∀ i, Algebra F (A i)] :
+    ((i : ι ⊕ Sigma J) → A i) ≃ₐ[F]
+      ((i : ι) → A (.inl i)) × ((k : κ) → (j : J k) → A (.inr ⟨k, j⟩)) :=
+  (AlgEquiv.ofLinearEquiv (LinearEquiv.sumPiEquivProdPi F ι (Sigma J) A) rfl fun _ _ ↦ rfl).trans
+    (AlgEquiv.prodCongr AlgEquiv.refl (piSigma fun k j ↦ A (.inr ⟨k, j⟩)))
 
 private def piReindex {F : Type*} [CommSemiring F] {ι κ : Type*}
     {A : ι → Type*} {B : κ → Type*}
@@ -2252,21 +1805,6 @@ private def piRangeSplit {F : Type*} [CommSemiring F] (A : ℕ → Type*)
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
   commutes' _ := rfl
-
-private lemma pi_empty_equiv {F A : Type*} [CommSemiring F] [Semiring A] [Algebra F A]
-    {ι : Type*} [IsEmpty ι] {B : ι → Type*} [∀ i, Semiring (B i)] [∀ i, Algebra F (B i)] :
-    Nonempty ((A × ((i : ι) → B i)) ≃ₐ[F] A) := by
-  refine ⟨{ toFun := Prod.fst
-            invFun := fun a ↦ (a, fun i ↦ isEmptyElim i)
-            left_inv := ?_
-            right_inv := fun _ ↦ rfl
-            map_mul' := fun _ _ ↦ rfl
-            map_add' := fun _ _ ↦ rfl
-            commutes' := fun _ ↦ rfl }⟩
-  intro a
-  apply Prod.ext
-  · rfl
-  · funext i; exact isEmptyElim i
 
 section
 
@@ -2304,21 +1842,9 @@ private lemma fiberCard_const {ι τ : Type*} [Fintype ι] [DecidableEq τ] (a t
 
 private lemma range_fiber_sum {A : Type*} [AddCommMonoid A] (l u k : ℕ) (f : ℕ → A) :
     (∑ i : Range l u, if i.val = k then f i.val else 0) =
-      if l ≤ k ∧ k ≤ u then f k else 0 := by
-  classical
-  by_cases hk : l ≤ k ∧ k ≤ u
-  · let i : Range l u := ⟨k, hk⟩
-    rw [ite_eq_left hk, Finset.sum_eq_single i]
-    · simp [i]
-    · intro j _ hji
-      have hj : j.val ≠ k := fun h ↦ hji (Subtype.ext h)
-      simp [hj]
-    · simp
-  · rw [ite_eq_right hk]
-    apply Finset.sum_eq_zero
-    intro i _
-    have hi : i.val ≠ k := by intro he; exact hk (he ▸ i.prop)
-    simp [hi]
+      if l ≤ k ∧ k ≤ u then f k else 0 :=
+  (Finset.sum_subtype (Finset.Icc l u) (by simp) fun i ↦ if i = k then f i else 0).symm.trans
+    (by simp)
 
 private lemma fiberCard_level (p H M L : ℕ) [NeZero p] :
     Fintype.card (Fib (level (p := p) (H := H) (M := M)) L) =
@@ -2349,33 +1875,15 @@ private lemma linear_level_bound {p h m : ℕ} (i : LinearIndex p h m) :
 private lemma sum_totient_below (p h L : ℕ) (hp : p.Prime) :
     (∑ v : Range 0 h, if v.val + 1 ≤ L then (p ^ v.val).totient else 0) =
       if L = 0 then 0 else p ^ min h (L - 1) := by
-  classical
   by_cases hL : L = 0
   · subst L
     simp
-  · rw [ite_eq_right hL]
-    let f (v : ℕ) := (p ^ v).totient
-    have he : (∑ v : Range 0 h, if v.val + 1 ≤ L then f v.val else 0) =
-        ∑ v : Range 0 (min h (L - 1)), f v.val := by
-      apply Finset.sum_bij_ne_zero (fun v _ hv ↦
-        ⟨v.val, Nat.zero_le _, le_min v.prop.2 (by
-          by_contra he
-          have : ¬v.val + 1 ≤ L := by omega
-          exact hv (ite_eq_right this))⟩)
-      · intro v _ hv; exact Finset.mem_univ _
-      · intro v _ hv w _ hw he
-        exact Subtype.ext (congrArg (fun x : Range 0 (min h (L - 1)) ↦ x.val) he)
-      · intro v _ hv
-        refine ⟨⟨v.val, Nat.zero_le _, le_trans v.prop.2 (min_le_left _ _)⟩,
-          Finset.mem_univ _, ?_, rfl⟩
-        simpa only [ite_eq_left (show v.val + 1 ≤ L by have := v.prop; omega)] using hv
-      · intro v _ hv
-        have : v.val + 1 ≤ L := by
-          by_contra he
-          exact hv (ite_eq_right he)
-        rw [ite_eq_left this]
-    rw [he, sum_rangeIndex f 0 (min h (L - 1))]
-    simpa [f] using sum_totient_prime_pow p hp (min h (L - 1))
+  · rw [ite_eq_right hL, ← sum_totient_prime_pow p hp, sum_rangeIndex
+      (fun v ↦ if v + 1 ≤ L then (p ^ v).totient else 0), ← Finset.sum_filter]
+    simp only [zero_add]
+    refine Finset.sum_congr (Finset.ext fun v ↦ ?_) fun _ _ ↦ rfl
+    simp only [Finset.mem_filter, Finset.mem_range]
+    omega
 
 private def linearMultiplicity (p h m L : ℕ) : ℕ :=
   (if L ≤ h then p ^ min L m else 0) +
@@ -2430,59 +1938,24 @@ private def piFibers {F : Type*} [CommSemiring F] {ι κ : Type*} [Fintype ι]
   (piReindex (fiberReindex f c hc) (fun _ ↦ AlgEquiv.refl)).trans
     (piSigma (fun k (_ : Fin (c k)) ↦ A k))
 
-private def matrixOne (F : Type*) [Field F] [Algebra ℚ F] :
-    Matrix (Fin 1) (Fin 1) F ≃ₐ[ℚ] F where
-  toFun x := x 0 0
-  invFun x := fun _ _ ↦ x
-  left_inv x := by
-    funext i j
-    exact congrArg₂ x (Subsingleton.elim _ _) (Subsingleton.elim _ _)
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_mul' x y := by simp [Matrix.mul_apply]
-  commutes' x := by simp [Matrix.algebraMap_eq_diagonal]
-
 private def rationalCyclotomic : CyclotomicField 1 ℚ ≃ₐ[ℚ] ℚ := by
   letI : IsCyclotomicExtension {1} ℚ ℚ :=
     IsCyclotomicExtension.singleton_one_of_algebraMap_bijective (fun x ↦ ⟨x, rfl⟩)
   exact IsCyclotomicExtension.algEquiv {1} ℚ (CyclotomicField 1 ℚ) ℚ
 
-private def singletonRangeAlgEquiv {F A : Type*} [CommSemiring F] [Semiring A] [Algebra F A] :
-    (Range 0 0 → A) ≃ₐ[F] A where
-  toFun f := f ⟨0, Nat.zero_le _, le_refl _⟩
-  invFun x := fun _ ↦ x
-  left_inv f := by
-    funext i
-    apply congrArg f
-    apply Subtype.ext
-    change 0 = i.val
-    have := i.prop
-    omega
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-  commutes' _ := rfl
-
-private def finOneAlgEquiv {F A : Type*} [CommSemiring F] [Semiring A] [Algebra F A] :
-    (Fin 1 → A) ≃ₐ[F] A where
-  toFun f := f 0
-  invFun x := fun _ ↦ x
-  left_inv f := by funext i; exact congrArg f (Subsingleton.elim _ _)
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-  commutes' _ := rfl
-
 private abbrev LinearAlgebra (p h m : ℕ) :=
   (i : LinearIndex p h m) → Matrix (Fin 1) (Fin 1) (CyclotomicField (p ^ linearLevel i) ℚ)
 
-private abbrev LinearFormula (p h m : ℕ) :=
-  ℚ × ((i : Set.Icc 1 (min h m)) → Fin (p ^ i.1 + p ^ (i.1 - 1)) → CyclotomicField (p ^ i.1) ℚ) ×
-    ((i : Set.Icc (min h m + 1) (max h m)) → Fin (p ^ min h m) → CyclotomicField (p ^ i.1) ℚ)
+private abbrev LinearFormula (p l u : ℕ) :=
+  ℚ × ((i : Set.Icc 1 l) → Fin (p ^ i.1 + p ^ (i.1 - 1)) → CyclotomicField (p ^ i.1) ℚ) ×
+    ((i : Set.Icc (l + 1) u) → Fin (p ^ l) → CyclotomicField (p ^ i.1) ℚ)
 
-private lemma linear_formula (p h m : ℕ) (hp : p.Prime) :
-    Nonempty (LinearAlgebra p h m ≃ₐ[ℚ] LinearFormula p h m) := by
+/-- For `p` prime, `l = min h m` and `u = max h m`, the product `LinearAlgebra p h m` of the
+one-dimensional blocks is isomorphic over `ℚ` to the explicit product `LinearFormula p l u`. -/
+private lemma linear_formula (p h m l u : ℕ) (hp : p.Prime) (hl : min h m = l) (hu : max h m = u) :
+    Nonempty (LinearAlgebra p h m ≃ₐ[ℚ] LinearFormula p l u) := by
   classical
+  subst hl hu
   let : NeZero p := ⟨hp.ne_zero⟩
   let f : LinearIndex p h m → Range 0 (max h m) :=
     fun i ↦ ⟨linearLevel i, Nat.zero_le _, linear_level_bound i⟩
@@ -2497,7 +1970,8 @@ private lemma linear_formula (p h m : ℕ) (hp : p.Prime) :
   let e0 : LinearAlgebra p h m ≃ₐ[ℚ]
       ((L : Range 0 (max h m)) → Fin (linearMultiplicity p h m L.val) →
         CyclotomicField (p ^ L.val) ℚ) :=
-    (AlgEquiv.piCongrRight (fun i ↦ matrixOne _)).trans
+    (AlgEquiv.piCongrRight (fun _ ↦ by
+      convert! Matrix.uniqueAlgEquiv (m := Fin 1) (R := ℚ))).trans
       (piFibers f (fun L ↦ linearMultiplicity p h m L.val) hf
         (fun L ↦ CyclotomicField (p ^ L.val) ℚ))
   let A (L : ℕ) := Fin (linearMultiplicity p h m L) → CyclotomicField (p ^ L) ℚ
@@ -2506,18 +1980,19 @@ private lemma linear_formula (p h m : ℕ) (hp : p.Prime) :
   have eunit : Nonempty (((L : Range 0 0) → A L.val) ≃ₐ[ℚ] ℚ) := by
     have e : ((L : Range 0 0) → A L.val) ≃ₐ[ℚ] (Range 0 0 → A 0) :=
       AlgEquiv.piCongrRight (fun L ↦ AlgEquiv.cast (A := A) (by have := L.prop; omega))
-    refine ⟨e.trans (singletonRangeAlgEquiv.trans ?_)⟩
+    refine ⟨e.trans ((AlgEquiv.funUnique ℚ (Set.Icc (0 : ℕ) 0) (A 0)).trans ?_)⟩
     change (Fin (linearMultiplicity p h m 0) → CyclotomicField (p ^ 0) ℚ) ≃ₐ[ℚ] ℚ
     rw [linearMultiplicity_zero, pow_zero]
-    exact finOneAlgEquiv.trans rationalCyclotomic
+    exact (AlgEquiv.funUnique ℚ (Fin 1) _).trans rationalCyclotomic
   have elo : Nonempty (((L : Range 1 (min h m)) → A L.val) ≃ₐ[ℚ]
       ((i : Set.Icc 1 (min h m)) → Fin (p ^ i.1 + p ^ (i.1 - 1)) → CyclotomicField (p ^ i.1) ℚ)) := by
     refine ⟨AlgEquiv.piCongrRight fun L ↦ ?_⟩
-    exact functionCongr (finCongr (linearMultiplicity_low L.prop.1 L.prop.2))
+    exact AlgEquiv.piCongrLeft' ℚ _ (finCongr (linearMultiplicity_low L.prop.1 L.prop.2))
   have ehi : Nonempty (((L : Range (min h m + 1) (max h m)) → A L.val) ≃ₐ[ℚ]
       ((i : Set.Icc (min h m + 1) (max h m)) → Fin (p ^ min h m) → CyclotomicField (p ^ i.1) ℚ)) := by
     refine ⟨AlgEquiv.piCongrRight fun L ↦ ?_⟩
-    exact functionCongr (finCongr (linearMultiplicity_high (by have := L.prop; omega) L.prop.2))
+    exact AlgEquiv.piCongrLeft' ℚ _
+      (finCongr (linearMultiplicity_high (by have := L.prop; omega) L.prop.2))
   exact ⟨e0.trans (e1.trans
     (AlgEquiv.prodCongr eunit.some (e2.trans (AlgEquiv.prodCongr elo.some ehi.some))))⟩
 
@@ -2526,28 +2001,16 @@ end
 private def shell_split (p H M d : ℕ) : ShellAlgebra p H M d ≃ₐ[ℚ]
     (Fin (p ^ min H M) → Matrix (Fin d) (Fin d) (CyclotomicField (p ^ H) ℚ)) ×
     ((L : Range (H + 1) M) → (ZMod (p ^ H))ˣ →
-      Matrix (Fin d) (Fin d) (CyclotomicField (p ^ L.val) ℚ)) where
-  toFun f := (fun i ↦ f (.inl i), fun L i ↦ f (.inr ⟨L, i⟩))
-  invFun f := fun x ↦ match x with
-    | .inl i => f.1 i
-    | .inr i => f.2 i.1 i.2
-  left_inv f := by funext i; cases i <;> rfl
-  right_inv f := rfl
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-  commutes' _ := rfl
+      Matrix (Fin d) (Fin d) (CyclotomicField (p ^ L.val) ℚ)) :=
+  piSumSigma (Component p H M d)
 
 private lemma shell_short (p H M d : ℕ) (hMH : M ≤ H) :
     Nonempty (ShellAlgebra p H M d ≃ₐ[ℚ]
       (Fin (p ^ M) → Matrix (Fin d) (Fin d) (CyclotomicField (p ^ H) ℚ))) := by
   classical
   have : IsEmpty (Range (H + 1) M) := ⟨fun L ↦ by have := L.prop; omega⟩
-  have e := pi_empty_equiv (F := ℚ)
-    (A := Fin (p ^ min H M) → Matrix (Fin d) (Fin d) (CyclotomicField (p ^ H) ℚ))
-    (B := fun L : Range (H + 1) M ↦ (ZMod (p ^ H))ˣ →
-      Matrix (Fin d) (Fin d) (CyclotomicField (p ^ L.val) ℚ))
-  refine ⟨(shell_split p H M d).trans (e.some.trans ?_)⟩
-  exact functionCongr (finCongr (congrArg (p ^ ·) (min_eq_right hMH)))
+  refine ⟨(shell_split p H M d).trans (AlgEquiv.prodUnique.trans ?_)⟩
+  exact AlgEquiv.piCongrLeft' ℚ _ (finCongr (congrArg (p ^ ·) (min_eq_right hMH)))
 
 private lemma shell_long (p H M d : ℕ) (hp : p.Prime) (hH : 1 ≤ H) (hHM : H ≤ M) :
     Nonempty (ShellAlgebra p H M d ≃ₐ[ℚ]
@@ -2562,42 +2025,26 @@ private lemma shell_long (p H M d : ℕ) (hp : p.Prime) (hH : 1 ≤ H) (hHM : H 
       rw [← pow_succ, Nat.sub_add_cancel hH]
     rw [he, Nat.mul_sub_left_distrib, mul_one]
   refine ⟨(shell_split p H M d).trans (AlgEquiv.prodCongr ?_ ?_)⟩
-  · exact functionCongr (finCongr (congrArg (p ^ ·) (min_eq_left hHM)))
-  · exact AlgEquiv.piCongrRight fun L ↦ functionCongr (Fintype.equivFinOfCardEq hcard)
+  · exact AlgEquiv.piCongrLeft' ℚ _ (finCongr (congrArg (p ^ ·) (min_eq_left hHM)))
+  · exact AlgEquiv.piCongrRight fun _ ↦
+      AlgEquiv.piCongrLeft' ℚ _ (Fintype.equivFinOfCardEq hcard)
 
 private def piProd {F : Type*} [CommSemiring F] {ι : Type*} (A B : ι → Type u)
     [∀ i, Semiring (A i)] [∀ i, Semiring (B i)]
     [∀ i, Algebra F (A i)] [∀ i, Algebra F (B i)] :
     ((i : ι) → A i × B i) ≃ₐ[F] ((i : ι) → A i) × ((i : ι) → B i) where
-  toFun f := (fun i ↦ (f i).1, fun i ↦ (f i).2)
-  invFun f i := (f.1 i, f.2 i)
-  left_inv _ := rfl
-  right_inv _ := rfl
+  __ := Equiv.arrowProdEquivProdArrow ι A B
   map_add' _ _ := rfl
   map_mul' _ _ := rfl
   commutes' _ := rfl
 
 private def prodAssoc {F A B C : Type*} [CommSemiring F] [Semiring A] [Semiring B] [Semiring C]
-    [Algebra F A] [Algebra F B] [Algebra F C] : ((A × B) × C) ≃ₐ[F] A × (B × C) where
-  toFun x := (x.1.1, x.1.2, x.2)
-  invFun x := ((x.1, x.2.1), x.2.2)
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-  commutes' _ := rfl
+    [Algebra F A] [Algebra F B] [Algebra F C] : ((A × B) × C) ≃ₐ[F] A × (B × C) :=
+  .ofLinearEquiv (LinearEquiv.prodAssoc F A B C) rfl fun _ _ ↦ rfl
 
 private def total_split (p h m s : ℕ) : TotalAlgebra p h m s ≃ₐ[ℚ]
-    LinearAlgebra p h m × ((t : Range 1 s) → ShellAlgebra p h (m - t.val) (p ^ t.val)) where
-  toFun f := (fun i ↦ f (.inl i), fun t i ↦ f (.inr ⟨t, i⟩))
-  invFun f := fun x ↦ match x with
-    | .inl i => f.1 i
-    | .inr i => f.2 i.1 i.2
-  left_inv f := by funext i; cases i <;> rfl
-  right_inv f := rfl
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-  commutes' _ := rfl
+    LinearAlgebra p h m × ((t : Range 1 s) → ShellAlgebra p h (m - t.val) (p ^ t.val)) :=
+  piSumSigma (TotalComponent p h m s)
 
 private lemma nonlinear_short (p h m l u : ℕ) (hb : ∀ t : Range l u, m - t.val ≤ h) :
     Nonempty (((t : Range l u) → ShellAlgebra p h (m - t.val) (p ^ t.val)) ≃ₐ[ℚ]
@@ -2622,22 +2069,10 @@ private def appendTriple {F A B C D : Type*} [CommSemiring F] [Semiring A] [Semi
     ((A × B × C) × D) ≃ₐ[F] A × B × C × D :=
   prodAssoc.trans (AlgEquiv.prodCongr AlgEquiv.refl prodAssoc)
 
-private def linearOrderEquiv (p h m l u : ℕ) (hl : min h m = l) (hu : max h m = u) :
-    LinearFormula p h m ≃ₐ[ℚ]
-      (ℚ × ((i : Set.Icc 1 l) → Fin (p ^ i.1 + p ^ (i.1 - 1)) → CyclotomicField (p ^ i.1) ℚ) ×
-        ((i : Set.Icc (l + 1) u) → Fin (p ^ l) → CyclotomicField (p ^ i.1) ℚ)) :=
-  AlgEquiv.cast (R := ℚ) (i := (min h m, max h m)) (j := (l, u)) (A := fun q : ℕ × ℕ ↦
-    ℚ × ((i : Set.Icc 1 q.1) → Fin (p ^ i.1 + p ^ (i.1 - 1)) → CyclotomicField (p ^ i.1) ℚ) ×
-      ((i : Set.Icc (q.1 + 1) q.2) → Fin (p ^ q.1) → CyclotomicField (p ^ i.1) ℚ)) (Prod.ext hl hu)
-
 private lemma formulaA_equiv (p n m s : ℕ) (hp : p.Prime) (hcase : m ≤ n - s) :
     Nonempty (TotalAlgebra p (n - s) m s ≃ₐ[ℚ] DecompositionA p n m s) := by
   classical
-  have hl : Nonempty (LinearAlgebra p (n - s) m ≃ₐ[ℚ]
-      (ℚ × ((i : Set.Icc 1 m) → Fin (p ^ i.1 + p ^ (i.1 - 1)) → CyclotomicField (p ^ i.1) ℚ) ×
-        ((i : Set.Icc (m + 1) (n - s)) → Fin (p ^ m) → CyclotomicField (p ^ i.1) ℚ))) := by
-    exact ⟨(linear_formula p (n - s) m hp).some.trans
-      (linearOrderEquiv p (n - s) m m (n - s) (min_eq_right hcase) (max_eq_left hcase))⟩
+  have hl := linear_formula p (n - s) m m (n - s) hp (min_eq_right hcase) (max_eq_left hcase)
   have hn := nonlinear_short p (n - s) m 1 s
     (fun t ↦ le_trans (Nat.sub_le m t.val) hcase)
   exact ⟨(total_split p (n - s) m s).trans
@@ -2648,11 +2083,7 @@ private lemma formulaB_equiv (p n m s k : ℕ) (hp : p.Prime) (hh : 1 ≤ n - s)
     Nonempty (TotalAlgebra p (n - s) m s ≃ₐ[ℚ] DecompositionB p n m s k) := by
   classical
   have hcase : n - s ≤ m := by omega
-  have hl : Nonempty (LinearAlgebra p (n - s) m ≃ₐ[ℚ]
-      (ℚ × ((i : Set.Icc 1 (n - s)) → Fin (p ^ i.1 + p ^ (i.1 - 1)) → CyclotomicField (p ^ i.1) ℚ) ×
-        ((i : Set.Icc (n - s + 1) m) → Fin (p ^ (n - s)) → CyclotomicField (p ^ i.1) ℚ))) := by
-    exact ⟨(linear_formula p (n - s) m hp).some.trans
-      (linearOrderEquiv p (n - s) m (n - s) m (min_eq_left hcase) (max_eq_right hcase))⟩
+  have hl := linear_formula p (n - s) m (n - s) m hp (min_eq_left hcase) (max_eq_right hcase)
   have hlow := nonlinear_long p (n - s) m 1 (k - 1) hp hh (by
     intro t
     have := t.prop
@@ -2679,11 +2110,7 @@ private lemma formulaC_equiv (p n m s k : ℕ) (hp : p.Prime) (hh : 1 ≤ n - s)
     Nonempty (TotalAlgebra p (n - s) m s ≃ₐ[ℚ] DecompositionC p n m s) := by
   classical
   have hcase : n - s ≤ m := by omega
-  have hl : Nonempty (LinearAlgebra p (n - s) m ≃ₐ[ℚ]
-      (ℚ × ((i : Set.Icc 1 (n - s)) → Fin (p ^ i.1 + p ^ (i.1 - 1)) → CyclotomicField (p ^ i.1) ℚ) ×
-        ((i : Set.Icc (n - s + 1) m) → Fin (p ^ (n - s)) → CyclotomicField (p ^ i.1) ℚ))) := by
-    exact ⟨(linear_formula p (n - s) m hp).some.trans
-      (linearOrderEquiv p (n - s) m (n - s) m (min_eq_left hcase) (max_eq_right hcase))⟩
+  have hl := linear_formula p (n - s) m (n - s) m hp (min_eq_left hcase) (max_eq_right hcase)
   have hn := nonlinear_long p (n - s) m 1 s hp hh (by
     intro t
     have := t.prop

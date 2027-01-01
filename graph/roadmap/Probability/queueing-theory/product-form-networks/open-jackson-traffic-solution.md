@@ -10,19 +10,21 @@ where the matrix series converges entrywise and starts with $P^0=I$.
 
 ## Depends on
 
-- [Open Jackson network with single servers](open-jackson-network.md): the model and its irreducible extended routing matrix.
+- [Open Jackson network with single servers](open-jackson-network.md)
 - [Traffic equations for an open Jackson network](open-jackson-traffic-equations.md)
+- [Inverse of a square matrix](../../../LinearAlgebra/matrix-algebra/invertible-matrices/inv.md)
 
 ## Proof depends on
 
-- [Absorption is certain when every state reaches the absorbing set](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/absorption-probabilities-of-finite-markov-chains/sum-lim-under-pow-apply-eq-one.md): use the routing chain with the exterior made absorbing.
+- [Absorption is certain when every state reaches the absorbing set](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/absorption-probabilities-of-finite-markov-chains/sum-lim-under-pow-apply-eq-one.md)
+- [Absorption probabilities of a finite chain are limits](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/tendsto-pow-apply-of-absorbing.md)
+- [Probability of not yet hitting a set](../../markov-chains/mixing-times-and-card-shuffling/mixing-times-and-hitting-times-of-large-sets/not-yet-hit.md)
+- [Maximum row sum of a nonnegative matrix](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/linfty-op-norm-le-iff-of-nonneg.md)
+- [Spectral-radius criterion for decay of matrix powers](../../../Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/matrix-powers-tend-to-zero.md)
 - [Invertibility of $I-K$ when the spectral radius is below one](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-unit-one-sub-of-spectral-radius-lt-on.md)
+- [Full row rank makes left multiplication injective](../../linear-models-multivariate/ordinary-least-squares/restricted-residual-maximum-likelihood-error-con/vec-mul-injective-of-is-unit.md)
 - [Neumann series under a spectral radius below one](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md)
-- [Entrywise nonnegativity of the inverse in the Neumann series](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/inv-one-sub-nonneg.md): the sign of the inverse in the traffic formula.
-
-## Expansion
-
-Link the passage from absorption at the exterior to the spectral-radius bound for the internal routing block, and the passage from invertibility to uniqueness among real row vectors. Record how nonnegativity of the inverse and of the external arrival rates supplies the sign of the traffic vector.
+- [Entrywise nonnegativity of the inverse in the Neumann series](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/inv-one-sub-nonneg.md)
 
 ## Sources
 

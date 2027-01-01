@@ -45,15 +45,10 @@ absolutely convergent for $\operatorname{Re}(s) > k - 1/2$, gives the identity f
 - [Hecke relations and Euler product of a primitive form](euler-product-of-a-primitive-form.md), for the multiplicativity of the $a_n$ and the series $\sum_r a_{p^r} X^r$
 - [Rankin–Selberg series of a primitive form](../proof-of-the-rankin-selberg-continuation/rankin-selberg-series-of-a-primitive-form.md), for the convergence of $\sum_n |a_n|^2 n^{-s}$ on $\operatorname{Re}(s) > k$
 - [The generating function of the products h_r(α, β) h_r(γ, δ)](generating-function-of-products-of-complete-homogeneous-sums.md), for the local identity
-
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- the identity of formal power series above, stated and proved on
-  [its own page](generating-function-of-products-of-complete-homogeneous-sums.md) (Ogg, Proposition, p. 305; Jacquet [10], p. 33, as cited in Deligne–Serre, p. 518);
-- the Euler product of an absolutely convergent Dirichlet series with multiplicative coefficients, for
-  $\sum_n |a_n|^2 n^{-s}$, and the Euler product of $\zeta$.
+- [Schur decomposition of a complex square matrix](../../../../../../LinearAlgebra/matrix-decompositions/schur-decomposition/exists-unitary-group-is-upper-triangular.md), for putting $\varphi_p$ in triangular form to read off the four factors of the determinant, even for repeated eigenvalues
+- [The convolution sum gives the product of two sums](../../../../../../Analysis/sequences-and-series/convergence/convergence-tests/cauchy-product-of-absolutely-summable-series/the-convolution-sum-gives-the-product-of-two-sum.md), for multiplying the absolutely convergent local series by the determinant polynomial at $X=p^{-s}$
+- [Tail of a geometric series](../../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md), starting at zero with ratio $|a_p|^2 p^{-s}$ for $p\mid N$
+- [Euler product of an absolutely convergent Dirichlet series with multiplicative coefficients](euler-product-of-a-multiplicative-dirichlet-series.md), for the coefficients $|a_n|^2$ at $s$ and the constant coefficients $1$ at $2s-2k+2$
 
 ## Sources
 

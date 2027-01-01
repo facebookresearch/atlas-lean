@@ -19,12 +19,13 @@ import Mathlib.Tactic.FinCases
 /-!
 # Determination of universal stability by small graphs
 
-This module proves `stability_determined`: for genus at least two and at least one marking, the
+This module proves `stability_determined`: for every genus and every number of markings, the
 one-edge graphs and the two-edge graphs with a rational component carrying a unique marking
 determine the entire numerical stability parameter. Agreement is asserted only on graphs of the
 actual prescribed genus and marking domain.
 
-Source: Kass--Pagani, The stability space of compactified universal Jacobians, Corollary 3.6.
+Source: Kass--Pagani, The stability space of compactified universal Jacobians, Corollary 3.6,
+which is the special case of genus at least two and at least one marking.
 https://arxiv.org/abs/1707.02284
 -/
 
@@ -463,14 +464,14 @@ private lemma merge_card (G : StableGraph g n) {a b : Fin G.vertices} (hab : a �
       exact ⟨x, by simp [mergeF, hx]⟩
   rw [h, card_erase_of_mem (mem_univ b), card_univ, Fintype.card_fin]
 
-private lemma merge_sel (G : StableGraph g n) {a b : Fin G.vertices} (hab : a ≠ b)
+private lemma merge_sel (G : StableGraph g n) {a b : Fin G.vertices}
     (hadj : AdjacentUsing (G.endpoint · 0) (G.endpoint · 1) univ a b) :
     ∃ e ∈ qSel G (mergeF a b), mergeF a b (G.endpoint e 0) = a ∧
       ((G.endpoint e 0 = a ∧ G.endpoint e 1 = b) ∨ (G.endpoint e 0 = b ∧ G.endpoint e 1 = a)) := by
   unfold AdjacentUsing at hadj
   obtain ⟨e, -, he⟩ := hadj
   beta_reduce at he
-  have hfa : mergeF a b a = a := by simp [mergeF, hab]
+  have hfa : mergeF a b a = a := by simp [mergeF]
   have hfb : mergeF a b b = a := by simp [mergeF]
   refine ⟨e, ?_, ?_, he⟩
   · simp only [qSel, mem_filter, mem_univ, true_and]
@@ -481,13 +482,13 @@ private lemma merge_sel (G : StableGraph g n) {a b : Fin G.vertices} (hab : a �
     · rw [h0, hfa]
     · rw [h0, hfb]
 
-private lemma merge_qgen (G : StableGraph g n) {a b : Fin G.vertices} (hab : a ≠ b)
+private lemma merge_qgen (G : StableGraph g n) {a b : Fin G.vertices}
     (hadj : AdjacentUsing (G.endpoint · 0) (G.endpoint · 1) univ a b) :
     QGen G (mergeF a b) := by
   intro x
   by_cases hx : x = a
   · subst hx
-    obtain ⟨e, he, hea, -⟩ := merge_sel G hab hadj
+    obtain ⟨e, he, hea, -⟩ := merge_sel G hadj
     have h1 : 1 ≤ ((qSel G (mergeF x b)).filter fun e => mergeF x b (G.endpoint e 0) = x).card :=
       card_pos.2 ⟨e, mem_filter.2 ⟨he, hea⟩⟩
     have h2 : (univ.filter fun v => mergeF x b v = x).card ≤ 2 := by
@@ -509,12 +510,12 @@ private lemma merge_qgen (G : StableGraph g n) {a b : Fin G.vertices} (hab : a �
       split_ifs at hu' hv' <;> simp_all
     omega
 
-private lemma merge_conn (G : StableGraph g n) {a b : Fin G.vertices} (hab : a ≠ b)
+private lemma merge_conn (G : StableGraph g n) {a b : Fin G.vertices}
     (hadj : AdjacentUsing (G.endpoint · 0) (G.endpoint · 1) univ a b) (u v : Fin G.vertices)
     (h : mergeF a b u = mergeF a b v) :
     Relation.ReflTransGen
       (AdjacentUsing (G.endpoint · 0) (G.endpoint · 1) (qSel G (mergeF a b))) u v := by
-  obtain ⟨e, he, -, hend⟩ := merge_sel G hab hadj
+  obtain ⟨e, he, -, hend⟩ := merge_sel G hadj
   have hab' : AdjacentUsing (G.endpoint · 0) (G.endpoint · 1) (qSel G (mergeF a b)) a b := by
     unfold AdjacentUsing
     exact ⟨e, he, hend.imp id id⟩
@@ -605,7 +606,7 @@ private lemma tri_adj12 (s : ℕ) : AdjacentUsing (triEnd s · 0) (triEnd s · 1
   simpa [triEnd] using h
 
 /-- The triangle with `s` edges between vertices `0` and `1` and single edges `0`–`2`, `1`–`2`. -/
-private def triGraph (s : ℕ) (hs : 1 ≤ s) (gq gb gc : ℕ) (m : Fin n → Fin 3)
+private def triGraph (s : ℕ) (gq gb gc : ℕ) (m : Fin n → Fin 3)
     (hgen : gq + gb + gc + s = g)
     (hq : 0 < 2 * (gq : ℤ) + s - 1 + markingCount m 0)
     (hb : 0 < 2 * (gb : ℤ) + s - 1 + markingCount m 1)
@@ -617,26 +618,26 @@ private def triGraph (s : ℕ) (hs : 1 ≤ s) (gq gb gc : ℕ) (m : Fin n → Fi
   genus := ![gq, gb, gc]
   marking := m
   connected := by
-    have h01 := tri_adj01 s hs
     have h02 := tri_adj02 s
-    have h10 := (adjacentUsing_symm _ _ _).1 h01
+    have h12 := tri_adj12 s
     have h20 := (adjacentUsing_symm _ _ _).1 h02
-    have from0 : ∀ v : Fin 3, Relation.ReflTransGen
-        (AdjacentUsing (triEnd s · 0) (triEnd s · 1) univ) 0 v := by
+    have h21 := (adjacentUsing_symm _ _ _).1 h12
+    have from2 : ∀ v : Fin 3, Relation.ReflTransGen
+        (AdjacentUsing (triEnd s · 0) (triEnd s · 1) univ) 2 v := by
       intro v
       fin_cases v
-      · exact Relation.ReflTransGen.refl
-      · exact Relation.ReflTransGen.single h01
-      · exact Relation.ReflTransGen.single h02
-    have to0 : ∀ v : Fin 3, Relation.ReflTransGen
-        (AdjacentUsing (triEnd s · 0) (triEnd s · 1) univ) v 0 := by
-      intro v
-      fin_cases v
-      · exact Relation.ReflTransGen.refl
-      · exact Relation.ReflTransGen.single h10
       · exact Relation.ReflTransGen.single h20
+      · exact Relation.ReflTransGen.single h21
+      · exact Relation.ReflTransGen.refl
+    have to2 : ∀ v : Fin 3, Relation.ReflTransGen
+        (AdjacentUsing (triEnd s · 0) (triEnd s · 1) univ) v 2 := by
+      intro v
+      fin_cases v
+      · exact Relation.ReflTransGen.single h02
+      · exact Relation.ReflTransGen.single h12
+      · exact Relation.ReflTransGen.refl
     intro v w
-    exact (to0 v).trans (from0 w)
+    exact (to2 v).trans (from2 w)
   totalGenus := by
     simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
       Matrix.cons_val_two, Matrix.tail_cons]
@@ -682,14 +683,14 @@ private lemma tri_quot (χ : UniversalStability g n 0) (T : StableGraph g n)
   have hs : ∀ u, mergeF a b u = mergeF a b w → u = w := mergeF_single hwa hwb
   have hl' : ∀ e, T.endpoint e 0 = w → T.endpoint e 1 ≠ w :=
     fun e h0 h1 => hl e (h0.trans h1.symm)
-  have hq := merge_qgen T hab hadj
+  have hq := merge_qgen T hadj
   have hX : TwoV (qGraph T (mergeF a b) hq) := by
     refine ⟨?_, qGraph_loopless T _ hq⟩
     change (qImg T (mergeF a b)).card = 2
     rw [merge_card T hab, hT3]
   refine ⟨qGraph T (mergeF a b) hq, qMap T (mergeF a b) w, hX, ?_,
     qGenus_single T _ hq w hs hl', qMark_single T _ hq w hs,
-    qWeight_single χ T _ hq (merge_conn T hab hadj) w hs⟩
+    qWeight_single χ T _ hq (merge_conn T hadj) w hs⟩
   rw [← valence_two hX (qMap T (mergeF a b) w)]
   exact qVal_single T _ hq w hs hl'
 
@@ -713,7 +714,7 @@ private lemma tri_rel (χ : UniversalStability g n 0) {B : StableGraph g n} (hB 
     rw [valence_two hB q, hE, markingCount_congr B.marking m q 0 (fun i => (hm0 i).symm)] at h
     push_cast at h
     linarith
-  set T := triGraph s hs (B.genus q) gb gc m hgen hq' hb hc with hT
+  set T := triGraph s (B.genus q) gb gc m hgen hq' hb hc with hT
   have hTl : ∀ e, T.endpoint e 0 ≠ T.endpoint e 1 := triEnd_ne s
   obtain ⟨h0, h1, h2⟩ := triVal s
   have d01 : (0 : Fin 3) ≠ 1 := by decide
@@ -757,39 +758,22 @@ private lemma tri_rel (χ : UniversalStability g n 0) {B : StableGraph g n} (hB 
 
 /-! ### Loopless two-vertex graphs -/
 
-private lemma markingCount_const_one : markingCount (fun _ : Fin n => (1 : Fin 2)) 1 = n := by
-  simp [markingCount]
-
 private lemma exists_marked {V : ℕ} {m : Fin n → Fin V} {v : Fin V} (h : 1 ≤ markingCount m v) :
     ∃ i, m i = v := by
   unfold markingCount at h
   obtain ⟨i, hi⟩ := card_pos.1 (by omega : 0 < (univ.filter fun i => m i = v).card)
   exact ⟨i, (mem_filter.1 hi).2⟩
 
-private lemma two_edges (χ : UniversalStability g n 0) (hg : 2 ≤ g) (hn : 1 ≤ n)
+private lemma two_edges (χ : UniversalStability g n 0)
     (agree : ∀ G : StableGraph g n, IsDeterminingGraph G → ∀ v, χ.weight G v = 0)
     {B : StableGraph g n} (hB : TwoV B) (hE : B.edges = 2) (p : Fin B.vertices) :
     χ.weight B p = 0 := by
-  obtain ⟨Y, hYV, hYe, y0, y1, hy01, hy0g, hy0m, hy1g⟩ : ∃ Y : StableGraph g n, TwoV Y ∧
-      Y.edges = 2 ∧ ∃ y0 y1 : Fin Y.vertices, y0 ≠ y1 ∧ Y.genus y0 = 1 ∧
-        (∀ i, Y.marking i ≠ y0) ∧ Y.genus y1 = g - 2 := by
-    have ha : 0 < 2 * ((1 : ℕ) : ℤ) - 2 + ((2 : ℕ) : ℤ) +
-        markingCount (fun _ : Fin n => (1 : Fin 2)) 0 := by
-      push_cast
-      positivity
-    have hb : 0 < 2 * ((g - 2 : ℕ) : ℤ) - 2 + ((2 : ℕ) : ℤ) +
-        markingCount (fun _ : Fin n => (1 : Fin 2)) 1 := by
-      rw [markingCount_const_one]
-      push_cast
-      omega
-    exact ⟨twoGraph 2 (by norm_num) 1 (g - 2) (by omega) (fun _ => 1) ha hb,
-      twoGraph_twoV _ _ _ _ _ _ _ _, rfl, (0 : Fin 2), (1 : Fin 2),
-      (by decide : (0 : Fin 2) ≠ 1), rfl,
-      fun _ => by simp [twoGraph], rfl⟩
-  have claim : ∀ N, ∀ (B : StableGraph g n), TwoV B → B.edges = 2 → ∀ p,
-      B.genus p + markingCount B.marking p = N →
-        χ.weight B p = (B.genus p : ℚ) * χ.weight Y y0 := by
-    intro N
+  have claim : ∀ c : ℚ, (∀ (B : StableGraph g n), TwoV B → B.edges = 2 → ∀ p,
+      B.genus p = 1 → markingCount B.marking p = 0 → χ.weight B p = c) →
+      ∀ N, ∀ (B : StableGraph g n), TwoV B → B.edges = 2 → ∀ p,
+        B.genus p + markingCount B.marking p = N →
+          χ.weight B p = (B.genus p : ℚ) * c := by
+    intro c hc N
     induction N using Nat.strong_induction_on with
     | _ N ih =>
     intro B hB hE p hN
@@ -860,9 +844,7 @@ private lemma two_edges (χ : UniversalStability g n 0) (hg : 2 ≤ g) (hn : 1 �
         rw [hw, e1, e2, hg0]
         simp
     · by_cases h1 : B.genus p = 1 ∧ markingCount B.marking p = 0
-      · have hnone := (markingCount_eq_zero B.marking p).1 h1.2
-        rw [twoV_iso χ hB hYV (by rw [hE, hYe]) p y0 (by rw [h1.1, hy0g])
-          (fun i => ⟨fun h => absurd h (hnone i), fun h => absurd h (hy0m i)⟩), h1.1]
+      · rw [hc B hB hE p h1.1 h1.2, h1.1]
         simp
       · set m : Fin n → Fin 3 := fun j => if B.marking j = q then 0 else 1 with hm
         have hm0 : ∀ j, m j = 0 ↔ B.marking j = q := by
@@ -889,11 +871,11 @@ private lemma two_edges (χ : UniversalStability g n 0) (hg : 2 ≤ g) (hn : 1 �
               push_cast
               omega)
             (by rw [hc2]; norm_num)
-        have e1 : χ.weight X x = ((B.genus p - 1 : ℕ) : ℚ) * χ.weight Y y0 := by
+        have e1 : χ.weight X x = ((B.genus p - 1 : ℕ) : ℚ) * c := by
           have := ih (B.genus p - 1 + markingCount B.marking p) (by omega) X hX hXe x
             (by rw [hXg, markingCount_congr X.marking m x 1 hXm, hc1])
           rw [this, hXg]
-        have e2 : χ.weight Y' y = χ.weight Y y0 := by
+        have e2 : χ.weight Y' y = c := by
           have := ih 1 (by omega) Y' hY' hY'e y
             (by rw [hY'g, markingCount_congr Y'.marking m y 2 hY'm, hc2])
           rw [this, hY'g]
@@ -901,24 +883,42 @@ private lemma two_edges (χ : UniversalStability g n 0) (hg : 2 ≤ g) (hn : 1 �
         rw [hw, e1, e2]
         push_cast [hgp1]
         ring
-  have hγ : χ.weight Y y0 = 0 := by
-    have e0 := claim _ Y hYV hYe y0 rfl
-    have e1 := claim _ Y hYV hYe y1 rfl
-    have hsum := weight_two χ hYV.1 hy01
-    rw [e0, e1, hy0g, hy1g] at hsum
-    have hpos : (0 : ℚ) < 1 + ((g - 2 : ℕ) : ℚ) := by positivity
-    have : (1 + ((g - 2 : ℕ) : ℚ)) * χ.weight Y y0 = 0 := by
-      push_cast at hsum ⊢
-      linarith
-    rcases mul_eq_zero.1 this with h | h
-    · linarith
-    · exact h
-  rw [claim _ B hB hE p rfl, hγ, mul_zero]
+  by_cases hex : ∃ (B' : StableGraph g n) (p' : Fin B'.vertices), TwoV B' ∧ B'.edges = 2 ∧
+      B'.genus p' = 1 ∧ markingCount B'.marking p' = 0
+  · obtain ⟨B', p', hB', hE', hg', hm'⟩ := hex
+    have hc : ∀ (B : StableGraph g n), TwoV B → B.edges = 2 → ∀ p,
+        B.genus p = 1 → markingCount B.marking p = 0 → χ.weight B p = χ.weight B' p' := by
+      intro B hB hE p hgp hmp
+      have hn1 := (markingCount_eq_zero B.marking p).1 hmp
+      have hn2 := (markingCount_eq_zero B'.marking p').1 hm'
+      exact twoV_iso χ hB hB' (by rw [hE, hE']) p p' (by rw [hgp, hg'])
+        (fun i => ⟨fun h => absurd h (hn1 i), fun h => absurd h (hn2 i)⟩)
+    have hγ : χ.weight B' p' = 0 := by
+      obtain ⟨q', hq'⟩ := exists_other hB'.1 p'
+      have e0 := claim _ hc _ B' hB' hE' p' rfl
+      have e1 := claim _ hc _ B' hB' hE' q' rfl
+      have hsum := weight_two χ hB'.1 hq'.symm
+      rw [e0, e1, hg'] at hsum
+      have hpos : (0 : ℚ) < 1 + (B'.genus q' : ℚ) := by positivity
+      have : (1 + (B'.genus q' : ℚ)) * χ.weight B' p' = 0 := by
+        push_cast at hsum ⊢
+        linarith
+      rcases mul_eq_zero.1 this with h | h
+      · linarith
+      · exact h
+    rw [claim _ hc _ B hB hE p rfl, hγ, mul_zero]
+  · have hc : ∀ (B : StableGraph g n), TwoV B → B.edges = 2 → ∀ p,
+        B.genus p = 1 → markingCount B.marking p = 0 → χ.weight B p = 0 :=
+      fun B hB hE p hgp hmp => absurd ⟨B, p, hB, hE, hgp, hmp⟩ hex
+    rw [claim _ hc _ B hB hE p rfl, mul_zero]
 
-private lemma many_edges (χ : UniversalStability g n 0) (hg : 2 ≤ g) (hn : 1 ≤ n)
+private lemma many_edges (χ : UniversalStability g n 0)
     (agree : ∀ G : StableGraph g n, IsDeterminingGraph G → ∀ v, χ.weight G v = 0)
-    {B : StableGraph g n} (hB : TwoV B) {s : ℕ} (hs : 2 ≤ s) (hE : B.edges = s + 1)
+    {B : StableGraph g n} (hB : TwoV B) {s : ℕ} (hE : B.edges = s + 1)
     (p : Fin B.vertices) : χ.weight B p = 0 := by
+  obtain rfl | rfl | hs : s = 0 ∨ s = 1 ∨ 2 ≤ s := by omega
+  · exact agree B ⟨hB.1, hB.2, Or.inl (by omega)⟩ p
+  · exact two_edges χ agree hB (by omega) p
   obtain ⟨q, hqp⟩ := exists_other hB.1 p
   have hsg : s ≤ g := by
     have h1 := B.totalGenus
@@ -966,7 +966,7 @@ private lemma many_edges (χ : UniversalStability g n 0) (hg : 2 ≤ g) (hn : 1 
             rw [hc2]
             by_contra hle
             exact h0 ⟨by omega, by omega⟩)
-      rw [hw, two_edges χ hg hn agree hY hYe y, add_zero]
+      rw [hw, two_edges χ agree hY hYe y, add_zero]
       refine twoV_iso χ hX hZV (by rw [hXe, hZe]) x z (by rw [hXg, hzg]) fun i => ?_
       rw [hXm]
       refine ⟨fun h => ?_, fun h => absurd h (hzm i)⟩
@@ -976,7 +976,7 @@ private lemma many_edges (χ : UniversalStability g n 0) (hg : 2 ≤ g) (hn : 1 
   rw [key p]
   linarith
 
-private lemma twoV_zero (χ : UniversalStability g n 0) (hg : 2 ≤ g) (hn : 1 ≤ n)
+private lemma twoV_zero (χ : UniversalStability g n 0)
     (agree : ∀ G : StableGraph g n, IsDeterminingGraph G → ∀ v, χ.weight G v = 0)
     {B : StableGraph g n} (hB : TwoV B) (p : Fin B.vertices) : χ.weight B p = 0 := by
   obtain hE | hE | hE | hE : B.edges = 0 ∨ B.edges = 1 ∨ B.edges = 2 ∨ 3 ≤ B.edges := by omega
@@ -989,8 +989,8 @@ private lemma twoV_zero (χ : UniversalStability g n 0) (hg : 2 ≤ g) (hn : 1 �
       have := e.isLt
       omega
   · exact agree B ⟨hB.1, hB.2, Or.inl hE⟩ p
-  · exact two_edges χ hg hn agree hB hE p
-  · exact many_edges χ hg hn agree hB (s := B.edges - 1) (by omega) (by omega) p
+  · exact two_edges χ agree hB hE p
+  · exact many_edges χ agree hB (s := B.edges - 1) (by omega) p
 
 /-! ### Induction on the number of vertices -/
 
@@ -1009,15 +1009,15 @@ private lemma merge_zero (χ : UniversalStability g n 0) (G : StableGraph g n)
     {a b : Fin G.vertices} (hab : a ≠ b)
     (hadj : AdjacentUsing (G.endpoint · 0) (G.endpoint · 1) univ a b)
     (w : Fin G.vertices) (hwa : w ≠ a) (hwb : w ≠ b) : χ.weight G w = 0 := by
-  have hq := merge_qgen G hab hadj
-  rw [← qWeight_single χ G _ hq (merge_conn G hab hadj) w (mergeF_single hwa hwb)]
+  have hq := merge_qgen G hadj
+  rw [← qWeight_single χ G _ hq (merge_conn G hadj) w (mergeF_single hwa hwb)]
   refine IH _ ?_ _
   change (qImg G (mergeF a b)).card < G.vertices
   rw [merge_card G hab]
   have := G.nonempty
   omega
 
-private lemma main_zero (χ : UniversalStability g n 0) (hg : 2 ≤ g) (hn : 1 ≤ n)
+private lemma main_zero (χ : UniversalStability g n 0)
     (agree : ∀ G : StableGraph g n, IsDeterminingGraph G → ∀ v, χ.weight G v = 0) :
     ∀ G : StableGraph g n, ∀ v, χ.weight G v = 0 := by
   have key : ∀ N, ∀ G : StableGraph g n, G.vertices = N → ∀ v, χ.weight G v = 0 := by
@@ -1045,7 +1045,7 @@ private lemma main_zero (χ : UniversalStability g n 0) (hg : 2 ≤ g) (hn : 1 �
         intro u w h
         rw [show u = w from h]
       rw [← qWeight_single χ G id hq hc v fun u h => h]
-      refine twoV_zero χ hg hn agree ⟨?_, qGraph_loopless G id hq⟩ _
+      refine twoV_zero χ agree ⟨?_, qGraph_loopless G id hq⟩ _
       change (qImg G id).card = 2
       simp [qImg, h2]
     · set x0 : Fin G.vertices := ⟨0, by omega⟩ with hx0
@@ -1087,15 +1087,17 @@ private lemma main_zero (χ : UniversalStability g n 0) (hg : 2 ≤ g) (hn : 1 �
 end Helpers
 
 /-- **Two-vertex graphs determine universal stability parameters.** Kass–Pagani, Corollary 3.6,
-for rational weights: let $g \ge 2$, $n \ge 1$ and $d \in \mathbb{Q}$, and let $\phi$, $\psi$ be
+for rational weights, without its restriction to $g \ge 2$ and $n \ge 1$: let $g, n \ge 0$ and
+$d \in \mathbb{Q}$, and let $\phi$, $\psi$ be
 universal stability parameters of degree $d$ for connected stable $n$-marked graphs of genus $g$
 (rational vertex weights summing to $d$ on each graph, invariant under graph isomorphisms, and such
 that under a contraction each vertex weighs the sum of the weights of the vertices mapped to it).
 If $\phi$ and $\psi$ agree on every graph with two vertices and no loops that has either one edge,
 or two edges and a vertex of genus $0$ carrying exactly one marking, then they agree on every
-connected stable $n$-marked graph of genus $g$. -/
+connected stable $n$-marked graph of genus $g$. Kass–Pagani's Corollary 3.6 is the special case
+$g \ge 2$, $n \ge 1$. -/
 public theorem stability_determined
-    (g n : ℕ) (hg : 2 ≤ g) (hn : 1 ≤ n) (d : ℚ)
+    (g n : ℕ) (d : ℚ)
     (φ ψ : UniversalStability g n d)
     (agree : ∀ G : StableGraph g n, IsDeterminingGraph G →
       ∀ v, φ.weight G v = ψ.weight G v) :
@@ -1109,6 +1111,6 @@ public theorem stability_determined
         refine Finset.sum_congr rfl fun v _ => ?_
         split_ifs <;> simp }
   intro G v
-  exact sub_eq_zero.1 (main_zero χ hg hn (fun G hG v => sub_eq_zero.2 (agree G hG v)) G v)
+  exact sub_eq_zero.1 (main_zero χ (fun G hG v => sub_eq_zero.2 (agree G hG v)) G v)
 
 end WantedExt.AlgebraicGeometry.UniversalCurveStability

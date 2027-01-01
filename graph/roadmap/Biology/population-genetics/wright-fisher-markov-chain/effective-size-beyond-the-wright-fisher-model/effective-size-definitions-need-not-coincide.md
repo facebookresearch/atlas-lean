@@ -5,13 +5,18 @@ Besides the [inbreeding, variance and eigenvalue effective sizes](../../effectiv
 ## Depends on
 
 - [Inbreeding, variance and eigenvalue effective population sizes](../../effective-population-size/effective-population-size-definitions.md)
+- [Coalescent effective size in haploid units from the pair coalescence time scale](../../haldane-s-survival-probability-of-a-beneficial-m/serial-transfer-model-of-the-lenski-experiment/coal-effective-size.md)
+- [Fixation effective size from Kimura's formula at a fixed initial frequency](fixation-effective-size.md)
+
+## Proof depends on
+
+- [Difference between variance and inbreeding effective sizes when population size changes](../../effective-population-size/variance-versus-inbreeding-effective-size-can-di.md)
 
 ## Expansion
 
-1. Definitions of the coalescent effective size through the pair coalescence time scale, and of a fixation effective size through Kimura's formula.
-2. The island model with genic selection: effective size and effective selection coefficient with unchanged product.
-3. Subdivided populations with dominance: the dependence of fixation on $F_{ST}$ beyond the effective size.
-4. Offspring distributions with heavy tails, under which the genealogy does not converge to Kingman's coalescent and no coalescent effective size exists in the usual sense, as a separate statement.
+1. The island model with genic selection: effective size and effective selection coefficient with unchanged product.
+2. Subdivided populations with dominance: the dependence of fixation on $F_{ST}$ beyond the effective size.
+3. Offspring distributions with heavy tails, under which the genealogy does not converge to Kingman's coalescent and no coalescent effective size exists in the usual sense, as a separate statement.
 
 ## Sources
 

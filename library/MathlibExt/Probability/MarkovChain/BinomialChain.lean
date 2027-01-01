@@ -231,10 +231,6 @@ Source: derived here from `MathlibExt.Probability.BinomialChain.matrix_apply`. -
 theorem matrix_last_last (h1 : ξ (Fin.last N) = 1) : matrix N ξ (Fin.last N) (Fin.last N) = 1 := by
   simp [matrix_apply, h1]
 
--- For every real `ξ`, the one-step weight from `i` to `N` is `(ξ i)^N`.
-private theorem matrix_apply_last (i : Fin (N + 1)) : matrix N ξ i (Fin.last N) = ξ i ^ N := by
-  simp [matrix_apply]
-
 /-- **An absorbing binomial chain moves from an interior state to every state.** If `ξ`
 satisfies `MathlibExt.Probability.BinomialChain.IsAbsorbing` and `0 < i < N`, every entry of row
 `i` of `matrix N ξ` is positive.
@@ -358,6 +354,24 @@ private theorem fixationProb_le_of_superharmonic (hξ : IsAbsorbing N ξ) {v : F
 
 /-! ### Moran's bounds -/
 
+-- For all real `k`, `x`, `u`: `e^{k x} ((1 - u) x e^{-k x} + u e^{-k}) = x + (e^{-k(1-x)} - x) u`,
+-- the values of `t ↦ t e^{-k t}` at `x` and `1` with weights `1 - u` and `u`, scaled by `e^{k x}`.
+private theorem exp_mul_chord_eq (k x u : ℝ) :
+    exp (k * x) * ((1 - u) * (x * exp (-(k * x))) + u * (1 * exp (-(k * 1)))) =
+      x + (exp (-k * (1 - x)) - x) * u := by
+  have e1 : exp (k * x) * exp (-(k * x)) = 1 := by rw [← exp_add]; simp
+  have e2 : exp (k * x) * exp (-(k * 1)) = exp (-k * (1 - x)) := by
+    rw [← exp_add]; congr 1; ring
+  linear_combination (1 - u) * x * e1 + u * e2
+
+-- For all real `k`, `x`, `u`: with `t = (1 - u) x + u`,
+-- `e^{k x} t e^{-k t} = (x + (1 - x) u) e^{-k(1-x) u}`.
+private theorem exp_mul_mix_eq (k x u : ℝ) :
+    exp (k * x) * (((1 - u) * x + u * 1) * exp (-(k * ((1 - u) * x + u * 1)))) =
+      (x + (1 - x) * u) * exp (-k * (1 - x) * u) := by
+  rw [mul_left_comm, ← exp_add]
+  ring_nf
+
 /-- **Moran's lower inequality.** For `γ ≤ 1` and `0 ≤ u ≤ 1`,
 `γ + (e^{-2(1-γ)} - γ) u ≤ (γ + (1 - γ) u) e^{-2(1-γ) u}`. When moreover `γ > 0`, the factor
 `γ + (1 - γ) u = u + γ (1 - u)` is positive, and dividing by it gives
@@ -370,30 +384,11 @@ P. A. P. Moran, J. Austral. Math. Soc. 1 (1960), 485–491. Derived here from th
 theorem moran_lower_ineq {γ u : ℝ} (hγ1 : γ ≤ 1) (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
     γ + (exp (-2 * (1 - γ)) - γ) * u ≤ (γ + (1 - γ) * u) * exp (-2 * (1 - γ) * u) := by
   have hconc := Real.concaveOn_mul_exp_neg_mul (k := 2) two_pos
-  have h2 : (2 : ℝ) / 2 = 1 := by norm_num
-  have hγm : γ ∈ Set.Iic ((2 : ℝ) / 2) := by rw [h2]; exact hγ1
-  have h1m : (1 : ℝ) ∈ Set.Iic ((2 : ℝ) / 2) := by rw [h2]; exact Set.mem_Iic.mpr le_rfl
-  have key := hconc.2 hγm h1m (sub_nonneg.mpr hu1) hu0 (by ring)
+  have key := hconc.2 (x := γ) (y := 1) (by simpa using hγ1) (by simp) (sub_nonneg.mpr hu1) hu0
+    (by ring)
   simp only [smul_eq_mul] at key
-  have e1 : exp (2 * γ) * exp (-(2 * γ)) = 1 := by rw [← exp_add]; simp
-  have e2 : exp (2 * γ) * exp (-(2 * 1)) = exp (-2 * (1 - γ)) := by
-    rw [← exp_add]; congr 1; ring
-  have e3 : exp (2 * γ) * exp (-(2 * ((1 - u) * γ + u * 1))) = exp (-2 * (1 - γ) * u) := by
-    rw [← exp_add]; congr 1; ring
-  have hE := (exp_pos (2 * γ)).le
-  have h := mul_le_mul_of_nonneg_left key hE
-  have hl : exp (2 * γ) * ((1 - u) * (γ * exp (-(2 * γ))) + u * (1 * exp (-(2 * 1)))) =
-      γ + (exp (-2 * (1 - γ)) - γ) * u := by
-    have : exp (2 * γ) * ((1 - u) * (γ * exp (-(2 * γ))) + u * (1 * exp (-(2 * 1)))) =
-        (1 - u) * γ * (exp (2 * γ) * exp (-(2 * γ))) + u * (exp (2 * γ) * exp (-(2 * 1))) := by
-      ring
-    rw [this, e1, e2]
-    ring
-  have hr : exp (2 * γ) * (((1 - u) * γ + u * 1) * exp (-(2 * ((1 - u) * γ + u * 1)))) =
-      (γ + (1 - γ) * u) * exp (-2 * (1 - γ) * u) := by
-    rw [mul_left_comm, e3]
-    ring
-  linarith
+  have h := mul_le_mul_of_nonneg_left key (exp_pos (2 * γ)).le
+  rwa [exp_mul_chord_eq, exp_mul_mix_eq] at h
 
 /-- **Moran's upper inequality.** For `0 < α ≤ 1` and `0 ≤ u ≤ 1`,
 `(α + (1 - α) u) e^{-2(1-α) u / α} ≤ α + (e^{-2(1-α)/α} - α) u`. Dividing by the positive factor
@@ -406,33 +401,13 @@ P. A. P. Moran, J. Austral. Math. Soc. 1 (1960), 485–491. Derived here from th
 `t ↦ t e^{-2t/α}` on `[α, ∞)` (`Real.convexOn_mul_exp_neg_mul`) between `α` and `1`. -/
 theorem moran_upper_ineq {α u : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
     (α + (1 - α) * u) * exp (-2 * (1 - α) / α * u) ≤ α + (exp (-2 * (1 - α) / α) - α) * u := by
-  have hk : 0 < 2 / α := by positivity
-  have hconv := Real.convexOn_mul_exp_neg_mul hk
+  have hconv := Real.convexOn_mul_exp_neg_mul (show 0 < 2 / α by positivity)
   have h2 : 2 / (2 / α) = α := by field_simp
-  have hαm : α ∈ Set.Ici (2 / (2 / α)) := by rw [h2]; exact Set.mem_Ici.mpr le_rfl
-  have h1m : (1 : ℝ) ∈ Set.Ici (2 / (2 / α)) := by rw [h2]; exact hα1
-  have key := hconv.2 hαm h1m (sub_nonneg.mpr hu1) hu0 (by ring)
+  have key := hconv.2 (x := α) (y := 1) h2.le (h2.trans_le hα1) (sub_nonneg.mpr hu1) hu0 (by ring)
   simp only [smul_eq_mul] at key
-  have e1 : exp 2 * exp (-(2 / α * α)) = 1 := by
-    rw [← exp_add, show 2 + -(2 / α * α) = 0 by field_simp; ring, exp_zero]
-  have e2 : exp 2 * exp (-(2 / α * 1)) = exp (-2 * (1 - α) / α) := by
-    rw [← exp_add]; congr 1; field_simp; ring
-  have e3 : exp 2 * exp (-(2 / α * ((1 - u) * α + u * 1))) = exp (-2 * (1 - α) / α * u) := by
-    rw [← exp_add]; congr 1; field_simp; ring
-  have hE := (exp_pos 2).le
-  have h := mul_le_mul_of_nonneg_left key hE
-  have hl : exp 2 * (((1 - u) * α + u * 1) * exp (-(2 / α * ((1 - u) * α + u * 1)))) =
-      (α + (1 - α) * u) * exp (-2 * (1 - α) / α * u) := by
-    rw [mul_left_comm, e3]
-    ring
-  have hr : exp 2 * ((1 - u) * (α * exp (-(2 / α * α))) + u * (1 * exp (-(2 / α * 1)))) =
-      α + (exp (-2 * (1 - α) / α) - α) * u := by
-    have : exp 2 * ((1 - u) * (α * exp (-(2 / α * α))) + u * (1 * exp (-(2 / α * 1)))) =
-        (1 - u) * α * (exp 2 * exp (-(2 / α * α))) + u * (exp 2 * exp (-(2 / α * 1))) := by
-      ring
-    rw [this, e1, e2]
-    ring
-  linarith
+  have h := mul_le_mul_of_nonneg_left key (exp_pos (2 / α * α)).le
+  rwa [exp_mul_chord_eq, exp_mul_mix_eq,
+    show -(2 / α) * (1 - α) = -2 * (1 - α) / α by ring] at h
 
 -- For `0 < i < N`, the selection envelope `i / (i + (N - i) γ)` in terms of the frequency
 -- `u = i / N`.
@@ -443,6 +418,17 @@ private theorem envelope_eq {i N : ℕ} (hi0 : 0 < i) (hiN : i < N) (γ : ℝ) :
     field_simp
     ring
   rw [h, div_div_div_cancel_right₀ hN.ne']
+
+-- For real `c`, `x`, `u` with `s = x + (1 - x) u ≠ 0`: `1 - (1 - c) u / s = (x + (c - x) u) / s`.
+private theorem one_sub_mul_div_eq {c x u : ℝ} (hs : x + (1 - x) * u ≠ 0) :
+    1 - (1 - c) * (u / (x + (1 - x) * u)) = (x + (c - x) * u) / (x + (1 - x) * u) := by
+  rw [← mul_div_assoc, one_sub_div hs]
+  ring
+
+-- For `0 < α < 1`: `e^{-2(1-α)/α} < 1`.
+private theorem exp_neg_two_mul_div_lt_one {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
+    exp (-2 * (1 - α) / α) < 1 :=
+  exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (by linarith) hα0)
 
 /-- **Moran's one-step bound from below.** For `0 < γ < 1`, `ρ = e^{-2(1-γ)}` and an interior
 state `0 < i < N` with `i / (i + (N - i) γ) ≤ ξ i ≤ 1`, the binomial chain satisfies
@@ -473,16 +459,9 @@ theorem sum_matrix_mul_pow_le {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) {i : Fi
     have h2 : 1 - ξ i + ξ i * ρ ≤ 1 - (1 - ρ) * (u / (γ + (1 - γ) * u)) := by
       rw [hu, ← envelope_eq hi0 hiN γ]
       nlinarith [mul_le_mul_of_nonneg_left hlow (sub_nonneg.mpr hρ1.le)]
-    have h3 : 1 - (1 - ρ) * (u / (γ + (1 - γ) * u)) =
-        (γ + (ρ - γ) * u) / (γ + (1 - γ) * u) := by
-      field_simp
-      ring
-    have h4 : (γ + (ρ - γ) * u) / (γ + (1 - γ) * u) ≤ exp (-2 * (1 - γ) * u) := by
-      rw [div_le_iff₀ hs]
-      have := moran_lower_ineq hγ1.le hu0 hu1
-      rw [← hρ] at this
-      linarith
-    linarith
+    rw [one_sub_mul_div_eq hs.ne'] at h2
+    refine h2.trans ((div_le_iff₀ hs).2 ?_)
+    linarith [hρ ▸ moran_lower_ineq hγ1.le hu0 hu1]
   have hbase0 : 0 ≤ 1 - ξ i + ξ i * ρ := by nlinarith
   calc (1 - ξ i + ξ i * ρ) ^ N ≤ exp (-2 * (1 - γ) * u) ^ N := pow_le_pow_left₀ hbase0 hbase N
     _ = ρ ^ (i : ℕ) := by
@@ -511,34 +490,28 @@ theorem pow_le_sum_matrix_mul_pow {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {i 
     rw [hu, div_le_one hN]
     exact_mod_cast hiN.le
   have hs : 0 < α + (1 - α) * u := by nlinarith
-  have hθ1 : θ < 1 := by
-    rw [hθ]
-    refine exp_lt_one_iff.mpr ?_
-    have : 0 < 2 * (1 - α) / α := by
-      have : 0 < 1 - α := by linarith
-      positivity
-    linarith [neg_div α (2 * (1 - α)), show -2 * (1 - α) / α = -(2 * (1 - α) / α) by ring]
+  have hθ1 : θ < 1 := exp_neg_two_mul_div_lt_one hα0 hα1
   rw [sum_matrix_mul_pow]
   have hbase : exp (-2 * (1 - α) / α * u) ≤ 1 - ξ i + ξ i * θ := by
     have h2 : 1 - (1 - θ) * (u / (α + (1 - α) * u)) ≤ 1 - ξ i + ξ i * θ := by
       rw [hu, ← envelope_eq hi0 hiN α]
       nlinarith [mul_le_mul_of_nonneg_left hhigh (sub_nonneg.mpr hθ1.le)]
-    have h3 : 1 - (1 - θ) * (u / (α + (1 - α) * u)) =
-        (α + (θ - α) * u) / (α + (1 - α) * u) := by
-      field_simp
-      ring
-    have h4 : exp (-2 * (1 - α) / α * u) ≤ (α + (θ - α) * u) / (α + (1 - α) * u) := by
-      rw [le_div_iff₀ hs]
-      have := moran_upper_ineq hα0 hα1.le hu0 hu1
-      rw [← hθ] at this
-      linarith
-    linarith
+    rw [one_sub_mul_div_eq hs.ne'] at h2
+    refine le_trans ((le_div_iff₀ hs).2 ?_) h2
+    linarith [hθ ▸ moran_upper_ineq hα0 hα1.le hu0 hu1]
   calc θ ^ (i : ℕ) = exp (-2 * (1 - α) / α * u) ^ N := by
         rw [hθ, ← exp_nat_mul, ← exp_nat_mul]
         congr 1
         rw [hu]
         field_simp
     _ ≤ (1 - ξ i + ξ i * θ) ^ N := pow_le_pow_left₀ (exp_pos _).le hbase N
+
+-- For every real `ξ` and `ρ`, a row of `P = matrix N ξ` against `(1 - ρ^k) / (1 - ρ^N)` sums to
+-- `(1 - ∑_k P(j, k) ρ^k) / (1 - ρ^N)`; both are `0` in Lean when `ρ^N = 1`.
+private theorem sum_matrix_mul_one_sub_pow_div (ρ : ℝ) (j : Fin (N + 1)) :
+    ∑ k, matrix N ξ j k * ((1 - ρ ^ (k : ℕ)) / (1 - ρ ^ N)) =
+      (1 - ∑ k, matrix N ξ j k * ρ ^ (k : ℕ)) / (1 - ρ ^ N) := by
+  simp only [← mul_div_assoc, mul_sub, mul_one, ← sum_div, sum_sub_distrib, sum_matrix j]
 
 /-- **Moran's lower bound for the fixation probability.** Let `ξ` make the binomial chain on
 `{0, …, N}` absorbing (`MathlibExt.Probability.BinomialChain.IsAbsorbing`), let `0 < γ < 1`, and
@@ -563,14 +536,7 @@ theorem one_sub_pow_div_le_fixationProb (hξ : IsAbsorbing N ξ) {γ : ℝ} (hγ
     (fun j hj0 hjN => ?_) (by simp) (by simp [div_self hden.ne']) i
   have hstep := sum_matrix_mul_pow_le hγ0 hγ1 hj0 hjN (hξ.mem_Icc j).2 (hlow j hj0 hjN)
   rw [← hρ] at hstep
-  have hsum : ∑ k, matrix N ξ j k * ((1 - ρ ^ (k : ℕ)) / (1 - ρ ^ N)) =
-      (1 - ∑ k, matrix N ξ j k * ρ ^ (k : ℕ)) / (1 - ρ ^ N) := by
-    have h : ∑ k, matrix N ξ j k * ((1 - ρ ^ (k : ℕ)) / (1 - ρ ^ N)) =
-        (∑ k, matrix N ξ j k - ∑ k, matrix N ξ j k * ρ ^ (k : ℕ)) / (1 - ρ ^ N) := by
-      rw [← sum_sub_distrib, sum_div]
-      exact sum_congr rfl fun k _ => by ring
-    rw [h, sum_matrix j]
-  rw [hsum]
+  rw [sum_matrix_mul_one_sub_pow_div]
   exact div_le_div_of_nonneg_right (by linarith) hden.le
 
 /-- **Moran's upper bound for the fixation probability.** Let `ξ` make the binomial chain on
@@ -590,27 +556,14 @@ theorem fixationProb_le_one_sub_pow_div (hξ : IsAbsorbing N ξ) {α : ℝ} (hα
     fixationProb N ξ i ≤
       (1 - exp (-2 * (1 - α) / α) ^ (i : ℕ)) / (1 - exp (-2 * (1 - α) / α) ^ N) := by
   set θ := exp (-2 * (1 - α) / α) with hθ
-  have hθ1 : θ < 1 := by
-    rw [hθ]
-    refine exp_lt_one_iff.mpr ?_
-    have : 0 < 2 * (1 - α) / α := by
-      have : 0 < 1 - α := by linarith
-      positivity
-    linarith [show -2 * (1 - α) / α = -(2 * (1 - α) / α) by ring]
+  have hθ1 : θ < 1 := exp_neg_two_mul_div_lt_one hα0 hα1
   have hθ0 : 0 < θ := exp_pos _
   have hden : 0 < 1 - θ ^ N := sub_pos.mpr (pow_lt_one₀ hθ0.le hθ1 (by have := hξ.one_le; omega))
   refine fixationProb_le_of_superharmonic hξ (v := fun j => (1 - θ ^ (j : ℕ)) / (1 - θ ^ N))
     (fun j hj0 hjN => ?_) (by simp) (by simp [div_self hden.ne']) i
   have hstep := pow_le_sum_matrix_mul_pow hα0 hα1 hj0 hjN (hhigh j hj0 hjN)
   rw [← hθ] at hstep
-  have hsum : ∑ k, matrix N ξ j k * ((1 - θ ^ (k : ℕ)) / (1 - θ ^ N)) =
-      (1 - ∑ k, matrix N ξ j k * θ ^ (k : ℕ)) / (1 - θ ^ N) := by
-    have h : ∑ k, matrix N ξ j k * ((1 - θ ^ (k : ℕ)) / (1 - θ ^ N)) =
-        (∑ k, matrix N ξ j k - ∑ k, matrix N ξ j k * θ ^ (k : ℕ)) / (1 - θ ^ N) := by
-      rw [← sum_sub_distrib, sum_div]
-      exact sum_congr rfl fun k _ => by ring
-    rw [h, sum_matrix j]
-  rw [hsum]
+  rw [sum_matrix_mul_one_sub_pow_div]
   exact div_le_div_of_nonneg_right (by linarith) hden.le
 
 /-! ### Monotonicity in the initial state -/

@@ -14,7 +14,7 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Algebra.Order.Group.Nat
 public import Mathlib.Data.Finset.Max
-public import Mathlib.Tactic.Tauto
+import Mathlib.Order.Preorder.Finite
 
 /-!
 # Katsuno–Mendelzon belief revision: postulates and representation
@@ -100,119 +100,47 @@ theorem minSet_subset {σ : Type*} [Fintype σ] [DecidableEq σ]
   unfold minSet
   exact Finset.filter_subset _ _
 
-private theorem exists_min_of_nonempty {σ : Type*}
-    (le : Interp σ → Interp σ → Prop)
-    (hTrans : ∀ I J K, le I J → le J K → le I K)
-    (hTotal : ∀ I J, le I J ∨ le J I)
-    (B : Finset (Interp σ)) (hB : B.Nonempty) :
-    ∃ M ∈ B, ∀ J ∈ B, ¬ (le J M ∧ ¬ le M J) := by
-  classical
-  revert hB
-  induction B using Finset.induction with
-  | empty => intro hB; exact absurd hB Finset.not_nonempty_empty
-  | insert a s ha ih =>
-    intro hB
-    by_cases hs : s.Nonempty
-    · obtain ⟨m, hmMem, hmMin⟩ := ih hs
-      by_cases hma : le m a
-      · refine ⟨m, Finset.mem_insert_of_mem hmMem, ?_⟩
-        intro J hJ hStrict
-        obtain rfl | hJs := Finset.mem_insert.mp hJ
-        · exact hStrict.2 hma
-        · exact hmMin J hJs hStrict
-      · have ham : le a m := (hTotal m a).resolve_left hma
-        refine ⟨a, Finset.mem_insert_self a s, ?_⟩
-        intro J hJ hStrict
-        obtain rfl | hJs := Finset.mem_insert.mp hJ
-        · exact hStrict.2 hStrict.1
-        · have hJm : le J m := hTrans J a m hStrict.1 ham
-          have hn : ¬ le m J := fun hmJ => hma (hTrans m J a hmJ hStrict.1)
-          exact hmMin J hJs ⟨hJm, hn⟩
-    · refine ⟨a, Finset.mem_insert_self a s, ?_⟩
-      intro J hJ hStrict
-      obtain rfl | hJs := Finset.mem_insert.mp hJ
-      · exact hStrict.2 hStrict.1
-      · exact hs ⟨J, hJs⟩
-
 theorem minSet_nonempty_of_nonempty {σ : Type*} [Fintype σ] [DecidableEq σ]
     (F : FaithfulAssignment σ) (A B : Finset (Interp σ)) (hB : B.Nonempty) :
     (minSet (F.ord A) B).Nonempty := by
-  obtain ⟨M, hMB, hMMin⟩ :=
-    exists_min_of_nonempty (F.ord A) (F.trans A) (F.total A) B hB
-  exact ⟨M, (mem_minSet _ _ _).mpr ⟨hMB, hMMin⟩⟩
+  let _ : LE (Interp σ) := ⟨F.ord A⟩
+  have : IsTrans (Interp σ) LE.le := ⟨F.trans A⟩
+  obtain ⟨M, hM⟩ := B.exists_minimal hB
+  exact ⟨M, (mem_minSet _ _ _).2 ⟨hM.prop, fun J hJ h => h.2 (hM.2 hJ h.1)⟩⟩
 
 theorem minSet_eq_inter_of_nonempty {σ : Type*} [Fintype σ] [DecidableEq σ]
     (F : FaithfulAssignment σ) (A B : Finset (Interp σ))
     (h : (A ∩ B).Nonempty) : minSet (F.ord A) B = A ∩ B := by
-  apply Finset.ext
-  intro I
+  obtain ⟨K, hK⟩ := h
+  obtain ⟨hKA, hKB⟩ := Finset.mem_inter.1 hK
+  ext I
   rw [mem_minSet, Finset.mem_inter]
-  constructor
-  · intro hI
-    obtain ⟨hIB, hMin⟩ := hI
-    have hIA : I ∈ A := by
-      by_contra hIA
-      obtain ⟨K, hK⟩ := h
-      rw [Finset.mem_inter] at hK
-      obtain ⟨hKA, hKB⟩ := hK
-      obtain ⟨hKI, hnIK⟩ := F.faithful_strict A K hKA I hIA
-      exact hMin K hKB ⟨hKI, hnIK⟩
-    exact ⟨hIA, hIB⟩
-  · intro hI
-    obtain ⟨hIA, hIB⟩ := hI
-    refine ⟨hIB, ?_⟩
-    intro J hJB hStrict
-    obtain ⟨hJI, hnIJ⟩ := hStrict
-    by_cases hJA : J ∈ A
-    · exact F.faithful_models A J hJA I hIA ⟨hJI, hnIJ⟩
-    · obtain ⟨hIJ, hnJI⟩ := F.faithful_strict A I hIA J hJA
-      exact hnJI hJI
+  refine ⟨fun ⟨hI, h⟩ => ⟨?_, hI⟩, fun ⟨hIA, hI⟩ => ⟨hI, fun J _ hJI => ?_⟩⟩
+  · by_contra hIA
+    exact h K hKB (F.faithful_strict A K hKA I hIA)
+  · by_cases hJA : J ∈ A
+    · exact F.faithful_models A J hJA I hIA hJI
+    · exact hJI.2 (F.faithful_strict A I hIA J hJA).1
 
 theorem minSet_inter_subset {σ : Type*} [Fintype σ] [DecidableEq σ]
     (F : FaithfulAssignment σ) (A B C : Finset (Interp σ)) :
     minSet (F.ord A) B ∩ C ⊆ minSet (F.ord A) (B ∩ C) := by
-  intro I hI
-  rw [Finset.mem_inter] at hI
-  obtain ⟨hIMin, hIC⟩ := hI
-  rw [mem_minSet] at hIMin
-  obtain ⟨hIB, hMin⟩ := hIMin
-  rw [mem_minSet]
-  constructor
-  · exact Finset.mem_inter.mpr ⟨hIB, hIC⟩
-  · intro K hK hStrict
-    rw [Finset.mem_inter] at hK
-    exact hMin K hK.1 hStrict
+  intro I
+  simp only [Finset.mem_inter, mem_minSet]
+  exact fun ⟨⟨hB, h⟩, hC⟩ => ⟨⟨hB, hC⟩, fun J hJ => h J hJ.1⟩
 
 theorem minSet_subset_inter_of_nonempty {σ : Type*} [Fintype σ] [DecidableEq σ]
     (F : FaithfulAssignment σ) (A B C : Finset (Interp σ))
     (hW : (minSet (F.ord A) B ∩ C).Nonempty) :
     minSet (F.ord A) (B ∩ C) ⊆ minSet (F.ord A) B ∩ C := by
-  obtain ⟨W, hWmem⟩ := hW
-  rw [Finset.mem_inter] at hWmem
-  obtain ⟨hWMin, hWC⟩ := hWmem
-  rw [mem_minSet] at hWMin
-  obtain ⟨hWB, hWmin⟩ := hWMin
-  intro I hI
-  rw [mem_minSet] at hI
-  obtain ⟨hIBC, hImin⟩ := hI
-  rw [Finset.mem_inter] at hIBC
-  obtain ⟨hIB, hIC⟩ := hIBC
-  rw [Finset.mem_inter]
-  constructor
-  · rw [mem_minSet]
-    constructor
-    · exact hIB
-    · intro J hJB hStrict
-      obtain ⟨hJI, hnIJ⟩ := hStrict
-      by_cases hIW : F.ord A I W
-      · have hJW : F.ord A J W := F.trans A J I W hJI hIW
-        have hnWJ : ¬ F.ord A W J :=
-          fun hWJ => hnIJ (F.trans A I W J hIW hWJ)
-        exact hWmin J hJB ⟨hJW, hnWJ⟩
-      · have hWI : F.ord A W I := (F.total A I W).resolve_left hIW
-        have hWBC : W ∈ B ∩ C := Finset.mem_inter.mpr ⟨hWB, hWC⟩
-        exact hImin W hWBC ⟨hWI, hIW⟩
-  · exact hIC
+  obtain ⟨W, hW⟩ := hW
+  intro I
+  simp only [Finset.mem_inter, mem_minSet] at hW ⊢
+  refine fun ⟨⟨hB, hC⟩, h⟩ => ⟨⟨hB, fun J hJ hJI => ?_⟩, hC⟩
+  have hIW : F.ord A I W := by
+    by_contra hIW
+    exact h W ⟨hW.1.1, hW.2⟩ ⟨(F.total A I W).resolve_left hIW, hIW⟩
+  exact hW.1.2 J hJ ⟨F.trans A _ _ _ hJI.1 hIW, fun hWJ => hJI.2 (F.trans A _ _ _ hIW hWJ)⟩
 
 theorem minSet_satisfiesKM {σ : Type*} [Fintype σ] [DecidableEq σ]
     (F : FaithfulAssignment σ) :
@@ -227,17 +155,6 @@ theorem minSet_satisfiesKM {σ : Type*} [Fintype σ] [DecidableEq σ]
     rfl
   r5 := fun A B C => minSet_inter_subset F A B C
   r6 := fun A B C h => minSet_subset_inter_of_nonempty F A B C h
-
-private theorem km_rev_singleton_mem {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (rev : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
-    (hKM : SatisfiesKM rev) (A : Finset (Interp σ)) (I : Interp σ) :
-    I ∈ rev A {I} := by
-  have hNon := hKM.r3 A {I} (Finset.singleton_nonempty I)
-  obtain ⟨X, hX⟩ := hNon
-  have hSub := hKM.r1 A {I} hX
-  rw [Finset.mem_singleton] at hSub
-  rw [hSub] at hX
-  exact hX
 
 /-- For a finite propositional signature `σ` with decidable equality, if `rev` satisfies
 (R1)–(R6), `C ⊆ B` and some `x ∈ C` lies in `rev A B`, then revising `A` by `C` gives
@@ -254,91 +171,21 @@ private theorem km_rev_eq_inter_of_subset {σ : Type*} [Fintype σ] [DecidableEq
   rw [hInter] at hR5 hR6
   exact Finset.Subset.antisymm hR6 hR5
 
-private theorem km_canonical_trans {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (rev : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
-    (hKM : SatisfiesKM rev) (A : Finset (Interp σ))
-    (I J K : Interp σ) (hIJ : I ∈ rev A {I, J}) (hJK : J ∈ rev A {J, K}) :
-    I ∈ rev A {I, K} := by
-  have hSubIJ : ({I, J} : Finset (Interp σ)) ⊆ ({I, J, K} : Finset (Interp σ)) := by simp
-  have hSubJK : ({J, K} : Finset (Interp σ)) ⊆ ({I, J, K} : Finset (Interp σ)) := by simp
-  have hSubIK : ({I, K} : Finset (Interp σ)) ⊆ ({I, J, K} : Finset (Interp σ)) := by simp
-  have hJtoI : J ∈ rev A {I, J, K} → I ∈ rev A {I, J, K} := by
-    intro hJS
-    have hJC : J ∈ ({I, J} : Finset (Interp σ)) :=
-      Finset.mem_insert_of_mem (Finset.mem_singleton_self J)
-    rw [km_rev_eq_inter_of_subset rev hKM A {I, J, K} {I, J} hSubIJ hJS hJC] at hIJ
-    exact (Finset.mem_inter.mp hIJ).1
-  have hKtoJ : K ∈ rev A {I, J, K} → J ∈ rev A {I, J, K} := by
-    intro hKS
-    have hKC : K ∈ ({J, K} : Finset (Interp σ)) :=
-      Finset.mem_insert_of_mem (Finset.mem_singleton_self K)
-    rw [km_rev_eq_inter_of_subset rev hKM A {I, J, K} {J, K} hSubJK hKS hKC] at hJK
-    exact (Finset.mem_inter.mp hJK).1
-  have hSNon : ({I, J, K} : Finset (Interp σ)).Nonempty :=
-    ⟨I, Finset.mem_insert_self I _⟩
-  obtain ⟨X, hX⟩ := hKM.r3 A {I, J, K} hSNon
-  have hXmem : X ∈ ({I, J, K} : Finset (Interp σ)) := hKM.r1 A {I, J, K} hX
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hXmem
-  have hIS : I ∈ rev A {I, J, K} := by
-    rcases hXmem with rfl | rfl | rfl
-    · exact hX
-    · exact hJtoI hX
-    · exact hJtoI (hKtoJ hX)
-  have hIC : I ∈ ({I, K} : Finset (Interp σ)) :=
-    Finset.mem_insert_self I {K}
-  rw [km_rev_eq_inter_of_subset rev hKM A {I, J, K} {I, K} hSubIK hIS hIC]
-  exact Finset.mem_inter.mpr ⟨hIS, hIC⟩
-
-private theorem km_canonical_rep {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (rev : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
-    (hKM : SatisfiesKM rev) (A B : Finset (Interp σ)) :
-    rev A B = minSet (fun I J => I ∈ rev A {I, J}) B := by
-  apply Finset.ext
-  intro I
-  rw [mem_minSet]
-  constructor
-  · intro hIRev
-    have hIB : I ∈ B := hKM.r1 A B hIRev
-    constructor
-    · exact hIB
-    · intro J hJB hStrict
-      obtain ⟨hJI, hnIJ⟩ := hStrict
-      have hSub : ({I, J} : Finset (Interp σ)) ⊆ B :=
-        Finset.insert_subset hIB (Finset.singleton_subset_iff.mpr hJB)
-      have hIC : I ∈ ({I, J} : Finset (Interp σ)) :=
-        Finset.mem_insert_self I {J}
-      rw [km_rev_eq_inter_of_subset rev hKM A B {I, J} hSub hIRev hIC] at hnIJ
-      exact hnIJ (Finset.mem_inter.mpr ⟨hIRev, hIC⟩)
-  · intro hMin
-    obtain ⟨hIB, hMin⟩ := hMin
-    by_contra hNI
-    have hBNon : B.Nonempty := ⟨I, hIB⟩
-    obtain ⟨J, hJRev⟩ := hKM.r3 A B hBNon
-    have hJB : J ∈ B := hKM.r1 A B hJRev
-    have hSub : ({I, J} : Finset (Interp σ)) ⊆ B :=
-      Finset.insert_subset hIB (Finset.singleton_subset_iff.mpr hJB)
-    have hJC : J ∈ ({I, J} : Finset (Interp σ)) :=
-      Finset.mem_insert_of_mem (Finset.mem_singleton_self J)
-    have hRevIJ := km_rev_eq_inter_of_subset rev hKM A B {I, J} hSub hJRev hJC
-    have hJinIJ : J ∈ rev A ({I, J} : Finset (Interp σ)) := by
-      rw [hRevIJ]
-      exact Finset.mem_inter.mpr ⟨hJRev, hJC⟩
-    have hInot : I ∉ rev A ({I, J} : Finset (Interp σ)) := by
-      intro hImem
-      rw [hRevIJ] at hImem
-      exact hNI (Finset.mem_inter.mp hImem).1
-    have hEq := Finset.pair_comm I J
-    rw [hEq] at hJinIJ
-    exact hMin J hJB ⟨hJinIJ, hInot⟩
-
 /-- For a finite propositional signature `σ` with decidable equality, if `rev` satisfies
-(R1)–(R6) and `I ∈ A`, then revising `A` by the pair `{I, J}` gives `A ∩ {I, J}`; this
-follows from (R2). -/
-private theorem km_rev_pair_of_mem {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (rev : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
-    (hKM : SatisfiesKM rev) (A : Finset (Interp σ)) (I J : Interp σ) (hIA : I ∈ A) :
-    rev A {I, J} = A ∩ {I, J} :=
-  hKM.r2 A {I, J} ⟨I, Finset.mem_inter.mpr ⟨hIA, Finset.mem_insert_self I {J}⟩⟩
+(R1)–(R6), then `I` lies in `rev A B` if and only if `I ∈ B` and `I ∈ rev A {I, J}` for every
+`J ∈ B`. -/
+private theorem km_mem_rev_iff {σ : Type*} [Fintype σ] [DecidableEq σ]
+    {rev : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ)}
+    (hKM : SatisfiesKM rev) (A B : Finset (Interp σ)) (I : Interp σ) :
+    I ∈ rev A B ↔ I ∈ B ∧ ∀ J ∈ B, I ∈ rev A {I, J} := by
+  have hpair {I J} (hI : I ∈ B) (hJ : J ∈ B) : ({I, J} : Finset (Interp σ)) ⊆ B := by grind
+  refine ⟨fun hI => ⟨hKM.r1 A B hI, fun J hJ => ?_⟩, fun ⟨hI, h⟩ => ?_⟩
+  · rw [km_rev_eq_inter_of_subset rev hKM A B _ (hpair (hKM.r1 A B hI) hJ) hI (by simp)]
+    exact Finset.mem_inter.2 ⟨hI, by simp⟩
+  · obtain ⟨J, hJ⟩ := hKM.r3 A B ⟨I, hI⟩
+    have hIJ := h J (hKM.r1 A B hJ)
+    rw [km_rev_eq_inter_of_subset rev hKM A B _ (hpair hI (hKM.r1 A B hJ)) hJ (by simp)] at hIJ
+    exact (Finset.mem_inter.1 hIJ).1
 
 /-- **Katsuno–Mendelzon representation theorem** (Theorem 2.1): a revision
 operator on model sets satisfies (R1)–(R6) if and only if there is a faithful
@@ -350,80 +197,46 @@ theorem km_representation {σ : Type*} [Fintype σ] [DecidableEq σ]
       ∃ F : FaithfulAssignment σ, ∀ A B, rev A B = minSet (F.ord A) B := by
   constructor
   · intro hKM
-    refine ⟨⟨fun A I J => I ∈ rev A {I, J}, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
-    · intro A I
-      have hEq : ({I, I} : Finset (Interp σ)) = {I} := by
-        apply Finset.ext
-        intro X
-        simp only [Finset.mem_insert, Finset.mem_singleton]
-        tauto
-      rw [hEq]
-      exact km_rev_singleton_mem rev hKM A I
-    · intro A I J K hIJ hJK
-      exact km_canonical_trans rev hKM A I J K hIJ hJK
-    · intro A I J
-      have hNon : ({I, J} : Finset (Interp σ)).Nonempty :=
-        ⟨I, Finset.mem_insert_self I {J}⟩
-      obtain ⟨X, hX⟩ := hKM.r3 A {I, J} hNon
-      have hXmem := hKM.r1 A {I, J} hX
-      rw [Finset.mem_insert, Finset.mem_singleton] at hXmem
-      obtain hXI | hXJ := hXmem
-      · rw [hXI] at hX
-        exact Or.inl hX
-      · rw [hXJ] at hX
-        have hEq := Finset.pair_comm I J
-        rw [hEq] at hX
-        exact Or.inr hX
-    · intro A I hIA J hJA hStrict
-      have hR2 := km_rev_pair_of_mem rev hKM A I J hIA
-      have hJmem : J ∈ rev A {I, J} := by
-        rw [hR2]
-        rw [Finset.mem_inter]
-        constructor
-        · exact hJA
-        · rw [Finset.mem_insert, Finset.mem_singleton]
-          exact Or.inr rfl
-      have hEq := Finset.pair_comm I J
-      rw [hEq] at hJmem
-      exact hStrict.2 hJmem
-    · intro A I hIA J hJA
-      have hR2 := km_rev_pair_of_mem rev hKM A I J hIA
-      constructor
-      · rw [hR2]
-        rw [Finset.mem_inter]
-        constructor
-        · exact hIA
-        · exact Finset.mem_insert_self I {J}
-      · intro hJmem
-        have hEq := Finset.pair_comm I J
-        rw [← hEq] at hJmem
-        rw [hR2] at hJmem
-        rw [Finset.mem_inter] at hJmem
-        exact hJA hJmem.1
-    · intro A B
-      exact km_canonical_rep rev hKM A B
-  · intro hEx
-    obtain ⟨F, hF⟩ := hEx
-    have hMin := minSet_satisfiesKM F
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro A B
-      rw [hF A B]
-      exact hMin.r1 A B
-    · intro A B h
-      rw [hF A B]
-      exact hMin.r2 A B h
-    · intro A B h
-      rw [hF A B]
-      exact hMin.r3 A B h
-    · intro A A' B B' hA hB
-      rw [hF A B, hF A' B', hA, hB]
-    · intro A B C
-      rw [hF A B, hF A (B ∩ C)]
-      exact hMin.r5 A B C
-    · intro A B C h
-      rw [hF A B] at h
-      rw [hF A (B ∩ C), hF A B]
-      exact hMin.r6 A B C h
+    have hiff := km_mem_rev_iff hKM
+    -- Revising by a pair keeps at least one of its elements.
+    have hor (A : Finset (Interp σ)) (I J) : I ∈ rev A {I, J} ∨ J ∈ rev A {J, I} := by
+      obtain ⟨X, hX⟩ := hKM.r3 A {I, J} (Finset.insert_nonempty _ _)
+      have hX' := hKM.r1 _ _ hX
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hX'
+      rcases hX' with rfl | rfl
+      · exact .inl hX
+      · exact .inr (Finset.pair_comm I X ▸ hX)
+    have hmem {A : Finset (Interp σ)} {I} (hI : I ∈ A) (J) : rev A {I, J} = A ∩ {I, J} :=
+      hKM.r2 A _ ⟨I, by simp [hI]⟩
+    refine ⟨⟨fun A I J => I ∈ rev A {I, J}, fun A I => ?_, fun A I J K hIJ hJK => ?_, hor,
+      fun A I hI J hJ h => h.2 ?_, fun A I hI J hJ => ⟨?_, ?_⟩⟩, fun A B => ?_⟩
+    · simpa using hor A I I
+    · -- If `y` survives revision by `{I, J, K}` and `x` survives revision by `{x, y}`, then `x`
+      -- survives revision by `{I, J, K}`.
+      have step {x y} (hx : x ∈ ({I, J, K} : Finset (Interp σ))) (hy : y ∈ rev A {I, J, K})
+          (hxy : x ∈ rev A {x, y}) : x ∈ rev A {I, J, K} := by
+        rw [km_rev_eq_inter_of_subset rev hKM A {I, J, K} {x, y}
+          (Finset.insert_subset hx (by simpa using hKM.r1 _ _ hy)) hy (by simp)] at hxy
+        exact (Finset.mem_inter.1 hxy).1
+      suffices hI : I ∈ rev A {I, J, K} from ((hiff _ _ _).1 hI).2 K (by simp)
+      obtain ⟨X, hX⟩ := hKM.r3 A {I, J, K} (Finset.insert_nonempty _ _)
+      have hX' := hKM.r1 _ _ hX
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hX'
+      rcases hX' with rfl | rfl | rfl
+      · exact hX
+      · exact step (by simp) hX hIJ
+      · exact step (by simp) (step (by simp) hX hJK) hIJ
+    · simp [hmem hJ, hJ]
+    · simp [hmem hI, hI]
+    · simp [Finset.pair_comm J I, hmem hI, hJ]
+    · ext I
+      rw [hiff, mem_minSet]
+      refine and_congr_right fun _ => forall₂_congr fun J _ => ⟨fun h h' => h'.2 h, fun h => ?_⟩
+      by_contra hIJ
+      exact h ⟨(hor A I J).resolve_left hIJ, hIJ⟩
+  · rintro ⟨F, hF⟩
+    obtain rfl : rev = fun A B => minSet (F.ord A) B := funext₂ hF
+    exact minSet_satisfiesKM F
 
 /-- Hamming distance between two interpretations: the number of atoms on
 which they differ. -/
@@ -449,54 +262,23 @@ def dalalLe {σ : Type*} [Fintype σ] [DecidableEq σ]
 
 theorem dalalDist_self {σ : Type*} [Fintype σ] [DecidableEq σ] (I : Interp σ) :
     dalalDist I I = 0 := by
-  unfold dalalDist
-  have h : ∀ a ∈ Finset.univ, ¬ (I a ≠ I a) := fun a _ hne => hne rfl
-  rw [Finset.filter_false_of_mem h, Finset.card_empty]
+  simp [dalalDist]
 
 theorem dalalDist_eq_of_eq_zero {σ : Type*} [Fintype σ] [DecidableEq σ]
     {I J : Interp σ} (h : dalalDist I J = 0) : I = J := by
-  unfold dalalDist at h
-  have hEmpty : Finset.univ.filter (fun a => I a ≠ J a) = ∅ :=
-    Finset.card_eq_zero.mp h
-  have hEq : ∀ a, I a = J a := by
-    intro a
-    by_contra hNe
-    have hMem : a ∈ Finset.univ.filter (fun a => I a ≠ J a) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ a, hNe⟩
-    rw [hEmpty] at hMem
-    exact Finset.notMem_empty a hMem
-  exact funext hEq
+  simpa [dalalDist, Finset.filter_eq_empty_iff, funext_iff] using h
 
 theorem dalalKey_eq_zero_of_mem {σ : Type*} [Fintype σ] [DecidableEq σ]
     (A : Finset (Interp σ)) (I : Interp σ) (hI : I ∈ A) : dalalKey A I = 0 := by
-  unfold dalalKey
-  split
-  · next h =>
-    have h0mem : 0 ∈ A.image (fun K => dalalDist K I) :=
-      Finset.mem_image.mpr ⟨I, hI, dalalDist_self I⟩
-    have hLe : (A.image (fun K => dalalDist K I)).min' (h.image _) ≤ 0 :=
-      Finset.min'_le _ _ h0mem
-    exact Nat.le_antisymm hLe (Nat.zero_le _)
-  · rfl
+  rw [dalalKey, dite_eq_left ⟨I, hI⟩, ← Nat.le_zero]
+  exact Finset.min'_le _ _
+    (Finset.mem_image.2 ⟨I, hI, dalalDist_self I⟩ : 0 ∈ A.image (dalalDist · I))
 
 theorem dalalKey_pos_of_notMem {σ : Type*} [Fintype σ] [DecidableEq σ]
     (A : Finset (Interp σ)) (J : Interp σ) (hA : A.Nonempty) (hJ : J ∉ A) :
     0 < dalalKey A J := by
-  unfold dalalKey
-  split
-  · next h =>
-    apply Nat.pos_of_ne_zero
-    intro hEq
-    have hMem : (A.image (fun K => dalalDist K J)).min' (h.image _) ∈
-        A.image (fun K => dalalDist K J) :=
-      Finset.min'_mem _ _
-    rw [hEq] at hMem
-    obtain ⟨K, hKmem, hKeq⟩ := Finset.mem_image.mp hMem
-    have hKJ : K = J := dalalDist_eq_of_eq_zero hKeq
-    rw [hKJ] at hKmem
-    exact hJ hKmem
-  · next h =>
-    exact absurd hA h
+  rw [dalalKey, dite_eq_left hA, Finset.lt_min'_iff, Finset.forall_mem_image]
+  exact fun K hK => Nat.pos_of_ne_zero fun h => hJ (dalalDist_eq_of_eq_zero h ▸ hK)
 
 /-- The Dalal assignment is faithful. -/
 noncomputable def dalalAssignment (σ : Type*) [Fintype σ] [DecidableEq σ] :

@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import PhyslibExt.QuantumInfo.Channels
-import MathlibExt.LinearAlgebra.Matrix.GramIsometry
+import MathlibExt.LinearAlgebra.Matrix.GramContraction
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Data.Matrix.Basis
 import Mathlib.Tactic.Linarith
@@ -151,7 +151,7 @@ private lemma compress (F : EuclideanSpace ℂ d →ₗ[ℂ] E3) (hf : ∀ a, �
     Complex.normSq_eq_norm_sq]
 
 private lemma match_pair {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    [FiniteDimensional ℂ E] (x y : E) (u v : E3) (hx : inner ℂ x x = inner ℂ u u)
+    (x y : E) (u v : E3) (hx : inner ℂ x x = inner ℂ u u)
     (hy : inner ℂ y y = inner ℂ v v) (hxy : inner ℂ x y = inner ℂ u v) :
     ∃ F : E →ₗ[ℂ] E3, (∀ a, ‖F a‖ ≤ ‖a‖) ∧ F x = u ∧ F y = v := by
   let f (i : Bool) := if i then y else x
@@ -165,17 +165,9 @@ private lemma match_pair {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
     · change inner ℂ y x = inner ℂ v u
       rw [← inner_conj_symm y x, ← inner_conj_symm v u, hxy]
     · exact hy
-  obtain ⟨e, he⟩ := (gram_eq_iff_exists_linearIsometryEquiv_span f g).mp hg
-  let S := Submodule.span ℂ (Set.range f)
-  let W := Submodule.span ℂ (Set.range g)
-  let F := W.subtype ∘ₗ e.toLinearEquiv.toLinearMap ∘ₗ S.orthogonalProjectionOnto.toLinearMap
-  have hF (i : Bool) : F (f i) = g i := by
-    let a : S := ⟨f i, Submodule.subset_span (Set.mem_range_self i)⟩
-    change (e (S.orthogonalProjectionOnto (a : E)) : E3) = _
-    rw [Submodule.orthogonalProjectionOnto_mem_subspace_eq_self]; exact he i
-  refine ⟨F, fun a ↦ ?_, hF false, hF true⟩
-  change ‖(e (S.orthogonalProjectionOnto a) : E3)‖ ≤ ‖a‖
-  exact (e.norm_map _).le.trans (S.norm_orthogonalProjectionOnto_apply_le a)
+  obtain ⟨T, hT, act⟩ := (posSemidef_gram_sub_gram_iff_exists_contraction (K := ℂ) f g).mp
+    (by rw [hg, sub_self]; exact PosSemidef.zero)
+  exact ⟨T.toLinearMap, fun a ↦ (T.le_of_opNorm_le hT a).trans_eq (one_mul _), act false, act true⟩
 
 /-! ## C. The optimal success probability -/
 

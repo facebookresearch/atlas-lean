@@ -97,13 +97,12 @@ $-a y_2^2 - b y_3^2 + ab y_4^2$ takes the value $-d/4$
 (`padicHilbertSymbol.exists_ternary_eq_iff_not_isSquare`), and $\alpha = -c_1/2 + y_2 i + y_3 j +
 y_4 ij$ has reduced characteristic polynomial $f$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.1(ii), p. 3 of the author's version
-with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "Now suppose
-that $p \in \Delta_{a,b}$. Then $H_{a,b} \otimes \mathbb{Q}_p$ is the ramified quaternion algebra
-over $\mathbb{Q}_p$, and $x^2 - sx + 1$ is a reduced characteristic polynomial if and only if it is
-a power of a monic irreducible polynomial in $\mathbb{Q}_p[x]$." The statement here is for every
-monic quadratic, not only $x^2 - sx + 1$. -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.1(ii), p. 3)][poonen2009characterizing], which observes that for
+$p \in \Delta_{a,b}$ the algebra $H_{a,b} \otimes \mathbb{Q}_p$ is the ramified quaternion algebra
+over $\mathbb{Q}_p$, and that $x^2 - sx + 1$ is then a reduced characteristic polynomial exactly
+when it is a power of a monic irreducible polynomial over $\mathbb{Q}_p$. The statement here is
+for every monic quadratic, not only $x^2 - sx + 1$. -/
 theorem exists_reducedCharpoly_eq_iff_of_mem_quaternionRamifiedPrimes (ha : a ≠ 0) (hb : b ≠ 0)
     (hp : ⟨p, Fact.out⟩ ∈ quaternionRamifiedPrimes a b) {f : ℚ_[p][X]} (hf : f.Monic)
     (hdeg : f.natDegree = 2) :
@@ -190,12 +189,12 @@ The proof: $x^2 - sx + 1$ is irreducible over $\mathbb{Q}_p$
 (`Padic.irreducible_X_sq_sub_C_mul_X_add_one_of_toZMod_mem`), hence a reduced characteristic
 polynomial (`Rat.exists_reducedCharpoly_eq_iff_of_mem_quaternionRamifiedPrimes`).
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, Lemma 2.1(ii) and its proof, pp. 2–3 of the author's
-version with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
-"If $p \in \Delta_{a,b}$, then $\operatorname{red}_p^{-1}(U_p) \subseteq S_{a,b}(\mathbb{Q}_p)
-\subseteq \mathbb{Z}_p$", and "If $\operatorname{red}_p(s) \in U_p$, then $x^2 - sx + 1$ is
-irreducible over $\mathbb{Q}_p$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (Lemma 2.1(ii) and its proof, pp. 2–3)][poonen2009characterizing]: for
+$p \in \Delta_{a,b}$ the lemma gives
+$\operatorname{red}_p^{-1}(U_p) \subseteq S_{a,b}(\mathbb{Q}_p) \subseteq \mathbb{Z}_p$, and its
+proof notes that $x^2 - sx + 1$ is irreducible over $\mathbb{Q}_p$ when
+$\operatorname{red}_p(s) \in U_p$. -/
 theorem image_coe_preimage_toZMod_subset_reducedTraceSet (ha : a ≠ 0) (hb : b ≠ 0)
     (hp : ⟨p, Fact.out⟩ ∈ quaternionRamifiedPrimes a b) :
     ((↑) : ℤ_[p] → ℚ_[p]) ''
@@ -219,12 +218,12 @@ $(x - r)^2$, since $r^2 = 1$ would give $\lVert s \rVert = \lVert 2r \rVert \le 
 `Rat.exists_reducedCharpoly_eq_iff_of_mem_quaternionRamifiedPrimes` it is then not a reduced
 characteristic polynomial.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, Lemma 2.1(ii) and its proof, pp. 2–3 of the author's
-version with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
-"If $p \in \Delta_{a,b}$, then $\operatorname{red}_p^{-1}(U_p) \subseteq S_{a,b}(\mathbb{Q}_p)
-\subseteq \mathbb{Z}_p$", and "If $s \in \mathbb{Q}_p - \mathbb{Z}_p$, then $x^2 - sx + 1$ is a
-product of two distinct factors, by the theory of Newton polygons." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (Lemma 2.1(ii) and its proof, pp. 2–3)][poonen2009characterizing]: for
+$p \in \Delta_{a,b}$ the lemma gives
+$\operatorname{red}_p^{-1}(U_p) \subseteq S_{a,b}(\mathbb{Q}_p) \subseteq \mathbb{Z}_p$, and its
+proof uses Newton polygons to split $x^2 - sx + 1$ into two distinct factors when
+$s \in \mathbb{Q}_p - \mathbb{Z}_p$. -/
 theorem reducedTraceSet_subset_range_coe (ha : a ≠ 0) (hb : b ≠ 0)
     (hp : ⟨p, Fact.out⟩ ∈ quaternionRamifiedPrimes a b) :
     QuaternionAlgebra.reducedTraceSet ℚ_[p] (a : ℚ_[p]) (b : ℚ_[p]) ⊆
@@ -274,11 +273,10 @@ $\operatorname{red}_p^{-1}(U_p) \subseteq S_{a,b}(\mathbb{Q}_p) \subseteq \mathb
 $\operatorname{red}_p \colon \mathbb{Z}_p \to \mathbb{F}_p$ is the reduction map and $U_p$ the set
 of $t \in \mathbb{F}_p$ with $x^2 - tx + 1$ irreducible.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, Lemma 2.1(ii), p. 2 of the author's version with the
-corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "If
-$p \in \Delta_{a,b}$, then $\operatorname{red}_p^{-1}(U_p) \subseteq S_{a,b}(\mathbb{Q}_p) \subseteq
-\mathbb{Z}_p$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (Lemma 2.1(ii), p. 2)][poonen2009characterizing], the inclusions
+$\operatorname{red}_p^{-1}(U_p) \subseteq S_{a,b}(\mathbb{Q}_p) \subseteq \mathbb{Z}_p$ for
+$p \in \Delta_{a,b}$. -/
 theorem reducedTraceSet_padic_of_mem_quaternionRamifiedPrimes (ha : a ≠ 0) (hb : b ≠ 0)
     (hp : ⟨p, Fact.out⟩ ∈ quaternionRamifiedPrimes a b) :
     ((↑) : ℤ_[p] → ℚ_[p]) ''
@@ -302,11 +300,10 @@ reduction map, and $U_p$ is the set of $t \in \mathbb{F}_p$ with $x^2 - tx + 1$ 
 holds without $a, b \neq 0$
 (`Rat.reducedTraceSet_padic_eq_univ_of_not_mem_quaternionRamifiedPrimes`).
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, Lemma 2.1, p. 2 of the author's version with the
-corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "(i) If
-$p \notin \Delta_{a,b}$, then $S_{a,b}(\mathbb{Q}_p) = \mathbb{Q}_p$. (ii) If $p \in \Delta_{a,b}$,
-then $\operatorname{red}_p^{-1}(U_p) \subseteq S_{a,b}(\mathbb{Q}_p) \subseteq \mathbb{Z}_p$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (Lemma 2.1, p. 2)][poonen2009characterizing]: $S_{a,b}(\mathbb{Q}_p)$ is all of
+$\mathbb{Q}_p$ for $p \notin \Delta_{a,b}$, and lies between $\operatorname{red}_p^{-1}(U_p)$ and
+$\mathbb{Z}_p$ for $p \in \Delta_{a,b}$. -/
 theorem reducedTraceSets_padic (ha : a ≠ 0) (hb : b ≠ 0) :
     (⟨p, Fact.out⟩ ∉ quaternionRamifiedPrimes a b →
       QuaternionAlgebra.reducedTraceSet ℚ_[p] (a : ℚ_[p]) (b : ℚ_[p]) = Set.univ) ∧

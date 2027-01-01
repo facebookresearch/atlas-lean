@@ -18,10 +18,8 @@ public import Mathlib.Algebra.Torsor.Basic
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.IntegralCurve.UniformTime
 import Mathlib.Geometry.Manifold.PartitionOfUnity
-import Mathlib.Analysis.Calculus.ImplicitContDiff
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Topology.UniformSpace.HeineCantor
+import Mathlib.Analysis.ODE.ExistUnique
+import MathlibExt.Analysis.ODE.SmoothDependence
 
 /-!
 # Principal Ehresmann connections
@@ -187,239 +185,6 @@ abbrev LocalOneForm (B : PrincipalBundle) (U : TopologicalSpace.Opens B.base.Car
 def unitTangent : TangentSpace 𝓘(ℝ) (0 : ℝ) :=
   (NormedSpace.fromTangentSpace (𝕜 := ℝ) (0 : ℝ)).symm 1
 
-section ODEParameter
-
-open Set Filter Topology
-
-variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
-variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
-
-local notation "𝕋" => Set.Icc (-2 : ℝ) 2
-
-private lemma neg_two_le_two : (-2 : ℝ) ≤ 2 := by norm_num
-
-private def curveExtend (γ : C(𝕋, E)) : ℝ → E := Set.IccExtend neg_two_le_two γ
-
-omit [NormedSpace ℝ E] in
-private lemma curveExtend_continuous (γ : C(𝕋, E)) : Continuous (curveExtend γ) :=
-  γ.continuous.Icc_extend'
-
-private def primitive (γ : C(𝕋, E)) (t : ℝ) : E := ∫ s in (0 : ℝ)..t, curveExtend γ s
-
-private lemma primitive_hasDerivAt [CompleteSpace E] (γ : C(𝕋, E)) (t : ℝ) :
-    HasDerivAt (primitive γ) (curveExtend γ t) t :=
-  ((curveExtend_continuous γ).integral_hasStrictDerivAt 0 t).hasDerivAt
-
-private lemma primitive_continuous [CompleteSpace E] (γ : C(𝕋, E)) :
-    Continuous (primitive γ) :=
-  continuous_iff_continuousAt.2 fun t => (primitive_hasDerivAt γ t).continuousAt
-
-private def integralOperator [CompleteSpace E] : C(𝕋, E) →L[ℝ] C(𝕋, E) :=
-  LinearMap.mkContinuous
-    { toFun := fun γ =>
-        ⟨fun t => primitive γ t, (primitive_continuous γ).comp continuous_subtype_val⟩
-      map_add' := fun γ δ => by
-        ext t
-        exact intervalIntegral.integral_add ((curveExtend_continuous γ).intervalIntegrable _ _)
-          ((curveExtend_continuous δ).intervalIntegrable _ _)
-      map_smul' := fun c γ => by
-        ext t
-        exact intervalIntegral.integral_smul c _ }
-    2 (fun γ => by
-      refine (ContinuousMap.norm_le _ (by positivity)).2 fun t => ?_
-      have h := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := t.val)
-        (f := curveExtend γ) (C := ‖γ‖) (fun s _ => γ.norm_coe_le_norm _)
-      have ht : |t.val - 0| ≤ 2 := by
-        rw [sub_zero, abs_le]
-        exact ⟨t.2.1, t.2.2⟩
-      calc ‖primitive γ t.val‖ ≤ ‖γ‖ * |t.val - 0| := h
-        _ ≤ ‖γ‖ * 2 := mul_le_mul_of_nonneg_left ht (norm_nonneg _)
-        _ = 2 * ‖γ‖ := mul_comm _ _)
-
-private lemma integralOperator_apply [CompleteSpace E] (γ : C(𝕋, E)) (t : 𝕋) :
-    integralOperator γ t = primitive γ t := rfl
-
-private def nemytskii (g : E → F) (hg : Continuous g) : C(𝕋, E) → C(𝕋, F) :=
-  fun γ => (⟨g, hg⟩ : C(E, F)).comp γ
-
-private def pointwiseApply : C(𝕋, E →L[ℝ] F) →L[ℝ] C(𝕋, E) →L[ℝ] C(𝕋, F) :=
-  LinearMap.mkContinuous₂
-    (LinearMap.mk₂ ℝ (fun (Φ : C(𝕋, E →L[ℝ] F)) (γ : C(𝕋, E)) =>
-        (⟨fun t => Φ t (γ t), Φ.continuous.clm_apply γ.continuous⟩ : C(𝕋, F)))
-      (fun _ _ _ => by ext; simp) (fun _ _ _ => by ext; simp)
-      (fun _ _ _ => by ext; simp) (fun _ _ _ => by ext; simp))
-    1 (fun Φ γ => by
-      rw [one_mul]
-      refine (ContinuousMap.norm_le _ (by positivity)).2 fun t => ?_
-      exact ((Φ t).le_opNorm _).trans (mul_le_mul (Φ.norm_coe_le_norm t)
-        (γ.norm_coe_le_norm t) (norm_nonneg (γ t)) (norm_nonneg Φ)))
-
-private lemma nemytskii_hasFDerivAt [ProperSpace E] (g : E → F) (hg : ContDiff ℝ 1 g)
-    (γ : C(𝕋, E)) :
-    HasFDerivAt (nemytskii g hg.continuous)
-      (pointwiseApply (nemytskii (fderiv ℝ g) (hg.continuous_fderiv one_ne_zero) γ)) γ := by
-  have hD : Continuous (fderiv ℝ g) := hg.continuous_fderiv one_ne_zero
-  have hdiff : Differentiable ℝ g := hg.differentiable one_ne_zero
-  have hK : IsCompact (Metric.cthickening 1 (range γ)) :=
-    (isCompact_range γ.continuous).cthickening
-  have hU := Metric.uniformContinuousOn_iff.mp
-    (hK.uniformContinuousOn_of_continuous hD.continuousOn)
-  rw [hasFDerivAt_iff_isLittleO_nhds_zero, Asymptotics.isLittleO_iff]
-  intro c hc
-  obtain ⟨δ, hδ, hUδ⟩ := hU c hc
-  have hball : ∀ᶠ h in 𝓝 (0 : C(𝕋, E)), ‖h‖ < min δ 1 := by
-    filter_upwards [Metric.ball_mem_nhds (0 : C(𝕋, E)) (lt_min hδ one_pos)] with h hh
-    simpa using hh
-  filter_upwards [hball] with h hh
-  refine (ContinuousMap.norm_le _ (by positivity)).2 fun t => ?_
-  have hev : (nemytskii g hg.continuous (γ + h) - nemytskii g hg.continuous γ -
-      pointwiseApply (nemytskii (fderiv ℝ g) hD γ) h) t =
-        g (γ t + h t) - g (γ t) - fderiv ℝ g (γ t) (h t) := by
-    simp only [ContinuousMap.sub_apply]
-    rfl
-  rw [hev]
-  have hht : ‖h t‖ ≤ ‖h‖ := h.norm_coe_le_norm t
-  have hmem : ∀ z ∈ Metric.closedBall (γ t) ‖h t‖, ‖fderiv ℝ g z - fderiv ℝ g (γ t)‖ ≤ c := by
-    intro z hz
-    have hz' : dist z (γ t) < min δ 1 := (Metric.mem_closedBall.mp hz).trans_lt (hht.trans_lt hh)
-    have hzK : z ∈ Metric.cthickening 1 (range γ) :=
-      Metric.mem_cthickening_of_dist_le z (γ t) 1 _ (mem_range_self t)
-        (hz'.le.trans (min_le_right _ _))
-    have htK : γ t ∈ Metric.cthickening 1 (range γ) :=
-      Metric.self_subset_cthickening _ (mem_range_self t)
-    rw [← dist_eq_norm]
-    exact (hUδ z hzK (γ t) htK (hz'.trans_le (min_le_left _ _))).le
-  have hmv := Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le'
-    (f := g) (f' := fderiv ℝ g) (φ := fderiv ℝ g (γ t)) (s := Metric.closedBall (γ t) ‖h t‖)
-    (x := γ t) (y := γ t + h t)
-    (fun z _ => (hdiff z).hasFDerivAt.hasFDerivWithinAt) hmem (convex_closedBall _ _)
-    (Metric.mem_closedBall_self (norm_nonneg _))
-    (by rw [Metric.mem_closedBall, dist_self_add_left])
-  rw [add_sub_cancel_left] at hmv
-  exact hmv.trans (mul_le_mul_of_nonneg_left hht hc.le)
-
-private lemma nemytskii_contDiff_nat [ProperSpace E] (n : ℕ) :
-    ∀ {F' : Type} [NormedAddCommGroup F'] [NormedSpace ℝ F'] (g : E → F')
-      (hg : ContDiff ℝ ∞ g), ContDiff ℝ n (nemytskii g hg.continuous) := by
-  induction n with
-  | zero =>
-    intro F' _ _ g hg
-    exact contDiff_zero.2 (continuous_iff_continuousAt.2 fun γ =>
-      (nemytskii_hasFDerivAt g (hg.of_le (by simp)) γ).continuousAt)
-  | succ n ih =>
-    intro F' _ _ g hg
-    have hD : ContDiff ℝ ∞ (fderiv ℝ g) := hg.fderiv_right (by simp)
-    have hP : ContDiff ℝ n (fun Ψ : C(𝕋, E →L[ℝ] F') => pointwiseApply (F := F') Ψ) :=
-      ContinuousLinearMap.contDiff _
-    rw [Nat.cast_succ, contDiff_succ_iff_hasFDerivAt]
-    exact ⟨fun γ => pointwiseApply (nemytskii (fderiv ℝ g) hD.continuous γ),
-      hP.comp (ih _ hD),
-      fun γ => nemytskii_hasFDerivAt g (hg.of_le (by simp)) γ⟩
-
-private lemma nemytskii_contDiff [ProperSpace E] (g : E → F) (hg : ContDiff ℝ ∞ g) :
-    ContDiff ℝ ∞ (nemytskii g hg.continuous) :=
-  contDiff_infty.2 fun n => nemytskii_contDiff_nat n g hg
-
-private def pairOperator : P × C(𝕋, E) →L[ℝ] C(𝕋, E × P) :=
-  LinearMap.mkContinuous
-    { toFun := fun z => ⟨fun t => (z.2 t, z.1), by fun_prop⟩
-      map_add' := fun _ _ => ContinuousMap.ext fun _ => rfl
-      map_smul' := fun _ _ => ContinuousMap.ext fun _ => rfl }
-    1 (fun z => by
-      rw [one_mul]
-      refine (ContinuousMap.norm_le _ (norm_nonneg _)).2 fun t => ?_
-      exact norm_prod_le_iff.2 ⟨(z.2.norm_coe_le_norm t).trans (norm_snd_le z), norm_fst_le z⟩)
-
-/-- Smooth dependence on a parameter for the flow of a smooth time-independent vector field which
-vanishes at the zero parameter, on the time interval `[-2, 2]`. -/
-private lemma ode_parameter_smooth [ProperSpace E] [ProperSpace P]
-    (f : E × P → E) (hf : ContDiff ℝ ∞ f) (hzero : ∀ x, f (x, 0) = 0) :
-    ∃ y : P → ℝ → E,
-      (∀ ε > 0, ∀ᶠ a in 𝓝 (0 : P), ∀ t ∈ Icc (-2 : ℝ) 2, ‖y a t‖ < ε) ∧
-      (∀ᶠ a in 𝓝 (0 : P), y a 0 = 0 ∧
-        ∀ t ∈ Icc (-2 : ℝ) 2, HasDerivAt (y a) (f (y a t, a)) t) ∧
-      ∀ m : ℕ, ∀ᶠ a in 𝓝 (0 : P), ContDiffAt ℝ m (fun b => y b 1) a := by
-  let Φ : P × C(𝕋, E) → C(𝕋, E) := fun z =>
-    z.2 - integralOperator (nemytskii f hf.continuous (pairOperator z))
-  have hΦ : ContDiff ℝ ∞ Φ :=
-    contDiff_snd.sub (integralOperator.contDiff.comp
-      ((nemytskii_contDiff f hf).comp pairOperator.contDiff))
-  have hDf0 : ∀ v : E, fderiv ℝ f (0, 0) (v, 0) = 0 := by
-    intro v
-    have h1 : HasFDerivAt (f ∘ fun x : E => (x, (0 : P)))
-        (fderiv ℝ f (0, 0) ∘L ContinuousLinearMap.inl ℝ E P) 0 :=
-      HasFDerivAt.comp (g := f) (f := fun x : E => (x, (0 : P))) (0 : E)
-        ((hf.differentiable (by simp)) (0, 0)).hasFDerivAt
-        (hasFDerivAt_prodMk_left (𝕜 := ℝ) (0 : E) (0 : P))
-    have h2 : HasFDerivAt (f ∘ fun x : E => (x, (0 : P))) (0 : E →L[ℝ] E) 0 := by
-      have he : (f ∘ fun x : E => (x, (0 : P))) = fun _ => 0 := funext fun x => hzero x
-      rw [he]
-      exact hasFDerivAt_const 0 0
-    have h3 := congrArg (fun L : E →L[ℝ] E => L v) (h1.unique h2)
-    simpa using h3
-  have hderiv : HasFDerivAt Φ (ContinuousLinearMap.snd ℝ P C(𝕋, E) - integralOperator ∘L
-      ((pointwiseApply (nemytskii (fderiv ℝ f) (hf.continuous_fderiv (by simp))
-        (pairOperator (0, 0)))) ∘L pairOperator)) (0, 0) :=
-    hasFDerivAt_snd.sub (integralOperator.hasFDerivAt.comp _
-      ((nemytskii_hasFDerivAt f (hf.of_le (by simp)) _).comp _ pairOperator.hasFDerivAt))
-  have hinr : fderiv ℝ Φ (0, 0) ∘L ContinuousLinearMap.inr ℝ P C(𝕋, E) =
-      ContinuousLinearMap.id ℝ C(𝕋, E) := by
-    rw [hderiv.fderiv]
-    refine ContinuousLinearMap.ext fun γ => ?_
-    have hz : pointwiseApply (nemytskii (fderiv ℝ f) (hf.continuous_fderiv (by simp))
-        (pairOperator ((0 : P), (0 : C(𝕋, E))))) (pairOperator ((0 : P), γ)) = 0 := by
-      ext t
-      exact hDf0 (γ t)
-    change γ - integralOperator (pointwiseApply _ (pairOperator ((0 : P), γ))) = γ
-    rw [hz, map_zero, sub_zero]
-  have hinv : (fderiv ℝ Φ (0, 0) ∘L ContinuousLinearMap.inr ℝ P C(𝕋, E)).IsInvertible := by
-    rw [hinr]
-    exact ⟨ContinuousLinearEquiv.refl ℝ _, rfl⟩
-  have hcd : ContDiffAt ℝ ∞ Φ (0, 0) := hΦ.contDiffAt
-  have hn : (∞ : ℕ∞ω) ≠ 0 := by simp
-  let ψ := hcd.implicitFunction hn hinv
-  have hψ0 : ψ 0 = 0 := hcd.implicitFunction_apply_self hn hinv
-  have hψeq : ∀ᶠ a in 𝓝 (0 : P), Φ (a, ψ a) = Φ (0, 0) :=
-    hcd.eventually_apply_implicitFunction hn hinv
-  have hψcd : ContDiffAt ℝ ∞ ψ 0 := hcd.contDiffAt_implicitFunction hn hinv
-  have hN0 : nemytskii f hf.continuous (pairOperator ((0 : P), (0 : C(𝕋, E)))) = 0 := by
-    ext t
-    exact hzero 0
-  have hΦ0 : Φ (0, 0) = 0 := by
-    change (0 : C(𝕋, E)) - integralOperator (nemytskii f hf.continuous (pairOperator (0, 0))) = 0
-    rw [hN0, map_zero, sub_zero]
-  let y : P → ℝ → E := fun a => primitive (nemytskii f hf.continuous (pairOperator (a, ψ a)))
-  have hfix : ∀ᶠ a in 𝓝 (0 : P), ∀ t (ht : t ∈ Icc (-2 : ℝ) 2), ψ a ⟨t, ht⟩ = y a t := by
-    filter_upwards [hψeq] with a ha t ht
-    rw [hΦ0] at ha
-    exact congrArg (fun γ : C(𝕋, E) => γ ⟨t, ht⟩) (sub_eq_zero.mp ha)
-  refine ⟨y, fun ε hε => ?_, ?_, fun m => ?_⟩
-  · have hball : ∀ᶠ a in 𝓝 (0 : P), ψ a ∈ Metric.ball (0 : C(𝕋, E)) ε := by
-      have h := hψcd.continuousAt.preimage_mem_nhds (Metric.ball_mem_nhds (ψ 0) hε)
-      rw [hψ0] at h
-      exact h
-    filter_upwards [hball, hfix] with a ha hfa t ht
-    rw [← hfa t ht]
-    rw [mem_ball_zero_iff] at ha
-    exact (ContinuousMap.norm_coe_le_norm _ _).trans_lt ha
-  · filter_upwards [hfix] with a hfa
-    refine ⟨intervalIntegral.integral_same, fun t ht => ?_⟩
-    have hd := primitive_hasDerivAt (nemytskii f hf.continuous (pairOperator (a, ψ a))) t
-    rw [curveExtend, Set.IccExtend_of_mem _ _ ht] at hd
-    change HasDerivAt (y a) (f (ψ a ⟨t, ht⟩, a)) t at hd
-    rw [hfa t ht] at hd
-    exact hd
-  · have hm : ContDiffAt ℝ m ψ 0 := contDiffAt_infty.1 hψcd m
-    filter_upwards [hm.eventually (by simp), hfix.eventually_nhds] with a ha hfa
-    let L : C(𝕋, E) →L[ℝ] E := ContinuousMap.evalCLM ℝ (⟨1, by norm_num, by norm_num⟩ : 𝕋)
-    have heq : (fun b => y b 1) =ᶠ[𝓝 a] L ∘ ψ := by
-      filter_upwards [hfa] with b hb
-      exact (hb 1 ⟨by norm_num, by norm_num⟩).symm
-    exact (L.contDiff.contDiffAt.comp a ha).congr_of_eventuallyEq heq
-
-end ODEParameter
-
 section Helpers
 
 variable (B : PrincipalBundle)
@@ -522,25 +287,15 @@ private lemma projection_and_vertical (p : B.total.Carrier) :
     B.locally_trivial (B.projection p)
   have hp : p ∈ ψ.source := by rwa [hsource]
   have ht := ψ.map_source hp
-  have hd := (hψ.contMDiffAt (ψ.open_source.mem_nhds hp)).mdifferentiableAt (by simp)
-  have hi := (hψinv.contMDiffAt (ψ.open_target.mem_nhds ht)).mdifferentiableAt (by simp)
+  have hdiff : ψ.MDifferentiable Iₚ ((Iₘ).prod I₉) :=
+    ⟨hψ.mdifferentiableOn (by simp), hψinv.mdifferentiableOn (by simp)⟩
+  have hd := hdiff.mdifferentiableAt hp
   let D := mfderiv Iₚ ((Iₘ).prod I₉) ψ p
   let E := mfderiv ((Iₘ).prod I₉) Iₚ ψ.symm (ψ p)
-  have hED (v : B.total.Model) : E (D v) = v := by
-    have he : (ψ.symm : B.base.Carrier × B.group.Carrier → B.total.Carrier) ∘ ψ
-        =ᶠ[𝓝 p] id :=
-      Filter.Eventually.mono (ψ.open_source.mem_nhds hp) fun q hq => ψ.left_inv hq
-    have hc := mfderiv_comp_apply (I := Iₚ) (I' := (Iₘ).prod I₉) (I'' := Iₚ) p hi hd v
-    rw [he.mfderiv_eq, mfderiv_id] at hc
-    exact hc.symm
+  have hED (v : B.total.Model) : E (D v) = v := DFunLike.congr_fun (hdiff.symm_comp_deriv hp) v
   have hDE (v : B.base.Model × B.group.Model) : D (E v) = v := by
-    have he : (ψ : B.total.Carrier → B.base.Carrier × B.group.Carrier) ∘ ψ.symm
-        =ᶠ[𝓝 (ψ p)] id :=
-      Filter.Eventually.mono (ψ.open_target.mem_nhds ht) fun q hq => ψ.right_inv hq
-    have hc := mfderiv_comp_apply_of_eq (I := (Iₘ).prod I₉) (I' := Iₚ)
-      (I'' := (Iₘ).prod I₉) (ψ p) hd hi (ψ.left_inv hp) v
-    rw [he.mfderiv_eq, mfderiv_id] at hc
-    exact hc.symm
+    have hc := DFunLike.congr_fun (hdiff.comp_symm_deriv ht) v
+    rwa [ψ.left_inv hp] at hc
   have hπ (v : B.total.Model) : mfderiv Iₚ Iₘ B.projection p v = (D v).1 := by
     have he : Prod.fst ∘ (ψ : B.total.Carrier → B.base.Carrier × B.group.Carrier)
         =ᶠ[𝓝 p] B.projection :=
@@ -561,16 +316,9 @@ private lemma projection_and_vertical (p : B.total.Carrier) :
       simp
     rw [he, mfderiv_id] at hc
     exact hc.symm
-  have hLK (A : B.group.Model) : L (K A) = A := by
-    have hc := mfderiv_comp_apply_of_eq (I := I₉) (I' := I₉) (I'' := I₉)
-      (x := (ψ p).2)
-      (mdifferentiableAt_mul_left (a := (ψ p).2))
-      (mdifferentiableAt_mul_left (a := (ψ p).2⁻¹)) (inv_mul_cancel _) A
-    have he : (fun g => (ψ p).2 * g) ∘ (fun g => (ψ p).2⁻¹ * g) = id := by
-      funext g
-      simp
-    rw [he, mfderiv_id] at hc
-    exact hc.symm
+  have : FiniteDimensional ℝ (TangentSpace I₉ (1 : B.group.Carrier)) := B.group.finiteDimensional
+  have hLs : Function.Surjective L :=
+    LinearMap.surjective_of_injective (f := L.toLinearMap) (Function.LeftInverse.injective hKL)
   have hF (A : LieAlgebra B) : D (fundamental B p A) = (0, L A) := by
     have he : (ψ : B.total.Carrier → B.base.Carrier × B.group.Carrier) ∘ B.rightAction p =
         fun g => ((ψ p).1, (ψ p).2 * g) := funext (hact p hp)
@@ -588,10 +336,11 @@ private lemma projection_and_vertical (p : B.total.Carrier) :
     simpa only [hKL] using h''
   · intro v hv
     have hv' : (D v).1 = 0 := (hπ v).symm.trans hv
-    refine ⟨K (D v).2, ?_⟩
+    obtain ⟨A, hA⟩ := hLs (D v).2
+    refine ⟨A, ?_⟩
     calc
-      fundamental B p (K (D v).2) = E (D (fundamental B p (K (D v).2))) := (hED _).symm
-      _ = v := by rw [hF, hLK, ← hv', Prod.eta, hED]
+      fundamental B p A = E (D (fundamental B p A)) := (hED _).symm
+      _ = v := by rw [hF, hA, ← hv', Prod.eta, hED]
 
 private lemma vertical_equiv (p : B.total.Carrier) :
     ∃ e : LieAlgebra B ≃L[ℝ] vertical B p, ∀ A, (e A).val = fundamental B p A := by
@@ -780,6 +529,16 @@ private lemma connectionProjection_apply (form : OneForm B) (p : B.total.Carrier
     (v : TangentSpace Iₚ p) :
     connectionProjection B form p v = v - fundamental B p (form p v) := rfl
 
+/-- In the tangent trivialization at `p`, the coordinate expression of a smooth Lie-algebra-valued
+one-form `form` is smooth at `p`. -/
+private lemma form_coordinates_smooth (form : OneForm B) (p : B.total.Carrier) :
+    ContMDiffAt Iₚ 𝓘(ℝ, B.total.Model →L[ℝ] LieAlgebra B) ∞
+      (fun q => (form q).comp
+        ((trivializationAt B.total.Model (TangentSpace Iₚ) p).symmL ℝ q)) p := by
+  simpa only [inCoordinates, Trivial.fiberBundle_trivializationAt',
+    Trivial.continuousLinearMapAt_trivialization, id_comp] using
+    ((contMDiffAt_hom_bundle _).mp (form.contMDiff p)).2
+
 private lemma smoothConnectionProjection (form : OneForm B) :
     ContMDiff Iₚ ((Iₚ).prod 𝓘(ℝ, B.total.Model →L[ℝ] B.total.Model)) ∞
       (fun p : B.total.Carrier =>
@@ -791,11 +550,7 @@ private lemma smoothConnectionProjection (form : OneForm B) :
   refine ⟨contMDiffAt_id, ?_⟩
   let e := trivializationAt B.total.Model (TangentSpace Iₚ) p
   let eg := trivializationAt B.group.Model (TangentSpace I₉) (1 : B.group.Carrier)
-  have hw := (contMDiffAt_hom_bundle _).mp (form.contMDiff p)
-  have hW : ContMDiffAt Iₚ 𝓘(ℝ, B.total.Model →L[ℝ] LieAlgebra B) ∞
-      (fun q => (form q).comp (e.symmL ℝ q)) p := by
-    simpa only [inCoordinates, Trivial.fiberBundle_trivializationAt',
-      Trivial.continuousLinearMapAt_trivialization, id_comp] using hw.2
+  have hW := form_coordinates_smooth B form p
   have hF₀ := B.action_smooth.contMDiffAt.mfderiv B.rightAction
     (fun _ => (1 : B.group.Carrier)) (x₀ := p) (m := ∞) contMDiffAt_const (by simp)
   have hF₁ : ContMDiffAt Iₚ 𝓘(ℝ, B.group.Model →L[ℝ] B.total.Model) ∞
@@ -820,6 +575,7 @@ private lemma smoothConnectionProjection (form : OneForm B) :
   change (e.continuousLinearMapAt ℝ q) (connectionProjection B form q (e.symmL ℝ q v)) = _
   simp only [sub_apply, comp_apply, id_apply, connectionProjection_apply, map_sub,
     e.continuousLinearMapAt_symmL hq]
+  rfl
 
 private lemma connection_horizontal (form : OneForm B) (hf : IsConnection B form) :
     IsHorizontal B (fun p => (form p).ker) := by
@@ -882,11 +638,7 @@ private lemma local_gauge_form (form : OneForm B) (U : TopologicalSpace.Opens B.
   refine ⟨contMDiffAt_id, ?_⟩
   let e := trivializationAt B.total.Model (TangentSpace Iₚ) (s x)
   let eU := trivializationAt B.base.Model (TangentSpace Iₘ) x
-  have hw := (contMDiffAt_hom_bundle _).mp (form.contMDiff (s x))
-  have hW : ContMDiffAt Iₚ 𝓘(ℝ, B.total.Model →L[ℝ] LieAlgebra B) ∞
-      (fun q => (form q).comp (e.symmL ℝ q)) (s x) := by
-    simpa only [inCoordinates, Trivial.fiberBundle_trivializationAt',
-      Trivial.continuousLinearMapAt_trivialization, id_comp] using hw.2
+  have hW := form_coordinates_smooth B form (s x)
   have hD := s.contMDiff.contMDiffAt.mfderiv_const (m := ∞) (x₀ := x) (by simp)
   have hh := (hW.comp x s.contMDiff.contMDiffAt).clm_comp hD
   apply hh.congr_of_eventuallyEq
@@ -909,11 +661,7 @@ private def composeWithVerticalProjection (form : OneForm B) (Q : TangentEndomor
   rw [contMDiffAt_hom_bundle]
   refine ⟨contMDiffAt_id, ?_⟩
   let e := trivializationAt B.total.Model (TangentSpace Iₚ) p
-  have hw := (contMDiffAt_hom_bundle _).mp (form.contMDiff p)
-  have hW : ContMDiffAt Iₚ 𝓘(ℝ, B.total.Model →L[ℝ] LieAlgebra B) ∞
-      (fun q => (form q).comp (e.symmL ℝ q)) p := by
-    simpa only [inCoordinates, Trivial.fiberBundle_trivializationAt',
-      Trivial.continuousLinearMapAt_trivialization, id_comp] using hw.2
+  have hW := form_coordinates_smooth B form p
   have hQ := ((contMDiffAt_hom_bundle _).mp (Q.contMDiff p)).2
   have h := hW.clm_comp ((contMDiffAt_const (c := ContinuousLinearMap.id ℝ B.total.Model)).sub hQ)
   apply h.congr_of_eventuallyEq
@@ -1041,18 +789,8 @@ private def pullbackLinear : adjointForms B →ₗ[ℝ] tensorialForms B where
         (rightDerivative B p g v)) = adjoint B g⁻¹ (a.val p (mfderiv Iₚ Iₘ B.projection p v))
       rw [projection_rightDerivative]
       exact ha p g _⟩
-  map_add' a b := by
-    apply Subtype.ext
-    apply ContMDiffSection.ext
-    intro p
-    ext v
-    rfl
-  map_smul' r a := by
-    apply Subtype.ext
-    apply ContMDiffSection.ext
-    intro p
-    ext v
-    rfl
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
 
 private lemma pullback_injective : Function.Injective (pullbackLinear B) := by
   intro a b h
@@ -1125,18 +863,12 @@ private def liftTensorialForm (refForm : OneForm B) (hRef : IsConnection B refFo
   let coords (q : B.total.Carrier) := inTangentCoordinates Iₚ Iₘ id B.projection
     (mfderiv Iₚ Iₘ B.projection) p q
   let refCoords (q : B.total.Carrier) := (refForm q).comp (eP.symmL ℝ q)
-  let aCoords (q : B.total.Carrier) := (a q).comp (eP.symmL ℝ q)
   let D (q : B.total.Carrier) := (coords q).prod (refCoords q)
   have hCoord : ContMDiffAt Iₚ 𝓘(ℝ, B.total.Model →L[ℝ] B.base.Model) ∞ coords p :=
     B.projection.contMDiff.contMDiffAt.mfderiv_const (m := ∞) (x₀ := p) (by simp)
-  have hRefCoord : ContMDiffAt Iₚ 𝓘(ℝ, B.total.Model →L[ℝ] LieAlgebra B) ∞ refCoords p := by
-    simpa only [inCoordinates, Trivial.fiberBundle_trivializationAt',
-      Trivial.continuousLinearMapAt_trivialization, id_comp] using
-      ((contMDiffAt_hom_bundle _).mp (refForm.contMDiff p)).2
-  have ha : ContMDiffAt Iₚ 𝓘(ℝ, B.total.Model →L[ℝ] LieAlgebra B) ∞ aCoords p := by
-    simpa only [inCoordinates, Trivial.fiberBundle_trivializationAt',
-      Trivial.continuousLinearMapAt_trivialization, id_comp] using
-      ((contMDiffAt_hom_bundle _).mp (a.contMDiff p)).2
+  have hRefCoord : ContMDiffAt Iₚ 𝓘(ℝ, B.total.Model →L[ℝ] LieAlgebra B) ∞ refCoords p :=
+    form_coordinates_smooth B refForm p
+  have ha := form_coordinates_smooth B a p
   have hD : ContMDiffAt Iₚ
       𝓘(ℝ, B.total.Model →L[ℝ] (B.base.Model × LieAlgebra B)) ∞ D p := by
     exact (hCoord.clm_prodMap hRefCoord).clm_comp (contMDiffAt_const
@@ -1526,157 +1258,120 @@ private lemma coordinateField_contDiffOn :
   have hsnd := contDiff_snd.contMDiff.comp_contMDiffOn hcomp
   exact (contMDiffOn_iff_contDiffOn.mp hsnd).congr (fun _ _ => rfl)
 
-private lemma coordinateField_zero (x : B.group.Model) : coordinateField B (x, 0) = 0 := by
-  have h (g : B.group.Carrier) : mulInvariantVectorField (0 : LieAlgebra B) g = 0 :=
-    (mfderiv I₉ I₉ (g * ·) 1).map_zero
-  change tangentCoordChange I₉ _ 1 _ (mulInvariantVectorField (0 : LieAlgebra B) _) = 0
-  rw [h, map_zero]
-
-private lemma lieExponential_eventually_smooth (m : ℕ) :
-    ∀ᶠ a in 𝓝 (0 : LieAlgebra B),
-      ContMDiffAt 𝓘(ℝ, LieAlgebra B) I₉ m (lieExponential B) a := by
+/-- Near zero the exponential is smooth after a rescaling: for some nonzero real `s`, the map
+`a ↦ lieExponential B (s • a)` is smooth on an open neighborhood of `0`. The local flow in the
+chart at the identity is built as in the proof in `MathlibExt.Analysis.Control.RashevskiiChow`. -/
+private lemma lieExponential_smul_smooth_near_zero :
+    ∃ s : ℝ, s ≠ 0 ∧ ∃ U : Set (LieAlgebra B), IsOpen U ∧ 0 ∈ U ∧
+      ContMDiffOn 𝓘(ℝ, LieAlgebra B) I₉ ∞ (fun a => lieExponential B (s • a)) U := by
   have : FiniteDimensional ℝ (LieAlgebra B) := B.group.finiteDimensional
-  have : ProperSpace (LieAlgebra B) := FiniteDimensional.proper_real _
-  have : ProperSpace B.group.Model := FiniteDimensional.proper_real _
+  have : CompleteSpace (B.group.Model × LieAlgebra B) := FiniteDimensional.completeSpace ℝ _
   set φ := extChartAt I₉ (1 : B.group.Carrier)
-  set c₀ := φ 1
+  set z₀ : B.group.Model × LieAlgebra B := (φ 1, 0)
+  let V (z : B.group.Model × LieAlgebra B) : B.group.Model × LieAlgebra B :=
+    (coordinateField B z, 0)
+  let T : Set (B.group.Model × LieAlgebra B) := φ.target ×ˢ univ
   have hopen : IsOpen φ.target := isOpen_extChartAt_target 1
-  have hc₀ : c₀ ∈ φ.target := mem_extChartAt_target 1
-  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hopen c₀ hc₀
-  let χ : ContDiffBump c₀ := ⟨r / 4, r / 2, by positivity, by linarith⟩
-  let fhat : B.group.Model × LieAlgebra B → B.group.Model := fun z =>
-    χ (c₀ + z.1) • coordinateField B (c₀ + z.1, z.2)
-  have hshift : ContDiff ℝ ∞ (fun z : B.group.Model × LieAlgebra B => (c₀ + z.1, z.2)) :=
-    (contDiff_const.add contDiff_fst).prodMk contDiff_snd
-  have hfhat : ContDiff ℝ ∞ fhat := by
-    rw [contDiff_iff_contDiffAt]
-    intro z
-    by_cases hz : c₀ + z.1 ∈ φ.target
-    · have hcf : ContDiffAt ℝ ∞ (coordinateField B) (c₀ + z.1, z.2) :=
-        (coordinateField_contDiffOn B).contDiffAt
-          (prod_mem_nhds (hopen.mem_nhds hz) Filter.univ_mem)
-      exact (χ.contDiff.contDiffAt.comp z (contDiffAt_const.add contDiffAt_fst)).smul
-        (ContDiffAt.comp (g := coordinateField B) z hcf hshift.contDiffAt)
-    · have hz' : c₀ + z.1 ∉ Metric.closedBall c₀ (r / 2) := fun h =>
-        hz (hball (lt_of_le_of_lt (Metric.mem_closedBall.mp h) (by linarith)))
-      have hopen' : IsOpen {w : B.group.Model × LieAlgebra B |
-          c₀ + w.1 ∉ Metric.closedBall c₀ (r / 2)} :=
-        (Metric.isClosed_closedBall.preimage (continuous_const.add continuous_fst)).isOpen_compl
-      have hev : fhat =ᶠ[𝓝 z] fun _ => 0 := by
-        filter_upwards [hopen'.mem_nhds hz'] with w hw
-        have h0 : χ (c₀ + w.1) = 0 :=
-          image_eq_zero_of_notMem_tsupport (by rwa [χ.tsupport_eq])
-        simp [fhat, h0]
-      exact contDiffAt_const.congr_of_eventuallyEq hev
-  have hzero : ∀ x, fhat (x, 0) = 0 := fun x => by
-    simp only [fhat, coordinateField_zero, smul_zero]
-  obtain ⟨y, hsmall, hsol, hsmooth⟩ := ode_parameter_smooth fhat hfhat hzero
-  have hgood : ∀ᶠ a in 𝓝 (0 : LieAlgebra B),
-      lieExponential B a = φ.symm (c₀ + y a 1) ∧ c₀ + y a 1 ∈ φ.target := by
-    filter_upwards [hsmall (r / 4) (by positivity), hsol] with a ha hs
-    obtain ⟨hy0, hder⟩ := hs
-    have hin (t : ℝ) (ht : t ∈ Set.Icc (-2 : ℝ) 2) :
-        c₀ + y a t ∈ Metric.closedBall c₀ (r / 4) := by
-      rw [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left]
-      exact (ha t ht).le
-    have htarget (t : ℝ) (ht : t ∈ Set.Icc (-2 : ℝ) 2) : c₀ + y a t ∈ φ.target :=
-      hball (lt_of_le_of_lt (Metric.mem_closedBall.mp (hin t ht)) (by linarith))
-    let z : ℝ → B.group.Model := fun t => c₀ + y a t
-    have hcurve : IsMIntegralCurveOn (fun t => φ.symm (z t)) (mulInvariantVectorField a)
-        (Set.Ioo (-2) 2) := by
-      intro t ht
-      have htI : t ∈ Set.Icc (-2 : ℝ) 2 := Set.Ioo_subset_Icc_self ht
-      have hzt : z t ∈ φ.target := htarget t htI
-      let xₜ := φ.symm (z t)
-      have h : HasDerivAt z (tangentCoordChange I₉ xₜ 1 xₜ (mulInvariantVectorField a xₜ)) t := by
-        have hd := (hder t htI).const_add c₀
-        have hχ : χ (c₀ + y a t) = 1 := χ.one_of_mem_closedBall (hin t htI)
-        have hv : fhat (y a t, a) = coordinateField B (z t, a) := by
-          simp only [fhat, hχ, one_smul, z]
-        rw [hv] at hd
-        exact hd
-      have hft1 : xₜ ∈ φ.source := φ.map_target hzt
-      have hft2 := mem_extChartAt_source (I := I₉) xₜ
-      apply HasMFDerivAt.hasMFDerivWithinAt
-      refine ⟨(continuousAt_extChartAt_symm'' hzt).comp h.continuousAt,
-        HasDerivWithinAt.hasFDerivWithinAt ?_⟩
-      simp only [mfld_simps, hasDerivWithinAt_univ]
-      change HasDerivAt ((extChartAt I₉ xₜ ∘ φ.symm) ∘ z) (mulInvariantVectorField a xₜ) t
-      rw [← tangentCoordChange_self (I := I₉) (x := xₜ) (z := xₜ)
-          (v := mulInvariantVectorField a xₜ) hft2,
-        ← tangentCoordChange_comp (x := (1 : B.group.Carrier)) ⟨⟨hft2, hft1⟩, hft2⟩]
-      apply HasFDerivAt.comp_hasDerivAt _ _ h
-      apply HasFDerivWithinAt.hasFDerivAt (s := Set.range I₉) _ <|
-        mem_nhds_iff.mpr ⟨φ.target, extChartAt_target_subset_range _, hopen, hzt⟩
-      rw [← φ.right_inv hzt]
-      exact hasFDerivWithinAt_tangentCoordChange ⟨hft1, hft2⟩
-    have hexp : IsMIntegralCurveOn (fun t : ℝ => lieExponential B (t • a))
-        (mulInvariantVectorField a) (Set.Ioo (-2) 2) := by
-      rw [lieExponential_curve B a]
-      exact ((invariantField_integralCurve B a).choose_spec.2).isMIntegralCurveOn _
-    have h0 : (fun t : ℝ => lieExponential B (t • a)) 0 = (fun t => φ.symm (z t)) 0 := by
-      simp only [zero_smul, lieExponential_zero, z, hy0, add_zero, c₀]
-      exact (φ.left_inv (mem_extChartAt_source 1)).symm
-    have heq := isMIntegralCurveOn_Ioo_eqOn_of_contMDiff_boundaryless
-      (⟨by norm_num, by norm_num⟩ : (0 : ℝ) ∈ Set.Ioo (-2) 2)
-      (invariantField_contMDiff B a) hexp hcurve h0
-    have h1 := heq (⟨by norm_num, by norm_num⟩ : (1 : ℝ) ∈ Set.Ioo (-2) 2)
-    simp only [one_smul] at h1
-    exact ⟨h1, htarget 1 ⟨by norm_num, by norm_num⟩⟩
-  filter_upwards [hgood.eventually_nhds, hsmooth m] with a ha hcd
-  have hEq : lieExponential B =ᶠ[𝓝 a] fun b => φ.symm (c₀ + y b 1) := ha.mono fun _ hb => hb.1
-  have hmem : c₀ + y a 1 ∈ φ.target := ha.self_of_nhds.2
-  have hsymm : ContMDiffAt 𝓘(ℝ, B.group.Model) I₉ m φ.symm (c₀ + y a 1) :=
-    contMDiffAt_infty.1 ((contMDiffOn_extChartAt_symm 1).contMDiffAt (hopen.mem_nhds hmem)) m
-  exact (hsymm.comp a (contDiffAt_const.add hcd).contMDiffAt).congr_of_eventuallyEq hEq
+  have hT : IsOpen T := hopen.prod isOpen_univ
+  have hz₀ : z₀ ∈ T := ⟨mem_extChartAt_target 1, mem_univ _⟩
+  have hV : ContDiffOn ℝ ∞ V T := (coordinateField_contDiffOn B).prodMk contDiffOn_const
+  obtain ⟨ε, hε, _, r, _, _, hr, hpl⟩ := IsPicardLindelof.of_contDiffAt_one
+    ((hV.contDiffAt (hT.mem_nhds hz₀)).of_le (by simp))
+  obtain ⟨α, hα, hc⟩ := (hpl 0).exists_forall_mem_closedBall_eq_hasDerivWithinAt_continuousOn
+  have hD : Metric.closedBall z₀ (r : ℝ) ×ˢ Icc (0 - ε) (0 + ε) ∈ 𝓝 (z₀, (0 : ℝ)) :=
+    prod_mem_nhds (Metric.closedBall_mem_nhds _ hr) (Icc_mem_nhds (by linarith) (by linarith))
+  have hpre : α ⁻¹' T ∈ 𝓝 (z₀, (0 : ℝ)) := (hc.continuousAt hD).preimage_mem_nhds
+    (hT.mem_nhds (by rwa [(hα z₀ (Metric.mem_closedBall_self r.2)).1]))
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp (Filter.inter_mem hD hpre)
+  rw [← ball_prod_same, Real.ball_eq_Ioo, zero_sub, zero_add] at hball
+  let θ (q : ℝ × B.group.Model × LieAlgebra B) := α q.swap
+  have h0 : (0 : ℝ) ∈ Ioo (-δ) δ := ⟨neg_lt_zero.mpr hδ, hδ⟩
+  have hθ₀ : ∀ z ∈ Metric.ball z₀ δ, θ (0, z) = z :=
+    fun z hz => (hα z (hball (mk_mem_prod hz h0)).1.1).1
+  have hθ : ∀ z ∈ Metric.ball z₀ δ,
+      IsIntegralCurveOn (fun t => θ (t, z)) (fun _ => V) (Ioo (-δ) δ) := fun z hz t ht =>
+    ((hα z (hball (mk_mem_prod hz h0)).1.1).2 t (hball (mk_mem_prod hz ht)).1.2).mono
+      fun _ hu => (hball (mk_mem_prod hz hu)).1.2
+  have hmaps : MapsTo θ (Ioo (-δ) δ ×ˢ Metric.ball z₀ δ) T :=
+    fun q hq => (hball (mk_mem_prod hq.2 hq.1)).2
+  have hsmooth : ContDiffOn ℝ ∞ θ (Ioo (-δ) δ ×ˢ Metric.ball z₀ δ) :=
+    ODE.contDiffOn_solutions le_top hT Metric.isOpen_ball isOpen_Ioo ordConnected_Ioo hV hmaps
+      hθ₀ hθ h0
+  have hs : δ / 2 ∈ Ioo (-δ) δ := ⟨by linarith, by linarith⟩
+  have hin (a : LieAlgebra B) (ha : a ∈ Metric.ball 0 δ) : (φ 1, a) ∈ Metric.ball z₀ δ := by
+    rw [← ball_prod_same]
+    exact ⟨Metric.mem_ball_self hδ, ha⟩
+  refine ⟨δ / 2, by positivity, Metric.ball 0 δ, Metric.isOpen_ball, Metric.mem_ball_self hδ, ?_⟩
+  refine ((contMDiffOn_extChartAt_symm 1).comp (contDiff_fst.comp_contDiffOn (hsmooth.comp
+    (contDiffOn_const.prodMk (contDiffOn_const.prodMk contDiffOn_id))
+      fun a ha => ⟨hs, hin a ha⟩)).contMDiffOn
+    fun a ha => (hmaps ⟨hs, hin a ha⟩).1).congr fun a ha => ?_
+  let y (t : ℝ) := θ (t, (φ 1, a))
+  let z (t : ℝ) := (y t).1
+  have hy (t : ℝ) (ht : t ∈ Ioo (-δ) δ) : HasDerivAt y (V (y t)) t :=
+    (hθ _ (hin a ha) t ht).hasDerivAt (isOpen_Ioo.mem_nhds ht)
+  have hd₂ (t : ℝ) (ht : t ∈ Ioo (-δ) δ) : HasDerivAt (fun u => (y u).2) 0 t := (hy t ht).snd
+  have hy₂ (t : ℝ) (ht : t ∈ Ioo (-δ) δ) : (y t).2 = a :=
+    (isOpen_Ioo.is_const_of_deriv_eq_zero isPreconnected_Ioo
+      (fun u hu => (hd₂ u hu).differentiableAt.differentiableWithinAt)
+      (fun u hu => (hd₂ u hu).deriv) ht h0).trans (congrArg Prod.snd (hθ₀ _ (hin a ha)))
+  have hcurve : IsMIntegralCurveOn (fun t => φ.symm (z t)) (mulInvariantVectorField a)
+      (Ioo (-δ) δ) := by
+    intro t ht
+    have hzt : z t ∈ φ.target := (hmaps (mk_mem_prod ht (hin a ha))).1
+    let xₜ := φ.symm (z t)
+    have h : HasDerivAt z (tangentCoordChange I₉ xₜ 1 xₜ (mulInvariantVectorField a xₜ)) t := by
+      have hd : HasDerivAt z (coordinateField B (y t)) t := (hy t ht).fst
+      rwa [← Prod.mk.eta (p := y t), hy₂ t ht] at hd
+    have hft1 : xₜ ∈ φ.source := φ.map_target hzt
+    have hft2 := mem_extChartAt_source (I := I₉) xₜ
+    apply HasMFDerivAt.hasMFDerivWithinAt
+    refine ⟨(continuousAt_extChartAt_symm'' hzt).comp h.continuousAt,
+      HasDerivWithinAt.hasFDerivWithinAt ?_⟩
+    simp only [mfld_simps, hasDerivWithinAt_univ]
+    change HasDerivAt ((extChartAt I₉ xₜ ∘ φ.symm) ∘ z) (mulInvariantVectorField a xₜ) t
+    rw [← tangentCoordChange_self (I := I₉) (x := xₜ) (z := xₜ)
+        (v := mulInvariantVectorField a xₜ) hft2,
+      ← tangentCoordChange_comp (x := (1 : B.group.Carrier)) ⟨⟨hft2, hft1⟩, hft2⟩]
+    apply HasFDerivAt.comp_hasDerivAt _ _ h
+    apply HasFDerivWithinAt.hasFDerivAt (s := Set.range I₉) _ <|
+      mem_nhds_iff.mpr ⟨φ.target, extChartAt_target_subset_range _, hopen, hzt⟩
+    rw [← φ.right_inv hzt]
+    exact hasFDerivWithinAt_tangentCoordChange ⟨hft1, hft2⟩
+  have hexp : IsMIntegralCurveOn (fun t : ℝ => lieExponential B (t • a))
+      (mulInvariantVectorField a) (Ioo (-δ) δ) := by
+    rw [lieExponential_curve B a]
+    exact ((invariantField_integralCurve B a).choose_spec.2).isMIntegralCurveOn _
+  refine isMIntegralCurveOn_Ioo_eqOn_of_contMDiff_boundaryless h0 (invariantField_contMDiff B a)
+    hexp hcurve ?_ hs
+  have hz : z 0 = φ 1 := congrArg Prod.fst (hθ₀ _ (hin a ha))
+  simp only [zero_smul, lieExponential_zero, hz]
+  exact (φ.left_inv (mem_extChartAt_source 1)).symm
 
-private lemma lieExponential_smooth_of_near_zero (m : ℕ)
-    {U : Set (LieAlgebra B)} (hU : IsOpen U) (hZero : 0 ∈ U)
-    (hExp : ContMDiffOn 𝓘(ℝ, LieAlgebra B) I₉ m (lieExponential B) U) :
-    ContMDiff 𝓘(ℝ, LieAlgebra B) I₉ m (lieExponential B) := by
-  have : LieGroup I₉ (m : ℕ∞ω) B.group.Carrier :=
-    LieGroup.of_le (n := ∞) (by exact_mod_cast (le_top : (m : ℕ∞) ≤ ⊤))
+/-- The exponential map `lieExponential B` of the structure group of the principal bundle `B` is
+smooth on the whole Lie algebra. -/
+private lemma lieExponential_smooth :
+    ContMDiff 𝓘(ℝ, LieAlgebra B) I₉ ∞ (lieExponential B) := by
+  obtain ⟨s, hs, U, hU, hZero, hExp⟩ := lieExponential_smul_smooth_near_zero B
   have hPow (A : LieAlgebra B) (n : ℕ) : lieExponential B ((n : ℝ) • A) =
       lieExponential B A ^ n := by
     induction n with
     | zero => rw [Nat.cast_zero, zero_smul, lieExponential_zero, pow_zero]
     | succ n ih => rw [Nat.cast_succ, lieExponential_add, one_smul, ih, pow_succ]
   intro A
-  obtain ⟨r, hr, hBall⟩ := Metric.mem_nhds_iff.mp (hU.mem_nhds hZero)
-  obtain ⟨n, hn⟩ := exists_nat_gt (max 1 (‖A‖ / r))
-  have hnPos : (0 : ℝ) < n := zero_lt_one.trans_le ((le_max_left _ _).trans hn.le)
-  have hSmall : (n : ℝ)⁻¹ • A ∈ U := by
-    apply hBall
-    rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_eq_abs,
-      abs_of_pos (inv_pos.mpr hnPos), inv_mul_eq_div, div_lt_iff₀ hnPos]
-    have h := (div_lt_iff₀ hr).mp ((le_max_right _ _).trans_lt hn)
-    simpa only [mul_comm] using h
-  have hScale : ContMDiffAt 𝓘(ℝ, LieAlgebra B) 𝓘(ℝ, LieAlgebra B) m
-      (fun C : LieAlgebra B => (n : ℝ)⁻¹ • C) A := by
-    have hConst : ContMDiffAt 𝓘(ℝ, LieAlgebra B) 𝓘(ℝ) m
-        (fun _ : LieAlgebra B => (n : ℝ)⁻¹) A := contMDiffAt_const
-    exact hConst.smul contMDiffAt_id
-  have hScaled : ContMDiffAt 𝓘(ℝ, LieAlgebra B) I₉ m
-      (fun C : LieAlgebra B => lieExponential B ((n : ℝ)⁻¹ • C)) A :=
-    (hExp.contMDiffAt (hU.mem_nhds hSmall)).comp A hScale
-  have hs (k : ℕ) : ContMDiffAt 𝓘(ℝ, LieAlgebra B) I₉ m
-      (fun C : LieAlgebra B => lieExponential B ((n : ℝ)⁻¹ • C) ^ k) A := by
-    induction k with
-    | zero => simpa only [pow_zero] using
-        (contMDiffAt_const (c := (1 : B.group.Carrier)) :
-          ContMDiffAt 𝓘(ℝ, LieAlgebra B) I₉ m (fun _ => (1 : B.group.Carrier)) A)
-    | succ k ih =>
-      let f (C : LieAlgebra B) := lieExponential B ((n : ℝ)⁻¹ • C)
-      have he : (fun C => f C ^ (k + 1)) = (fun C => f C ^ k) * f :=
-        funext fun C => pow_succ (f C) k
-      change ContMDiffAt 𝓘(ℝ, LieAlgebra B) I₉ m (fun C => f C ^ (k + 1)) A
-      rw [he]
-      exact ih.mul hScaled
-  have he : (fun C : LieAlgebra B => lieExponential B ((n : ℝ)⁻¹ • C) ^ n) =
+  have hLim : Filter.Tendsto (fun n : ℕ => (n : ℝ)⁻¹ • s⁻¹ • A) Filter.atTop (𝓝 0) := by
+    simpa using (tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℝ)).smul_const (s⁻¹ • A)
+  obtain ⟨n, hSmall, hn⟩ :=
+    ((hLim.eventually (hU.mem_nhds hZero)).and (Filter.eventually_ne_atTop 0)).exists
+  have hScale : ContMDiff 𝓘(ℝ, LieAlgebra B) 𝓘(ℝ, LieAlgebra B) ∞
+      (fun C : LieAlgebra B => (n : ℝ)⁻¹ • s⁻¹ • C) :=
+    ((contDiff_id.const_smul _).const_smul _).contMDiff
+  have he : (fun C : LieAlgebra B => lieExponential B (s • (n : ℝ)⁻¹ • s⁻¹ • C) ^ n) =
       lieExponential B := by
     funext C
-    rw [← hPow, smul_smul, mul_inv_cancel₀ hnPos.ne', one_smul]
-  exact he ▸ hs n
+    rw [← hPow, smul_comm s, smul_inv_smul₀ hs, smul_inv_smul₀ (Nat.cast_ne_zero.mpr hn)]
+  exact he ▸ (contMDiff_pow n).contMDiffAt.comp A
+    ((hExp.contMDiffAt (hU.mem_nhds hSmall)).comp A hScale.contMDiffAt)
 
 end Helpers
 
@@ -1754,14 +1449,9 @@ public theorem principal_ehresmann_connections (B : PrincipalBundle) :
       ⟨pullback_injective B, pullback_surjective B reference hReference⟩,
     fun _ _ _ => rfl⟩
   case exponential =>
-    have he : ContMDiff 𝓘(ℝ, LieAlgebra B) 𝓘(ℝ, B.group.Model) ∞ (lieExponential B) :=
-      contMDiff_infty.2 fun m => by
-        obtain ⟨U, hU, hUopen, h0⟩ := eventually_nhds_iff.mp (lieExponential_eventually_smooth B m)
-        exact lieExponential_smooth_of_near_zero B m hUopen h0
-          (fun a ha => (hU a ha).contMDiffWithinAt)
-    exact ⟨lieExponential B, he, lieExponential_zero B, lieExponential_add B,
+    exact ⟨lieExponential B, lieExponential_smooth B, lieExponential_zero B, lieExponential_add B,
       lieExponential_derivative B,
-      orbit_exp_derivative B (lieExponential B) he (lieExponential_zero B)
+      orbit_exp_derivative B (lieExponential B) (lieExponential_smooth B) (lieExponential_zero B)
         (lieExponential_derivative B)⟩
 
 end WantedExt.Physics.PrincipalEhresmann

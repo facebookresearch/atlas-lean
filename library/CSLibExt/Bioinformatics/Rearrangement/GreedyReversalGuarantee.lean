@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Rearrangement.SortingByReversals
+import Mathlib.Data.Finset.Max
+import Mathlib.Data.Finset.Prod
 
 /-!
 # The greedy breakpoint algorithm for unsigned sorting by reversals
@@ -127,20 +129,8 @@ private theorem mem_body {n : ℕ} {p : List ℤ} (h : UValid n p) (x : ℤ) :
       exact List.mem_range'.mpr ⟨x.toNat - 1, by omega, by omega⟩
     simpa [List.Icc] using hmem
 
-private theorem body_nodup {n : ℕ} {p : List ℤ} (h : UValid n p) : p.Nodup := by
-  apply h.nodup_iff.mpr
-  clear h
-  induction n with
-  | zero => simp [List.Icc]
-  | succ n ih =>
-    rw [target_succ, List.nodup_append]
-    refine ⟨ih, by simp, ?_⟩
-    intro x hx y hy
-    have hv : UValid n ((List.Icc 1 n).map Int.ofNat) := List.Perm.refl _
-    have hx' := (mem_body hv x).mp hx
-    have hy' : y = Int.ofNat (n + 1) := List.mem_singleton.mp hy
-    simp only [Int.ofNat_eq_natCast] at hy'
-    omega
+private theorem body_nodup {n : ℕ} {p : List ℤ} (h : UValid n p) : p.Nodup :=
+  h.nodup_iff.mpr ((Icc_nodup n).map (@Int.ofNat.inj))
 
 private theorem mem_frame {n : ℕ} {p : List ℤ} (h : UValid n p) (x : ℤ) :
     x ∈ framed n p ↔ 0 ≤ x ∧ x ≤ (n : ℤ) + 1 := by
@@ -336,8 +326,21 @@ private theorem value_rev_inside {n : ℕ} {p : List ℤ} (h : UValid n p) {i j 
     value n (revBlock p i j) k = value n p (i + j + 2 - k) := by
   rw [value_rev h hr, ite_eq_left ⟨h₁, h₂⟩]
 
+-- In a reversal of an unsigned permutation, each seam keeps its outer value and takes the inner
+-- value of the other seam.
+private theorem value_seams {n : ℕ} {p : List ℤ} (h : UValid n p) {i j : ℕ}
+    (hr : i < j ∧ j < n) :
+    value n (revBlock p i j) i = value n p i ∧
+      value n (revBlock p i j) (i + 1) = value n p (j + 1) ∧
+      value n (revBlock p i j) (j + 1) = value n p (i + 1) ∧
+      value n (revBlock p i j) (j + 1 + 1) = value n p (j + 1 + 1) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [value_rev h hr] <;> congr 1 <;> split <;> omega
+
 private def gapAt (n : ℕ) (p : List ℤ) (i : ℕ) : ℕ :=
   isGap (value n p i) (value n p (i + 1))
+
+private theorem gap_bound (n : ℕ) (p : List ℤ) (i : ℕ) : gapAt n p i ≤ 1 :=
+  isGap_le_one _ _
 
 private theorem getD_last (l : List ℤ) (hne : l ≠ []) :
     l.getD (l.length - 1) 0 = l.getLast hne := by
@@ -387,20 +390,12 @@ private theorem removal_seams {n : ℕ} {p : List ℤ} (h : UValid n p) {i j : �
   have e4 : value n p (j + 2) = c.head hc0 := by
     unfold value
     rw [ep, getD_append_right (a := a ++ b) (by omega), hab, Nat.sub_self, getD_head c hc0]
-  have f1 : value n q i = value n p i := value_rev_before h hr (Nat.le_refl _)
-  have f2 : value n q (i + 1) = value n p (j + 1) := by
-    change value n (revBlock p i j) (i + 1) = _
-    rw [value_rev_inside h hr (by omega) (by omega), show i + j + 2 - (i + 1) = j + 1 by omega]
-  have f3 : value n q (j + 1) = value n p (i + 1) := by
-    change value n (revBlock p i j) (j + 1) = _
-    rw [value_rev_inside h hr (by omega) (by omega), show i + j + 2 - (j + 1) = i + 1 by omega]
-  have f4 : value n q (j + 2) = value n p (j + 2) := value_rev_after h hr (by omega)
+  obtain ⟨f1, f2, f3, f4⟩ := value_seams h hr
   have hp := gapCount_concat_eq a b c ha0 hb0 hc0
   have hq := gapCount_concat_eq a b.reverse c ha0 hbr hc0
   rw [gapCount_reverse, List.head_reverse hbr, List.getLast_reverse hbr] at hq
   change (gapCount (framed n p) : ℤ) - gapCount (framed n q) = _
   rw [ep, eq', hp, hq]
-  change _ = (gapAt n p i : ℤ) + gapAt n p (j + 1) - gapAt n q i - gapAt n q (j + 1)
   simp only [gapAt, f1, f2, f3, f4, e1, e2, e3, e4]
   omega
 
@@ -464,8 +459,7 @@ private theorem neutral_makes_decreasing {n : ℕ} {p : List ℤ} (h : UValid n 
   rw [hzero, g₁, g₂] at hs
   have hq : gapAt n (revBlock p i j) i = 0 := by omega
   have newL := gap_zero_ascending (valid_reverse h hr) has (i := i) (by omega) hq
-  rw [value_rev_inside h hr (by omega) (by omega), value_rev_before h hr (Nat.le_refl _),
-    show i + j + 2 - (i + 1) = j + 1 by omega] at newL
+  rw [(value_seams h hr).1, (value_seams h hr).2.1] at newL
   have he := value_inj h (i := i + 1) (j := j + 1) (by omega) (by omega) (oldL.trans newL.symm)
   omega
 
@@ -539,33 +533,27 @@ private theorem desc_backward_bad {n : ℕ} {p : List ℤ} (h : UValid n p) {t :
   have e := value_inj h (i := t - 1) (j := t + 1) (by omega) (by omega) (by omega)
   omega
 
+private theorem bad_positions {n : ℕ} {p : List ℤ} (h : UValid n p) (hb : ∃ t, bad n p t) :
+    ∃ s : Finset ℕ, s.Nonempty ∧ ∀ t, t ∈ s ↔ bad n p t := by
+  classical
+  let s := (Finset.range (p.length + 1)).filter (bad n p)
+  have mem (t : ℕ) : t ∈ s ↔ bad n p t := by
+    rw [Finset.mem_filter, Finset.mem_range, length_of_valid h, Nat.lt_succ_iff]
+    exact and_iff_right_of_imp fun ht => ht.2.1
+  obtain ⟨t, ht⟩ := hb
+  exact ⟨s, ⟨t, (mem t).mpr ht⟩, mem⟩
+
 private theorem bad_min {n : ℕ} {p : List ℤ} (h : UValid n p)
     (hb : ∃ t, bad n p t) :
     ∃ t, bad n p t ∧ ∀ s, bad n p s → value n p t ≤ value n p s := by
-  classical
-  have hex : ∃ m : ℕ, ∃ t, bad n p t ∧ (value n p t).toNat = m := by
-    obtain ⟨t, ht⟩ := hb
-    exact ⟨_, t, ht, rfl⟩
-  obtain ⟨t, ht, he⟩ := Nat.find_spec hex
-  refine ⟨t, ht, fun s hs => ?_⟩
-  have key := Nat.find_min' hex ⟨s, hs, rfl⟩
-  have vt := (value_interior h ht.1 ht.2.1).1
-  have vs := (value_interior h hs.1 hs.2.1).1
-  omega
+  obtain ⟨s, hs, mem⟩ := bad_positions h hb
+  simpa only [mem] using s.exists_min_image (value n p) hs
 
 private theorem bad_max {n : ℕ} {p : List ℤ} (h : UValid n p)
     (hb : ∃ t, bad n p t) :
     ∃ t, bad n p t ∧ ∀ s, bad n p s → value n p s ≤ value n p t := by
-  classical
-  have hex : ∃ m : ℕ, ∃ t, bad n p t ∧ n - (value n p t).toNat = m := by
-    obtain ⟨t, ht⟩ := hb
-    exact ⟨_, t, ht, rfl⟩
-  obtain ⟨t, ht, he⟩ := Nat.find_spec hex
-  refine ⟨t, ht, fun s hs => ?_⟩
-  have key := Nat.find_min' hex ⟨s, hs, rfl⟩
-  obtain ⟨vt, vt'⟩ := value_interior h ht.1 ht.2.1
-  obtain ⟨vs, vs'⟩ := value_interior h hs.1 hs.2.1
-  omega
+  obtain ⟨s, hs, mem⟩ := bad_positions h hb
+  simpa only [mem] using s.exists_max_image (value n p) hs
 
 -- The least value in a decreasing strip and its predecessor each meet a
 -- gap on their right. The predecessor does not lie in a decreasing strip.
@@ -668,157 +656,63 @@ private def helpful (n : ℕ) (p : List ℤ) (i j : ℕ) : Prop :=
   2 ≤ removal n p (i, j) ∨
     removal n p (i, j) = 1 ∧ HasDecreasingStrip n (revBlock p i j)
 
-private theorem consecutive_right_join {n : ℕ} {p : List ℤ} (h : UValid n p) {s t : ℕ}
-    (hs : s ≤ n) (ht : t ≤ n) (good : ¬ bad n p s)
-    (consec : value n p s + 1 = value n p t)
-    (gs : gapAt n p s = 1) (gt : gapAt n p t = 1) :
+-- Let `p` be an unsigned permutation with a gap after each of the positions `s, t ≤ n`. Suppose
+-- that `s` is not bad and `t` holds the next value after that at `s` (`d = 0`), or that `t + 1` is
+-- not bad and holds the next value after that at `s + 1` (`d = 1`). Then some reversal is helpful,
+-- or its block holds exactly the bad positions and its left seam has gap `d` afterwards.
+private theorem consecutive_join {n : ℕ} {p : List ℤ} (h : UValid n p) {s t d : ℕ}
+    (hs : s ≤ n) (ht : t ≤ n) (gs : gapAt n p s = 1) (gt : gapAt n p t = 1)
+    (join : ¬ bad n p s ∧ value n p s + 1 = value n p t ∧ d = 0 ∨
+      ¬ bad n p (t + 1) ∧ value n p (s + 1) + 1 = value n p (t + 1) ∧ d = 1) :
     ∃ i j, (i < j ∧ j < n) ∧ (helpful n p i j ∨
-      (∀ k, bad n p k ↔ i < k ∧ k ≤ j + 1) ∧ gapAt n (revBlock p i j) i = 0) := by
-  let i := min s t
-  let b := max s t
-  have order : (i = s ∧ b = t) ∨ (i = t ∧ b = s) := by
-    by_cases hh : s ≤ t
-    · exact Or.inl ⟨Nat.min_eq_left hh, Nat.max_eq_right hh⟩
-    · have hh' : t ≤ s := by omega
-      exact Or.inr ⟨Nat.min_eq_right hh', Nat.max_eq_left hh'⟩
-  have dist : i + 1 < b := by
-    have distinct : s ≠ t := by intro he; simp only [he] at consec; omega
-    have adj₁ : s + 1 ≠ t := by
-      intro he
-      exact ((gap_one _ _).mp gs).1 (by rw [he]; exact consec.symm)
-    have adj₂ : t + 1 ≠ s := by
-      intro he
-      exact ((gap_one _ _).mp gt).2 (by rw [he]; exact consec.symm)
-    rcases order with ⟨hl, hr⟩ | ⟨hl, hr⟩
-    · have hle : i ≤ b := Nat.le_trans (Nat.min_le_left s t) (Nat.le_max_left s t)
-      omega
-    · have hle : i ≤ b := Nat.le_trans (Nat.min_le_left s t) (Nat.le_max_left s t)
-      omega
-  let j := b - 1
-  have ej : j + 1 = b := by dsimp [j]; omega
-  have bn : b ≤ n := by rcases order with ⟨_, he⟩ | ⟨_, he⟩ <;> omega
-  have hr : i < j ∧ j < n := by omega
-  have g₁ : gapAt n p i = 1 := by rcases order with ⟨he, _⟩ | ⟨he, _⟩ <;> rwa [he]
-  have g₂ : gapAt n p (j + 1) = 1 := by
-    rw [ej]
-    rcases order with ⟨_, he⟩ | ⟨_, he⟩ <;> rwa [he]
-  have leftFixed : value n (revBlock p i j) i = value n p i :=
-    value_rev_before h hr (Nat.le_refl _)
-  have leftSwap : value n (revBlock p i j) (i + 1) = value n p b := by
-    rw [value_rev_inside h hr (by omega) (by omega), show i + j + 2 - (i + 1) = b by omega]
-  have joined : gapAt n (revBlock p i j) i = 0 := by
-    unfold gapAt
-    rw [leftFixed, leftSwap]
-    apply (gap_zero _ _).mpr
-    rcases order with ⟨he, he'⟩ | ⟨he, he'⟩
-    · rw [he, he']; exact Or.inl consec.symm
-    · rw [he, he']; exact Or.inr consec.symm
+      (∀ k, bad n p k ↔ i < k ∧ k ≤ j + 1) ∧ gapAt n (revBlock p i j) i = d) := by
+  have gs' := (gap_one _ _).mp gs
+  have gt' := (gap_one _ _).mp gt
+  have sep : s ≠ t ∧ s + 1 ≠ t ∧ t + 1 ≠ s := by
+    refine ⟨?_, ?_, ?_⟩ <;> rintro rfl <;> omega
+  obtain ⟨i, j, hr, order⟩ : ∃ i j, (i < j ∧ j < n) ∧ (i = s ∧ j + 1 = t ∨ i = t ∧ j + 1 = s) := by
+    rcases Nat.lt_or_gt_of_ne sep.1 with hh | hh
+    · exact ⟨s, t - 1, by omega⟩
+    · exact ⟨t, s - 1, by omega⟩
+  have g₁ : gapAt n p i = 1 := by rcases order with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> assumption
+  have g₂ : gapAt n p (j + 1) = 1 := by rcases order with ⟨_, he⟩ | ⟨_, he⟩ <;> rwa [he]
   have score := removal_seams h hr
-  rw [g₁, g₂, joined] at score
-  have bound := isGap_le_one (value n (revBlock p i j) (j + 1))
-    (value n (revBlock p i j) (j + 1 + 1))
-  change gapAt n (revBlock p i j) (j + 1) ≤ 1 at bound
+  have b₁ := gap_bound n (revBlock p i j) i
+  have b₂ := gap_bound n (revBlock p i j) (j + 1)
+  have seam : (value n (revBlock p i j) (i + 1) = value n (revBlock p i j) i + 1 → ¬ bad n p i) ∧
+        gapAt n (revBlock p i j) i = 0 ∧ d = 0 ∨
+      (value n (revBlock p i j) (j + 1 + 1) = value n (revBlock p i j) (j + 1) + 1 →
+          ¬ bad n p (j + 1 + 1)) ∧ gapAt n (revBlock p i j) (j + 1) = 0 ∧ d = 1 := by
+    simp only [gapAt, gap_zero, value_seams h hr]
+    rcases order with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases join with ⟨good, _, rfl⟩ | ⟨good, _, rfl⟩
+    · exact Or.inl ⟨fun _ => good, by omega, rfl⟩
+    · exact Or.inr ⟨fun _ => good, by omega, rfl⟩
+    · exact Or.inl ⟨by omega, by omega, rfl⟩
+    · exact Or.inr ⟨by omega, by omega, rfl⟩
   refine ⟨i, j, hr, ?_⟩
-  by_cases ht₂ : 2 ≤ removal n p (i, j)
-  · exact Or.inl (Or.inl ht₂)
-  have one : removal n p (i, j) = 1 := by omega
+  by_cases two : 2 ≤ removal n p (i, j)
+  · exact Or.inl (Or.inl two)
   by_cases hd : HasDecreasingStrip n (revBlock p i j)
-  · exact Or.inl (Or.inr ⟨one, hd⟩)
-  have asc := gap_zero_ascending (valid_reverse h hr) hd (i := i) (by omega) joined
-  rw [leftFixed, leftSwap] at asc
-  have fixedGood : ¬ bad n p i := by
-    rcases order with ⟨he, _⟩ | ⟨he, he'⟩
-    · rwa [he]
-    · rw [he, he'] at asc
-      omega
-  exact Or.inr ⟨bad_interval h hr hd g₁ g₂ (Or.inl fixedGood) (Or.inr (by omega)), joined⟩
-
-private theorem consecutive_left_join {n : ℕ} {p : List ℤ} (h : UValid n p) {t s : ℕ}
-    (ht0 : 0 < t) (ht : t ≤ n) (hs0 : 0 < s) (hs : s ≤ n + 1) (good : ¬ bad n p s)
-    (consec : value n p t + 1 = value n p s)
-    (gt : gapAt n p (t - 1) = 1) (gs : gapAt n p (s - 1) = 1) :
-    ∃ i j, (i < j ∧ j < n) ∧ (helpful n p i j ∨
-      (∀ k, bad n p k ↔ i < k ∧ k ≤ j + 1) ∧ gapAt n (revBlock p i j) i = 1) := by
-  let a := min s t
-  let b := max s t
-  have order : (a = s ∧ b = t) ∨ (a = t ∧ b = s) := by
-    by_cases hh : s ≤ t
-    · exact Or.inl ⟨Nat.min_eq_left hh, Nat.max_eq_right hh⟩
-    · have hh' : t ≤ s := by omega
-      exact Or.inr ⟨Nat.min_eq_right hh', Nat.max_eq_left hh'⟩
-  have dist : a + 1 < b := by
-    have distinct : s ≠ t := by intro he; simp only [he] at consec; omega
-    have adj₁ : t + 1 ≠ s := by
-      intro he
-      have e : s - 1 = t := by omega
-      have eq : s - 1 + 1 = s := by omega
-      exact ((gap_one _ _).mp gs).1 (by rw [eq, e]; exact consec.symm)
-    have adj₂ : s + 1 ≠ t := by
-      intro he
-      have e : t - 1 = s := by omega
-      have eq : t - 1 + 1 = t := by omega
-      exact ((gap_one _ _).mp gt).2 (by rw [eq, e]; exact consec.symm)
-    have hle : a ≤ b := Nat.le_trans (Nat.min_le_left s t) (Nat.le_max_left s t)
-    rcases order with ⟨hl, hr⟩ | ⟨hl, hr⟩ <;> omega
-  have ha : a > 0 := by rcases order with ⟨he, _⟩ | ⟨he, _⟩ <;> omega
-  have bn : b ≤ n + 1 := by rcases order with ⟨_, he⟩ | ⟨_, he⟩ <;> omega
-  let i := a - 1
-  let j := b - 2
-  have ei : i + 1 = a := by dsimp [i]; omega
-  have ej : j + 1 = b - 1 := by dsimp [j]; omega
-  have ej' : j + 1 + 1 = b := by omega
-  have hr : i < j ∧ j < n := by omega
-  have g₁ : gapAt n p i = 1 := by
-    change gapAt n p (a - 1) = 1
-    rcases order with ⟨he, _⟩ | ⟨he, _⟩ <;> rwa [he]
-  have g₂ : gapAt n p (j + 1) = 1 := by
-    rw [ej]
-    rcases order with ⟨_, he⟩ | ⟨_, he⟩ <;> rwa [he]
-  have rightFixed : value n (revBlock p i j) (j + 1 + 1) = value n p b := by
-    rw [value_rev_after h hr (by omega), ej']
-  have rightSwap : value n (revBlock p i j) (j + 1) = value n p a := by
-    rw [value_rev_inside h hr (by omega) (Nat.le_refl _),
-      show i + j + 2 - (j + 1) = a by omega]
-  have joined : gapAt n (revBlock p i j) (j + 1) = 0 := by
-    unfold gapAt
-    rw [rightFixed, rightSwap]
-    apply (gap_zero _ _).mpr
-    rcases order with ⟨he, he'⟩ | ⟨he, he'⟩
-    · rw [he, he']; exact Or.inr consec.symm
-    · rw [he, he']; exact Or.inl consec.symm
-  have score := removal_seams h hr
-  rw [g₁, g₂, joined] at score
-  have bound := isGap_le_one (value n (revBlock p i j) i) (value n (revBlock p i j) (i + 1))
-  change gapAt n (revBlock p i j) i ≤ 1 at bound
-  refine ⟨i, j, hr, ?_⟩
-  by_cases ht₂ : 2 ≤ removal n p (i, j)
-  · exact Or.inl (Or.inl ht₂)
-  have one : removal n p (i, j) = 1 := by omega
-  by_cases hd : HasDecreasingStrip n (revBlock p i j)
-  · exact Or.inl (Or.inr ⟨one, hd⟩)
-  have asc := gap_zero_ascending (valid_reverse h hr) hd (i := j + 1) (by omega) joined
-  rw [rightFixed, rightSwap] at asc
-  have fixedGood : ¬ bad n p (j + 2) := by
-    have eq : j + 2 = b := by omega
-    rw [eq]
-    rcases order with ⟨he, he'⟩ | ⟨_, he⟩
-    · rw [he, he'] at asc
-      omega
-    · rwa [he]
-  have gg : gapAt n (revBlock p i j) i = 1 := by omega
-  exact Or.inr ⟨bad_interval h hr hd g₁ g₂ (Or.inr gg) (Or.inl fixedGood), gg⟩
+  · exact Or.inl (Or.inr ⟨by omega, hd⟩)
+  have asc (k : ℕ) := gap_zero_ascending (valid_reverse h hr) hd (i := k)
+  exact Or.inr ⟨bad_interval h hr hd g₁ g₂
+    (seam.imp (fun hh => hh.1 (asc i (by omega) hh.2.1)) fun _ => by omega)
+    (seam.symm.imp (fun hh => hh.1 (asc (j + 1) (by omega) hh.2.1)) fun _ => by omega), by omega⟩
 
 private theorem useful_if_decreasing {n : ℕ} {p : List ℤ} (h : UValid n p)
     (hd : HasDecreasingStrip n p) : ∃ i j, (i < j ∧ j < n) ∧ helpful n p i j := by
   have he := (decreasing_iff_bad h).mp hd
   obtain ⟨t, ht, hm⟩ := bad_min h he
   obtain ⟨s, hs, good, hc, ga, gb⟩ := min_right_gaps h ht hm
-  obtain ⟨i, j, hr, hh | ⟨il, gl⟩⟩ := consecutive_right_join h hs ht.2.1 good hc ga gb
+  obtain ⟨i, j, hr, hh | ⟨il, gl⟩⟩ := consecutive_join h hs ht.2.1 ga gb (Or.inl ⟨good, hc, rfl⟩)
   · exact ⟨i, j, hr, hh⟩
   obtain ⟨t', ht', hm'⟩ := bad_max h he
   obtain ⟨s', hp', hs', good', hc', ga', gb'⟩ := max_left_gaps h ht' hm'
-  obtain ⟨i', j', hr', hh | ⟨ir, gr⟩⟩ :=
-    consecutive_left_join h ht'.1 ht'.2.1 hp' hs' good' hc' gb' ga'
+  have es := Nat.sub_add_cancel hp'
+  have et := Nat.sub_add_cancel ht'.1
+  have hn := ht'.2.1
+  obtain ⟨i', j', hr', hh | ⟨ir, gr⟩⟩ := consecutive_join h (s := t' - 1) (t := s' - 1)
+    (by omega) (by omega) gb' ga' (Or.inr ⟨by rwa [es], by rwa [es, et], rfl⟩)
   · exact ⟨i', j', hr', hh⟩
   have hI : i = i' := by
     have l := (ir (i + 1)).mp ((il (i + 1)).mpr ⟨by omega, by omega⟩)
@@ -868,9 +762,6 @@ private theorem suffix_ascending {n : ℕ} {p : List ℤ} (h : UValid n p)
     have h1 := ih (k + 1) (by omega) (fun t hl hr => hg t (by omega) hr)
     have h2 := gap_zero_ascending h hn (i := k) (by omega) (hg k (by omega) (by omega))
     omega
-
-private theorem gap_bound (n : ℕ) (p : List ℤ) (i : ℕ) : gapAt n p i ≤ 1 :=
-  isGap_le_one _ _
 
 private theorem nonnegative_if_no_decreasing {n : ℕ} {p : List ℤ} (h : UValid n p)
     (hid : p ≠ identity n) (hn : ¬ HasDecreasingStrip n p) :
@@ -961,53 +852,28 @@ private theorem positive_of_decreasing {n : ℕ} {p : List ℤ} (h : UValid n p)
     exact False.elim (no_decreasing_identity n (hp ▸ hd))
   · omega
 
-private theorem removal_le_two {n : ℕ} {p : List ℤ} (h : UValid n p) {i j : ℕ}
-    (hr : IsReversal n (i, j)) : removal n p (i, j) ≤ 2 := by
-  have z := removal_seams (i := i) (j := j) h hr
-  have a := gap_bound n p i
-  have b := gap_bound n p (j + 1)
-  omega
-
 private theorem exists_greedy {n : ℕ} {p : List ℤ} (h : UValid n p)
     (hn : p ≠ identity n) : ∃ r, IsGreedyChoice n p r := by
   classical
-  have bound (r : ℕ × ℕ) (hr : IsReversal n r) : removal n p r ≤ 2 := by
-    rcases r with ⟨i, j⟩
-    exact removal_le_two h hr
-  by_cases ex2 : ∃ r, IsReversal n r ∧ removal n p r = 2
-  · obtain ⟨r, hr, he⟩ := ex2
-    refine ⟨r, hr, fun s hs => ?_, ?_⟩
-    · rw [he]
-      exact bound s hs
-    · omega
-  have bound1 (r : ℕ × ℕ) (hr : IsReversal n r) : removal n p r ≤ 1 := by
-    have h₂ := bound r hr
-    have not2 : removal n p r ≠ 2 := fun e => ex2 ⟨r, hr, e⟩
-    omega
-  by_cases ex1good : ∃ r, IsReversal n r ∧ removal n p r = 1 ∧
-      HasDecreasingStrip n (revBlock p r.1 r.2)
-  · obtain ⟨r, hr, he, hd⟩ := ex1good
-    refine ⟨r, hr, fun s hs => ?_, fun _ _ => hd⟩
-    rw [he]
-    exact bound1 s hs
-  by_cases ex1 : ∃ r, IsReversal n r ∧ removal n p r = 1
-  · obtain ⟨r, hr, he⟩ := ex1
-    refine ⟨r, hr, fun s hs => ?_, fun _ hh => False.elim (ex1good hh)⟩
-    rw [he]
-    exact bound1 s hs
-  have bound0 (r : ℕ × ℕ) (hr : IsReversal n r) : removal n p r ≤ 0 := by
-    have h₁ := bound1 r hr
-    have not1 : removal n p r ≠ 1 := fun e => ex1 ⟨r, hr, e⟩
-    omega
-  by_cases hd : HasDecreasingStrip n p
-  · obtain ⟨i, j, hr, hh | ⟨hh, _⟩⟩ := useful_if_decreasing h hd
-    · have zz := bound0 (i, j) hr
-      omega
-    · have zz := bound0 (i, j) hr
-      omega
-  obtain ⟨i, j, hr, h0⟩ := nonnegative_if_no_decreasing h hn hd
-  have h0' := bound0 (i, j) hr
-  exact ⟨(i, j), hr, fun s hs => by have := bound0 s hs; omega, fun ho _ => by omega⟩
+  let R := (Finset.range n ×ˢ Finset.range n).filter (IsReversal n)
+  have mem (r : ℕ × ℕ) : r ∈ R ↔ IsReversal n r := by
+    rw [Finset.mem_filter, Finset.mem_product, Finset.mem_range, Finset.mem_range]
+    exact and_iff_right_of_imp fun hr => ⟨hr.1.trans hr.2, hr.2⟩
+  have hR : R.Nonempty := by
+    by_cases hd : HasDecreasingStrip n p
+    · obtain ⟨i, j, hr, _⟩ := useful_if_decreasing h hd
+      exact ⟨(i, j), (mem _).mpr hr⟩
+    · obtain ⟨i, j, hr, _⟩ := nonnegative_if_no_decreasing h hn hd
+      exact ⟨(i, j), (mem _).mpr hr⟩
+  obtain ⟨r, hr, hmax⟩ := R.exists_max_image (removal n p) hR
+  simp only [mem] at hr hmax
+  by_cases ht : ∃ s, IsReversal n s ∧ removal n p s = removal n p r ∧
+      HasDecreasingStrip n (revBlock p s.1 s.2)
+  · obtain ⟨s, hs, he, hd⟩ := ht
+    rw [← he] at hmax
+    exact ⟨s, hs, hmax, fun _ _ => hd⟩
+  refine ⟨r, hr, hmax, fun he hex => (ht ?_).elim⟩
+  rwa [he]
 
 -- Charge a neutral reversal to the decreasing strip it creates. A
 -- one-breakpoint improvement cannot discard that credit while an equally

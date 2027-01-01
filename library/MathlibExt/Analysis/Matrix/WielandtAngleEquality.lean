@@ -18,6 +18,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.Matrix.GeneralizedWielandtAngles
 
 /-!
 # Equality in the generalized Wielandt inequality
@@ -60,48 +61,15 @@ private lemma scal_gram (a : ℝ) (x : V) :
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-private def gap (x y : E) := ‖x‖ * ‖y‖ - inner ℝ x y
-
--- Use the weights of the input vectors; their weighted norms are then equal. The corresponding
--- weighted output norms need not be equal, but the square of their difference is nonnegative.
-
-private lemma gap_upper (F : E →ₗ[ℝ] E) (M : ℝ) (hF : ∀ z, ‖F z‖ ≤ M * ‖z‖)
-    (x y : E) (hx : x ≠ 0) (hy : y ≠ 0) : gap (F x) (F y) ≤ M ^ 2 * gap x y := by
-  have hx' := norm_pos_iff.mpr hx; have hy' := norm_pos_iff.mpr hy
-  let z := ‖y‖ • x - ‖x‖ • y
-  have hz : ‖z‖ ^ 2 = 2 * ‖x‖ * ‖y‖ * gap x y := by
-    simp only [z, gap, norm_sub_sq_real, norm_smul, Real.norm_eq_abs,
-      abs_of_nonneg (norm_nonneg _), real_inner_smul_left, real_inner_smul_right]; ring
-  have hlow : 2 * ‖x‖ * ‖y‖ * gap (F x) (F y) ≤ ‖F z‖ ^ 2 := by
-    simp only [z, gap, map_sub, map_smul, norm_sub_sq_real, norm_smul, Real.norm_eq_abs,
-      abs_of_nonneg (norm_nonneg _), real_inner_smul_left, real_inner_smul_right]
-    nlinarith only [sq_nonneg (‖y‖ * ‖F x‖ - ‖x‖ * ‖F y‖)]
-  have h := hlow.trans (pow_le_pow_left₀ (norm_nonneg _) (hF z) 2)
-  rw [mul_pow, hz] at h
-  apply (mul_le_mul_iff_of_pos_left (show 0 < 2 * ‖x‖ * ‖y‖ by positivity)).mp
-  linarith only [h]
-
-private lemma half_id (x y : E) (hx : x ≠ 0) (hy : y ≠ 0) (h : angle x y < π) :
-    0 < gap x (-y) ∧ tan (angle x y / 2) ^ 2 * gap x (-y) = gap x y := by
-  let θ := angle x y / 2
-  have hc : 0 < cos θ := cos_pos_of_mem_Ioo
-    ⟨by dsimp [θ]; linarith [angle_nonneg x y, pi_pos], by dsimp [θ]; linarith⟩
-  have hh := cos_angle_mul_norm_mul_norm x y
-  have hd : cos (angle x y) = 2 * cos θ ^ 2 - 1 := by
-    rw [← cos_two_mul, show 2 * θ = angle x y by dsimp [θ]; ring]
-  have hsum : gap x (-y) = ‖x‖ * ‖y‖ * (2 * cos θ ^ 2) := by
-    simp only [gap, norm_neg, inner_neg_right, sub_neg_eq_add]; rw [← hh, hd]; ring
-  have hdif : gap x y = ‖x‖ * ‖y‖ * (2 * sin θ ^ 2) := by
-    rw [gap, ← hh, hd, Real.sin_sq]; ring
-  rw [hsum, hdif]; refine ⟨by positivity, ?_⟩
-  change tan θ ^ 2 * _ = _; rw [tan_eq_sin_div_cos]; field_simp [hc.ne']
+open WielandtAngles
 
 private noncomputable abbrev ht (x y : E) := tan (angle x y / 2)
 
 private lemma fan (x y : E) (hx : x ≠ 0) (hy : y ≠ 0) (ha : 0 < angle x y) (hb : angle x y < π) :
-    0 < ht x y ∧ 0 < gap x (-y) ∧ ht x y ^ 2 * gap x (-y) = gap x y := by
+    0 < ht x y ∧ 0 < normMulNormSubInner x (-y) ∧
+      ht x y ^ 2 * normMulNormSubInner x (-y) = normMulNormSubInner x y := by
   refine ⟨tan_pos_of_pos_of_lt_pi_div_two (by linarith) (by linarith), ?_⟩
-  exact half_id x y hx hy hb
+  exact tan_sq_half_angle_mul_eq x y hx hy hb
 
 -- A sharp ratio forces equality in both positive factors used to bound it.
 
@@ -136,17 +104,19 @@ private lemma geometric (F G : E →ₗ[ℝ] E) (M N : ℝ) (hM : 0 < M) (hN : 0
   have hy0 : y ≠ 0 := norm_ne_zero_iff.mp (hy ▸ one_ne_zero)
   obtain ⟨ht, _, hφ⟩ := fan x y hx0 hy0 hi.1 hi.2
   obtain ⟨hs, hP, hψ⟩ := fan _ _ hx' hy' ho.1 ho.2
-  have hm := gap_upper F M hf x y hx0 hy0
-  have hn := gap_upper G N hg (F x) (-(F y)) hx' (neg_ne_zero.mpr hy')
+  have hm := normMulNormSubInner_map_le F M hf x y hx0 hy0
+  have hn := normMulNormSubInner_map_le G N hg (F x) (-(F y)) hx' (neg_ne_zero.mpr hy')
   rw [map_neg, hGF, hGF] at hn
   rw [equal_gaps ht hs hP hM hN hφ hψ hm hn]
-  have hplus : ‖x + y‖ ^ 2 = 2 * gap x (-y) := by simp [norm_add_sq_real, gap, hx, hy]; ring
-  have hminus : ‖x - y‖ ^ 2 = 2 * gap x y := by simp [norm_sub_sq_real, gap, hx, hy]; ring
-  have hd₁ : ‖F (x - y)‖ ^ 2 = (‖F x‖ - ‖F y‖) ^ 2 + 2 * gap (F x) (F y) := by
-    rw [map_sub, norm_sub_sq_real, gap]
+  have hplus : ‖x + y‖ ^ 2 = 2 * normMulNormSubInner x (-y) := by
+    simp [norm_add_sq_real, normMulNormSubInner, hx, hy]; ring
+  have hminus : ‖x - y‖ ^ 2 = 2 * normMulNormSubInner x y := by
+    simp [norm_sub_sq_real, normMulNormSubInner, hx, hy]; ring
+  have hd₁ : ‖F (x - y)‖ ^ 2 = (‖F x‖ - ‖F y‖) ^ 2 + 2 * normMulNormSubInner (F x) (F y) := by
+    rw [map_sub, norm_sub_sq_real, normMulNormSubInner]
     ring
-  have hd₂ : ‖F (x + y)‖ ^ 2 = (‖F x‖ - ‖F y‖) ^ 2 + 2 * gap (F x) (-(F y)) := by
-    simp [map_add, norm_add_sq_real, gap]
+  have hd₂ : ‖F (x + y)‖ ^ 2 = (‖F x‖ - ‖F y‖) ^ 2 + 2 * normMulNormSubInner (F x) (-(F y)) := by
+    simp [map_add, norm_add_sq_real, normMulNormSubInner]
     ring
   constructor
   · rintro ⟨hm', hn'⟩
@@ -167,9 +137,7 @@ private lemma span_angle (x y : E) (hn : ∀ c : ℝ, c • y ≠ x) :
   · apply (angle_nonneg _ _).lt_of_ne; intro h
     obtain ⟨_, r, _, hr⟩ := angle_eq_zero_iff.mp ((angle_comm y x).trans h.symm)
     exact hn r hr.symm
-  · apply (angle_le_pi _ _).lt_of_ne; intro h
-    obtain ⟨_, r, _, hr⟩ := angle_eq_pi_iff.mp ((angle_comm y x).trans h)
-    exact hn r hr.symm
+  · exact angle_lt_pi x y hn
 
 private lemma inner_sum_sub (x y : E) : inner ℝ (x + y) (x - y) = ‖x‖ ^ 2 - ‖y‖ ^ 2 := by
   simp only [inner_add_left, inner_sub_right, real_inner_self_eq_norm_sq]

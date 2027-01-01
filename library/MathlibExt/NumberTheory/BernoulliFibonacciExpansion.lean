@@ -76,9 +76,6 @@ theorem fibAlpha_eq_goldenRatio : fibAlpha = Real.goldenRatio := rfl
 open PowerSeries Finset
 open scoped goldenRatio
 
--- The generating-series lemmas below repeat private lemmas of
--- `MathlibExt.NumberTheory.BernoulliFibonacciMultinomial`.
-
 /-- The exponential generating series of `F_(j+1) / (j+1)`. -/
 private noncomputable def fibSeries : PowerSeries ℝ :=
   mk fun j => (Nat.fib (j + 1) : ℝ) / (j + 1 : ℕ) / j.factorial

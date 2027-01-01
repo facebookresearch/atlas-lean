@@ -7,6 +7,8 @@ Fix a pair $(A,I)$. A **henselization** of this pair consists of a Henselian pai
 - [Maps of rings with chosen ideals](maps-of-pairs.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [A ring Henselian at an ideal](../henselian-pairs-and-change-of-ideal/henselian-at-an-ideal.md)
+- [Universal structured arrows](../../../CategoryTheory/constructions-of-categories/comma-slice-and-arrow-categories/structured-arrows-from-a-fixed-object/universal-structured-arrow.md)
 
 ## Proof depends on
 

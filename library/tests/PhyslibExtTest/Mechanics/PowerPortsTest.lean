@@ -194,7 +194,7 @@ example :
   have hθd1 : deriv (constForcePosition (E := ℝ) 3 0 1 6) 0 = 1 :=
     (constForce_actual_trajectory (E := ℝ) (by norm_num : (0 : ℝ) < 3) 0 1 6).2.1
   refine ⟨fixtureVelocity_deriv 0, fixtureAngle_deriv_deriv 0, ?_⟩
-  have h := planarRigid_power_port (by norm_num : (0 : ℝ) < 2) (by norm_num : (0 : ℝ) < 3)
+  have h := planarRigid_power_port (m := 2) (J := 3)
     fixtureVelocity_contDiff fixtureAngle_contDiff (F := fun _ => (4 : ℝ)) (τ := fun _ => 6)
     (fun s => by rw [fixtureVelocity_deriv s]; norm_num)
     (fun s => by rw [fixtureAngle_deriv_deriv s]; norm_num) 0
@@ -211,8 +211,8 @@ example : ¬ HasDerivAt (fun s => 2 * ‖constForceVelocity (E := ℝ) 2 1 4 s�
     (constForce_actual_trajectory (E := ℝ) (by norm_num : (0 : ℝ) < 3) 0 1 6).2.1
   have hv0 : constForceVelocity (E := ℝ) 2 1 4 0 = 1 := by
     simp [constForceVelocity]
-  have h := planarRigid_power_port_neg_torque (by norm_num : (0 : ℝ) < 2)
-    (by norm_num : (0 : ℝ) < 3) fixtureVelocity_contDiff fixtureAngle_contDiff
+  have h := planarRigid_power_port_neg_torque (m := 2) (J := 3) fixtureVelocity_contDiff
+    fixtureAngle_contDiff
     (F := fun _ => (4 : ℝ)) (τ := fun _ => 6)
     (fun s => by rw [fixtureVelocity_deriv s]; norm_num)
     (fun s => by rw [fixtureAngle_deriv_deriv s]; norm_num) (t := 0)

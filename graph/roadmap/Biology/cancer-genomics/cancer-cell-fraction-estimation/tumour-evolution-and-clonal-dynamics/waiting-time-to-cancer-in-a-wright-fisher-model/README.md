@@ -3,7 +3,9 @@
 A Wright–Fisher model of somatic evolution in which an adenoma of growing size accumulates mutations in any of $d$ susceptible driver genes, each with the same small selective advantage $s$, and the cancer phenotype is reached when one cell carries $k$ driver mutations. The mutant classes form a travelling Gaussian wave whose speed gives an explicit approximation for the waiting time.
 
 - [Driver-accumulation Wright–Fisher model](driver-accumulation-wright-fisher-model.md)
-- [Expected waiting time to the first k-fold mutant](waiting-time-to-the-first-k-fold-mutant.md)
+- [Speed of the mutant wave in the driver-accumulation model](speed-of-the-mutant-wave-in-the-driver-accumulation-model.md)
+- [Waiting time to the first k-fold mutant at constant population size](waiting-time-to-the-first-k-fold-mutant-at-constant-population-size.md)
+- [Waiting time to the first k-fold mutant in a growing population](waiting-time-to-the-first-k-fold-mutant-in-a-growing-population.md)
 - [Histogram](histogram.md)
 - [Driver Count](driver-count.md)
 - [Error Class](error-class.md)

@@ -14,6 +14,7 @@ public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.Probability.Moments.Basic
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Distributions.Exponential
+import Mathlib.Topology.Algebra.Order.Floor
 
 /-!
 # Gumbel tail of the maximal segment score
@@ -397,77 +398,47 @@ theorem F_eq_F_floor_mul (I : LadderInput P M) {h : ℝ} (hh : 0 < h)
   refine measure_congr ?_
   filter_upwards [hlat 0] with ω ⟨k, hk⟩
   change (I.Y 0 ω ≤ t) ↔ (I.Y 0 ω ≤ ⌊t / h⌋ * h)
-  rw [hk]
-  refine ⟨fun hkt => ?_, fun hkt => hkt.trans ?_⟩
-  · have h1 : (k : ℝ) ≤ t / h := (le_div_iff₀ hh).2 hkt
-    have h2 : k ≤ ⌊t / h⌋ := Int.le_floor.2 h1
-    exact mul_le_mul_of_nonneg_right (by exact_mod_cast h2) hh.le
-  · calc (⌊t / h⌋ : ℝ) * h ≤ t / h * h := mul_le_mul_of_nonneg_right (Int.floor_le _) hh.le
-      _ = t := div_mul_cancel₀ t hh.ne'
+  rw [hk, ← le_div_iff₀ hh, mul_le_mul_iff_left₀ hh, Int.cast_le, Int.le_floor]
 
-private theorem lattice_mul_eq (I : LadderInput P M) {θ h : ℝ}
-    (hθ : 0 < θ) (hh : 0 < h) (hlat : ∀ i, ∀ᵐ ω ∂P, ∃ k : ℤ, I.Y i ω = k * h) (x : ℝ) {n : ℕ}
-    (hn : 1 ≤ n) (hk : 0 ≤ ⌊(Real.log n / θ + x) / h⌋) :
-    (n : ℝ) * (1 - I.F (Real.log n / θ + x)) =
-      (1 - I.F ((⌊(Real.log n / θ + x) / h⌋.toNat : ℕ) * h)) *
-          Real.exp (θ * (((⌊(Real.log n / θ + x) / h⌋.toNat : ℕ) + 1) * h)) *
-          Real.exp (-(θ * x)) *
-        Real.exp (-(θ * h * (1 - Int.fract ((Real.log n / θ + x) / h)))) := by
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  set u := (Real.log n / θ + x) / h with hu
-  have hkn : ((⌊u⌋.toNat : ℕ) : ℝ) = (⌊u⌋ : ℝ) := by exact_mod_cast Int.toNat_of_nonneg hk
-  rw [hkn, I.F_eq_F_floor_mul hh hlat (Real.log n / θ + x), ← hu, mul_assoc, mul_assoc,
-    ← Real.exp_add, ← Real.exp_add, ← Int.self_sub_floor,
-    show θ * ((⌊u⌋ + 1) * h) + (-(θ * x) + -(θ * h * (1 - (u - ⌊u⌋)))) = Real.log n by
-      rw [hu]; field_simp; ring,
-    Real.exp_log hn', mul_comm]
+/-- For `θ > 0`, `h > 0` and every `x`, `(log n / θ + x) / h → ∞`. -/
+private theorem tendsto_log_div_add_div {θ h : ℝ} (hθ : 0 < θ) (hh : 0 < h) (x : ℝ) :
+    Tendsto (fun n : ℕ => (Real.log n / θ + x) / h) atTop atTop :=
+  (tendsto_atTop_add_const_right _ x ((Real.tendsto_log_atTop.comp
+    tendsto_natCast_atTop_atTop).atTop_div_const hθ)).atTop_div_const hh
 
+/-- **Lattice bounds along a filter.** Let `P` be a probability measure, `θ > 0`, `h > 0` and
+`x : ℝ`; let the excursion heights of the ladder input `I` lie on `hℤ` almost surely (`hlat`) and
+let `P(Y > k h) e^{θ (k + 1) h} → C` (`htail`). If `{(log n / θ + x) / h} → s` along a filter
+`L ≤ atTop`, then for every `ε > 0`, eventually along `L`, `P(Mₙ ≤ log n / θ + x)` is within `ε`
+of `exp (-K e^{-θ (x + h (1 - s))})`, where `K = C / A`. -/
 private theorem lattice_bounds_along [IsProbabilityMeasure P] (I : LadderInput P M)
     {θ h C : ℝ} (hθ : 0 < θ) (hh : 0 < h) (hlat : ∀ i, ∀ᵐ ω ∂P, ∃ k : ℤ, I.Y i ω = k * h)
     (htail : Tendsto (fun k : ℕ => (1 - I.F (k * h)) * Real.exp (θ * ((k + 1) * h))) atTop
-      (𝓝 C)) (x : ℝ) {L : Filter ℕ} (hL : L ≤ atTop) {lo hi : ℝ}
-    (hf : ∀ᶠ n : ℕ in L, lo ≤ Real.exp (-(θ * h * (1 - Int.fract ((Real.log n / θ + x) / h)))) ∧
-      Real.exp (-(θ * h * (1 - Int.fract ((Real.log n / θ + x) / h)))) ≤ hi)
+      (𝓝 C)) (x : ℝ) {L : Filter ℕ} (hL : L ≤ atTop) {s : ℝ}
+    (hs : Tendsto (fun n : ℕ => Int.fract ((Real.log n / θ + x) / h)) L (𝓝 s))
     {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in L, Real.exp (-(C * Real.exp (-(θ * x)) * hi / I.A)) - ε ≤
+    ∀ᶠ n in L, Real.exp (-(C / I.A * Real.exp (-(θ * (x + h * (1 - s)))))) - ε ≤
         P.real {ω | M n ω ≤ Real.log n / θ + x} ∧
       P.real {ω | M n ω ≤ Real.log n / θ + x} ≤
-        Real.exp (-(C * Real.exp (-(θ * x)) * lo / I.A)) + ε := by
-  set u : ℕ → ℝ := fun n => (Real.log n / θ + x) / h with hu_def
-  have hu : Tendsto u atTop atTop :=
-    (tendsto_atTop_add_const_right _ x ((Real.tendsto_log_atTop.comp
-      tendsto_natCast_atTop_atTop).atTop_div_const hθ)).atTop_div_const hh
-  have hk : Tendsto (fun n => (⌊u n⌋.toNat : ℕ)) atTop atTop := by
-    refine tendsto_atTop.2 fun b => (hu.eventually_ge_atTop (b : ℝ)).mono fun n hn => ?_
-    have h1 : (b : ℤ) ≤ ⌊u n⌋ := Int.le_floor.2 (by exact_mod_cast hn)
-    have h2 := Int.self_le_toNat ⌊u n⌋
-    omega
-  set a : ℕ → ℝ := fun n => (1 - I.F ((⌊u n⌋.toNat : ℕ) * h)) *
-    Real.exp (θ * (((⌊u n⌋.toNat : ℕ) + 1) * h)) * Real.exp (-(θ * x)) with ha_def
-  have ha : Tendsto a L (𝓝 (C * Real.exp (-(θ * x)))) :=
-    (((htail.comp hk).mul_const _)).mono_left hL
-  have ha0 : ∀ n, 0 ≤ a n := fun n =>
-    mul_nonneg (mul_nonneg (sub_nonneg.2 (I.F_le_one _)) (Real.exp_pos _).le) (Real.exp_pos _).le
-  have hev : ∀ᶠ n : ℕ in L, (n : ℝ) * (1 - I.F (Real.log n / θ + x)) =
-      a n * Real.exp (-(θ * h * (1 - Int.fract (u n)))) := by
-    filter_upwards [hL (eventually_ge_atTop 1),
-      hL (hu.eventually_ge_atTop 0)] with n hn hun
-    exact I.lattice_mul_eq hθ hh hlat x hn (Int.floor_nonneg.2 hun)
-  set c := C * Real.exp (-(θ * x))
-  have hhi : ∀ δ > 0, ∀ᶠ n : ℕ in L,
-      (n : ℝ) * (1 - I.F (Real.log n / θ + x)) ≤ c * hi + δ := fun δ hδ => by
-    filter_upwards [hev, hf, (ha.mul_const hi).eventually (gt_mem_nhds
-      (lt_add_of_pos_right (c * hi) hδ))] with n h1 h2 h3
-    rw [h1]
-    exact (mul_le_mul_of_nonneg_left h2.2 (ha0 n)).trans h3.le
-  have hlo : ∀ δ > 0, ∀ᶠ n : ℕ in L,
-      c * lo - δ ≤ (n : ℝ) * (1 - I.F (Real.log n / θ + x)) := fun δ hδ => by
-    filter_upwards [hev, hf, (ha.mul_const lo).eventually (lt_mem_nhds
-      (sub_lt_self (c * lo) hδ))] with n h1 h2 h3
-    rw [h1]
-    exact h3.le.trans (mul_le_mul_of_nonneg_left h2.1 (ha0 n))
-  exact (I.eventually_le_real_le hL (fun n : ℕ => Real.log n / θ + x) hhi hε).and
-    (I.eventually_real_le_le hL (fun n : ℕ => Real.log n / θ + x) hlo hhi hε)
+        Real.exp (-(C / I.A * Real.exp (-(θ * (x + h * (1 - s)))))) + ε := by
+  have hu := tendsto_log_div_add_div hθ hh x
+  have hg : Continuous fun r : ℝ => Real.exp (-(θ * (x + h * (1 - r)))) := by fun_prop
+  have hw : Tendsto (fun n : ℕ => (n : ℝ) * (1 - I.F (Real.log n / θ + x))) L
+      (𝓝 (C * Real.exp (-(θ * (x + h * (1 - s)))))) := by
+    refine (((htail.comp (tendsto_nat_floor_atTop.comp hu)).mono_left hL).mul
+      ((hg.tendsto s).comp hs)).congr' ?_
+    filter_upwards [hL (eventually_ge_atTop 1), hL (hu.eventually_ge_atTop 0)] with n hn hun
+    simp only [Function.comp_apply]
+    rw [natCast_floor_eq_intCast_floor hun, ← I.F_eq_F_floor_mul hh hlat, mul_assoc,
+      ← Real.exp_add, ← Int.self_sub_floor, mul_comm (n : ℝ)]
+    congr 1
+    refine .trans (congrArg _ ?_) (Real.exp_log (by exact_mod_cast hn))
+    field_simp
+    ring
+  have hhi := fun δ (hδ : 0 < δ) => hw.eventually_le_const (lt_add_of_pos_right _ hδ)
+  have hlo := fun δ (hδ : 0 < δ) => hw.eventually_const_le (sub_lt_self _ hδ)
+  simpa only [div_mul_eq_mul_div] using
+    (I.eventually_le_real_le hL _ hhi hε).and (I.eventually_real_le_le hL _ hlo hhi hε)
 
 /-- **Lattice case: liminf/limsup bounds** (Karlin–Dembo 1992, Theorem 1, lattice case).
 
@@ -484,64 +455,44 @@ theorem eventually_lattice_bounds [IsProbabilityMeasure P] (I : LadderInput P M)
         P.real {ω | M n ω ≤ Real.log n / θ + x} ∧
       P.real {ω | M n ω ≤ Real.log n / θ + x} ≤
         Real.exp (-(C / I.A * Real.exp (-(θ * (x + h))))) + ε := by
-  have hf : ∀ᶠ n : ℕ in atTop, Real.exp (-(θ * h)) ≤
-        Real.exp (-(θ * h * (1 - Int.fract ((Real.log n / θ + x) / h)))) ∧
-      Real.exp (-(θ * h * (1 - Int.fract ((Real.log n / θ + x) / h)))) ≤ 1 :=
-    Eventually.of_forall fun n => by
-      have h0 := Int.fract_nonneg ((Real.log n / θ + x) / h)
-      have h1 := Int.fract_lt_one ((Real.log n / θ + x) / h)
-      have hθh : 0 < θ * h := mul_pos hθ hh
-      refine ⟨Real.exp_le_exp.2 ?_, Real.exp_le_one_iff.2 ?_⟩ <;> nlinarith
-  have e1 : C * Real.exp (-(θ * x)) * 1 / I.A = C / I.A * Real.exp (-(θ * x)) := by ring
-  have e2 : C * Real.exp (-(θ * x)) * Real.exp (-(θ * h)) / I.A =
-      C / I.A * Real.exp (-(θ * (x + h))) := by
-    rw [mul_assoc, ← Real.exp_add]; ring_nf
-  simpa only [e1, e2] using I.lattice_bounds_along hθ hh hlat htail x le_rfl hf hε
+  have hC : 0 ≤ C / I.A := div_nonneg (ge_of_tendsto' htail fun _ =>
+    mul_nonneg (sub_nonneg.2 (I.F_le_one _)) (Real.exp_pos _).le) I.A_pos.le
+  refine mem_iff_ultrafilter.2 fun U hU => ?_
+  obtain ⟨s, ⟨hs₀, hs₁⟩, hUs⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).ultrafilter_le_nhds'
+    (U.map fun n : ℕ => Int.fract ((Real.log n / θ + x) / h))
+    (mem_map.2 <| univ_mem' fun _ => ⟨Int.fract_nonneg _, (Int.fract_lt_one _).le⟩)
+  filter_upwards [I.lattice_bounds_along hθ hh hlat htail x hU hUs hε] with n hn
+  refine ⟨le_trans ?_ hn.1, hn.2.trans ?_⟩ <;> gcongr <;> nlinarith
 
-private theorem frequently_fract_lt_and_gt {u : ℕ → ℝ} (hu : Tendsto u atTop atTop)
-    (hdu : Tendsto (fun n => u (n + 1) - u n) atTop (𝓝 0)) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
-    (∃ᶠ n in atTop, Int.fract (u n) < δ) ∧ (∃ᶠ n in atTop, 1 - δ < Int.fract (u n)) := by
-  classical
-  have key : ∀ N : ℕ, ∃ j ≥ N, Int.fract (u (j + 1)) < δ ∧ 1 - δ < Int.fract (u j) := by
-    intro N
-    obtain ⟨N₁, hN₁⟩ := eventually_atTop.1
-      ((hdu.eventually (gt_mem_nhds hδ)).and (eventually_ge_atTop N))
-    set k : ℤ := ⌊u N₁⌋ + 1 with hk_def
-    have hk : u N₁ < k := by rw [hk_def]; push_cast; exact Int.lt_floor_add_one _
-    have hex : ∃ n, N₁ ≤ n ∧ (k : ℝ) ≤ u n :=
-      ((hu.eventually_ge_atTop (k : ℝ)).and (eventually_ge_atTop N₁)).exists.imp
-        fun n h => ⟨h.2, h.1⟩
-    have hn₀ := Nat.find_spec hex
-    have hne : Nat.find hex ≠ N₁ := fun h => by
-      have := hn₀.2; rw [h] at this; linarith
-    obtain ⟨j, hj⟩ : ∃ j, Nat.find hex = j + 1 :=
-      Nat.exists_eq_succ_of_ne_zero (by have := hn₀.1; omega)
-    have hjN : N₁ ≤ j := by have := hn₀.1; omega
-    have hjk : u j < k := by
-      have := Nat.find_min hex (show j < Nat.find hex by omega)
-      exact lt_of_not_ge fun h => this ⟨hjN, h⟩
-    obtain ⟨hstep, hN⟩ := hN₁ j hjN
-    have h1 : (k : ℝ) ≤ u (j + 1) := hj ▸ hn₀.2
-    refine ⟨j, hN, ?_, ?_⟩
-    · have : ⌊u (j + 1)⌋ = k := Int.floor_eq_iff.2 ⟨h1, by linarith⟩
-      rw [← Int.self_sub_floor, this]; linarith
-    · have : ⌊u j⌋ = k - 1 := Int.floor_eq_iff.2 ⟨by push_cast; linarith, by push_cast; linarith⟩
-      rw [← Int.self_sub_floor, this]; push_cast; linarith
-  refine ⟨frequently_atTop.2 fun N => ?_, frequently_atTop.2 fun N => ?_⟩
-  · obtain ⟨j, hj, h, -⟩ := key N; exact ⟨j + 1, by omega, h⟩
-  · obtain ⟨j, hj, -, h⟩ := key N; exact ⟨j, hj, h⟩
-
-private theorem frequently_fract_log {θ h : ℝ} (hθ : 0 < θ) (hh : 0 < h) (x : ℝ) {δ : ℝ}
-    (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
-    (∃ᶠ n : ℕ in atTop, Int.fract ((Real.log n / θ + x) / h) < δ) ∧
-      (∃ᶠ n : ℕ in atTop, 1 - δ < Int.fract ((Real.log n / θ + x) / h)) := by
-  refine frequently_fract_lt_and_gt (u := fun n : ℕ => (Real.log n / θ + x) / h) ?_ ?_ hδ hδ1
-  · exact (tendsto_atTop_add_const_right _ x ((Real.tendsto_log_atTop.comp
-      tendsto_natCast_atTop_atTop).atTop_div_const hθ)).atTop_div_const hh
-  · have := (Real.tendsto_log_nat_add_one_sub_log.div_const θ).div_const h
-    rw [zero_div, zero_div] at this
-    refine this.congr fun n => ?_
-    push_cast; field_simp; ring
+/-- For `θ > 0`, `h > 0` and every `x`, both `0` and `1` are cluster points of the fractional parts
+`{(log n / θ + x) / h}`: the integer part jumps infinitely often and the increments tend to `0`. -/
+private theorem mapClusterPt_fract_log {θ h : ℝ} (hθ : 0 < θ) (hh : 0 < h) (x : ℝ) :
+    MapClusterPt 0 atTop (fun n : ℕ => Int.fract ((Real.log n / θ + x) / h)) ∧
+      MapClusterPt 1 atTop (fun n : ℕ => Int.fract ((Real.log n / θ + x) / h)) := by
+  set u : ℕ → ℝ := fun n => (Real.log n / θ + x) / h
+  have hjump : ∃ᶠ n in atTop, ⌊u n⌋ < ⌊u (n + 1)⌋ := frequently_atTop.2 fun N => by
+    obtain ⟨j, hj, h₁, h₂⟩ := (tendsto_floor_atTop.comp
+      (tendsto_log_div_add_div hθ hh x)).exists_le_lt_succ (le_refl ⌊u N⌋)
+    exact ⟨j, hj, h₁.trans_lt h₂⟩
+  have := frequently_iff_neBot.1 hjump
+  set L := atTop ⊓ 𝓟 {n | ⌊u n⌋ < ⌊u (n + 1)⌋}
+  have hdu : Tendsto (fun n => u (n + 1) - u n) L (𝓝 0) := by
+    simpa [u, div_sub_div_same] using
+      ((Real.tendsto_log_nat_add_one_sub_log.div_const θ).div_const h).mono_left inf_le_left
+  have hL : ∀ᶠ n in L, (⌊u n⌋ : ℝ) + 1 ≤ ⌊u (n + 1)⌋ :=
+    eventually_inf_principal.2 (.of_forall fun _ hn => by exact_mod_cast hn)
+  constructor
+  · refine .of_comp ((tendsto_add_atTop_nat 1).mono_left inf_le_left) (Tendsto.mapClusterPt
+      (F := L) (squeeze_zero' (.of_forall fun _ => Int.fract_nonneg _) ?_ hdu))
+    filter_upwards [hL] with n hn
+    simp only [Function.comp_apply, ← Int.self_sub_floor]
+    linarith [Int.lt_floor_add_one (u n)]
+  · refine (Tendsto.mapClusterPt (F := L) (tendsto_of_tendsto_of_tendsto_of_le_of_le'
+      (by simpa using hdu.const_sub 1) tendsto_const_nhds ?_
+      (.of_forall fun _ => (Int.fract_lt_one _).le))).mono inf_le_left
+    filter_upwards [hL] with n hn
+    rw [← Int.self_sub_floor]
+    linarith [Int.floor_le (u (n + 1))]
 
 /-- **Lattice case: the liminf is approached.** If the excursion heights lie on `hℤ` (`h > 0`) and
 `P(Y > k h) ~ C e^{-θ (k + 1) h}` (`θ > 0`), then for every `ε > 0`, infinitely often
@@ -552,31 +503,9 @@ theorem frequently_lattice_le [IsProbabilityMeasure P] (I : LadderInput P M)
       (𝓝 C)) (x : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ᶠ n : ℕ in atTop, P.real {ω | M n ω ≤ Real.log n / θ + x} ≤
       Real.exp (-(C / I.A * Real.exp (-(θ * x)))) + ε := by
-  set c := C * Real.exp (-(θ * x))
-  set g : ℝ → ℝ := fun δ => Real.exp (-(c * Real.exp (-(θ * h * δ)) / I.A)) with hg_def
-  have hg : Tendsto g (𝓝[>] 0) (𝓝 (Real.exp (-(C / I.A * Real.exp (-(θ * x)))))) := by
-    have hc : Continuous g := by fun_prop
-    have e : g 0 = Real.exp (-(C / I.A * Real.exp (-(θ * x)))) := by simp [g, c]; ring_nf
-    simpa [e] using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
-  obtain ⟨δ, hgδ, hδ⟩ := ((hg.eventually (gt_mem_nhds (lt_add_of_pos_right _ (half_pos hε)))).and
-    (Ioc_mem_nhdsGT one_pos : Set.Ioc (0 : ℝ) 1 ∈ 𝓝[>] 0)).exists
-  set S := {n : ℕ | 1 - δ < Int.fract ((Real.log n / θ + x) / h)}
-  have hf : ∀ᶠ n : ℕ in atTop ⊓ 𝓟 S, Real.exp (-(θ * h * δ)) ≤
-        Real.exp (-(θ * h * (1 - Int.fract ((Real.log n / θ + x) / h)))) ∧
-      Real.exp (-(θ * h * (1 - Int.fract ((Real.log n / θ + x) / h)))) ≤ 1 := by
-    refine eventually_inf_principal.2 (Eventually.of_forall fun n (hn : 1 - δ < _) => ?_)
-    have h1 := Int.fract_lt_one ((Real.log n / θ + x) / h)
-    have hθh : 0 < θ * h := mul_pos hθ hh
-    refine ⟨Real.exp_le_exp.2 ?_, Real.exp_le_one_iff.2 ?_⟩ <;> nlinarith
-  have hev := eventually_inf_principal.1
-    (I.lattice_bounds_along hθ hh hlat htail x inf_le_left hf (half_pos hε))
-  refine ((frequently_fract_log hθ hh x hδ.1 hδ.2).2.and_eventually hev).mono
-    fun n ⟨hS, hn⟩ => ?_
-  have := (hn hS).2
-  have e : C * Real.exp (-(θ * x)) * Real.exp (-(θ * h * δ)) / I.A =
-      c * Real.exp (-(θ * h * δ)) / I.A := rfl
-  rw [e] at this
-  linarith
+  obtain ⟨U, hU, hUs⟩ := mapClusterPt_iff_ultrafilter.1 (mapClusterPt_fract_log hθ hh x).2
+  simpa using ((I.lattice_bounds_along hθ hh hlat htail x hU hUs hε).mono
+    fun _ hn => hn.2).frequently.filter_mono hU
 
 /-- **Lattice case: the limsup is approached.** If the excursion heights lie on `hℤ` (`h > 0`) and
 `P(Y > k h) ~ C e^{-θ (k + 1) h}` (`θ > 0`), then for every `ε > 0`, infinitely often
@@ -587,33 +516,9 @@ theorem frequently_le_lattice [IsProbabilityMeasure P] (I : LadderInput P M)
       (𝓝 C)) (x : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ᶠ n : ℕ in atTop, Real.exp (-(C / I.A * Real.exp (-(θ * (x + h))))) - ε ≤
       P.real {ω | M n ω ≤ Real.log n / θ + x} := by
-  set c := C * Real.exp (-(θ * x))
-  set g : ℝ → ℝ := fun δ => Real.exp (-(c * Real.exp (-(θ * h * (1 - δ))) / I.A)) with hg_def
-  have hg : Tendsto g (𝓝[>] 0) (𝓝 (Real.exp (-(C / I.A * Real.exp (-(θ * (x + h))))))) := by
-    have hc : Continuous g := by fun_prop
-    have e : g 0 = Real.exp (-(C / I.A * Real.exp (-(θ * (x + h))))) := by
-      simp only [g, c, sub_zero, mul_one]
-      rw [mul_assoc, ← Real.exp_add]; ring_nf
-    simpa [e] using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
-  obtain ⟨δ, hgδ, hδ⟩ := ((hg.eventually (lt_mem_nhds (sub_lt_self _ (half_pos hε)))).and
-    (Ioc_mem_nhdsGT one_pos : Set.Ioc (0 : ℝ) 1 ∈ 𝓝[>] 0)).exists
-  set S := {n : ℕ | Int.fract ((Real.log n / θ + x) / h) < δ}
-  have hf : ∀ᶠ n : ℕ in atTop ⊓ 𝓟 S, 0 ≤
-        Real.exp (-(θ * h * (1 - Int.fract ((Real.log n / θ + x) / h)))) ∧
-      Real.exp (-(θ * h * (1 - Int.fract ((Real.log n / θ + x) / h)))) ≤
-        Real.exp (-(θ * h * (1 - δ))) := by
-    refine eventually_inf_principal.2 (Eventually.of_forall fun n (hn : _ < δ) => ?_)
-    have hθh : 0 < θ * h := mul_pos hθ hh
-    exact ⟨(Real.exp_pos _).le, Real.exp_le_exp.2 (by nlinarith)⟩
-  have hev := eventually_inf_principal.1
-    (I.lattice_bounds_along hθ hh hlat htail x inf_le_left hf (half_pos hε))
-  refine ((frequently_fract_log hθ hh x hδ.1 hδ.2).1.and_eventually hev).mono
-    fun n ⟨hS, hn⟩ => ?_
-  have := (hn hS).1
-  have e : C * Real.exp (-(θ * x)) * Real.exp (-(θ * h * (1 - δ))) / I.A =
-      c * Real.exp (-(θ * h * (1 - δ))) / I.A := rfl
-  rw [e] at this
-  linarith
+  obtain ⟨U, hU, hUs⟩ := mapClusterPt_iff_ultrafilter.1 (mapClusterPt_fract_log hθ hh x).1
+  simpa using ((I.lattice_bounds_along hθ hh hlat htail x hU hUs hε).mono
+    fun _ hn => hn.1).frequently.filter_mono hU
 
 /-- **Lattice case: no Gumbel limit.** If the excursion heights lie on `hℤ` (`h > 0`),
 `P(Y > k h) ~ C e^{-θ (k + 1) h}` (`θ > 0`) and `C > 0`, `P(Mₙ ≤ log n / θ + x)` does not converge:

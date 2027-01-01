@@ -13,4 +13,5 @@
 - [The special unitary group is compact](is-compact-special-unitary-group.md)
 - [Orthogonal matrices and symmetry groups of the plane](plane-symmetry-groups/README.md)
 - [The orthogonal group is compact](is-compact-orthogonal-group.md)
+- [Special orthogonal group of matrices](special-orthogonal-group.md)
 - [The special orthogonal group is compact](is-compact-special-orthogonal-group.md)

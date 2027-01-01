@@ -13,7 +13,7 @@ public import Mathlib.Topology.MetricSpace.Lipschitz
 public import MathlibExt.Analysis.InnerProductSpace.Opial
 
 /-!
-# Browder's demiclosedness principle in Hilbert spaces
+# Browder's demiclosedness principle in inner product spaces
 
 A map `T : E → E` is **nonexpansive** when `dist (T x) (T y) ≤ dist x y`,
 i.e. `LipschitzWith 1 T`. Browder's demiclosedness principle (F. E. Browder,
@@ -28,6 +28,12 @@ behind Opial's property: writing `d = ‖x - T x‖` and
 `‖u n - T x‖² = ‖u n - x‖² + d² + 2 * re ⟪u n - x, x - T x⟫`; cancelling
 `‖u n - x‖²` and letting `n → ∞` (the cross term tends to `0` by weak
 convergence, and `‖u n - x‖ * ε n → 0` by boundedness) forces `d² ≤ 0`.
+
+Completeness is never used: the cross term is the bounded functional
+`innerSL 𝕜 (x - T x)` applied to `u n - x`, and the boundedness of a weakly
+convergent sequence holds in any normed space. So the results below hold in
+every real or complex inner product space, and Browder's Hilbert-space theorem
+is the special case of a complete space.
 
 This is a companion to the Hilbert-space material in
 `v1/Atlas/IntroductionToFunctionalAnalysis/code/` (Riesz representation,
@@ -50,10 +56,12 @@ open scoped InnerProductSpace
 namespace MathlibExt.Analysis.InnerProductSpace.Demiclosedness
 
 variable {𝕜 : Type*} [RCLike 𝕜] {E : Type*} [NormedAddCommGroup E]
-  [InnerProductSpace 𝕜 E] [CompleteSpace E]
+  [InnerProductSpace 𝕜 E]
 
-/-- **Browder's demiclosedness principle**: if `T` is nonexpansive,
-`u n ⇀ x` weakly, and `u n - T (u n) → 0`, then `T x = x`. -/
+/-- **Browder's demiclosedness principle**: in a real or complex inner product
+space (not necessarily complete), if `T` is nonexpansive, `u n ⇀ x` weakly, and
+`u n - T (u n) → 0`, then `T x = x`. Browder's Hilbert-space theorem is the
+special case of a complete space. -/
 theorem demiclosedness_of_lipschitzWith_one (T : E → E) (hT : LipschitzWith 1 T)
     (u : ℕ → E) (x : E)
     (hw : ∀ f : E →L[𝕜] 𝕜, Tendsto (fun n => f (u n)) atTop (𝓝 (f x)))
@@ -82,8 +90,22 @@ theorem demiclosedness_of_lipschitzWith_one (T : E → E) (hT : LipschitzWith 1 
     have h := hε.mul hε
     rw [mul_zero] at h
     exact h.congr (fun n => by rw [pow_two])
-  -- The cross term tends to `0`.
-  have hcross := Opial.tendsto_re_inner_sub_of_weakly_tendsto (𝕜 := 𝕜) u x hw (T x)
+  -- The cross term tends to `0`: apply weak convergence to the bounded functional
+  -- `innerSL 𝕜 (x - T x)` (no completeness is needed, unlike `InnerProductSpace.toDual`).
+  have hcross : Tendsto (fun n => RCLike.re ⟪u n - x, x - T x⟫_𝕜) atTop (𝓝 0) := by
+    have hf := hw (innerSL 𝕜 (x - T x))
+    simp only [innerSL_apply_apply] at hf
+    have h2 : Tendsto (fun n => ⟪x - T x, u n⟫_𝕜 - ⟪x - T x, x⟫_𝕜)
+        atTop (𝓝 (⟪x - T x, x⟫_𝕜 - ⟪x - T x, x⟫_𝕜)) :=
+      hf.sub tendsto_const_nhds
+    rw [sub_self] at h2
+    have h3 : Tendsto (fun n => ⟪x - T x, u n - x⟫_𝕜) atTop (𝓝 0) :=
+      h2.congr (fun n => by rw [inner_sub_right])
+    have h4 : Tendsto (fun n => RCLike.re ⟪x - T x, u n - x⟫_𝕜) atTop (𝓝 0) := by
+      have hc := (RCLike.continuous_re (K := 𝕜)).tendsto (0 : 𝕜)
+      rw [map_zero] at hc
+      exact hc.comp h3
+    exact h4.congr (fun n => by rw [inner_re_symm])
   -- Pointwise inequality: `d² + 2 * cross n ≤ 2 * ‖u n - x‖ * ε n + ε n²`.
   have hineq : ∀ n, ‖x - T x‖ ^ 2 +
       2 * RCLike.re ⟪u n - x, x - T x⟫_𝕜 ≤
@@ -125,9 +147,9 @@ theorem demiclosedness_of_lipschitzWith_one (T : E → E) (hT : LipschitzWith 1 
   simp only [add_zero, mul_zero] at hle_lim
   exact absurd hle_lim (not_le.mpr (sq_pos_of_pos hdpos))
 
-/-- The fixed-point set of a nonexpansive map is weakly sequentially
-closed: if every `u n` is a fixed point of `T` and `u n ⇀ x` weakly,
-then `T x = x`. -/
+/-- The fixed-point set of a nonexpansive map on a real or complex inner
+product space (not necessarily complete) is weakly sequentially closed: if
+every `u n` is a fixed point of `T` and `u n ⇀ x` weakly, then `T x = x`. -/
 theorem fixedPoint_of_weakly_tendsto_of_forall_fixedPoint (T : E → E)
     (hT : LipschitzWith 1 T) (u : ℕ → E) (x : E)
     (hw : ∀ f : E →L[𝕜] 𝕜, Tendsto (fun n => f (u n)) atTop (𝓝 (f x)))

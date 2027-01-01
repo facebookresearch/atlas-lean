@@ -1,7 +1,7 @@
 # Divisibility of $n\,\tau_k(n + 1)$ by $|k|$
 
 Let $\tau_k$ be the generalized tau function.
-For every positive integer $n$ and every integer $k$ with $|k| \ge 2$,
+For every positive integer $n$ and every integer $k$ (Sriram and Christopher assume $|k| \ge 2$; the cases $|k| \le 1$ are derived here),
 $n\,\tau_k(n + 1) \equiv 0 \pmod{|k|}$.
 
 ## Sources

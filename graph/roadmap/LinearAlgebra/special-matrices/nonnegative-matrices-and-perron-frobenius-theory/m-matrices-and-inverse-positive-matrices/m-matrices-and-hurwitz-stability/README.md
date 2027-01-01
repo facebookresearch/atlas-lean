@@ -3,7 +3,6 @@
 - [Nonsingular M-matrices](nonsingular-m-matrices/README.md)
 - [Collatz–Wielandt lower bound](collatz-wielandt-bound/README.md)
 - [Spectral radius bound from a positive vector](spectral-radius-le-of-positive-vector.md)
-- [No nonnegative recycle balance at spectral radius at least one](no-nonnegative-recycle-balance-of-spectral-radius-ge-one.md)
 - [Spectrally arbitrary sign patterns](spectrally-arbitrary-sign-patterns/README.md)
 - [Is Nonsingular MMatrix diagonal](is-nonsingular-mmatrix-diagonal.md)
 - [Is Hurwitz transpose iff](is-hurwitz-transpose-iff.md)

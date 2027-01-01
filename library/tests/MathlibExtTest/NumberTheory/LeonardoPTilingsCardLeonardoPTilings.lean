@@ -17,17 +17,17 @@ open MathlibExt.NumberTheory.LeonardoPWanted
 
 -- The `1`-tilings of a `2`-board are the two pure tilings and the lone `1`-tile.
 example : (Nat.card (leonardoPTilings 1 2) : ℤ) = 3 := by
-  rw [card_leonardoPTilings 1 2 (by omega)]
+  rw [card_leonardoPTilings 1 2]
   rfl
 
 -- The `2`-tilings of a `3`-board: `𝓛_{2,3} = 𝓛_{2,2} + 𝓛_{2,0} + 2 = 4`.
 example : (Nat.card (leonardoPTilings 2 3) : ℤ) = 4 := by
-  rw [card_leonardoPTilings 2 3 (by omega)]
+  rw [card_leonardoPTilings 2 3]
   rfl
 
 -- A short board has only the all-squares tiling.
 example (n : ℕ) (hn : n ≤ 2) : (Nat.card (leonardoPTilings 2 n) : ℤ) = 1 := by
-  rw [card_leonardoPTilings 2 n (by omega)]
+  rw [card_leonardoPTilings 2 n]
   exact leonardoPK_of_le 2 2 n hn
 
 -- The tiling model on the paper's `p = 3`, `n = 5` example, checked without the theorem.
@@ -62,7 +62,7 @@ example : leonardoPTilings 3 5 =
 
 -- The count of the example agrees: `𝓛_{3,5} = 9`.
 example : (Nat.card (leonardoPTilings 3 5) : ℤ) = 9 := by
-  rw [card_leonardoPTilings 3 5 (by omega)]
+  rw [card_leonardoPTilings 3 5]
   rfl
 
 end MathlibExtTest.NumberTheory.LeonardoPTilingsCardLeonardoPTilings

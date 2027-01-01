@@ -10,20 +10,14 @@ module
 
 public import CSLibExt.Complexity.NPComplete.O3UnitChainsNoWaitWeightedCompletionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.List.Forall2
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
@@ -47,11 +41,9 @@ the total before job `j`, and `tot` the total after job `j`.
   bounds). Conversely, every well-formed feasible instance passes the certificate built from a
   compressed schedule (`certificateOf`), whose encoding has at most `200 * (|x| + 1) ^ 3` bits
   (`length_certificate_le`).
-* `verify`: the check on bit strings, composed from `Cslib.Complexity.PolynomialEncoding.FrameLoop`,
-  the multiplicity check `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` on projected
-  canonical endpoint codes (using `MetaMathlibExt.Complexity.NPComplete.BanksWinner.closeBit`), and
-  the binary addition test
-  `MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling.polyAddEq`.
+* `checkPoly`: polynomial-time operations on decoded lists suffice for the endpoint,
+  entry and precedence checks. For the chain check a Boolean tag distinguishes the
+  two padding positions from job entries.
 * `o3UnitChainsNoWaitWeightedCompletion_mem_NP`: NO-WAIT OPEN SHOP
   `O3|p_ij=1;chains;no-wait|Σw_iC_i` belongs to NP.
 
@@ -66,14 +58,8 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open F3UnitChainsWeightedCompletion (F3UnitChainsWeightedCompletionInstance WellFormed)
 open F3UnitChainsLateJobs (ChainsWellFormed)
 open O3UnitChainsNoWaitLateJobs (IsNoWaitSchedule)
-open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.FrameMap
-open MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling
-  (polyAddEq size_decodeNat_le blocks_of_decode)
-open Cslib.Complexity.PolynomialEncoding.FrameHelpers (fld₀ fld₁ isEmpty_eq)
-open MetaMathlibExt.Complexity.NPComplete.BanksWinner (closeBit append_closeBit)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolyTimeKit
+open DecodedInputTests (mem_NP_of_checks)
 
 /-! ### The check on decoded instances -/
 
@@ -694,545 +680,62 @@ private theorem check_complete {w : List ℕ} {chains : List (ℕ × ℕ)} {K : 
   intro a ha
   simpa [Bool.and_eq_true, decide_eq_true_eq] using hbounds a ha
 
-/-! ### Canonical endpoint projection scans for `chains` -/
+/-! ### Polynomial time on decoded inputs -/
 
-/-- Finite-state scan projecting a framed pair `delimit q ++ r` to the canonical code of `q`
-(`takeFst = true`) or `r` (`takeFst = false`). -/
-private def projStep (takeFst : Bool) :
-    Bool × Bool × Option Bool → Bool → (Bool × Bool × Option Bool) × List Bool
-  | (false, false, l), true => ((false, true, l), [])
-  | (false, true, _), b => ((false, false, some b), if takeFst then [b] else [])
-  | (false, false, l), false => ((true, false, none), if takeFst then closeBit l else [])
-  | (true, _, _), b => ((true, false, some b), if takeFst then [] else [b])
+private theorem entryPoly : PolyRaw fun z : Entry × ℕ => entryOk z.1 z.2 := by
+  simp only [entryOk, eStart, eComp, eM0, eM1, eM2, eSteps, eTot, ← List.drop_one]
+  apply PolyRaw.and_comp (by fun_prop)
+  apply PolyRaw.and_comp (by fun_prop)
+  apply PolyRaw.all_comp
+  · have h : PolyRaw fun z : Entry × ℕ =>
+        (z.1.2.2.2, z.1.2.2.2.drop 1 ++ [z.1.2.2.1]) := by fun_prop
+    exact h.comp PolyRaw.zip
+  · fun_prop
 
-private def projFinish (takeFst : Bool) : Bool × Bool × Option Bool → List Bool
-  | (true, _, l) => if takeFst then [] else closeBit l
-  | (false, _, _) => []
+-- Tag the padding rather than reserving a special job index or running total.
+private theorem chainPoly : PolyRaw fun z : ℕ × Certificate => chainOk z.1 z.2 := by
+  let tag : Option Entry → Bool × Entry
+    | none => (false, defaultEntry)
+    | some e => (true, e)
+  let step (K : ℕ) (p q : Bool × Entry) :=
+    if p.1 then (if q.1 then stepOk p.2 q.2 else lastOk K p.2)
+    else if q.1 then headOk q.2 else true
+  have hs (K : ℕ) (p q : Option Entry) : step K (tag p) (tag q) = chainStep K p q := by
+    cases p <;> cases q <;> rfl
+  let entries (C : Certificate) := C.map fun e => (true, e)
+  have hpad : PolyRaw fun z : ℕ × Certificate =>
+      (tag none :: entries z.2, entries z.2 ++ [tag none]) := by
+    unfold entries
+    fun_prop
+  have hlinks := hpad.comp PolyRaw.zip
+  have htest := PolyRaw.all_comp (p := fun z pq => step z.1 pq.1 pq.2) hlinks (by
+    unfold step stepOk lastOk headOk eJob eSteps eTot
+    fun_prop)
+  refine htest.congr fun z => ?_
+  have he : (z.2.map some).map tag = entries z.2 := by rw [List.map_map]; rfl
+  have hl : (none :: z.2.map some).map tag = tag none :: entries z.2 := by rw [List.map_cons, he]
+  have hr : (z.2.map some ++ [none]).map tag = entries z.2 ++ [tag none] := by
+    rw [List.map_append, he]; rfl
+  rw [← hl, ← hr, List.zip_map, List.all_map]
+  simp only [chainOk, Function.comp_def, Prod.map, hs]
 
-private theorem scan_proj_rest (takeFst : Bool) (r : List Bool) (p : Bool) (l : Option Bool) :
-    scan (projStep takeFst) (projFinish takeFst) (true, p, l) r =
-      if takeFst then [] else r ++ closeBit (r.getLast?.or l) := by
-  induction r generalizing p l with
-  | nil => cases takeFst <;> simp [scan, projFinish]
-  | cons b r ih =>
-    cases takeFst <;>
-      simp [scan, projStep, ih, List.getLast?_cons, Option.some_or, Option.or_some]
-
-private theorem scan_proj_frame (takeFst : Bool) (q r : List Bool) (l : Option Bool) :
-    scan (projStep takeFst) (projFinish takeFst) (false, false, l) (delimit q ++ r) =
-      if takeFst then q ++ closeBit (q.getLast?.or l)
-      else r ++ closeBit r.getLast? := by
-  induction q generalizing l with
-  | nil =>
-    cases takeFst <;> simp [delimit, scan, projStep, scan_proj_rest]
-  | cons b q ih =>
-    cases takeFst <;>
-      simp [delimit, scan, projStep, ih, List.getLast?_cons, Option.some_or, Option.or_some]
-
-private theorem scan_proj_pair (takeFst : Bool) {p : List Bool} {e : ℕ × ℕ}
-    (h : bitDecode p = some e) :
-    scan (projStep takeFst) (projFinish takeFst) (false, false, none) p =
-      bitEncode (if takeFst then e.1 else e.2) := by
-  obtain ⟨e₁, e₂⟩ := e
-  obtain ⟨q, r, rfl, hq, hr⟩ := decoded_pair_parts h
-  have h₁ : decodeNat q = e₁ := Option.some.inj hq
-  have h₂ : decodeNat r = e₂ := Option.some.inj hr
-  rw [scan_proj_frame, Option.or_none]
-  cases takeFst
-  · simp [append_closeBit, h₂]
-  · simp [append_closeBit, h₁]
-
-/-- Projected endpoint codes of a raw list of arcs, framed. -/
-private def projCodes (takeFst : Bool) : List Bool → List Bool :=
-  frameMap (projStep takeFst) (projFinish takeFst) (false, false, none)
-
-private theorem countCheck_proj (takeFst : Bool) {r : List Bool} {chains : List (ℕ × ℕ)}
-    (h : bitDecode r = some chains) :
-    FrameCount.countCheck false (projCodes takeFst r) [true, true] =
-      decide (chains.map fun a => if takeFst then a.1 else a.2).Nodup := by
-  change (undelimitBlocks r).bind (List.mapM bitDecode) = some chains at h
-  obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  rw [projCodes, blocks_decode_sound hps, frameMap_frames]
-  have hmap : (ps.map fun p => delimit (scan (projStep takeFst) (projFinish takeFst)
-      (false, false, none) p)) =
-      ((chains.map fun a => if takeFst then a.1 else a.2).map bitEncode).map delimit := by
-    clear h hps hm
-    induction hf with
-    | nil => rfl
-    | cons ha _ ih => simp [scan_proj_pair takeFst ha, ih]
-  have hinj : Function.Injective (bitEncode (α := ℕ)) := fun a b hab => by
-    have h := congrArg (bitDecode (α := ℕ)) hab
-    rw [bitDecode_bitEncode, bitDecode_bitEncode] at h
-    exact Option.some.inj h
-  rw [hmap]
-  simp only [FrameCount.countCheck, undelimitBlocks_flatten_delimit]
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, ← List.nodup_map_iff hinj,
-    List.nodup_iff_count_le_one]
-  simp only [List.all_eq_true, beq_iff_eq, decide_eq_false_iff_not, List.length_cons,
-    List.length_nil, not_le]
-  constructor
-  · intro hall s
-    by_cases hs : s ∈ (chains.map fun a => if takeFst then a.1 else a.2).map bitEncode
-    · have := hall s hs
-      omega
-    · rw [List.count_eq_zero_of_not_mem hs]
-      omega
-  · intro hc s _
-    have := hc s
-    omega
-
-/-! ### The check on raw bit strings -/
-
--- A raw instance `delimit w ++ delimit chains ++ K`: `fld₀` reads `w`, `fld₁` reads `chains`.
-private def boundRaw (x : List Bool) : List Bool := afterFrame (afterFrame x)
-
-private def jobRaw (e : List Bool) : List Bool := firstFrame (firstFrame e)
-private def startRaw (e : List Bool) : List Bool := firstFrame (afterFrame (firstFrame e))
-private def compRaw (e : List Bool) : List Bool := afterFrame (afterFrame (firstFrame e))
-private def m0Raw (e : List Bool) : List Bool := firstFrame (firstFrame (afterFrame e))
-private def m1Raw (e : List Bool) : List Bool := firstFrame (afterFrame (firstFrame (afterFrame e)))
-private def m2Raw (e : List Bool) : List Bool := afterFrame (afterFrame (firstFrame (afterFrame e)))
-private def totRaw (e : List Bool) : List Bool := firstFrame (afterFrame (afterFrame e))
-private def stepsRaw (e : List Bool) : List Bool := afterFrame (afterFrame (afterFrame e))
-
-private def arcInBoundsRaw (wRaw a : List Bool) : Bool :=
-  frameLt (firstFrame a) wRaw && frameLt (afterFrame a) wRaw
-
-private def addStepRaw (wj a b : List Bool) : Bool :=
-  decide (decodeNat a + decodeNat wj = decodeNat b)
-
-private def entryRaw (_c e wj : List Bool) : Bool :=
-  decide (decodeNat (startRaw e) + decodeNat [true, true] = decodeNat (compRaw e)) &&
-    !decide (decodeNat (m0Raw e) < decodeNat (startRaw e)) &&
-    decide (decodeNat (m0Raw e) < decodeNat (compRaw e)) &&
-    !decide (decodeNat (m1Raw e) < decodeNat (startRaw e)) &&
-    decide (decodeNat (m1Raw e) < decodeNat (compRaw e)) &&
-    !decide (decodeNat (m2Raw e) < decodeNat (startRaw e)) &&
-    decide (decodeNat (m2Raw e) < decodeNat (compRaw e)) &&
-    !decide (decodeNat (m0Raw e) = decodeNat (m1Raw e)) &&
-    !decide (decodeNat (m0Raw e) = decodeNat (m2Raw e)) &&
-    !decide (decodeNat (m1Raw e) = decodeNat (m2Raw e)) &&
-    frameCountEq (compRaw e) (stepsRaw e) &&
-    all2 addStepRaw wj (stepsRaw e) (afterFrame (stepsRaw e) ++ delimit (totRaw e))
-
-private def chainStepRaw (KRaw p q : List Bool) : Bool :=
-  if p.isEmpty then
-    if q.isEmpty then true
-    else (jobRaw q).isEmpty && (firstFrame (stepsRaw q)).isEmpty
-  else
-    if q.isEmpty then !decide (decodeNat KRaw < decodeNat (totRaw p))
-    else decide (decodeNat (jobRaw p) + decodeNat [true] = decodeNat (jobRaw q)) &&
-      decide (decodeNat (totRaw p) = decodeNat (firstFrame (stepsRaw q)))
-
-private def distinctRaw (p q : List Bool) : Bool :=
-  decide (decodeNat (jobRaw p) = decodeNat (jobRaw q)) ||
-    (!decide (decodeNat (m0Raw p) = decodeNat (m0Raw q)) &&
-      !decide (decodeNat (m1Raw p) = decodeNat (m1Raw q)) &&
-      !decide (decodeNat (m2Raw p) = decodeNat (m2Raw q)))
-
-private def precRaw (Cw a : List Bool) : Bool :=
-  !decide (decodeNat (startRaw (frameAt (afterFrame a) Cw)) <
-    decodeNat (compRaw (frameAt (firstFrame a) Cw)))
-
-private def checkRaw (x w : List Bool) : Bool :=
-  FrameCount.countCheck false (projCodes true (fld₁ x)) [true, true] &&
-    FrameCount.countCheck false (projCodes false (fld₁ x)) [true, true] &&
-    allF arcInBoundsRaw (fld₀ x) (fld₁ x) &&
-    all2 entryRaw [] w (fld₀ x) &&
-    all2 chainStepRaw (boundRaw x) (delimit [] ++ w) (w ++ delimit []) &&
-    allF (fun W p => allF distinctRaw p W) w w &&
-    allF precRaw w (fld₁ x)
-
-/-- The verifier on raw bit strings. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := F3UnitChainsWeightedCompletionInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### Relating the raw check to the decoded check -/
-
-private theorem ne_nil_of_decode_entry {p : List Bool} {e : Entry}
-    (h : bitDecode (α := Entry) p = some e) : p ≠ [] := by
-  rintro rfl
-  have h0 : bitDecode (α := Entry) [] = none := rfl
-  rw [h0] at h
-  cases h
-
-private theorem decode_entry_fields {p : List Bool} {e : Entry} (h : bitDecode p = some e) :
-    decodeNat (jobRaw p) = eJob e ∧
-      decodeNat (startRaw p) = eStart e ∧
-      decodeNat (compRaw p) = eComp e ∧
-      decodeNat (m0Raw p) = eM0 e ∧
-      decodeNat (m1Raw p) = eM1 e ∧
-      decodeNat (m2Raw p) = eM2 e ∧
-      decodeNat (totRaw p) = eTot e ∧
-      bitDecode (α := List ℕ) (stepsRaw p) = some (eSteps e) := by
-  obtain ⟨⟨j, s, c⟩, ⟨t₀, t₁, t₂⟩, ⟨tot, M⟩⟩ := e
-  obtain ⟨h0, hp1⟩ := decode_pair_fields h
-  obtain ⟨hj, hsc⟩ := decode_pair_fields h0
-  obtain ⟨hs, hc⟩ := decode_pair_fields hsc
-  obtain ⟨h1, h2⟩ := decode_pair_fields hp1
-  obtain ⟨ht0, ht12⟩ := decode_pair_fields h1
-  obtain ⟨ht1, ht2⟩ := decode_pair_fields ht12
-  obtain ⟨htot, hM⟩ := decode_pair_fields h2
-  exact ⟨Option.some.inj hj, Option.some.inj hs, Option.some.inj hc,
-    Option.some.inj ht0, Option.some.inj ht1, Option.some.inj ht2,
-    Option.some.inj htot, hM⟩
-
-private theorem firstFrame_steps_decode {s : List Bool} {M : List ℕ}
-    (h : bitDecode (α := List ℕ) s = some M) :
-    decodeNat (firstFrame s) = M.headD 0 := by
-  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode h
-  cases hf with
-  | nil => rfl
-  | cons hb _ =>
-    simp only [List.map_cons, List.flatten_cons, firstFrame_delimit, List.headD_cons]
-    exact Option.some.inj hb
-
-private theorem afterFrame_steps_append_decode {s t : List Bool} {M : List ℕ} {tot : ℕ}
-    (hM : bitDecode (α := List ℕ) s = some M) (ht : bitDecode (α := ℕ) t = some tot) :
-    bitDecode (α := List ℕ) (afterFrame s ++ delimit t) = some (M.tail ++ [tot]) := by
-  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode hM
-  have hdec : ∀ (cs : List (List Bool)) (ns : List ℕ),
-      List.Forall₂ (fun b a => bitDecode (α := ℕ) b = some a) cs ns →
-      bitDecode (α := List ℕ) ((cs.map delimit).flatten) = some ns := by
-    intro cs ns hcs
-    change (undelimitBlocks ((cs.map delimit).flatten)).bind (List.mapM bitDecode) = some ns
-    rw [undelimitBlocks_flatten_delimit]
-    exact List.mapM_eq_some_iff_forall₂.mpr hcs
-  cases hf with
-  | nil =>
-    have h1 : afterFrame (([].map delimit).flatten) ++ delimit t = ([t].map delimit).flatten := by
-      simp
-    rw [h1]
-    exact hdec [t] [tot] (List.Forall₂.cons ht List.Forall₂.nil)
-  | @cons b₀ m₀ bs' ms' _ hrest =>
-    have h1 : afterFrame (((b₀ :: bs').map delimit).flatten) ++ delimit t =
-        ((bs' ++ [t]).map delimit).flatten := by
-      simp [afterFrame_delimit]
-    rw [h1]
-    exact hdec (bs' ++ [t]) (ms' ++ [tot])
-      (List.rel_append hrest (List.Forall₂.cons ht List.Forall₂.nil))
-
-private theorem entryRaw_eq {p q : List Bool} {e : Entry} {wj : ℕ}
-    (hp : bitDecode p = some e) (hq : bitDecode q = some wj) :
-    entryRaw [] p q = entryOk e wj := by
-  obtain ⟨-, hs, hc, ht0, ht1, ht2, htot, hM⟩ := decode_entry_fields hp
-  have htot' : bitDecode (α := ℕ) (totRaw p) = some (eTot e) := by
-    change some (decodeNat (totRaw p)) = some (eTot e)
-    rw [htot]
-  have htail := afterFrame_steps_append_decode hM htot'
-  have h3 : decodeNat [true, true] = 3 := rfl
-  have hfc := frameCountEq_decode hM (compRaw p)
-  have ha2 : all2 addStepRaw q (stepsRaw p) (afterFrame (stepsRaw p) ++ delimit (totRaw p)) =
-      (decide ((eSteps e).length = ((eSteps e).tail ++ [eTot e]).length) &&
-        ((eSteps e).zip ((eSteps e).tail ++ [eTot e])).all fun r => decide (r.1 + wj = r.2)) := by
-    refine all2_decode (Q := fun a b => decide (a + wj = b)) hM htail fun x y a b hx hy => ?_
-    simp [addStepRaw, Option.some.inj hx, Option.some.inj hy, Option.some.inj hq]
-  simp only [entryRaw, entryOk, hs, hc, ht0, ht1, ht2, h3, hfc, ha2]
-
-private theorem chainRaw_eq {KRaw w : List Bool} {K : ℕ} {C : Certificate}
-    (hK : bitDecode KRaw = some K) (hw : bitDecode w = some C) :
-    all2 chainStepRaw KRaw (delimit [] ++ w) (w ++ delimit []) = chainOk K C := by
-  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode hw
-  have hL : delimit [] ++ (bs.map delimit).flatten = (([] :: bs).map delimit).flatten := by simp
-  have hR : (bs.map delimit).flatten ++ delimit [] = ((bs ++ [[]]).map delimit).flatten := by simp
-  rw [hL, hR, all2_frames]
-  have hlen : ([] :: bs).length = (bs ++ [[]]).length := by simp
-  rw [decide_eq_true hlen, Bool.true_and, chainOk]
-  let R : List Bool → Option Entry → Prop := fun b o =>
-    match o with | none => b = [] | some e => bitDecode b = some e
-  have hstep_opt : ∀ {p q : List Bool} {op oq : Option Entry},
-      R p op → R q oq → chainStepRaw KRaw p q = chainStep K op oq := by
-    intro p q op oq hp oqh
-    have h1 : decodeNat [true] = 1 := rfl
-    cases op with
-    | none =>
-      subst hp
-      cases oq with
-      | none => subst oqh; rfl
-      | some e =>
-        have hne : q.isEmpty = false := List.isEmpty_eq_false_iff.mpr (ne_nil_of_decode_entry oqh)
-        obtain ⟨hj, -, -, -, -, -, -, hM⟩ := decode_entry_fields oqh
-        simp [chainStepRaw, hne, isEmpty_eq, hj,
-          firstFrame_steps_decode hM, chainStep, headOk]
-    | some e₁ =>
-      have hne₁ : p.isEmpty = false := List.isEmpty_eq_false_iff.mpr (ne_nil_of_decode_entry hp)
-      obtain ⟨hj₁, -, -, -, -, -, htot₁, -⟩ := decode_entry_fields hp
-      cases oq with
-      | none =>
-        subst oqh
-        simp [chainStepRaw, hne₁, htot₁, Option.some.inj hK, chainStep, lastOk]
-      | some e₂ =>
-        have hne₂ : q.isEmpty = false := List.isEmpty_eq_false_iff.mpr (ne_nil_of_decode_entry oqh)
-        obtain ⟨hj₂, -, -, -, -, -, -, hM₂⟩ := decode_entry_fields oqh
-        simp [chainStepRaw, hne₁, hne₂, hj₁, hj₂, htot₁, h1, firstFrame_steps_decode hM₂,
-          chainStep, stepOk]
-  have hrel : List.Forall₂ R bs (C.map some) := by
-    clear hL hR hlen hw
-    induction hf with
-    | nil => exact List.Forall₂.nil
-    | cons h _ ih => exact List.Forall₂.cons h ih
-  have hrelL : List.Forall₂ R ([] :: bs) (none :: C.map some) := List.Forall₂.cons rfl hrel
-  have hrelR : List.Forall₂ R (bs ++ [[]]) (C.map some ++ [none]) :=
-    List.rel_append hrel (List.Forall₂.cons rfl List.Forall₂.nil)
-  have hzip : ∀ {xs ys : List (List Bool)} {os ps : List (Option Entry)},
-      List.Forall₂ R xs os → List.Forall₂ R ys ps →
-      ((xs.zip ys).all fun p => chainStepRaw KRaw p.1 p.2) =
-        ((os.zip ps).all fun pq => chainStep K pq.1 pq.2) := by
-    intro xs ys os ps h1 h2
-    induction h1 generalizing ys ps with
-    | nil => cases h2 <;> rfl
-    | cons ha _ ih =>
-      cases h2 with
-      | nil => rfl
-      | cons hb hrest =>
-        simp only [List.zip_cons_cons, List.all_cons, hstep_opt ha hb, ih hrest]
-  exact hzip hrelL hrelR
-
-private theorem distinctRaw_eq {p q : List Bool} {e₁ e₂ : Entry}
-    (hp : bitDecode p = some e₁) (hq : bitDecode q = some e₂) :
-    distinctRaw p q = distinctMachines e₁ e₂ := by
-  obtain ⟨hj₁, -, -, h0₁, h1₁, h2₁, -, -⟩ := decode_entry_fields hp
-  obtain ⟨hj₂, -, -, h0₂, h1₂, h2₂, -, -⟩ := decode_entry_fields hq
-  simp [distinctRaw, distinctMachines, hj₁, hj₂, h0₁, h0₂, h1₁, h1₂, h2₁, h2₂]
-
-private theorem checkRaw_eq {x w : List Bool} {i : F3UnitChainsWeightedCompletionInstance}
-    {C : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some C) :
-    checkRaw x w = check i C := by
-  obtain ⟨ws, chains, K⟩ := i
-  obtain ⟨hws, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hch, hK⟩ := decode_pair_fields hx₁
-  have h1 : FrameCount.countCheck false (projCodes true (fld₁ x)) [true, true] =
-      decide (chains.map Prod.fst).Nodup := by
-    simpa [fld₁] using countCheck_proj true hch
-  have h2 : FrameCount.countCheck false (projCodes false (fld₁ x)) [true, true] =
-      decide (chains.map Prod.snd).Nodup := by
-    simpa [fld₁] using countCheck_proj false hch
-  have h3 : allF arcInBoundsRaw (fld₀ x) (fld₁ x) =
-      chains.all fun a => decide (a.1 < ws.length) && decide (a.2 < ws.length) := by
-    refine allF_decode hch fun p a hp => ?_
-    obtain ⟨ha₁, ha₂⟩ := decode_pair_fields hp
-    simp [arcInBoundsRaw, fld₀, frameLt_decode hws, Option.some.inj ha₁,
-      Option.some.inj ha₂]
-  have h4 : all2 entryRaw [] w (fld₀ x) =
-      (decide (C.length = ws.length) && (C.zip ws).all fun p => entryOk p.1 p.2) :=
-    all2_decode hw hws fun _ _ _ _ hp hq => entryRaw_eq hp hq
-  have h5 : all2 chainStepRaw (boundRaw x) (delimit [] ++ w) (w ++ delimit []) = chainOk K C :=
-    chainRaw_eq hK hw
-  have h6 : allF (fun W p => allF distinctRaw p W) w w =
-      C.all (fun p => C.all (distinctMachines p)) := by
-    refine allF_decode hw fun p e₁ hp => ?_
-    exact allF_decode hw fun q e₂ hq => distinctRaw_eq hp hq
-  simp only [checkRaw, check, h1, h2, h3, h4, h5, h6]
-  by_cases hvalid : C.length = ws.length ∧ ∀ a ∈ chains, a.1 < ws.length ∧ a.2 < ws.length
-  · obtain ⟨hlen, hb⟩ := hvalid
-    congr 1
-    have hch' : (undelimitBlocks (fld₁ x)).bind (List.mapM bitDecode) = some chains := hch
-    obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp hch'
-    have hfa := List.mapM_eq_some_iff_forall₂.mp hm
-    simp only [allF, hps]
-    have hloop : ∀ {bs : List (List Bool)} {cs : List (ℕ × ℕ)},
-        List.Forall₂ (fun b a => bitDecode (α := ℕ × ℕ) b = some a) bs cs →
-        (∀ a ∈ cs, a.1 < ws.length ∧ a.2 < ws.length) →
-        bs.all (precRaw w) = cs.all fun a =>
-          !decide (eStart (C.getD a.2 defaultEntry) < eComp (C.getD a.1 defaultEntry)) := by
-      intro bs cs hrel hcs
-      induction hrel with
-      | nil => rfl
-      | @cons p a _ _ hp _ ih =>
-        obtain ⟨ha₁, ha₂⟩ := decode_pair_fields hp
-        have h1' : decodeNat (firstFrame p) = a.1 := Option.some.inj ha₁
-        have h2' : decodeNat (afterFrame p) = a.2 := Option.some.inj ha₂
-        obtain ⟨hlt₁, hlt₂⟩ := hcs a (List.mem_cons_self ..)
-        have hf₁ := frameAt_decode hw (j := firstFrame p) (by omega)
-        have hf₂ := frameAt_decode hw (j := afterFrame p) (by omega)
-        obtain ⟨-, -, hc₁, -, -, -, -, -⟩ := decode_entry_fields hf₁
-        obtain ⟨-, hs₂, -, -, -, -, -, -⟩ := decode_entry_fields hf₂
-        simp only [List.all_cons, ih fun a ha => hcs a (List.mem_cons_of_mem _ ha)]
-        congr 1
-        simp only [precRaw, hc₁, hs₂, h1', h2']
-        rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
-    exact hloop hfa hb
-  · push Not at hvalid
-    by_cases hlen : C.length = ws.length
-    · obtain ⟨a, ha, hbad⟩ := hvalid hlen
-      have hfalse : (chains.all fun a => decide (a.1 < ws.length) && decide (a.2 < ws.length)) =
-          false := by
-        rw [List.all_eq_false]
-        exact ⟨a, ha, by simp; omega⟩
-      simp [hfalse]
-    · simp [hlen]
-
-private theorem verify_of_decode {x w : List Bool} {i : F3UnitChainsWeightedCompletionInstance}
-    {C : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some C) :
-    verify (x, w) = check i C := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := F3UnitChainsWeightedCompletionInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyJobRaw : IsPolyTime jobRaw := polyFirstFrame.comp polyFirstFrame
-private theorem polyStartRaw : IsPolyTime startRaw :=
-  (polyFirstFrame.comp polyAfterFrame).comp polyFirstFrame
-private theorem polyCompRaw : IsPolyTime compRaw :=
-  (polyFirstFrame.comp polyAfterFrame).comp polyAfterFrame
-private theorem polyM0Raw : IsPolyTime m0Raw :=
-  (polyAfterFrame.comp polyFirstFrame).comp polyFirstFrame
-private theorem polyM1Raw : IsPolyTime m1Raw :=
-  ((polyAfterFrame.comp polyFirstFrame).comp polyAfterFrame).comp polyFirstFrame
-private theorem polyM2Raw : IsPolyTime m2Raw :=
-  ((polyAfterFrame.comp polyFirstFrame).comp polyAfterFrame).comp polyAfterFrame
-private theorem polyTotRaw : IsPolyTime totRaw :=
-  (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
-private theorem polyStepsRaw : IsPolyTime stepsRaw :=
-  (polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hE := polyIsEmpty
-  have hnil := polyConst []
-  have hws := hX.comp hF
-  have hch := (hX.comp hA).comp hF
-  have hK := (hX.comp hA).comp hA
-  -- Chain endpoint multiplicity checks.
-  have hcount (b : Bool) : IsPolyTime fun s =>
-      FrameCount.countCheck false (projCodes b (fld₁ (X s))) [true, true] :=
-    (polyPair (hch.comp (polyFrameMap (projStep b) (projFinish b) (false, false, none)))
-      (polyConst [true, true])).comp (FrameCount.isPolyTime_countCheck false)
-  have h1 := hcount true
-  have h2 := hcount false
-  -- Chain endpoints in bounds.
-  have hArcBd : IsPolyTime fun s => arcInBoundsRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyFrameLt (hA.comp hF) hF) (polyFrameLt (hA.comp hA) hF)
-  have h3 := polyAllF hArcBd hws hch
-  -- Per-entry check.
-  have hAddStep : IsPolyTime fun s =>
-      addStepRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    polyAddEq (hA.comp hF) hF (hA.comp hA)
-  have he := hA.comp hF
-  have hwj := hA.comp hA
-  have hEntry : IsPolyTime fun s =>
-      entryRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      (combine Bool.and
-        (polyAddEq (he.comp polyStartRaw) (polyConst [true, true]) (he.comp polyCompRaw))
-        (polyNotB (polyNatLt (he.comp polyM0Raw) (he.comp polyStartRaw))))
-        (polyNatLt (he.comp polyM0Raw) (he.comp polyCompRaw)))
-        (polyNotB (polyNatLt (he.comp polyM1Raw) (he.comp polyStartRaw))))
-        (polyNatLt (he.comp polyM1Raw) (he.comp polyCompRaw)))
-        (polyNotB (polyNatLt (he.comp polyM2Raw) (he.comp polyStartRaw))))
-        (polyNatLt (he.comp polyM2Raw) (he.comp polyCompRaw)))
-        (polyNotB (polyNatEq (he.comp polyM0Raw) (he.comp polyM1Raw))))
-        (polyNotB (polyNatEq (he.comp polyM0Raw) (he.comp polyM2Raw))))
-        (polyNotB (polyNatEq (he.comp polyM1Raw) (he.comp polyM2Raw))))
-        (polyFrameCountEq (he.comp polyCompRaw) (he.comp polyStepsRaw)))
-        (polyAll2 hAddStep hwj (he.comp polyStepsRaw)
-          (polyAppend ((he.comp polyStepsRaw).comp hA) ((he.comp polyTotRaw).comp polyDelimit)))
-  have h4 := polyAll2 hEntry hnil hW hws
-  -- Running-total and job-index chain check.
-  have htrue : IsPolyTime fun _ : List Bool => true := hnil.comp hE
-  have hp := hA.comp hF
-  have hq := hA.comp hA
-  have hChainStep : IsPolyTime fun s =>
-      chainStepRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    polyIteB (hp.comp hE)
-      (polyIteB (hq.comp hE) htrue
-        (combine Bool.and ((hq.comp polyJobRaw).comp hE)
-          (((hq.comp polyStepsRaw).comp hF).comp hE)))
-      (polyIteB (hq.comp hE)
-        (polyNotB (polyNatLt hF (hp.comp polyTotRaw)))
-        (combine Bool.and
-          (polyAddEq (hp.comp polyJobRaw) (polyConst [true]) (hq.comp polyJobRaw))
-          (polyNatEq (hp.comp polyTotRaw) ((hq.comp polyStepsRaw).comp hF))))
-  have h5 := polyAll2 hChainStep hK (polyPack hnil hW) (polyAppend hW (polyConst (delimit [])))
-  -- Machine distinctness check.
-  have hDist : IsPolyTime fun s => distinctRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNatEq (hF.comp polyJobRaw) (hA.comp polyJobRaw))
-      (combine Bool.and
-        (combine Bool.and
-          (polyNotB (polyNatEq (hF.comp polyM0Raw) (hA.comp polyM0Raw)))
-          (polyNotB (polyNatEq (hF.comp polyM1Raw) (hA.comp polyM1Raw))))
-        (polyNotB (polyNatEq (hF.comp polyM2Raw) (hA.comp polyM2Raw))))
-  have hDistRow : IsPolyTime fun s => allF distinctRaw (afterFrame s) (firstFrame s) :=
-    polyAllF hDist hA hF
-  have h6 := polyAllF (P := fun W p => allF distinctRaw p W) hDistRow hW hW
-  -- Precedence check.
-  have hPrec : IsPolyTime fun s => precRaw (firstFrame s) (afterFrame s) :=
-    polyNotB (polyNatLt
-      ((polyFrameAt (hA.comp hA) hF).comp polyStartRaw)
-      ((polyFrameAt (hA.comp hF) hF).comp polyCompRaw))
-  have h7 := polyAllF hPrec hW hch
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and h1 h2) h3) h4) h5) h6) h7
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable F3UnitChainsWeightedCompletionInstance :=
-    polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-      (polyDecodable_prod (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-        polyDecodable_nat)) polyDecodable_nat)
-  have hnat3 : PolyDecodable (ℕ × ℕ × ℕ) :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_list (polyDecodable_prod hnat3 (polyDecodable_prod hnat3
-      (polyDecodable_prod polyDecodable_nat (polyDecodable_list polyDecodable_nat))))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
+private theorem checkPoly : PolyRaw fun z : F3UnitChainsWeightedCompletionInstance × Certificate =>
+    check z.1 z.2 := by
+  unfold check
+  refine PolyRaw.and_comp (PolyRaw.and_comp (PolyRaw.and_comp (PolyRaw.and_comp ?_ ?_) ?_) ?_) ?_
+  · simp only [← List.dedup_eq_self]
+    fun_prop
+  · apply PolyRaw.and_comp (by fun_prop)
+    apply PolyRaw.all_comp
+    · exact (PolyRaw.snd.pair PolyRaw.fst.fst_comp).comp PolyRaw.zip
+    · exact PolyRaw.snd.comp entryPoly
+  · exact (PolyRaw.fst.snd_comp.snd_comp.pair PolyRaw.snd).comp chainPoly
+  · unfold distinctMachines eJob eM0 eM1 eM2
+    fun_prop
+  · unfold eStart eComp
+    fun_prop
 
 /-! ### Certificate size bound -/
-
-private theorem length_bitEncode_nat3 (a b c : ℕ) :
-    (bitEncode (a, b, c)).length = 2 * a.size + 2 * b.size + c.size + 2 := by
-  change (delimit (bitEncode a) ++ (delimit (bitEncode b) ++ bitEncode c)).length = _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-  omega
-
-private theorem length_bitEncode_entry (e : Entry) :
-    (bitEncode e).length =
-      2 * (2 * (eJob e).size + 2 * (eStart e).size + (eComp e).size + 2) + 1 +
-      (2 * (2 * (eM0 e).size + 2 * (eM1 e).size + (eM2 e).size + 2) + 1 +
-        (2 * (eTot e).size + 1 + (bitEncode (eSteps e)).length)) := by
-  obtain ⟨⟨j, s, c⟩, ⟨t₀, t₁, t₂⟩, ⟨tot, M⟩⟩ := e
-  change (delimit (bitEncode (j, s, c)) ++
-    (delimit (bitEncode (t₀, t₁, t₂)) ++ (delimit (bitEncode tot) ++ bitEncode M))).length = _
-  simp only [List.length_append, length_delimit, length_bitEncode_nat3,
-    BinaryNatEncoding.length_bitEncode]
-
-private theorem length_encode_cert_le (C : Certificate) (y : ℕ)
-    (h : ∀ e ∈ C, (eJob e).size ≤ 3 * y ∧ (eStart e).size ≤ 3 * y ∧ (eComp e).size ≤ 3 * y ∧
-      (eM0 e).size ≤ 3 * y ∧ (eM1 e).size ≤ 3 * y ∧ (eM2 e).size ≤ 3 * y ∧
-      (eTot e).size ≤ y ∧ (eSteps e).length ≤ 3 * y ∧ ∀ u ∈ eSteps e, u.size ≤ y) :
-    (bitEncode C).length ≤ C.length * (12 * y ^ 2 + 130 * y + 23) := by
-  induction C with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | cons e C ih =>
-    obtain ⟨hj, hs, hc, h0, h1, h2, htot, hml, hms⟩ := h e (by simp)
-    have hC := ih fun e' he' => h e' (by simp [he'])
-    have hM := list_nat_encode_length_le (eSteps e) y hms
-    have hM' : (bitEncode (eSteps e)).length ≤ 3 * y * (2 * y + 1) :=
-      hM.trans (Nat.mul_le_mul_right _ hml)
-    have heLen := length_bitEncode_entry e
-    change (delimit (bitEncode e) ++ bitEncode C).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
-    nlinarith
 
 /-- On an encoding `x` of a well-formed feasible instance, the certificate built from a compressed
 schedule has at most `200 * (|x| + 1) ^ 3` bits. -/
@@ -1251,12 +754,12 @@ private theorem length_certificate_le {x : List Bool} {w : List ℕ} {chains : L
     omega
   have hn : w.length ≤ ww.length := decoded_list_length_le hww
   have hKS : K.size ≤ y := by
-    have := size_decodeNat_le Kw
-    rw [Option.some.inj hKw] at this
-    omega
-  have hsmall : ∀ m, m ≤ 3 * w.length → m.size ≤ 3 * y := fun m hm => by
-    have h1 : m.size ≤ m := Nat.size_le.2 Nat.lt_two_pow_self
-    omega
+    refine le_trans ?_ (show Kw.length + 1 ≤ y by omega)
+    simpa only [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
+      BinaryNatEncoding.length_encodeNat, Option.some.inj hKw] using
+      Cslib.Complexity.FramedCNF.length_normalizeNat_le Kw
+  have hsmall : ∀ m, m ≤ 3 * w.length → m.size ≤ 3 * y := fun m hm =>
+    (size_le_self m).trans (by omega)
   have hentry : ∀ e ∈ certificateOf w S σ,
       (eJob e).size ≤ 3 * y ∧ (eStart e).size ≤ 3 * y ∧ (eComp e).size ≤ 3 * y ∧
       (eM0 e).size ≤ 3 * y ∧ (eM1 e).size ≤ 3 * y ∧ (eM2 e).size ≤ 3 * y ∧
@@ -1285,39 +788,33 @@ private theorem length_certificate_le {x : List Bool} {w : List ℕ} {chains : L
     have hu_le : preSum w S j.1 + t * w.get j ≤ K :=
       (Nat.add_le_add_left (Nat.mul_le_mul_right _ ht.le) _).trans htot_le
     exact (Nat.size_le_size hu_le).trans hKS
-  have hl := length_encode_cert_le (certificateOf w S σ) y hentry
+  have hl := length_bitEncode_list_le (l := certificateOf w S σ) (m := 6 * y ^ 2 + 65 * y + 11)
+    (by
+      intro e he
+      obtain ⟨hj, hs, hc, h0, h1, h2, htot, hml, hms⟩ := hentry e he
+      have hM := (list_nat_encode_length_le (eSteps e) y hms).trans (Nat.mul_le_mul_right _ hml)
+      simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      dsimp only [eJob, eStart, eComp, eM0, eM1, eM2, eTot, eSteps] at hj hs hc h0 h1 h2 htot hM
+      nlinarith)
   have hlen : (certificateOf w S σ).length ≤ y := by simp [certificateOf]; omega
   have hy1 : 1 ≤ y := by omega
-  calc (bitEncode (certificateOf w S σ)).length
-      ≤ (certificateOf w S σ).length * (12 * y ^ 2 + 130 * y + 23) := hl
-    _ ≤ y * (12 * y ^ 2 + 130 * y + 23) := Nat.mul_le_mul_right _ hlen
-    _ ≤ 200 * y ^ 3 := by nlinarith
+  exact (hl.trans (Nat.mul_le_mul_right _ hlen)).trans (by nlinarith)
 
 /-- **NO-WAIT OPEN SHOP `O3|p_ij=1;chains;no-wait|Σw_iC_i` belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem o3UnitChainsNoWaitWeightedCompletion_mem_NP :
     o3UnitChainsNoWaitWeightedCompletionDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 200 * (Polynomial.X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := F3UnitChainsWeightedCompletionInstance) x with
-  | none =>
-    simp [o3UnitChainsNoWaitWeightedCompletionDec, hx, verify_of_decode_none_left hx]
-  | some i =>
-    obtain ⟨w, chains, K⟩ := i
-    simp only [o3UnitChainsNoWaitWeightedCompletionDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hwf, hf⟩
-      obtain ⟨S, σ, hS, hK, hb⟩ := exists_bounded_schedule hf
-      have hc := check_complete hwf hS hK
-      refine ⟨bitEncode (certificateOf w S σ), ?_, ?_⟩
-      · simpa using length_certificate_le hx hS hK hb
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact hc
-    · rintro ⟨w', -, hv⟩
-      cases hw' : bitDecode (α := Certificate) w' with
-      | none => simp [verify_of_decode_none_right hw'] at hv
-      | some C =>
-        rw [verify_of_decode hx hw'] at hv
-        exact check_sound hv
+  refine mem_NP_of_checks
+    (good := fun i => WellFormed i ∧ O3UnitChainsNoWaitWeightedCompletionFeasible i)
+    (check := fun i c => check i c = true) (fun _ h => h.comp Decodable.isSome)
+    (fun _ h => h.comp Decodable.isSome) (Polynomial.C 200 * (Polynomial.X + 1) ^ 3)
+    (fun x => ?_) ⟨_, polyDecodeThen checkPoly.isPolyTime false, fun h => by simp [h]⟩
+    (fun _ _ h => check_sound h) ?_
+  · cases hx : bitDecode (α := F3UnitChainsWeightedCompletionInstance) x <;>
+      simp [o3UnitChainsNoWaitWeightedCompletionDec, hx]
+  · rintro x ⟨w, chains, K⟩ hx ⟨hwf, hf⟩
+    obtain ⟨S, σ, hS, hK, hb⟩ := exists_bounded_schedule hf
+    exact ⟨certificateOf w S σ, check_complete hwf hS hK,
+      by simpa using length_certificate_le hx hS hK hb⟩
 
 end MetaMathlibExt.Complexity.NPComplete.O3UnitChainsNoWaitWeightedCompletion

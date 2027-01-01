@@ -210,10 +210,6 @@ private lemma horizontal_symmDiff (c : ℤ) (A B : Finset ℤ) :
         CharTwo.add_self_eq_zero]
   · rfl
 
-private lemma horizontal_commutes_h (c : ℤ) (A : Finset ℤ) (r k : ℤ) :
-    CommutesWith (horizontalVector c A) (.h r k) := by
-  simp [CommutesWith, horizontalVector]
-
 private lemma zero_commutes (e : GridCheck) : CommutesWith 0 e := by
   cases e <;> simp [CommutesWith]
 

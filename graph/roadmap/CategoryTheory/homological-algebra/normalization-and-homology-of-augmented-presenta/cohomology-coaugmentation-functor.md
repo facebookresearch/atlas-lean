@@ -2,6 +2,6 @@
 
 Degreewise cohomology of a coaugmented presentation.
 
-For an abelian category E, apply degree-n cohomology to both sides of the alternating-coface
-complex map determined by
-the coaugmentation.
+For a preadditive category E with homology, apply degree-n cohomology to both sides of the
+alternating-coface complex map determined by
+the coaugmentation. The abelian case is a special case.

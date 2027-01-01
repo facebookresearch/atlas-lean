@@ -44,12 +44,14 @@ no assertion.
 
 - [Projective toroidal compactifications of integral PEL models](projective-toroidal-compactifications-of-integral-pel-models.md),
   for the compactification and its completed strata (part 4)
+- [Extension tested over completed strict local bases](extension-tested-over-completed-strict-local-bases.md)
+- [Vanishing for filtered cusp coefficients](vanishing-for-filtered-cusp-coefficients.md)
+- Local comparison input to check against Lan: over the completed strict local base of the minimal model the restriction is injective. Its image is detected by the absence of coefficients outside the dual monoids in the compatible cusp expansions. The coefficient of $\ell$ is a section of $\widehat\Psi(\ell)\otimes E_0$ on $\widehat C$.
+- Cusp geometry and support inputs to check under the simplicity and dimension hypotheses: in higher rank the cusp action and the support condition exclude the forbidden characters. In rank one check properness and flatness over the completed stratum base, reduced geometric closed fibre with positive-dimensional components and ampleness of the positive weight line on each component, or establish negative-weight vanishing directly if the parameter space needs a different model.
 
 ## Expansion
 
-Separate the comparison over the completion of the minimal model along a stratum,
-the vanishing of negative coefficients for a rank-one character lattice and positive-dimensional
-fibres of the cusp parameter space, and the extension argument for formally canonical sheaves.
+Distinguish the completed local base of the minimal model, where extension is tested, from that of the stratum, where coefficients live. Verify the comparison and cusp inputs, including compatibility of expansions on chart overlaps. In rank one choose the positive generator. The forbidden weights are negative, and the filtered coefficient criterion kills them when its hypotheses hold. For a quotient pulled back from a finite $R$-module $M$, use the possibly infinite module $A\otimes_B M$ over the completed stratum ring $A$. Do not assume flatness over $B$ of $R$ or $M$. Apply the extension test on $V$ only. Over $X$ the open immersion gives a section of the separated map $\pi$, so its image is closed in $\pi^{-1}(X)$ as well as dense there. Thus $\pi$ is an isomorphism over $X$. When $V$ misses the boundary there is nothing to test.
 
 ## Sources
 

@@ -307,14 +307,22 @@ theorem pullback_hom_ext (k l : Hom γX (pullback φ ψ))
 actions `γ_A,γ_B,γ_C`, and let `φ : A → C`, `ψ : B → C` be equivariant nonunital star homomorphisms.
 Their closed pullback is `P = {(a,b) : φ(a) = ψ(b)}`, with the inherited product C*-norm. Let `X` be
 another graded nonunital complex C*-algebra and let `u : X → A`, `v : X → B` be equivariant
-nonunital star homomorphisms with `φ ∘ u = ψ ∘ v`. Any equivariant star homomorphism `X → P` whose
-projections are `u` and `v` equals the universal lift. -/
+nonunital star homomorphisms. Any equivariant star homomorphism `k : X → P` whose projections are
+`u` and `v` equals the universal lift of `u` and `v`. The cospan equation `φ ∘ u = ψ ∘ v` needed to
+form that lift is not assumed: it follows because `k` takes values in `P`. -/
 theorem pullbackLift_unique (u : Hom γX γA) (v : Hom γX γB)
-    (h : φ.toNonUnitalStarAlgHom.comp u.toNonUnitalStarAlgHom =
-      ψ.toNonUnitalStarAlgHom.comp v.toNonUnitalStarAlgHom)
     (k : Hom γX (pullback φ ψ))
     (hfst : Hom.comp (pullbackFst φ ψ) k = u)
-    (hsnd : Hom.comp (pullbackSnd φ ψ) k = v) : k = pullbackLift φ ψ u v h := by
+    (hsnd : Hom.comp (pullbackSnd φ ψ) k = v) :
+    k = pullbackLift φ ψ u v (by
+      subst hfst hsnd
+      ext x
+      exact (k x).2) := by
+  have h : φ.toNonUnitalStarAlgHom.comp u.toNonUnitalStarAlgHom =
+      ψ.toNonUnitalStarAlgHom.comp v.toNonUnitalStarAlgHom := by
+    subst hfst hsnd
+    ext x
+    exact (k x).2
   have hraw := NonUnitalCStarPullback.lift_unique φ.toNonUnitalStarAlgHom
     ψ.toNonUnitalStarAlgHom u.toNonUnitalStarAlgHom v.toNonUnitalStarAlgHom
     h k.toNonUnitalStarAlgHom

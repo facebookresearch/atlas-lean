@@ -6,6 +6,7 @@ Combinatorial and algebraic theory of the finite-graph Abelian sandpile model (c
 
 - [Abelian sandpile model on a finite graph with sink](abelian-sandpile-model-on-a-finite-graph.md)
 - [Finite termination of legal sandpile topplings](sandpile-finite-termination.md)
+- [Toppling Run](toppling-run.md)
 - [Abelian confluence and odometer invariance of sandpile stabilization](sandpile-abelian-confluence-and-odometer.md)
 - [Recurrent sandpile configurations and critical group](recurrent-sandpile-configurations-and-critical-group.md)
 - [Sandpile group isomorphism with the cokernel of the reduced Laplacian](sandpile-group-isomorphism-and-kirchhoff-order.md)

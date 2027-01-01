@@ -26,7 +26,12 @@ Eulerian weights.
 
 namespace MetaMathlibExt
 
-private theorem sum_excedance_weight {R : Type*} [Semiring R]
+/-- **Excedance sums grouped by the number of excedances.** Let $R$ be a semiring, let
+$n \in \mathbb{N}$, let $s$ be a finite set of permutations of $\{0, \dots, n-1\}$ and let
+$x \in R$. Writing $e(\sigma)$ for the number of excedances of $\sigma$ (points $i$ with
+$\sigma(i) > i$),
+$$\sum_{\sigma \in s} x^{e(\sigma)} = \sum_{m=0}^{n} \#\{\sigma \in s : e(\sigma) = m\}\, x^m.$$ -/
+public theorem sum_pow_excedanceCount_eq_sum_card_mul_pow {R : Type*} [Semiring R]
     (n : ℕ) (s : Finset (Equiv.Perm (Fin n))) (x : R) :
     ∑ σ ∈ s, x ^ excedanceCount n σ =
       ∑ m ∈ Finset.range (n + 1),
@@ -49,7 +54,15 @@ private theorem sum_excedance_weight {R : Type*} [Semiring R]
         simpa [excedanceCount] using Nat.lt_succ_of_le h))
       (fun σ => x ^ excedanceCount n σ)
 
-private theorem circular_weight_of_polynomial {R : Type*} [CommRing R]
+/-- **Excedance weight of circular permutations from a polynomial identity.** Let $R$ be a
+commutative ring, let $n \ge 2$ and $x \in R$, and write $e(\sigma)$ for the number of excedances
+of $\sigma$, $C_{n,m}$ for the circular Eulerian numbers and $A^{0}_{n-1,m}$ for the
+$0$-associated Stirling Eulerian numbers. If
+$\sum_{m=0}^{n} C_{n,m} X^m = X \sum_{m=0}^{n-1} A^{0}_{n-1,m} X^m$ in $\mathbb{Z}[X]$, then
+$$\sum_{\sigma} x^{e(\sigma)} = x \sum_{\tau} x^{e(\tau)},$$
+where $\sigma$ runs over the circular permutations of $\{0, \dots, n-1\}$ (those with a single
+cycle through all points) and $\tau$ over all permutations of $\{0, \dots, n-2\}$. -/
+public theorem sum_circular_pow_excedanceCount_eq_mul_of_polynomial {R : Type*} [CommRing R]
     (n : ℕ) (hn : 2 ≤ n) (x : R)
     (hp : (∑ m ∈ Finset.range (n + 1),
         (circularEulerian n m : Polynomial ℤ) * Polynomial.X ^ m) =
@@ -69,10 +82,10 @@ private theorem circular_weight_of_polynomial {R : Type*} [CommRing R]
     · intro m hm
       exact lt_trans Nat.zero_lt_one
         (Equiv.Perm.one_lt_of_mem_cycleType (Multiset.mem_toFinset.mp hm))
-  have hc := sum_excedance_weight n
+  have hc := sum_pow_excedanceCount_eq_sum_card_mul_pow n
     (Finset.univ.filter (fun σ : Equiv.Perm (Fin n) =>
       0 < n ∧ ∀ i j, σ.SameCycle i j)) x
-  have ha := sum_excedance_weight (n - 1) Finset.univ x
+  have ha := sum_pow_excedanceCount_eq_sum_card_mul_pow (n - 1) Finset.univ x
   have hs : n - 1 + 1 = n := by omega
   simp only [hs] at ha
   rw [hc, ha]
@@ -148,7 +161,8 @@ public theorem circularRMinusPermEGF_eq {R : Type*} [CommRing R] [Algebra ℚ R]
     := by
   apply circular_series_of_weights x r hr
   intro n hn
-  exact circular_weight_of_polynomial n hn x (circularEulerian_eq_eulerian.2.2 n hn)
+  exact sum_circular_pow_excedanceCount_eq_mul_of_polynomial n hn x
+    (circularEulerian_eq_eulerian.2.2 n hn)
 
 end
 

@@ -24,20 +24,20 @@ $$\liminf_{N \to \infty} \frac1N \mathbb{E} \log Z_N \ge \frac1M \liminf_{N \to 
 
 ## Depends on
 
-None: the statement introduces every object it uses.
+- [Gibbs measure and cavity fields for the spherical mixed p-spin model](spherical-cavity-fields.md): $Z_N$, $G_{M,N}$, $z$ and $y$.
+- [Multivariate normal distribution](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/multivariate-gaussian.md): the standard law $\nu_M$.
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Prove that $\liminf_{N \to \infty} N^{-1} \mathbb{E} \log Z_N \ge M^{-1} \liminf_{N \to \infty} \mathbb{E} \log (Z_{M + N} / Z_N)$ for every integer $M \ge 1$ (Chen, 2013, Section 2, (2.8)).
-- Prove that for every $z \in \mathbb{R}^M$ and $\delta > 0$, $\int_{A_\delta} \exp(\varepsilon \cdot z)\, d\nu_M(\varepsilon) \ge \nu_M(A_\delta) \int_{S_M} \exp(\varepsilon \cdot z)\, d\lambda_M(\varepsilon)$ (Chen, 2013, Section 2, Lemma 2.2, (2.10)).
-- Prove that $\lim_{N \to \infty} \bigl(\mathbb{E} \log \bigl(\int_{S_N} \exp H_N(\sigma)\, d\lambda_N(\sigma) / \int_{S_N} \exp H_{M, N}(\sigma)\, d\lambda_N(\sigma)\bigr) - \mathbb{E} \log \langle \exp(\sqrt{M}\, y(\sigma)) \rangle_{M, N}\bigr) = 0$ (Chen, 2013, Section 2, Lemma 2.3, (2.12)).
-- Prove that for every nonnegative [measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) $f$ on $S_{M + N}$, $\int_{S_{M + N}} f(\rho)\, d\lambda_{M + N}(\rho) = \int_{A_{M, N}} F_{M, N}(\varepsilon) \int_{S_N} f(\sigma a_{M + 1}(\varepsilon), \varepsilon_1 a_1(\varepsilon), \ldots, \varepsilon_M a_M(\varepsilon))\, d\lambda_N(\sigma)\, d\varepsilon$, where $A_{M, N} = \prod_{j=1}^M [-\sqrt{M+N+1-j}, \sqrt{M+N+1-j}]$, $a_1 = 1$, $a_\ell(\varepsilon) = \prod_{j=1}^{\ell-1}(1 + (1 - \varepsilon_j^2)/(M + N - j))^{1/2}$, and $F_{M, N}(\varepsilon) = b_{M, N} \prod_{j=1}^M (1 - \varepsilon_j^2 / (M + N + 1 - j))^{(M + N - j - 2)/2}$ (stated without proof in Chen, 2013, Section 2, Lemma 2.4, (2.13)).
-- Prove that $\liminf_{N \to \infty} \mathbb{E} \log \bigl(Z_{M + N} / \int_{A_\delta} F_{M, N}(\varepsilon) J_{M, N}(\varepsilon)\, d\varepsilon\bigr) \ge -M \delta \xi'(1)$ where $J_{M, N}(\varepsilon) = \int_{S_N} \exp(H_{M, N}(\sigma) + \varepsilon \cdot z(\sigma))\, d\lambda_N(\sigma)$ (Chen, 2013, Section 2, Lemma 2.5, (2.15)).
-- Prove that $\liminf_{N \to \infty} \mathbb{E} \log \bigl(\int_{A_\delta} F_{M, N}(\varepsilon) J_{M, N}(\varepsilon)\, d\varepsilon / \int_{A_\delta} F_M(\varepsilon) J_{M, N}(\varepsilon)\, d\varepsilon\bigr) \ge 0$ where $F_M$ is the standard Gaussian density of $\nu_M$ (Chen, 2013, Section 2, Lemma 2.6, (2.16)).
+- [Fixed-block lower bound for the spherical free energy](spherical-free-energy-block-bound.md)
+- [Gaussian shell bound for a spherical exponential average](gaussian-shell-exponential-bound.md)
+- [Gaussian correction for the spherical cavity Gibbs measure](spherical-cavity-gibbs-correction.md)
+- [Slicing spherical measure into cavity coordinates](spherical-cavity-coordinate-slicing.md)
+- [Lower bound for the spherical cavity partition integral](spherical-cavity-partition-bound.md)
+- [Gaussian density comparison on the cavity shell](spherical-cavity-density-comparison.md)
+- [Regression calibration is exact for a log-linear risk](../../../Probability/linear-models-multivariate/logistic-negative-log-likelihood-convexity-gradi/measurement-error-in-logistic-regression/integral-exp-affine-gaussian-real.md): the exponential moment of a normal variable.
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): averages over $\varepsilon$ and $\sigma$ in either order.
+- [Jensen's inequality](../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md): integrability of the logarithms.
 
 ## Remarks
 

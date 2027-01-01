@@ -1,29 +1,14 @@
 # Uniform convergence implies ERM is an agnostic PAC learner
 
-Let $H$ be a hypothesis class with a loss and $D$ a distribution. On an $(\varepsilon/2)$-representative sample, every
-empirical risk minimizer $h_S \in H$ has $L_D(h_S) \le \inf_{h \in H} L_D(h) + \varepsilon$ (the deterministic comparison of
-the page linked under Proof depends on), and an approximate minimizer with empirical excess at most $\eta$
-satisfies the bound with $\varepsilon + \eta$. Consequently, if $H$ has the uniform convergence property with
-sample complexity $m^{UC}_H$, then ERM is an agnostic PAC learner for $H$ with
-$m_H(\varepsilon, \delta) \le m^{UC}_H(\varepsilon/2, \delta)$, under the measurability conditions that make the events
-defined.
+Let $Z$ be a measurable space of examples, $\ell$ a real-valued loss on hypotheses and examples, and $C$ a class of hypotheses with $\ell(h,z)\ge0$ for all $h\in C$ and $z\in Z$. Write $L_D$ for the expected risk under a distribution $D$. Suppose that $C$ has the [uniform convergence property](uniform-convergence-property-and-eps-representative-samples.md) with sample complexity $m^{UC}$. Let $\varepsilon,\delta\in(0,1)$, let $m\ge1$ be an integer with $m\ge m^{UC}(\varepsilon/2,\delta)$, and let $A$ be a map that assigns to every sample $S\in Z^m$ an [empirical risk minimizer](../empirical-risk-minimization/is-erm.md) $A(S)$ over $C$ on $S$. Then for every probability distribution $D$ on $Z$ the losses $\ell(h,\cdot)$, $h\in C$, and $\ell(A(S),\cdot)$, $S\in Z^m$, are integrable and almost everywhere nonnegative, and
 
-## Expansion
+$$
+D^m\Bigl(\bigl\{S\in Z^m:\ L_D(A(S))>\inf_{h\in C}L_D(h)+\varepsilon\bigr\}\Bigr)\le\delta .
+$$
 
-This node states a precise result.
+If this set is not measurable, $D^m$ stands for its outer measure. So $A$ is an [agnostic PAC learner](../agnostic-pac-learning/is-agnostic-paclearner-for.md) for $C$ with accuracy $\varepsilon$ and confidence $\delta$.
 
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: Empirical risk minimization (ERM) rule.
-
-## Depends on
-
-- [Uniform convergence property and eps-representative samples](uniform-convergence-property-and-eps-representative-samples.md)
-- [Learners and agnostic PAC learnability](learners-and-agnostic-pac-learnability.md)
-
-## Proof depends on
-
-- [Empirical risk minimization under a uniform deviation bound](../../generalization-bounds-and-concentration/risk-le-add-two-mul-of-forall-abs-sub-le.md)
+That every sample has an empirical risk minimizer is an assumption. Without this assumption one uses [approximate minimizers](agnostic-pac-learning-by-approximate-erm.md).
 
 ## Sources
 

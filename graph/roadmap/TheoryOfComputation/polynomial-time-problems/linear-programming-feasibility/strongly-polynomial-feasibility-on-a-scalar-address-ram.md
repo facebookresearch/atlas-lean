@@ -21,3 +21,4 @@ Specify the machine and output interface and compare with any existing complexit
 
 - OpenAI Math, [`strongly_polynomial_feasibility`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/LinearProgramming.lean#L166-L168) (statement and local definitions).
 - Related question: [General strongly polynomial linear programming question](../strongly-polynomial-linear-programming.md).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

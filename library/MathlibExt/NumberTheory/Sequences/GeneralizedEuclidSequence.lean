@@ -433,7 +433,7 @@ private theorem geneuclid_squarefree_mem_units (q : ℕ) [Fact q.Prime] [NeZero 
   · intro p hp
     exact (Nat.le_of_dvd hdpos (Nat.dvd_of_mem_primeFactors hp)).trans_lt hdlt
 
-private def geneuclidUnitOfNat (q : ℕ) [Fact q.Prime] [NeZero q]
+private def geneuclidUnitOfNat (q : ℕ) [Fact q.Prime]
     (d : ℕ) (hqd : ¬q ∣ d) : (ZMod q)ˣ :=
   Units.mk0 (d : ZMod q) (mt (ZMod.natCast_eq_zero_iff d q).mp hqd)
 
@@ -1014,15 +1014,16 @@ private theorem geneuclid_orderOf_char_generator {F : Type*} [Field F]
     rw [MulChar.pow_apply_coe χ n g, MulChar.one_apply g.isUnit] at h
     exact h
 
+private theorem geneuclid_six_dvd_card_units (q : ℕ) [Fact q.Prime] [NeZero q]
+    (hq6 : q % 6 = 1) : 6 ∣ Nat.card (ZMod q)ˣ := by
+  rw [Nat.card_eq_fintype_card, ZMod.card_units]
+  simpa [hq6] using (Nat.dvd_sub_mod (n := 6) q)
+
 private theorem geneuclid_sixth_power_range_eq_ker (q : ℕ) [Fact q.Prime] [NeZero q]
     (hq6 : q % 6 = 1) (θ : MulChar (ZMod q) ℂ) (hθ : orderOf θ = 6) :
     (powMonoidHom 6 : (ZMod q)ˣ →* (ZMod q)ˣ).range = θ.toUnitHom.ker := by
   let C := (ZMod q)ˣ
-  have hcardC : Nat.card C = q - 1 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ZMod.card]
-  have hdiv : 6 ∣ Nat.card C := by
-    rw [hcardC]
-    simpa [hq6] using (Nat.dvd_sub_mod (n := 6) q)
+  have hdiv : 6 ∣ Nat.card C := geneuclid_six_dvd_card_units q hq6
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := C)
   have hθpow : θ ^ 6 = 1 := by
     rw [← hθ]
@@ -1064,11 +1065,7 @@ private theorem geneuclid_sixth_power_fiber_sum (q : ℕ) [Fact q.Prime] [NeZero
       ∑ k ∈ Finset.range 6, (θ ^ k) (u : ZMod q) := by
   let C := (ZMod q)ˣ
   let f : C →* C := powMonoidHom 6
-  have hcardC : Nat.card C = q - 1 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ZMod.card]
-  have hdiv : 6 ∣ Nat.card C := by
-    rw [hcardC]
-    simpa [hq6] using (Nat.dvd_sub_mod (n := 6) q)
+  have hdiv : 6 ∣ Nat.card C := geneuclid_six_dvd_card_units q hq6
   have hrangeKer : f.range = θ.toUnitHom.ker := by
     exact geneuclid_sixth_power_range_eq_ker q hq6 θ hθ
   have hrangeIff : u ∈ f.range ↔ θ (u : ZMod q) = 1 := by
@@ -1264,8 +1261,8 @@ private theorem geneuclid_sixth_power_sum_norm_le (q : ℕ) [Fact q.Prime] [NeZe
     ‖∑ y : (ZMod q)ˣ, geneuclidQuadChar q ((y : ZMod q) ^ 6 + a)‖ ≤
       2 + 4 * Real.sqrt q := by
   have hdiv : 6 ∣ Fintype.card (ZMod q) - 1 := by
-    rw [ZMod.card]
-    simpa [hq6] using (Nat.dvd_sub_mod (n := 6) q)
+    simpa only [Nat.card_eq_fintype_card, Fintype.card_units] using
+      geneuclid_six_dvd_card_units q hq6
   obtain ⟨θ, hθ⟩ := MulChar.exists_mulChar_orderOf (ZMod q) hdiv
     (Complex.isPrimitiveRoot_exp 6 (by norm_num))
   rw [geneuclid_sixth_power_sum_eq q hq6 θ hθ a]
@@ -1404,6 +1401,17 @@ private theorem geneuclid_nat_unit_mem_subgroup (q : ℕ) [Fact q.Prime]
       ext
       simp
 
+private theorem geneuclid_expression_collision {q : ℕ} [Fact q.Prime] {n : ZMod q}
+    {x y : (ZMod q)ˣ} (hxy : x ≠ y)
+    (heq : (x : ZMod q) + n / (x : ZMod q) = (y : ZMod q) + n / (y : ZMod q)) :
+    (x : ZMod q) * (y : ZMod q) = n := by
+  have hfactor : ((x : ZMod q) - (y : ZMod q)) *
+      ((x : ZMod q) * (y : ZMod q) - n) = 0 := by
+    field_simp at heq
+    linear_combination heq
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hfactor).resolve_left
+    (sub_ne_zero.mpr fun h => hxy (Units.ext h)))
+
 private theorem geneuclid_expression_fiber_card_le_two (q : ℕ) [Fact q.Prime]
     (n : ZMod q) (hn : n ≠ 0) (s : Finset (ZMod q)ˣ) (b : ZMod q) :
     (s.filter fun (u : (ZMod q)ˣ) => (u : ZMod q) + n / (u : ZMod q) = b).card ≤ 2 := by
@@ -1415,24 +1423,14 @@ private theorem geneuclid_expression_fiber_card_le_two (q : ℕ) [Fact q.Prime]
     let c : (ZMod q)ˣ := Units.mk0 n hn * x⁻¹
     have hsub : fiber ⊆ {x, c} := by
       intro y hy
-      have hxeq := (Finset.mem_filter.mp hx).2
-      have hyeq := (Finset.mem_filter.mp hy).2
-      have heq : (x : ZMod q) + n / (x : ZMod q) =
-          (y : ZMod q) + n / (y : ZMod q) := hxeq.trans hyeq.symm
-      have hfactor : ((x : ZMod q) - (y : ZMod q)) *
-          ((x : ZMod q) * (y : ZMod q) - n) = 0 := by
-        field_simp at heq
-        linear_combination heq
-      rcases mul_eq_zero.mp hfactor with hxy | hxy
-      · rw [Finset.mem_insert]
-        left
-        exact Units.ext (sub_eq_zero.mp hxy).symm
-      · rw [Finset.mem_insert, Finset.mem_singleton]
-        right
-        apply Units.ext
-        simp only [c, Units.val_mul, Units.val_mk0, Units.val_inv_eq_inv_val]
-        field_simp
-        simpa [mul_comm] using sub_eq_zero.mp hxy
+      rw [Finset.mem_insert, Finset.mem_singleton]
+      refine or_iff_not_imp_left.mpr fun hyx => ?_
+      have hprod := geneuclid_expression_collision (n := n) hyx
+        ((Finset.mem_filter.mp hy).2.trans (Finset.mem_filter.mp hx).2.symm)
+      apply Units.ext
+      simp only [c, Units.val_mul, Units.val_mk0, Units.val_inv_eq_inv_val]
+      rw [← div_eq_mul_inv]
+      exact (eq_div_iff x.ne_zero).mpr hprod
     exact (Finset.card_le_card hsub).trans (Finset.card_le_two)
   · simp only [Finset.not_nonempty_iff_eq_empty] at hempty
     simp [fiber, hempty]
@@ -1462,127 +1460,60 @@ private theorem geneuclid_expression_unit_mem_stabilizer (q : ℕ) [Fact q.Prime
   ext
   exact hExpr
 
-private theorem geneuclid_stable_card_bound (q : ℕ) [Fact q.Prime] [NeZero q]
+private theorem geneuclid_stable_fibers (q : ℕ) [Fact q.Prime] [NeZero q]
     (l : List ℕ) (hprime : ∀ p ∈ l, p.Prime) (hqnot : q ∉ l)
     (hqnotapp : ¬GeneuclidAppendable l q)
     (hstable : ∀ (p : ℕ) (hp0 : (p : ZMod q) ≠ 0), GeneuclidAppendable l p →
       Units.mk0 (p : ZMod q) hp0 ∈
         MulAction.stabilizer (ZMod q)ˣ (geneuclidUnits q l)) :
-    (geneuclidUnits q l).card ≤ 2 *
-      Nat.card (MulAction.stabilizer (ZMod q)ˣ (geneuclidUnits q l)) := by
-  let S := geneuclidUnits q l
-  let H := MulAction.stabilizer (ZMod q)ˣ S
+    let S := geneuclidUnits q l
+    let H := MulAction.stabilizer (ZMod q)ˣ S
+    let f := fun u : (ZMod q)ˣ => (u : ZMod q) + (geneuclidProduct l : ZMod q) / (u : ZMod q)
+    S.card ≤ 2 * Nat.card H ∧ (S.card = 2 * Nat.card H →
+      ∀ h ∈ H, (S.filter fun u => f u = (h : ZMod q)).card = 2) := by
+  intro S H f
   let _ : Fintype H := Fintype.ofFinite H
   let n : ZMod q := geneuclidProduct l
-  let f : (ZMod q)ˣ → ZMod q := fun u => (u : ZMod q) + n / (u : ZMod q)
-  let image := S.image f
-  let Hvals := Finset.univ.image fun u : H => ((u : (ZMod q)ˣ) : ZMod q)
+  let T := Finset.univ.image fun h : H => ((h : (ZMod q)ˣ) : ZMod q)
   have hn0 : n ≠ 0 := geneuclidProduct_ne_zero_mod q l hprime hqnot
-  have htwo : S.card ≤ 2 * image.card := by
-    apply Finset.card_le_mul_card_image S 2
-    intro b _hb
-    simpa [f, n] using geneuclid_expression_fiber_card_le_two q n hn0 S b
-  have hsubset : image ⊆ Hvals := by
-    intro b hb
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hb
-    obtain ⟨hz, hmem⟩ := geneuclid_expression_unit_mem_stabilizer q l hqnotapp
-      hstable u hu
-    apply Finset.mem_image.mpr
-    refine ⟨⟨Units.mk0 (f u) ?_, ?_⟩, Finset.mem_univ _, rfl⟩
-    · simpa [f, n] using hz
-    · simpa [H, S, f, n] using hmem
-  have himage : image.card ≤ Hvals.card := Finset.card_le_card hsubset
-  have hHvals : Hvals.card = Nat.card H := by
+  have hTcard : T.card = Nat.card H := by
     rw [Finset.card_image_of_injective]
     · exact Nat.card_eq_fintype_card.symm
     · intro a b hab
       exact Subtype.ext (Units.ext hab)
-  change S.card ≤ 2 * Nat.card H
+  have hmap : Set.MapsTo f (S : Set (ZMod q)ˣ) (T : Set (ZMod q)) := by
+    intro u hu
+    obtain ⟨hz, hmem⟩ := geneuclid_expression_unit_mem_stabilizer q l hqnotapp
+      hstable u hu
+    exact Finset.mem_image.mpr ⟨⟨Units.mk0 (f u) hz, hmem⟩, Finset.mem_univ _, rfl⟩
+  have hbound : ∀ b ∈ T, (S.filter fun u => f u = b).card ≤ 2 :=
+    fun b _ => geneuclid_expression_fiber_card_le_two q n hn0 S b
+  constructor
+  · rw [← hTcard]
+    exact Finset.card_le_mul_card_image_of_maps_to (f := f) (fun _ hu => hmap hu) 2 hbound
+  · intro hcard h hh
+    have heq := (Finset.sum_eq_sum_iff_of_le hbound).mp (by
+      rw [← Finset.card_eq_sum_card_fiberwise hmap, Finset.sum_const, smul_eq_mul,
+        hTcard, mul_comm, hcard])
+    exact heq h (Finset.mem_image.mpr ⟨⟨h, hh⟩, Finset.mem_univ _, rfl⟩)
+
+private theorem geneuclid_two_mul_card_stabilizer_le {G : Type*} [Group G] [Finite G]
+    [DecidableEq G] (S : Finset G) (hlt : Nat.card (MulAction.stabilizer G S) < S.card) :
+    2 * Nat.card (MulAction.stabilizer G S) ≤ S.card := by
+  -- `S⁻¹` is a union of left cosets of the stabilizer, so the stabilizer's order divides `|S|`.
+  have hcoset : ((↑) : G → G ⧸ MulAction.stabilizer G S) ⁻¹' ((↑) '' (S : Set G)⁻¹) =
+      (S : Set G)⁻¹ := by
+    rw [QuotientGroup.preimage_image_mk_eq_mul, ← inv_inj, mul_inv_rev, inv_inv, inv_coe_set,
+      ← MulAction.stabilizer_coe_finset, MulAction.stabilizer_mul_self]
+  have hcard := Nat.card_congr (QuotientGroup.preimageMkEquivSubgroupProdSet
+    (MulAction.stabilizer G S) ((↑) '' (S : Set G)⁻¹))
+  rw [hcoset, Nat.card_prod, Set.natCard_inv, Nat.card_coe_set_eq, Set.ncard_coe_finset] at hcard
+  have := Nat.le_of_dvd (Nat.sub_pos_of_lt hlt) (Nat.dvd_sub ⟨_, hcard⟩ (dvd_refl _))
   omega
 
-private theorem geneuclid_two_cosets_le {G : Type*} [CommGroup G] [Finite G]
-    (H : Subgroup G) (S : Finset G)
-    (hstable : ∀ h ∈ H, ∀ x ∈ S, h * x ∈ S) (hone : 1 ∈ S)
-    {s : G} (hs : s ∈ S) (hsH : s ∉ H) :
-    2 * Nat.card H ≤ S.card := by
-  let _ : Fintype G := Fintype.ofFinite G
-  let _ : Fintype H := Fintype.ofFinite H
-  let f : H ⊕ H → {x // x ∈ S}
-    | Sum.inl h => ⟨h, by simpa using hstable h h.2 1 hone⟩
-    | Sum.inr h => ⟨h * s, hstable h h.2 s hs⟩
-  have hf : Function.Injective f := by
-    intro a b hab
-    rcases a with h | h <;> rcases b with k | k
-    · apply congrArg Sum.inl
-      apply Subtype.ext
-      have heq := congrArg Subtype.val hab
-      simpa [f] using heq
-    · exfalso
-      apply hsH
-      have heq : (h : G) = (k : G) * s := by
-        have heq := congrArg Subtype.val hab
-        simpa [f] using heq
-      have hsEq : s = (k : G)⁻¹ * (h : G) := by
-        rw [heq]
-        simp
-      rw [hsEq]
-      exact H.mul_mem (H.inv_mem k.2) h.2
-    · exfalso
-      apply hsH
-      have heq : (h : G) * s = (k : G) := by
-        have heq := congrArg Subtype.val hab
-        simpa [f] using heq
-      have hsEq : s = (h : G)⁻¹ * (k : G) := by
-        rw [← heq]
-        simp
-      rw [hsEq]
-      exact H.mul_mem (H.inv_mem h.2) k.2
-    · apply congrArg Sum.inr
-      apply Subtype.ext
-      have heq := congrArg Subtype.val hab
-      have heq' : (h : G) * s = (k : G) * s := by simpa [f] using heq
-      exact mul_right_cancel heq'
-  have hcard := Fintype.card_le_of_injective f hf
-  rw [Fintype.card_sum, Fintype.card_coe S, ← Nat.card_eq_fintype_card] at hcard
-  omega
-
-private theorem geneuclid_exists_mem_not_subgroup {G : Type*} [Group G] [Finite G]
-    (H : Subgroup G) (S : Finset G) (hcard : Nat.card H < S.card) :
-    ∃ s ∈ S, s ∉ H := by
-  by_contra h
-  push Not at h
-  let _ : Fintype H := Fintype.ofFinite H
-  let f : {x // x ∈ S} → H := fun x => ⟨x, h x x.2⟩
-  have hf : Function.Injective f := by
-    intro a b hab
-    apply Subtype.ext
-    have heq := congrArg Subtype.val hab
-    simpa [f] using heq
-  have hle := Fintype.card_le_of_injective f hf
-  rw [Fintype.card_coe S, ← Nat.card_eq_fintype_card] at hle
-  omega
-
-private theorem geneuclid_fiber_card_eq_two {A B : Type*} [DecidableEq B]
-    (s : Finset A) (t : Finset B) (f : A → B)
-    (hmap : Set.MapsTo f (s : Set A) (t : Set B))
-    (hcard : s.card = 2 * t.card)
-    (hbound : ∀ b ∈ t, (s.filter fun a => f a = b).card ≤ 2) :
-    ∀ b ∈ t, (s.filter fun a => f a = b).card = 2 := by
-  intro b hb
-  have hle := hbound b hb
-  by_contra hne
-  have hleone : (s.filter fun a => f a = b).card ≤ 1 := by omega
-  let fibers : B → ℕ := fun c => (s.filter fun a => f a = c).card
-  have hsum : s.card = ∑ c ∈ t, fibers c := by
-    simpa [fibers] using Finset.card_eq_sum_card_fiberwise hmap
-  have herase : ∑ c ∈ t.erase b, fibers c ≤ (t.erase b).card * 2 := by
-    simpa using Finset.sum_le_card_nsmul (t.erase b) fibers 2
-      (fun c hc => hbound c (Finset.mem_of_mem_erase hc))
-  have hsplit := Finset.sum_erase_add t fibers hb
-  have herasecard := Finset.card_erase_of_mem hb
-  have htpos : 0 < t.card := Finset.card_pos.mpr ⟨b, hb⟩
-  change fibers b ≤ 1 at hleone
-  omega
+private theorem geneuclid_card_mul_index {q : ℕ} [Fact q.Prime] (H : Subgroup (ZMod q)ˣ) :
+    Nat.card H * H.index = q - 1 := by
+  rw [H.card_mul_index, Nat.card_eq_fintype_card, ZMod.card_units]
 
 private theorem geneuclid_index_three_card_data (q : ℕ) [Fact q.Prime] [NeZero q]
     (hq2 : q ≠ 2) (l : List ℕ) (hprime : ∀ p ∈ l, p.Prime) (hqnot : q ∉ l)
@@ -1597,27 +1528,15 @@ private theorem geneuclid_index_three_card_data (q : ℕ) [Fact q.Prime] [NeZero
       q ≠ 7 ∧ q ≠ 13 := by
   let S := geneuclidUnits q l
   let H := MulAction.stabilizer (ZMod q)ˣ S
-  have hCcard : Nat.card (ZMod q)ˣ = q - 1 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ZMod.card]
-  have hgroup := H.card_mul_index
-  rw [hCcard, hindex] at hgroup
+  have hgroup := geneuclid_card_mul_index H
+  rw [hindex] at hgroup
   have hHpos : 0 < Nat.card H := Nat.card_pos
   have hlarge : q - 1 < 2 * S.card := geneuclidUnits_large q hq2 l hmin
   have hbound : S.card ≤ 2 * Nat.card H :=
-    geneuclid_stable_card_bound q l hprime hqnot hqnotapp hstable
-  have hHstable : ∀ h ∈ H, ∀ x ∈ S, h * x ∈ S := by
-    intro h hh x hx
-    have hm := (MulAction.mem_stabilizer_finset').mp hh hx
-    simpa [smul_eq_mul] using hm
-  have hone : (1 : (ZMod q)ˣ) ∈ S := by
-    rw [mem_geneuclidUnits_iff]
-    apply (mem_geneuclidResidues_iff q l _).mpr
-    exact ⟨∅, Finset.empty_subset _, by simp⟩
+    (geneuclid_stable_fibers q l hprime hqnot hqnotapp hstable).1
   have hSH : Nat.card H < S.card := by omega
-  obtain ⟨s, hs, hsH⟩ := geneuclid_exists_mem_not_subgroup H S hSH
-  have hlower : 2 * Nat.card H ≤ S.card :=
-    geneuclid_two_cosets_le H S hHstable hone hs hsH
-  have hcard : S.card = 2 * Nat.card H := by omega
+  have hcard : S.card = 2 * Nat.card H :=
+    hbound.antisymm (geneuclid_two_mul_card_stabilizer_le S hSH)
   have hq7 : q ≠ 7 := by
     intro hq
     subst q
@@ -1647,56 +1566,18 @@ private theorem geneuclid_stable_discriminant_is_square (q : ℕ) [Fact q.Prime]
     ∀ h ∈ MulAction.stabilizer (ZMod q)ˣ (geneuclidUnits q l),
       geneuclidQuadChar q ((h : ZMod q) ^ 2 - 4 * (geneuclidProduct l : ZMod q)) = 1 := by
   let S := geneuclidUnits q l
-  let H := MulAction.stabilizer (ZMod q)ˣ S
-  let _ : Fintype H := Fintype.ofFinite H
   let n : ZMod q := geneuclidProduct l
   let f : (ZMod q)ˣ → ZMod q := fun u => (u : ZMod q) + n / (u : ZMod q)
-  let T := Finset.univ.image fun h : H => ((h : (ZMod q)ˣ) : ZMod q)
-  have hn0 : n ≠ 0 := geneuclidProduct_ne_zero_mod q l hprime hqnot
-  have hTcard : T.card = Nat.card H := by
-    rw [Finset.card_image_of_injective]
-    · exact Nat.card_eq_fintype_card.symm
-    · intro a b hab
-      exact Subtype.ext (Units.ext hab)
-  have hmap : Set.MapsTo f (S : Set (ZMod q)ˣ) (T : Set (ZMod q)) := by
-    intro u hu
-    obtain ⟨hz, hmem⟩ := geneuclid_expression_unit_mem_stabilizer q l hqnotapp
-      hstable u hu
-    apply Finset.mem_image.mpr
-    refine ⟨⟨Units.mk0 (f u) ?_, ?_⟩, Finset.mem_univ _, rfl⟩
-    · simpa [f, n] using hz
-    · simpa [H, S, f, n] using hmem
-  have hcard' : S.card = 2 * T.card := by
-    rw [hTcard]
-    exact hcard
-  have hfiber : ∀ b ∈ T, (S.filter fun u => f u = b).card = 2 := by
-    apply geneuclid_fiber_card_eq_two S T f hmap hcard'
-    intro b _hb
-    simpa [f, n] using geneuclid_expression_fiber_card_le_two q n hn0 S b
   intro h hh
-  let hH : H := ⟨h, hh⟩
-  have hb : (h : ZMod q) ∈ T := by
-    apply Finset.mem_image.mpr
-    exact ⟨hH, Finset.mem_univ _, rfl⟩
-  have hfib := hfiber (h : ZMod q) hb
+  have hfib := (geneuclid_stable_fibers q l hprime hqnot hqnotapp hstable).2 hcard h hh
   obtain ⟨x, y, hxy, hset⟩ := Finset.card_eq_two.mp hfib
   have hxmem : x ∈ S ∧ f x = (h : ZMod q) := by
     exact Finset.mem_filter.mp (hset.symm ▸ Finset.mem_insert_self x {y})
   have hymem : y ∈ S ∧ f y = (h : ZMod q) := by
     exact Finset.mem_filter.mp (hset.symm ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self y))
-  have heq : (x : ZMod q) + n / (x : ZMod q) =
-      (y : ZMod q) + n / (y : ZMod q) := by
-    simpa [f] using hxmem.2.trans hymem.2.symm
-  have hfactor : ((x : ZMod q) - (y : ZMod q)) *
-      ((x : ZMod q) * (y : ZMod q) - n) = 0 := by
-    field_simp at heq
-    linear_combination heq
-  have hdiff : (x : ZMod q) - (y : ZMod q) ≠ 0 := by
-    rw [sub_ne_zero]
-    intro hval
-    exact hxy (Units.ext hval)
-  have hprod : (x : ZMod q) * (y : ZMod q) = n := by
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hfactor).resolve_left hdiff)
+  have hdiff : (x : ZMod q) - (y : ZMod q) ≠ 0 :=
+    sub_ne_zero.mpr fun hval => hxy (Units.ext hval)
+  have hprod := geneuclid_expression_collision (n := n) hxy (hxmem.2.trans hymem.2.symm)
   have hxEq : (x : ZMod q) + n / (x : ZMod q) = (h : ZMod q) := by
     simpa [f] using hxmem.2
   have hsum : (x : ZMod q) + (y : ZMod q) = (h : ZMod q) := by
@@ -1727,10 +1608,8 @@ private theorem geneuclid_index_three_impossible (q : ℕ) [Fact q.Prime] [NeZer
     hqnot hmin hqnotapp hstable hindex
   have hdisc := geneuclid_stable_discriminant_is_square q l hprime hqnot hqnotapp
     hstable hcard
-  have hCcard : Nat.card (ZMod q)ˣ = q - 1 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ZMod.card]
-  have hgroup := H.card_mul_index
-  rw [hCcard, hindex] at hgroup
+  have hgroup := geneuclid_card_mul_index H
+  rw [hindex] at hgroup
   have hq3 : 3 ≤ q := by
     have := (Fact.out : q.Prime).two_le
     omega
@@ -1770,14 +1649,11 @@ private theorem geneuclid_stable_units_eq_univ (q : ℕ) [Fact q.Prime] [NeZero 
     geneuclidUnits q l = Finset.univ := by
   let S := geneuclidUnits q l
   let H := MulAction.stabilizer (ZMod q)ˣ S
-  have hCcard : Nat.card (ZMod q)ˣ = q - 1 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ZMod.card]
-  have hgroup := H.card_mul_index
-  rw [hCcard] at hgroup
+  have hgroup := geneuclid_card_mul_index H
   have hHpos : 0 < Nat.card H := Nat.card_pos
   have hlarge : q - 1 < 2 * S.card := geneuclidUnits_large q hq2 l hmin
   have hbound : S.card ≤ 2 * Nat.card H :=
-    geneuclid_stable_card_bound q l hprime hqnot hqnotapp hstable
+    (geneuclid_stable_fibers q l hprime hqnot hqnotapp hstable).1
   have hindexlt : H.index < 4 := by
     apply (Nat.mul_lt_mul_left hHpos).mp
     calc
@@ -1787,34 +1663,21 @@ private theorem geneuclid_stable_units_eq_univ (q : ℕ) [Fact q.Prime] [NeZero 
       _ = Nat.card H * 4 := by ring
   have hindexpos : 0 < H.index := Nat.pos_of_ne_zero H.index_ne_zero_of_finite
   have hcases : H.index = 1 ∨ H.index = 2 ∨ H.index = 3 := by omega
-  have hHstable : ∀ h ∈ H, ∀ x ∈ S, h * x ∈ S := by
-    intro h hh x hx
-    have hm := (MulAction.mem_stabilizer_finset').mp hh hx
-    simpa [smul_eq_mul] using hm
-  have hone : (1 : (ZMod q)ˣ) ∈ S := by
-    rw [mem_geneuclidUnits_iff]
-    apply (mem_geneuclidResidues_iff q l _).mpr
-    exact ⟨∅, Finset.empty_subset _, by simp⟩
   rcases hcases with hindex | hindex | hindex
   · have htop : H = ⊤ := Subgroup.index_eq_one.mp hindex
+    have hone : (1 : (ZMod q)ˣ) ∈ S := by
+      rw [mem_geneuclidUnits_iff]
+      exact (mem_geneuclidResidues_iff q l _).mpr ⟨∅, Finset.empty_subset _, by simp⟩
     apply Finset.eq_univ_of_forall
     intro u
-    have hu := hHstable u (by rw [htop]; simp) 1 hone
-    simpa using hu
-  · have hgroup' : 2 * Nat.card H = q - 1 := by
-      have hgroup' : Nat.card H * 2 = q - 1 := by simpa [hindex] using hgroup
-      omega
+    have hu : u ∈ H := by rw [htop]; simp
+    simpa [smul_eq_mul] using MulAction.mem_stabilizer_finset'.mp hu hone
+  · rw [hindex] at hgroup
     have hSH : Nat.card H < S.card := by omega
-    obtain ⟨s, hs, hsH⟩ := geneuclid_exists_mem_not_subgroup H S hSH
-    have hlower : 2 * Nat.card H ≤ S.card :=
-      geneuclid_two_cosets_le H S hHstable hone hs hsH
-    have htotal : S.card ≤ q - 1 := by
-      have hle := Finset.card_le_univ S
-      rwa [Fintype.card_units, ZMod.card] at hle
-    have hScard : S.card = q - 1 := by omega
-    apply Finset.eq_univ_of_card
-    rw [Fintype.card_units, ZMod.card]
-    exact hScard
+    have hlower : 2 * Nat.card H ≤ S.card := geneuclid_two_mul_card_stabilizer_le S hSH
+    apply Finset.eq_univ_of_card S
+    rw [ZMod.card_units]
+    omega
   · exact (geneuclid_index_three_impossible q hq2 l hprime hqnot hmin hqnotapp
       hstable hindex).elim
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/stable-subspace-of-a-linear-differential-equation.md"}], "id": "af_7df650721146da7344318ce4", "object": [{"location": {"declaration": "MetaMathlibExt.tfae_mem_stableSubspace", "module": "MathlibExt.Analysis.ODE.StableSubspace"}}]}

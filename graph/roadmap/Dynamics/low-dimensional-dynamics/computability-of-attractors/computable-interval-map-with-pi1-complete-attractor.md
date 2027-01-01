@@ -7,7 +7,7 @@ Let $f\colon [0,1] \to [0,1]$ be a map and $\lambda$ Lebesgue measure. For $x \i
 - $A$ is a *metric attractor* if $\rho(A)$ has full measure and no strictly smaller closed set $A' \subset A$ has $\rho(A')$ of positive measure.
 - $A$ is a *statistical (physical) attractor* if there is a unique invariant probability measure $\mu$ with $\operatorname{supp}\mu = A$ and $\mu = \lim_{n\to\infty} \frac{1}{n}\sum_{i<n} \delta_{f^i(x)}$ (weak-$*$ limit) for $\lambda$-almost every $x$; such a $\mu$ is called a *physical measure*.
 - $A$ is *transitive* if some point of $A$ has a dense orbit in $A$.
-- For a fixed enumeration $(B_i)$ of the open balls with rational centers and radii, the *outer collection* of a compact $K$ is $\{i : \overline{B_i} \cap K = \emptyset\}$. $K$ is $\Pi_1$ if its outer collection is computably enumerable, and *$\Pi_1$-complete* if moreover, given an enumeration of the outer collection of $K$, one can enumerate the outer collection of any other $\Pi_1$ compact set. A $\Pi_1$-complete set is not computable.
+- For a fixed effective enumeration $(B_i)$ of all open balls with rational centers and radii, where the center and the radius are computable from $i$, the *outer collection* of a compact $K$ is $\{i : \overline{B_i} \cap K = \emptyset\}$. $K$ is $\Pi_1$ if its outer collection is computably enumerable, and *$\Pi_1$-complete* if its closed-ball hit index set $\{i:\overline{B_i}\cap K\ne\emptyset\}$ is $\Pi_1$-complete under computable many-one reductions.
 - $f$ is *computable* if a Turing machine with an oracle for $x$ outputs $f(x)$ to any requested precision.
 
 **Theorem (Rojas–Sablik).** There exist a computable map $f\colon [0,1] \to [0,1]$ and an invariant set $\mathcal{A} \subset [0,1]$ such that $\mathcal{A}$ is $\Pi_1$-complete and $\mathcal{A}$ is a transitive metric and statistical attractor for $f$. In particular, $f$ has a unique physical measure, which is not computable (Corollary 1 of the source).
@@ -22,11 +22,20 @@ The same method gives a computable map $f\colon [0,1] \to [0,1]$ with a $\Pi_2$-
 
 ## Proof depends on
 
+
 - [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [The binary set defined by halting-forbidden words](halting-forbidden-binary-set.md)
+- [A prefix cylinder tests nonhalting](nonhalting-prefix-cylinder-test.md)
+- [The bounded-halting shift map](bounded-halting-shift-map.md)
+- [The bounded-halting shift map is computable](bounded-halting-shift-rule.md)
 
 ## Expansion
 
-First a computable map $T$ of the Cantor space $\{0,1\}^{\mathbb{N}}$ is built with an invariant closed set $A$ that is $\Pi_1$-complete, is the topological and metric attractor of $T$, carries a topologically mixing shift dynamics of positive entropy, attracts every point, and is the statistical attractor for every shift-ergodic reference measure of full support (Theorem 2). Completeness comes from encoding the complement of the halting set $\{i : M_i \text{ halts on the empty input}\}$, which is $\Pi_1$-complete, into which patterns are forbidden in $A$. Then $T$ is transported to the interval (Theorem 6): one builds a computable fat Cantor set $\mathcal{C} \subset [0,1]$ of Lebesgue measure $1/2$, a computable homeomorphism $\phi\colon \{0,1\}^{\mathbb{N}} \to \mathcal{C}$ and a computable map $f$ of $[0,1]$ preserving $\mathcal{C}$, conjugate to $T$ on $\mathcal{C}$ through $\phi$, such that Lebesgue almost every orbit accumulates only on $\mathcal{C}$ and metric or statistical attractors of $T$ are carried to attractors of $f$ of the same type. Applying this to $T$ gives $f$ and $\mathcal{A} = \phi(A)$. The construction of $T$ and the embedding theorem are prerequisites still to be added.
+For the dynamical construction choose an effective enumeration of all machines with $M_0$ nonhalting on empty input. Theorem 2 starts with the halting-forbidden binary set $A$, the prefix-cylinder test for nonhalting, and the computable bounded-halting shift map $T$. The remaining complexity argument establishes the $\Pi_1$ upper bound and uses the test to reduce the complement of the empty-input halting set to the closed-ball hit index set. Here the test cylinders are effectively separated from their complements: computing the compact set would let one decide the cylinder hits and hence nonhalting. This separation, not mere enumerability of the outer collection, gives noncomputability. The dynamical argument establishes that $A$ is closed and invariant, that $T$ on $A$ is a topologically mixing shift of positive entropy, and that $A$ is the intersection of the iterated images of the whole space, so it contains every orbit's $\omega$-limit set. It also establishes that $A$ is the topological and metric attractor and is the statistical attractor for every shift-ergodic reference probability measure of full support.
+
+Theorem 6 starts with the nested interval construction of $\mathcal C\subseteq[0,1]$ and the binary coding map $\phi$. The interval steps include establishing $\lambda(\mathcal C)=1/2$, the computability of $\mathcal C$ as a closed subset of $[0,1]$, and the homeomorphism property and computability of $\phi$ in both directions. The coding must also identify the pushforward of fair Bernoulli measure with normalized Lebesgue measure on $\mathcal C$. The extension on complementary gaps gives a computable interval map $f$ that preserves $\mathcal C$ and is conjugate to $T$ there. The remaining proof shows that Lebesgue-almost every orbit accumulates only on $\mathcal C$ and that the coding transfers metric and statistical attractors to attractors of the same type.
+
+Corollary 1 applies this embedding to the symbolic construction, identifies $\mathcal A=\phi(A)$, and establishes transitivity, $\Pi_1$-completeness, and noncomputability of the unique physical measure.
 
 ## Sources
 

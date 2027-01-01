@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/code-concatenation-and-the-zyablov-bound/qary-entropy-inv.md"}], "id": "af_ae7ded9344154ebce0c0b509", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.qaryEntropyInv"}}]}

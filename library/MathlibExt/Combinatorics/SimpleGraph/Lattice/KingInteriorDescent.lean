@@ -115,8 +115,8 @@ private theorem kif_lexMeasure_lt_of_interior {a : Site 2} (Vc : (hypercubicLatt
     (hlex : z' 1 < z 1 ∨ (z' 1 = z 1 ∧ z' 0 < z 0)) :
     rlc_lexMeasure M z' < rlc_lexMeasure M z := by
   obtain ⟨⟨hb0a, hb0b⟩, ⟨hb1a, hb1b⟩⟩ := hMb _ (jil_mem_offSupportInterior Vc _ |>.mp hz).2
-  obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, hd1b⟩⟩ := hMb _ (jil_mem_offSupportInterior Vc _ |>.mp hz').2
-  exact rlc_lexMeasure_lt hb0a hb0b hb1a hb1b hd0a hd0b hd1a hd1b hlex
+  obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, _⟩⟩ := hMb _ (jil_mem_offSupportInterior Vc _ |>.mp hz').2
+  exact rlc_lexMeasure_lt hb0a hb0b hb1a hb1b hd0a hd0b hd1a hlex
 
 theorem kif_descend_via_leftStep {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
     (M : ℤ) (hMb : ∀ z ∈ jec_leftRegion Vc, (-M < z 0 ∧ z 0 ≤ M) ∧ (-M < z 1 ∧ z 1 ≤ M))

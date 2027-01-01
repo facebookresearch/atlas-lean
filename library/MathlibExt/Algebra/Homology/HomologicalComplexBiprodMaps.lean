@@ -17,9 +17,10 @@ public import Mathlib.Algebra.Homology.HomologicalComplexBiprod
 /-!
 # Term maps of biproduct cochain complexes
 
-Let C be a preadditive category with binary biproducts, and let
-f:K → K′ and g:L → L′ be maps of integer-indexed cochain complexes.
-Under the evaluation isomorphisms (K ⊞ L)ʲ ≅ Kʲ ⊞ Lʲ, the
+Let C be a preadditive category, and let f:K → K′ and g:L → L′ be
+maps of integer-indexed cochain complexes such that the degreewise
+biproducts Kʲ ⊞ Lʲ and K′ʲ ⊞ L′ʲ exist (for instance, when C has all
+binary biproducts). Under the evaluation isomorphisms (K ⊞ L)ʲ ≅ Kʲ ⊞ Lʲ, the
 j-th component of f ⊞ g is the biproduct map fⱼ ⊞ gⱼ.
 
 Consequently that component is monic when fⱼ and gⱼ are monic,
@@ -37,11 +38,14 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace HomologicalComplex
 
-variable {C : Type uC} [Category.{vC} C] [Preadditive C] [HasBinaryBiproducts C]
+variable {C : Type uC} [Category.{vC} C] [Preadditive C]
 variable {K L K' L' : CochainComplex C ℤ}
+  [∀ i, HasBinaryBiproduct (K.X i) (L.X i)] [∀ i, HasBinaryBiproduct (K'.X i) (L'.X i)]
 
-/-- Let C be preadditive with binary biproducts, f:K → K′ and g:L → L′
-integer-indexed cochain maps, and j an integer. For the evaluation
+/-- Let C be preadditive, f:K → K′ and g:L → L′ integer-indexed cochain
+maps such that the biproducts Kⁱ ⊞ Lⁱ and K′ⁱ ⊞ L′ⁱ exist in every
+degree i (for instance, when C has binary biproducts), and j an
+integer. For the evaluation
 isomorphisms β:(K ⊞ L)ʲ ≅ Kʲ ⊞ Lʲ and
 β′:(K′ ⊞ L′)ʲ ≅ K′ʲ ⊞ L′ʲ, the component formula is
 β′ ∘ (f ⊞ g)ⱼ ∘ β⁻¹ = fⱼ ⊞ gⱼ. -/
@@ -87,8 +91,10 @@ private theorem biprodMapComponent_eq (f : K ⟶ K') (g : L ⟶ L') (j : ℤ) :
   simpa only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
     using biprodXIso_inv_map_hom f g j
 
-/-- In a preadditive category C with binary biproducts, let f:K → K′
-and g:L → L′ be integer-indexed cochain maps. If their components
+/-- In a preadditive category C, let f:K → K′ and g:L → L′ be
+integer-indexed cochain maps such that the biproducts Kⁱ ⊞ Lⁱ and
+K′ⁱ ⊞ L′ⁱ exist in every degree i (for instance, when C has binary
+biproducts). If their components
 fⱼ and gⱼ are monomorphisms in a fixed degree j, then the j-th
 component of f ⊞ g is a monomorphism. -/
 theorem mono_biprod_map_f (f : K ⟶ K') (g : L ⟶ L') (j : ℤ)
@@ -96,8 +102,10 @@ theorem mono_biprod_map_f (f : K ⟶ K') (g : L ⟶ L') (j : ℤ)
   rw [biprodMapComponent_eq]
   infer_instance
 
-/-- In a preadditive category C with binary biproducts, let f:K → K′
-and g:L → L′ be integer-indexed cochain maps. If fⱼ and gⱼ are
+/-- In a preadditive category C, let f:K → K′ and g:L → L′ be
+integer-indexed cochain maps such that the biproducts Kⁱ ⊞ Lⁱ and
+K′ⁱ ⊞ L′ⁱ exist in every degree i (for instance, when C has binary
+biproducts). If fⱼ and gⱼ are
 split monomorphisms in a fixed degree j, then (f ⊞ g)ⱼ is split
 monic, with retraction given by the biproduct of their retractions
 under the term evaluation isomorphisms. -/

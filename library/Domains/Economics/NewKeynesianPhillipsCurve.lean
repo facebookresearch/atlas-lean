@@ -6,18 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-Portions of this file are adapted from:
-leanprover-community/mathlib4, revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842,
-Mathlib/MeasureTheory/Integral/DominatedConvergence.lean,
-MeasureTheory.hasSum_integral_of_summable_integral_norm.
-Copyright (c) 2019 Zhouhang Zhou. All rights reserved.
-Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
-Authors: Zhouhang Zhou, Yury Kudryashov, Patrick Massot, Louis (Yiyang) Liu.
-The adapted portion is
-MathlibExt.Economics.NewKeynesianPhillipsCurveWanted.finite_norm_series.
--/
-
 module
 
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
@@ -46,14 +34,11 @@ and uses conditional-expectation linearity and the tower property.
 * `MathlibExt.Economics.NewKeynesianPhillipsCurveWanted.newKeynesianPhillipsCurve`
 
 The private helpers
-`MathlibExt.Economics.NewKeynesianPhillipsCurveWanted.ce_mul`,
-`MathlibExt.Economics.NewKeynesianPhillipsCurveWanted.integral_norm_ce`,
-`MathlibExt.Economics.NewKeynesianPhillipsCurveWanted.finite_norm_series`,
 `MathlibExt.Economics.NewKeynesianPhillipsCurveWanted.ae_summable_series`,
 `MathlibExt.Economics.NewKeynesianPhillipsCurveWanted.geom_linear`,
 `MathlibExt.Economics.NewKeynesianPhillipsCurveWanted.weighted_series`, and
 `MathlibExt.Economics.NewKeynesianPhillipsCurveWanted.price_growth`
-provide scalar linearity, integral-norm bounds, and summability.
+provide integral-norm bounds and summability.
 
 Sources: M. Woodford, Interest and Prices, Princeton University Press, 2003,
 https://doi.org/10.2307/j.ctv30pnvmf, Chapter 3, Section 2.1 (pp. 177–188);
@@ -75,22 +60,6 @@ namespace MathlibExt.Economics.NewKeynesianPhillipsCurveWanted
 noncomputable def lambdaPC (β θ : ℝ) : ℝ :=
   (1 - θ) * (1 - β * θ) / θ
 
-private theorem ce_mul {Ω : Type*} [m₀ : MeasurableSpace Ω] (μ : Measure Ω)
-    (m : MeasurableSpace Ω) (c : ℝ) (f : Ω → ℝ) :
-    μ[fun ω => c * f ω | m] =ᵐ[μ] fun ω => c * μ[f | m] ω := by
-  simpa only [Pi.smul_def, smul_eq_mul] using condExp_smul c f m
-private theorem finite_norm_series {Ω : Type*} [m₀ : MeasurableSpace Ω] (μ : Measure Ω)
-    (f : ℕ → Ω → ℝ) (hf : ∀ k, Integrable (f k) μ)
-    (hs : Summable fun k => ∫ ω, ‖f k ω‖ ∂μ) :
-    ∑' k, ∫⁻ ω, ‖f k ω‖ₑ ∂μ ≠ ∞ := by
-  have heq (k : ℕ) : ∫⁻ ω, ‖f k ω‖ₑ ∂μ = ‖∫ ω, ‖f k ω‖ ∂μ‖ₑ := by
-    dsimp [eNorm]
-    rw [lintegral_coe_eq_integral _ (hf k).norm]
-    simp only [coe_nnreal_eq, coe_nnNorm]
-    rw [Real.norm_of_nonneg (integral_nonneg (fun ω => abs_nonneg (f k ω)))]
-    simp only [Real.norm_eq_abs]
-  simp_rw [heq]
-  exact tsum_eNorm_ne_top_iff_summable_norm.mpr hs.norm
 private theorem ae_summable_series {Ω : Type*} [m₀ : MeasurableSpace Ω] (μ : Measure Ω)
     (f : ℕ → Ω → ℝ) (hf : ∀ k, Integrable (f k) μ)
     (hs : ∑' k, ∫⁻ ω, ‖f k ω‖ₑ ∂μ ≠ ∞) :
@@ -108,10 +77,7 @@ private theorem geom_linear (q C M : ℝ) (hq : 0 ≤ q) (hq1 : q < 1) :
   convert (hn.add hg).mul_right M using 1
   ext k
   ring
-private theorem integral_norm_ce {Ω : Type*} [m₀ : MeasurableSpace Ω] (μ : Measure Ω)
-    (m : MeasurableSpace Ω) (f : Ω → ℝ) :
-    (∫ ω, ‖μ[f | m] ω‖ ∂μ) ≤ ∫ ω, ‖f ω‖ ∂μ := by
-  simpa only [Real.norm_eq_abs] using integral_abs_condExp_le (m := m) f
+
 private theorem weighted_series {Ω : Type*} [m₀ : MeasurableSpace Ω] (μ : Measure Ω)
     (m : MeasurableSpace Ω) (q M : ℝ) (hq : 0 ≤ q) (hq1 : q < 1)
     (f : ℕ → Ω → ℝ)
@@ -129,9 +95,10 @@ private theorem weighted_series {Ω : Type*} [m₀ : MeasurableSpace Ω] (μ : M
     · intro k
       simp only [g, norm_mul, Real.norm_of_nonneg (pow_nonneg hq _), integral_const_mul]
       simpa only [mul_assoc] using
-        mul_le_mul_of_nonneg_left ((integral_norm_ce μ m (f k)).trans (hb k))
+        mul_le_mul_of_nonneg_left ((integral_norm_condExp_le (f k)).trans (hb k))
           (pow_nonneg hq k)
-  have hfin := finite_norm_series μ g hg hs
+  have hfin : ∑' k, ∫⁻ ω, ‖g k ω‖ₑ ∂μ ≠ ∞ := by
+    simpa only [ofReal_integral_norm_eq_lintegral_eNorm (hg _)] using hs.tsum_ofReal_ne_top
   exact ⟨hfin, ae_summable_series μ g hg hfin⟩
 private theorem price_growth {Ω : Type*} [m₀ : MeasurableSpace Ω] (μ : Measure Ω)
     (p π : ℕ → Ω → ℝ) (t : ℕ) (ht : 1 ≤ t) (M : ℝ)
@@ -317,17 +284,17 @@ public theorem newKeynesianPhillipsCurve
   have htower (k : ℕ) :
       μ[fun ω => q ^ k * μ[b k | m (t + 1)] ω | m t] =ᵐ[μ]
       fun ω => q ^ k * μ[b k | m t] ω := by
-    filter_upwards [ce_mul μ (m t) (q ^ k) (μ[b k | m (t + 1)]),
+    filter_upwards [condExp_smul (q ^ k) (μ[b k | m (t + 1)]) (m t),
       condExp_condExp_of_le (f := b k) (hm_mono (by omega : t ≤ t + 1))
         (hm_le (t + 1))] with ω hmul htow
-    rw [hmul, htow]
+    exact hmul.trans (congrArg (q ^ k * ·) htow)
   have he_future : μ[π (t + 1) | m t] =ᵐ[μ] fun ω =>
       C * ∑' k, q ^ k * μ[b k | m t] ω := by
     filter_upwards [condExp_congr_ae (m := m t) hfuture,
-      ce_mul μ (m t) C (fun ω => ∑' k, q ^ k * μ[b k | m (t + 1)] ω),
+      condExp_smul C (fun ω => ∑' k, q ^ k * μ[b k | m (t + 1)] ω) (m t),
       hinterchange, ae_all_iff.mpr htower] with ω he hm hi htow
-    rw [he, hm, hi]
-    congr 1
+    rw [he]
+    refine hm.trans (congrArg (C * ·) (hi.trans ?_))
     exact tsum_congr (fun k => htow k)
   have hgeom := summable_geometric_of_lt_one hq hq1
   have hcurve : ∀ᵐ ω ∂μ,

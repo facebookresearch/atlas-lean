@@ -9,3 +9,4 @@ boundary of the polytope.
 ## Sources
 
 - OpenAI, *Entropy and Face Dimension of the Perfect-Matching Polytope* (23 September 2026), [Lemma 3.1 and its lower semicontinuity argument, pp. 10–11](https://raw.githubusercontent.com/openai/math/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Entropy-and-Face-Dimension-of-the-Perfect-Matching-Polytope-September-23-2026/main.pdf#page=10). Even order and looplessness specify the graph class; the continuity statement also holds for the indicator family without those restrictions.
+- The only source given for this statement is OpenAI's published material (OpenAI, *Entropy and Face Dimension of the Perfect-Matching Polytope*, 23 September 2026), which we have not read; we have not checked the statement against a source.

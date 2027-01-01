@@ -94,42 +94,18 @@ theorem wholeDataCorrect
       StableOccurrencePermutation lt
         (tagOccurrences (source.entries.map SortSliceEntry.key)).toList
         (collapsed.state.data.entries.map SortSliceEntry.key).toList := by
-  rcases h.finalRun with
-    ⟨run, hpending, hbase, hend, hsorted, hstable⟩
-  have hterminalBase : terminal.basekeys = 0 :=
-    h.terminalInvariant.safety.basekeys
+  rcases h.finalRun with ⟨run, _, hbase, hend, hcorrect⟩
   have hcollapsedSize : collapsed.state.data.entries.size = inputSize :=
     h.collapseCorrectness.safety.stableFrame.dataSize.trans
       h.terminalInvariant.safety.dataExtent
-  have hrunBase : run.base = 0 := hbase.trans hterminalBase
-  have hrunEnd : run.endIndex = inputSize := by
-    rw [hend, hterminalBase]
-    simp
-  have hrunKeys :
-      pendingRunOccurrenceKeys collapsed.state run =
-        collapsed.state.data.entries.map SortSliceEntry.key := by
-    simp [pendingRunOccurrenceKeys, hrunBase, hrunEnd, hcollapsedSize]
-  have hsourceSize : source.entries.size = inputSize := by
-    have hlength := h.collapsedSnapshot.length_eq
-    simpa [EntrySnapshotPermutation, hcollapsedSize,
-      tagSortSliceOccurrences] using hlength.symm
-  rw [hrunKeys] at hsorted hstable
-  constructor
-  · exact hsorted
-  · have hcanonical :
-        canonicalOccurrenceSegment
-            (source.entries.map SortSliceEntry.key) 0 inputSize =
-          (tagOccurrences (source.entries.map SortSliceEntry.key)).toList := by
-      have htagSize :
-          (tagOccurrences
-            (source.entries.map SortSliceEntry.key)).size = inputSize := by
-        simp [tagOccurrences, hsourceSize]
-      simp [canonicalOccurrenceSegment,
-        Array.extract_eq_self_of_le (show
-          (tagOccurrences
-            (source.entries.map SortSliceEntry.key)).size ≤ inputSize by
-          omega)]
-    simpa [hterminalBase, hcanonical] using hstable
+  have htagSize :
+      (tagOccurrences (source.entries.map SortSliceEntry.key)).size = inputSize := by
+    simpa [tagOccurrences, tagSortSliceOccurrences, hcollapsedSize] using
+      h.collapsedSnapshot.length_eq.symm
+  simpa only [pendingRunOccurrenceKeys, canonicalOccurrenceSegment, hbase, hend,
+    h.terminalInvariant.safety.basekeys, Nat.zero_add,
+    Array.extract_eq_self_of_le hcollapsedSize.le, Array.extract_eq_self_of_le htagSize.le]
+    using hcorrect
 
 end ListSortScanCollapseCorrectnessPost
 
@@ -154,72 +130,52 @@ theorem listSortScanCorrectnessInvariant_initial
     simpa [hTaggedSize] using hMax
   have hPackage := initialMergeState_package (occurrenceComparator lt)
     input.hasKeyfunc tagged.slice hTaggedMax tagged.valuesMode
+  have hListlen : state.listlen.toNat = input.slice.entries.size :=
+    hPackage.listlenRoundtrip.trans hTaggedSize
   have hSafety : ListSortScanInvariant (occurrenceComparator lt)
       input.hasKeyfunc input.slice.entries.size state 0 0
       input.slice.entries.size := by
     refine
-      { inputSizeLower := hLower
+      { hPackage with
+        inputSizeLower := hLower
         inputSizeMax := hMax
-        listlen := by simpa [state, hTaggedSize] using hPackage.listlenRoundtrip
-        listlenNonnegative := by simpa [state] using hPackage.listlenNonnegative
-        basekeys := by simpa [state] using hPackage.basekeys
-        dataExtent := by simp [state, hTaggedSize]
+        listlen := hListlen
+        dataExtent := hTaggedSize
         cursor := by simp [state, hPackage.basekeys]
         partition := by simp
-        pendingLayout := by simpa [state] using hPackage.pendingLayout
-        poweredPrefix := by simpa [state] using hPackage.poweredPrefix
-        tempInvariant := by simpa [state] using hPackage.tempInvariant
-        tempLive := by simpa [state] using hPackage.tempLive
-        physicalSlotsBound := by
-          simpa [state, MergeMemorySnapshot.PhysicalBound,
-            MergeMemorySnapshot.ofState] using hPackage.physicalSlotsBound
-        hasValues := by simp [state]
-        valuesMode := by simpa [state] using hPackage.valuesMode
-        comparator := by simpa [state] using hPackage.comparator
         adaptive := ?_ }
     intro _
     refine ⟨0, ?_⟩
-    have hStateMax : state.listlen.toNat ≤ PY_LIST_MAX := by
-      rw [show state.listlen.toNat = tagged.slice.entries.size by
-        simpa [state] using hPackage.listlenRoundtrip]
-      exact hTaggedMax
     have hInitial := adaptiveMinrunScanInvariant_initial state.listlen
-      (by simpa [state] using hPackage.listlenNonnegative)
-      hStateMax
+      hPackage.listlenNonnegative (hListlen.le.trans hMax)
     simpa [state, hPackage.minrunState] using hInitial
   have hPending : PendingRunsCorrect lt
       (input.slice.entries.map SortSliceEntry.key) state 0 := by
+    have hEmpty : state.pending = #[] := hPackage.pending
     refine ⟨hSafety.pendingLayout, ?_, ?_⟩
-    · intro run hrun
-      have hEmpty : state.pending = #[] := by simpa [state] using hPackage.pending
-      simp [hEmpty] at hrun
-    · have hEmpty : state.pending = #[] := by simpa [state] using hPackage.pending
-      simp [StableOccurrencePermutation, canonicalOccurrenceSegment,
+    · simp [hEmpty]
+    · simp [StableOccurrencePermutation, canonicalOccurrenceSegment,
         pendingOccurrenceKeys, hEmpty]
-  have hRemainder : ScanRemainderEntriesMatch input.slice state 0 := by
-    simpa [state, tagged] using
-      scanRemainderEntriesMatch_initial_listSortInput (occurrenceComparator lt)
-        input hMax
-  have hSnapshot : EntrySnapshotPermutation input.slice state.data := by
-    simpa [state, tagged] using
-      EntrySnapshotPermutation.initial_merge_state (occurrenceComparator lt) input
   exact
     { safety := hSafety
       pendingRunsCorrect := hPending
-      remainderEntries := hRemainder
-      entrySnapshot := hSnapshot }
+      remainderEntries := scanRemainderEntriesMatch_initial_listSortInput
+        (occurrenceComparator lt) input hMax
+      entrySnapshot := EntrySnapshotPermutation.initial_merge_state
+        (occurrenceComparator lt) input }
 
 private theorem listSortScan_terminal_correct
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
     {source : SortSlice alpha nu} {hasKeyfunc : Bool}
     {inputSize fuel : Nat}
     {state : MergeState (Occurrence alpha) nu}
-    {lo scanned : Nat} {reverse : Bool}
+    {lo scanned remaining : Nat} {reverse : Bool}
     (inv : ListSortScanCorrectnessInvariant lt source hasKeyfunc inputSize state
-      lo scanned 0) :
+      lo scanned remaining) (hremaining : remaining = 0) :
     ∃ collapsed result,
       ListSortScanCollapseCorrectnessPost lt source hasKeyfunc inputSize fuel
-        state lo scanned 0 reverse state collapsed result := by
+        state lo scanned remaining reverse state collapsed result := by
+  subst remaining
   have hscanned : scanned = inputSize := by
     have := inv.safety.partition
     omega
@@ -238,9 +194,11 @@ private theorem listSortScan_terminal_correct
       inv.entrySnapshot inv.safety.tempInvariant inv.safety.tempLive
       inv.safety.valuesMode inv.safety.comparator with
     ⟨collapsed, hcollapsed⟩
-  have hcollapseRaw : mergeForceCollapse? state = some collapsed := by
-    rw [← hcollapsed.safety.exactErasure]
-    exact hcollapsed.safety.resultEq
+  have rawResultOfErasure {β : Type (max u v)} {traced : TraceResult β}
+      {raw : Option β} {value : β} (herase : traced.erase = raw)
+      (hsuccess : traced.result = some value) : raw = some value :=
+    herase.symm.trans hsuccess
+  have hcollapseRaw := rawResultOfErasure hcollapsed.safety.exactErasure hcollapsed.safety.resultEq
   have hscanFinish :
       listSortScan? fuel state lo 0 reverse inputSize =
         finishListSort? collapsed.state reverse inputSize 0 false := by
@@ -250,10 +208,7 @@ private theorem listSortScan_terminal_correct
   rcases listSortScanTraced_safe fuel state lo scanned 0 reverse inputSize
       (occurrenceComparator lt) hasKeyfunc inv.safety (Nat.zero_le _) with
     ⟨result, hresult⟩
-  have hscanResult :
-      listSortScan? fuel state lo 0 reverse inputSize = some result := by
-    rw [← hresult.exactErasure]
-    exact hresult.resultEq
+  have hscanResult := rawResultOfErasure hresult.exactErasure hresult.resultEq
   have hfinishResult :
       finishListSort? collapsed.state reverse inputSize 0 false = some result :=
     hscanFinish.symm.trans hscanResult
@@ -290,17 +245,10 @@ theorem listSortScan_complete_correct
         state lo scanned remaining reverse terminal collapsed result := by
   induction fuel generalizing state lo scanned remaining with
   | zero =>
-      have hremaining : remaining = 0 := by omega
-      subst remaining
-      rcases listSortScan_terminal_correct horder inv with
-        ⟨collapsed, result, hpost⟩
-      exact ⟨state, collapsed, result, hpost⟩
+      exact ⟨state, listSortScan_terminal_correct horder inv (Nat.eq_zero_of_le_zero hFuel)⟩
   | succ nextFuel ih =>
       by_cases hremaining : remaining = 0
-      · subst remaining
-        rcases listSortScan_terminal_correct horder inv with
-          ⟨collapsed, result, hpost⟩
-        exact ⟨state, collapsed, result, hpost⟩
+      · exact ⟨state, listSortScan_terminal_correct horder inv hremaining⟩
       · have hpositive : 0 < remaining := Nat.pos_of_ne_zero hremaining
         rcases listSortScan_step_correct (fuel := nextFuel) (reverse := reverse)
             horder inv hpositive with
@@ -313,16 +261,9 @@ theorem listSortScan_complete_correct
           ⟨terminal, collapsed, result, hrest⟩
         refine ⟨terminal, collapsed, result, ?_⟩
         exact
-          { terminalInvariant := hrest.terminalInvariant
-            collapseCorrectness := hrest.collapseCorrectness
-            collapseResultEq := hrest.collapseResultEq
+          { hrest with
             preFinishEquation := hstep.scanEquation.trans hrest.preFinishEquation
-            resultEq := hstep.scanEquation.trans hrest.resultEq
-            finishResultEq := hrest.finishResultEq
-            returnCode := hrest.returnCode
-            resultFuel := hrest.resultFuel
-            finalRun := hrest.finalRun
-            collapsedSnapshot := hrest.collapsedSnapshot }
+            resultEq := hstep.scanEquation.trans hrest.resultEq }
 
 /-- Forward mode performs no final reversal, so the successful result is exactly
 the collapsed state with temporary storage released.  This cleanup corollary is

@@ -19,8 +19,10 @@ import Mathlib.RingTheory.Extension.Cotangent.Basic
 /-!
 # Independence of the obstruction class from the polynomial lift
 
-For a fixed perfect obstruction theory and square-zero extension, the obstruction
-classes attached to two polynomial lifts with normalized cocycles agree. The
+For a fixed perfect obstruction theory and extension, the obstruction
+classes attached to two polynomial lifts with normalized cocycles agree. No square-zero
+condition on the extension is needed; the square-zero setting of Behrend--Fantechi is a
+special case. The
 difference of the lifts is a derivation into the conormal module, so the two
 cocycles are homotopic and induce the same map in the derived category.
 
@@ -442,11 +444,12 @@ private def cocycleHomotopy {k B : Type} [Field k] [CommRing B] [Algebra k B]
         rw [hC, add_zero, zero_add]
 
 /-- The class in the actual derived obstruction group is independent of the
-chosen polynomial lift, with the explicit cocycle normalization retained. -/
+chosen polynomial lift, with the explicit cocycle normalization retained. This holds for
+every extension of $B$; the square-zero case of Behrend–Fantechi §4 is a special case. -/
 public theorem polynomial_lift_independence
     {k B : Type} [Field k] [CommRing B] [Algebra k B]
     (R : PolynomialResolution k B) (T : PerfectObstructionTheory R)
-    (Q : Algebra.Extension.{0} k B) (_squareZero : Q.ker ^ 2 = ⊥)
+    (Q : Algebra.Extension.{0} k B)
     (L L' : PolynomialLift R Q)
     (C : CotangentExtensionCocycle R Q L) (C' : CotangentExtensionCocycle R Q L') :
     obstructionClass T C = obstructionClass T C' := by

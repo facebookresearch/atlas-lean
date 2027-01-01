@@ -18,15 +18,6 @@ $$
 \omega=\sqrt{gk\tanh(kH)},\qquad b=\frac{ga}{\sqrt{gk\tanh(kH)}}.
 $$
 
-## Depends on
-
-- [Linearised water-wave problem over a flat bed](linearised-water-wave-problem.md)
-
-## Proof depends on
-
-- [Dispersion relation from the linearized free-surface conditions](dispersion-from-surface-conditions.md)
-- [Surface gravity waves have positive squared frequency](dispersion-positive.md)
-
 ## Sources
 
 - D. Tong, [*Fluid Mechanics*](https://www.damtp.cam.ac.uk/user/tong/fluids/fluids.pdf),

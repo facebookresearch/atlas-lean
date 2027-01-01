@@ -2,7 +2,7 @@
 
 For a metabolic network with stoichiometric matrix $S \in \mathbb{R}^{m \times r}$ of rank $\rho$, the steady-state flux subspace $\ker(S)$ has dimension $r - \rho$ and the left nullspace $\ker(S^\top)$ of linear conserved moiety pools has dimension $m - \rho$, with exact orthogonal complements across concentration and flux spaces.
 
-**Setting.** Consider a deterministic metabolic network of $m \ge 1$ internal metabolites and $r \ge 1$ reactions governed by $\dot{x}(t) = S v(t)$, where $S \in \mathbb{R}^{m \times r}$ is the stoichiometric matrix of rank $\rho = \operatorname{rank}(S) \le \min(m, r)$ and $v(t) \in \mathbb{R}^r$ is the reaction flux vector.
+**Setting.** Consider a deterministic metabolic network of $m \ge 0$ internal metabolites and $r \ge 0$ reactions (Palsson and Heinrich–Schuster assume $m, r \ge 1$; the statement for all $m, r \in \mathbb{N}$ is derived here) governed by $\dot{x}(t) = S v(t)$, where $S \in \mathbb{R}^{m \times r}$ is the stoichiometric matrix of rank $\rho = \operatorname{rank}(S) \le \min(m, r)$ and $v(t) \in \mathbb{R}^r$ is the reaction flux vector.
 
 **Theorem (Stoichiometric rank–nullity and conservation pools).**
 

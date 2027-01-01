@@ -283,8 +283,7 @@ example (r : ℕ) :
       (Measure.pi fun _ : Fin r => uniformOn (Set.univ : Set (Equiv.Perm (Fin 3))))
       (andHash (fun π (A : NonemptySubset) => minHash π A.val) r) (1 / 3) (2 / 3)
       ((1 - 1 / 3) ^ r) ((1 - 2 / 3) ^ r) :=
-  isLocalitySensitive_andHash (isLocalitySensitive_minHash (by norm_num) (by norm_num)
-    (by norm_num)) (by norm_num) r
+  isLocalitySensitive_andHash (isLocalitySensitive_minHash (by norm_num)) (by norm_num) r
 
 private def leftSet : NonemptySubset := ⟨{0, 1}, ⟨0, by decide⟩⟩
 private def rightSet : NonemptySubset := ⟨{1, 2}, ⟨1, by decide⟩⟩
@@ -301,7 +300,6 @@ example : bandingProb 2 2 (1 / 3) ≤
       (bandCandidate (fun π (A : NonemptySubset) => minHash π A.val) 2 2 leftSet
         rightSet)).toReal := by
   have hs := isLocalitySensitive_minHash (U := Fin 3) (d₁ := 2 / 3) (d₂ := 1) (by norm_num)
-    (by norm_num) le_rfl
   have h := bandCandidate_near hs (by norm_num) 2 2 (x := leftSet) (y := rightSet)
     overlap_dist.le
   norm_num at h ⊢
@@ -310,8 +308,7 @@ example : bandingProb 2 2 (1 / 3) ≤
 example : ((Measure.pi fun _ : Fin 2 × Fin 2 => uniformOn (Set.univ : Set (Equiv.Perm (Fin 3))))
       (bandCandidate (fun π (A : NonemptySubset) => minHash π A.val) 2 2 leftSet
         rightSet)).toReal ≤ bandingProb 2 2 (1 / 3) := by
-  have hs := isLocalitySensitive_minHash (U := Fin 3) (d₁ := 0) (d₂ := 2 / 3) le_rfl
-    (by norm_num) (by norm_num)
+  have hs := isLocalitySensitive_minHash (U := Fin 3) (d₁ := 0) (d₂ := 2 / 3) (by norm_num)
   have h := bandCandidate_far hs (by norm_num) 2 2 (x := leftSet) (y := rightSet)
     overlap_dist.ge
   norm_num at h ⊢

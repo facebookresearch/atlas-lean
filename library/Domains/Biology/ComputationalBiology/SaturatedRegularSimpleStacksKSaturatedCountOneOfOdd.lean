@@ -21,10 +21,9 @@ import Mathlib.Tactic.Tauto
 # Number of 1-saturated 2-regular simple stacks on an odd number of vertices
 
 For every odd natural number `n` with $n \ge 3$, the number of 1-saturated 2-regular simple stacks
-on $[n]$ is $LO_1(n) = \frac{(n-1)(n-3)}{192}(n^2 + 8n + 31)$. This is the statement
-`kSaturatedCount_one_of_odd` recorded in
-`WantedExt.Biology.ComputationalBiology.SaturatedRegularSimpleStacksWanted`, proved here under
-the same name.
+on $[n]$ is $LO_1(n) = \frac{(n-1)(n-3)}{192}(n^2 + 8n + 31)$. This is the theorem
+`kSaturatedCount_one_of_odd`, under its name in
+`WantedExt.Biology.ComputationalBiology.SaturatedRegularSimpleStacksWanted`.
 
 Write $n = 2c + 3$. The largest number of arcs of a 2-regular simple stack on $[n]$ is $c + 1$,
 so $LO_1(n)$ counts the saturated stacks on $[n]$ with $c$ arcs (`kSaturatedCount_eq`), which

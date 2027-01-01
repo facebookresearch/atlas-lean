@@ -1,24 +1,35 @@
 # Fully dualizable Kan cores and structured preservation
 
-Fix the ambient height n and the full-dualizability convention of the recursive predicate. For a symmetric monoidal (∞,n)-category C in the specified complete n-fold presentation, construct the full Kan subspace of its maximal groupoidal core on fully dualizable objects. Prove that the vertex predicate is invariant under object equivalence and is therefore a union of components. Strong symmetric monoidal higher functors preserve the complete duality and adjunction data and induce the corresponding core maps.
+Fix the ambient height n and the full-dualizability convention of the recursive predicate. For a symmetric monoidal (∞,n)-category C in the specified complete n-fold presentation, construct the full Kan subspace of its maximal groupoidal core on fully dualizable objects. Prove that the vertex predicate is invariant under object equivalence and that it selects a union of components. Strong symmetric monoidal higher functors preserve the complete duality and adjunction data and induce the corresponding core maps.
 
-Full dualizability is membership in the essential image of Cᶠᵈ → C. The universal symmetric monoidal factorization of Lurie's Claim 2.3.19 gives preservation, and applying an inverse symmetric monoidal equivalence gives reflection. The height-zero comparison uses the declared zero-depth convention; ambient height is retained in the positive-height theorem.
+At positive height, write Cᶠᵈ → C for the universal symmetric monoidal functor into C from a category with duals. Full dualizability is membership in the essential image of Cᶠᵈ → C. Symmetric monoidal equivalences reflect full dualizability. The height-zero comparison uses the declared zero-depth convention; ambient height is retained in the positive-height theorem.
 
 ## Depends on
 
-- [Maximal cores and their derived universal mapping property](maximal-core-universal-map.md)
+- [The maximal core represents derived maps out of constant diagrams](mapping-spaces-from-constant-diagrams.md)
 - [Recursive full dualizability on actual cells](recursive-full-dualizability.md)
 - [Strong symmetric monoidal functors of complete Segal models](gamma-strong-functors.md)
 - [Truncation and extension of symmetric monoidal Segal spaces](gamma-truncation-extension.md)
 - [Quasicategory cores, equivalences and lifting](../../../../Topology/simplicial-homotopy-theory/development-route/quasicategory-core-equivalences.md)
+- [Duals predicates on higher categorical cells](target-duals-predicate.md)
+- [Kan complex](../../../../Topology/simplicial-homotopy-theory/kan-complex.md)
+- [Simplicial subcomplexes](../../../../Topology/simplicial-homotopy-theory/simplicial-sets/simplicial-subcomplexes/subsets-stable-under-simplicial-operators.md)
+- [Connected-component subcomplexes](../../../../Topology/not-yet-classified/connected-components/component.md)
+
+## Proof depends on
+
+- [Minimal Γ-operations for object duality](gamma-object-duality.md)
+- [The image of an adjunction under a pseudofunctor](pseudofunctor-adjunctions.md)
+- [Decomposition of a simplicial set as a coproduct of its components](../../../../Topology/not-yet-classified/connected-components/is-colimit-cofan.md)
+- [Maps from a Kan complex to a constant simplicial set are fibrations](../../../../Topology/not-yet-classified/fibration-to-constant/fibration-to-constant.md)
+- [Strict fibers over a constant simplicial set](../../../../Topology/simplicial-homotopy-theory/simplicial-sets/mem-fiber-const-obj-iff.md)
+- [Maps of strict fibers induced by commutative squares](../../../../Topology/simplicial-homotopy-theory/simplicial-sets/map-fiber.md)
 
 ## Expansion
 
-1. Equivalence invariance and the union-of-components theorem at the fixed ambient height.
-2. The full subcomplex, its Kan condition and explicit inclusion.
-3. Preservation by strong symmetric monoidal higher functors and the induced core map.
-4. The height-zero comparison for the stated zero-depth convention.
-5. Composition, naturality and coherent comparison of semantic choices.
+1. The comparison of the recursive predicate with the universal factorization at fixed positive height.
+2. Coherent transport of the duality witnesses, iterated adjoints and all unit and counit data.
+3. Composition, naturality and coherent comparison of the induced core maps for different choices of representatives.
 
 ## References
 

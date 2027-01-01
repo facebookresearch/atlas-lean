@@ -80,7 +80,8 @@ Kakeya conjecture in ℝ³ [after Hong Wang and Joshua Zahl], Séminaire Bourbak
 (March 2026), p. 1251-02, https://www.bourbaki.fr/TEXTES/Exp1251-Guth.pdf (also arXiv:2604.03416v1,
 3 April 2026, introduction); OpenAI, Local smoothing for the Euclidean wave equation (manuscript,
 25 October 2026), Corollary 9.1.
--/
+
+Sources: One of the sources given here is OpenAI's published material, which we have not read, so we have not checked the statement against it. -/
 public theorem_wanted conjecture_holds : conjecture
 
 end MathlibExt.Geometry.KakeyaDirectionDimensionWanted

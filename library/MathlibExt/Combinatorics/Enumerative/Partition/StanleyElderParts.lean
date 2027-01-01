@@ -41,55 +41,6 @@ open scoped PowerSeries.WithPiTopology
 namespace MetaMathlibExt
 
 open Finset in
-/-- **Stanley's theorem.** For every natural number $n$, the total number of parts equal to $1$,
-counted with multiplicity, over all partitions of $n$ equals the sum, over all partitions
-$\lambda$ of $n$, of the number of distinct parts of $\lambda$.
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Theorem 1 (Stanley's theorem). -/
-public theorem sum_count_one_eq_sum_card_toFinset (n : ℕ) :
-    ∑ p : Nat.Partition n, p.parts.count 1 = ∑ p : Nat.Partition n, p.parts.toFinset.card := by
-  have ones (p : Nat.Partition n) :
-      ((Icc 1 n).filter (· ≤ p.parts.count 1)).card = p.parts.count 1 := by
-    have hcard : p.parts.card ≤ n := by
-      simpa [p.parts_sum] using
-        (Multiset.card_nsmul_le_sum (a := (1 : ℕ)) fun _ hi => p.parts_pos hi)
-    have hcount := (Multiset.count_le_card 1 p.parts).trans hcard
-    have h : (Icc 1 n).filter (· ≤ p.parts.count 1) = Icc 1 (p.parts.count 1) := by
-      ext m
-      simp only [mem_filter, mem_Icc]
-      exact ⟨fun hm => ⟨hm.1.1, hm.2⟩, fun hm => ⟨⟨hm.1, hm.2.trans hcount⟩, hm.2⟩⟩
-    rw [h, Nat.card_Icc, Nat.add_sub_cancel]
-  have distinctParts (p : Nat.Partition n) :
-      (Icc 1 n).filter (· ∈ p.parts) = p.parts.toFinset := by
-    ext m
-    simp only [mem_filter, mem_Icc, Multiset.mem_toFinset]
-    exact ⟨And.right, fun hm => ⟨⟨p.parts_pos hm, p.le_of_mem_parts hm⟩, hm⟩⟩
-  have countBySize (P : Nat.Partition n → ℕ → Prop) [DecidableRel P] :
-      (∑ p : Nat.Partition n, ((Icc 1 n).filter (P p)).card) =
-        ∑ m ∈ Icc 1 n, Fintype.card {p : Nat.Partition n // P p m} := by
-    simp only [Fintype.card_subtype, card_eq_sum_ones, sum_filter]
-    exact sum_comm
-  calc
-    _ = ∑ p : Nat.Partition n, ((Icc 1 n).filter (· ≤ p.parts.count 1)).card := by
-      simp only [ones]
-    _ = ∑ m ∈ Icc 1 n, Fintype.card {p : Nat.Partition n // m ≤ p.parts.count 1} :=
-      countBySize _
-    _ = ∑ m ∈ Icc 1 n, Fintype.card {p : Nat.Partition n // m ∈ p.parts} := by
-      refine sum_congr rfl fun m hm => ?_
-      obtain ⟨hm₁, hmn⟩ := mem_Icc.mp hm
-      -- Remove `m` ones on the left and one part of size `m` on the right.
-      calc
-        _ = Fintype.card (Nat.Partition (n - m)) := by
-          simpa only [mul_one] using
-            (Nat.Partition.card_count_ge (v := 1) (k := m) (by decide)
-              (by simpa only [mul_one] using hmn))
-        _ = _ := (Fintype.card_congr (Nat.Partition.partitionWithPartEquiv hm₁ hmn)).symm
-    _ = ∑ p : Nat.Partition n, ((Icc 1 n).filter (· ∈ p.parts)).card :=
-      (countBySize _).symm
-    _ = _ := by simp only [distinctParts]
-
-open Finset in
 /-- **Elder's theorem.** Let $n$ and $k$ be natural numbers with $k \ge 1$. The total number of
 times the part $k$ occurs, counted with multiplicity, over all partitions of $n$ equals the sum,
 over all partitions $\lambda$ of $n$, of the number of distinct parts of $\lambda$ that occur at
@@ -149,6 +100,19 @@ public theorem sum_count_eq_sum_card_parts_count_ge (n k : ℕ) (hk : 1 ≤ k) :
     _ = ∑ p : Nat.Partition n, ((Icc 1 n).filter (fun m => k ≤ p.parts.count m)).card :=
       (countBySize _).symm
     _ = _ := by simp only [countSizes]
+
+open Finset in
+/-- **Stanley's theorem.** For every natural number $n$, the total number of parts equal to $1$,
+counted with multiplicity, over all partitions of $n$ equals the sum, over all partitions
+$\lambda$ of $n$, of the number of distinct parts of $\lambda$.
+
+Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
+INTEGERS 25 (2025), Article A94, Theorem 1 (Stanley's theorem). -/
+public theorem sum_count_one_eq_sum_card_toFinset (n : ℕ) :
+    ∑ p : Nat.Partition n, p.parts.count 1 = ∑ p : Nat.Partition n, p.parts.toFinset.card := by
+  rw [sum_count_eq_sum_card_parts_count_ge n 1 le_rfl]
+  refine sum_congr rfl fun p _ => congrArg Finset.card (filter_eq_self.mpr ?_)
+  exact fun i hi => Multiset.one_le_count_iff_mem.mpr (Multiset.mem_toFinset.mp hi)
 
 @[expose] public section
 
@@ -343,7 +307,12 @@ namespace nColor_evenParts_generatingFunction
 open Finset Filter PowerSeries.WithPiTopology
 open scoped Topology
 
-private noncomputable def bounded (S : Finset (ℕ × ℕ)) (n : ℕ) :=
+/-- **Multisets from a finite palette.** Given a finite set $S$ of pairs of natural numbers
+and $n \ge 0$, apply `multisetsWithSizeSum` to the list `S.toList` and target $n$. For pairs
+of positive first coordinate this enumerates the multisets from $S$ of total first coordinate
+$n$. For a zero first coordinate the recursion bounds its multiplicity by the remaining
+target at that position in the chosen list. -/
+@[expose] public noncomputable def bounded (S : Finset (ℕ × ℕ)) (n : ℕ) :=
   multisetsWithSizeSum S.toList n
 
 private lemma mem_bounded {S : Finset (ℕ × ℕ)} (hS : ∀ c ∈ S, 0 < c.1) (n : ℕ)
@@ -352,11 +321,19 @@ private lemma mem_bounded {S : Finset (ℕ × ℕ)} (hS : ∀ c ∈ S, 0 < c.1) 
   simpa [bounded] using
     mem_multisetsWithSizeSum S.toList (fun p hp => hS p (Finset.mem_toList.mp hp)) n s
 
-private noncomputable def series (S : Finset (ℕ × ℕ)) (f : Multiset (ℕ × ℕ) → ℚ) : ℚ⟦X⟧ :=
+/-- **Weighted series of a finite palette.** For a finite set $S$ of pairs of natural numbers
+and a rational weight $f$ on multisets of such pairs, the coefficient of $X^n$ in this formal
+power series is the sum of $f(s)$ over the multisets $s$ in `bounded S n`. -/
+@[expose] public noncomputable def series (S : Finset (ℕ × ℕ))
+    (f : Multiset (ℕ × ℕ) → ℚ) : ℚ⟦X⟧ :=
   PowerSeries.mk fun n => ∑ s ∈ bounded S n, f s
 
-/-- Removing one copy of the new color accounts for all partitions using it. -/
-private lemma series_insert {S : Finset (ℕ × ℕ)} {c : ℕ × ℕ}
+/-- **Inserting a color in a weighted series.** Let $S$ be a finite set of pairs of natural
+numbers, $c=(k,j)$ a pair outside $S$, and $T=S\cup\{c\}$. Suppose all pairs in $T$ have
+positive first coordinate. For any rational weight $f$ on multisets of pairs, write $F_S(f)$
+for the weighted series of $S$. Then $F_T(f)=F_S(f)+X^k F_T(g)$, where $g(s)$ is the weight
+under $f$ of $s$ with one copy of $c$ added. -/
+public lemma series_insert {S : Finset (ℕ × ℕ)} {c : ℕ × ℕ}
     (hc : c ∉ S) (hpos : ∀ p ∈ insert c S, 0 < p.1) (f : Multiset (ℕ × ℕ) → ℚ) :
     series (insert c S) f = series S f +
       X ^ c.1 * series (insert c S) (fun s => f (c ::ₘ s)) := by
@@ -486,22 +463,33 @@ private lemma finite_size_identity (S : Finset (ℕ × ℕ)) (hS : ∀ c ∈ S, 
     rfl
   simpa only [hweight] using finite_marked_identity (fun c => P c.1) S hS
 
-/-- The colors of size `i + 1`, indexed by their second component. -/
-private def color (i : ℕ) : ℕ ↪ ℕ × ℕ :=
+/-- **Indexing colors of a fixed size.** For each natural number $i$, this is the embedding
+of the natural numbers into pairs of natural numbers taking $j$ to $(i+1,j+1)$. -/
+@[expose] public def color (i : ℕ) : ℕ ↪ ℕ × ℕ :=
   ⟨fun j => (i + 1, j + 1), fun _ _ h => by simpa using h⟩
 
-private lemma color_apply (i j : ℕ) : color i j = (i + 1, j + 1) := rfl
+/-- **Value of the color embedding.** For all natural numbers $i,j$, the embedding
+`color i` sends $j$ to $(i+1,j+1)$. -/
+public lemma color_apply (i j : ℕ) : color i j = (i + 1, j + 1) := rfl
 
-private def colors (i : ℕ) : Finset (ℕ × ℕ) := (range (i + 1)).map (color i)
+/-- **Colors of one size.** For $i \ge 0$, the finite set of pairs $(i+1,j+1)$ for
+natural numbers $j$ with $j<i+1$. -/
+@[expose] public def colors (i : ℕ) : Finset (ℕ × ℕ) := (range (i + 1)).map (color i)
 
-private def palette (N : ℕ) := (range N).biUnion colors
+/-- **Palette of bounded sizes.** For a natural number $N$, the union of the sets of
+colors of size $i+1$ over $0 \le i < N$, empty when $N=0$. -/
+@[expose] public def palette (N : ℕ) := (range N).biUnion colors
 
-private lemma mem_palette {c : ℕ × ℕ} {N : ℕ} :
+/-- **Membership in a palette.** For natural numbers $k,j,N$, the pair $(k,j)$ belongs to
+the palette of sizes up to $N$ if and only if $1 \le j \le k \le N$. -/
+public lemma mem_palette {c : ℕ × ℕ} {N : ℕ} :
     c ∈ palette N ↔ 1 ≤ c.2 ∧ c.2 ≤ c.1 ∧ c.1 ≤ N := by
   rw [← mem_nColorPartsUpTo]
   simp [palette, colors, color_apply, nColorPartsUpTo]
 
-private lemma disjoint_colors {i j : ℕ} (h : i ≠ j) : Disjoint (colors i) (colors j) := by
+/-- **Colors of distinct sizes are disjoint.** For unequal natural numbers $i,j$, the sets of
+colored parts of sizes $i+1$ and $j+1$ are disjoint. -/
+public lemma disjoint_colors {i j : ℕ} (h : i ≠ j) : Disjoint (colors i) (colors j) := by
   rw [Finset.disjoint_left]
   intro c hi hj
   obtain ⟨a, _, rfl⟩ := Finset.mem_map.mp hi
@@ -558,8 +546,10 @@ private lemma bounded_identity (N : ℕ) :
   change (∑ _j ∈ range (i + 1), if Even (i + 1) then term (i + 1) else 0) = _
   rw [sum_const, card_range]
 
-/-- Every part has size at most the total, so colors above that bound have no effect. -/
-private lemma bounded_stable {n N : ℕ} (h : n ≤ N) :
+/-- **Stability of the bounded palette.** For natural numbers $n \le N$, the multisets of
+total size $n$ from the palette of sizes up to $N$ form exactly the set of $n$-color
+partitions of $n$. -/
+public lemma bounded_stable {n N : ℕ} (h : n ≤ N) :
     bounded (palette N) n = nColorPartitions n := by
   ext s
   rw [mem_bounded (fun p hp => by have := mem_palette.mp hp; omega), mem_nColorPartitions]

@@ -31,7 +31,7 @@ example : ∀ e ∈ (∅ ∪ ∅ ∪ ∅ : Finset (Sym2 (Site 2))), (0 : Site 2)
   bma_originAvoiding_union (by simp) (by simp) (by simp)
 
 -- Edges inside a region keep a walk in the region (empty edge set).
-example (R : Set (Site 2)) : ∀ u v, u ∈ R → s(u, v) ∈ (∅ : Finset (Sym2 (Site 2))) → v ∈ R :=
+example (R : Set (Site 2)) : ∀ u v, s(u, v) ∈ (∅ : Finset (Sym2 (Site 2))) → v ∈ R :=
   bma_internal_of_edgesIn (by simp)
 
 -- A neighbour of the origin with an infinite cluster has a cluster attachment.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/projective-and-global-dimension/has-finite-resolution-of-length-is-fgpro.md"}], "id": "af_38b169c2e1d1de4ae3eb985e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.hasFiniteResolutionOfLength_isFGProjective_iff"}}]}

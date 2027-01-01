@@ -17,7 +17,8 @@ Construct the fppf stack with the specified actual extension fibres,
 native inverse images, source-generator composition normalizations and
 restriction-preserving arrows. Algebraicity and the extra DM conclusion
 are separate proof endpoints. Prime-to-characteristic is required only
-for the latter conclusion.
+for the latter conclusion. All three targets take a denominator system,
+whose denominator sheaf has integral sections.
 
 Source: Niels Borne and Angelo Vistoli,
 https://arxiv.org/abs/1001.0466v2, Definition 4.16 and Proposition 4.19.
@@ -36,14 +37,6 @@ open MathlibExt.AlgebraicGeometry.MonoidSheafCharts
 
 universe u
 
-/-- Pull actual monoidal/cartesian DF comparisons along the fixed native functors. -/
-def_wanted dfComparisonPullback
-    [∀ (T Z : Scheme.{u}) (f : T ⟶ Z), HasInverseImage f]
-    (I : NativeDFImages.{u}) (Y Z : Scheme.{u}) (f : Y ⟶ Z)
-    (M N : DeligneFaltingsSheaves.MonoidSheaf Z) (k : M ⟶ N)
-    (P : Structure M) (Q : Structure N) (h : ComparisonAlong k P Q) :
-    PullbackComparison I f k P Q h
-
 /-- The actual root stack over every parameter base Y, with all native family maps. -/
 def_wanted denominatorRootStack
     [∀ (T Z : Scheme.{u}) (f : T ⟶ Z), HasInverseImage f]
@@ -52,7 +45,7 @@ def_wanted denominatorRootStack
     (j : DenominatorSystem A B)
     (Y : Scheme.{u}) (b : Y ⟶ X) : Model I D j.map b
 
-/-- Coherent denominators give the actual Artin-stack conclusion. -/
+/-- Coherent denominators with integral sections give the actual Artin-stack conclusion. -/
 theorem_wanted denominatorRootArtin
     [∀ (T Z : Scheme.{u}) (f : T ⟶ Z), HasInverseImage f]
     (I : NativeDFImages.{u}) (X : Scheme.{u})
@@ -60,8 +53,9 @@ theorem_wanted denominatorRootArtin
     (j : DenominatorSystem A B)
     (Y : Scheme.{u}) (b : Y ⟶ X) (R : Model I D j.map b) : R.stack.IsArtinStack
 
-/-- Local invertible Kummer exponents (a sufficient condition, stronger than Borne--Vistoli's
-stalkwise criterion) give the distinct DM conclusion. -/
+/-- For coherent denominators with integral sections, local invertible Kummer exponents (a
+sufficient condition, stronger than Borne--Vistoli's stalkwise criterion) give the distinct DM
+conclusion. -/
 theorem_wanted denominatorRootDeligneMumford
     [∀ (T Z : Scheme.{u}) (f : T ⟶ Z), HasInverseImage f]
     (I : NativeDFImages.{u}) (X : Scheme.{u})

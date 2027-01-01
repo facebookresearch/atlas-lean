@@ -7,16 +7,7 @@ Write $[P]\, C\, [Q]$ for a total-correctness specification. States assign stand
 - $R \wedge S \Rightarrow E \ge 0$;
 - the verification conditions of $[R \wedge S \wedge (E = n)]\, C\, [R \wedge (E < n)]$,
 
-where $n$ is an auxiliary variable not occurring in $P$, $C$, $S$, $R$, $E$ or $Q$. They follow the while rule for total correctness: from $[P \wedge S \wedge (E = n)]\, C\, [P \wedge (E < n)]$ and $P \wedge S \Rightarrow E \ge 0$ infer $[P]\ \mathtt{while}\ S\ \mathtt{do}\ C\ [P \wedge \neg S]$, with $n$ fresh for $P,C,S,E$. Nonnegative integer values at continuing loop heads admit no infinite strictly decreasing chain, which is the well-foundedness role played by the natural-valued measure in the [variant rule for while loops](../hoare-logic/while-variant.md).
-
-## Depends on
-
-- [Syntactic verification conditions](syntactic-verification-conditions.md)
-- [First-order arithmetic as an assertion language](../hoare-logic/first-order-arithmetic-as-an-assertion-language.md)
-
-## Proof depends on
-
-Definition only; no proof prerequisites.
+where $n$ is an auxiliary variable not occurring in $P$, $C$, $S$, $R$, $E$ or $Q$.
 
 ## Sources
 

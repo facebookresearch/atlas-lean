@@ -28,14 +28,6 @@ In the two-type Galton–Watson model of antibiotic killing, the expected total 
 
     For every $n \ge 1$, the map $\mu_n : [0, 2] \to [1, 2^n]$ is strictly increasing, convex, and smooth with derivative $\mu_n'(m) = \frac{1}{2}\sum_{k=1}^n k m^{k-1} \ge \frac{1}{2} > 0$. Its inverse $\psi_n : [1, 2^n] \to [0, 2]$ is continuous and strictly increasing on $[1, 2^n]$, and continuously differentiable on $(1, 2^n)$ with $\psi_n'(\mu_n(m)) = 1/\mu_n'(m)$ for all $m \in (0, 2)$.
 
-## Depends on
-
-- [Two-type Galton–Watson model of antibiotic killing](two-type-galton-watson-antibiotic-killing-model.md)
-
-## Proof depends on
-
-- [Two-type Galton–Watson model of antibiotic killing](two-type-galton-watson-antibiotic-killing-model.md)
-
 ## Proof sketch
 
 Conditioning on $\mathbf{X}_n$ gives

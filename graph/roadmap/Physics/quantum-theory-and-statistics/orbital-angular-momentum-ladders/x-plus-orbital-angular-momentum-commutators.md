@@ -16,12 +16,12 @@ $$
 
 ## Proof depends on
 
-None.
+- [Cartesian position commutators on polynomial Gaussians](cartesian-position-commutators.md)
 
 ## Expansion
 
-- Prove that $[L_j, x_k]\psi = i \sum_{n=1}^{3} \varepsilon_{jkn} x_n \psi$ for every $\psi \in \mathcal{D}$ (stated without proof in Teschl, 2014, Section 8.2, p. 210, (8.21)).
+Check the source for the signs of the ladder operators. In the squared commutator, keep the order of the factors when moving $L_+$ past $x_3$ and $L_3$ past $x_+$.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=224), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §8.2, p. 210, (8.21), and p. 212, (8.31).
+- Gerald Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., AMS Graduate Studies in Mathematics 157 (2014).

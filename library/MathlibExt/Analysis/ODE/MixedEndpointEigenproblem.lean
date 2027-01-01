@@ -36,7 +36,6 @@ and `[0, π / 2]` is a neighbourhood of `π / 2` within `Iio (π / 2)`, it is di
 ## References
 
 * [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*][lebl2026diffyqs]
-  (not read; unverified)
 -/
 
 @[expose] public section
@@ -56,7 +55,7 @@ $$
 where the derivative at the right endpoint is taken from the left.
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
-(§5.1.1, (5.2), p. 274; §5.1.4, Example 5.1.4, p. 279) (not read; unverified)][lebl2026diffyqs]. -/
+(§5.1.1, (5.2), p. 274; §5.1.4, Example 5.1.4, p. 279)][lebl2026diffyqs]. -/
 def IsMixedEndpointEigenfunction (μ : ℝ) (y : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 y (Icc 0 (π / 2)) ∧
     (∀ x ∈ Ioo 0 (π / 2), -deriv (deriv y) x = μ * y x) ∧
@@ -74,7 +73,7 @@ with the derivative at $\pi/2$ taken from the left, has a solution $y$, twice co
 differentiable on $[0, \pi/2]$, other than the identically zero function.
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
-(§5.1.1, (5.2), p. 274; §5.1.4, Example 5.1.4, p. 279) (not read; unverified)][lebl2026diffyqs]. -/
+(§5.1.1, (5.2), p. 274; §5.1.4, Example 5.1.4, p. 279)][lebl2026diffyqs]. -/
 def IsMixedEndpointEigenvalue (μ : ℝ) : Prop :=
   ∃ y : ℝ → ℝ, IsMixedEndpointEigenfunction μ y
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/behavior-trees/state-after-a-number-of-ticks.md"}], "id": "af_60c848edfa0a56c88b6c0bb5", "object": [{"location": {"declaration": "Cslib.Planning.BehaviorTree.Tree.stateAt"}}]}

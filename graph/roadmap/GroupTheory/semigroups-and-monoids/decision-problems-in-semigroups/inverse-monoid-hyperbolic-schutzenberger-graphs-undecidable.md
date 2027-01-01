@@ -13,6 +13,12 @@ By contrast, for finitely presented inverse monoids whose Schützenberger graphs
 ## Depends on
 
 - [Inverse monoid and inverse semigroup presentations](inverse-monoid-and-semigroup-presentations.md)
+- [Is Finite Presentation](is-finite-presentation.md)
+- [Is Special](is-special.md), for the condition on the right-hand sides of the relations
+- [To Group Of](to-group-of.md), for the canonical group map in the definition of $E$-unitarity
+- [Has Decidable Word Problem](has-decidable-word-problem.md), for a fixed inverse monoid presentation
+- [Definition of reflexive transitive closure](../../../SetTheory/sets-functions-relations/binary-relations-as-sets-of-pairs/reflexive-transitive-closure/definition-of-reflexive-transitive-closure.md), for directed reachability in the Cayley graph
+- [Quasi-isometric spaces](../../../Geometry/metric-geometry/coarse-geometry/quasi-isometries/quasi-isometric.md), for the tree-like case
 - [Gromov $\delta$-hyperbolic space](../../../Geometry/metric-geometry/coarse-geometry/gromov-hyperbolic-spaces/is-delta-hyperbolic.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md)
@@ -20,10 +26,20 @@ By contrast, for finitely presented inverse monoids whose Schützenberger graphs
 ## Proof depends on
 
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
+- [Hyperbolic groups are finitely presented](../../../Geometry/geometric-group-theory/hyperbolic-groups/is-finitely-presented-of-is-hyperbolic.md)
+- [Subset Membership Solvable singleton one iff](../../presentations-and-decision-problems/membership-and-equation-problems/subset-membership-solvable-singleton-one.md), for the group word problem as membership in $\{1\}$
+- [Subset Membership many One Reducible](../../presentations-and-decision-problems/membership-and-equation-problems/subset-membership-many-one-reducible.md), for changes of generating alphabet
+- [Membership adjoin inverses iff](../../presentations-and-decision-problems/membership-and-equation-problems/membership-adjoin-inverses-iff.md), for subgroup membership as submonoid membership
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Hyperbolicity does not depend on the finite generating set](../../../Geometry/geometric-group-theory/hyperbolic-groups/is-delta-hyperbolic-of-is-hyperbolic.md), for the word metric of the chosen presentation
 
 ## Expansion
 
-Rips' construction gives a finitely presented hyperbolic group $H$ with a fixed finitely generated subgroup of undecidable membership (from a finitely presented group with undecidable word problem). Gray's theorem turns such a subgroup into an $E$-unitary special inverse monoid with maximal group image $H * \mathbb{Z}$ and undecidable word problem, by adjoining an idempotent word built from conjugates $t w_i t^{-1}$. The source shows its Schützenberger graphs form trees of uniformly hyperbolic graphs, hence are uniformly hyperbolic. A good expansion links pages for the Rips construction and Gray's theorem.
+- Rips' construction: for a finitely presented group $Q$, a word-hyperbolic group $H$ with a finitely generated normal subgroup $N$ such that $H/N \cong Q$.
+- Gray's theorem for $N$ as a submonoid of $H$: a finitely presented $E$-unitary special inverse monoid with maximal group image $H * \mathbb{Z}$ and a many-one reduction from membership in $N$ to its word problem.
+- A presentation of this monoid by relations $w = 1$ with $w \in A^*$ for which each Schützenberger graph is a tree of copies of the same Cayley graph of $H$, joined by bridges.
+- A uniform hyperbolicity bound for trees of uniformly hyperbolic graphs joined by bridges.
+- Context-freeness of the Schützenberger automata and uniform solvability of the word problem in the tree-like case (Theorems 4.13 and 4.15).
 
 ## Sources
 

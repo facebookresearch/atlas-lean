@@ -692,8 +692,9 @@ end Helpers
 
 
 /-- **Beta-function evaluation of hyperharmonic Euler sums.** Let $k, p \ge 0$ be integers and
-let $r, a$ be complex numbers with $\operatorname{Re}(r) < p + 1$ and $\operatorname{Re}(a) > -k$,
-such that $r$ is not a positive integer and $a$ is not a nonpositive integer. Write
+let $r, a$ be complex numbers with $\operatorname{Re}(r) < p + 1$, such that $r$ is not a
+positive integer and $a$ is not a nonpositive integer (Young assumes $\operatorname{Re}(a) > -k$;
+the identity for all $a \notin -\mathbb{N}$ is derived here). Write
 $H_n^{[r]}(k)$ for the generalized hyperharmonic number and let
 $S(k, r; p + 1; a) = \sum_{n \ge k} H_n^{[r]}(k) / (n + a)^{p+1}$. Then
 
@@ -710,14 +711,12 @@ cases are not included here.
 Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
 INTEGERS 26 (2026), Article A81, Theorem 1 (`integers-2026-A81-thm-1`). -/
 public theorem hyperharmonicEulerSum_eq_iteratedDeriv_beta (k p : ℕ) (r a : ℂ)
-    (hr : r.re < p + 1) (ha : -(k : ℝ) < a.re) (hr' : ∀ m : ℕ, r ≠ m + 1)
+    (hr : r.re < p + 1) (hr' : ∀ m : ℕ, r ≠ m + 1)
     (ha' : ∀ m : ℕ, a ≠ -m) :
     (p.factorial * k.factorial : ℂ) * hyperharmonicEulerSum k r (p + 1) a =
       (-1) ^ p * iteratedDeriv p (fun b => iteratedDeriv k
         (fun s => Complex.Gamma b * Complex.Gamma (1 - s) * (Complex.Gamma (b + 1 - s))⁻¹) r) a
     := by
-  -- The bound `-k < Re a` is not needed: the proof works for every `a ∉ -ℕ`.
-  have _ := ha
   have hswap : iteratedDeriv p (fun b => iteratedDeriv k
       (fun s => Complex.Gamma b * Complex.Gamma (1 - s) * (Complex.Gamma (b + 1 - s))⁻¹) r) a =
       iteratedDeriv k (fun s => iteratedDeriv p (fun b => Phi b s) a) r :=

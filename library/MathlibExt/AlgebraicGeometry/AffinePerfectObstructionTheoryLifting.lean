@@ -124,15 +124,17 @@ private theorem forms_d (R : PolynomialResolution k B) (n : ℕ) :
   rw [← alternatingFaceMapComplex_obj_d]
   exact HomologicalComplex.extend_d_eq _ (ComplexShape.embeddingUpIntLE 0) (by simp) (by simp)
 
-/-- The obstruction cocycle of a lift across a square-zero extension: for a field $k$, a
+/-- The obstruction cocycle of a lift across an extension: for a field $k$, a
 $k$-algebra $B$ with a polynomial resolution $\varepsilon : P_\bullet \to B$, a surjection of
-$k$-algebras $Q \to B$ whose kernel $I$ satisfies $I^2 = 0$, and a $k$-algebra map
+$k$-algebras $Q \to B$ with kernel $I$, and a $k$-algebra map
 $L : P_0 \to Q$ lifting $\varepsilon_0$, a morphism of complexes of $B$-modules from
 `affineComplex R`, the complex $\Omega_{P_\bullet/k} \otimes_{P_\bullet} B$, to the conormal
 module $I/I^2$ placed in degree $-1$, whose degree $-1$ component sends $1 \otimes dp$ to the
-class of $L(d_0 p) - L(d_1 p)$ for every $p \in P_1$ (`CotangentExtensionCocycle`). -/
+class of $L(d_0 p) - L(d_1 p)$ for every $p \in P_1$ (`CotangentExtensionCocycle`). The
+construction needs no condition on $I$; the square-zero case $I^2 = 0$, the setting of the
+lifting criterion, is a special case. -/
 public def extensionCocycle (R : PolynomialResolution k B)
-    (Q : Algebra.Extension.{0} k B) (_squareZero : Q.ker ^ 2 = ⊥)
+    (Q : Algebra.Extension.{0} k B)
     (L : PolynomialLift R Q) : CotangentExtensionCocycle R Q L where
   morphism := HomologicalComplex.mkHomToSingle ((affineDegreeIso R 1).hom ≫ errorMap R Q L) (by
     intro i hi
@@ -354,7 +356,7 @@ private theorem lift_of_boundary (R : PolynomialResolution k B) (Q : Algebra.Ext
   exact g.algebraMap_toRingHom x
 
 private theorem zero_of_section (R : PolynomialResolution k B) (T : PerfectObstructionTheory R)
-    (Q : Algebra.Extension.{0} k B) (hQ : Q.ker ^ 2 = ⊥)
+    (Q : Algebra.Extension.{0} k B)
     (L : PolynomialLift R Q) (C : CotangentExtensionCocycle R Q L) (s : Liftings Q) :
     obstructionClass T C = 0 := by
   let L' : PolynomialLift R Q :=
@@ -370,14 +372,14 @@ private theorem zero_of_section (R : PolynomialResolution k B) (T : PerfectObstr
   let C' : CotangentExtensionCocycle R Q L' :=
     { morphism := 0
       normalization := fun p => by rw [hzero]; simp }
-  rw [polynomial_lift_independence R T Q hQ L L' C C']
+  rw [polynomial_lift_independence R T Q L L' C C']
   change T.morphism ≫ DerivedCategory.Q.map (0 : affineComplex R ⟶ coefficientComplex Q) = 0
   rw [Functor.map_zero, comp_zero]
 
--- The proof does not need finite generation; retain the instance in the published interface.
 /-- The normalized class under a genuine perfect obstruction theory detects
-actual algebra lifts of the identity affine point across the extension. -/
-public theorem vanishing_iff_lift [_finiteType : Algebra.FiniteType k B]
+actual algebra lifts of the identity affine point across the extension. No finiteness
+assumption on $B$ is needed; the finite-type setting of Behrend–Fantechi is a special case. -/
+public theorem vanishing_iff_lift
     (R : PolynomialResolution k B) (T : PerfectObstructionTheory R)
     (Q : Algebra.Extension.{0} k B) (_squareZero : Q.ker ^ 2 = ⊥)
     (L : PolynomialLift R Q) (C : CotangentExtensionCocycle R Q L) :
@@ -388,6 +390,6 @@ public theorem vanishing_iff_lift [_finiteType : Algebra.FiniteType k B]
     obtain ⟨v, hv⟩ := boundary_factor R Q L C H
     exact lift_of_boundary R Q _squareZero L v hv
   · rintro ⟨s⟩
-    exact zero_of_section R T Q _squareZero L C s
+    exact zero_of_section R T Q L C s
 
 end WantedExt.AlgebraicGeometry.AffinePerfectObstructionTheoryWanted

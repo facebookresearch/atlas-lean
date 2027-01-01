@@ -22,7 +22,7 @@ $$
 ## Proof depends on
 
 - [Strong and weak foliations of an Anosov flow](strong-and-weak-foliations-of-an-anosov-flow.md)
-- [Absolute continuity of strong holonomies of an Anosov flow](absolute-continuity-of-strong-holonomies.md)
+- [Null sets under both strong holonomies](null-sets-under-both-strong-holonomies.md)
 - [Restrictions of the contact form and its derivative to Anosov leaves](contact-form-on-strong-and-weak-leaves.md)
 
 ## Expansion

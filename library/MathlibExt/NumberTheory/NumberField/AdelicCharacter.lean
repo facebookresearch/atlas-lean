@@ -191,24 +191,10 @@ def finSlice (v : HeightOneSpectrum (RingOfIntegers F)) (t : v.adicCompletion F)
   (0, finSingle v t)
 
 omit [NumberField F] in
-private lemma mulApply_i (a b : 𝔸i) (u : InfinitePlace F) : (a * b) u = a u * b u := rfl
-
-private lemma fst_mul (y z : 𝔸) : (y * z).1 = y.1 * z.1 := rfl
-
-private lemma snd_mul (y z : 𝔸) : (y * z).2 = y.2 * z.2 := rfl
-
-omit [NumberField F] in
 open Classical in
 theorem mul_archSingle (y1 : 𝔸i) (w : InfinitePlace F) (s : w.Completion) :
-    y1 * archSingle w s = archSingle w (y1 w * s) := by
-  funext u
-  rw [mulApply_i]
-  by_cases hu : u = w
-  · subst hu
-    show y1 u * Pi.single u s u = Pi.single u (y1 u * s) u
-    simp
-  · show y1 u * Pi.single w s u = Pi.single w (y1 w * s) u
-    simp [Pi.single_eq_of_ne hu]
+    y1 * archSingle w s = archSingle w (y1 w * s) :=
+  (Pi.single_mul_right s).symm
 
 open Classical in
 theorem mul_finSingle (y2 : 𝔸f) (v : HeightOneSpectrum (RingOfIntegers F))
@@ -226,9 +212,9 @@ theorem mul_archSlice (y : 𝔸) (w : InfinitePlace F) (s : w.Completion) :
     y * archSlice w s = archSlice w (y.1 w * s) := by
   unfold archSlice
   refine Prod.ext ?_ ?_
-  · rw [fst_mul]
+  · rw [Prod.fst_mul]
     exact mul_archSingle y.1 w s
-  · rw [snd_mul]
+  · rw [Prod.snd_mul]
     exact mul_zero _
 
 theorem mul_finSlice (y : 𝔸) (v : HeightOneSpectrum (RingOfIntegers F))
@@ -236,9 +222,9 @@ theorem mul_finSlice (y : 𝔸) (v : HeightOneSpectrum (RingOfIntegers F))
     y * finSlice v t = finSlice v (y.2 v * t) := by
   unfold finSlice
   refine Prod.ext ?_ ?_
-  · rw [fst_mul]
+  · rw [Prod.fst_mul]
     exact mul_zero _
-  · rw [snd_mul]
+  · rw [Prod.snd_mul]
     exact mul_finSingle y.2 v t
 
 theorem forall_archSlice_eq_one {ψ : AddChar 𝔸 ℂ} {y : 𝔸}
@@ -289,20 +275,7 @@ variable {F}
 omit [NumberField F] in
 theorem normAtPlace_mixedEmbedding_mul (w : InfinitePlace F) (η : F) (x : E) :
     normAtPlace w (mixedEmbedding F η * x) = w η * normAtPlace w x := by
-  by_cases hw : IsReal w
-  · have hcomp : (mixedEmbedding F η * x).1 ⟨w, hw⟩
-        = (mixedEmbedding F η).1 ⟨w, hw⟩ * x.1 ⟨w, hw⟩ := rfl
-    rw [normAtPlace_apply_of_isReal hw, hcomp, norm_mul,
-      show ‖(mixedEmbedding F η).1 ⟨w, hw⟩‖ = normAtPlace w (mixedEmbedding F η) from
-        (normAtPlace_apply_of_isReal hw _).symm,
-      normAtPlace_apply, ← normAtPlace_apply_of_isReal hw x]
-  · have hw' : IsComplex w := not_isReal_iff_isComplex.mp hw
-    have hcomp : (mixedEmbedding F η * x).2 ⟨w, hw'⟩
-        = (mixedEmbedding F η).2 ⟨w, hw'⟩ * x.2 ⟨w, hw'⟩ := rfl
-    rw [normAtPlace_apply_of_isComplex hw', hcomp, norm_mul,
-      show ‖(mixedEmbedding F η).2 ⟨w, hw'⟩‖ = normAtPlace w (mixedEmbedding F η) from
-        (normAtPlace_apply_of_isComplex hw' _).symm,
-      normAtPlace_apply, ← normAtPlace_apply_of_isComplex hw' x]
+  rw [map_mul, normAtPlace_apply]
 
 theorem normAtPlace_le_norm (w : InfinitePlace F) (x : E) : normAtPlace w x ≤ ‖x‖ := by
   by_cases hw : IsReal w
@@ -360,52 +333,18 @@ theorem exists_ne_zero_small_off (J : (FractionalIdeal (RingOfIntegers F)⁰ F)�
     (w₀ : InfinitePlace F) {δ : ℝ} (hδ : 0 < δ) :
     ∃ η ∈ (J : FractionalIdeal (RingOfIntegers F)⁰ F), η ≠ 0 ∧
       ∀ w : InfinitePlace F, w ≠ w₀ → w η < δ := by
-  have hδ' : (0 : ℝ≥0) < δ.toNNReal := Real.toNNReal_pos.mpr hδ
-  set A' : ℝ≥0 := ∏ w ∈ Finset.univ.erase w₀, δ.toNNReal ^ (mult w) with hA'
-  set A : ℝ≥0∞ := (convexBodyLTFactor F : ℝ≥0∞) * (A' : ℝ≥0∞) with hA
-  have hA0 : A ≠ 0 := by
-    rw [hA]
-    refine mul_ne_zero ?_ ?_
-    · exact_mod_cast (lt_of_lt_of_le one_pos (one_le_convexBodyLTFactor F)).ne'
-    · rw [hA']
-      refine ENNReal.coe_ne_zero.mpr (Finset.prod_ne_zero_iff.mpr fun w _ => ?_)
-      exact pow_ne_zero _ hδ'.ne'
-  have hAtop : A ≠ ⊤ := ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.coe_ne_top
-  set M : ℝ≥0 := (minkowskiBound F J / A).toNNReal + 1 with hM
-  have hM1 : (1 : ℝ≥0) ≤ M := le_add_self
-  set f : InfinitePlace F → ℝ≥0 := fun w => if w = w₀ then M else δ.toNNReal with hf
-  have hvol : minkowskiBound F J < volume (convexBodyLT F f) := by
-    rw [convexBodyLT_volume, ← Finset.prod_erase_mul _ _ (Finset.mem_univ w₀)]
-    have hrest : (∏ w ∈ Finset.univ.erase w₀, (f w) ^ (mult w)) = A' := by
-      rw [hA']
-      refine Finset.prod_congr rfl fun w hw => ?_
-      simp only [Finset.mem_erase] at hw
-      rw [hf]
-      simp [ite_eq_right hw.1]
-    rw [hrest, show f w₀ = M from ite_eq_left rfl,
-      show ((A' * M ^ mult w₀ : ℝ≥0) : ℝ≥0∞) = (A' : ℝ≥0∞) * (M : ℝ≥0∞) ^ mult w₀ by
-        push_cast; ring,
-      ← mul_assoc, ← hA]
-    have hMpow : (M : ℝ≥0∞) ≤ (M : ℝ≥0∞) ^ (mult w₀) := by
-      refine le_self_pow ?_ mult_ne_zero
-      exact_mod_cast hM1
-    refine lt_of_lt_of_le ?_ (mul_le_mul_right hMpow A)
-    have hdiv : minkowskiBound F J / A < (M : ℝ≥0∞) := by
-      rw [hM]
-      push_cast
-      refine lt_of_le_of_lt (le_of_eq (ENNReal.coe_toNNReal ?_).symm) ?_
-      · exact (ENNReal.div_lt_top (minkowskiBound_lt_top F J).ne hA0).ne
-      · exact ENNReal.lt_add_right ENNReal.coe_ne_top one_ne_zero
-    calc minkowskiBound F J = A * (minkowskiBound F J / A) := by
-          rw [mul_comm]
-          exact (ENNReal.div_mul_cancel hA0 hAtop).symm
-      _ < A * M := ENNReal.mul_lt_mul_right hA0 hAtop hdiv
+  obtain ⟨g, hg, hgB⟩ := adjust_f F (f := fun _ => δ.toNNReal) (w₁ := w₀)
+    ((minkowskiBound F J).toNNReal + 1) fun _ _ => (Real.toNNReal_pos.mpr hδ).ne'
+  have hvol : minkowskiBound F J < volume (convexBodyLT F g) := by
+    rw [convexBodyLT_volume, hgB]
+    calc minkowskiBound F J < ((minkowskiBound F J).toNNReal + 1 : ℝ≥0) := by
+          rw [ENNReal.coe_add, ENNReal.coe_toNNReal (minkowskiBound_lt_top F J).ne]
+          exact ENNReal.lt_add_right (minkowskiBound_lt_top F J).ne one_ne_zero
+      _ ≤ _ := le_mul_of_one_le_left' (by exact_mod_cast one_le_convexBodyLTFactor F)
   obtain ⟨a, haJ, ha0, hbound⟩ := exists_ne_zero_mem_ideal_lt F J hvol
   refine ⟨a, haJ, ha0, fun w hw => ?_⟩
   have hb := hbound w
-  rw [hf] at hb
-  simp only [ite_eq_right hw] at hb
-  rwa [Real.coe_toNNReal _ hδ.le] at hb
+  rwa [hg w hw, Real.coe_toNNReal _ hδ.le] at hb
 
 theorem exists_mem_sub_normAtPlace_lt_off (J : (FractionalIdeal (RingOfIntegers F)⁰ F)ˣ)
     (w₀ : InfinitePlace F) (z : E) {ε : ℝ} (hε : 0 < ε) :
@@ -445,25 +384,6 @@ variable {F : Type*} [Field F] [NumberField F]
 local notation "𝔸" => AdeleRing (NumberField.RingOfIntegers F) F
 local notation "𝔸f" => FiniteAdeleRing (NumberField.RingOfIntegers F) F
 local notation "𝔸i" => InfiniteAdeleRing F
-
-private lemma valued_algebraMap_eq {v : HeightOneSpectrum (NumberField.RingOfIntegers F)}
-    (N : NumberField.RingOfIntegers F) :
-    Valued.v (algebraMap F (v.adicCompletion F)
-        (algebraMap (NumberField.RingOfIntegers F) F N)) = v.intValuation N := by
-  have h : Valued.v (algebraMap F (v.adicCompletion F)
-      (algebraMap (NumberField.RingOfIntegers F) F N))
-      = v.valuation F (algebraMap (NumberField.RingOfIntegers F) F N) :=
-    valuedAdicCompletion_eq_valuation' v _
-  rw [h, valuation_of_algebraMap]
-
-private lemma exp_neg_one_pow (k : ℕ) : (exp (-1 : ℤ)) ^ k = exp (-(k : ℤ)) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih, ← exp_add]
-    congr 1
-    push_cast
-    ring
 
 private lemma exists_pow_subset_of_mem_nhds
     {v : HeightOneSpectrum (NumberField.RingOfIntegers F)}
@@ -517,26 +437,14 @@ theorem exists_level_smul_integral_subset {U : Set 𝔸f} (hU : U ∈ nhds (0 : 
   refine ⟨N, hN0, fun r hr => ?_⟩
   have hNval : ∀ v ∈ hIfin.toFinset, v.intValuation N ≤ exp (-(k v : ℤ)) := by
     intro v hv
-    rw [hNdef, map_prod]
-    rw [← Finset.prod_erase_mul _ _ hv]
-    have h1 : v.intValuation (π v ^ k v) ≤ exp (-(k v : ℤ)) := by
-      rw [map_pow, ← exp_neg_one_pow]
-      refine pow_le_pow_left' ?_ _
-      have := (v.intValuation_le_pow_iff_mem (π v) 1).mpr (by simpa using hπmem v)
-      simpa using this
-    have h2 : (∏ w ∈ hIfin.toFinset.erase v, v.intValuation (π w ^ k w)) ≤ 1 :=
-      Finset.prod_le_one (fun w _ => v.intValuation_le_one _)
-    calc (∏ w ∈ hIfin.toFinset.erase v, v.intValuation (π w ^ k w))
-          * v.intValuation (π v ^ k v)
-        ≤ 1 * exp (-(k v : ℤ)) := mul_le_mul' h2 h1
-      _ = exp (-(k v : ℤ)) := one_mul _
+    rw [v.intValuation_le_pow_iff_mem]
+    exact Ideal.mem_of_dvd _ (Finset.dvd_prod_of_mem _ hv) (Ideal.pow_mem_pow (hπmem v) _)
   set Nbar : F := algebraMap (NumberField.RingOfIntegers F) F N with hNbar
   have hmem : ∀ v : HeightOneSpectrum (NumberField.RingOfIntegers F),
       algebraMap F (v.adicCompletion F) Nbar * r v ∈ v.adicCompletionIntegers F := by
     intro v
     refine mul_mem ?_ (hr v)
-    rw [mem_adicCompletionIntegers, hNbar, valued_algebraMap_eq]
-    exact v.intValuation_le_one N
+    exact AdelicBox.algebraMap_mem_adicCompletionIntegers _ F v N
   set g : ∀ v : HeightOneSpectrum (NumberField.RingOfIntegers F),
       ((v.adicCompletionIntegers F : Set (v.adicCompletion F))) :=
     fun v => ⟨algebraMap F (v.adicCompletion F) Nbar * r v, hmem v⟩ with hgdef
@@ -544,7 +452,7 @@ theorem exists_level_smul_integral_subset {U : Set 𝔸f} (hU : U ∈ nhds (0 : 
     intro v hv
     have hvF : v ∈ hIfin.toFinset := hIfin.mem_toFinset.mpr hv
     refine hk v _ (hmem v) ?_
-    rw [map_mul, valued_algebraMap_eq]
+    rw [map_mul, AdelicBox.valued_algebraMap]
     calc v.intValuation N * Valued.v (r v)
         ≤ exp (-(k v : ℤ)) * 1 :=
           mul_le_mul' (hNval v hvF) ((mem_adicCompletionIntegers _ _ _).mp (hr v))
@@ -587,35 +495,13 @@ theorem norm_apply_eq_normAtPlace (s : 𝔸i) (w : InfinitePlace F) :
     exact ((InfinitePlace.Completion.isometry_extensionEmbedding w).norm_map_of_map_zero
       (map_zero _) (s w)).symm
 
-private lemma fst_algebraMap (ξ : F) :
-    (algebraMap F 𝔸 ξ).1 = algebraMap F 𝔸i ξ := rfl
-
-private lemma snd_algebraMap (ξ : F) :
-    (algebraMap F 𝔸 ξ).2 = algebraMap F 𝔸f ξ := rfl
-
-private lemma finite_component_algebraMap (ξ : F)
-    (v : HeightOneSpectrum (RingOfIntegers F)) :
-    (algebraMap F 𝔸f ξ) v = algebraMap F (v.adicCompletion F) ξ := rfl
-
-private lemma valued_algebraMap' (v : HeightOneSpectrum (RingOfIntegers F)) (k : F) :
-    Valued.v (algebraMap F (v.adicCompletion F) k) = v.valuation F k :=
-  IsDedekindDomain.HeightOneSpectrum.valuedAdicCompletion_eq_valuation' v k
-
 theorem hdens_of_board : ∀ a : 𝔸f, ∃ x : F, ∀ v,
     (a - algebraMap F 𝔸f x) v ∈ v.adicCompletionIntegers F := by
   intro a
-  have hopen : IsOpen ((fun y : 𝔸f => a - y) ⁻¹' AdelicBox.integralFiniteAdeles (𝓞 F) F) :=
-    (AdelicBox.isOpen_integralFiniteAdeles F).preimage
-      ((continuous_const.sub continuous_id))
-  have hne : ((fun y : 𝔸f => a - y) ⁻¹' AdelicBox.integralFiniteAdeles (𝓞 F) F).Nonempty :=
-    ⟨a, by
-      show a - a ∈ AdelicBox.integralFiniteAdeles (𝓞 F) F
-      rw [sub_self]
-      exact fun v => zero_mem _⟩
-  obtain ⟨x, hx⟩ := (denseRange_algebraMap_finiteAdeleRing F).exists_mem_open hopen hne
-  refine ⟨x, fun v => ?_⟩
-  have hx' : (a - algebraMap F 𝔸f x) ∈ AdelicBox.integralFiniteAdeles (𝓞 F) F := hx
-  exact hx' v
+  obtain ⟨k, hk⟩ := AdelicBox.exists_algebraMap_add_mem_integralFiniteAdeles (𝓞 F) F a
+  refine ⟨-k, fun v => ?_⟩
+  rw [map_neg, sub_neg_eq_add, add_comm]
+  exact hk v
 
 theorem exists_principal_add_level (N : RingOfIntegers F) (hN : N ≠ 0) (xf : 𝔸f) :
     ∃ ξ : F, ∃ r : 𝔸f, (∀ v, r v ∈ v.adicCompletionIntegers F) ∧
@@ -697,78 +583,50 @@ private lemma eq_one_of_forall_approx_mod_principal {ψ : AddChar 𝔸 ℂ}
   rw [closure_singleton, Set.mem_singleton_iff] at h1
   exact h1.symm
 
+omit [NumberField F] in
+/-- Subtracting `ξ + a` from an infinite adele `x`, for `ξ a : F`, leaves at each infinite
+place `w` a component whose norm is the norm at `w` of the image of `x - ξ` in the mixed
+space minus the image of `a`. -/
+private lemma norm_sub_algebraMap_add_apply (x : 𝔸i) (ξ a : F) (w : InfinitePlace F) :
+    ‖(x - algebraMap F 𝔸i (ξ + a)) w‖
+      = normAtPlace w (ringEquiv_mixedSpace F (x - algebraMap F 𝔸i ξ) - mixedEmbedding F a) := by
+  rw [map_add, ← sub_sub, norm_apply_eq_normAtPlace, map_sub,
+    ← mixedEmbedding_eq_algebraMap_comp]
+
+/-- If a finite adele `x` equals `ξ + N * r` with `ξ N : F` and `r` a finite adele, then
+subtracting `ξ + N * b` from it, for `b : F`, leaves `N * (r - b)`. -/
+private lemma sub_algebraMap_add_mul_eq {x r : 𝔸f} {ξ N : F}
+    (hx : x = algebraMap F 𝔸f ξ + algebraMap F 𝔸f N * r) (b : F) :
+    x - algebraMap F 𝔸f (ξ + N * b) = algebraMap F 𝔸f N * (r - algebraMap F 𝔸f b) := by
+  rw [hx, map_add, map_mul]
+  ring
+
 theorem eq_one_of_forall_archSlice_eq_one {ψ : AddChar 𝔸 ℂ} (hψ : IsGlobalAddChar F ψ)
     {w₀ : InfinitePlace F}
     (hslice : ∀ s : w₀.Completion, ψ (AdelicR2Slices.archSlice w₀ s) = 1) :
     ψ = 1 := by
   refine eq_one_of_forall_approx_mod_principal hψ (AdelicR2Slices.archSlice w₀) hslice ?_
   intro ε hε N hNb0 x ξ₁ r hrint hxf
-  set Nb : F := algebraMap (RingOfIntegers F) F N with hNb
-
-  set z : 𝔸i := x.1 - algebraMap F 𝔸i ξ₁ with hz
-
-  set J : (FractionalIdeal (RingOfIntegers F)⁰ F)ˣ :=
-    Units.mk0 (FractionalIdeal.spanSingleton _ Nb)
-      (FractionalIdeal.spanSingleton_ne_zero_iff.mpr hNb0) with hJ
-  obtain ⟨a, haJ, hclose⟩ := AdelicR2Mesh.exists_mem_sub_normAtPlace_lt_off J w₀
-    (ringEquiv_mixedSpace F z) hε
-
-  rw [hJ, Units.val_mk0, FractionalIdeal.mem_spanSingleton] at haJ
+  obtain ⟨a, haJ, hclose⟩ := AdelicR2Mesh.exists_mem_sub_normAtPlace_lt_off
+    (Units.mk0 (FractionalIdeal.spanSingleton _ (algebraMap (RingOfIntegers F) F N))
+      (FractionalIdeal.spanSingleton_ne_zero_iff.mpr hNb0)) w₀
+    (ringEquiv_mixedSpace F (x.1 - algebraMap F 𝔸i ξ₁)) hε
+  rw [Units.val_mk0, FractionalIdeal.mem_spanSingleton] at haJ
   obtain ⟨c, hc⟩ := haJ
-
-  set ξ : F := ξ₁ + a with hξ
-
-  set rest : 𝔸 := x - algebraMap F 𝔸 ξ
-    - AdelicR2Slices.archSlice w₀ ((x.1 - algebraMap F 𝔸i ξ) w₀) with hrest
-  refine ⟨ξ, (x.1 - algebraMap F 𝔸i ξ) w₀, ?_,
-    r - algebraMap F 𝔸f (algebraMap (RingOfIntegers F) F c), ?_, ?_⟩
-  · show ∀ w : InfinitePlace F, ‖rest.1 w‖ < ε
-    have harch : rest.1 = (x.1 - algebraMap F 𝔸i ξ)
-        - AdelicR2Slices.archSingle w₀ ((x.1 - algebraMap F 𝔸i ξ) w₀) := rfl
-    intro w
+  rw [Algebra.smul_def, mul_comm] at hc
+  subst hc
+  set ξ : F := ξ₁ + algebraMap (RingOfIntegers F) F N * algebraMap (RingOfIntegers F) F c with hξ
+  refine ⟨ξ, (x.1 - algebraMap F 𝔸i ξ) w₀, fun w => ?_,
+    r - algebraMap F 𝔸f (algebraMap (RingOfIntegers F) F c), ?_, fun v => ?_⟩
+  · show ‖(x.1 - algebraMap F 𝔸i ξ) w - Pi.single w₀ ((x.1 - algebraMap F 𝔸i ξ) w₀) w‖ < ε
     by_cases hww : w = w₀
     · subst hww
-      have h0 : rest.1 w = 0 := by
-        rw [harch]
-        show (x.1 - algebraMap F 𝔸i ξ) w - Pi.single w ((x.1 - _) w) w = 0
-        simp
-      rw [h0, norm_zero]
-      exact hε
-    · have hcomp : rest.1 w = (x.1 - algebraMap F 𝔸i ξ) w := by
-        rw [harch]
-        show (x.1 - algebraMap F 𝔸i ξ) w - Pi.single w₀ ((x.1 - _) w₀) w = _
-        rw [Pi.single_eq_of_ne hww, sub_zero]
-      rw [hcomp]
-
-      have hzw : x.1 - algebraMap F 𝔸i ξ = z - algebraMap F 𝔸i a := by
-        rw [hz, hξ, map_add, ← sub_sub]
-      rw [hzw, norm_apply_eq_normAtPlace, map_sub,
-        ← mixedEmbedding_eq_algebraMap_comp]
+      simpa using hε
+    · rw [Pi.single_eq_of_ne hww, sub_zero, hξ, norm_sub_algebraMap_add_apply]
       exact hclose w hww
-  · show rest.2 = algebraMap F 𝔸f Nb * (r - algebraMap F 𝔸f (algebraMap
-        (RingOfIntegers F) F c))
-    have hsnd : rest.2 = x.2 - algebraMap F 𝔸f ξ := by
-      rw [hrest]
-      show (x - algebraMap F 𝔸 ξ).2 - (0 : 𝔸f) = _
-      rw [sub_zero]
-      rfl
-    rw [hsnd, hxf, hξ, map_add, mul_sub]
-    have hca : algebraMap F 𝔸f Nb * algebraMap F 𝔸f (algebraMap
-        (RingOfIntegers F) F c) = algebraMap F 𝔸f a := by
-      rw [← map_mul]
-      congr 1
-      rw [← hc, Algebra.smul_def, mul_comm]
-    rw [hca]
-    ring
-  · intro v
-    have hr1 : (r - algebraMap F 𝔸f (algebraMap (RingOfIntegers F) F c)) v
-        = r v - algebraMap F (v.adicCompletion F) (algebraMap (RingOfIntegers F) F c) :=
-      rfl
-    rw [hr1]
-    refine sub_mem (hrint v) ?_
-    rw [IsDedekindDomain.HeightOneSpectrum.mem_adicCompletionIntegers,
-      valued_algebraMap' v (algebraMap (RingOfIntegers F) F c)]
-    exact v.valuation_le_one c
+  · show x.2 - algebraMap F 𝔸f ξ - 0 = _
+    rw [sub_zero, hξ, sub_algebraMap_add_mul_eq hxf]
+  · exact sub_mem (hrint v) (AdelicBox.algebraMap_mem_adicCompletionIntegers _ F v c)
 
 end NumberField.AdelicR2Density
 
@@ -791,15 +649,9 @@ theorem exists_mem_pow_notMem {v₀ v : HeightOneSpectrum (RingOfIntegers F)} (h
     (m : ℕ) : ∃ y ∈ v₀.asIdeal ^ m, y ∉ v.asIdeal := by
   rw [← SetLike.not_le_iff_exists]
   intro hle
-  haveI := v.isPrime
-  have h1 : v₀.asIdeal ≤ v.asIdeal := by
-    rcases Nat.eq_zero_or_pos m with hm | hm
-    · exact absurd (hle (by simp [hm] : (1 : RingOfIntegers F) ∈ v₀.asIdeal ^ m))
-        (fun h => v.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr h))
-    · exact Ideal.IsPrime.le_of_pow_le hle
-  have hmax : v₀.asIdeal.IsMaximal :=
-    Ring.DimensionLEOne.maximalOfPrime v₀.ne_bot v₀.isPrime
-  exact hv (HeightOneSpectrum.ext (hmax.eq_of_le v.isPrime.ne_top h1).symm)
+  have := v.isPrime
+  exact hv (HeightOneSpectrum.ext (v₀.isMaximal.eq_of_le v.isPrime.ne_top
+    (Ideal.IsPrime.le_of_pow_le hle)).symm)
 
 def primeNZD (v₀ : HeightOneSpectrum (RingOfIntegers F)) : (Ideal (RingOfIntegers F))⁰ :=
   ⟨v₀.asIdeal, mem_nonZeroDivisors_iff_ne_zero.mpr v₀.ne_bot⟩
@@ -826,10 +678,7 @@ theorem valuation_le_one_of_mem_inv_pow {v₀ v : HeightOneSpectrum (RingOfInteg
   obtain ⟨c₁, hc₁⟩ := (FractionalIdeal.mem_one_iff _).mp hmem1
   have hvy : v.valuation F (algebraMap (RingOfIntegers F) F y) = 1 := by
     rw [IsDedekindDomain.HeightOneSpectrum.valuation_of_algebraMap]
-    refine le_antisymm (v.intValuation_le_one y) ?_
-    by_contra hlt
-    push Not at hlt
-    exact hynot ((v.intValuation_lt_one_iff_mem y).mp hlt)
+    exact HeightOneSpectrum.intValuation_eq_one_iff.mpr hynot
   have hchain : v.valuation F b
       * v.valuation F (algebraMap (RingOfIntegers F) F y) ≤ 1 := by
     rw [← map_mul, ← hc₁, IsDedekindDomain.HeightOneSpectrum.valuation_of_algebraMap]
@@ -863,7 +712,6 @@ theorem exists_minkowskiBound_mul_inv_pow_lt (v₀ : HeightOneSpectrum (RingOfIn
   set A₀ : ℝ := (absNorm (NbU : FractionalIdeal (RingOfIntegers F)⁰ F) : ℝ) with hA₀
   set q : ℝ := (absNorm ((P⁻¹ : (FractionalIdeal (RingOfIntegers F)⁰ F)ˣ) :
     FractionalIdeal (RingOfIntegers F)⁰ F) : ℝ) with hq
-  have hA₀0 : 0 ≤ A₀ := by rw [hA₀]; exact_mod_cast absNorm_nonneg _
   have hq0 : 0 ≤ q := by rw [hq]; exact_mod_cast absNorm_nonneg _
   have habs : ∀ m : ℕ, (absNorm ((NbU * P⁻¹ ^ m :
       (FractionalIdeal (RingOfIntegers F)⁰ F)ˣ) :
@@ -872,61 +720,15 @@ theorem exists_minkowskiBound_mul_inv_pow_lt (v₀ : HeightOneSpectrum (RingOfIn
     rw [Units.val_mul, map_mul, Units.val_pow_eq_pow_val, map_pow, hA₀, hq]
     push_cast
     ring
-  have hNq : (Ideal.absNorm (v₀.asIdeal : Ideal (RingOfIntegers F)) : ℝ) * q = 1 := by
-    have h1 : absNorm ((P : FractionalIdeal (RingOfIntegers F)⁰ F))
-        * absNorm ((P⁻¹ : (FractionalIdeal (RingOfIntegers F)⁰ F)ˣ) :
-          FractionalIdeal (RingOfIntegers F)⁰ F) = 1 := by
-      rw [← map_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, absNorm_one]
-    have h2 : absNorm ((P : FractionalIdeal (RingOfIntegers F)⁰ F))
-        = (Ideal.absNorm (v₀.asIdeal : Ideal (RingOfIntegers F)) : ℚ) := by
-      rw [hP, FractionalIdeal.coe_mk0, coeIdeal_absNorm]
-      norm_num [primeNZD]
-    rw [h2] at h1
-    rw [hq]
-    exact_mod_cast h1
-  have hN2 : 2 ≤ (Ideal.absNorm (v₀.asIdeal : Ideal (RingOfIntegers F)) : ℝ) := by
-    have hne0 : Ideal.absNorm (v₀.asIdeal : Ideal (RingOfIntegers F)) ≠ 0 := by
-      intro h0
-      have hz : absNorm ((P : FractionalIdeal (RingOfIntegers F)⁰ F)) = 0 := by
-        rw [hP, FractionalIdeal.coe_mk0, coeIdeal_absNorm]
-        norm_num [primeNZD, h0]
-      rw [absNorm_eq_zero_iff] at hz
-      exact Units.ne_zero P (by rwa [hP] at hz)
-    have hne1 : Ideal.absNorm (v₀.asIdeal : Ideal (RingOfIntegers F)) ≠ 1 := by
-      intro h1
-      exact v₀.isPrime.ne_top (Ideal.absNorm_eq_one_iff.mp h1)
-    have h2n : 2 ≤ Ideal.absNorm (v₀.asIdeal : Ideal (RingOfIntegers F)) := by omega
-    exact_mod_cast h2n
-  have hq1 : q < 1 := by nlinarith
-  by_cases hD : T / B₁ = ⊤
-  · refine ⟨0, ?_⟩
-    rcases ENNReal.div_eq_top.mp hD with ⟨hT, hB⟩ | ⟨hTtop, _⟩
-    · rw [minkowskiBound_eq_absNorm_mul, ← hB₁, hB, mul_zero]
-      exact pos_iff_ne_zero.mpr hT0
-    · rw [minkowskiBound_eq_absNorm_mul, ← hB₁, hTtop, lt_top_iff_ne_top]
-      exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top hB₁top
-  · have hD0 : T / B₁ ≠ 0 := by
-      refine ENNReal.div_ne_zero.mpr ⟨hT0, hB₁top⟩
-    have hDtop : (T / B₁).toReal > 0 := ENNReal.toReal_pos hD0 hD
-    obtain ⟨m, hm⟩ := exists_pow_lt_of_lt_one
-      (div_pos hDtop (by linarith : (0 : ℝ) < A₀ + 1)) hq1
-    refine ⟨m, ?_⟩
-    rw [minkowskiBound_eq_absNorm_mul, ← hB₁, habs m]
-    have hlt : A₀ * q ^ m < (T / B₁).toReal := by
-      have h1 : A₀ * q ^ m ≤ (A₀ + 1) * q ^ m := by
-        have := pow_nonneg hq0 m
-        nlinarith
-      have h2 : (A₀ + 1) * q ^ m < (T / B₁).toReal := by
-        have h3 := mul_lt_mul_of_pos_left hm (by linarith : (0 : ℝ) < A₀ + 1)
-        rwa [mul_div_cancel₀ _ (by linarith : (A₀ + 1) ≠ 0)] at h3
-      linarith
-    have hofr : ENNReal.ofReal (A₀ * q ^ m) < T / B₁ := by
-      rw [← ENNReal.ofReal_toReal hD]
-      exact ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by positivity) |>.mpr hlt
-    have hB0 : B₁ ≠ 0 := fun h => hD (by rw [h, ENNReal.div_zero hT0])
-    calc ENNReal.ofReal (A₀ * q ^ m) * B₁
-        < (T / B₁) * B₁ := ENNReal.mul_lt_mul_left hB0 hB₁top hofr
-      _ = T := ENNReal.div_mul_cancel hB0 hB₁top
+  have hq1 : q < 1 := by
+    rw [hq, hP, Units.val_inv_eq_inv_val, map_inv₀, FractionalIdeal.coe_mk0, coeIdeal_absNorm]
+    exact_mod_cast inv_lt_one_of_one_lt₀ (Nat.one_lt_cast (α := ℚ).mpr
+      (NumberField.HeightOneSpectrum.one_lt_absNorm v₀))
+  have hlim : Tendsto (fun m : ℕ => ENNReal.ofReal (A₀ * q ^ m) * B₁) atTop (𝓝 0) := by
+    simpa using ENNReal.Tendsto.mul_const (ENNReal.tendsto_ofReal
+      ((tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).const_mul A₀)) (Or.inr hB₁top)
+  obtain ⟨m, hm⟩ := (hlim.eventually_lt_const (pos_iff_ne_zero.mpr hT0)).exists
+  exact ⟨m, by rwa [minkowskiBound_eq_absNorm_mul, ← hB₁, habs m]⟩
 
 theorem convexBodyLT_volume_ne_zero {δ : ℝ} (hδ : 0 < δ) :
     volume (convexBodyLT F (fun _ => δ.toNNReal)) ≠ 0 := by
@@ -936,10 +738,6 @@ theorem convexBodyLT_volume_ne_zero {δ : ℝ} (hδ : 0 < δ) :
   · refine ENNReal.coe_ne_zero.mpr ?_
     refine Finset.prod_ne_zero_iff.mpr fun w _ => ?_
     exact pow_ne_zero _ (Real.toNNReal_pos.mpr hδ).ne'
-
-private lemma valued_algebraMap'' (v : HeightOneSpectrum (RingOfIntegers F)) (k : F) :
-    Valued.v (algebraMap F (v.adicCompletion F) k) = v.valuation F k :=
-  IsDedekindDomain.HeightOneSpectrum.valuedAdicCompletion_eq_valuation' v k
 
 private lemma finSingle_apply_same (v₀ : HeightOneSpectrum (RingOfIntegers F))
     (t : v₀.adicCompletion F) : (AdelicR2Slices.finSingle v₀ t) v₀ = t := by
@@ -957,92 +755,35 @@ theorem eq_one_of_forall_finSlice_eq_one {ψ : AddChar 𝔸 ℂ} (hψ : IsGlobal
     ψ = 1 := by
   refine eq_one_of_forall_approx_mod_principal hψ (AdelicR2Slices.finSlice v₀) hslice ?_
   intro ε hε N hNb0 x ξ₁ r hrint hxf
-  set Nb : F := algebraMap (RingOfIntegers F) F N with hNb
-  set z : 𝔸i := x.1 - algebraMap F 𝔸i ξ₁ with hz
-
   have hC : 0 < AdelicR2Mesh.latticeC F + 1 := by
     linarith [AdelicR2Mesh.latticeC_nonneg F]
-  set δ : ℝ := ε / (AdelicR2Mesh.latticeC F + 1) with hδdef
-  have hδ : 0 < δ := div_pos hε hC
+  have hδ : 0 < ε / (AdelicR2Mesh.latticeC F + 1) := div_pos hε hC
   obtain ⟨m, hm⟩ := exists_minkowskiBound_mul_inv_pow_lt v₀ hNb0
-    (T := volume (convexBodyLT F (fun _ => δ.toNNReal)))
-    (convexBodyLT_volume_ne_zero hδ)
+    (convexBodyLT_volume_ne_zero (F := F) hδ)
   obtain ⟨a, haJ, hclose⟩ := AdelicR2Mesh.exists_mem_sub_normAtPlace_lt_all _ hδ hm
-    (ringEquiv_mixedSpace F z)
-
-  have hbmem : Nb⁻¹ * a ∈ ((((FractionalIdeal.mk0 F (primeNZD v₀))⁻¹ :
-      (FractionalIdeal (RingOfIntegers F)⁰ F)ˣ) ^ m :
-      (FractionalIdeal (RingOfIntegers F)⁰ F)ˣ) :
-      FractionalIdeal (RingOfIntegers F)⁰ F) := by
-    have h1 : Nb⁻¹ ∈ FractionalIdeal.spanSingleton (RingOfIntegers F)⁰ Nb⁻¹ :=
-      FractionalIdeal.mem_spanSingleton_self _ _
-    have h2 := FractionalIdeal.mul_mem_mul h1 haJ
-    rwa [Units.val_mul, Units.val_mk0, ← mul_assoc,
-      FractionalIdeal.spanSingleton_mul_spanSingleton, inv_mul_cancel₀ hNb0,
-      FractionalIdeal.spanSingleton_one, one_mul] at h2
-  set b : F := Nb⁻¹ * a with hb
-  have hab : a = Nb * b := by rw [hb, ← mul_assoc, mul_inv_cancel₀ hNb0, one_mul]
-
-  set ξ : F := ξ₁ + a with hξ
+    (ringEquiv_mixedSpace F (x.1 - algebraMap F 𝔸i ξ₁))
+  rw [Units.val_mul, Units.val_mk0, FractionalIdeal.mem_singleton_mul] at haJ
+  obtain ⟨b, hb, rfl⟩ := haJ
   set w' : 𝔸f := r - algebraMap F 𝔸f b with hw'
-  set rest : 𝔸 := x - algebraMap F 𝔸 ξ
-    - AdelicR2Slices.finSlice v₀ ((x.2 - algebraMap F 𝔸f ξ) v₀) with hrest
-  refine ⟨ξ, (x.2 - algebraMap F 𝔸f ξ) v₀, ?_,
-    w' - AdelicR2Slices.finSingle v₀ (w' v₀), ?_, ?_⟩
-  · show ∀ w : InfinitePlace F, ‖rest.1 w‖ < ε
-    have harch : rest.1 = x.1 - algebraMap F 𝔸i ξ := by
-      rw [hrest]
-      show (x - algebraMap F 𝔸 ξ).1 - (0 : 𝔸i) = _
-      rw [sub_zero]
-      rfl
-    intro w
-    have hzw : x.1 - algebraMap F 𝔸i ξ = z - algebraMap F 𝔸i a := by
-      rw [hz, hξ, map_add, ← sub_sub]
-    rw [harch, hzw, norm_apply_eq_normAtPlace, map_sub,
-      ← mixedEmbedding_eq_algebraMap_comp]
-    calc normAtPlace w (ringEquiv_mixedSpace F z - mixedEmbedding F a)
-        < δ * (AdelicR2Mesh.latticeC F + 1) := hclose w
-      _ = ε := by rw [hδdef, div_mul_cancel₀ _ hC.ne']
-  · show rest.2 = algebraMap F 𝔸f Nb * (w' - AdelicR2Slices.finSingle v₀ (w' v₀))
-    have hsnd0 : x.2 - algebraMap F 𝔸f ξ = algebraMap F 𝔸f Nb * w' := by
-      rw [hxf, hξ, map_add, hw', mul_sub]
-      have hca : algebraMap F 𝔸f Nb * algebraMap F 𝔸f b = algebraMap F 𝔸f a := by
-        rw [← map_mul, ← hab]
-      rw [hca]
-      ring
-    have h1 : rest.2 = (x.2 - algebraMap F 𝔸f ξ)
-        - AdelicR2Slices.finSingle v₀ ((x.2 - algebraMap F 𝔸f ξ) v₀) := by
-      rw [hrest]
-      rfl
-    have h2 : AdelicR2Slices.finSingle v₀ ((algebraMap F 𝔸f Nb * w') v₀)
-        = algebraMap F 𝔸f Nb * AdelicR2Slices.finSingle v₀ (w' v₀) := by
-      have h3 : (algebraMap F 𝔸f Nb * w') v₀
-          = (algebraMap F 𝔸f Nb) v₀ * w' v₀ := rfl
-      rw [h3]
-      exact (AdelicR2Slices.mul_finSingle (algebraMap F 𝔸f Nb) v₀ (w' v₀)).symm
-    rw [h1, hsnd0, h2]
-    exact (mul_sub (algebraMap F 𝔸f Nb) w'
-      (AdelicR2Slices.finSingle v₀ (w' v₀))).symm
-  · intro v
+  set ξ : F := ξ₁ + algebraMap (RingOfIntegers F) F N * b with hξ
+  refine ⟨ξ, (x.2 - algebraMap F 𝔸f ξ) v₀, fun w => ?_,
+    w' - AdelicR2Slices.finSingle v₀ (w' v₀), ?_, fun v => ?_⟩
+  · show ‖(x.1 - algebraMap F 𝔸i ξ - 0) w‖ < ε
+    rw [sub_zero, hξ, norm_sub_algebraMap_add_apply]
+    exact (hclose w).trans_eq (div_mul_cancel₀ ε hC.ne')
+  · show x.2 - algebraMap F 𝔸f ξ - AdelicR2Slices.finSingle v₀ ((x.2 - algebraMap F 𝔸f ξ) v₀) = _
+    rw [hξ, sub_algebraMap_add_mul_eq hxf, ← hw', mul_sub _ w', AdelicR2Slices.mul_finSingle]
+    rfl
+  · show w' v - AdelicR2Slices.finSingle v₀ (w' v₀) v ∈ _
     by_cases hvv : v = v₀
     · subst hvv
-      have h0 : (w' - AdelicR2Slices.finSingle v (w' v)) v = 0 := by
-        have : (w' - AdelicR2Slices.finSingle v (w' v)) v
-            = w' v - (AdelicR2Slices.finSingle v (w' v)) v := rfl
-        rw [this, finSingle_apply_same, sub_self]
-      rw [h0]
+      rw [finSingle_apply_same, sub_self]
       exact zero_mem _
-    · have hcomp : (w' - AdelicR2Slices.finSingle v₀ (w' v₀)) v
-          = r v - algebraMap F (v.adicCompletion F) b := by
-        have h1 : (w' - AdelicR2Slices.finSingle v₀ (w' v₀)) v
-            = w' v - (AdelicR2Slices.finSingle v₀ (w' v₀)) v := rfl
-        rw [h1, finSingle_apply_ne hvv, sub_zero, hw']
-        rfl
-      rw [hcomp]
+    · rw [finSingle_apply_ne hvv, sub_zero]
       refine sub_mem (hrint v) ?_
-      rw [IsDedekindDomain.HeightOneSpectrum.mem_adicCompletionIntegers,
-        valued_algebraMap'' v b]
-      exact valuation_le_one_of_mem_inv_pow hvv m hbmem
+      rw [HeightOneSpectrum.mem_adicCompletionIntegers]
+      exact (HeightOneSpectrum.valuedAdicCompletion_eq_valuation' v b).trans_le
+        (valuation_le_one_of_mem_inv_pow hvv m hb)
 
 end NumberField.AdelicR2Density
 
@@ -1141,21 +882,12 @@ theorem mem_range_algebraMap_of_forall_apply_mul_eq_one_of_faithful
   have hSsep : ∀ z ∈ S, ∀ w ∈ S, w - z ∈ U → w = z := by
     rintro z ⟨-, hzperp⟩ w ⟨-, hwperp⟩ hwz
     exact sub_eq_zero.mp (hfaith _ (hUkill _ hwz (perp_sub hwperp hzperp)))
-  have hSfin : S.Finite := by
-    by_contra hinf
-    obtain ⟨z, hzS, hne⟩ := exists_nhds_ne_inf_principal_neBot hScomp hinf
-    have hmem : {w : 𝔸 | w - z ∈ U} ∈ 𝓝 z := by
-      have hc : ContinuousAt (fun w : 𝔸 => w - z) z :=
-        (continuous_id.sub continuous_const).continuousAt
-      apply hc.preimage_mem_nhds
-      simpa using hU
-    have hmem3 : ({w : 𝔸 | w - z ∈ U} ∩ ({z}ᶜ ∩ S)).Nonempty :=
-      Filter.nonempty_of_mem (Filter.inter_mem
-        (Filter.mem_inf_of_left (mem_nhdsWithin_of_mem_nhds hmem))
-        (Filter.inter_mem (Filter.mem_inf_of_left self_mem_nhdsWithin)
-          (Filter.mem_inf_of_right (Filter.mem_principal_self S))))
-    obtain ⟨w, hwU, hwne, hwS⟩ := hmem3
-    exact hwne (hSsep z hzS w hwS hwU)
+  have hSfin : S.Finite := hScomp.finite <| IsDiscrete.of_nhdsWithin fun z hz => by
+    have hmem : {w : 𝔸 | w - z ∈ U} ∈ 𝓝 z :=
+      (continuous_id.sub continuous_const).continuousAt.preimage_mem_nhds (by simpa using hU)
+    rw [Filter.le_pure_iff]
+    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds hmem] with w hwS hwU
+    exact hSsep z hz w hwS hwU
   have hbox : ∀ c : F, ∃ k : F, ι k + ι c * b ∈ AdelicBox.adelicBox F := fun c =>
     (AdelicBox.existsUnique_algebraMap_add_mem_adelicBox F (ι c * b)).exists
   choose kc hkc using hbox

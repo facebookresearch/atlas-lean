@@ -12,7 +12,8 @@ Portions of this file are adapted from:
 `benchmark/level1/ma_proofbench_l1_90.lean` (openbmb/ma-proofbench, commit 31bab4c).
 Authors: Lushi Pu, Weiming Zhang, Xinheng Xie, Zixuan Fu, Bingxiang He, Hongya Lyu,
 Xin Li, Jie Zhou, Yudong Wang.
-The theorem statement is adapted from this source under the MIT License.
+The theorem statement is adapted from this source under the MIT License; it drops the source's
+hypothesis that `k` is positive (the source's statement is the special case).
 
 Copyright (c) 2026 OpenBMB
 
@@ -78,27 +79,27 @@ private theorem exists_polynomial_of_deriv_eq_polynomial {f : ℂ → ℂ}
     (fun z _ => by rw [Polynomial.deriv, hq, hp])
   exact ⟨q + Polynomial.C c, funext fun z => by simpa using hc (Set.mem_univ z)⟩
 
-/-- **An entire function with a polynomial derivative is a polynomial.** Let $k$ be a positive
-integer and let $f : \mathbb{C} \to \mathbb{C}$ be an entire function. If there is a complex
-polynomial $p$ such that the $k$th derivative of $f$ satisfies $f^{(k)}(z) = p(z)$ for all
+/-- **An entire function with a polynomial derivative is a polynomial.** Let $k$ be a
+nonnegative integer and let $f : \mathbb{C} \to \mathbb{C}$ be an entire function. If there is a
+complex polynomial $p$ such that the $k$th derivative of $f$ satisfies $f^{(k)}(z) = p(z)$ for all
 $z \in \mathbb{C}$, then there is a complex polynomial $q$ such that $f(z) = q(z)$ for all
-$z \in \mathbb{C}$.
+$z \in \mathbb{C}$. The source states this for positive $k$, which is the special case; for
+$k = 0$ the hypothesis is the conclusion.
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level I (Functions of a complex
 variable; Entire and meromorphic functions of one complex variable, and related topics),
 `benchmark/level1/ma_proofbench_l1_90.lean` at openbmb/ma-proofbench@31bab4c.
 -/
 public theorem exists_polynomial_of_iteratedDeriv_eq_polynomial
-    {k : ℕ} (hk : 0 < k) {f : ℂ → ℂ}
+    {k : ℕ} {f : ℂ → ℂ}
     (hf : Differentiable ℂ f)
     (hpoly : ∃ p : Polynomial ℂ, iteratedDeriv k f = fun z => p.eval z) :
     ∃ q : Polynomial ℂ, f = fun z => q.eval z := by
-  change 1 ≤ k at hk
-  induction k, hk using Nat.le_induction generalizing f with
-  | base =>
-    rw [iteratedDeriv_one] at hpoly
-    exact exists_polynomial_of_deriv_eq_polynomial hf hpoly
-  | succ k _ ih =>
+  induction k generalizing f with
+  | zero =>
+    rw [iteratedDeriv_zero] at hpoly
+    exact hpoly
+  | succ k ih =>
     rw [iteratedDeriv_succ'] at hpoly
     exact exists_polynomial_of_deriv_eq_polynomial hf (ih hf.deriv hpoly)
 

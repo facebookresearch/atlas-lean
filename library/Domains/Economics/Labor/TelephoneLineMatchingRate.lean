@@ -54,8 +54,11 @@ def contactFunction (a b : ℝ) : ℝ := a * b / (a + b)
 /-- **The telephone-line matching rate.** In a telephone-line matching process with $u$ unemployed
 workers, $v$ vacancies, application rate $\alpha$, processing rate $\gamma$ and match probability
 $p$, the steady state is unique, with waiting share
+
 $$\frac{v_0}{v} = \frac{\gamma v}{\alpha u + \gamma v},$$
+
 and the matching rate at it is
+
 $$m(u, v) = p\, \frac{\alpha u\, \gamma v}{\alpha u + \gamma v}.$$
 
 Source's version: Stevens equates the inflow $\alpha u v_0 / v$ of applications into processing

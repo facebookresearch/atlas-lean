@@ -14,12 +14,12 @@ is bounded on $[0, 1]$, the [martingale problem under an exponential tilt](../..
 - [Mutation realization solves the mutation martingale problem](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/mutation-realization-solves-the-mutation-marting.md)
 - [Martingale problem for the Wright–Fisher diffusion with selection and two-way mutation](two-way-mutation-and-selection-wright-fisher-mar.md)
 - [Well-posedness of the Wright–Fisher martingale problem with mutation](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/well-posedness-of-the-mutation-martingale-proble.md)
-
-## Expansion
-
-1. The computation of $\mathcal{L}_{0, \theta} g / g$ and its bound.
-2. The application of the generic tilt.
-3. A check: $\alpha = 0$ recovers [the mutation realization](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/mutation-realization-solves-the-mutation-marting.md).
+- [Wright–Fisher generator with two-way mutation](mutation-generator.md)
+- [Generator of the Wright–Fisher diffusion with selection and mutation](../wright-fisher-diffusion-with-selection-and-mutat/selection-mutation-generator.md)
+- [Without selection the generator is the mutation generator](../wright-fisher-diffusion-with-selection-and-mutat/selection-mutation-generator-zero-left.md)
+- [Fourth-moment increment bound and continuous modification for the mutation diffusion](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/fourth-moment-increment-bound-and-continuous-mod.md)
+- [Law of a continuous modification on the space of continuous paths, measurable in the initial point](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/law-of-a-continuous-modification-on-c-0-infinity.md)
+- [Exponential martingale of a positive test function in a martingale problem](../../../../Probability/markov-chains/martingale-problems/exponential-martingale-for-positive-test-functio.md)
 
 ## Sources
 

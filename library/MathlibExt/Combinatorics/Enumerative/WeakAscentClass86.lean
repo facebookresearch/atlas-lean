@@ -33,6 +33,7 @@ namespace MetaMathlibExt
 namespace WeakAscentClass86
 
 open List
+open weakAscent_wilf_class93 (contains_triple triple_append)
 
 private inductive Variant where
   | p | q | r
@@ -49,31 +50,14 @@ private def Bad (s : Variant) (a b c : ℕ) : Prop :=
     | .q => (a = c ∧ b < a) ∨ (b < a ∧ a < c)
     | .r => (a = b ∧ c < a) ∨ (c < a ∧ a < b)
 
-private def Avoid (s : Variant) (w : List ℕ) : Prop :=
-  ∀ ⦃a b c⦄, [a, b, c] <+ w → ¬ Bad s a b c
+private abbrev Avoid (s : Variant) := AvoidsWordTriples (Bad s)
 
 private def NoTriple (w : List ℕ) : Prop :=
   ∀ ⦃a : ℕ⦄, ¬ [a, a, a] <+ w
 
-/-- A triple is order-isomorphic to the pattern exactly when all six comparisons agree. -/
-private theorem triplePattern_iff {w : List ℕ} {x y z : ℕ} :
-    ContainsPattern w [x, y, z] ↔ ∃ a b c, [a, b, c] <+ w ∧
-      ((a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧ (c < a ↔ z < x) ∧
-        (b < c ↔ y < z) ∧ (c < b ↔ z < y)) := by
-  constructor
-  · rintro ⟨u, hu, hl, hc⟩
-    obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.mp hl
-    refine ⟨a, b, c, hu, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left] at hc
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using hc
-  · rintro ⟨a, b, c, hu, hc⟩
-    refine ⟨[a, b, c], hu, rfl, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left]
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using hc
-
 private theorem avoid_iff (s : Variant) (w : List ℕ) :
     (∀ p ∈ patterns s, ¬ ContainsPattern w p) ↔ Avoid s w := by
-  cases s <;> simp [patterns, triplePattern_iff, Avoid, Bad] <;> grind
+  cases s <;> simp [patterns, contains_triple, Avoid, AvoidsWordTriples, Bad] <;> grind
 
 private theorem Avoid.noTriple {s : Variant} {w : List ℕ} (h : Avoid s w) : NoTriple w := by
   intro a hsub
@@ -106,23 +90,10 @@ private theorem positive_pairwise {s : Variant} {t u : List ℕ}
 
 private theorem split_first_zero (t : List ℕ) :
     (∀ x ∈ t, 0 < x) ∨ ∃ u v, t = u ++ 0 :: v ∧ ∀ x ∈ u, 0 < x := by
-  induction t with
-  | nil => exact Or.inl (by simp)
-  | cons x t ih =>
-    cases x with
-    | zero => exact Or.inr ⟨[], t, rfl, by simp⟩
-    | succ x =>
-      rcases ih with hp | ⟨u, v, rfl, hp⟩
-      · refine Or.inl ?_
-        intro a ha
-        rcases mem_cons.mp ha with rfl | ha
-        · exact Nat.succ_pos _
-        · exact hp a ha
-      · refine Or.inr ⟨(x + 1) :: u, v, rfl, ?_⟩
-        intro a ha
-        rcases mem_cons.mp ha with rfl | ha
-        · exact Nat.succ_pos _
-        · exact hp a ha
+  simp only [Nat.pos_iff_ne_zero, ne_eq, forall_mem_ne']
+  by_cases h : 0 ∈ t
+  · exact Or.inr (eq_append_cons_of_mem h)
+  · exact Or.inl h
 
 /-- Every nondecreasing obstruction comes from a second zero after a nonempty positive prefix. -/
 private theorem second_zero_decomp {s : Variant} {t : List ℕ}
@@ -214,15 +185,7 @@ private theorem prefix_eq_replicate_one {s : Variant} {u v : List ℕ}
         have h := hav (ht.cons 0)
         rcases hv with rfl | rfl <;> simp [Bad, hpos a (by simp), hlt] at h
       omega
-  clear hv hw hav hpos hu hs v
-  induction u with
-  | nil => rfl
-  | cons a u ih =>
-    have ha := one_of_mem a (by simp)
-    have h := ih (fun x hx => one_of_mem x (mem_cons_of_mem _ hx))
-    calc
-      a :: u = 1 :: replicate u.length 1 := congrArg₂ List.cons ha h
-      _ = replicate (a :: u).length 1 := rfl
+  exact eq_replicate_of_mem one_of_mem
 
 private theorem q_no_suffix {u v : List ℕ} (hav : Avoid .q (0 :: (u ++ 0 :: v)))
     (hu : u ≠ []) (hpos : ∀ x ∈ u ++ v, 0 < x) : v = [] := by
@@ -259,12 +222,6 @@ private theorem noTriple_iff_count {w : List ℕ} : NoTriple w ↔ ∀ a, w.coun
     have := h a
     omega
 
-private theorem triple_append {a b c : ℕ} {u v : List ℕ} :
-    [a, b, c] <+ u ++ v ↔ [a, b, c] <+ u ∨ ([a, b] <+ u ∧ c ∈ v) ∨
-      (a ∈ u ∧ [b, c] <+ v) ∨ [a, b, c] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm, or_assoc]
-
 private theorem avoid_q_of_form {t : List ℕ}
     (ht : (0 :: t).Pairwise (· ≤ ·)) (h0 : NoTriple ((0 :: t) ++ [0])) :
     Avoid .q ((0 :: t) ++ [0]) := by
@@ -272,7 +229,7 @@ private theorem avoid_q_of_form {t : List ℕ}
   have hn : ¬ (a = b ∧ b = c) := by
     rintro ⟨rfl, rfl⟩
     exact h0 hsub
-  rcases triple_append.mp hsub with h | ⟨_, hc⟩ | ⟨_, h⟩ | h
+  rcases (triple_append ..).mp hsub with h | ⟨_, hc⟩ | ⟨_, h⟩ | h
   · have hn0 : NoTriple (0 :: t) := by
       intro a ha
       exact h0 (ha.trans (sublist_append_left _ _))
@@ -293,10 +250,7 @@ private theorem short_descent_prefix {s : Variant} {u v : List ℕ}
     ∃ k : ℕ, u = replicate k 1 ∧ 1 ≤ k ∧ k ≤ 2 ∧ (s = .r → k = 1) := by
   have hrep := prefix_eq_replicate_one hv hw hav hpos hu hs
   let k := u.length
-  have hk : 1 ≤ k := by
-    cases u with
-    | nil => exact (hu rfl).elim
-    | cons a u => simp [k]
+  have hk : 1 ≤ k := length_pos_iff.mpr hu
   have hsub : u <+ u ++ 0 :: v := sublist_append_left _ _
   have hk2 : k ≤ 2 := by
     by_contra! hp
@@ -339,7 +293,15 @@ private theorem avoid_pr_of_form {s : Variant} {k : ℕ} {t : List ℕ}
   have hn : ¬ (a = b ∧ b = c) := by
     rintro ⟨rfl, rfl⟩
     exact h0 hsub
-  rcases triple_append.mp hsub with hx | ⟨hx, hc⟩ | ⟨ha, hx⟩ | hx
+  have cross (ha : a ≤ 1) (hbc : b ≤ c) (hc : c ∈ t) : False := by
+    rcases hs with rfl | rfl
+    · have := hp rfl c hc
+      simp only [Bad] at hbad
+      omega
+    · have := hpos c hc
+      simp only [Bad] at hbad
+      omega
+  rcases (triple_append ..).mp hsub with hx | ⟨hx, hc⟩ | ⟨ha, hx⟩ | hx
   · have ha := mem_descentPrefix_le_one (hx.subset (by simp : a ∈ [a, b, c]))
     have hb := mem_descentPrefix_le_one (hx.subset (by simp : b ∈ [a, b, c]))
     have hc := mem_descentPrefix_le_one (hx.subset (by simp : c ∈ [a, b, c]))
@@ -354,25 +316,9 @@ private theorem avoid_pr_of_form {s : Variant} {k : ℕ} {t : List ℕ}
       grind
   · have ha := mem_descentPrefix_le_one (hx.subset (by simp : a ∈ [a, b]))
     have hb := mem_descentPrefix_le_one (hx.subset (by simp : b ∈ [a, b]))
-    have hc1 := hpos c hc
-    rcases hs with rfl | rfl
-    · have := hp rfl c hc
-      simp only [Bad] at hbad
-      omega
-    · simp only [Bad] at hbad
-      omega
-  · have ha1 := mem_descentPrefix_le_one ha
-    have hb := hx.subset (by simp : b ∈ [b, c])
-    have hc := hx.subset (by simp : c ∈ [b, c])
-    have hbc := (pairwise_cons.mp (ht.sublist hx)).1 c (by simp)
-    have hb1 := hpos b hb
-    have hc1 := hpos c hc
-    rcases hs with rfl | rfl
-    · have := hp rfl c hc
-      simp only [Bad] at hbad
-      omega
-    · simp only [Bad] at hbad
-      omega
+    exact cross ha (hb.trans (hpos c hc)) hc
+  · exact cross (mem_descentPrefix_le_one ha) (pairwise_pair.mp (ht.sublist hx))
+      (hx.subset (by simp))
   · have hn0 : NoTriple t := by
       intro a ha
       exact h0 (ha.trans (sublist_append_right _ _))
@@ -445,14 +391,7 @@ private def Flat (w : List ℕ) : Prop :=
 private theorem shift_unshift {t : List ℕ} (ht : ∀ x ∈ t, 0 < x) :
     (t.map (· - 1)).map Nat.succ = t := by
   rw [map_map]
-  calc
-    t.map (Nat.succ ∘ (· - 1)) = t.map id := by
-      apply map_congr_left
-      intro a ha
-      have := ht a ha
-      simp only [Function.comp_apply, id_eq]
-      omega
-    _ = t := by simp
+  exact (map_congr_left (g := id) fun a ha => Nat.sub_add_cancel (ht a ha)).trans (map_id t)
 
 private theorem count_zero_map_succ (t : List ℕ) : (t.map Nat.succ).count 0 = 0 := by
   apply count_eq_zero_of_not_mem
@@ -483,22 +422,12 @@ private theorem weakAscentSeq_decodeQ_iff {t : List ℕ} (ht : t.Pairwise (· �
     IsWeakAscentSeq (decodeQ t) ↔ IsWeakAscentSeq t := by
   simp only [decodeQ, cons_append]
   rw [weakAscentSeq_q_form_iff (pairwise_shift t ht), weakAscentSeq_iff_index ht]
-  constructor
-  · intro h i hi
-    have h' := h i (by simpa using hi)
-    simp only [getElem_map] at h'
-    omega
-  · intro h i hi
-    have h' := h i (by simpa using hi)
-    simp only [getElem_map]
-    omega
+  simp only [getElem_map, Nat.succ_le_succ_iff, length_map]
 
 private theorem decodeQ_injective : Function.Injective decodeQ := by
   intro x y h
-  have hm : x.map Nat.succ = y.map Nat.succ := by
-    simpa only [decodeQ, cons_append, cons.injEq, true_and, append_cancel_right_eq] using h
-  have e := congrArg (List.map (· - 1)) hm
-  simpa [map_map, Function.comp_def] using e
+  apply Nat.succ_injective.list_map
+  simpa only [decodeQ, cons_append, cons.injEq, true_and, append_cancel_right_eq] using h
 
 private theorem decodeQ_nonmonotone {t : List ℕ} (ht : t ≠ []) :
     ¬ (decodeQ t).Pairwise (· ≤ ·) := by
@@ -560,16 +489,9 @@ private theorem noTriple_decodePR_iff (k : ℕ) (t : List ℕ) :
 
 private theorem pairwise_encodePR (k : ℕ) {t : List ℕ} (ht : t.Pairwise (· ≤ ·)) :
     (encodePR k t).Pairwise (· ≤ ·) := by
-  apply pairwise_append.mpr
-  refine ⟨?_, ht, ?_⟩
-  · induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [replicate_succ, pairwise_cons]
-      exact ⟨fun _ _ => Nat.zero_le _, ih⟩
-  · intro a ha b _
-    rw [eq_of_mem_replicate ha]
-    exact Nat.zero_le b
+  refine pairwise_append.mpr ⟨pairwise_replicate_of_refl, ht, ?_⟩
+  intro a ha b _
+  exact (eq_of_mem_replicate ha).le.trans (Nat.zero_le b)
 
 private theorem weakAscentSeq_encodePR_iff (k : ℕ) {t : List ℕ} (ht : t.Pairwise (· ≤ ·)) :
     IsWeakAscentSeq (encodePR k t) ↔ ∀ i (hi : i < t.length), t[i]'hi ≤ k + i := by
@@ -594,15 +516,7 @@ private theorem weakAscentSeq_decodePR_iff {k : ℕ} {t : List ℕ}
     (hk : k = 1 ∨ k = 2) (ht : t.Pairwise (· ≤ ·)) :
     IsWeakAscentSeq (decodePR k t) ↔ IsWeakAscentSeq (encodePR k t) := by
   rw [decodePR, weakAscentSeq_pr_form_iff hk (pairwise_shift t ht), weakAscentSeq_encodePR_iff k ht]
-  constructor
-  · intro h i hi
-    have h' := h i (by simpa using hi)
-    simp only [getElem_map] at h'
-    omega
-  · intro h i hi
-    have h' := h i (by simpa using hi)
-    simp only [getElem_map]
-    omega
+  simp only [getElem_map, Nat.succ_le_succ_iff, length_map]
 
 private theorem decodePR_nonmonotone {k : ℕ} {t : List ℕ} (hk : 1 ≤ k) :
     ¬ (decodePR k t).Pairwise (· ≤ ·) := by
@@ -682,9 +596,7 @@ private theorem decodePR_eq {k l : ℕ} {t u : List ℕ}
     (he : decodePR k t = decodePR l u) : k = l ∧ t = u := by
   by_cases hkl : k = l
   · subst l
-    have hm : t.map Nat.succ = u.map Nat.succ := append_cancel_left he
-    have h := congrArg (List.map (· - 1)) hm
-    exact ⟨rfl, by simpa [map_map, Function.comp_def] using h⟩
+    exact ⟨rfl, Nat.succ_injective.list_map (append_cancel_left he)⟩
   · have hcases : (k = 1 ∧ l = 2) ∨ (k = 2 ∧ l = 1) := by omega
     rcases hcases with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
       simp [decodePR, descentPrefix, replicate_succ] at he
@@ -815,21 +727,17 @@ private theorem weakAscentSeq_le_index {w : List ℕ} (hw : IsWeakAscentSeq w)
     rw [length_take, Nat.min_eq_left (Nat.le_of_lt hi)] at h
     omega
 
+/-- Words of length `n` with every entry strictly below `b` form a finite set. -/
+private theorem finite_bounded_words (n b : ℕ) :
+    {w : List ℕ | w.length = n ∧ ∀ i (hi : i < w.length), w[i]'hi < b}.Finite := by
+  apply (Set.finite_range (fun f : Fin n → Fin b => List.ofFn fun i => (f i).val)).subset
+  rintro w ⟨rfl, h⟩
+  exact ⟨fun i => ⟨w[i.val], h _ i.isLt⟩, List.ofFn_getElem⟩
+
 private theorem finite_fixed_length (n : ℕ) :
-    {w : List ℕ | w.length = n ∧ IsWeakAscentSeq w}.Finite := by
-  let s : Set (List ℕ) := {w | w.length = n ∧ IsWeakAscentSeq w}
-  let f (w : s) (i : Fin n) : Fin n := by
-    have h : i.val < w.val.length := w.property.1.symm ▸ i.isLt
-    refine ⟨w.val[i.val]'h, ?_⟩
-    exact (weakAscentSeq_le_index w.property.2 _ h).trans_lt i.isLt
-  have : Finite s := Finite.of_injective f (by
-    intro u v h
-    apply Subtype.ext
-    apply List.ext_getElem (u.property.1.trans v.property.1.symm)
-    intro i hi _
-    let j : Fin n := ⟨i, u.property.1 ▸ hi⟩
-    exact congrArg (fun z : Fin n → Fin n => (z j).val) h)
-  exact Set.toFinite s
+    {w : List ℕ | w.length = n ∧ IsWeakAscentSeq w}.Finite :=
+  (finite_bounded_words n n).subset fun _ hw =>
+    ⟨hw.1, fun i hi => (weakAscentSeq_le_index hw.2 i hi).trans_lt (hw.1 ▸ hi)⟩
 
 private theorem avoiders_disjoint_union (s : Variant) (n : ℕ) :
     weakAscentAvoiders (patterns s) n = flatWords n ∪ descentWords s n := by
@@ -1062,19 +970,9 @@ private theorem mem_multiplicityWords_iff {n : ℕ} {xs : List ℕ} :
   unfold multiplicityWords
   exact and_congr_right' (and_congr_right' (and_congr_right' (prefixOK_iff xs).symm))
 
-private theorem finite_multiplicityWords (n : ℕ) : (multiplicityWords n).Finite := by
-  let f (xs : multiplicityWords n) (i : Fin n) : Fin 3 := by
-    have hi : i.val < xs.val.length := xs.property.1.symm ▸ i.isLt
-    have h := xs.property.2.2.1 _ (getElem_mem hi)
-    exact ⟨xs.val[i.val]'hi, by omega⟩
-  have : Finite (multiplicityWords n) := Finite.of_injective f (by
-    intro a b h
-    apply Subtype.ext
-    apply List.ext_getElem (a.property.1.trans b.property.1.symm)
-    intro i hi _
-    let j : Fin n := ⟨i, a.property.1 ▸ hi⟩
-    exact congrArg (fun k : Fin n → Fin 3 => (k j).val) h)
-  exact Set.toFinite _
+private theorem finite_multiplicityWords (n : ℕ) : (multiplicityWords n).Finite :=
+  (finite_bounded_words n 3).subset fun _ hw =>
+    ⟨hw.1, fun _ hi => Nat.lt_succ_of_le (hw.2.2.1 _ (getElem_mem hi))⟩
 
 private theorem prefixOK_append_iff {xs ys : List ℕ} (hx : xs.sum = xs.length) :
     PrefixOK (xs ++ ys) ↔ PrefixOK xs ∧ PrefixOK ys := by
@@ -1360,9 +1258,9 @@ private theorem avoids000_iff_noTriple {w : List ℕ} :
     (¬ ContainsPattern w [0, 0, 0]) ↔ NoTriple w := by
   constructor
   · intro h a ha
-    exact h (triplePattern_iff.mpr ⟨a, a, a, ha, by simp⟩)
+    exact h ((contains_triple ..).mpr ⟨a, a, a, ha, by simp⟩)
   · intro h hp
-    obtain ⟨a, b, c, hs, hc⟩ := triplePattern_iff.mp hp
+    obtain ⟨a, b, c, hs, hc⟩ := (contains_triple ..).mp hp
     simp only [lt_self_iff_false, iff_false] at hc
     have hab : a = b := by omega
     have hac : a = c := by omega

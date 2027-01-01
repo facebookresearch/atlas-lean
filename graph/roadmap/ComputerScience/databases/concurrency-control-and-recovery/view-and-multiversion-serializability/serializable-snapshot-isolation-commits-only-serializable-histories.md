@@ -22,7 +22,7 @@ $x$, one of the following holds:
 - an *rw-antidependency*: $T_i$ reads a version of $x$ and $T_j$ writes the version after it.
 
 This is the graph of the page
-[Dangerous structures in non-serializable SI histories](../dangerous-structures-characterize-si-non-serializability.md).
+[Dangerous structures in non-serializable SI histories](../dangerous-structures-in-si-histories.md).
 Then $\mathrm{DSG}(H)$ has no cycle. Hence $H$ is serializable: listing its committed transactions in any
 topological order of $\mathrm{DSG}(H)$ gives a serial order equivalent to $H$, so $H$ is
 [one-copy serializable](../remaining-clauses-of-multiversion-histories-and-one-copy-ser.md).
@@ -31,24 +31,35 @@ topological order of $\mathrm{DSG}(H)$ gives a serial order equivalent to $H$, s
 
 The source's claims beyond the statement above. The protocol can abort a transaction even when committing it
 would have left a serializable history, because two consecutive rw-antidependencies need not lie on a cycle
-(Ports and Grittner, Section 3.3, p. 1853, and Section 3.3.1, p. 1854); the page on
-[dangerous structures](../dangerous-structures-characterize-si-non-serializability.md) gives such a history.
+(Ports and Grittner, Section 3.3, p. 1853, and Section 3.3.1, p. 1854). For example, under snapshot isolation let
+$T_1$, $T_2$, $T_3$ start together, where $T_1$ reads $x$, $T_2$ reads $y$ and writes $x$, $T_3$ writes $y$, and all
+three commit. Then $T_1 \to T_2$ and $T_2 \to T_3$ are consecutive rw-antidependencies, yet the graph has no cycle and
+the history is serializable in the order $T_1, T_2, T_3$.
 
 ## Depends on
 
 - [Serializable snapshot isolation](serializable-snapshot-isolation.md)
-- [Dangerous structures in non-serializable SI histories](../dangerous-structures-characterize-si-non-serializability.md)
+- [Dangerous structures in non-serializable SI histories](../dangerous-structures-in-si-histories.md)
 - [Multiversion histories and one-copy serializability](../remaining-clauses-of-multiversion-histories-and-one-copy-ser.md)
 - [Multiversion serialization graph characterization of one-copy serializability](multiversion-serialization-graph-characterization-of-1sr.md)
 - [Snapshot isolation and the write-skew anomaly](../snapshot-isolation-and-the-write-skew-anomaly.md)
 
 ## Proof depends on
 
-- [Dangerous structures in non-serializable SI histories](../dangerous-structures-characterize-si-non-serializability.md)
+- [Dangerous structures in non-serializable SI histories](../dangerous-structures-in-si-histories.md)
 - [Serializable snapshot isolation](serializable-snapshot-isolation.md)
 - [Snapshot isolation and the write-skew anomaly](../snapshot-isolation-and-the-write-skew-anomaly.md)
 - [Multiversion serialization graph characterization of one-copy serializability](multiversion-serialization-graph-characterization-of-1sr.md)
 - [Topological orders of an acyclic multiversion serialization graph give one-copy serial equivalents](../acyclic-mvsg-topological-order-gives-one-copy-serial-history.md)
+
+## Expansion
+
+Take the version order above. Show that each edge of the multiversion serialization graph gives a directed
+path in $\mathrm{DSG}(H)$: a wr-dependency, a chain of ww-dependencies, or an rw-antidependency to the writer of
+the next version, followed by ww-dependencies if needed. If the transaction that reads is itself that writer,
+the path is the chain of ww-dependencies from it. Hence, if $\mathrm{DSG}(H)$ is acyclic, so is the multiversion
+serialization graph, every topological order of the first is one of the second, and $H$ is one-copy
+serializable.
 
 ## Sources
 

@@ -16,6 +16,8 @@ Related reading: [The additive order of one determines the characteristic](../in
 ## Statements
 
 - [Mixed characteristic witnessed by a proper quotient](mixed-characteristic-via-quotients.md)
+- [A unital subsemiring has the same characteristic](characteristic-of-a-unital-subsemiring.md)
+- [The characteristic of a local ring is zero or a prime power](characteristic-of-a-commutative-local-ring.md)
 - [Testing positive quotient characteristics only at primes](testing-only-prime-characteristics.md)
 - [A prime quotient characteristic can be detected at a maximal ideal](prime-characteristic-at-a-maximal-ideal.md)
 - [Rational scalars are detected by the characteristics of proper quotients](proper-quotients-and-rational-scalars.md)
@@ -23,6 +25,7 @@ Related reading: [The additive order of one determines the characteristic](../in
 - [Proof by characteristic cases for a commutative ring](cases-for-commutative-rings.md)
 - [Proof by characteristic cases for an integral domain](cases-for-domains.md)
 - [Proof by characteristic cases for a local ring](cases-for-local-rings.md)
+- [Characteristic after reduction by a nonunit prime](characteristic-after-reduction-by-a-nonunit-prime.md)
 
 ## Sources
 

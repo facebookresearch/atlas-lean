@@ -20,9 +20,30 @@ public import Mathlib.Combinatorics.SimpleGraph.VertexCover
 /-!
 # CONNECTED VERTEX COVER on planar graphs of maximum degree 4: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.ConnectedVertexCoverPlanarMaxDegreeFourWanted` use, moved here
-unchanged so that their proofs can import them.
+INSTANCE: a planar graph `G = (V, E)` with no vertex degree exceeding `4`, and a positive integer
+`K ≤ |V|`.
+QUESTION: is there a vertex cover `V'` of size `K` or less for `G` (a subset `V' ⊆ V` with
+`|V'| ≤ K` such that for each edge `{u, v} ∈ E` at least one of `u` and `v` belongs to `V'`)
+such that the subgraph of `G` induced by `V'` is connected?
+
+The vertex cover is Mathlib's `SimpleGraph.IsVertexCover` of a `Finset` coerced to a set, the
+induced subgraph is Mathlib's `SimpleGraph.induce`, and connectedness is Mathlib's
+`SimpleGraph.Connected` (nonempty, and any two vertices joined by a walk). Planarity is the
+repository's `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing, which by Fáry's
+theorem exists exactly for planar graphs) and the degree bound uses Mathlib's
+`SimpleGraph.degree`. The graph is given by a vertex count `n` (vertices `Fin n`) and a simple
+edge list. Since `K ≥ 1`, requiring `V'` nonempty changes no answer: an edgeless graph has the
+one-vertex connected cover.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.ConnectedVertexCoverPlanarMaxDegreeFourMemNP`, and a
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`) in
+`CSLibExt.Complexity.NPComplete.ConnectedVertexCoverPlanarMaxDegreeFourHardness`.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of

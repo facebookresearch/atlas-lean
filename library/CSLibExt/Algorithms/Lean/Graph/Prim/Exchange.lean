@@ -8,12 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Operations
+
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Basic.Real.Basic
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.Combinatorics.SimpleGraph.Operations
 import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 
 /-!
@@ -29,8 +30,8 @@ namespace SimpleGraph
 
 variable {n : Nat}
 
-/-- The genuine canonical edge sum of a finite simple graph. -/
-private noncomputable def totalEdgeWeight (w : Sym2 (Fin n) → ℝ)
+/-- Sum of the real weights of the edges of `G`, counting each unordered edge once. -/
+@[expose] public noncomputable def totalEdgeWeight (w : Sym2 (Fin n) → ℝ)
     (G : SimpleGraph (Fin n)) : ℝ := by
   classical
   exact ∑ e ∈ G.edgeFinset, w e
@@ -69,7 +70,7 @@ private lemma totalEdgeWeight_deleteEdges_sup_edge (w : Sym2 (Fin n) → ℝ)
     totalEdgeWeight_deleteEdges_singleton w G hxy]
 
 /-- A cut respects `A` when no edge of `A` crosses the cut. -/
-private def RespectsCut (A : SimpleGraph (Fin n)) (S : Set (Fin n)) : Prop :=
+@[expose] public def RespectsCut (A : SimpleGraph (Fin n)) (S : Set (Fin n)) : Prop :=
   ∀ ⦃u v⦄, A.Adj u v → (u ∈ S ↔ v ∈ S)
 
 private lemma exists_cut_edge_on_path {T A : SimpleGraph (Fin n)} {S : Set (Fin n)}
@@ -154,8 +155,9 @@ private lemma exchanged_graph_isTree {T : SimpleGraph (Fin n)} {x y u v : Fin n}
   rw [heq]
   exact hKtree
 
-/-- A light crossing edge of the cut, with unrestricted signed real weights. -/
-private def IsLightEdge (G : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ)
+/-- An edge of `G` from `S` to its complement of least weight among such edges.
+Weights can be negative and ties are allowed. -/
+@[expose] public def IsLightEdge (G : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ)
     (S : Set (Fin n)) (u v : Fin n) : Prop :=
   u ∈ S ∧ v ∉ S ∧ G.Adj u v ∧
     ∀ ⦃a b⦄, G.Adj a b → a ∈ S → b ∉ S → w s(u, v) ≤ w s(a, b)
@@ -172,8 +174,11 @@ private lemma le_deleteEdges_singleton_of_not_adj {A T : SimpleGraph (Fin n)} {x
     exact this
   simp [edgeSet_deleteEdges, heT, hene]
 
-/-- Respected-cut exchange for unrestricted real weights on canonical simple graphs. -/
-private lemma respectedCut_exchange (G T A : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ)
+/-- **Cut exchange.** Suppose `A` is contained in a spanning tree `T` of `G` and no edge of
+`A` crosses the cut defined by `S`. For any light edge from `S` to its complement in `G`,
+there is a spanning tree of `G` containing both `A` and that edge, of total weight at most
+that of `T`. The weights are arbitrary real numbers. -/
+public lemma respectedCut_exchange (G T A : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ)
     (S : Set (Fin n)) (u v : Fin n) (hTG : T ≤ G) (hT : T.IsTree) (hAT : A ≤ T)
     (hrespect : RespectsCut A S) (hlight : IsLightEdge G w S u v) :
     ∃ T' : SimpleGraph (Fin n), T' ≤ G ∧ T'.IsTree ∧

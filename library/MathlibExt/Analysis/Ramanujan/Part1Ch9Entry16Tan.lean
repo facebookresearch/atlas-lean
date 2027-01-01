@@ -52,6 +52,8 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.Analysis.Ramanujan.SinSinc
+import MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries
+import MathlibExt.Analysis.Ramanujan.CosDivSincIntegral
 
 @[expose] public section
 
@@ -70,9 +72,12 @@ namespace Entry16Tan
 open scoped Nat Real BigOperators Interval Polynomial ContDiff
 open Asymptotics Filter Finset Complex Topology MeasureTheory
 
-open MathlibExt.Analysis.Ramanujan.SinSinc (norm_lt_one_and_ne_zero_of_mem_Ioo cosDivSinc
-  continuousOn_cosDivSinc cosDivSinc_eq_mul_div mulLogSin hasDerivAt_mulLogSin
-  continuousOn_mulLogSin)
+open MathlibExt.Analysis.Ramanujan.SinSinc (cosDivSinc continuousOn_cosDivSinc mulLogSin
+  hasDerivAt_mulLogSin continuousOn_mulLogSin)
+open MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries (arcsinIntegralSeries
+  arcsinIntegralSeries_term_eq arcsinIntegralSeries_zero summable_arcsinIntegralSeries_term)
+open MathlibExt.Analysis.Ramanujan.CosDivSincIntegral
+  (integral_cosDivSinc_eq_arcsinIntegralSeries_sin)
 
 noncomputable section
 
@@ -118,49 +123,6 @@ private lemma aux_summable_inv_sq_succ :
   have h2 := (summable_nat_add_iff (f := fun n : ℕ => (1:ℝ) / ((n : ℝ) ^ 2)) 1).mpr h
   simpa [Nat.cast_add, Nat.cast_one] using h2
 
-private lemma aux_central_abs (x : ℝ) (k : ℕ) :
-    |Entry16Tanseries.chapter9CentralSineTerm x k| ≤ (1:ℝ) / ((((k : ℝ) + 1)) ^ 2) := by
-  have hC : ((Nat.choose (2 * k) k : ℕ) : ℝ) ≤ (2:ℝ) ^ (2 * k) := by
-    have h := Nat.choose_le_two_pow (2 * k) k
-    exact_mod_cast h
-  have hs1 : |Real.sin x| ^ (2 * k + 1) ≤ (1:ℝ) :=
-    pow_le_one₀ (abs_nonneg _) (Real.abs_sin_le_one x)
-  have h2k1 : (0:ℝ) < (((2 * k + 1 : ℕ)) : ℝ) := by
-    have hkk : 0 < 2 * k + 1 := Nat.succ_pos _
-    exact_mod_cast hkk
-  have hE : (0:ℝ) < (2:ℝ) ^ (2 * k) := by positivity
-  have hD : (0:ℝ) < (2:ℝ) ^ (2 * k) * (((2 * k + 1 : ℕ)) : ℝ) ^ 2 :=
-    mul_pos hE (pow_pos h2k1 2)
-  have hnum : ((Nat.choose (2 * k) k : ℕ) : ℝ) * |Real.sin x| ^ (2 * k + 1) ≤
-      (2:ℝ) ^ (2 * k) := by
-    calc ((Nat.choose (2 * k) k : ℕ) : ℝ) * |Real.sin x| ^ (2 * k + 1)
-        ≤ (2:ℝ) ^ (2 * k) * 1 :=
-          mul_le_mul hC hs1 (pow_nonneg (abs_nonneg _) _) (by positivity)
-      _ = (2:ℝ) ^ (2 * k) := mul_one _
-  have hterm : |Entry16Tanseries.chapter9CentralSineTerm x k| =
-      (((Nat.choose (2 * k) k : ℕ) : ℝ) * |Real.sin x| ^ (2 * k + 1)) /
-        ((2:ℝ) ^ (2 * k) * (((2 * k + 1 : ℕ)) : ℝ) ^ 2) := by
-    unfold Entry16Tanseries.chapter9CentralSineTerm
-    rw [abs_div, abs_mul, abs_pow, abs_of_nonneg (Nat.cast_nonneg _),
-      abs_of_pos hD]
-  have hM : (0:ℝ) < ((((2 * k + 1 : ℕ))) : ℝ) ^ 2 := pow_pos h2k1 2
-  have hcast : ((((2 * k + 1 : ℕ))) : ℝ) = 2 * (k:ℝ) + 1 := by push_cast; ring
-  rw [hterm]
-  calc (((Nat.choose (2 * k) k : ℕ) : ℝ) * |Real.sin x| ^ (2 * k + 1)) /
-        ((2:ℝ) ^ (2 * k) * ((((2 * k + 1 : ℕ))) : ℝ) ^ 2)
-      = (((Nat.choose (2 * k) k : ℕ) : ℝ) * |Real.sin x| ^ (2 * k + 1) /
-        (2:ℝ) ^ (2 * k)) / ((((2 * k + 1 : ℕ))) : ℝ) ^ 2 := by
-        rw [div_div]
-    _ ≤ 1 / ((((2 * k + 1 : ℕ))) : ℝ) ^ 2 := by
-        rw [div_le_iff₀ hM, div_mul_cancel₀ _ (ne_of_gt hM)]
-        exact (div_le_one hE).mpr hnum
-    _ ≤ 1 / (((k : ℝ) + 1) ^ 2) := by
-        apply one_div_le_one_div_of_le (by positivity)
-        apply pow_le_pow_left₀ (by positivity)
-        rw [hcast]
-        have hk : (0:ℝ) ≤ (k:ℝ) := Nat.cast_nonneg k
-        linarith
-
 private lemma aux_fourier_abs (x : ℝ) (j : ℕ) :
     |chapter9SineFourierTwoTerm x j| ≤ (1:ℝ) / ((((j : ℝ) + 1)) ^ 2) := by
   have hK : (0:ℝ) < ((((j + 1 : ℕ))) : ℝ) := by
@@ -177,486 +139,24 @@ private lemma aux_fourier_abs (x : ℝ) (j : ℕ) :
         exact Real.abs_sin_le_one _
     _ = 1 / (((j : ℝ) + 1) ^ 2) := by rw [hcast]
 
-private lemma aux_summable_central (x : ℝ) : Summable (Entry16Tanseries.chapter9CentralSineTerm x) :=
-  Summable.of_abs (aux_summable_inv_sq_succ.of_nonneg_of_le
-    (fun _ => abs_nonneg _) (fun k => aux_central_abs x k))
+private lemma aux_summable_central (x : ℝ) :
+    Summable (Entry16Tanseries.chapter9CentralSineTerm x) :=
+  (summable_arcsinIntegralSeries_term (Real.sin x)
+    (by rw [Real.norm_eq_abs]; exact Real.abs_sin_le_one x)).congr
+    fun k => arcsinIntegralSeries_term_eq k (Real.sin x)
 
 private lemma aux_summable_fourier (x : ℝ) : Summable (chapter9SineFourierTwoTerm x) :=
   Summable.of_abs (aux_summable_inv_sq_succ.of_nonneg_of_le
     (fun _ => abs_nonneg _) (fun j => aux_fourier_abs x j))
-
-private lemma chap9_choose_div_pow_le_one (n : ℕ) :
-    (Nat.choose (2 * n) n : ℝ) / (2 : ℝ) ^ (2 * n) ≤ 1 := by
-  have hpos : (0 : ℝ) < 2 ^ (2 * n) := by positivity
-  rw [div_le_one hpos]
-  have h := Nat.choose_le_two_pow (2 * n) n
-  have hcast : (Nat.choose (2 * n) n : ℝ) ≤ ((2 ^ (2 * n) : ℕ) : ℝ) := by
-    exact_mod_cast h
-  push_cast at hcast
-  linarith
-
-private lemma chap9_aux_summable :
-    Summable (fun k : ℕ => (1 : ℝ) / (((k : ℝ) + 1) ^ 2)) := by
-  have h : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) :=
-    (Real.summable_one_div_nat_pow (p := 2)).mpr (by norm_num)
-  have hshift : Summable (fun n : ℕ => (1 : ℝ) / ((((n + 1 : ℕ)) : ℝ) ^ 2)) :=
-    (summable_nat_add_iff 1).mpr h
-  have hcongr : (fun k : ℕ => (1 : ℝ) / (((k : ℝ) + 1) ^ 2)) =
-      (fun n : ℕ => (1 : ℝ) / ((((n + 1 : ℕ)) : ℝ) ^ 2)) := by
-    funext k
-    rw [Nat.cast_add, Nat.cast_one]
-  rwa [hcongr]
-
-private lemma chap9_cast_two_mul_add_one (k : ℕ) :
-    (((2 * k + 1 : ℕ)) : ℝ) = 2 * (k : ℝ) + 1 := by
-  push_cast
-  ring
-
-private lemma chap9_norm_term_le (t : ℝ) (ht : ‖t‖ ≤ 1) (k : ℕ) :
-    ‖(Nat.choose (2 * k) k : ℝ) * t ^ (2 * k + 1) /
-        ((2 : ℝ) ^ (2 * k) * ((((2 * k + 1 : ℕ)) : ℝ) ^ 2))‖ ≤
-      (1 : ℝ) / (((k : ℝ) + 1) ^ 2) := by
-  have hMpos : (0 : ℝ) < ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := by
-    positivity
-  have hDpos : (0 : ℝ) < (2 : ℝ) ^ (2 * k) * ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := by
-    positivity
-  rw [norm_div, norm_mul, norm_mul]
-  have hchoose : ‖(Nat.choose (2 * k) k : ℝ)‖ = (Nat.choose (2 * k) k : ℝ) :=
-    abs_of_nonneg (Nat.cast_nonneg _)
-  have hpow2 : ‖((2 : ℝ) ^ (2 * k))‖ = (2 : ℝ) ^ (2 * k) :=
-    abs_of_nonneg (by positivity)
-  have hsq : ‖(((((2 * k + 1 : ℕ)) : ℝ) ^ 2))‖ = ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) :=
-    abs_of_nonneg (by positivity)
-  rw [hchoose, norm_pow, hpow2, hsq]
-  have hc : (Nat.choose (2 * k) k : ℝ) ≤ (2 : ℝ) ^ (2 * k) := by
-    have h2pos : (0 : ℝ) < 2 ^ (2 * k) := by positivity
-    have h := chap9_choose_div_pow_le_one k
-    rwa [div_le_one h2pos] at h
-  have ht2 : ‖t‖ ^ (2 * k + 1) ≤ 1 := pow_le_one₀ (norm_nonneg _) ht
-  have hnum : (Nat.choose (2 * k) k : ℝ) * ‖t‖ ^ (2 * k + 1) ≤
-      (2 : ℝ) ^ (2 * k) * 1 :=
-    mul_le_mul hc ht2 (by positivity) (by positivity)
-  have hbase : (((k : ℝ) + 1) ^ 2) ≤ ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := by
-    rw [chap9_cast_two_mul_add_one]
-    have hk : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg _
-    nlinarith
-  have hqpos : (0 : ℝ) < (((k : ℝ) + 1) ^ 2) := by positivity
-  calc (Nat.choose (2 * k) k : ℝ) * ‖t‖ ^ (2 * k + 1) /
-          ((2 : ℝ) ^ (2 * k) * ((((2 * k + 1 : ℕ)) : ℝ) ^ 2))
-        ≤ ((2 : ℝ) ^ (2 * k) * 1) / ((2 : ℝ) ^ (2 * k) * ((((2 * k + 1 : ℕ)) : ℝ) ^ 2)) :=
-          (div_le_div_iff_of_pos_right hDpos).mpr hnum
-      _ = 1 / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := by
-          field_simp
-      _ ≤ 1 / (((k : ℝ) + 1) ^ 2) :=
-          one_div_le_one_div_of_le hqpos hbase
-
-private def chap9Fcoeff (n : ℕ) : ℝ := (Nat.choose (2 * n) n : ℝ) / (2 : ℝ) ^ (2 * n)
-
-private lemma chap9Fcoeff_nonneg (n : ℕ) : 0 ≤ chap9Fcoeff n := by
-  unfold chap9Fcoeff
-  positivity
-
-private lemma chap9Fcoeff_le_one (n : ℕ) : chap9Fcoeff n ≤ 1 :=
-  chap9_choose_div_pow_le_one n
-
-private def chap9G (t : ℝ) : ℝ :=
-  ∑' n : ℕ, chap9Fcoeff n * t ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)
-
-private def chap9F (t : ℝ) : ℝ :=
-  ∑' n : ℕ, chap9Fcoeff n * t ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ) ^ 2
-
-private lemma chap9_cast_centralBinom (n : ℕ) :
-    ((n : ℝ) + 1) * ((Nat.choose (2 * (n + 1)) (n + 1) : ℕ) : ℝ)
-      = 2 * (2 * (n : ℝ) + 1) * ((Nat.choose (2 * n) n : ℕ) : ℝ) := by
-  have h := Nat.succ_mul_centralBinom_succ n
-  have hcast : ((n + 1 : ℕ) : ℝ) * ((Nat.centralBinom (n + 1) : ℕ) : ℝ)
-      = 2 * ((2 * n + 1 : ℕ) : ℝ) * ((Nat.centralBinom n : ℕ) : ℝ) := by
-    exact_mod_cast h
-  rw [show Nat.centralBinom (n + 1) = Nat.choose (2 * (n + 1)) (n + 1) from rfl,
-    show Nat.centralBinom n = Nat.choose (2 * n) n from rfl] at hcast
-  push_cast at hcast
-  linear_combination hcast
-
-private lemma chap9Fcoeff_succ (n : ℕ) :
-    chap9Fcoeff (n + 1)
-      = chap9Fcoeff n * ((2 * (n : ℝ) + 1) / (2 * ((n : ℝ) + 1))) := by
-  have h2 := chap9_cast_centralBinom n
-  have hne1 : ((n : ℝ) + 1) ≠ 0 := ne_of_gt (by positivity)
-  have hPne : (2 : ℝ) ^ (2 * n) ≠ 0 := by positivity
-  have hpow : (2 : ℝ) ^ (2 * (n + 1)) = 4 * (2 : ℝ) ^ (2 * n) := by
-    rw [show 2 * (n + 1) = 2 * n + 2 by ring, pow_add]
-    ring
-  unfold chap9Fcoeff
-  rw [hpow]
-  field_simp
-  linarith [h2]
-
-private lemma chap9_smeval_rec (n : ℕ) :
-    (ascPochhammer ℕ (n + 1)).smeval (1 / 2 : ℝ)
-      = (ascPochhammer ℕ n).smeval (1 / 2 : ℝ) * ((1 / 2 : ℝ) + (n : ℝ)) := by
-  rw [ascPochhammer_succ_right, Polynomial.smeval_mul]
-  congr 1
-  rw [Polynomial.smeval_add, Polynomial.smeval_X, Polynomial.smeval_natCast]
-  simp only [pow_one, pow_zero, nsmul_eq_mul, mul_one]
-
-private lemma chap9_multichoose_succ (n : ℕ) :
-    Ring.multichoose (1 / 2 : ℝ) (n + 1)
-      = Ring.multichoose (1 / 2 : ℝ) n * (((n : ℝ) + 1 / 2) / ((n : ℝ) + 1)) := by
-  have hP := Ring.factorial_nsmul_multichoose_eq_ascPochhammer (1 / 2 : ℝ) n
-  have hP1 := Ring.factorial_nsmul_multichoose_eq_ascPochhammer (1 / 2 : ℝ) (n + 1)
-  rw [nsmul_eq_mul] at hP hP1
-  have hfact : ((n + 1).factorial : ℝ)
-      = ((n : ℝ) + 1) * ((n.factorial : ℕ) : ℝ) := by
-    rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-  have hrec := chap9_smeval_rec n
-  have hne1 : ((n : ℝ) + 1) ≠ 0 := ne_of_gt (by positivity)
-  have hPne : ((n.factorial : ℕ) : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-  rw [hfact, hrec, ← hP] at hP1
-  have key : ((n : ℝ) + 1) * Ring.multichoose (1 / 2 : ℝ) (n + 1)
-      = ((n : ℝ) + 1 / 2) * Ring.multichoose (1 / 2 : ℝ) n := by
-    apply mul_left_cancel₀ hPne
-    linear_combination hP1
-  rw [← mul_div_assoc, eq_div_iff hne1]
-  linear_combination key
-
-private lemma chap9_multichoose_eq (n : ℕ) :
-    Ring.multichoose (1 / 2 : ℝ) n = chap9Fcoeff n := by
-  induction n with
-  | zero =>
-    simp [chap9Fcoeff]
-  | succ n ih =>
-    have hne1 : ((n : ℝ) + 1) ≠ 0 := ne_of_gt (by positivity)
-    have hne2 : 2 * ((n : ℝ) + 1) ≠ 0 := mul_ne_zero (by norm_num) hne1
-    rw [chap9_multichoose_succ, chap9Fcoeff_succ, ih]
-    congr 1
-    field_simp
-
-private lemma chap9_binomial_hasSum {s : ℝ} (hs : ‖s‖ < 1) :
-    HasSum (fun n : ℕ => chap9Fcoeff n * s ^ n) (1 / (1 - s) ^ (1 / 2 : ℝ)) := by
-  have h0 := Real.one_div_one_sub_rpow_hasFPowerSeriesOnBall_zero (1 / 2 : ℝ)
-  have hmem : s ∈ Metric.eball (0 : ℝ) 1 := by
-    rw [Metric.mem_eball, edist_dist, dist_zero_right]
-    exact ENNReal.ofReal_lt_one.mpr hs
-  have hsum := h0.hasSum hmem
-  rw [zero_add] at hsum
-  refine hsum.congr_fun (fun n => ?_)
-  rw [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul,
-    ← Ring.multichoose_eq, chap9_multichoose_eq]
-
-private lemma chap9_sqrt_hasSum {y : ℝ} (hy : ‖y‖ < 1) :
-    HasSum (fun n : ℕ => chap9Fcoeff n * y ^ (2 * n)) (1 / √(1 - y ^ 2)) := by
-  have hs : ‖y ^ 2‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) hy (by norm_num)
-  have h := chap9_binomial_hasSum hs
-  have hfun : (fun n : ℕ => chap9Fcoeff n * y ^ (2 * n)) =
-      (fun n : ℕ => chap9Fcoeff n * (y ^ 2) ^ n) := by
-    funext n
-    rw [← pow_mul]
-  rw [hfun]
-  have hval : (1 : ℝ) / (1 - y ^ 2) ^ (1 / 2 : ℝ) = 1 / √(1 - y ^ 2) := by
-    rw [Real.sqrt_eq_rpow]
-  rwa [hval] at h
-
-private lemma chap9G_term_hasDerivAt (n : ℕ) (t : ℝ) :
-    HasDerivAt (fun s : ℝ => chap9Fcoeff n * s ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ))
-      (chap9Fcoeff n * t ^ (2 * n)) t := by
-  have hpow : HasDerivAt (fun s : ℝ => s ^ (2 * n + 1))
-      (((2 * n + 1 : ℕ) : ℝ) * t ^ (2 * n)) t := by
-    have h := hasDerivAt_pow (2 * n + 1) t
-    have heq : (2 * n + 1) - 1 = 2 * n := by omega
-    rwa [heq] at h
-  have hmul := hpow.const_mul (chap9Fcoeff n)
-  have hdiv := hmul.div_const ((2 * n + 1 : ℕ) : ℝ)
-  have hsimp : chap9Fcoeff n * (((2 * n + 1 : ℕ) : ℝ) * t ^ (2 * n)) /
-        ((2 * n + 1 : ℕ) : ℝ) = chap9Fcoeff n * t ^ (2 * n) := by
-    field_simp
-  rwa [hsimp] at hdiv
-
-private lemma chap9G_majorant (r : ℝ) (n : ℕ) (y : ℝ)
-    (hy : y ∈ Set.Ioo (-r) r) :
-    ‖chap9Fcoeff n * y ^ (2 * n)‖ ≤ (r ^ 2) ^ n := by
-  have hyr : ‖y‖ < r := by
-    rw [Real.norm_eq_abs]
-    rw [Set.mem_Ioo] at hy
-    rw [abs_lt]
-    constructor <;> linarith [hy.1, hy.2]
-  have hc : ‖chap9Fcoeff n‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (chap9Fcoeff_nonneg n)]
-    exact chap9Fcoeff_le_one n
-  calc ‖chap9Fcoeff n * y ^ (2 * n)‖
-        = ‖chap9Fcoeff n‖ * ‖y‖ ^ (2 * n) := by rw [norm_mul, norm_pow]
-      _ ≤ 1 * r ^ (2 * n) := by
-          apply mul_le_mul hc _ (by positivity) (by norm_num)
-          exact pow_le_pow_left₀ (norm_nonneg _) (le_of_lt hyr) _
-      _ = (r ^ 2) ^ n := by ring
-
-/-- Termwise differentiation on `(-r, r)` for `0 < r < 1`: if each `f n` has derivative
-`f' n z` at every `z`, `‖f' n z‖ ≤ (r ^ 2) ^ n` for all `z ∈ (-r, r)`, and `∑ f n 0` converges,
-then `t ↦ ∑' n, f n t` has derivative `∑' n, f' n y` at every `y ∈ (-r, r)`. -/
-private lemma chap9_hasDerivAt_tsum_of_mem {r y : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
-    (hy : y ∈ Set.Ioo (-r) r) {f f' : ℕ → ℝ → ℝ}
-    (hderiv : ∀ (n : ℕ) (z : ℝ), HasDerivAt (f n) (f' n z) z)
-    (hbound : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r) r, ‖f' n z‖ ≤ (r ^ 2) ^ n)
-    (hsum0 : Summable (fun n : ℕ => f n 0)) :
-    HasDerivAt (fun t : ℝ => ∑' n : ℕ, f n t) (∑' n : ℕ, f' n y) y := by
-  have hu : Summable (fun n : ℕ => (r ^ 2) ^ n) := by
-    apply summable_geometric_of_norm_lt_one
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    nlinarith [hr0, hr1]
-  have hopen : IsOpen (Set.Ioo (-r : ℝ) r) := isOpen_Ioo
-  have hpre : IsPreconnected (Set.Ioo (-r : ℝ) r) := isPreconnected_Ioo
-  have hy0 : (0 : ℝ) ∈ Set.Ioo (-r : ℝ) r := by simp [Set.mem_Ioo, hr0]
-  exact hasDerivAt_tsum_of_isPreconnected hu hopen hpre (fun n z _ => hderiv n z) hbound hy0
-    hsum0 hy
-
-private lemma chap9G_hasDerivAt_of_mem {r y : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
-    (hy : y ∈ Set.Ioo (-r) r) :
-    HasDerivAt chap9G (∑' n : ℕ, chap9Fcoeff n * y ^ (2 * n)) y := by
-  have hsum0 : Summable (fun n : ℕ =>
-      chap9Fcoeff n * (0 : ℝ) ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)) := by
-    simp
-  exact chap9_hasDerivAt_tsum_of_mem hr0 hr1 hy chap9G_term_hasDerivAt
-    (chap9G_majorant r) hsum0
-
-private lemma chap9_mem_Ioo_norm_lt_one (y : ℝ) (hy : y ∈ Set.Ioo (-1 : ℝ) 1) :
-    ‖y‖ < 1 := by
-  rw [Set.mem_Ioo] at hy
-  rw [Real.norm_eq_abs, abs_lt]
-  constructor <;> linarith [hy.1, hy.2]
-
-private lemma chap9G_zero : chap9G 0 = 0 := by
-  unfold chap9G
-  have hzero : (fun n : ℕ => chap9Fcoeff n * (0 : ℝ) ^ (2 * n + 1) /
-      ((2 * n + 1 : ℕ) : ℝ)) = fun _ => 0 := by
-    funext n
-    have hz : (0 : ℝ) ^ (2 * n + 1) = 0 := zero_pow (by omega)
-    rw [hz]
-    simp
-  rw [hzero, tsum_zero]
-
-private lemma chap9G_hasDerivAt_sqrt {y : ℝ} (hy : ‖y‖ < 1) :
-    HasDerivAt chap9G (1 / √(1 - y ^ 2)) y := by
-  obtain ⟨r, hyr, hr1⟩ := exists_between hy
-  have hr0 : 0 < r := (norm_nonneg y).trans_lt hyr
-  have hder := chap9G_hasDerivAt_of_mem hr0 hr1 (abs_lt.mp hyr)
-  have hsum := chap9_sqrt_hasSum hy
-  rw [hsum.tsum_eq] at hder
-  exact hder
-
-private lemma chap9G_eq_arcsin : Set.EqOn chap9G Real.arcsin (Set.Ioo (-1 : ℝ) 1) := by
-  have hopen : IsOpen (Set.Ioo (-1 : ℝ) 1) := isOpen_Ioo
-  have hpre : IsPreconnected (Set.Ioo (-1 : ℝ) 1) := isPreconnected_Ioo
-  have hGdiff : DifferentiableOn ℝ chap9G (Set.Ioo (-1 : ℝ) 1) := by
-    intro x hx
-    have hnorm := chap9_mem_Ioo_norm_lt_one x hx
-    have h := chap9G_hasDerivAt_sqrt hnorm
-    exact (h.differentiableAt).differentiableWithinAt
-  have harcsin_diff : DifferentiableOn ℝ Real.arcsin (Set.Ioo (-1 : ℝ) 1) := by
-    intro x hx
-    rw [Set.mem_Ioo] at hx
-    have h1 : x ≠ -1 := by linarith [hx.1]
-    have h2 : x ≠ 1 := by linarith [hx.2]
-    exact ((Real.hasDerivAt_arcsin h1 h2).differentiableAt).differentiableWithinAt
-  have hderiv_eq : Set.EqOn (deriv chap9G) (deriv Real.arcsin) (Set.Ioo (-1 : ℝ) 1) := by
-    intro x hx
-    have hnorm := chap9_mem_Ioo_norm_lt_one x hx
-    have hG := chap9G_hasDerivAt_sqrt hnorm
-    rw [Set.mem_Ioo] at hx
-    have h1 : x ≠ -1 := by linarith [hx.1]
-    have h2 : x ≠ 1 := by linarith [hx.2]
-    have hA := Real.hasDerivAt_arcsin h1 h2
-    rw [hG.deriv, hA.deriv]
-  have h0mem : (0 : ℝ) ∈ Set.Ioo (-1 : ℝ) 1 := by norm_num
-  have h0eq : chap9G 0 = Real.arcsin 0 := by rw [chap9G_zero, Real.arcsin_zero]
-  exact IsOpen.eqOn_of_deriv_eq hopen hpre hGdiff harcsin_diff hderiv_eq h0mem h0eq
-
-private lemma chap9F_term_hasDerivAt (n : ℕ) (t : ℝ) :
-    HasDerivAt (fun s : ℝ => chap9Fcoeff n * s ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ) ^ 2)
-      (chap9Fcoeff n * t ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)) t := by
-  have hdiv := (chap9G_term_hasDerivAt n t).div_const ((2 * n + 1 : ℕ) : ℝ)
-  have hfun : (fun s : ℝ => chap9Fcoeff n * s ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ) /
-        ((2 * n + 1 : ℕ) : ℝ))
-      = (fun s : ℝ => chap9Fcoeff n * s ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ) ^ 2) := by
-    funext s
-    rw [div_div, ← pow_two]
-  rwa [hfun] at hdiv
-
-private lemma chap9F_term_eq (n : ℕ) (t : ℝ) :
-    chap9Fcoeff n * t ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ) ^ 2
-      = (Nat.choose (2 * n) n : ℝ) * t ^ (2 * n + 1) /
-        ((2 : ℝ) ^ (2 * n) * ((((2 * n + 1 : ℕ)) : ℝ) ^ 2)) := by
-  unfold chap9Fcoeff
-  field_simp
-
-private lemma chap9F_bound (t : ℝ) (ht : ‖t‖ ≤ 1) (k : ℕ) :
-    ‖chap9Fcoeff k * t ^ (2 * k + 1) / ((2 * k + 1 : ℕ) : ℝ) ^ 2‖ ≤
-      (1 : ℝ) / (((k : ℝ) + 1) ^ 2) := by
-  rw [chap9F_term_eq]
-  exact chap9_norm_term_le t ht k
-
-private lemma chap9F_zero : chap9F 0 = 0 := by
-  unfold chap9F
-  have hzero : (fun n : ℕ => chap9Fcoeff n * (0 : ℝ) ^ (2 * n + 1) /
-      ((2 * n + 1 : ℕ) : ℝ) ^ 2) = fun _ => 0 := by
-    funext n
-    have hz : (0 : ℝ) ^ (2 * n + 1) = 0 := zero_pow (by omega)
-    rw [hz]
-    simp
-  rw [hzero, tsum_zero]
-
-private lemma chap9F_continuousOn : ContinuousOn chap9F (Set.Icc (-1 : ℝ) 1) := by
-  apply continuousOn_tsum (fun n => ?_) chap9_aux_summable (fun n x hx => ?_)
-  · apply ContinuousOn.div_const
-    apply ContinuousOn.mul continuousOn_const
-    exact (continuous_pow (2 * n + 1)).continuousOn
-  · have ht : ‖x‖ ≤ 1 := by
-      rw [Set.mem_Icc] at hx
-      rw [Real.norm_eq_abs, abs_le]
-      constructor <;> linarith [hx.1, hx.2]
-    exact chap9F_bound x ht n
-
-private lemma chap9_one_div_le (n : ℕ) : (1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ) ≤ 1 := by
-  have h1 : (1 : ℝ) ≤ ((2 * n + 1 : ℕ) : ℝ) := by
-    have hle : 1 ≤ 2 * n + 1 := by omega
-    exact_mod_cast hle
-  calc (1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ) ≤ 1 / 1 := by
-        apply one_div_le_one_div_of_le (by norm_num) h1
-      _ = 1 := by simp
-
-private lemma chap9F_majorant (r : ℝ) (n : ℕ) (y : ℝ)
-    (hy : y ∈ Set.Ioo (-r) r) :
-    ‖chap9Fcoeff n * y ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)‖ ≤ (r ^ 2) ^ n := by
-  rw [norm_div, Real.norm_natCast, div_eq_mul_one_div]
-  calc ‖chap9Fcoeff n * y ^ (2 * n)‖ * (1 / ((2 * n + 1 : ℕ) : ℝ))
-        ≤ ‖chap9Fcoeff n * y ^ (2 * n)‖ :=
-          mul_le_of_le_one_right (norm_nonneg _) (chap9_one_div_le n)
-      _ ≤ (r ^ 2) ^ n := chap9G_majorant r n y hy
-
-private lemma chap9F_hasDerivAt_of_mem {r y : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
-    (hy : y ∈ Set.Ioo (-r) r) :
-    HasDerivAt chap9F (∑' n : ℕ, chap9Fcoeff n * y ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)) y := by
-  have hsum0 : Summable (fun n : ℕ => chap9Fcoeff n * (0 : ℝ) ^ (2 * n + 1) /
-      ((2 * n + 1 : ℕ) : ℝ) ^ 2) := by
-    simp
-  exact chap9_hasDerivAt_tsum_of_mem hr0 hr1 hy chap9F_term_hasDerivAt
-    (chap9F_majorant r) hsum0
-
-private lemma chap9_norm_mem_Ioo (y : ℝ) (hy : ‖y‖ < 1) : y ∈ Set.Ioo (-1 : ℝ) 1 := by
-  rw [Real.norm_eq_abs, abs_lt] at hy
-  rw [Set.mem_Ioo]
-  constructor <;> linarith [hy.1, hy.2]
-
-private lemma chap9G_summable_at {y : ℝ} (hy : ‖y‖ < 1) :
-    Summable (fun n : ℕ => chap9Fcoeff n * y ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)) := by
-  have hdom : Summable (fun n : ℕ => ‖chap9Fcoeff n * y ^ (2 * n)‖) :=
-    (chap9_sqrt_hasSum hy).summable.norm
-  apply Summable.of_norm
-  apply Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_) hdom
-  have hd : ‖y‖ / ((2 * n + 1 : ℕ) : ℝ) ≤ 1 := by
-    rw [div_eq_mul_one_div]
-    exact (mul_le_of_le_one_right (norm_nonneg y) (chap9_one_div_le n)).trans hy.le
-  calc ‖chap9Fcoeff n * y ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)‖
-        = ‖chap9Fcoeff n * y ^ (2 * n)‖ * (‖y‖ / ((2 * n + 1 : ℕ) : ℝ)) := by
-          rw [pow_succ, ← mul_assoc, norm_div, norm_mul _ y, Real.norm_natCast, mul_div_assoc]
-      _ ≤ ‖chap9Fcoeff n * y ^ (2 * n)‖ :=
-          mul_le_of_le_one_right (norm_nonneg _) hd
-
-private lemma chap9F_hasDerivAt_arcsin_div {y : ℝ} (hy : ‖y‖ < 1) (hy0 : y ≠ 0) :
-    HasDerivAt chap9F (Real.arcsin y / y) y := by
-  obtain ⟨r, hyr, hr1⟩ := exists_between hy
-  have hr0 : 0 < r := (norm_nonneg y).trans_lt hyr
-  have hF := chap9F_hasDerivAt_of_mem hr0 hr1 (abs_lt.mp hyr)
-  have hGsum := chap9G_summable_at hy
-  have hterm : (fun n : ℕ => chap9Fcoeff n * y ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ))
-      = (fun n : ℕ => (chap9Fcoeff n * y ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)) * y⁻¹) := by
-    funext n
-    have hne : ((2 * n + 1 : ℕ) : ℝ) ≠ 0 := ne_of_gt (by positivity)
-    have hpow : y ^ (2 * n + 1) = y ^ (2 * n) * y := by
-      rw [show 2 * n + 1 = (2 * n) + 1 by ring, pow_succ]
-    rw [hpow]
-    field_simp
-  have hsum_eq : (∑' n : ℕ, chap9Fcoeff n * y ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ))
-      = (∑' n : ℕ, chap9Fcoeff n * y ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)) / y := by
-    rw [hterm, hGsum.tsum_mul_right, div_eq_mul_inv]
-  have hGval : (∑' n : ℕ, chap9Fcoeff n * y ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ))
-      = Real.arcsin y := by
-    have heq : chap9G y = Real.arcsin y :=
-      chap9G_eq_arcsin (chap9_norm_mem_Ioo y hy)
-    unfold chap9G at heq
-    exact heq
-  rw [hsum_eq, hGval] at hF
-  exact hF
-
-private lemma chap9F_sin_eq_tsum (x : ℝ) :
-    chap9F (Real.sin x) =
-      ∑' k : ℕ, (Nat.choose (2 * k) k : ℝ) * Real.sin x ^ (2 * k + 1) /
-        ((2 : ℝ) ^ (2 * k) * ((((2 * k + 1 : ℕ)) : ℝ) ^ 2)) := by
-  unfold chap9F
-  congr 1
-  funext k
-  exact chap9F_term_eq k (Real.sin x)
-
-private def chap9Phi (θ : ℝ) : ℝ := chap9F (Real.sin θ)
-
-private lemma chap9Phi_continuousOn :
-    ContinuousOn chap9Phi (Set.Icc 0 (Real.pi / 2)) := by
-  unfold chap9Phi
-  exact chap9F_continuousOn.comp Real.continuous_sin.continuousOn
-    (fun θ _ => Real.sin_mem_Icc θ)
-
-private lemma chap9Phi_hasDerivAt {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
-    HasDerivAt chap9Phi (cosDivSinc θ) θ := by
-  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hθ
-  have houter := chap9F_hasDerivAt_arcsin_div hnorm.1 hnorm.2.2.1
-  have hcomp : HasDerivAt (fun θ : ℝ => chap9F (Real.sin θ))
-      ((Real.arcsin (Real.sin θ) / Real.sin θ) * Real.cos θ) θ :=
-    houter.comp θ (Real.hasDerivAt_sin θ)
-  have harcsin := Real.arcsin_sin (by linarith [hθ.1, Real.pi_pos]) hθ.2.le
-  rw [harcsin] at hcomp
-  have hDeq : (θ / Real.sin θ) * Real.cos θ = cosDivSinc θ := by
-    rw [cosDivSinc_eq_mul_div hθ]
-    ring
-  rw [hDeq] at hcomp
-  exact hcomp
-
-private lemma chap9Phi_zero : chap9Phi 0 = 0 := by
-  unfold chap9Phi
-  rw [Real.sin_zero, chap9F_zero]
 
 private lemma chap9A_zero : mulLogSin 0 = 0 := by
   unfold mulLogSin
   rw [zero_mul]
 
 private lemma chap9Phi_eq_central_tsum (x : ℝ) :
-    chap9Phi x = ∑' k : ℕ, Entry16Tanseries.chapter9CentralSineTerm x k :=
-  chap9F_sin_eq_tsum x
-
-private lemma chap9Phi_integral_general {x : ℝ} (hx0 : 0 ≤ x)
-    (hx : x ≤ Real.pi / 2) :
-    (∫ θ in (0 : ℝ)..x, cosDivSinc θ) = chap9Phi x := by
-  have hsub : Set.Icc (0 : ℝ) x ⊆ Set.Icc (0 : ℝ) (Real.pi / 2) := by
-    intro y hy
-    rw [Set.mem_Icc] at hy ⊢
-    constructor <;> linarith [hy.1, hy.2, hx]
-  have hcont : ContinuousOn chap9Phi (Set.Icc 0 x) :=
-    chap9Phi_continuousOn.mono hsub
-  have hderiv : ∀ θ ∈ Set.Ioo (0 : ℝ) x, HasDerivAt chap9Phi (cosDivSinc θ) θ := by
-    intro θ hθ
-    rw [Set.mem_Ioo] at hθ
-    have hmem : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 2) := by
-      rw [Set.mem_Ioo]
-      constructor <;> linarith [hθ.1, hθ.2, hx]
-    exact chap9Phi_hasDerivAt hmem
-  have hDcont : ContinuousOn cosDivSinc (Set.Icc 0 x) :=
-    continuousOn_cosDivSinc.mono hsub
-  have hint : IntervalIntegrable cosDivSinc MeasureTheory.volume 0 x :=
-    hDcont.intervalIntegrable_of_Icc hx0
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hx0 hcont
-    hderiv hint
-  rw [chap9Phi_zero, sub_zero] at hFTC
-  exact hFTC
+    arcsinIntegralSeries (Real.sin x) = ∑' k : ℕ, Entry16Tanseries.chapter9CentralSineTerm x k := by
+  unfold arcsinIntegralSeries
+  exact tsum_congr fun k => arcsinIntegralSeries_term_eq k (Real.sin x)
 
 private lemma chap9A_integral_general {x : ℝ} (hx0 : 0 ≤ x)
     (hx : x ≤ Real.pi / 2) :
@@ -711,10 +211,6 @@ private lemma chap9r_nonneg (n : ℕ) : 0 ≤ chap9r n := by
 private lemma chap9r_lt_one (n : ℕ) : chap9r n < 1 :=
   (chap9r_mem_Ico n).2
 
-private lemma chap9r_norm_lt_one (n : ℕ) : ‖chap9r n‖ < 1 := by
-  rw [Real.norm_eq_abs, abs_of_nonneg (chap9r_nonneg n)]
-  exact chap9r_lt_one n
-
 private lemma chap9r_tendsto : Filter.Tendsto chap9r Filter.atTop (nhds 1) := by
   have h0 : Filter.Tendsto (fun n : ℕ => (1 : ℝ) / (((n : ℝ) + 1))) Filter.atTop (nhds 0) :=
     tendsto_one_div_add_atTop_nhds_zero_nat
@@ -753,7 +249,7 @@ private lemma chap9S_term_norm_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (x :
 private lemma chap9S_summable {r x : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
     Summable (fun j : ℕ => r ^ (j + 1) * chapter9SineFourierTwoTerm x j) :=
   Summable.of_norm (Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-    (chap9S_term_norm_le hr0 hr1 x) chap9_aux_summable)
+    (chap9S_term_norm_le hr0 hr1 x) aux_summable_inv_sq_succ)
 
 private lemma chap9S_zero (r : ℝ) : chap9S r 0 = 0 := by
   unfold chap9S
@@ -893,7 +389,7 @@ private lemma chap9S_term_continuous (r : ℝ) (j : ℕ) :
 private lemma chap9S_continuous {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
     Continuous (chap9S r) := by
   have h := continuous_tsum (fun j => chap9S_term_continuous r j)
-    chap9_aux_summable (fun j x => chap9S_term_norm_le hr0 hr1 x j)
+    aux_summable_inv_sq_succ (fun j x => chap9S_term_norm_le hr0 hr1 x j)
   exact h
 
 private lemma chap9S_deriv_term_continuous (r : ℝ) (j : ℕ) :
@@ -1076,7 +572,7 @@ private lemma chap9S_tendsto (x : ℝ) :
     Filter.Tendsto (fun n : ℕ => chap9S (chap9r n) x) Filter.atTop
       (nhds (chap9S 1 x)) := by
   have hbound_summ : Summable (fun j : ℕ => (1 : ℝ) / ((((j : ℝ) + 1)) ^ 2)) :=
-    chap9_aux_summable
+    aux_summable_inv_sq_succ
   have hterm_tendsto : ∀ j : ℕ, Filter.Tendsto
       (fun n : ℕ => (chap9r n) ^ (j + 1) * chapter9SineFourierTwoTerm x j)
       Filter.atTop (nhds (chapter9SineFourierTwoTerm x j)) := by
@@ -1496,11 +992,11 @@ private lemma chap9_log_abs_eq {u : ℝ} (hu0 : 0 < u) (hu : u ≤ Real.pi / 2) 
   exact Real.log_mul (by norm_num) (ne_of_gt hsin_pos)
 
 private lemma chap9_main_nonneg {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ Real.pi / 2) :
-    chap9Phi x = chapter9Entry16LogTerm x +
+    arcsinIntegralSeries (Real.sin x) = chapter9Entry16LogTerm x +
       (1 / 2 : ℝ) * ∑' j : ℕ, chapter9SineFourierTwoTerm x j := by
   by_cases hx00 : x = 0
   · subst hx00
-    rw [chap9Phi_zero]
+    rw [Real.sin_zero, arcsinIntegralSeries_zero]
     unfold chapter9Entry16LogTerm chapter9SineFourierTwoTerm
     simp only [ite_true, Real.sin_zero, mul_zero, zero_div]
     simp
@@ -1508,8 +1004,8 @@ private lemma chap9_main_nonneg {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ Real.pi / 
     have hsin_pos : 0 < Real.sin x := by
       have hpi := Real.pi_pos
       exact Real.sin_pos_of_pos_of_lt_pi hxpos (by linarith)
-    have hPhi : chap9Phi x = ∫ θ in (0 : ℝ)..x, cosDivSinc θ := by
-      rw [chap9Phi_integral_general hx0 hx]
+    have hPhi : arcsinIntegralSeries (Real.sin x) = ∫ θ in (0 : ℝ)..x, cosDivSinc θ := by
+      rw [integral_cosDivSinc_eq_arcsinIntegralSeries_sin hx0 hx]
     have hA : mulLogSin x =
         ∫ θ in (0 : ℝ)..x, (Real.log (Real.sin θ) + cosDivSinc θ) := by
       rw [chap9A_integral_general hx0 hx]
@@ -1608,10 +1104,10 @@ theorem ramanujan_part1_ch9_entry16_tan (x : ℝ) (hx : |x| ≤ Real.pi / 2) :
     · have hx_lt : x < 0 := lt_of_not_ge hx_nonneg
       have hy_nonneg : (0 : ℝ) ≤ -x := le_of_lt (neg_pos.mpr hx_lt)
       have hy_le : -x ≤ Real.pi / 2 := le_trans (neg_le_abs x) hx
-      have hmain : chap9Phi (-x) = chapter9Entry16LogTerm (-x) +
+      have hmain : arcsinIntegralSeries (Real.sin (-x)) = chapter9Entry16LogTerm (-x) +
           (1 / 2 : ℝ) * ∑' j : ℕ, chapter9SineFourierTwoTerm (-x) j :=
         chap9_main_nonneg hy_nonneg hy_le
-      have hPhi : chap9Phi (-x) =
+      have hPhi : arcsinIntegralSeries (Real.sin (-x)) =
           ∑' k : ℕ, Entry16Tanseries.chapter9CentralSineTerm (-x) k :=
         chap9Phi_eq_central_tsum (-x)
       have hC_odd : ∀ k : ℕ, Entry16Tanseries.chapter9CentralSineTerm (-x) k =

@@ -19,3 +19,4 @@ The standard symplectic form, open capacity ball and smooth topological embeddin
 
 - S. Artstein-Avidan, R. Karasev and Y. Ostrover, "From symplectic measurements to the Mahler conjecture", *Duke Math. J.* 163 (2014), 2003–2022, <https://doi.org/10.1215/00127094-2794999>. Locators and quotations are those of arXiv:1303.4197v2, <https://arxiv.org/abs/1303.4197>.
 - OpenAI, "Symplectic Balls in Symmetric Polar Products", manuscript dated September 22, 2026, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Symplectic-Balls-in-Symmetric-Polar-Products-September-22-2026/paper.pdf> (unrefereed).
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

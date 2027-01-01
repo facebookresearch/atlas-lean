@@ -13,3 +13,8 @@ Segment trees, Fenwick trees, sparse tables, interval trees, range trees, k-d tr
 - [Sparse table](sparse-table/README.md)
 - [Advanced data structures](advanced-data-structures/README.md)
 - [Redundancy of Static and Dynamic Rank/Select](succinct-rank-select-redundancy/README.md)
+- [Chazelle: pointer-machine lower bound for orthogonal range reporting](chazelle-range-reporting-lower-bound.md)
+- [Chazelle: a functional approach to orthogonal range searching](chazelle-functional-range-searching.md)
+- [Bentley–Saxe: the logarithmic method for decomposable searching problems](bentley-saxe-logarithmic-method.md)
+- [Fischer–Heun: range minimum queries in $2n + o(n)$ bits](fischer-heun-succinct-rmq.md)
+- [Munro–Raman: succinct balanced parentheses and static trees](munro-raman-balanced-parentheses.md)

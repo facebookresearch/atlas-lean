@@ -886,8 +886,6 @@ private theorem span_append (xs : List β) (s m n : Nat) :
     span xs s m ++ span xs (s + m) n = span xs s (m+n) := by
   simp [span, List.take_add, List.drop_drop, Nat.add_comm s m]
 
-private theorem span_zero (xs : List β) (s : Nat) : span xs s 0 = [] := by simp [span]
-
 private theorem span_all (xs : List β) : span xs 0 xs.length = xs := by simp [span]
 
 private theorem span_eq_filter (xs : List β) (p : β → Bool) (a b s n : Nat)

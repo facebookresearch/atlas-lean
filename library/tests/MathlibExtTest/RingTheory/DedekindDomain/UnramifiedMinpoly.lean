@@ -38,29 +38,29 @@ variable {R K L S : Type*}
   [Algebra.IsSeparable K L]
 
 -- Exact R2520–2524 contract, without Galois or ring-generation assumptions.
-theorem ringElementSource (P : Ideal S) [P.IsPrime] (hP : P ≠ ⊥)
+theorem ringElementSource (P : Ideal S) [P.IsPrime]
     (x : S) (hx : Algebra.adjoin K {algebraMap S L x} = ⊤)
     (hs : ((minpoly R x).map (Ideal.Quotient.mk (P.under R))).Separable) :
     Algebra.IsUnramifiedAt R P :=
-  Algebra.isUnramifiedAt_of_separable_minpoly K L P hP x hx hs
+  Algebra.isUnramifiedAt_of_separable_minpoly K L P x hx hs
 
 -- Exact R2572–2580 integral field-element contract.
-theorem fieldElementSource (P : Ideal S) [P.IsPrime] (hP : P ≠ ⊥)
+theorem fieldElementSource (P : Ideal S) [P.IsPrime]
     (x : L) (hi : IsIntegral R x) (hx : Algebra.adjoin K {x} = ⊤)
     (hs : ((minpoly R x).map (Ideal.Quotient.mk (P.under R))).Separable) :
     Algebra.IsUnramifiedAt R P :=
-  Algebra.isUnramifiedAt_of_separable_minpoly_of_isIntegral K L P hP x hi hx hs
+  Algebra.isUnramifiedAt_of_separable_minpoly_of_isIntegral K L P x hi hx hs
 
 -- R3074–3079's polynomial-identification interface, with a ramification-index
 -- consequence. This does not assert or implement any Kummer result.
-theorem polynomialGeneratorClient (P : Ideal S) [P.IsPrime] (hP : P ≠ ⊥)
+theorem polynomialGeneratorClient (P : Ideal S) [P.IsPrime]
     (x : L) (hi : IsIntegral R x) (hx : Algebra.adjoin K {x} = ⊤)
     (f : R[X]) (hf : minpoly R x = f)
     (hs : (f.map (Ideal.Quotient.mk (P.under R))).Separable) :
     Ideal.ramificationIdx P R = 1 := by
   have : Module.Finite R S := IsIntegralClosure.finite R K L S
   have : Algebra.IsUnramifiedAt R P :=
-    Algebra.isUnramifiedAt_of_separable_minpoly_of_isIntegral K L P hP x hi hx
+    Algebra.isUnramifiedAt_of_separable_minpoly_of_isIntegral K L P x hi hx
       (hf.symm ▸ hs)
   exact Ideal.ramificationIdx_eq_one_of_isUnramifiedAt
 
@@ -208,12 +208,12 @@ theorem derivative_residue_five :
 
 -- A full importing application where the SAME x is only a field generator.
 theorem unramified_five : Algebra.IsUnramifiedAt ℤ primeFive :=
-  Algebra.isUnramifiedAt_of_separable_minpoly ℚ L primeFive primeFive_ne_bot
+  Algebra.isUnramifiedAt_of_separable_minpoly ℚ L primeFive
     ⟨0, 2⟩ (field_generation 2 (by decide)) separable_at_five
 
 theorem unramified_five_field_element : Algebra.IsUnramifiedAt ℤ primeFive := by
   apply Algebra.isUnramifiedAt_of_separable_minpoly_of_isIntegral ℚ L
-    primeFive primeFive_ne_bot (algebraMap G L (⟨0, 2⟩ : G))
+    primeFive (algebraMap G L (⟨0, 2⟩ : G))
     ((IsIntegral.of_finite ℤ (⟨0, 2⟩ : G)).algebraMap)
     (field_generation 2 (by decide))
   simpa only [minpoly.algebraMap_eq (IsFractionRing.injective G L)]

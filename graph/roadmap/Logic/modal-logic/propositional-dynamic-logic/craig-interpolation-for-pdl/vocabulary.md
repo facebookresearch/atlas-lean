@@ -1,11 +1,12 @@
 # Vocabulary of PDL formulas and programs
 
+Let $A$ and $B$ be arbitrary sets of atoms and atomic programs, respectively, with their symbols distinguished by the two inclusions into the disjoint union $A \sqcup B$.
+
 The *vocabulary* $\operatorname{voc}(\xi)$ of a [PDL formula](../propositional-dynamic-logic-pdl/formula.md) or [PDL program](../propositional-dynamic-logic-pdl/program.md) $\xi$ is the set of the atoms and the atomic programs that occur in $\xi$, at any depth, inside tests included; the constant $\bot$ is in no vocabulary. The vocabulary of a finite set $\Gamma$ of PDL formulas is the union $\operatorname{voc}(\Gamma) = \bigcup_{\varphi \in \Gamma} \operatorname{voc}(\varphi)$, which is empty when $\Gamma$ is empty.
 
-## Depends on
+## Remarks
 
-- [PDL formulas](../propositional-dynamic-logic-pdl/formula.md)
-- [PDL programs](../propositional-dynamic-logic-pdl/program.md)
+The source's claims beyond the statement above. The source fixes a countably infinite set of proposition letters and a countably infinite set of atomic programs, and builds formulas from $\bot$, atoms, $\neg$, $\wedge$ and $[\alpha]$, with the other connectives defined (Section 2.1 and Definition 2.1, p. 23:6).
 
 ## Sources
 

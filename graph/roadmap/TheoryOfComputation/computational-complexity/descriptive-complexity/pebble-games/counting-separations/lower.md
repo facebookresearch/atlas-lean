@@ -19,13 +19,15 @@ has no winning strategy from the empty position in the weak bijective $k$-pebble
 
 - [Counting logic and bijective play](../logical-characterizations/bijective-play.md)
 - [The two parity companions of a multigraph](../cfi-companions.md)
-- The strategies on the companions of the complete graph and the elimination of vertex colors.
+- [Consistent flips in the bijective game on complete graph companions](consistent-flips-in-the-bijective-game.md)
+- [Transferring pebbles to a star in the weak bijective game](transferring-pebbles-to-an-incident-star.md)
+- [Encoding vertex colors with leaves in two bijective games](encoding-vertex-colors-with-leaves.md)
 
 ## Expansion
 
-For the companions of the complete graph on $k$ vertices, separate player II's strategy with
-$k-1$ pairs in the bijective game from player I's strategy in the weak game with $k$ pairs.
-Account for the passage from colored to ordinary graphs.
+Check the two strategies and the passage to uncolored graphs against Theorem 5.17(1)
+and footnote 6. In applying the counting characterization, use ordinary play on the
+uncolored graphs with $k-1$ labels, not the intermediate weak game.
 
 ## Sources
 

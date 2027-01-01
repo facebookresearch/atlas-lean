@@ -418,15 +418,6 @@ private lemma monomial_eval_identity (m : ℕ) (x h : ℝ) :
     hbern]
   ring
 
-private lemma monomial_poly_identity (m : ℕ) (h : ℝ) :
-    Polynomial.taylor h
-        (chapter5DerivativeExpansion chapter5Entry1MinusCoeff h ((Polynomial.X : ℝ[X]) ^ m))
-        - chapter5DerivativeExpansion chapter5Entry1MinusCoeff h ((Polynomial.X : ℝ[X]) ^ m)
-      = Polynomial.C h * ((Polynomial.X : ℝ[X]) ^ m).derivative := by
-  apply Polynomial.funext
-  intro x
-  exact monomial_eval_identity m x h
-
 private lemma general_eval_identity (phi : ℝ[X]) (x h : ℝ) :
     Polynomial.eval x (Polynomial.taylor h
         (chapter5DerivativeExpansion chapter5Entry1MinusCoeff h phi)

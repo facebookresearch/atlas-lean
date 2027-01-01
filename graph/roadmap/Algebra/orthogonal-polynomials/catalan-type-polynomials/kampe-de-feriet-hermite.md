@@ -1,7 +1,7 @@
 # Kampé de Fériet polynomials
 
-For natural numbers $m, n$ and elements $x, y$ of a
-commutative $\mathbb{R}$-algebra, the Kampé de Fériet (two-variable Hermite) polynomial is
+For natural numbers $m, n$ and elements $x, y$ of an
+$\mathbb{R}$-algebra, the Kampé de Fériet (two-variable Hermite) polynomial is
 
 $$H^m_n(x, y) = \sum_{r=0}^{q} \frac{n!}{r!\,(n - m r)!}\, y^r x^{n - m r},$$
 

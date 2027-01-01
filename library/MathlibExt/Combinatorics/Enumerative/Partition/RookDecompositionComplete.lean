@@ -54,59 +54,14 @@ public theorem maxRookPartitionCount_three_recurrence (n : ℕ) (hn : 14 < n) :
       2 * maxRookPartitionCount 3 (n - 1) - maxRookPartitionCount 3 (n - 2) +
         maxRookPartitionCount 3 (n - 3) - 2 * maxRookPartitionCount 3 (n - 4) +
         maxRookPartitionCount 3 (n - 5) := by
-  have hval (k : ℕ) (hk : 9 < k) :
-      (maxRookPartitionCount 3 k : ℤ) =
-        6 * ((k / 3 : ℕ) : ℤ) ^ 2 +
-          ![-15, -11, -7] ⟨k % 3, Nat.mod_lt _ (by decide)⟩ * ((k / 3 : ℕ) : ℤ) +
-          ![7, 2, -1] ⟨k % 3, Nat.mod_lt _ (by decide)⟩ := by
-    have hdiv : 3 * (k / 3) + k % 3 = k := Nat.div_add_mod k 3
-    have h := maxRookPartitionCount_three_formula (k / 3) ⟨k % 3, Nat.mod_lt _ (by decide)⟩
-      (by dsimp only; omega)
-    simpa [hdiv] using h
-  rw [hval n (by omega), hval (n - 1) (by omega), hval (n - 2) (by omega),
-    hval (n - 3) (by omega), hval (n - 4) (by omega), hval (n - 5) (by omega)]
-  set m := n / 3 with hm_def
-  have hm : 5 ≤ m := by omega
-  have c1 : ((m - 1 : ℕ) : ℤ) = (m : ℤ) - 1 := by omega
-  have c2 : ((m - 2 : ℕ) : ℤ) = (m : ℤ) - 2 := by omega
-  have hmod : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
-  rcases hmod with hr | hr | hr
-  · have d1 : (n - 1) / 3 = m - 1 := by omega
-    have d2 : (n - 2) / 3 = m - 1 := by omega
-    have d3 : (n - 3) / 3 = m - 1 := by omega
-    have d4 : (n - 4) / 3 = m - 2 := by omega
-    have d5 : (n - 5) / 3 = m - 2 := by omega
-    have r1 : (n - 1) % 3 = 2 := by omega
-    have r2 : (n - 2) % 3 = 1 := by omega
-    have r3 : (n - 3) % 3 = 0 := by omega
-    have r4 : (n - 4) % 3 = 2 := by omega
-    have r5 : (n - 5) % 3 = 1 := by omega
-    simp only [d1, d2, d3, d4, d5, hr, r1, r2, r3, r4, r5]
-    norm_num [c1, c2]; ring
-  · have d1 : (n - 1) / 3 = m := by omega
-    have d2 : (n - 2) / 3 = m - 1 := by omega
-    have d3 : (n - 3) / 3 = m - 1 := by omega
-    have d4 : (n - 4) / 3 = m - 1 := by omega
-    have d5 : (n - 5) / 3 = m - 2 := by omega
-    have r1 : (n - 1) % 3 = 0 := by omega
-    have r2 : (n - 2) % 3 = 2 := by omega
-    have r3 : (n - 3) % 3 = 1 := by omega
-    have r4 : (n - 4) % 3 = 0 := by omega
-    have r5 : (n - 5) % 3 = 2 := by omega
-    simp only [d1, d2, d3, d4, d5, hr, r1, r2, r3, r4, r5]
-    norm_num [c1, c2]; ring
-  · have d1 : (n - 1) / 3 = m := by omega
-    have d2 : (n - 2) / 3 = m := by omega
-    have d3 : (n - 3) / 3 = m - 1 := by omega
-    have d4 : (n - 4) / 3 = m - 1 := by omega
-    have d5 : (n - 5) / 3 = m - 1 := by omega
-    have r1 : (n - 1) % 3 = 1 := by omega
-    have r2 : (n - 2) % 3 = 0 := by omega
-    have r3 : (n - 3) % 3 = 2 := by omega
-    have r4 : (n - 4) % 3 = 1 := by omega
-    have r5 : (n - 5) % 3 = 0 := by omega
-    simp only [d1, d2, d3, d4, d5, hr, r1, r2, r3, r4, r5]
-    norm_num [c1]; ring
+  -- The three-step difference is affine, so its second difference vanishes.
+  have h₀ := maxRookPartitionCount_three_add_three (n - 3) (by omega)
+  have h₁ := maxRookPartitionCount_three_add_three (n - 4) (by omega)
+  have h₂ := maxRookPartitionCount_three_add_three (n - 5) (by omega)
+  rw [Nat.sub_add_cancel (by omega)] at h₀
+  rw [show n - 4 + 3 = n - 1 by omega] at h₁
+  rw [show n - 5 + 3 = n - 2 by omega] at h₂
+  omega
 
 namespace RookGenFunEngine
 
@@ -137,21 +92,13 @@ private def ArmSeq (s : ℕ) :=
 
 private def armWeight {s : ℕ} (e : ArmSeq s) : ℕ := ∑ r : Fin s, e.1 r
 
-private theorem finiteFibers_armWeight (s : ℕ) : FiniteFibers (armWeight (s := s)) := by
+private theorem finiteFibers_sum (s : ℕ) : FiniteFibers (fun f : Fin s → ℕ ↦ ∑ r, f r) := by
   intro n
-  refine Finite.of_injective
-    (fun x : {e : ArmSeq s // armWeight e = n} ↦
-      fun r : Fin s ↦ (⟨x.1.1 r, by
-        have hle : x.1.1 r ≤ ∑ i : Fin s, x.1.1 i :=
-          Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ r)
-        have hx : ∑ i : Fin s, x.1.1 i = n := x.2
-        omega⟩ : Fin (n + 1))) ?_
-  intro a b h
-  apply Subtype.ext
-  apply Subtype.ext
-  funext r
-  have hr := congrArg (fun f : Fin s → Fin (n + 1) ↦ (f r).1) h
-  simpa using hr
+  simp_rw [← Finset.Nat.mem_antidiagonalTuple]
+  infer_instance
+
+private theorem finiteFibers_armWeight (s : ℕ) : FiniteFibers (armWeight (s := s)) :=
+  WeightEnumerator.finiteFibers_subtype (finiteFibers_sum s) _
 
 private noncomputable def armGen (s : ℕ) : ℤ⟦X⟧ := enumerator (armWeight (s := s))
 
@@ -170,21 +117,8 @@ private def BoundAt (m top : ℕ) :=
 private def boundWeight {m top : ℕ} (f : BoundAt m top) : ℕ := ∑ r : Fin m, f.1 r
 
 private theorem finiteFibers_boundWeight (m top : ℕ) :
-    FiniteFibers (boundWeight (m := m) (top := top)) := by
-  intro n
-  refine Finite.of_injective
-    (fun x : {f : BoundAt m top // boundWeight f = n} ↦
-      fun r : Fin m ↦ (⟨x.1.1 r, by
-        have hle : x.1.1 r ≤ ∑ i : Fin m, x.1.1 i :=
-          Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ r)
-        have hx : ∑ i : Fin m, x.1.1 i = n := x.2
-        omega⟩ : Fin (n + 1))) ?_
-  intro a b h
-  apply Subtype.ext
-  apply Subtype.ext
-  funext r
-  have hr := congrArg (fun f : Fin m → Fin (n + 1) ↦ (f r).1) h
-  simpa using hr
+    FiniteFibers (boundWeight (m := m) (top := top)) :=
+  WeightEnumerator.finiteFibers_subtype (finiteFibers_sum m) _
 
 private noncomputable def boundAtGen (m top : ℕ) : ℤ⟦X⟧ :=
   enumerator (boundWeight (m := m) (top := top))
@@ -532,79 +466,49 @@ private theorem armGen_one_cleared : (1 - X) * armGen 1 = 1 := by
 
 private theorem armGen_two_cleared :
     (1 - X) * (1 - X ^ 2) * armGen 2 = 1 + X - X ^ 2 := by
-  have h := armGen_recurrence 2
+  rw [mul_assoc, armGen_recurrence]
   simp only [Fin.sum_univ_two, Fin.val_zero, Fin.val_one, Nat.reduceSub, pow_zero, pow_one,
-    one_mul, armGen_zero, boundAtGen_one_one, boundAtGen_one_zero, mul_one] at h
-  calc
-    (1 - X) * (1 - X ^ 2) * armGen 2 = (1 - X) * ((1 - X ^ 2) * armGen 2) := by ring
-    _ = (1 - X) * (1 + X + X * armGen 1) := by rw [h]
-    _ = (1 - X) * (1 + X) + X * ((1 - X) * armGen 1) := by ring
-    _ = 1 + X - X ^ 2 := by rw [armGen_one_cleared]; ring
+    one_mul, armGen_zero, boundAtGen_one_one, boundAtGen_one_zero, mul_one]
+  linear_combination X * armGen_one_cleared
 
 private theorem armGen_three_cleared :
     (1 - X) * (1 - X ^ 2) * (1 - X ^ 3) * armGen 3 =
       1 + 2 * X - X ^ 3 - 2 * X ^ 4 + X ^ 6 := by
-  have h := armGen_recurrence 3
+  rw [mul_assoc, armGen_recurrence]
   simp only [Fin.sum_univ_three, Fin.val_zero, Fin.val_one, Fin.val_two, Nat.reduceSub,
-    pow_zero, pow_one, one_mul, armGen_zero, boundAtGen_two_one, boundAtGen_one_one,
-    boundAtGen_one_zero, mul_one] at h
-  calc
-    (1 - X) * (1 - X ^ 2) * (1 - X ^ 3) * armGen 3
-      = (1 - X) * (1 - X ^ 2) * ((1 - X ^ 3) * armGen 3) := by ring
-    _ = (1 - X) * (1 - X ^ 2) *
-          (1 + 2 * X + X ^ 2 + X ^ 3 + X * (armGen 1 * (1 + X)) + X ^ 2 * armGen 2) := by rw [h]
-    _ = (1 - X) * (1 - X ^ 2) * (1 + 2 * X + X ^ 2 + X ^ 3) +
-          X * (1 + X) * (1 - X ^ 2) * ((1 - X) * armGen 1) +
-          X ^ 2 * ((1 - X) * (1 - X ^ 2) * armGen 2) := by ring
-    _ = 1 + 2 * X - X ^ 3 - 2 * X ^ 4 + X ^ 6 := by
-        rw [armGen_one_cleared, armGen_two_cleared]; ring
+    pow_zero, pow_one, one_mul, armGen_zero, boundAtGen_one_zero, mul_one]
+  linear_combination (norm := (simp only [boundAtGen_two_one, boundAtGen_one_one]; ring))
+    X * boundAtGen 1 1 * (1 - X ^ 2) * armGen_one_cleared +
+    X ^ 2 * armGen_two_cleared
 
 private theorem armGen_four_cleared :
     (1 - X) * (1 - X ^ 2) * (1 - X ^ 3) * (1 - X ^ 4) * armGen 4 =
       1 + 3 * X + 2 * X ^ 2 - 3 * X ^ 4 - 5 * X ^ 5 - X ^ 6 + 3 * X ^ 8 + 2 * X ^ 9 - X ^ 12 := by
-  have h := armGen_recurrence 4
+  rw [mul_assoc, armGen_recurrence]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ,
     Nat.reduceAdd, Nat.reduceSub, pow_zero, pow_one, one_mul, add_zero, armGen_zero,
-    boundAtGen_three_one, boundAtGen_two_one, boundAtGen_one_one, boundAtGen_one_zero,
-    mul_one] at h
-  calc
-    (1 - X) * (1 - X ^ 2) * (1 - X ^ 3) * (1 - X ^ 4) * armGen 4
-      = (1 - X) * (1 - X ^ 2) * (1 - X ^ 3) * ((1 - X ^ 4) * armGen 4) := by ring
-    _ = (1 - X) * (1 - X ^ 2) * (1 - X ^ 3) *
-          (1 + 3 * X + 3 * X ^ 2 + 3 * X ^ 3 + 2 * X ^ 4 + X ^ 5 + X ^ 6) +
-        X * (1 + 2 * X + X ^ 2 + X ^ 3) * (1 - X ^ 2) * (1 - X ^ 3) * ((1 - X) * armGen 1) +
-        X ^ 2 * (1 + X) * (1 - X ^ 3) * ((1 - X) * (1 - X ^ 2) * armGen 2) +
-        X ^ 3 * ((1 - X) * (1 - X ^ 2) * (1 - X ^ 3) * armGen 3) := by rw [h]; ring
-    _ = 1 + 3 * X + 2 * X ^ 2 - 3 * X ^ 4 - 5 * X ^ 5 - X ^ 6 +
-          3 * X ^ 8 + 2 * X ^ 9 - X ^ 12 := by
-        rw [armGen_one_cleared, armGen_two_cleared, armGen_three_cleared]; ring
+    boundAtGen_one_zero, mul_one]
+  linear_combination (norm :=
+      (simp only [boundAtGen_three_one, boundAtGen_two_one, boundAtGen_one_one]; ring))
+    X * boundAtGen 2 1 * (1 - X ^ 2) * (1 - X ^ 3) * armGen_one_cleared +
+    X ^ 2 * boundAtGen 1 1 * (1 - X ^ 3) * armGen_two_cleared +
+    X ^ 3 * armGen_three_cleared
 
 private theorem armGen_five_cleared :
     (1 - X) * (1 - X ^ 2) * (1 - X ^ 3) * (1 - X ^ 4) * (1 - X ^ 5) * armGen 5 =
       1 + 4 * X + 5 * X ^ 2 + 3 * X ^ 3 - X ^ 4 - 8 * X ^ 5 - 9 * X ^ 6 - 8 * X ^ 7 -
         2 * X ^ 8 + 5 * X ^ 9 + 9 * X ^ 10 + 7 * X ^ 11 + 3 * X ^ 12 - X ^ 13 -
         4 * X ^ 14 - 2 * X ^ 15 - 2 * X ^ 16 + X ^ 20 := by
-  have h := armGen_recurrence 5
+  rw [mul_assoc, armGen_recurrence]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ,
     Nat.reduceAdd, Nat.reduceSub, pow_zero, pow_one, one_mul, add_zero, armGen_zero,
-    boundAtGen_four_one, boundAtGen_three_one, boundAtGen_two_one, boundAtGen_one_one,
-    boundAtGen_one_zero, mul_one] at h
-  calc
-    (1 - X) * (1 - X ^ 2) * (1 - X ^ 3) * (1 - X ^ 4) * (1 - X ^ 5) * armGen 5
-      = (1 - X) * (1 - X ^ 2) * (1 - X ^ 3) * (1 - X ^ 4) * ((1 - X ^ 5) * armGen 5) := by ring
-    _ = (1 - X) * (1 - X ^ 2) * (1 - X ^ 3) * (1 - X ^ 4) *
-          (1 + 4 * X + 6 * X ^ 2 + 7 * X ^ 3 + 7 * X ^ 4 + 5 * X ^ 5 + 5 * X ^ 6 +
-            3 * X ^ 7 + 2 * X ^ 8 + X ^ 9 + X ^ 10) +
-        X * (1 + 3 * X + 3 * X ^ 2 + 3 * X ^ 3 + 2 * X ^ 4 + X ^ 5 + X ^ 6) *
-          (1 - X ^ 2) * (1 - X ^ 3) * (1 - X ^ 4) * ((1 - X) * armGen 1) +
-        X ^ 2 * (1 + 2 * X + X ^ 2 + X ^ 3) * (1 - X ^ 3) * (1 - X ^ 4) *
-          ((1 - X) * (1 - X ^ 2) * armGen 2) +
-        X ^ 3 * (1 + X) * (1 - X ^ 4) * ((1 - X) * (1 - X ^ 2) * (1 - X ^ 3) * armGen 3) +
-        X ^ 4 * ((1 - X) * (1 - X ^ 2) * (1 - X ^ 3) * (1 - X ^ 4) * armGen 4) := by rw [h]; ring
-    _ = 1 + 4 * X + 5 * X ^ 2 + 3 * X ^ 3 - X ^ 4 - 8 * X ^ 5 - 9 * X ^ 6 - 8 * X ^ 7 -
-          2 * X ^ 8 + 5 * X ^ 9 + 9 * X ^ 10 + 7 * X ^ 11 + 3 * X ^ 12 - X ^ 13 -
-          4 * X ^ 14 - 2 * X ^ 15 - 2 * X ^ 16 + X ^ 20 := by
-        rw [armGen_one_cleared, armGen_two_cleared, armGen_three_cleared, armGen_four_cleared]; ring
+    boundAtGen_one_zero, mul_one]
+  linear_combination (norm := (simp only [boundAtGen_four_one, boundAtGen_three_one,
+      boundAtGen_two_one, boundAtGen_one_one]; ring))
+    X * boundAtGen 3 1 * (1 - X ^ 2) * (1 - X ^ 3) * (1 - X ^ 4) * armGen_one_cleared +
+    X ^ 2 * boundAtGen 2 1 * (1 - X ^ 3) * (1 - X ^ 4) * armGen_two_cleared +
+    X ^ 3 * boundAtGen 1 1 * (1 - X ^ 4) * armGen_three_cleared +
+    X ^ 4 * armGen_four_cleared
 
 /-! ### General bijection between rank-`k` diagrams and pairs of staircase-excess arms -/
 

@@ -25,7 +25,7 @@ example : Outcome (fun _ _ : Unit => 2) (fun _ => {()}) (fun _ => 1 / 2) (fun _ 
 -- A zero-weight market can leave everyone unmatched at a stable optimum.
 example : MaximumMatching (fun _ _ : Unit => 0) (fun _ => ∅) ∧
     MinimumCover (fun _ _ : Unit => 0) (fun _ => 0) (fun _ => 0) := by
-  apply (stable_iff (by simp) ?_).mp
+  apply (stable_iff ?_).mp
   · intro i j; norm_num
   · refine ⟨⟨fun i _ k _ _ => by simp, by simp⟩, by simp, by simp, ?_, by simp, by simp⟩
     simp

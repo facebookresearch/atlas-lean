@@ -9,6 +9,7 @@
 - [Additivity in the complex measure](complex-integral-add-measure.md)
 - [Complex homogeneity in the measure](complex-integral-smul-measure.md)
 - [Total-variation norm bound for a bounded complex integral](norm-complex-integral-le.md)
+- [The complex integral through the Jordan parts of the real and imaginary parts](complex-integral-through-jordan-parts.md)
 - [Complex integral of a scalar measurable indicator](complex-integral-indicator-const.md)
 - [Complex integral of a characteristic function](complex-integral-indicator.md)
 - [Finite sum formula for a measurable simple integrand](complex-integral-of-simple-func.md)

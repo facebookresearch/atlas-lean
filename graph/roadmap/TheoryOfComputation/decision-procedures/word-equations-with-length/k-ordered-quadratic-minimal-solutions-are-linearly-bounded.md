@@ -17,11 +17,11 @@ Thus for each fixed $k$ there is a constant $C_k$ such that $|h(\alpha)| \le C_k
 - [$k$-ordered quadratic word equations](k-ordered-quadratic-word-equations.md)
 - [Solution of a word equation](../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
-## Expansion
+## Proof depends on
 
-The source first removes variables that occur only once by replacing them with their values in the given minimal solution. Proposition 2 gives a quadratic equation of length less than $2n$, on the twice-occurring variables, with a minimal solution of the same length. Constants introduced by this replacement do not mix the disjoint variable sets of the $k$-ordered blocks.
-
-The discussion between Definition 18 and Proposition 19 then uses the lengths in a solution to divide the equation into linearly many quadratic equations over pairwise disjoint sets of at most $k$ variables. These are adjusted subequations determined by the alignments of the two solution words, not simply the equations $\alpha_i=\beta_i$. Proposition 16 bounds the chains in a minimal solution to a quadratic equation with $V$ twice-occurring variables by $2^{2^{O(V^4)}}$. Applying it with $V \le k$ to the separate equations and combining their solutions gives Proposition 19's bound. These chain and decomposition arguments are internal to the source and have no separate pages here.
+- [Reducing a quadratic word equation to one in which every variable occurs twice](k-ordered-minimal-solution-steps/quadratic-equations-with-every-variable-twice.md)
+- [Decomposing a k-ordered quadratic equation over disjoint variable sets](k-ordered-minimal-solution-steps/decomposition-over-disjoint-variable-sets.md)
+- [Chains in minimal solutions of quadratic equations are bounded](k-ordered-minimal-solution-steps/chain-bound-for-quadratic-equations.md)
 
 ## Sources
 

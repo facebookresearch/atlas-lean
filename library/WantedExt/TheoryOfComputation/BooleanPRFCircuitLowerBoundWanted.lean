@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Cslib.Computability.Circuit.Complexity
 public import Cslib.Computability.Circuit.Full
-public import WantedExt.ComputerScience.SeveralIndependentKeysWanted
+public import CSLibExt.Crypto.SymmetricKey.SeveralIndependentKeys.RAM
 
 /-!
 # Circuit size of Boolean pseudorandom functions

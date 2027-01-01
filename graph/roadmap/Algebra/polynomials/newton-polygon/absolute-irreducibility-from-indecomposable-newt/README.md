@@ -5,12 +5,22 @@ The Newton polygon of a product is the sum of the factors’ Newton polygons. If
 ## The polynomial criterion
 
 - [Integral Minkowski decompositions](integral-decomposition.md)
-- [An indecomposable Newton polygon certifies absolute irreducibility](irreducibility-certificate.md)
+- [Support under an injective coefficient map](support-under-injective-coefficient-maps.md)
+- [Newton polygons and monomial divisibility under field embeddings](newton-polygons-under-field-embeddings.md)
+- [Variable factors and one-point Newton polygons](variable-factors-and-point-polygons.md)
+- [An indecomposable Newton polygon certifies absolute irreducibility](planar-absolute-irreducibility.md)
+
+## Edge vectors of summands
+
+- [Splitting lattice edges by supporting lines](splitting-lattice-edges-by-supporting-lines.md)
+- [Realizing a closed list of lattice steps](realizing-a-closed-list-of-lattice-steps.md)
 
 ## Testing a lattice shape
 
 - [Primitive directions and the edge sequence of a lattice polygon](oriented-lattice-edges.md)
 - [Integral summands from closed selections of edge vectors](closed-edge-selections.md)
+- [Summands of a cone over a point or segment](summands-of-a-cone-over-a-point-or-segment.md)
+- [Integral scales of a lattice cone over a point or segment](integral-scales-of-a-lattice-cone.md)
 - [Gcd tests for lattice segments and triangles](segments-and-triangles.md)
 
 ## Related results

@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Formal solutions of the Maurer–Cartan equation in dGBV algebras
 
 Let `G` be a differential Batalin–Vilkovisky algebra (`MathlibExt.DGBVAlgebra`) over a commutative
-ring in which `2` and `3` are invertible. Assume the `dΔ`-condition
+semiring in which `2` and `3` are invertible. Assume the `dΔ`-condition
 `(ker d ∩ ker Δ) ∩ (im d + im Δ) ⊆ im (d ∘ Δ)`
 (the reverse inclusion always holds, `DGBVAlgebra.range_d_comp_delta_le`). Then every element
 `φ₁` of degree `2` with `dφ₁ = Δφ₁ = 0` is the first term of a sequence `φ₀ = 0, φ₁, φ₂, …` of
@@ -31,12 +31,12 @@ equation `dΦ + ½ [Φ, Φ] = 0`.
 
 The sequence is built one term at a time. At order `k`, the obstruction
 `Oₖ = ∑_{i + j = k} [φᵢ, φⱼ]` is `Δ`-exact, since `[φᵢ, φⱼ] = -Δ(φᵢ φⱼ)` for `Δ`-closed `φᵢ` of even
-degree, and `d`-closed (`DGBVAlgebra.d_obstruction`). For the latter, the lower order equations give
-`2 dOₖ = 2 T`, where `T` is the sum of the `[φₐ, [φ_b, φ_c]]` over `a + b + c = k`. The graded
-Jacobi identity and a reindexing of this triple sum give `3 • T = 0`, so `T = 0` because `3` is
-invertible; then `2 • dOₖ = 0`, and `dOₖ = 0` because `2` is invertible. By the `dΔ`-condition,
-`Oₖ = dΔz`, where `z` may be replaced by its component of degree `3`, and `φₖ = -½ Δz` solves the
-equation of order `k`.
+degree, and `d`-closed (`DGBVAlgebra.d_obstruction`). For the latter, odd antisymmetry and the lower
+order equations give `dOₖ = T`, where `T` is the sum of the `[φₐ, [φ_b, φ_c]]` over
+`a + b + c = k`. The graded Jacobi identity and a reindexing of this triple sum give `3 • T = 0`, so
+`T = 0` because multiplication by `3` is injective; this step needs no condition on `2`. By the
+`dΔ`-condition, `-Oₖ = dΔz`, where `z` may be replaced by its component of degree `3`, and
+`φₖ = ½ Δz` solves the equation of order `k`.
 
 This is the recursion for a single seed `φ₁` of degree `2`, not the whole of Huybrechts'
 Proposition 6.A.12 (which builds one solution `Φ ∈ 𝒜 ⊗ ℂ[H(𝒜)*]` over all of the cohomology);
@@ -65,7 +65,7 @@ namespace MathlibExt
 
 namespace DGBVAlgebra
 
-variable {R A : Type*} [CommRing R] [Ring A] [Algebra R A] {𝒜 : ℤ → Submodule R A}
+variable {R A : Type*} [CommSemiring R] [Ring A] [Algebra R A] {𝒜 : ℤ → Submodule R A}
   [GradedAlgebra 𝒜] (G : DGBVAlgebra 𝒜)
 
 /-! ### Brackets of elements of even degree -/
@@ -76,20 +76,24 @@ theorem bracket_comm_of_even {m n : ℤ} (hm : Even m) (hn : Even n) {x y : A} (
   rw [G.bracket_antisymm hx hy, Int.negOnePow_odd _ (hm.add_one.mul hn.add_one), Units.neg_smul,
     one_smul, neg_neg]
 
-/-- `[u, y] = -[y, u]` for `u` of odd degree and `y` homogeneous. -/
-theorem bracket_eq_neg_of_odd {p q : ℤ} (hp : Odd p) {u y : A}
-    (hu : u ∈ 𝒜 p) (hy : y ∈ 𝒜 q) : G.bracket u y = -G.bracket y u := by
-  rw [G.bracket_antisymm hu hy, Int.negOnePow_even _ (Int.even_mul.2 (Or.inl hp.add_one)),
-    one_smul]
+/-- `[u, y] = -[y, u]` for `u` of odd degree and any `y`, homogeneous or not. -/
+theorem bracket_eq_neg_of_odd {p : ℤ} (hp : Odd p) {u y : A}
+    (hu : u ∈ 𝒜 p) : G.bracket u y = -G.bracket y u := by
+  induction y using DirectSum.Decomposition.inductionOn 𝒜 with
+  | zero => simp
+  | homogeneous y =>
+    rw [G.bracket_antisymm hu y.2, Int.negOnePow_even _ (Int.even_mul.2 (Or.inl hp.add_one)),
+      one_smul]
+  | add a b ha hb => simp only [map_add, LinearMap.add_apply, ha, hb, neg_add]
 
-/-- The Jacobi identity for two elements of even degree and a homogeneous one:
+/-- The Jacobi identity for two elements of even degree and any third element:
 `[x, [y, z]] = -[z, [x, y]] - [y, [x, z]]`. -/
-theorem bracket_bracket_of_even {m n k : ℤ} (hm : Even m) (hn : Even n)
-    {x y z : A} (hx : x ∈ 𝒜 m) (hy : y ∈ 𝒜 n) (hz : z ∈ 𝒜 k) :
+theorem bracket_bracket_of_even {m n : ℤ} (hm : Even m) (hn : Even n)
+    {x y z : A} (hx : x ∈ 𝒜 m) (hy : y ∈ 𝒜 n) :
     G.bracket x (G.bracket y z) = -G.bracket z (G.bracket x y) - G.bracket y (G.bracket x z) := by
   rw [G.bracket_bracket hx hy, Int.negOnePow_odd _ (hm.add_one.mul hn.add_one), Units.neg_smul,
     one_smul, G.bracket_eq_neg_of_odd ((hm.add hn).sub_odd odd_one)
-      (G.bracket_mem hx hy) hz, sub_eq_add_neg]
+      (G.bracket_mem hx hy), sub_eq_add_neg]
 
 /-- For `x` of even degree, `d[x, y] = [dx, y] - [x, dy]`. -/
 theorem d_bracket_of_even {m : ℤ} (hm : Even m) {x : A} (hx : x ∈ 𝒜 m) (y : A) :
@@ -189,34 +193,40 @@ theorem delta_obstruction {φ : ℕ → A} (hφ : ∀ i, φ i ∈ 𝒜 2)
 
 /-- **The obstruction is `d`-closed.** Let `φ` be a sequence of elements of degree `2` with
 `φ₀ = 0`, solving the Maurer–Cartan equations `2 dφⱼ + ∑_{a + b = j} [φₐ, φ_b] = 0` of all orders
-`j < k`. If `2` and `3` are invertible, then `d (∑_{i + j = k} [φᵢ, φⱼ]) = 0`. (In the proof,
-invertibility of `3` turns `3 • T = 0`, for the triple sum `T` of the `[φₐ, [φ_b, φ_c]]`, into
-`T = 0`, and invertibility of `2` then cancels the factor `2` of `2 • dOₖ = 2 T`.) -/
-theorem d_obstruction [Invertible (2 : R)] [Invertible (3 : R)] {φ : ℕ → A}
+`j < k`. If multiplication by `3` is injective on `A`, then `d (∑_{i + j = k} [φᵢ, φⱼ]) = 0`. No
+condition on `2` is needed; the setting where `2` and `3` are invertible is a special case. (In the
+proof, odd antisymmetry and the lower order equations give `dOₖ = T`, for the triple sum `T` of the
+`[φₐ, [φ_b, φ_c]]`; the Jacobi identity gives `3 • T = 0`, hence `T = 0`.) -/
+theorem d_obstruction (h3r : IsSMulRegular A (3 : R)) {φ : ℕ → A}
     (hφ : ∀ i, φ i ∈ 𝒜 2) (h0 : φ 0 = 0) {k : ℕ}
     (hMC : ∀ j < k, (2 : R) • G.d (φ j) + G.obstruction φ j = 0) :
     G.d (G.obstruction φ k) = 0 := by
-  have hO0 : G.obstruction φ 0 = 0 := obstruction_eq_zero_of_le_one h0 zero_le_one
   set T := ∑ p ∈ antidiagonal k, G.bracket (φ p.1) (G.obstruction φ p.2) with hT
-  -- `2 dOₖ = 2 ∑ [φᵢ, Oⱼ]`, by the lower order equations
-  have h2d : (2 : R) • G.d (G.obstruction φ k) = T + T := by
-    have hterm : ∀ p ∈ antidiagonal k, (2 : R) • G.d (G.bracket (φ p.1) (φ p.2)) =
-        G.bracket (φ p.2) (G.obstruction φ p.1) + G.bracket (φ p.1) (G.obstruction φ p.2) := by
-      intro p hp
-      rw [mem_antidiagonal] at hp
-      rw [G.d_bracket_of_even even_two (hφ _), smul_sub]
-      by_cases h1 : p.1 = 0
-      · simp [h1, h0, hO0]
-      by_cases h2 : p.2 = 0
-      · simp [h2, h0, hO0]
-      have e1 : (2 : R) • G.d (φ p.1) = -G.obstruction φ p.1 :=
-        eq_neg_of_add_eq_zero_left (hMC _ (by omega))
-      have e2 : (2 : R) • G.d (φ p.2) = -G.obstruction φ p.2 :=
-        eq_neg_of_add_eq_zero_left (hMC _ (by omega))
-      rw [← LinearMap.smul_apply, ← map_smul, e1, ← map_smul, e2, map_neg, map_neg,
-        LinearMap.neg_apply, G.bracket_eq_neg_of_odd (by decide) (obstruction_mem hφ _) (hφ _),
-        neg_neg, sub_neg_eq_add]
-    rw [obstruction, map_sum, smul_sum, sum_congr rfl hterm, sum_add_distrib, hT,
+  -- `dOₖ = ∑ 2 • [dφᵢ, φⱼ]`, by odd antisymmetry and reindexing
+  have step1 : G.d (G.obstruction φ k) =
+      ∑ p ∈ antidiagonal k, (2 : R) • G.bracket (G.d (φ p.1)) (φ p.2) := by
+    have hterm : ∀ p ∈ antidiagonal k, G.d (G.bracket (φ p.1) (φ p.2)) =
+        G.bracket (G.d (φ p.1)) (φ p.2) + G.bracket (G.d (φ p.2)) (φ p.1) := by
+      intro p _
+      rw [G.d_bracket_of_even even_two (hφ _),
+        G.bracket_eq_neg_of_odd (by decide) (G.d_mem (hφ p.2)), sub_eq_add_neg]
+    rw [obstruction, map_sum, sum_congr rfl hterm, sum_add_distrib,
+      ← Nat.sum_antidiagonal_swap (f := fun p => G.bracket (G.d (φ p.2)) (φ p.1)),
+      ← sum_add_distrib]
+    exact sum_congr rfl fun p _ => (two_smul R _).symm
+  -- each `2 • [dφᵢ, φⱼ]` is `[φⱼ, Oᵢ]`, by the lower order equations
+  have step2 : ∀ p ∈ antidiagonal k, (2 : R) • G.bracket (G.d (φ p.1)) (φ p.2) =
+      G.bracket (φ p.2) (G.obstruction φ p.1) := by
+    intro p hp
+    rw [mem_antidiagonal] at hp
+    by_cases h2 : p.2 = 0
+    · simp [h2, h0]
+    have e1 : (2 : R) • G.d (φ p.1) = -G.obstruction φ p.1 :=
+      eq_neg_of_add_eq_zero_left (hMC _ (by omega))
+    rw [← LinearMap.smul_apply, ← map_smul, e1, map_neg, LinearMap.neg_apply,
+      G.bracket_eq_neg_of_odd (by decide) (obstruction_mem hφ _), neg_neg]
+  have hdT : G.d (G.obstruction φ k) = T := by
+    rw [step1, sum_congr rfl step2, hT,
       ← Nat.sum_antidiagonal_swap (f := fun p => G.bracket (φ p.1) (G.obstruction φ p.2))]
     rfl
   -- `T` is the sum of `[φₐ, [φ_b, φ_c]]` over `a + b + c = k`, which vanishes by Jacobi
@@ -227,16 +237,15 @@ theorem d_obstruction [Invertible (2 : R)] [Invertible (3 : R)] {φ : ℕ → A}
         tripleSum k (fun a b c => G.bracket (φ b) (G.bracket (φ a) (φ c))) := by
     simp only [tripleSum, ← sum_neg_distrib, ← sum_sub_distrib]
     exact sum_congr rfl fun p _ => sum_congr rfl fun q _ =>
-      G.bracket_bracket_of_even even_two even_two (hφ _) (hφ _) (hφ _)
+      G.bracket_bracket_of_even even_two even_two (hφ _) (hφ _)
   rw [tripleSum_cycle (F := fun a b c => G.bracket (φ a) (G.bracket (φ b) (φ c))),
     tripleSum_swap (F := fun a b c => G.bracket (φ a) (G.bracket (φ b) (φ c))), ← hTS,
     eq_sub_iff_add_eq, eq_neg_iff_add_eq_zero] at e
   have hT0 : T = 0 := by
     have h3 : (3 : R) • T = 0 := by
       rw [show (3 : R) = 1 + 1 + 1 by ring, add_smul, add_smul, one_smul, e]
-    rw [← one_smul R T, ← invOf_mul_self (3 : R), mul_smul, h3, smul_zero]
-  rw [hT0, add_zero] at h2d
-  rw [← one_smul R (G.d _), ← invOf_mul_self (2 : R), mul_smul, h2d, smul_zero]
+    exact h3r (h3.trans (smul_zero _).symm)
+  rw [hdT, hT0]
 
 /-! ### Order-by-order solutions -/
 
@@ -278,16 +287,30 @@ private theorem exists_extend [Invertible (2 : R)] [Invertible (3 : R)]
     ∃ x, IsPartialSolution G φ₁ (N + 1) (Function.update φ (N + 1) x) := by
   obtain ⟨h0, h1, hgr, hΔ, hMC⟩ := hφ
   set O := G.obstruction φ (N + 1) with hO
-  have hdO : G.d O = 0 := d_obstruction hgr h0 fun j hj => hMC j (by omega)
-  have hΔO : G.delta O = 0 := delta_obstruction hgr hΔ _
-  obtain ⟨z, hz⟩ := hdΔ ⟨⟨hdO, hΔO⟩, Submodule.mem_sup_right (obstruction_mem_range_delta hgr hΔ _)⟩
+  have hdO : G.d O = 0 :=
+    d_obstruction ((isUnit_of_invertible (3 : R)).isSMulRegular A) hgr h0
+      fun j hj => hMC j (by omega)
+  -- `-O = Δ(∑ φᵢ φⱼ)` has degree `3` and lies in the left side of the `dΔ`-condition
+  have hOP : -O = G.delta (∑ p ∈ antidiagonal (N + 1), φ p.1 * φ p.2) := by
+    rw [hO, obstruction_eq_delta hgr hΔ, map_neg, neg_neg]
+  have hO3 : -O ∈ 𝒜 3 := by
+    have h4 : ∑ p ∈ antidiagonal (N + 1), φ p.1 * φ p.2 ∈ 𝒜 (2 + 2) :=
+      Submodule.sum_mem _ fun _ _ => SetLike.mul_mem_graded (hgr _) (hgr _)
+    have := G.delta_mem h4
+    rwa [show (2 : ℤ) + 2 - 1 = 3 by norm_num, ← hOP] at this
+  have hmem : -O ∈ (LinearMap.ker G.d ⊓ LinearMap.ker G.delta) ⊓
+      (LinearMap.range G.d ⊔ LinearMap.range G.delta) :=
+    ⟨⟨show G.d (-O) = 0 by rw [map_neg, hdO, neg_zero],
+      show G.delta (-O) = 0 by rw [hOP, G.delta_delta]⟩,
+      Submodule.mem_sup_right ⟨_, hOP.symm⟩⟩
+  obtain ⟨z, hz⟩ := hdΔ hmem
   have hz'3 : (DirectSum.decompose 𝒜 z 3 : A) ∈ 𝒜 3 := SetLike.coe_mem _
   have hz' := map_decompose_eq (𝒜 := 𝒜) (G.d ∘ₗ G.delta) (fun {n x} hx => by
       have := G.d_mem (G.delta_mem hx); rwa [sub_add_cancel] at this)
-    (n := 3) (z := z) (by rw [hz]; exact obstruction_mem hgr _)
+    (n := 3) (z := z) (by rw [hz]; exact hO3)
   rw [hz] at hz'
   set z' : A := (DirectSum.decompose 𝒜 z 3 : A)
-  refine ⟨-(⅟(2 : R)) • G.delta z', ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨⅟(2 : R) • G.delta z', ?_, ?_, ?_, ?_, ?_⟩
   · rw [Function.update_of_ne (by omega), h0]
   · rw [Function.update_of_ne (by omega), h1]
   · intro i
@@ -303,7 +326,7 @@ private theorem exists_extend [Invertible (2 : R)] [Invertible (3 : R)]
       exact hΔ i
   · intro k hk
     rcases eq_or_ne k (N + 1) with rfl | hk'
-    · have hOeq : G.obstruction (Function.update φ (N + 1) (-(⅟(2 : R)) • G.delta z')) (N + 1) =
+    · have hOeq : G.obstruction (Function.update φ (N + 1) (⅟(2 : R) • G.delta z')) (N + 1) =
           O := by
         refine sum_congr rfl fun p hp => ?_
         rw [mem_antidiagonal] at hp
@@ -314,16 +337,16 @@ private theorem exists_extend [Invertible (2 : R)] [Invertible (3 : R)]
         · rw [hp2, Function.update_of_ne (by omega : (0 : ℕ) ≠ N + 1), h0]
           simp
         rw [Function.update_of_ne (by omega), Function.update_of_ne (by omega)]
-      rw [hOeq, Function.update_self, map_smul, smul_smul, mul_neg, mul_invOf_self, neg_smul,
-        one_smul, ← hz']
-      simp
-    · have hagree : ∀ i ≤ k, Function.update φ (N + 1) (-(⅟(2 : R)) • G.delta z') i = φ i :=
+      have hdz : G.d (G.delta z') = -O := hz'
+      rw [hOeq, Function.update_self, map_smul, smul_smul, mul_invOf_self, one_smul, hdz,
+        neg_add_cancel]
+    · have hagree : ∀ i ≤ k, Function.update φ (N + 1) (⅟(2 : R) • G.delta z') i = φ i :=
         fun i hi => Function.update_of_ne (by omega) _ _
       rw [obstruction_congr hagree, hagree k le_rfl]
       exact hMC k (by omega)
 
 /-- **Order-by-order solutions of the Maurer–Cartan equation.** Let `G` be a dGBV algebra over a
-commutative ring in which `2` and `3` are invertible, which satisfies the `dΔ`-condition
+commutative semiring in which `2` and `3` are invertible, which satisfies the `dΔ`-condition
 `(ker d ∩ ker Δ) ∩ (im d + im Δ) ⊆ im (d ∘ Δ)`. Let
 `φ₁` be of degree `2` with `dφ₁ = 0` and `Δφ₁ = 0`. Then there is a sequence `φ` with `φ₀ = 0`,
 first term `φ₁`, all terms `Δ`-closed of degree `2`, solving the Maurer–Cartan equation

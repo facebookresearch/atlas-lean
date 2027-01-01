@@ -20,7 +20,7 @@ But for every monomial order the initial ideal of $I$ meets $O$. Thus these five
 
 - [Border relations for the five-point ideal](five-point-border-prebasis.md)
 - [A monomial basis for the five-point quotient](five-point-quotient-basis.md)
-- [The quotient monomial basis determines the border relations](unique-and-generating.md)
+- [A fixed quotient basis determines a unique border basis](unique-border-basis.md)
 - [Initial ideal for a monomial order](../../initial-ideals-of-determinantal-ideals/initial-ideal.md)
 
 ## Related results

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/simulations-lower-bounds-and-refutation-certificates/resolution-switching-and-proof-length/switching-lemma-normal-form.md"}], "id": "af_28cae7658fd5887911199281", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.ResK.switching_lemma_normal_form"}}]}

@@ -101,13 +101,12 @@ T. H. Hildebrandt, "Definitions of Stieltjes integrals of the Riemann type", *Am
 45 (1938), 265–278. Regulated functions are uniform limits of step functions: J. Dieudonné,
 *Foundations of Modern Analysis* (1960), §7.6. Reused: from `StieltjesRSIntegral.lean`, `rsSum`,
 `HasRSIntegral`, `RSIntegrable`, `rsSum_eq_sum_range`, `Partition.pointN`, `TaggedPartition.tagN`,
-`Partition.ofFinset`, `Partition.common`, `Partition.leftTag`, `HasRSIntegral.unique`,
-`HasRSIntegral.sub_right` and `rsIntegrable_of_cauchy`; Mathlib's `variationOnFromTo` (monotone
-decomposition and its one-sided continuity) and `IsCompact.elim_nhds_subcover`; Atlas's
-`Partition`, `TaggedPartition` and `IsRefinement`. Proved here: everything else. The private
-refinement estimate `abs_rsSum_sub_le_sum_of_isRefinement` generalizes
-`abs_rsSum_sub_le_of_isRefinement` to per-subinterval bounds `ωₖ`, which the windowed bound in the
-existence proof needs; its index bookkeeping restates private helpers of `StieltjesRSIntegral.lean`.
+`Partition.ofFinset`, `Partition.common`, `Partition.leftTag`, `Partition.sum_range_sub_pointN`,
+`HasRSIntegral.unique`, `HasRSIntegral.sub_right`, `rsIntegrable_of_cauchy` and the estimate
+`abs_rsSum_sub_le_sum_of_isRefinement` with the per-subinterval bounds `ωₖ` needed in the existence
+proof; Mathlib's `variationOnFromTo` (monotone decomposition and its one-sided continuity) and
+`IsCompact.elim_nhds_subcover`; Atlas's `Partition`, `TaggedPartition` and `IsRefinement`.
+Proved here: everything else.
 -/
 
 @[expose] public section
@@ -360,93 +359,6 @@ private theorem sum_range_two_mul (F : ℕ → ℝ) (n : ℕ) :
     rw [show 2 * (n + 1) = 2 * n + 1 + 1 by ring, sum_range_succ, sum_range_succ, ih,
       sum_range_succ]
     ring
-
-/-! ### Refinement estimate against a monotone integrator -/
-
-section Refinement
-
-variable {a b : ℝ}
-
-/-- The positions of the points of `P` among the points of a refinement `Q`. -/
-private theorem exists_index_of_isRefinement {P Q : Partition a b} (href : Q.IsRefinement P) :
-    ∃ ψ : ℕ → ℕ, Monotone ψ ∧ ψ 0 = 0 ∧ ψ P.n = Q.n ∧ ∀ k, Q.pointN (ψ k) = P.pointN k := by
-  have hex : ∀ k : ℕ, ∃ j : ℕ, j ≤ Q.n ∧ Q.pointN j = P.pointN k := by
-    intro k
-    rcases le_or_gt k P.n with hk | hk
-    · obtain ⟨j, hj⟩ := href ⟨⟨k, Nat.lt_succ_of_le hk⟩, rfl⟩
-      refine ⟨j, Nat.le_of_lt_succ j.isLt, ?_⟩
-      rw [Q.pointN_fin, hj, ← P.pointN_fin]
-    · exact ⟨Q.n, le_rfl, by rw [Q.pointN_of_le le_rfl, P.pointN_of_le hk.le]⟩
-  choose ψ hψle hψ using hex
-  refine ⟨ψ, fun k k' hkk' => Q.le_of_pointN_le (hψle k) (hψle k') ?_, ?_, ?_, hψ⟩
-  · rw [hψ, hψ]; exact P.monotone_pointN hkk'
-  · exact Nat.le_zero.mp (Q.le_of_pointN_le (hψle 0) (Nat.zero_le _)
-      (by rw [hψ, P.pointN_zero, Q.pointN_zero]))
-  · refine le_antisymm (hψle _) (Q.le_of_pointN_le le_rfl (hψle _) ?_)
-    rw [hψ, P.pointN_of_le le_rfl, Q.pointN_of_le le_rfl]
-
-private theorem sum_range_eq_sum_sum_Ico (G : ℕ → ℝ) {ψ : ℕ → ℕ} (hψ : Monotone ψ)
-    (h0 : ψ 0 = 0) (m : ℕ) :
-    ∑ j ∈ range (ψ m), G j = ∑ k ∈ range m, ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), G j := by
-  induction m with
-  | zero => simp [h0]
-  | succ m ih => rw [sum_range_succ, ← ih, sum_range_add_sum_Ico _ (hψ (Nat.le_succ m))]
-
-private theorem sum_Ico_sub_eq (g : ℕ → ℝ) {m n : ℕ} (hmn : m ≤ n) :
-    ∑ j ∈ Ico m n, (g (j + 1) - g j) = g n - g m := by
-  rw [sum_Ico_eq_sub _ hmn, sum_range_sub, sum_range_sub]; ring
-
-/-- **Refinement estimate.** Let `V` be monotone on `[a, b]` and let `R` refine the tagged partition
-`T`. If `|g (ξₖ) - g x| ≤ ωₖ` whenever `x` lies in the `k`-th subinterval of `T` (with tag `ξₖ`),
-then the Riemann–Stieltjes sums over `T` and `R` differ by at most `∑ₖ ωₖ (V(xₖ₊₁) - V(xₖ))`. -/
-private theorem abs_rsSum_sub_le_sum_of_isRefinement {g V : ℝ → ℝ} (hV : MonotoneOn V (Icc a b))
-    (T R : TaggedPartition a b) (href : R.toPartition.IsRefinement T.toPartition) (ω : ℕ → ℝ)
-    (hω : ∀ k < T.n, ∀ x ∈ Icc (T.pointN k) (T.pointN (k + 1)), |g (T.tagN k) - g x| ≤ ω k) :
-    |rsSum g V T - rsSum g V R| ≤
-      ∑ k ∈ range T.n, ω k * (V (T.pointN (k + 1)) - V (T.pointN k)) := by
-  obtain ⟨ψ, hψ, hψ0, hψn, hψpt⟩ := exists_index_of_isRefinement href
-  set Δ : ℕ → ℝ := fun j => V (R.pointN (j + 1)) - V (R.pointN j)
-  have hΔ : ∀ j, 0 ≤ Δ j := fun j =>
-    sub_nonneg.mpr (hV (R.toPartition.pointN_mem_Icc _) (R.toPartition.pointN_mem_Icc _)
-      (R.monotone_pointN (Nat.le_succ j)))
-  have hblock : ∀ k, V (T.pointN (k + 1)) - V (T.pointN k) =
-      ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), Δ j := by
-    intro k
-    rw [sum_Ico_sub_eq (fun j => V (R.pointN j)) (hψ (Nat.le_succ k)), hψpt, hψpt]
-  have hR : rsSum g V R =
-      ∑ k ∈ range T.n, ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), g (R.tagN j) * Δ j := by
-    rw [rsSum_eq_sum_range, ← hψn, sum_range_eq_sum_sum_Ico _ hψ hψ0]
-  have hT : rsSum g V T =
-      ∑ k ∈ range T.n, ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), g (T.tagN k) * Δ j := by
-    rw [rsSum_eq_sum_range]
-    refine sum_congr rfl fun k _ => ?_
-    rw [hblock, mul_sum]
-  have htag : ∀ k ∈ range T.n, ∀ j ∈ Finset.Ico (ψ k) (ψ (k + 1)),
-      R.tagN j ∈ Icc (T.pointN k) (T.pointN (k + 1)) := by
-    intro k hk j hj
-    rw [Finset.mem_range] at hk
-    rw [Finset.mem_Ico] at hj
-    have hjn : j < R.n := by
-      have := hψ (show k + 1 ≤ T.n by omega); rw [hψn] at this; omega
-    obtain ⟨h1, h2⟩ := R.tagN_mem hjn
-    rw [← hψpt, ← hψpt]
-    exact ⟨(R.monotone_pointN hj.1).trans h1, h2.trans (R.monotone_pointN hj.2)⟩
-  rw [hT, hR, ← sum_sub_distrib]
-  calc |∑ k ∈ range T.n, (∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), g (T.tagN k) * Δ j -
-          ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), g (R.tagN j) * Δ j)|
-      ≤ ∑ k ∈ range T.n, |∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), g (T.tagN k) * Δ j -
-          ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), g (R.tagN j) * Δ j| := abs_sum_le_sum_abs _ _
-    _ ≤ ∑ k ∈ range T.n, ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), ω k * Δ j := by
-        refine sum_le_sum fun k hk => ?_
-        rw [← sum_sub_distrib]
-        refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun j hj => ?_)
-        rw [← sub_mul, abs_mul, abs_of_nonneg (hΔ j)]
-        exact mul_le_mul_of_nonneg_right (hω k (Finset.mem_range.mp hk) _ (htag k hk j hj)) (hΔ j)
-    _ = ∑ k ∈ range T.n, ω k * (V (T.pointN (k + 1)) - V (T.pointN k)) := by
-        refine sum_congr rfl fun k _ => ?_
-        rw [← mul_sum, ← hblock]
-
-end Refinement
 
 /-! ### Regulated functions -/
 
@@ -744,9 +656,8 @@ theorem HasRSIntegral.integration_by_parts {f h : ℝ → ℝ} {I : ℝ} (hI : H
   have hparts : rsSum h f T = f b * h b - f a * h a - rsSum f h T' := by
     rw [hT'sum, sum_range_two_mul, rsSum_eq_sum_range]
     have htel : ∑ k ∈ range n, (f (t (k + 1)) * h (t (k + 1)) - f (t k) * h (t k)) =
-        f b * h b - f a * h a := by
-      rw [sum_range_sub (fun k => f (t k) * h (t k)), ht, Partition.pointN_of_le _ le_rfl,
-        Partition.pointN_zero]
+        f b * h b - f a * h a :=
+      T.toPartition.sum_range_sub_pointN (fun x => f x * h x)
     rw [← htel, eq_sub_iff_add_eq, ← sum_add_distrib]
     refine sum_congr rfl fun k _ => ?_
     rw [hτe, hτo, hso, hse, hss]
@@ -1000,14 +911,12 @@ theorem rsIntegrable_of_regulated_of_monotoneOn_oneSided {g V : ℝ → ℝ} (ha
         rw [hW_eq w _ h1 ((T.monotone_pointN (Nat.le_succ k)).trans h2),
           hW_eq w _ (h1.trans (T.monotone_pointN (Nat.le_succ k))) h2] at hsingle
         nlinarith [hΔ k, hε₁pos]
-    have htelV : ∑ k ∈ range T.n, (V (t (k + 1)) - V (t k)) = V b - V a := by
-      rw [sum_range_sub (fun k => V (t k)), ht, Partition.pointN_of_le _ le_rfl,
-        Partition.pointN_zero]
+    have htelV : ∑ k ∈ range T.n, (V (t (k + 1)) - V (t k)) = V b - V a :=
+      T.toPartition.sum_range_sub_pointN V
     have htelW : ∀ w ∈ Win, ∑ k ∈ range T.n, (W w (t (k + 1)) - W w (t k)) =
         V w.2 - V w.1 := by
       intro w hw
-      rw [sum_range_sub (fun k => W w (t k)), ht, Partition.pointN_of_le _ le_rfl,
-        Partition.pointN_zero, hW_b w hw, hW_a w hw]
+      rw [ht, T.toPartition.sum_range_sub_pointN, hW_b w hw, hW_a w hw]
     have hsumWin : ∑ w ∈ Win, (V w.2 - V w.1) ≤ 2 * S.card * η := by
       calc ∑ w ∈ Win, (V w.2 - V w.1) ≤ ∑ _w ∈ Win, η := sum_le_sum hWin_V
         _ = Win.card * η := by rw [sum_const, nsmul_eq_mul]

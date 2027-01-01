@@ -14,7 +14,10 @@ so the heterozygosity has drift $-X(1-X)$.
 
 ## Depends on
 
+- [Filtrations and stopping times](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+- [Real Brownian motion](../construction-of-brownian-motion/real-brownian-motion/real-brownian-motion-brownian-finite-dimensional.md)
 - [Itô processes and their quadratic variation](ito-processes-and-their-quadratic-variation.md)
+- [Localized Itô integral and integrals up to stopping times](../it-integral/localized-ito-integral-and-integrals-up-to-stopp.md)
 
 ## Proof depends on
 
@@ -23,12 +26,23 @@ so the heterozygosity has drift $-X(1-X)$.
 - [Hitting times of closed sets by continuous adapted processes are stopping times](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md)
 - [Hitting times of open sets by right-continuous adapted processes](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/open-set-hitting-times-of-right-continuous-proc.md)
 - [Coefficient truncation stability for Itô processes](coefficient-truncation-stability-for-ito-process.md)
+- [Completion of a measure](../../../MeasureTheory/measures/completion-of-measures-and-null-measurable-sets/completed-measure.md)
+- [Density of elementary integrands](../it-integral/is-ito-approximable-of-is-progressive.md)
+- [The Itô integral is well defined](../it-integral/tendsto-to-l2-ito-integral.md)
+- [Adaptedness of the time integral of a progressive process](../ordinary-integrals-of-progressive-processes/adapted-time-integral.md)
+- [Dominated convergence](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Smooth separation of disjoint closed sets](../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/smooth-partition-of-unity/smooth-separation-of-disjoint-closed-sets.md)
+- [Continuous maps on a compact space are bounded](../../../Topology/function-spaces/continuous-functions-on-compact-spaces/continuous-maps-on-a-compact-space-are-bounded.md)
+- [Continuous modification of the Itô integral](../it-integral/ito-integral-continuous-modification.md)
+- [Difference isometry](../it-integral/ito-integral-isometry-sub.md)
+- [Itô integral of a single-step integrand](../it-integral/ito-integral-indicator-ioc.md)
+- [Homogeneity of the Itô integral](../it-integral/ito-integral-smul.md)
 
 ## Expansion
 
 A full proof page must establish the following, in this order.
 
-1. Energy localization: stop at the times $\tau_n$ of [coefficient truncation stability](coefficient-truncation-stability-for-ito-process.md), which bound $\int|b|$, $\int\sigma^2$ and $|X|$ but not $b$ or $\sigma$ themselves; compact-exit stopping on $|X|$ alone does not bound the coefficients.
+1. Energy localization at the times $\tau_n$ of [coefficient truncation stability](coefficient-truncation-stability-for-ito-process.md): almost surely $\int_0^{\tau_n}(|b_s|+\sigma_s^2)\,ds\le n$, with $|X_{t\wedge\tau_n}|\le n$ for all $t\ge0$ on $\{|X_0|<n\}$ and $\tau_n=0$ on $\{|X_0|\ge n\}$. Neither this stopping nor compact-exit stopping on $|X|$ alone guarantees bounded coefficients.
 2. Coefficient truncation to bounded $(b^K,\sigma^K)$ and the [bounded-coefficient formula](ito-formula-for-ito-processes-with-bounded-coeff.md).
 3. The truncation limit $K\to\infty$ of coefficient truncation stability.
 4. Compact modification of $f$: replace $f$ by a $C^{1,2}_b$ function equal to $f$ on $[0,T]\times[-n-1,n+1]$, and let $n\to\infty$ using $\tau_n\to\infty$.

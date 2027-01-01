@@ -48,23 +48,22 @@ private theorem bijective_prod_mk_fst_iff {α β γ : Type*} (F : α → β → 
     exact (Equiv.prodCongrLeft fun b => Equiv.ofBijective (fun a => F a b) (h b)).bijective
 
 /-- **Mann's product criterion for orthogonal Latin squares.** Let $n$ be a natural number,
-write $[n] = \{0, \dots, n-1\}$, and let $A$ and $B$ be Latin squares of order $n$ with rows,
-columns and entries indexed by $[n]$: every row and every column of each square is a bijection
-of $[n]$. For a row index $i$ write $A_i$ and $B_i$ for the permutations $j \mapsto A_{ij}$ and
+write $[n] = \{0, \dots, n-1\}$, and let $A$ and $B$ be $n \times n$ squares with rows,
+columns and entries indexed by $[n]$ such that every row of each square is a bijection of $[n]$.
+For a row index $i$ write $A_i$ and $B_i$ for the permutations $j \mapsto A_{ij}$ and
 $j \mapsto B_{ij}$ of $[n]$. Then the map $(i, j) \mapsto (A_{ij}, B_{ij})$ is a bijection of
 $[n] \times [n]$ (that is, $A$ and $B$ are orthogonal) if and only if the square $C$ with
 entries $C_{ij} = A_i(B_i^{-1}(j))$ is a Latin square, meaning that every row $j \mapsto C_{ij}$
 and every column $i \mapsto C_{ij}$ of $C$ is a bijection of $[n]$.
 
-The equivalence uses only the row conditions on $A$ and $B$; the column conditions are kept so
-that both inputs are Latin squares. The row condition on $C$ follows from the row conditions on
-$A$ and $B$, and is included so that the right side is the full Latin-square condition. -/
+The equivalence assumes only that every row of $A$ and of $B$ is a bijection of $[n]$ (no column
+bijectivity is required on $A$ or $B$). The row condition on $C$ follows automatically from the
+row conditions on $A$ and $B$, and is included so that the right side is the full Latin-square
+condition. -/
 theorem mann_product_criterion_for_orthogonal_latin_squares
     {n : ℕ} (A B : Fin n → Fin n → Fin n)
     (hArow : ∀ i, Function.Bijective (A i))
-    (_hAcol : ∀ j, Function.Bijective (fun i => A i j))
-    (hBrow : ∀ i, Function.Bijective (B i))
-    (_hBcol : ∀ j, Function.Bijective (fun i => B i j)) :
+    (hBrow : ∀ i, Function.Bijective (B i)) :
     Function.Bijective (fun ij : Fin n × Fin n => (A ij.1 ij.2, B ij.1 ij.2)) ↔
       ((∀ i, Function.Bijective
           (fun j => A i ((Equiv.ofBijective (B i) (hBrow i)).symm j))) ∧

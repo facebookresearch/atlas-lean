@@ -18,6 +18,8 @@ relation holds of `X`, `Y` and `Z` when `X = Y ∪ Z` (`powersetUnionFrame`). It
 frame (`powersetUnionFrame_isAssociative`), since its relation is the graph of the associative
 operation of union.
 
+`powersetUnionLogic` is the logic of this frame: the set of formulas valid on it.
+
 ## References
 
 * S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal logics*,
@@ -31,6 +33,11 @@ namespace AssociativeModalLogic.Wanted
 
 /-- **The powerset-union frame.** The frame on subsets of the natural numbers induced by union. -/
 def powersetUnionFrame : Frame (Set ℕ) := Frame.ofRelation (fun x y z => x = y ∪ z)
+
+/-- **The logic of the powerset-union frame.** The formulas valid on the powerset-union
+frame. -/
+def powersetUnionLogic : Set (Formula ℕ) :=
+  {φ | φ.valid (Cslib.Logic.Modal.modelsOfFrame powersetUnionFrame)}
 
 /-- **The powerset-union frame is associative.** The powerset-union frame, whose points are the
 subsets of $\mathbb{N}$ and whose ternary relation holds of $X$, $Y$ and $Z$ when

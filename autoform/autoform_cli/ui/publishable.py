@@ -18,7 +18,6 @@ from ..markdown import (
     SITE_EXTENSION_CONFIGS,
     SITE_EXTENSIONS,
     INLINE_CODE,
-    PAGE_HEADER,
     content_lines,
     first_unclosed_fence,
     frontmatter_end,
@@ -26,7 +25,16 @@ from ..markdown import (
     published_page,
     strip_line_comments,
 )
-from ..tex_macros import NEUTRALISED, TEX_MACROS
+
+#: The commands of the page's packages that change formulas other than their
+#: own (a definition, a tag form, a package option, a label), or give a
+#: symbol the color a formula writes. The articles on a page share one TeX
+#: input, so a formula that uses one changes the others.
+NEUTRALISED = (
+    "label", "mmlToken", "DeclareMathOperator", "DeclarePairedDelimiter", "DeclarePairedDelimiterX",
+    "DeclarePairedDelimiterXPP", "DeclarePairedDelimiters", "DeclarePairedDelimitersX",
+    "DeclarePairedDelimitersXPP", "newtagform", "renewtagform", "usetagform", "mathtoolsset",
+)
 
 
 #: Raw HTML in CommonMark's grammar: open and closing tags, and the openers of
@@ -143,8 +151,8 @@ def publishable_article(text: str) -> tuple[str, tuple[str, ...], tuple[str, ...
     mailto addresses: a ``javascript:`` or ``data:`` one runs or shows what
     it holds on the site's origin.
 
-    Render publishes a page with any of these as :func:`shown_as_typed`, and
-    check warns about each; neither stops. The notation is a separate list:
+    Check warns about each, and the site shows such a page as typed; neither
+    stops. The notation is a separate list:
     a formula that defines a command, or uses one the site turns off, shows
     an error in red where it stands, and nothing else on the page changes.
     """
@@ -237,7 +245,7 @@ def publishable_article(text: str) -> tuple[str, tuple[str, ...], tuple[str, ...
             + "formulas define or use "
             + ", ".join(f"\\{name}" for name in defining)
             + ": the site ignores notation an article defines and turns these commands off, so each shows "
-            + f"an error in red; put the project's notation in blueprint/{TEX_MACROS}",
+            + "an error in red; write the formula with standard commands instead",
         )
     return visible, tuple(dict.fromkeys(errors)), notation
 
@@ -265,7 +273,7 @@ def _open_fence_line(text: str, opener: str, *, page: bool) -> int | None:
 
 
 #: A command a formula would use to change the formulas around it, or one the
-#: site's MathJax turns off; :mod:`~autoform_cli.tex_macros` lists why.
+#: site turns off; :data:`NEUTRALISED` lists why.
 _TEX_DEFINITION = re.compile(
     r"\\("
     + "|".join(
@@ -278,27 +286,6 @@ _TEX_DEFINITION = re.compile(
     )
     + r")(?![A-Za-z])"
 )
-
-
-def shown_as_typed(text: str, *, page: bool = True) -> str:
-    """``text``, Markdown that :func:`publishable_article` reported, published
-    as typed: every character escaped in one preformatted block, under a note
-    that says why, so none of it becomes markup, a link, or a formula. The
-    header that stands for a page's frontmatter is dropped first; with
-    ``page``, the result is a whole page under a header of its own.
-
-    Render keeps the title the page's H1 gives, in its header and in the
-    navigation, and a statement shown as typed stays in its section with the
-    chapter's other statements. A flagged landing page shows only its title
-    and opening sentence, as text, above the dashboard."""
-
-    note = (
-        '<p class="bp-as-typed-note">autoform render shows this text as typed: it holds markup the site does '
-        "not publish. Run <code>autoform check</code> to see what.</p>"
-    )
-    body = text.removeprefix(PAGE_HEADER)
-    block = f'{note}\n<pre class="bp-as-typed">{html.escape(body.strip(chr(10)), quote=False)}</pre>\n'
-    return (PAGE_HEADER + "\n" + block) if page else block
 
 
 #: The schemes a published link may name. One with none is relative, so it
@@ -575,4 +562,4 @@ def entity_name(entity: str) -> str:
     return f"{shown} (U+{ord(character):04X} {unicodedata.name(character, 'unnamed')})"
 
 
-__all__ = ["publishable_article", "shown_as_typed"]
+__all__ = ["publishable_article"]

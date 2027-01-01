@@ -6,12 +6,17 @@ Identify $X$ with the unit circle by $x\mapsto e^{2\pi i x}$. Transfer $f$ by th
 
 Haagerup and Schultz (2009) proved that "if T has a Brown measure which is not concentrated on a singleton, then there exists a non-trivial, closed, T-hyperinvariant subspace" affiliated with the factor. As recorded in the OpenAI preprint "Invariant-projection counterexamples for every irrational rotation" (27 September 2026), Zhu, Fang and Shi asked whether such a weighted rotation $Uf(V)$ must have a nontrivial affiliated invariant subspace when $f$ is nonzero almost everywhere, $|f|$ is nonconstant and the Fuglede–Kadison determinant of $f(V)$ is zero. A negative answer has been claimed in an OpenAI preprint, "Invariant-projection counterexamples for every irrational rotation" (27 September 2026).
 
+## Proof depends on
+
+- [Projection criterion for affiliated invariant subspaces](projection-criterion-for-affiliated-invariant-subspaces.md)
+
 ## Expansion
 
-Establish the unitary/cyclic moment model, verify the logarithmic divergence without mistaking the null singleton for the integral, and prove the projection obstruction for the constructed weighted rotation.
+The projection criterion identifies $(1-p)Tp=0$ with invariance of the affiliated subspace $pH$. It remains to construct the unitary model and verify the cyclic moment conditions, prove logarithmic divergence without relying on the value at the single zero, and show that the constructed weighted rotation has no invariant projections other than $0$ and $1$.
 
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.ContinuousCircleWeight.main_theorem` in the challenge file [lean/ComparatorChallenges/ContinuousCircleWeight.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContinuousCircleWeight.lean#L40-L51), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContinuousCircleWeight.json), which permits only the axioms propext, Quot.sound and Classical.choice.
 - U. Haagerup and H. Schultz, *Invariant subspaces for operators in a general II$_1$-factor*, Publ. Math. Inst. Hautes Études Sci. 109 (2009), 19–111, <https://doi.org/10.1007/s10240-009-0018-7>: abstract; read in [arXiv:math/0611256](https://arxiv.org/abs/math/0611256).
 - OpenAI, *Invariant-projection counterexamples for every irrational rotation* (27 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Invariant-projection-counterexamples-for-every-irrational-rotation-September-27-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

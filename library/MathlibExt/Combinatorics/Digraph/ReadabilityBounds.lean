@@ -271,10 +271,35 @@ theorem distinctness_le_right {R : S → P → Prop} {v v' : P} (h : v ≠ v') :
     distinctness R ≤ distinctnessRight R v v' :=
   Nat.sInf_le (Or.inr ⟨v, v', h, rfl⟩)
 
-private theorem ncard_le_of_injOn {β : Type*} {A : Set β} (f : β → ℕ) (T : Finset ℕ)
-    (hmaps : ∀ a ∈ A, f a ∈ T) (hinj : Set.InjOn f A) : A.ncard ≤ T.card := by
-  rw [← Set.ncard_coe_finset]
-  exact Set.ncard_le_ncard_of_injOn f hmaps hinj
+/-- In a decomposition `w` of size `h`, let `v` and `v'` have a common neighbour `u`. If every
+right vertex has at most one neighbour in each layer `i` with `j < i ≤ h`, and `v` and `v'` are
+twins in each layer `i` with `1 ≤ i ≤ j`, then `distinctnessRight R v v' + 1 ≤ h`: on each of the
+two differences the weights are injective and miss the weight of the edge to `u`. -/
+private theorem distinctnessRight_add_one_le {R : S → P → Prop} {w : S → P → ℕ} {h j : ℕ}
+    (hdec : IsDecomposition R w h)
+    (hm : ∀ i, j < i → i ≤ h → ∀ x y b, layer R w i x b → layer R w i y b → x = y)
+    {u : S} {v v' : P} (h1 : R u v) (h2 : R u v')
+    (htw : ∀ i, 1 ≤ i → i ≤ j → IsTwinRight (layer R w i) v v') :
+    distinctnessRight R v v' + 1 ≤ h := by
+  have bound : ∀ a b, R u a → R u b → (∀ i, 1 ≤ i → i ≤ j → IsTwinRight (layer R w i) a b) →
+      {x | R x a ∧ ¬ R x b}.ncard ≤ h - 1 := by
+    intro a b ha hb t
+    have hgt : ∀ x, R x a → ¬ R x b → j < w x a := fun x hx hn => not_le.mp fun hle =>
+      hn ((t _ (hdec x a hx).1 hle x).mp ⟨hx, rfl⟩).1
+    refine (Set.ncard_le_ncard_of_injOn (s := {x | R x a ∧ ¬ R x b})
+      (t := ↑((Finset.Icc 1 h).erase (w u a))) (fun x => w x a)
+      (fun x ⟨hx, hn⟩ => Finset.mem_coe.mpr (Finset.mem_erase.mpr
+        ⟨fun e => hn ?_, Finset.mem_Icc.mpr (hdec x a hx)⟩))
+      fun x ⟨hx, hn⟩ y ⟨hy, _⟩ e => ?_).trans ?_
+    · exact hm _ (hgt x hx hn) (hdec x a hx).2 x u a ⟨hx, rfl⟩ ⟨ha, e.symm⟩ ▸ hb
+    · exact hm _ (hgt x hx hn) (hdec x a hx).2 x y a ⟨hx, rfl⟩ ⟨hy, e.symm⟩
+    · rw [Set.ncard_coe_finset, Finset.card_erase_of_mem (Finset.mem_Icc.mpr (hdec u a ha)),
+        Nat.card_Icc, Nat.add_sub_cancel]
+  have hk := hdec u v h1
+  have b1 := bound v v' h1 h2 htw
+  have b2 := bound v' v h2 h1 fun i hi hij x => (htw i hi hij x).symm
+  unfold distinctnessRight
+  omega
 
 end Distinctness
 
@@ -292,7 +317,6 @@ theorem distinctness_add_one_le_hub [Finite S] [Finite P] (R : S → P → Prop)
     (hR : ¬ IsMatching R) : distinctness R + 1 ≤ hub R := by
   classical
   obtain ⟨w, hdec, hbic, htw⟩ := hub_spec R
-  set h := hub R with hh
   have pairs : ∀ N : S → P → Prop, ¬ IsMatching N →
       (∃ u v v', N u v ∧ N u v' ∧ v ≠ v') ∨ ∃ u u' v, N u v ∧ N u' v ∧ u ≠ u' := by
     intro N hN
@@ -300,131 +324,36 @@ theorem distinctness_add_one_le_hub [Finite S] [Finite P] (R : S → P → Prop)
     by_contra hc
     push Not at hc
     exact hN hc
-  by_cases hall : ∀ i, 1 ≤ i → i ≤ h → IsMatching (layer R w i)
-  · have m1 : ∀ i, 1 ≤ i → i ≤ h → ∀ u v v', layer R w i u v → layer R w i u v' → v = v' :=
-      fun i a b => by have := hall i a b; unfold IsMatching at this; exact this.1
-    have m2 : ∀ i, 1 ≤ i → i ≤ h → ∀ u u' v, layer R w i u v → layer R w i u' v → u = u' :=
-      fun i a b => by have := hall i a b; unfold IsMatching at this; exact this.2
-    rcases pairs R hR with ⟨u, v, v', h1, h2, hne⟩ | ⟨u, u', v, h1, h2, hne⟩
-    · -- two right vertices with a common neighbour
-      have bound : ∀ v₁ v₂, R u v₁ → R u v₂ → {x | R x v₁ ∧ ¬ R x v₂}.ncard ≤ h - 1 := by
-        intro v₁ v₂ hv₁ hv₂
-        have hk := hdec u v₁ hv₁
-        refine (ncard_le_of_injOn (A := {x | R x v₁ ∧ ¬ R x v₂}) (fun x => w x v₁)
-          ((Finset.Icc 1 h).erase (w u v₁))
-          (fun x ⟨hx1, hx2⟩ => ?_) (fun x ⟨hx1, _⟩ y ⟨hy1, _⟩ hxy => ?_)).trans ?_
-        · have hx := hdec x v₁ hx1
-          refine Finset.mem_erase.mpr ⟨fun he => hx2 ?_, Finset.mem_Icc.mpr hx⟩
-          have := m2 (w u v₁) hk.1 hk.2 x u v₁ ⟨hx1, he⟩ ⟨hv₁, rfl⟩
-          exact this ▸ hv₂
-        · have hx := hdec x v₁ hx1
-          exact m2 (w x v₁) hx.1 hx.2 x y v₁ ⟨hx1, rfl⟩ ⟨hy1, hxy.symm⟩
-        · rw [Finset.card_erase_of_mem (Finset.mem_Icc.mpr hk), Nat.card_Icc]; omega
-      have := distinctness_le_right (R := R) hne
-      have hk := hdec u v h1
-      unfold distinctnessRight at this
-      have b1 := bound v v' h1 h2
-      have b2 := bound v' v h2 h1
-      omega
-    · have bound : ∀ u₁ u₂, R u₁ v → R u₂ v → {y | R u₁ y ∧ ¬ R u₂ y}.ncard ≤ h - 1 := by
-        intro u₁ u₂ hu₁ hu₂
-        have hk := hdec u₁ v hu₁
-        refine (ncard_le_of_injOn (A := {y | R u₁ y ∧ ¬ R u₂ y}) (fun y => w u₁ y)
-          ((Finset.Icc 1 h).erase (w u₁ v))
-          (fun y ⟨hy1, hy2⟩ => ?_) (fun x ⟨hx1, _⟩ y ⟨hy1, _⟩ hxy => ?_)).trans ?_
-        · have hy := hdec u₁ y hy1
-          refine Finset.mem_erase.mpr ⟨fun he => hy2 ?_, Finset.mem_Icc.mpr hy⟩
-          have := m1 (w u₁ v) hk.1 hk.2 u₁ y v ⟨hy1, he⟩ ⟨hu₁, rfl⟩
-          exact this ▸ hu₂
-        · have hx := hdec u₁ x hx1
-          exact m1 (w u₁ x) hx.1 hx.2 u₁ x y ⟨hx1, rfl⟩ ⟨hy1, hxy.symm⟩
-        · rw [Finset.card_erase_of_mem (Finset.mem_Icc.mpr hk), Nat.card_Icc]; omega
-      have := distinctness_le_left (R := R) hne
-      have hk := hdec u v h1
-      unfold distinctnessLeft at this
-      have b1 := bound u u' h1 h2
-      have b2 := bound u' u h2 h1
-      omega
-  · push Not at hall
-    let F := (Finset.Icc 1 h).filter (fun i => ¬ IsMatching (layer R w i))
-    have hF : F.Nonempty := by
-      obtain ⟨i, hi1, hi2, hi⟩ := hall
-      exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hi1, hi2⟩, hi⟩⟩
-    set j := F.max' hF with hj
-    have hjF := Finset.mem_filter.mp (F.max'_mem hF)
-    rw [← hj] at hjF
-    obtain ⟨hjr, hjm⟩ := hjF
-    rw [Finset.mem_Icc] at hjr
-    have upper : ∀ i, j < i → i ≤ h → IsMatching (layer R w i) := by
-      intro i hji hih
-      by_contra hc
-      have : i ∈ F := Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, hih⟩, hc⟩
-      have := F.le_max' i this
-      omega
-    have hcl := isBicliqueUnion_iff.mp (hbic j hjr.1 hjr.2)
-    rcases pairs _ hjm with ⟨u, v, v', h1, h2, hne⟩ | ⟨u, u', v, h1, h2, hne⟩
+  -- `j` is the last layer that is not a matching, or `0` if every layer is a matching
+  obtain ⟨j, hj⟩ : ∃ j, Nat.findGreatest (fun i => ¬ IsMatching (layer R w i)) (hub R) = j :=
+    ⟨_, rfl⟩
+  have hjh : j ≤ hub R := hj ▸ Nat.findGreatest_le _
+  have upper : ∀ i, j < i → i ≤ hub R → IsMatching (layer R w i) := fun i hi hih =>
+    not_not.mp (Nat.findGreatest_is_greatest (hj ▸ hi) hih)
+  have right : ∀ u v v', R u v → R u v' → v ≠ v' →
+      (∀ i, 1 ≤ i → i ≤ j → IsTwinRight (layer R w i) v v') → distinctness R + 1 ≤ hub R :=
+    fun u v v' h1 h2 hne t => (Nat.succ_le_succ (distinctness_le_right hne)).trans
+      (distinctnessRight_add_one_le hdec (fun i hi hih => (upper i hi hih).2) h1 h2 t)
+  have left : ∀ u u' v, R u v → R u' v → u ≠ u' →
+      (∀ i, 1 ≤ i → i ≤ j → IsTwinLeft (layer R w i) u u') → distinctness R + 1 ≤ hub R :=
+    fun u u' v h1 h2 hne t => (Nat.succ_le_succ (distinctness_le_left hne)).trans
+      (distinctnessRight_add_one_le (R := fun y x => R x y) (w := fun y x => w x y)
+        (fun y x => hdec x y) (fun i hi hih x y b => (upper i hi hih).1 b x y) h1 h2 t)
+  rcases Nat.eq_zero_or_pos j with hj0 | hj0
+  · rcases pairs R hR with ⟨u, v, v', h1, h2, hne⟩ | ⟨u, u', v, h1, h2, hne⟩
+    · exact right u v v' h1 h2 hne fun i hi hij => by omega
+    · exact left u u' v h1 h2 hne fun i hi hij => by omega
+  · have hcl := isBicliqueUnion_iff.mp (hbic j hj0 hjh)
+    rcases pairs _ (Nat.findGreatest_of_ne_zero hj hj0.ne') with
+      ⟨u, v, v', h1, h2, hne⟩ | ⟨u, u', v, h1, h2, hne⟩
     · have twj : IsTwinRight (layer R w j) v v' := fun x =>
         ⟨fun hx => hcl x u v v' hx h1 h2, fun hx => hcl x u v' v hx h2 h1⟩
-      have twi : ∀ i, 1 ≤ i → i < j → IsTwinRight (layer R w i) v v' := fun i hi1 hij =>
-        (htw j (by omega) hjr.2 i hi1 hij).2 v v' hne ⟨u, h1⟩ twj
-      have bound : ∀ v₁ v₂, IsTwinRight (layer R w j) v₁ v₂ →
-          (∀ i, 1 ≤ i → i < j → IsTwinRight (layer R w i) v₁ v₂) →
-          {x | R x v₁ ∧ ¬ R x v₂}.ncard ≤ h - j := by
-        intro v₁ v₂ t1 t2
-        refine (ncard_le_of_injOn (A := {x | R x v₁ ∧ ¬ R x v₂}) (fun x => w x v₁) (Finset.Ioc j h)
-          (fun x ⟨hx1, hx2⟩ => ?_) (fun x ⟨hx1, hx2⟩ y ⟨hy1, _⟩ hxy => ?_)).trans
-          (by rw [Nat.card_Ioc])
-        · have hx := hdec x v₁ hx1
-          refine Finset.mem_Ioc.mpr ⟨?_, hx.2⟩
-          rcases lt_trichotomy (w x v₁) j with hlt | heq | hgt
-          · exact absurd ((t2 _ hx.1 hlt x).mp ⟨hx1, rfl⟩).1 hx2
-          · exact absurd ((t1 x).mp ⟨hx1, heq⟩).1 hx2
-          · exact hgt
-        · have hx := hdec x v₁ hx1
-          have hgt : j < w x v₁ := by
-            rcases lt_trichotomy (w x v₁) j with hlt | heq | hgt
-            · exact absurd ((t2 _ hx.1 hlt x).mp ⟨hx1, rfl⟩).1 hx2
-            · exact absurd ((t1 x).mp ⟨hx1, heq⟩).1 hx2
-            · exact hgt
-          have hm := upper _ hgt hx.2
-          unfold IsMatching at hm
-          exact hm.2 x y v₁ ⟨hx1, rfl⟩ ⟨hy1, hxy.symm⟩
-      have := distinctness_le_right (R := R) hne
-      unfold distinctnessRight at this
-      have b1 := bound v v' twj twi
-      have b2 := bound v' v (fun x => (twj x).symm) (fun i hi1 hij x => (twi i hi1 hij x).symm)
-      omega
+      exact right u v v' h1.1 h2.1 hne fun i hi hij => hij.eq_or_lt.elim (· ▸ twj) fun hlt =>
+        (htw j (by omega) hjh i hi hlt).2 v v' hne ⟨u, h1⟩ twj
     · have twj : IsTwinLeft (layer R w j) u u' := fun y =>
         ⟨fun hy => hcl u' u v y h2 h1 hy, fun hy => hcl u u' v y h1 h2 hy⟩
-      have twi : ∀ i, 1 ≤ i → i < j → IsTwinLeft (layer R w i) u u' := fun i hi1 hij =>
-        (htw j (by omega) hjr.2 i hi1 hij).1 u u' hne ⟨v, h1⟩ twj
-      have bound : ∀ u₁ u₂, IsTwinLeft (layer R w j) u₁ u₂ →
-          (∀ i, 1 ≤ i → i < j → IsTwinLeft (layer R w i) u₁ u₂) →
-          {y | R u₁ y ∧ ¬ R u₂ y}.ncard ≤ h - j := by
-        intro u₁ u₂ t1 t2
-        refine (ncard_le_of_injOn (A := {y | R u₁ y ∧ ¬ R u₂ y}) (fun y => w u₁ y) (Finset.Ioc j h)
-          (fun y ⟨hy1, hy2⟩ => ?_) (fun x ⟨hx1, hx2⟩ y ⟨hy1, _⟩ hxy => ?_)).trans
-          (by rw [Nat.card_Ioc])
-        · have hy := hdec u₁ y hy1
-          refine Finset.mem_Ioc.mpr ⟨?_, hy.2⟩
-          rcases lt_trichotomy (w u₁ y) j with hlt | heq | hgt
-          · exact absurd ((t2 _ hy.1 hlt y).mp ⟨hy1, rfl⟩).1 hy2
-          · exact absurd ((t1 y).mp ⟨hy1, heq⟩).1 hy2
-          · exact hgt
-        · have hx := hdec u₁ x hx1
-          have hgt : j < w u₁ x := by
-            rcases lt_trichotomy (w u₁ x) j with hlt | heq | hgt
-            · exact absurd ((t2 _ hx.1 hlt x).mp ⟨hx1, rfl⟩).1 hx2
-            · exact absurd ((t1 x).mp ⟨hx1, heq⟩).1 hx2
-            · exact hgt
-          have hm := upper _ hgt hx.2
-          unfold IsMatching at hm
-          exact hm.1 u₁ x y ⟨hx1, rfl⟩ ⟨hy1, hxy.symm⟩
-      have := distinctness_le_left (R := R) hne
-      unfold distinctnessLeft at this
-      have b1 := bound u u' twj twi
-      have b2 := bound u' u (fun y => (twj y).symm) (fun i hi1 hij y => (twi i hi1 hij y).symm)
-      omega
+      exact left u u' v h1.1 h2.1 hne fun i hi hij => hij.eq_or_lt.elim (· ▸ twj) fun hlt =>
+        (htw j (by omega) hjh i hi hlt).1 u u' hne ⟨v, h1⟩ twj
 
 /-- **Distinctness bounds readability.**
 If `S` and `P` are finite and `R : S → P → Prop` is not a matching, then

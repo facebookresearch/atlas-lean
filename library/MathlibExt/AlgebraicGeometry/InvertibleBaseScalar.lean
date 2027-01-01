@@ -36,6 +36,7 @@ public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.AlgebraicGeometry.GammaSpecAdjunction
 public import MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries
 public import MathlibExt.AlgebraicGeometry.SchemeModuleLinear
+import MathlibExt.AlgebraicGeometry.Modules.InvertibleTensorSections
 
 /-!
 # Endomorphisms of invertible sheaves are base scalars
@@ -50,7 +51,7 @@ a unique base scalar, and the endomorphism is that scalar's action
 -/
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
-open MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries (IsLineBundle structureModule)
+open MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries (IsLineBundle)
 open MathlibExt.AlgebraicGeometry.SchemeModuleLinear (baseScalar)
 
 universe u
@@ -62,18 +63,6 @@ variable {X : Scheme.{u}}
 lemma Hom.app_naturality {M N : X.Modules} (φ : M ⟶ N) {U V : X.Opens} (i : U ⟶ V) (x : Γ(M, V)) :
     φ.app U (M.presheaf.map i.op x) = N.presheaf.map i.op (φ.app V x) :=
   NatTrans.naturality_apply φ.mapPresheaf i.op x
-
-noncomputable def unitOne (U : X.Opens) : Γ(structureModule X, U) := (1 : Γ(X, U))
-
-def toΓ {U : X.Opens} (x : Γ(structureModule X, U)) : Γ(X, U) := x
-
-lemma eq_toΓ_smul_unitOne {U : X.Opens} (x : Γ(structureModule X, U)) :
-    x = toΓ x • unitOne U :=
-  (mul_one (toΓ x)).symm
-
-lemma map_unitOne {U V : X.Opens} (i : U ⟶ V) :
-    (structureModule X).presheaf.map i.op (unitOne V) = unitOne U :=
-  map_one (X.presheaf.map i.op).hom
 
 variable (M : X.Modules) (g : M ⟶ M)
 
@@ -150,38 +139,6 @@ lemma represents_unique_of_trivOn {V : X.Opens} (hV : TrivOn M V) {s s' : Γ(X, 
   have h' := (he V le_rfl).1 h
   simpa using h'
 
-lemma trivOn_of_iso (U : X.Opens) (τ : (Modules.pullback U.ι).obj M ≅ structureModule U) :
-    TrivOn M (U.ι ''ᵁ ⊤) := by
-  let τ' : M.restrict U.ι ≅ structureModule (U : Scheme.{u}) :=
-    (restrictFunctorIsoPullback U.ι).app M ≪≫ τ
-  let e : Γ(M, U.ι ''ᵁ ⊤) := τ'.inv.app ⊤ (unitOne ⊤)
-  refine ⟨e, fun W hW => ?_⟩
-  obtain ⟨W', rfl⟩ : ∃ W' : (U : Scheme.{u}).Opens, W = U.ι ''ᵁ W' :=
-    ⟨U.ι ⁻¹ᵁ W, by
-      rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι,
-        inf_eq_right.mpr (hW.trans_eq (Scheme.Opens.ι_image_top U))]⟩
-  have key : ∀ r : Γ(X, U.ι ''ᵁ W'),
-      r • M.presheaf.map (homOfLE hW).op e =
-        τ'.inv.app W' (@id Γ(structureModule (U : Scheme.{u}), W') r) := by
-    intro r
-    have hr : (@id Γ(structureModule (U : Scheme.{u}), W') r) =
-        toΓ (@id Γ(structureModule (U : Scheme.{u}), W') r) • unitOne W' :=
-      eq_toΓ_smul_unitOne _
-    rw [hr, Hom.app_smul]
-    have hn := Hom.app_naturality τ'.inv (homOfLE (le_top : W' ≤ ⊤)) (unitOne ⊤)
-    rw [map_unitOne] at hn
-    rw [hn]
-    change _ = ((U.ι.appIso W').inv.hom
-        (toΓ (@id Γ(structureModule (U : Scheme.{u}), W') r))) •
-      M.presheaf.map (homOfLE hW).op e
-    rw [Scheme.Opens.ι_appIso]
-    rfl
-  have hbij : Function.Bijective (τ'.inv.app W') :=
-    ConcreteCategory.bijective_of_isIso (τ'.inv.app W')
-  rw [show (fun r : Γ(X, U.ι ''ᵁ W') => r • M.presheaf.map (homOfLE hW).op e) =
-      fun r => τ'.inv.app W' (@id Γ(structureModule (U : Scheme.{u}), W') r) from funext key]
-  exact hbij
-
 end AlgebraicGeometry.Scheme.Modules
 
 /-! ## Endomorphisms of invertible sheaves -/
@@ -203,8 +160,8 @@ public theorem IsLineBundle.existsUnique_app_eq_smul {M : X.Modules}
       g.app U x = X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op s • x := by
   choose U hxU hτ using hM
   have htriv : ∀ x, TrivOn M (U x) := fun x => by
-    have h := trivOn_of_iso (M := M) (U x) (hτ x).some
-    rwa [Scheme.Opens.ι_image_top] at h
+    obtain ⟨s, hs⟩ := exists_isFrameOn_of_pullback_iso_unit (U x) (hτ x).some
+    exact ⟨s, fun _ hW => hs hW hW⟩
   have hcov : (⊤ : X.Opens) ≤ iSup U := fun y _ => TopologicalSpace.Opens.mem_iSup.mpr ⟨y, hxU y⟩
   choose s hs using fun x => exists_represents_of_trivOn (g := g) (htriv x)
   have hcompat : TopCat.Presheaf.IsCompatible X.presheaf U s := fun i j =>

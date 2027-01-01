@@ -29,7 +29,9 @@ namespace MathlibExt.AlgebraicGeometry.DeterminantalTangent
 
 open MathlibExt.AlgebraicGeometry.AffineTangent
 
-variable {k : Type*} [Field k] {m n : ℕ}
+section CommRing
+
+variable {k : Type*} [CommRing k] {m n : ℕ}
 
 /-- A generic minor, indexed by actual row and column selections. -/
 def minorPolynomial (r : ℕ) (rows : Fin (r + 1) ↪ Fin m)
@@ -52,6 +54,10 @@ def minorIdeal (r : ℕ) : Ideal (MvPolynomial (Fin m × Fin n) k) :=
   Ideal.span (Set.range fun p :
       (Fin (r + 1) ↪ Fin m) × (Fin (r + 1) ↪ Fin n) ↦
     minorPolynomial r p.1 p.2)
+
+end CommRing
+
+variable {k : Type*} [Field k] {m n : ℕ}
 
 /-- The actual polynomial tangent module at the matrix `A`. -/
 def tangent (r : ℕ) (A : Matrix (Fin m) (Fin n) k) :

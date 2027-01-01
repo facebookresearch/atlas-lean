@@ -340,55 +340,24 @@ theorem card_mem_closedBall_eq_card_window (hV : ∀ a, dist (V a) c = r) (ht0 :
     rw [← hcut (i.val - k + k) hi' (by omega)] at hi
     exact (forwardPointAt_mem_closedBall_iff hV' ht0 ht1 hr hsep s _ k _ w).1 hi
 
-private theorem eq_of_forwardPoint_eq_of_le (hV : ∀ a, dist (V a) c = r) (ht0 : 0 < t)
-    (ht : t < 2⁻¹) (hr : 0 < r) (hsep : ∀ a b, a ≠ b → 2 * t * r ≤ (1 - t) * dist (V a) (V b))
-    {n n' : ℕ} (hnn : n ≤ n') (s : Fin n → α) (s' : Fin n' → α)
-    (h : forwardPoint V t c s = forwardPoint V t c s') :
-    n = n' ∧ ∀ i (hi : i < n) (hi' : i < n'), s ⟨i, hi⟩ = s' ⟨i, hi'⟩ := by
-  have hV' : ∀ a, dist (V a) c ≤ r := fun a => (hV a).le
-  have ht1 : t ≤ 1 := by linarith
-  have hk : n' - n + n ≤ n' := by omega
-  set w₂ := s' ∘ Fin.castLE hk ∘ Fin.natAdd (n' - n)
-  set P := forwardPointAt V t c s' (n' - n) (by omega)
-  have hsplit : forwardPoint V t c s' = forwardPoint V t P w₂ := by
-    rw [← forwardPointAt_window, forwardPointAt, forwardPoint_castLE V t c s' hk (by omega)]
-  have hball : forwardPoint V t c s' ∈ ball (forwardPoint V t c w₂) (t ^ n * r) := by
-    have := forwardPointAt_mem_ball hV' ht0 ht1 hr s' (n' - n) n hk
-    rwa [forwardPointAt, forwardPoint_castLE V t c s' hk (by omega)] at this
-  rw [mem_ball, ← h] at hball
-  have hpos : 0 < t ^ n * r := by positivity
-  have heq : s = w₂ := by
-    by_contra hne
-    have h2 := two_mul_pow_mul_le_dist hV' ht0.le ht1 hsep hne
-    linarith
-  have hd : dist (forwardPoint V t c s) (forwardPoint V t P s) = 0 := by
-    rw [h, hsplit, heq, dist_self]
-  rw [dist_forwardPoint_forwardPoint ht0.le, mul_eq_zero, dist_eq_zero] at hd
-  have hPc : P = c := by
-    rcases hd with hd | hd
-    · exact absurd hd (pow_pos ht0 n).ne'
-    · exact hd.symm
-  have hnn' : n = n' := by
-    by_contra hne
-    have := pow_mul_lt_dist_forwardPoint hV ht0.le ht hr (show 0 < n' - n by omega)
-      (s' ∘ Fin.castLE (show n' - n ≤ n' by omega))
-    change _ < dist P c at this
-    rw [hPc, dist_self] at this
-    have : 0 < t ^ (n' - n) * r := by positivity
-    linarith
-  refine ⟨hnn', fun i hi hi' => ?_⟩
-  rw [heq]
-  exact congrArg s' (Fin.ext (by simp; omega))
-
 -- The point of a word determines the word, its length included.
 theorem eq_of_forwardPoint_eq (hV : ∀ a, dist (V a) c = r) (ht0 : 0 < t) (ht : t < 2⁻¹)
     (hr : 0 < r) (hsep : ∀ a b, a ≠ b → 2 * t * r ≤ (1 - t) * dist (V a) (V b)) {n n' : ℕ}
     (s : Fin n → α) (s' : Fin n' → α) (h : forwardPoint V t c s = forwardPoint V t c s') :
     n = n' ∧ ∀ i (hi : i < n) (hi' : i < n'), s ⟨i, hi⟩ = s' ⟨i, hi'⟩ := by
-  rcases le_total n n' with hnn | hnn
-  · exact eq_of_forwardPoint_eq_of_le hV ht0 ht hr hsep hnn s s' h
-  · obtain ⟨he, hs⟩ := eq_of_forwardPoint_eq_of_le hV ht0 ht hr hsep hnn s' s h.symm
-    exact ⟨he.symm, fun i hi hi' => (hs i hi' hi).symm⟩
+  have length_le {m k : ℕ} (u : Fin m → α) (v : Fin k → α)
+      (he : forwardPoint V t c u = forwardPoint V t c v) : m ≤ k := by
+    by_contra! hlt
+    apply forwardPointAt_notMem_closedBall hV ht0 ht hr hsep v k le_rfl u hlt
+    rw [he]
+    exact mem_closedBall_self (by positivity)
+  obtain rfl := le_antisymm (length_le s s' h) (length_le s' s h.symm)
+  have hs : s = s' := by
+    by_contra hne
+    have hd := two_mul_pow_mul_le_dist (fun a => (hV a).le) ht0.le (by linarith) hsep hne
+    rw [h, dist_self] at hd
+    exact hd.not_gt (by positivity)
+  exact ⟨rfl, fun i hi _ => congrFun hs ⟨i, hi⟩⟩
 
 theorem dist_forwardPoint_one (ht1 : t ≤ 1) (a b : α) :
     dist (forwardPoint V t c ![a]) (forwardPoint V t c ![b]) = (1 - t) * dist (V a) (V b) := by

@@ -8,23 +8,43 @@ Pic(C) is already grouplike, so group completion of this core is equivalent to i
 
 ## Depends on
 
-- [Maximal cores and their derived universal mapping property](maximal-core-universal-map.md)
+- [The maximal core represents derived maps out of constant diagrams](mapping-spaces-from-constant-diagrams.md)
+- [The maximal core preserves equivalences and products](maximal-core-preserves-equivalences-and-products.md)
 - [Minimal Γ-operations for object duality](gamma-object-duality.md)
 - [All-arity operations of a special Γ diagram](gamma-operation-spans.md)
 - [Truncation and extension of symmetric monoidal Segal spaces](gamma-truncation-extension.md)
 - [Strong symmetric monoidal functors of complete Segal models](gamma-strong-functors.md)
-- [Model comparisons preserving higher categorical semantics](semantic-presentation-comparisons.md)
+- [Connected-component subcomplexes of a simplicial set](../../../../Topology/not-yet-classified/connected-components/component.md)
+- [Coends of set-valued bifunctors](../../../examples-of-categories/the-category-of-sets/coends-of-set-valued-bifunctors/statement.md)
+- [The diagonal of a bisimplicial object](../../../../Topology/not-yet-classified/diagonal/diagonal-functor.md)
+- [The smash product of pointed simplicial sets](../../../../Topology/algebraic-topology/stable-homotopy-theory/smash-product-of-pointed-simplicial-sets.md)
+- [Simplicial spheres](../../../../Topology/not-yet-classified/power/sphere.md)
+- [The pointed simplicial loop-space functor](../../../../Topology/not-yet-classified/suspension/loops.md)
 - [Stable models for general T-spectra](../../../../Topology/homotopical-algebra/model-category-development/stable-spectrum-models.md)
 - [Derived mapping objects and stable invariants](../../../../Topology/homotopical-algebra/model-category-development/derived-mappings.md)
 - [Closed symmetric monoidal stable structure](../../../../Topology/homotopical-algebra/model-category-development/stable-monoidal-structure.md)
 
+## Proof depends on
+
+- [The coproduct decomposition into connected components](../../../../Topology/not-yet-classified/connected-components/is-colimit-cofan.md)
+- [Connected components of a coproduct of connected simplicial sets](../../../../Topology/not-yet-classified/is-colimit-map-cocone-of-is-colimit-of-c.md)
+- [Kan fibrations to constant simplicial sets](../../../../Topology/not-yet-classified/fibration-to-constant/fibration-to-constant.md)
+- [Fibre membership over a constant simplicial set](../../../../Topology/simplicial-homotopy-theory/simplicial-sets/mem-fiber-const-obj-iff.md)
+- [The diagonal of a constant outer simplicial object](../../../../Topology/not-yet-classified/diagonal/diagonal-const-iso.md)
+- [The empty smash power](../../../../Topology/not-yet-classified/power/smash-pow-unit-iso.md)
+- [Concatenation of smash powers](../../../../Topology/not-yet-classified/power/smash-pow-append-iso.md)
+- [The simplicial suspension–loop adjunction](../../../../Topology/not-yet-classified/suspension/suspension-loop-adjunction.md)
+- [Completion preserves special Γ diagrams](gamma-completion.md), for a presentation change by Segal completion, not group completion
+
 ## Expansion
 
-1. Tensor-invertible vertices, equivalence invariance, and the Picard Kan subcore.
-2. Grouplike symmetric monoidal operations at every arity, including the nullary unit.
-3. The covariant finite-pointed-set presentation, reduced Γ-space comparison, prolongation and spectrum construction.
-4. The very-special Ω-spectrum criterion and the evaluation comparison; group completion of the already grouplike core.
-5. Functoriality and the actual simplicial/topological or other established presentation comparisons.
+1. Equivalence invariance of tensor invertibility and the Kan property of the full subspace on the invertible vertices.
+2. Specialness of the restricted covariant finite-pointed-set diagram, its symmetric monoidal operations in all arities including the nullary unit, and the group of components of the Picard core.
+3. The reduced Γ-space comparison and the agreement of the prolongation with $P$ on finite pointed sets.
+4. The natural bonding maps $S^1 \wedge P(S^k) \to P(S^{k+1})$ and their loop adjoints for every integer $k \ge 0$, where $S^k$ is the pointed simplicial $k$-sphere and $\wedge$ denotes the smash product.
+5. The very-special Ω-spectrum criterion, connectivity and the comparison of the infinite loop space with $P(1^+)$, where $1^+$ has one nonbasepoint.
+6. The group-completion equivalence for the Picard core, distinct from group completion of the whole object core.
+7. Naturality under strong symmetric monoidal functors and compatibility with the chosen presentation comparisons, including the simplicial and topological models.
 
 ## References
 

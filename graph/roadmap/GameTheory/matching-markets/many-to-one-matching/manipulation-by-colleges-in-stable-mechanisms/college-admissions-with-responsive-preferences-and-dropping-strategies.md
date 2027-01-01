@@ -6,21 +6,18 @@ A *college-admissions market* has finite disjoint sets $S$ of students and $C$ o
 - for $A$ with $|A| < q_c$ and $s \notin A$, $A \cup \{s\} \succ_c A$ exactly when $s \mathrel{P_c} \varnothing$;
 - for $A$ with $|A| \le q_c$, $t \in A$ and $s \notin A$, $(A \setminus \{t\}) \cup \{s\} \succ_c A$ exactly when $s \mathrel{P_c} t$.
 
-A *matching* $\mu$ assigns each student to at most one college and each college $c$ at most $q_c$ students. It is *stable* for the lists and quotas $(P, q)$ in the sense of [many-to-one stable matching](../../stable-matching-mechanisms-and-incentives/college-admissions-reduces-to-marriage.md): every student finds her college acceptable, every college finds each of its students acceptable, and no student $s$ and college $c$ are such that $s$ prefers $c$ to her assignment while $c$ has fewer than $q_c$ students and finds $s$ acceptable, or prefers $s$ to one of its students.
+A *matching* $\mu$ assigns each student to at most one college and each college $c$ at most $q_c$ students. It is *stable* for the lists and quotas $(P, q)$ in the sense of [many-to-one stable matching](../../stable-matching-mechanisms-and-incentives/college-admissions-reduces-to-marriage.md): every student finds her college acceptable, every college finds each of its students acceptable, and no student $s$ and college $c$ are such that $s$ prefers $c$ to her assignment and $c$ either has fewer than $q_c$ students and finds $s$ acceptable, or prefers $s$ to one of its students.
 
-A *stable mechanism* $\varphi$ maps every reported profile of lists and quotas $(P, q)$ to a matching $\varphi(P, q)$ that is stable for $(P, q)$. A college $c$ may report any list and quota $(\tilde P_c, \tilde q_c)$; it gains from the report if
+A *stable mechanism* $\varphi$ maps every reported profile of lists and quotas $(P, q)$ to a matching $\varphi(P, q)$ that is stable for $(P, q)$. A college $c$ may report any list $\tilde P_c$ and any nonnegative integer quota $\tilde q_c$, including zero; it gains from the report if
 
 $$\varphi((\tilde P_c, P_{-c}), (\tilde q_c, q_{-c}))(c) \succ_c \varphi(P, q)(c).$$
 
-A *dropping strategy* of $c$ is a report $(P'_c, q_c)$ with the true quota in which every student acceptable under $P'_c$ is acceptable under $P_c$ and the acceptable students keep their relative order under $P_c$: it only declares some acceptable students unacceptable.
+A *dropping strategy* of $c$ keeps the true quota $q_c$, so only the reported list $P'_c$ varies. The report $(P'_c, q_c)$ is a dropping strategy exactly when:
 
-## Depends on
+- every student acceptable under $P'_c$ is acceptable under $P_c$;
+- for any two students $s,t$ acceptable under $P'_c$, $s \mathrel{P'_c} t$ if and only if $s \mathrel{P_c} t$.
 
-- [Many-to-one stable matching reduces to one-to-one by quota slots](../../stable-matching-mechanisms-and-incentives/college-admissions-reduces-to-marriage.md)
-
-## Proof depends on
-
-None: a definition has no proof.
+The college may keep all or none of its acceptable students. The order below the empty seat is unrestricted. This test on lists also makes sense for arbitrary sets $S$ and $C$, with decidable equality on $S$ and the responsive orders above taken on finite subsets of $S$.
 
 ## Sources
 

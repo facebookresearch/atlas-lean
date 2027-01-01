@@ -42,9 +42,11 @@ private theorem iterate_factorial_tendsto {k : ℕ} (hk : 3 ≤ k) :
   apply tendsto_atTop_mono (fun n => (Nat.le_add_left n k).trans (iterate_factorial_growth hk n))
   exact tendsto_id
 
-private theorem log_factorial_bounds {m : ℕ} (hm : 1 ≤ m) :
+private theorem log_factorial_bounds {m : ℕ} :
     (m : ℝ) * Real.log m - m ≤ Real.log (m.factorial : ℝ) ∧
       Real.log (m.factorial : ℝ) ≤ (m : ℝ) * Real.log m := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · simp
   have hmpos : (0 : ℝ) < m := by exact_mod_cast hm
   have hfpos : (0 : ℝ) < m.factorial := by exact_mod_cast Nat.factorial_pos m
   constructor
@@ -68,17 +70,19 @@ private theorem log_factorial_asymptotic :
   · filter_upwards [eventually_ge_atTop 2] with m hm
     have hmpos : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
     have hlogpos : 0 < Real.log (m : ℝ) := Real.log_pos (by exact_mod_cast hm : (1 : ℝ) < m)
-    have hb := (log_factorial_bounds (by omega : 1 ≤ m)).1
+    have hb := (log_factorial_bounds (m := m)).1
     apply (le_div_iff₀ (mul_pos hmpos hlogpos)).2
     convert hb using 1
     field_simp
   · filter_upwards [eventually_ge_atTop 2] with m hm
     have hmpos : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
     have hlogpos : 0 < Real.log (m : ℝ) := Real.log_pos (by exact_mod_cast hm : (1 : ℝ) < m)
-    exact (div_le_one (mul_pos hmpos hlogpos)).2 (log_factorial_bounds (by omega : 1 ≤ m)).2
+    exact (div_le_one (mul_pos hmpos hlogpos)).2 (log_factorial_bounds (m := m)).2
 
-private theorem factorial_mul_sq_bound {m : ℕ} (hm : 2 ≤ m) :
+private theorem factorial_mul_sq_bound {m : ℕ} :
     (m.factorial : ℝ) * (m : ℝ) ^ 2 ≤ 2 * (m : ℝ) ^ m := by
+  rcases Nat.lt_or_ge m 2 with hm | hm
+  · interval_cases m <;> norm_num
   have hfac : m.factorial ≤ 2 * m ^ (m - 2) := calc
     _ = (2 : ℕ).factorial * (3 : ℕ).ascFactorial (m - 2) := by
       rw [Nat.factorial_mul_ascFactorial, Nat.add_sub_of_le hm]
@@ -116,12 +120,12 @@ private theorem factorial_tower_bounds :
   · have hbound : (m.factorial : ℝ) * Real.log (m.factorial : ℝ) ≤
         (m : ℝ) ^ m * Real.log 10 := calc
       _ ≤ (m.factorial : ℝ) * ((m : ℝ) * Real.log m) :=
-        mul_le_mul_of_nonneg_left (log_factorial_bounds (by omega : 1 ≤ m)).2 (by positivity)
+        mul_le_mul_of_nonneg_left (log_factorial_bounds (m := m)).2 (by positivity)
       _ ≤ (m.factorial : ℝ) * ((m : ℝ) * ((m : ℝ) * Real.log 10 / 2)) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsmall hmpos.le) (by positivity)
       _ = ((m.factorial : ℝ) * (m : ℝ) ^ 2) * (Real.log 10 / 2) := by ring
       _ ≤ (2 * (m : ℝ) ^ m) * (Real.log 10 / 2) :=
-        mul_le_mul_of_nonneg_right (factorial_mul_sq_bound (by omega : 2 ≤ m)) (by positivity)
+        mul_le_mul_of_nonneg_right (factorial_mul_sq_bound (m := m)) (by positivity)
       _ = (m : ℝ) ^ m * Real.log 10 := by ring
     have heq : (10 : ℝ) ^ ((m : ℝ) * Real.log m / Real.log 10) = (m : ℝ) ^ m := by
       rw [Real.rpow_def_of_pos (by norm_num)]
@@ -138,8 +142,7 @@ private theorem factorial_tower_bounds :
 private theorem exists_increasing_tower_seeds (a : ℕ → ℝ)
     (ha : ∀ n, (10 : ℝ) ^ a n < a (n + 1))
     (hupper : ∀ n, a (n + 1) * Real.log (a (n + 1)) / Real.log 10 ≤
-      (10 : ℝ) ^ (a n * Real.log (a n) / Real.log 10))
-    (hle : ∀ n, a n ≤ a n * Real.log (a n) / Real.log 10) :
+      (10 : ℝ) ^ (a n * Real.log (a n) / Real.log 10)) :
     ∃ d : ℕ → ℝ, ∃ L : ℝ,
       (∀ n, a 0 ≤ d n ∧ d n ≤ a 0 * Real.log (a 0) / Real.log 10 ∧
         (fun x : ℝ => 10 ^ x)^[n] (d n) = a n) ∧
@@ -151,6 +154,28 @@ private theorem exists_increasing_tower_seeds (a : ℕ → ℝ)
   let u : ℝ → ℝ := fun x => x * Real.log x / Real.log 10
   have hf : StrictMono f := Real.strictMono_rpow_of_base_gt_one (by norm_num)
   have hc : Continuous f := continuous_const_rpow (by norm_num : (10 : ℝ) ≠ 0)
+  -- `a n ≤ u (a n)`: a failure would propagate to `a (n + 3) > 10`, where `x ≤ u x`
+  have hten : 0 < Real.log 10 := Real.log_pos (by norm_num)
+  have hbig {x : ℝ} (hx : 10 ≤ x) : x ≤ u x := by
+    apply (le_div_iff₀ hten).2
+    exact mul_le_mul_of_nonneg_left (Real.log_le_log (by norm_num) hx) (by linarith)
+  have hprop (n : ℕ) (h : u (a n) < a n) : u (a (n + 1)) < a (n + 1) :=
+    (hupper n).trans_lt ((hf h).trans (ha n))
+  have hle : ∀ n, a n ≤ u (a n) := by
+    intro n
+    by_contra hn
+    push Not at hn
+    have h1 := hprop n hn
+    have h2 := hprop _ h1
+    have h3 := hprop _ h2
+    have p1 : 0 < a (n + 1) := (Real.rpow_pos_of_pos (by norm_num) _).trans (ha n)
+    have p2 : 1 < a (n + 1 + 1) :=
+      (Real.one_lt_rpow (by norm_num) p1).trans (ha (n + 1))
+    have p3 : 10 < a (n + 1 + 1 + 1) := by
+      have := Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1 : ℝ) < 10) p2
+      rw [Real.rpow_one] at this
+      exact this.trans (ha _)
+    exact absurd (hbig p3.le) (not_le.2 h3)
   have hlo (n : ℕ) : f^[n] (a 0) ≤ a n := by
     induction n with
     | zero => rfl
@@ -197,7 +222,7 @@ private theorem exists_increasing_tower_seeds (a : ℕ → ℝ)
     exact (hf.iterate n).monotone (hdl (n + 1))
 
 private theorem normalize_tower_seeds (d : ℕ → ℝ) (L : ℝ) (hd : StrictMono d)
-    (hdt : Tendsto d atTop (𝓝 L)) (hlarge : 10 ≤ d 0) :
+    (hdt : Tendsto d atTop (𝓝 L)) (hlarge : 1 ≤ d 0) :
     ∃ p M : ℕ, ∃ c : ℝ, ∃ q : ℕ → ℝ,
       1 < c ∧ c ≤ 10 ∧ (fun x : ℝ => 10 ^ x)^[p] c = L ∧
       (∀ n, 1 < q n ∧ q n ≤ 10 ∧ (fun x : ℝ => 10 ^ x)^[p] (q n) = d (M + n)) ∧
@@ -212,9 +237,13 @@ private theorem normalize_tower_seeds (d : ℕ → ℝ) (L : ℝ) (hd : StrictMo
       (div_lt_one (Real.exp_pos 1)).2 (Real.one_lt_exp_iff.mpr (by norm_num))
     have h := (Real.exp_lt_exp.mpr he).trans Real.exp_one_lt_three
     linarith
-  obtain ⟨p, c, hcI, hpc⟩ := exists_tetration_eq_iterate_rpow
-    (hten.trans_le (hlarge.trans (hdl 0))) hten (n := 1) (by decide)
-  have he : f^[p] c = L := by simpa only [Function.iterate_one, Real.rpow_one] using hpc.symm
+  -- when `L ≤ exp (1 / exp 1)`, take `p = 0` and `c = L`
+  have hL1 : 1 < L := hlarge.trans_lt ((hd zero_lt_one).trans_le (hdl 1))
+  obtain ⟨p, c, hcI, he⟩ : ∃ p : ℕ, ∃ c ∈ Set.Ioc (1 : ℝ) 10, f^[p] c = L := by
+    by_cases hL : Real.exp (1 / Real.exp 1) < L
+    · obtain ⟨p, c, hcI, hpc⟩ := exists_tetration_eq_iterate_rpow hL hten (n := 1) (by decide)
+      exact ⟨p, c, hcI, by simpa only [Function.iterate_one, Real.rpow_one] using hpc.symm⟩
+    · exact ⟨0, L, ⟨hL1, (not_lt.1 hL).trans hten.le⟩, rfl⟩
   have hfirst : f^[p] 1 < L := by
     rw [← he]
     exact hf.iterate p hcI.1
@@ -248,13 +277,66 @@ private theorem normalize_tower_seeds (d : ℕ → ℝ) (L : ℝ) (hd : StrictMo
     fun n => ⟨hqlo n, (hq n).1.2.trans hcI.2, (hq n).2⟩, hqm, hqt⟩
 
 private theorem tower_seed_ratio_limit (a : ℕ → ℕ) (L : ℝ)
-    (ha : ∀ n, 3 ≤ a n) (hstep : ∀ n, a (n + 1) = (a n).factorial)
-    (hat : Tendsto a atTop atTop)
+    (hstep : ∀ n, a (n + 1) = (a n).factorial)
     (hupper : ∀ n, (fun x : ℝ => 10 ^ x)^[n] L ≤
       (a n : ℝ) * Real.log (a n) / Real.log 10)
     (hlower : ∀ n, Real.logb 10 (a (n + 1)) ≤ (fun x : ℝ => 10 ^ x)^[n] L) :
     Tendsto (fun n : ℕ => (fun x : ℝ => 10 ^ x)^[n] L /
       ((a n : ℝ) * Real.log (a n))) atTop (𝓝 (1 / Real.log 10)) := by
+  -- `a → ∞`: `n ≤ 10 ↑↑ (n + 1) L ≤ u (a (n + 1)) ≤ a (n + 1) ^ 2`
+  have hten : 1 < Real.log 10 := by
+    have := Real.add_one_le_exp (1 : ℝ)
+    rw [Real.lt_log_iff_exp_lt (by norm_num)]
+    linarith [Real.exp_one_lt_d9]
+  have htow (n : ℕ) : (n : ℝ) ≤ (fun x : ℝ => 10 ^ x)^[n + 1] L := by
+    induction n with
+    | zero =>
+      simp only [Nat.cast_zero, zero_add, Function.iterate_one]
+      positivity
+    | succ n ih =>
+      rw [Function.iterate_succ_apply']
+      have hx : 0 ≤ (fun x : ℝ => 10 ^ x)^[n + 1] L := (Nat.cast_nonneg n).trans ih
+      set x := (fun x : ℝ => 10 ^ x)^[n + 1] L
+      have h1 : x * Real.log 10 + 1 ≤ (10 : ℝ) ^ x := by
+        rw [Real.rpow_def_of_pos (by norm_num), mul_comm]
+        exact Real.add_one_le_exp _
+      push_cast
+      nlinarith
+  have hsq (m : ℕ) : (m : ℝ) * Real.log m / Real.log 10 ≤ (m : ℝ) ^ 2 := by
+    rw [div_le_iff₀ (by linarith)]
+    have h1 := Real.log_le_self (Nat.cast_nonneg m : (0 : ℝ) ≤ m)
+    have h2 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+    rcases Nat.eq_zero_or_pos m with rfl | hm
+    · simp
+    have h3 : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by exact_mod_cast hm)
+    nlinarith
+  have hat : Tendsto a atTop atTop := by
+    rw [tendsto_atTop_atTop]
+    intro b
+    refine ⟨b ^ 2 + 2, fun n hn => ?_⟩
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+    have h := (htow k).trans ((hupper (k + 1)).trans (hsq _))
+    have hk : ((b ^ 2 + 1 : ℕ) : ℝ) ≤ k := by exact_mod_cast (by omega : b ^ 2 + 1 ≤ k)
+    by_contra hlt
+    push Not at hlt
+    have : ((a (k + 1) : ℕ) : ℝ) ^ 2 ≤ (b : ℝ) ^ 2 := by
+      have : (a (k + 1) : ℝ) ≤ b := by exact_mod_cast hlt.le
+      exact pow_le_pow_left₀ (Nat.cast_nonneg _) this 2
+    push_cast at hk
+    linarith
+  -- `2 ≤ a n`: `a n ≤ 1` would freeze the orbit at `1`
+  have hone : ∀ n, a n ≤ 1 → ∀ m, a (n + m + 1) = 1 := by
+    intro n hn m
+    induction m with
+    | zero => rw [Nat.add_zero, hstep]; exact Nat.factorial_eq_one.2 hn
+    | succ m ih => rw [show n + (m + 1) + 1 = n + m + 1 + 1 by omega, hstep, ih]; rfl
+  have ha (n : ℕ) : 2 ≤ a n := by
+    by_contra h
+    push Not at h
+    obtain ⟨m, hm⟩ := (tendsto_atTop_atTop.mp hat) 2
+    have := hm (n + m + 1) (by omega)
+    rw [hone n (by omega) m] at this
+    omega
   have hpos (n : ℕ) : 0 < (a n : ℝ) * Real.log (a n) := by
     apply mul_pos
     · exact_mod_cast (by have h := ha n; omega : 0 < a n)
@@ -304,10 +386,6 @@ public theorem exists_iterate_factorial_eq_iterate_rpow_ten {k : ℕ} (hk : 3 �
     have h := iterate_factorial_growth hk (N + n)
     dsimp only [a]
     omega
-  have ha (n : ℕ) : 3 ≤ a n := by
-    have h := han n
-    dsimp only [N] at h
-    omega
   have hBn (n : ℕ) : B ≤ a n := by
     have h := han n
     dsimp only [N] at h
@@ -315,21 +393,16 @@ public theorem exists_iterate_factorial_eq_iterate_rpow_ten {k : ℕ} (hk : 3 �
   have hstep (n : ℕ) : a (n + 1) = (a n).factorial := by
     dsimp only [a]
     rw [show N + (n + 1) = (N + n) + 1 by omega, Function.iterate_succ_apply']
-  have hat : Tendsto a atTop atTop := by
-    have hnat : Tendsto (fun n : ℕ => Nat.factorial^[n] k) atTop atTop :=
-      tendsto_natCast_atTop_iff.mp (iterate_factorial_tendsto hk)
-    simpa only [a, Nat.add_comm] using (tendsto_add_atTop_iff_nat N).2 hnat
   obtain ⟨d, L, hd, hdm, hdt, hu, hl⟩ := exists_increasing_tower_seeds
     (fun n => (a n : ℝ))
     (fun n => by rw [hstep n]; exact (hB (a n) (hBn n)).1)
     (fun n => by rw [hstep n]; exact (hB (a n) (hBn n)).2.1)
-    (fun n => (hB (a n) (hBn n)).2.2)
   have hlarge : 10 ≤ d 0 := by
     apply le_trans _ (hd 0).1
     exact_mod_cast (by have h := han 0; dsimp only [N] at h; omega : 10 ≤ a 0)
   obtain ⟨p, M, c, q, _, _, hpc, hq, hqm, hqt⟩ :=
-    normalize_tower_seeds d L hdm hdt hlarge
-  have hratio := tower_seed_ratio_limit a L ha hstep hat hu hl
+    normalize_tower_seeds d L hdm hdt (by linarith)
+  have hratio := tower_seed_ratio_limit a L hstep hu hl
   refine ⟨(p : ℤ) - N, N + M, by dsimp only [N]; omega,
     fun n => q (n - (N + M)), c, ?_, ?_, ?_, ?_⟩
   · intro n hn

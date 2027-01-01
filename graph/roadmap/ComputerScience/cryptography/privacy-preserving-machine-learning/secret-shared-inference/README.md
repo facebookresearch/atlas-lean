@@ -20,3 +20,6 @@ Fixed-point arithmetic, truncation, comparison and sign tests on additive shares
 - [Ideal sum-of-uniforms output law of PRandInt](prandint-ideal-sum-law.md)
 - [Statistical distance bound for a bounded uniform mask](bounded-uniform-additive-masking.md)
 - [Statistical distance bound for the ideal split truncation mask](split-mask-additive-hiding.md)
+- [Ideal oblivious transfer with a block choice](ideal-block-choice-bit-ot.md) — selects one bit using a receiver's unsigned block as the index.
+- [Reconstruction of comparison shares at an oblivious-transfer leaf](ot-leaf-comparison-share-reconstruction.md) — two masked selections give shares of strict comparison and equality for one block.
+- [Comparison and equality of unsigned concatenations](unsigned-concatenation-comparison.md) — combines the comparison and equality bits of adjacent high and low blocks.

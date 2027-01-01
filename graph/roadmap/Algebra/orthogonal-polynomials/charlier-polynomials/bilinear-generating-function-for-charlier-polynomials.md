@@ -23,13 +23,11 @@ The parameters are crossed: the factor containing $s$ has exponent $n+a$, and th
 
 ## Proof depends on
 
+
 - [Rising factorial generates Stirling numbers of the first kind](../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-numbers-of-the-first-kind/sum-stirling-first-mul-x-pow.md), for the permutation weight in Gessel–Jayawant, §2.1, Fact 1 (arXiv v1, p. 3). Each cycle receives weight $a$ and each point outside the permutation receives weight $r$.
 - [Marked generating function of a labelled product](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/symbolic-methods-and-marked-parameters/labelled-marked-generating-functions/marked-labelled-product-egf.md) and [Marked generating function of a labelled set](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/symbolic-methods-and-marked-parameters/labelled-marked-generating-functions/marked-labelled-set-egf.md), for the component decomposition in the proof of the multilinear formula (v1, §3, pp. 3–7).
 - Gessel–Jayawant, equation (1) (v1, p. 2), specialized in §4 (p. 7) to two families: the only independent matrix entry is $n_{12}$, and both row sums are $n_{12}$.
-
-## Expansion
-
-Specialize the multilinear identity to $k=2$ and $x_{12}=x$, retaining the polynomial normalization and reading the equality coefficient by coefficient.
+- [Multilinear generating function for renormalized Charlier polynomials](multilinear-charlier-generating-function.md)
 
 ## Related results
 

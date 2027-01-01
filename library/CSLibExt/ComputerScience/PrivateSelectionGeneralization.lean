@@ -14,7 +14,6 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Logic.Function.Basic
-import Mathlib.MeasureTheory.Integral.Layercake
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.Probability.Kernel.Composition.IntegralCompProd
@@ -37,10 +36,10 @@ its population value in expectation, up to `e^ε - 1 + δ`. The definitions are 
 
 The proof compares, for each coordinate `i`, the empirical mean at `i` with the population
 mean: resampling coordinate `i` preserves the product measure, while differential privacy
-bounds the change of the kernel mean under the resampling. Private helpers below establish
-integrability and range facts for `[0, 1]`-valued integrands, the layer-cake expectation bound
-implied by differential privacy, the resampling identity, and measurability of the kernel
-means.
+bounds the change of the kernel mean under the resampling, through the expectation bound
+`dp_integral_le` of `CSLibExt.Crypto.Privacy.Basic`. Private helpers below establish
+integrability and range facts for `[0, 1]`-valued integrands, the resampling identity, and
+measurability of the kernel means.
 -/
 
 @[expose] public section
@@ -69,88 +68,6 @@ private theorem integral_mem_Icc01 {α : Type*} [MeasurableSpace α] {μ : Measu
           integral_mono_ae hInt h1Int
             (Filter.Eventually.of_forall fun a ↦ (Set.mem_Icc.mp (h a)).2)
       _ = 1 := by simp [integral_const, probReal_univ]
-
-/-- Layer-cake step: an exponential-plus-additive bound on events implies the same bound on
-the lower integral of a `[0, 1]`-valued function. This adapts the private
-`lintegral_le_of_forall_measurableSet` of `CSLibExt.Crypto.Privacy.Basic`, restated here since
-a private declaration cannot be imported. -/
-private theorem lintegral_ofReal_le_of_event_bound {Ω : Type*} [MeasurableSpace Ω]
-    {μ ν : Measure Ω} {ε : ℝ} {δ : ℝ≥0∞}
-    (h : ∀ S, MeasurableSet S → μ S ≤ ENNReal.ofReal (Real.exp ε) * ν S + δ)
-    {g : Ω → ℝ} (hg : Measurable g) (hg0 : ∀ ω, 0 ≤ g ω) (hg1 : ∀ ω, g ω ≤ 1) :
-    ∫⁻ ω, ENNReal.ofReal (g ω) ∂μ
-      ≤ ENNReal.ofReal (Real.exp ε) * ∫⁻ ω, ENNReal.ofReal (g ω) ∂ν + δ := by
-  have h0 : (0 : Ω → ℝ) ≤ᵐ[μ] g := Filter.Eventually.of_forall hg0
-  have h0' : (0 : Ω → ℝ) ≤ᵐ[ν] g := Filter.Eventually.of_forall hg0
-  rw [lintegral_eq_lintegral_meas_lt μ h0 hg.aemeasurable,
-    lintegral_eq_lintegral_meas_lt ν h0' hg.aemeasurable]
-  have hpt : ∀ t : ℝ,
-      μ {a | t < g a} ≤ ENNReal.ofReal (Real.exp ε) * ν {a | t < g a}
-        + (Set.Iio (1 : ℝ)).indicator (fun _ ↦ δ) t := by
-    intro t
-    by_cases ht : t < 1
-    · simpa [Set.indicator_of_mem (show t ∈ Set.Iio (1 : ℝ) from ht)] using
-        h _ (measurableSet_lt measurable_const hg)
-    · have hempty : {a | t < g a} = ∅ := by
-        rw [Set.eq_empty_iff_forall_notMem]
-        intro a
-        simp only [Set.mem_ofPred_eq, not_lt]
-        exact (hg1 a).trans (not_lt.mp ht)
-      simp [hempty]
-  calc ∫⁻ t in Set.Ioi 0, μ {a | t < g a}
-      ≤ ∫⁻ t in Set.Ioi 0, (ENNReal.ofReal (Real.exp ε) * ν {a | t < g a}
-          + (Set.Iio (1 : ℝ)).indicator (fun _ ↦ δ) t) :=
-        lintegral_mono fun t ↦ hpt t
-    _ = ENNReal.ofReal (Real.exp ε) * (∫⁻ t in Set.Ioi 0, ν {a | t < g a}) +
-          ∫⁻ t in Set.Ioi 0, (Set.Iio (1 : ℝ)).indicator (fun _ ↦ δ) t := by
-        have hm : Measurable fun t : ℝ ↦ ν {a | t < g a} :=
-          Antitone.measurable fun s t hst ↦ measure_mono fun a (ha : t < g a) ↦
-            (show s < g a from lt_of_le_of_lt hst ha)
-        rw [lintegral_add_left (hm.const_mul _), lintegral_const_mul _ hm]
-    _ ≤ ENNReal.ofReal (Real.exp ε) * (∫⁻ t in Set.Ioi 0, ν {a | t < g a}) + δ := by
-        gcongr
-        rw [lintegral_indicator_const measurableSet_Iio, Measure.restrict_apply measurableSet_Iio]
-        calc δ * volume (Set.Iio (1 : ℝ) ∩ Set.Ioi 0) ≤ δ * 1 := by
-              gcongr
-              rw [Set.Iio_inter_Ioi, Real.volume_Ioo]
-              simp
-          _ = δ := mul_one δ
-
-/-- For adjacent `x`, `y` with `M x`, `M y` probability measures and `δ ≠ ⊤`, an
-`(ε, δ)`-differentially private `M` satisfies `∫ f ∂(M x) ≤ e^ε ∫ f ∂(M y) + δ.toReal`
-for measurable `[0, 1]`-valued `f`. -/
-private theorem dp_integral_le {X Ω : Type*} [MeasurableSpace Ω] {Adj : X → X → Prop}
-    {M : X → Measure Ω} {ε : ℝ} {δ : ℝ≥0∞} {x y : X}
-    (hM : DifferentiallyPrivate Adj M ε δ) (hxy : Adj x y)
-    [IsProbabilityMeasure (M x)] [IsProbabilityMeasure (M y)]
-    {f : Ω → ℝ} (hf : Measurable f) (hf0 : ∀ ω, 0 ≤ f ω) (hf1 : ∀ ω, f ω ≤ 1)
-    (hδ : δ ≠ ⊤) :
-    ∫ ω, f ω ∂(M x) ≤ Real.exp ε * ∫ ω, f ω ∂(M y) + δ.toReal := by
-  have hxInt : Integrable f (M x) :=
-    integrable_of_mem_Icc01 hf (fun ω ↦ Set.mem_Icc.mpr ⟨hf0 ω, hf1 ω⟩)
-  have hyInt : Integrable f (M y) :=
-    integrable_of_mem_Icc01 hf (fun ω ↦ Set.mem_Icc.mpr ⟨hf0 ω, hf1 ω⟩)
-  have hx0 : 0 ≤ ∫ ω, f ω ∂(M x) :=
-    integral_nonneg_of_ae (Filter.Eventually.of_forall hf0)
-  have hy0 : 0 ≤ ∫ ω, f ω ∂(M y) :=
-    integral_nonneg_of_ae (Filter.Eventually.of_forall hf0)
-  have key := lintegral_ofReal_le_of_event_bound (hM hxy) hf hf0 hf1
-  rw [← ofReal_integral_eq_lintegral_ofReal hxInt (Filter.Eventually.of_forall hf0),
-    ← ofReal_integral_eq_lintegral_ofReal hyInt (Filter.Eventually.of_forall hf0)] at key
-  have hfin : ENNReal.ofReal (Real.exp ε) * ENNReal.ofReal (∫ ω, f ω ∂(M y)) + δ ≠ ⊤ :=
-    ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top,
-      hδ⟩
-  have hle : (ENNReal.ofReal (∫ ω, f ω ∂(M x))).toReal
-      ≤ (ENNReal.ofReal (Real.exp ε) * ENNReal.ofReal (∫ ω, f ω ∂(M y)) + δ).toReal :=
-    (ENNReal.toReal_le_toReal ENNReal.ofReal_ne_top hfin).mpr key
-  calc ∫ ω, f ω ∂(M x) = (ENNReal.ofReal (∫ ω, f ω ∂(M x))).toReal :=
-        (ENNReal.toReal_ofReal hx0).symm
-    _ ≤ (ENNReal.ofReal (Real.exp ε) * ENNReal.ofReal (∫ ω, f ω ∂(M y)) + δ).toReal := hle
-    _ ≤ (ENNReal.ofReal (Real.exp ε) * ENNReal.ofReal (∫ ω, f ω ∂(M y))).toReal
-          + δ.toReal := ENNReal.toReal_add_le
-    _ = Real.exp ε * ∫ ω, f ω ∂(M y) + δ.toReal := by
-        rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (le_of_lt (Real.exp_pos ε)),
-          ENNReal.toReal_ofReal hy0]
 
 /-- Resampling one coordinate preserves the product measure: if `S ~ P ^ n` and `T ~ P` is
 independent, then `S[i := T] ~ P ^ n`. -/

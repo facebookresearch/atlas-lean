@@ -11,6 +11,7 @@ module
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 public import MathlibExt.Probability.MarkovMixing
+public import MathlibExt.Probability.MarkovChain.KilledOn
 
 import MathlibExt.LinearAlgebra.Matrix.PerronFrobenius
 import MathlibExt.Probability.FiniteMarkovChainConvergence
@@ -65,9 +66,8 @@ open scoped ENNReal
 
 /-- The matrix `P` with every entry in a row or a column indexed by `A` replaced by `0`: the
 transitions of the chain killed on entering `A`. -/
-def killedOn {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ) (A : Finset (Fin n)) :
-    Matrix (Fin n) (Fin n) ℝ :=
-  fun y z => if y ∈ A ∨ z ∈ A then 0 else P y z
+abbrev killedOn {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ) (A : Finset (Fin n)) :
+    Matrix (Fin n) (Fin n) ℝ := P.killedOn A
 
 /-- `0` when `x ∈ A`, otherwise the row sum `∑ z, (killedOn P A ^ t) x z`, for an arbitrary real
 matrix `P`. When `P` is a transition matrix this is `P_x(τ_A > t)` for the chain started at `x`,

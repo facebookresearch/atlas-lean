@@ -32,14 +32,6 @@ $$
 (X_{gB},X_{gA},X_G,X_I)\longmapsto (R_I,R_G)=\bigl(m_I H_I(X_B),\ m_G H_G(X_A)\bigr).
 $$
 
-## Depends on
-
-- [Hill response function](../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md)
-
-## Proof depends on
-
-- [Real powers of a positive number are positive](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-pos-of-pos.md)
-
 ## Sources
 
 - A. Brown and E. S. Tzanakakis, *Mathematical modeling clarifies the paracrine roles of insulin and glucagon on the glucose-stimulated hormonal secretion of pancreatic alpha- and beta-cells*, Frontiers in Endocrinology 14 (2023), 1212749, [PMC10461634.1](https://pmc.ncbi.nlm.nih.gov/articles/PMC10461634/), §2.1.1, equations (1)–(4) and signal normalization; §3.1, Figure 2 and Table 1; Appendix, derivations of (3) and (4).

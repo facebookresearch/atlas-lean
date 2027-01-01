@@ -71,20 +71,6 @@ private noncomputable def mfe_F (a : ι → (E →L[ℝ] ℝ)) (x : M) : ℝ :=
   ∑ᶠ i, (fs i x) * (a i ((extChartAt I (fs.c i)) x))
 
 omit [I.Boundaryless] [SecondCountableTopology M] [Countable ι] in
-/-- Each term of `F` is smooth. -/
-private lemma mfe_term_smooth (a : ι → (E →L[ℝ] ℝ)) (i : ι) :
-    ContMDiff I 𝓘(ℝ, ℝ) ∞
-      (fun x => (fs i x) * (a i ((extChartAt I (fs.c i)) x))) := by
-  have hchart : ContMDiffOn I 𝓘(ℝ, E) ∞ ⇑(extChartAt I (fs.c i))
-      (chartAt H (fs.c i)).source :=
-    contMDiffOn_extChartAt
-  have hg : ContMDiffOn I 𝓘(ℝ, ℝ) ∞
-      (⇑(a i) ∘ ⇑(extChartAt I (fs.c i))) (chartAt H (fs.c i)).source :=
-    (a i).contMDiff.comp_contMDiffOn hchart
-  have h := (fs i).contMDiff_smul hg
-  simpa [smul_eq_mul, Function.comp_apply] using h
-
-omit [I.Boundaryless] [SecondCountableTopology M] [Countable ι] in
 /-- The vector version of each term is smooth. -/
 private lemma mfe_vec_smooth (i : ι) :
     ContMDiff I 𝓘(ℝ, E) ∞
@@ -93,6 +79,13 @@ private lemma mfe_vec_smooth (i : ι) :
       (chartAt H (fs.c i)).source :=
     contMDiffOn_extChartAt
   exact (fs i).contMDiff_smul hchart
+
+omit [I.Boundaryless] [SecondCountableTopology M] [Countable ι] in
+/-- Each term of `F` is smooth. -/
+private lemma mfe_term_smooth (a : ι → (E →L[ℝ] ℝ)) (i : ι) :
+    ContMDiff I 𝓘(ℝ, ℝ) ∞
+      (fun x => (fs i x) * (a i ((extChartAt I (fs.c i)) x))) := by
+  simpa [Function.comp_def] using (a i).contMDiff.comp (mfe_vec_smooth fs i)
 
 omit [I.Boundaryless] [SecondCountableTopology M] [Countable ι] in
 /-- `F a` is smooth. -/
@@ -113,54 +106,19 @@ private lemma mfe_F_update [DecidableEq ι] (a : ι → (E →L[ℝ] ℝ)) (i : 
     mfe_F fs (Function.update a i v) x =
       mfe_F fs (Function.update a i 0) x +
         (fs i x) * (v ((extChartAt I (fs.c i)) x)) := by
-  classical
-  have hfin : {j | fs j x ≠ 0}.Finite := fs.point_finite x
-  set t : Finset ι := insert i hfin.toFinset with ht
-  have hi_t : i ∈ t := by rw [ht]; exact Finset.mem_insert_self i _
-  have hmem_t : ∀ j, fs j x ≠ 0 → j ∈ t := by
-    intro j hj
-    rw [ht]
-    exact Finset.mem_insert_of_mem (hfin.mem_toFinset.mpr hj)
-  have hsupp_v : Function.support
-      (fun j => (fs j x) * ((Function.update a i v j) ((extChartAt I (fs.c j)) x))) ⊆
-      ↑t := by
-    intro j hj
-    simp only [Function.mem_support, ne_eq] at hj ⊢
-    exact hmem_t j (left_ne_zero_of_mul hj)
-  have hsupp_0 : Function.support
-      (fun j => (fs j x) * ((Function.update a i 0 j) ((extChartAt I (fs.c j)) x))) ⊆
-      ↑t := by
-    intro j hj
-    simp only [Function.mem_support, ne_eq] at hj ⊢
-    exact hmem_t j (left_ne_zero_of_mul hj)
-  unfold mfe_F
-  rw [finsum_eq_sum_of_support_subset _ hsupp_v,
-    finsum_eq_sum_of_support_subset _ hsupp_0]
-  have hterm : ∀ j ∈ t,
-      (fs j x) * ((Function.update a i v j) ((extChartAt I (fs.c j)) x)) =
-        (fs j x) * ((Function.update a i 0 j) ((extChartAt I (fs.c j)) x)) +
-          (if i = j then (fs i x) * (v ((extChartAt I (fs.c i)) x)) else 0) := by
-    intro j _
-    by_cases hji : i = j
-    · subst hji
-      rw [Function.update_self, Function.update_self,
-        zero_apply, mul_zero, zero_add, ite_eq_left rfl]
-    · rw [ite_eq_right hji, add_zero]
-      have e1 : Function.update a i v j = a j :=
-        Function.update_of_ne (Ne.symm hji) v a
-      have e0 : Function.update a i 0 j = a j :=
-        Function.update_of_ne (Ne.symm hji) 0 a
-      rw [e1, e0]
-  calc ∑ j ∈ t, (fs j x) * ((Function.update a i v j) ((extChartAt I (fs.c j)) x))
-      = ∑ j ∈ t, ((fs j x) * ((Function.update a i 0 j) ((extChartAt I (fs.c j)) x)) +
-        (if i = j then (fs i x) * (v ((extChartAt I (fs.c i)) x)) else 0)) :=
-        Finset.sum_congr rfl hterm
-    _ = (∑ j ∈ t, (fs j x) * ((Function.update a i 0 j) ((extChartAt I (fs.c j)) x))) +
-        (∑ j ∈ t, (if i = j then (fs i x) * (v ((extChartAt I (fs.c i)) x)) else 0)) :=
-        Finset.sum_add_distrib
-    _ = (∑ j ∈ t, (fs j x) * ((Function.update a i 0 j) ((extChartAt I (fs.c j)) x))) +
-        (fs i x) * (v ((extChartAt I (fs.c i)) x)) := by
-        rw [Finset.sum_ite_eq t i, ite_eq_left hi_t]
+  have hfin (b : ι → (E →L[ℝ] ℝ)) :
+      (Function.support fun j => fs j x * b j (extChartAt I (fs.c j) x)).Finite :=
+    (fs.point_finite x).subset fun j hj => left_ne_zero_of_mul hj
+  have hsplit : Function.update a i v = Function.update a i 0 + Pi.single i v := by
+    funext j
+    by_cases hj : j = i
+    · subst hj
+      simp
+    · simp [hj]
+  simp only [mfe_F, hsplit, Pi.add_apply, add_apply, mul_add]
+  rw [finsum_add_distrib (hfin _) (hfin _),
+    finsum_eq_single (fun j => fs j x * (Pi.single i v : ι → (E →L[ℝ] ℝ)) j _) i
+      fun j hj => by simp [hj], Pi.single_eq_same]
 
 /-- Index of the bump equal to `1` near `x`. -/
 private noncomputable def mfe_idx (x : M) : ι := fs.ind x (Set.mem_univ x)
@@ -169,7 +127,8 @@ private noncomputable def mfe_idx (x : M) : ι := fs.ind x (Set.mem_univ x)
 private noncomputable def mfe_O (x : M) : Set M :=
   interior {y | fs (mfe_idx fs x) y = 1}
 
-omit [I.Boundaryless] [IsManifold I ∞ M] [SecondCountableTopology M] [Countable ι] in
+omit [I.Boundaryless] [IsManifold I ∞ M] [T2Space M] [SecondCountableTopology M]
+  [Countable ι] in
 /-- Properties of `mfe_O`. -/
 private lemma mfe_O_props (x : M) :
     IsOpen (mfe_O fs x) ∧ x ∈ mfe_O fs x ∧
@@ -178,26 +137,11 @@ private lemma mfe_O_props (x : M) :
   have heq : (fs (mfe_idx fs x)) =ᶠ[𝓝 x] 1 :=
     fs.eventuallyEq_one x (Set.mem_univ x)
   have hS : {y | fs (mfe_idx fs x) y = 1} ∈ 𝓝 x := heq
-  refine ⟨isOpen_interior, mem_interior_iff_mem_nhds.mpr hS, ?_, ?_⟩
-  · intro y hy
-    unfold mfe_O at hy
-    simpa using interior_subset hy
-  · intro y hy
-    unfold mfe_O at hy
-    have h1 : fs (mfe_idx fs x) y = 1 := by
-      simpa using interior_subset hy
-    have hsupp : y ∈ Function.support (fs (mfe_idx fs x)) := by
-      have hne : fs (mfe_idx fs x) y ≠ 0 := by
-        rw [h1]
-        exact one_ne_zero
-      exact Function.mem_support.mpr hne
-    have hts : y ∈ tsupport (fs (mfe_idx fs x)) := subset_tsupport _ hsupp
-    have hsub := SmoothBumpFunction.tsupport_subset_chartAt_source (fs (mfe_idx fs x))
-    have hchart : y ∈ (chartAt H (fs.c (mfe_idx fs x))).source := hsub hts
-    rw [extChartAt_source]
-    exact hchart
+  have h1 : ∀ y ∈ mfe_O fs x, fs (mfe_idx fs x) y = 1 := fun y hy => interior_subset hy
+  exact ⟨isOpen_interior, mem_interior_iff_mem_nhds.mpr hS, h1,
+    fun y hy => fs.mem_extChartAt_source_of_eq_one (h1 y hy)⟩
 
-omit [I.Boundaryless] [IsManifold I ∞ M] [SecondCountableTopology M] [Countable ι] in
+omit [I.Boundaryless] [IsManifold I ∞ M] [T2Space M] [SecondCountableTopology M] [Countable ι] in
 /-- Compact pieces `K x ⊆ interior (L x)` inside `O x`. -/
 private lemma mfe_KL_exists (x : M) :
     ∃ K L : Set M, IsCompact K ∧ IsCompact L ∧ x ∈ interior K ∧ K ⊆ interior L ∧
@@ -216,14 +160,14 @@ private noncomputable def mfe_K (x : M) : Set M :=
 private noncomputable def mfe_L (x : M) : Set M :=
   Classical.choose (Classical.choose_spec (mfe_KL_exists fs x))
 
-omit [I.Boundaryless] [IsManifold I ∞ M] [SecondCountableTopology M] [Countable ι] in
+omit [I.Boundaryless] [IsManifold I ∞ M] [T2Space M] [SecondCountableTopology M] [Countable ι] in
 /-- Properties of the compact pieces. -/
 private lemma mfe_KL_props (x : M) :
     IsCompact (mfe_K fs x) ∧ IsCompact (mfe_L fs x) ∧ x ∈ interior (mfe_K fs x) ∧
     mfe_K fs x ⊆ interior (mfe_L fs x) ∧ mfe_L fs x ⊆ mfe_O fs x :=
   Classical.choose_spec (Classical.choose_spec (mfe_KL_exists fs x))
 
-omit [I.Boundaryless] [IsManifold I ∞ M] [Countable ι] in
+omit [I.Boundaryless] [IsManifold I ∞ M] [T2Space M] [Countable ι] in
 /-- Countably many interiors cover `M`. -/
 private lemma mfe_T_exists :
     ∃ T : Set M, T.Countable ∧ ⋃ x ∈ T, interior (mfe_K fs x) = univ := by
@@ -239,12 +183,12 @@ private lemma mfe_T_exists :
 /-- The countable index set. -/
 private noncomputable def mfe_T : Set M := Classical.choose (mfe_T_exists fs)
 
-omit [I.Boundaryless] [IsManifold I ∞ M] [Countable ι] in
+omit [I.Boundaryless] [IsManifold I ∞ M] [T2Space M] [Countable ι] in
 /-- `mfe_T` is countable. -/
 private lemma mfe_T_countable : (mfe_T fs).Countable :=
   (Classical.choose_spec (mfe_T_exists fs)).1
 
-omit [I.Boundaryless] [IsManifold I ∞ M] [Countable ι] in
+omit [I.Boundaryless] [IsManifold I ∞ M] [T2Space M] [Countable ι] in
 /-- The interiors over `mfe_T` cover `M`. -/
 private lemma mfe_T_cover : ⋃ x ∈ mfe_T fs, interior (mfe_K fs x) = univ :=
   (Classical.choose_spec (mfe_T_exists fs)).2
@@ -253,7 +197,7 @@ private lemma mfe_T_cover : ⋃ x ∈ mfe_T fs, interior (mfe_K fs x) = univ :=
 private noncomputable def mfe_J (x : M) : Finset ι :=
   (fs.locallyFinite.finite_nonempty_inter_compact (mfe_KL_props fs x).2.1).toFinset
 
-omit [I.Boundaryless] [IsManifold I ∞ M] [SecondCountableTopology M] [Countable ι] in
+omit [I.Boundaryless] [IsManifold I ∞ M] [T2Space M] [SecondCountableTopology M] [Countable ι] in
 /-- On `interior (L x)`, `F a` is a finite sum over `J x`. -/
 private lemma mfe_sum_formula (x : M) (a : ι → (E →L[ℝ] ℝ)) (y : M)
     (hy : y ∈ interior (mfe_L fs x)) :
@@ -276,7 +220,7 @@ private noncomputable def mfe_Omega (x : M) : Set E :=
   (extChartAt I (fs.c (mfe_idx fs x))).target ∩
     (extChartAt I (fs.c (mfe_idx fs x))).symm ⁻¹' interior (mfe_L fs x)
 
-omit [IsManifold I ∞ M] [SecondCountableTopology M] [Countable ι] in
+omit [IsManifold I ∞ M] [T2Space M] [SecondCountableTopology M] [Countable ι] in
 /-- `mfe_Omega x` is open. -/
 private lemma mfe_Omega_open (x : M) : IsOpen (mfe_Omega fs x) :=
   (continuousOn_extChartAt_symm _).isOpen_inter_preimage
@@ -301,24 +245,27 @@ private lemma mfe_h_smooth (x : M) (j : ι) :
   unfold mfe_h
   exact hiff
 
-omit [I.Boundaryless] [IsManifold I ∞ M] [SecondCountableTopology M] [Countable ι] in
+omit [I.Boundaryless] [IsManifold I ∞ M] [T2Space M] [SecondCountableTopology M] [Countable ι] in
+/-- `K x` lies in `O x` and in the chart source. -/
+private lemma mfe_K_sub (x : M) :
+    mfe_K fs x ⊆ mfe_O fs x ∧
+    mfe_K fs x ⊆ (extChartAt I (fs.c (mfe_idx fs x))).source := by
+  obtain ⟨-, -, -, hKL, hLO⟩ := mfe_KL_props fs x
+  obtain ⟨-, -, -, hOsrc⟩ := mfe_O_props fs x
+  have hKO : mfe_K fs x ⊆ mfe_O fs x :=
+    fun y hy => hLO (interior_subset (hKL hy))
+  exact ⟨hKO, fun y hy => hOsrc (hKO hy)⟩
+
+omit [I.Boundaryless] [IsManifold I ∞ M] [T2Space M] [SecondCountableTopology M] [Countable ι] in
 /-- Chart values at `K x` lie in `mfe_Omega x`. -/
 private lemma mfe_chi_mem (x : M) (y : M) (hy : y ∈ mfe_K fs x) :
     (extChartAt I (fs.c (mfe_idx fs x))) y ∈ mfe_Omega fs x := by
-  have hprops := mfe_KL_props fs x
-  have hO := mfe_O_props fs x
-  have hyL : y ∈ interior (mfe_L fs x) := hprops.2.2.2.1 hy
-  have hysrc : y ∈ (extChartAt I (fs.c (mfe_idx fs x))).source := by
-    apply hO.2.2.2
-    apply hprops.2.2.2.2
-    exact interior_subset hyL
+  have hysrc := (mfe_K_sub fs x).2 hy
   refine ⟨(extChartAt I (fs.c (mfe_idx fs x))).map_source hysrc, ?_⟩
-  change (extChartAt I (fs.c (mfe_idx fs x))).symm
-    ((extChartAt I (fs.c (mfe_idx fs x))) y) ∈ interior (mfe_L fs x)
-  rw [(extChartAt I (fs.c (mfe_idx fs x))).left_inv hysrc]
-  exact hyL
+  rw [Set.mem_preimage, (extChartAt I (fs.c (mfe_idx fs x))).left_inv hysrc]
+  exact (mfe_KL_props fs x).2.2.2.1 hy
 
-omit [I.Boundaryless] [IsManifold I ∞ M] [SecondCountableTopology M] [Countable ι] in
+omit [I.Boundaryless] [IsManifold I ∞ M] [T2Space M] [SecondCountableTopology M] [Countable ι] in
 /-- On `mfe_Omega x`, `F a ∘ symm` is the finite linear combination. -/
 private lemma mfe_sum_Omega (x : M) (a : ι → (E →L[ℝ] ℝ)) (z : E)
     (hz : z ∈ mfe_Omega fs x) :
@@ -467,40 +414,14 @@ private lemma mfe_not_nondeg_iff (x : M) (a : ι → (E →L[ℝ] ℝ)) (y : M)
   · intro hneg
     push Not at hneg
     obtain ⟨v, hv, hne⟩ := hneg
-    have hSv : (∑ j ∈ mfe_J fs x, (ContinuousLinearMap.compL ℝ E E ℝ (a j)).comp
-        (fderiv ℝ (fderiv ℝ (mfe_h fs x j))
-          ((extChartAt I (fs.c (mfe_idx fs x))) y))) v = 0 := by
-      apply ContinuousLinearMap.ext
-      intro w
-      exact hv w
-    have hnorm_ne : ‖v‖ ≠ 0 := fun h => hne (norm_eq_zero.mp h)
-    refine ⟨‖v‖⁻¹ • v, ?_, ?_⟩
-    · rw [norm_smul, norm_inv, Real.norm_of_nonneg (norm_nonneg v),
-        inv_mul_cancel₀ hnorm_ne]
-    · rw [map_smul, hSv, smul_zero]
+    refine ⟨‖v‖⁻¹ • v, norm_smul_inv_norm hne, ?_⟩
+    rw [map_smul, smul_eq_zero_of_right _ (ContinuousLinearMap.ext hv)]
   · rintro ⟨u, hnorm, hSu⟩ hall
-    have hu0 : u = 0 := hall u (fun w => by
-      have : ((∑ j ∈ mfe_J fs x, (ContinuousLinearMap.compL ℝ E E ℝ (a j)).comp
-          (fderiv ℝ (fderiv ℝ (mfe_h fs x j))
-            ((extChartAt I (fs.c (mfe_idx fs x))) y))) u) w = 0 := by
-        rw [hSu]
-        rfl
-      exact this)
+    have hu0 : u = 0 := hall u fun w => by rw [hSu]; rfl
     rw [hu0, norm_zero] at hnorm
     exact one_ne_zero hnorm.symm
 
-omit [I.Boundaryless] [IsManifold I ∞ M] [SecondCountableTopology M] [Countable ι] in
-/-- `K x` lies in `O x` and in the chart source. -/
-private lemma mfe_K_sub (x : M) :
-    mfe_K fs x ⊆ mfe_O fs x ∧
-    mfe_K fs x ⊆ (extChartAt I (fs.c (mfe_idx fs x))).source := by
-  obtain ⟨-, -, -, hKL, hLO⟩ := mfe_KL_props fs x
-  obtain ⟨-, -, -, hOsrc⟩ := mfe_O_props fs x
-  have hKO : mfe_K fs x ⊆ mfe_O fs x :=
-    fun y hy => hLO (interior_subset (hKL hy))
-  exact ⟨hKO, fun y hy => hOsrc (hKO hy)⟩
-
-omit [I.Boundaryless] [IsManifold I ∞ M] [SecondCountableTopology M] [Countable ι] in
+omit [I.Boundaryless] [IsManifold I ∞ M] [T2Space M] [SecondCountableTopology M] [Countable ι] in
 /-- The chart is continuous on the subtype `K x`. -/
 private lemma mfe_chi_cont (x : M) :
     Continuous (fun y : ↥(mfe_K fs x) => (extChartAt I (fs.c (mfe_idx fs x))) (y : M)) := by
@@ -516,7 +437,7 @@ private noncomputable def mfe_F1 (x : M) :
   fun p => ∑ j ∈ mfe_J fs x, (p.1 j).comp
     (fderiv ℝ (mfe_h fs x j) ((extChartAt I (fs.c (mfe_idx fs x))) (p.2.1 : M)))
 
-omit [I.Boundaryless] [IsManifold I ∞ M] [SecondCountableTopology M] [Countable ι] in
+omit [I.Boundaryless] [IsManifold I ∞ M] [T2Space M] [SecondCountableTopology M] [Countable ι] in
 /-- If `G` is continuous on `univ ×ˢ mfe_Omega x`, then `p ↦ G (p.1, chart p.2.1)` is
 continuous on `P × (K x × sphere)`. -/
 private lemma mfe_chart_param_cont (x : M) {β : Type*} [TopologicalSpace β]
@@ -551,30 +472,9 @@ private noncomputable def mfe_F2 (x : M) :
 
 omit [SecondCountableTopology M] [Countable ι] in
 /-- `mfe_F2 x` is continuous. -/
-private lemma mfe_F2_cont (x : M) : Continuous (mfe_F2 fs x) := by
-  have hD : Continuous (fun p : (ι → (E →L[ℝ] ℝ)) ×
-      (↥(mfe_K fs x) × ↥(Metric.sphere (0 : E) 1)) =>
-        ∑ j ∈ mfe_J fs x, (ContinuousLinearMap.compL ℝ E E ℝ (p.1 j)).comp
-          (fderiv ℝ (fderiv ℝ (mfe_h fs x j))
-            ((extChartAt I (fs.c (mfe_idx fs x))) (p.2.1 : M)))) :=
-    mfe_chart_param_cont fs x (mfe_D2_cont fs x)
-  have hv : Continuous (fun p : (ι → (E →L[ℝ] ℝ)) ×
-      (↥(mfe_K fs x) × ↥(Metric.sphere (0 : E) 1)) => ((p.2.2 : E))) :=
-    continuous_subtype_val.comp (continuous_snd.comp continuous_snd)
-  have happly := hD.clm_apply hv
-  have heq : (fun p : (ι → (E →L[ℝ] ℝ)) ×
-      (↥(mfe_K fs x) × ↥(Metric.sphere (0 : E) 1)) =>
-        ((∑ j ∈ mfe_J fs x, (ContinuousLinearMap.compL ℝ E E ℝ (p.1 j)).comp
-          (fderiv ℝ (fderiv ℝ (mfe_h fs x j))
-            ((extChartAt I (fs.c (mfe_idx fs x))) (p.2.1 : M)))) (p.2.2 : E))) =
-      mfe_F2 fs x := rfl
-  rwa [heq] at happly
-
-omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [SecondCountableTopology M]
-  [Countable ι] in
-/-- Norm-one vectors are the sphere. -/
-private lemma mfe_norm_sphere (v : E) : ‖v‖ = 1 ↔ v ∈ Metric.sphere (0 : E) 1 := by
-  rw [Metric.mem_sphere, dist_zero_right]
+private lemma mfe_F2_cont (x : M) : Continuous (mfe_F2 fs x) :=
+  (mfe_chart_param_cont fs x (mfe_D2_cont fs x)).clm_apply
+    (continuous_subtype_val.comp (continuous_snd.comp continuous_snd))
 
 omit [SecondCountableTopology M] [Countable ι] in
 /-- The complement of `Good` is the projection of the zero set. -/
@@ -584,82 +484,48 @@ private lemma mfe_compl_eq (x : M) :
   ext a
   constructor
   · intro ha
-    rw [Set.mem_compl_iff] at ha
-    simp only [mfe_Good, Set.mem_ofPred_eq] at ha
+    simp only [mfe_Good, Set.mem_compl_iff, Set.mem_ofPred_eq] at ha
     push Not at ha
     obtain ⟨y, hyK, hcrit, hndeg⟩ := ha
-    obtain ⟨v, hnorm, hD2v⟩ :=
-      (mfe_not_nondeg_iff fs x a y hyK).mp hndeg
-    have hF1 : mfe_F1 fs x (a, (⟨y, hyK⟩, ⟨v, (mfe_norm_sphere v).mp hnorm⟩)) = 0 := by
-      unfold mfe_F1
-      exact (mfe_crit_iff fs x a y hyK).mp hcrit
-    have hF2 : mfe_F2 fs x (a, (⟨y, hyK⟩, ⟨v, (mfe_norm_sphere v).mp hnorm⟩)) = 0 := by
-      unfold mfe_F2
-      simpa using hD2v
-    exact ⟨_, ⟨hF1, hF2⟩, rfl⟩
-  · rintro ⟨p, ⟨hF1, hF2⟩, rfl⟩
-    rw [Set.mem_compl_iff]
-    intro hgood
+    obtain ⟨v, hnorm, hD2v⟩ := (mfe_not_nondeg_iff fs x a y hyK).mp hndeg
+    exact ⟨(a, ⟨y, hyK⟩, ⟨v, mem_sphere_zero_iff_norm.mpr hnorm⟩),
+      ⟨(mfe_crit_iff fs x a y hyK).mp hcrit, hD2v⟩, rfl⟩
+  · rintro ⟨p, ⟨hF1, hF2⟩, rfl⟩ hgood
     have hyK : (p.2.1 : M) ∈ mfe_K fs x := p.2.1.property
-    have hcrit : mfe_crit (I := I) (mfe_F fs p.1) (fs.c (mfe_idx fs x)) (p.2.1 : M) := by
-      have h : (∑ j ∈ mfe_J fs x, (p.1 j).comp
-          (fderiv ℝ (mfe_h fs x j)
-            ((extChartAt I (fs.c (mfe_idx fs x))) (p.2.1 : M)))) = 0 := by
-        have := hF1
-        unfold mfe_F1 at this
-        exact this
-      exact (mfe_crit_iff fs x p.1 _ hyK).mpr h
-    have hnd := hgood _ hyK hcrit
-    have hD2v : ((∑ j ∈ mfe_J fs x, (ContinuousLinearMap.compL ℝ E E ℝ (p.1 j)).comp
-        (fderiv ℝ (fderiv ℝ (mfe_h fs x j))
-          ((extChartAt I (fs.c (mfe_idx fs x))) (p.2.1 : M)))) (p.2.2 : E)) = 0 := by
-      have := hF2
-      unfold mfe_F2 at this
-      exact this
-    have hnorm : ‖(p.2.2 : E)‖ = 1 := (mfe_norm_sphere _).mpr p.2.2.property
-    exact ((mfe_not_nondeg_iff fs x p.1 _ hyK).mpr ⟨_, hnorm, hD2v⟩) hnd
+    exact (mfe_not_nondeg_iff fs x p.1 _ hyK).mpr
+      ⟨_, mem_sphere_zero_iff_norm.mp p.2.2.property, hF2⟩
+      (hgood _ hyK ((mfe_crit_iff fs x p.1 _ hyK).mpr hF1))
 
 omit [SecondCountableTopology M] [Countable ι] in
 /-- `Good x` is open. -/
 private lemma mfe_Good_isOpen (x : M) : IsOpen (mfe_Good fs x) := by
-  have hKc : IsCompact (mfe_K fs x) := (mfe_KL_props fs x).1
-  have hS : IsCompact (Metric.sphere (0 : E) 1) := isCompact_sphere _ _
-  have : CompactSpace ↥(mfe_K fs x) := isCompact_iff_compactSpace.mp hKc
-  have : CompactSpace ↥(Metric.sphere (0 : E) 1) := isCompact_iff_compactSpace.mp hS
+  have : CompactSpace ↥(mfe_K fs x) := isCompact_iff_compactSpace.mp (mfe_KL_props fs x).1
   have hclosed : IsClosed (mfe_F1 fs x ⁻¹' {0} ∩ mfe_F2 fs x ⁻¹' {0}) :=
     (isClosed_singleton.preimage (mfe_F1_cont fs x)).inter
       (isClosed_singleton.preimage (mfe_F2_cont fs x))
-  have himg : IsClosed (Prod.fst '' (mfe_F1 fs x ⁻¹' {0} ∩ mfe_F2 fs x ⁻¹' {0})) :=
-    isClosedMap_fst_of_compactSpace _ hclosed
-  rw [← mfe_compl_eq fs x] at himg
-  have hopen : IsOpen ((mfe_Good fs x)ᶜᶜ) := isOpen_compl_iff.mpr himg
-  rwa [compl_compl] at hopen
+  rw [← isClosed_compl_iff, mfe_compl_eq]
+  exact isClosedMap_fst_of_compactSpace _ hclosed
 
 /-- Chart points over `O x` (for the Sard argument). -/
 private noncomputable def mfe_Omega' (x : M) : Set E :=
   (extChartAt I (fs.c (mfe_idx fs x))).target ∩
     (extChartAt I (fs.c (mfe_idx fs x))).symm ⁻¹' mfe_O fs x
 
-omit [IsManifold I ∞ M] [SecondCountableTopology M] [Countable ι] in
+omit [IsManifold I ∞ M] [T2Space M] [SecondCountableTopology M] [Countable ι] in
 /-- `mfe_Omega' x` is open. -/
 private lemma mfe_Omega'_open (x : M) : IsOpen (mfe_Omega' fs x) := by
   unfold mfe_Omega'
   exact (continuousOn_extChartAt_symm _).isOpen_inter_preimage
     (isOpen_extChartAt_target _) (mfe_O_props fs x).1
 
-omit [I.Boundaryless] [IsManifold I ∞ M] [SecondCountableTopology M] [Countable ι] in
+omit [I.Boundaryless] [IsManifold I ∞ M] [T2Space M] [SecondCountableTopology M] [Countable ι] in
 /-- Chart values at `K x` lie in `mfe_Omega' x`. -/
 private lemma mfe_Omega'_mem (x : M) (y : M) (hy : y ∈ mfe_K fs x) :
-    (extChartAt I (fs.c (mfe_idx fs x))) y ∈ mfe_Omega' fs x := by
-  have hKO := (mfe_K_sub fs x).1 hy
-  have hysrc := (mfe_K_sub fs x).2 hy
-  refine ⟨(extChartAt I (fs.c (mfe_idx fs x))).map_source hysrc, ?_⟩
-  change (extChartAt I (fs.c (mfe_idx fs x))).symm
-    ((extChartAt I (fs.c (mfe_idx fs x))) y) ∈ mfe_O fs x
-  rw [(extChartAt I (fs.c (mfe_idx fs x))).left_inv hysrc]
-  exact hKO
+    (extChartAt I (fs.c (mfe_idx fs x))) y ∈ mfe_Omega' fs x :=
+  have hz := mfe_chi_mem fs x y hy
+  ⟨hz.1, (mfe_KL_props fs x).2.2.2.2 (interior_subset hz.2)⟩
 
-omit [I.Boundaryless] [IsManifold I ∞ M] [SecondCountableTopology M] [Countable ι] in
+omit [I.Boundaryless] [IsManifold I ∞ M] [T2Space M] [SecondCountableTopology M] [Countable ι] in
 /-- On `Omega'`, updating the `i`-th parameter adds the linear function. -/
 private lemma mfe_update_Omega' (x : M) [DecidableEq ι] (a : ι → (E →L[ℝ] ℝ))
     (v : E →L[ℝ] ℝ)
@@ -705,13 +571,11 @@ private lemma mfe_update_D1 (x : M) [DecidableEq ι] (a : ι → (E →L[ℝ] �
           (extChartAt I (fs.c (mfe_idx fs x))).symm) z' + v z') := by
     filter_upwards [hmem] with z' hz'
     exact mfe_update_Omega' fs x a v z' hz'
-  rw [hevent.fderiv_eq]
-  have hzT : z ∈ (extChartAt I (fs.c (mfe_idx fs x))).target := hz.1
   have hg_diff : DifferentiableAt ℝ ((mfe_F fs (Function.update a (mfe_idx fs x) 0)) ∘
       (extChartAt I (fs.c (mfe_idx fs x))).symm) z :=
     ((mfe_g_contDiffOn fs x _).contDiffAt
-      ((isOpen_extChartAt_target _).mem_nhds hzT)).differentiableAt (by simp)
-  exact (hg_diff.hasFDerivAt.add v.hasFDerivAt).fderiv
+      ((isOpen_extChartAt_target _).mem_nhds hz.1)).differentiableAt (by simp)
+  rw [hevent.fderiv_eq, fderiv_fun_add hg_diff v.differentiableAt, v.fderiv]
 
 omit [SecondCountableTopology M] [Countable ι] in
 /-- Second derivative after updating the parameter. -/
@@ -730,21 +594,7 @@ private lemma mfe_update_D2 (x : M) [DecidableEq ι] (a : ι → (E →L[ℝ] �
           (extChartAt I (fs.c (mfe_idx fs x))).symm) z' + v) := by
     filter_upwards [hmem] with z' hz'
     rw [mfe_update_D1 fs x a v z' hz']
-  rw [hevent1.fderiv_eq]
-  have hzT : z ∈ (extChartAt I (fs.c (mfe_idx fs x))).target := hz.1
-  have hDf : ContDiffOn ℝ ∞ (fderiv ℝ ((mfe_F fs
-      (Function.update a (mfe_idx fs x) 0)) ∘
-        (extChartAt I (fs.c (mfe_idx fs x))).symm))
-      (extChartAt I (fs.c (mfe_idx fs x))).target :=
-    (mfe_g_contDiffOn fs x _).fderiv_of_isOpen (isOpen_extChartAt_target _) (by simp)
-  have hg2_diff : DifferentiableAt ℝ (fderiv ℝ ((mfe_F fs
-      (Function.update a (mfe_idx fs x) 0)) ∘
-        (extChartAt I (fs.c (mfe_idx fs x))).symm)) z :=
-    (hDf.contDiffAt ((isOpen_extChartAt_target _).mem_nhds hzT)).differentiableAt
-      (by simp)
-  have hadd := hg2_diff.hasFDerivAt.add (hasFDerivAt_const v z)
-  have hfin := hadd.fderiv
-  rwa [add_zero] at hfin
+  rw [hevent1.fderiv_eq, fderiv_add_const]
 
 /-- The dual has the same finrank. -/
 private lemma mfe_finrank_dual :
@@ -752,167 +602,62 @@ private lemma mfe_finrank_dual :
   (LinearMap.toContinuousLinearMap (𝕜 := ℝ) (E := E)).symm.finrank_eq.trans
     Subspace.dual_finrank_eq
 
+/-- The values of `z ↦ -D(F a₀ ∘ χ⁻¹)(z)` at the points of `mfe_Omega' x` where the derivative of
+this map is not surjective. Here `χ` is the chart at the centre of the bump `mfe_idx x`, and `a₀` is
+`a` with its parameter at `mfe_idx x` set to `0`. -/
+private noncomputable def mfe_S (x : M) [DecidableEq ι] (a : ι → (E →L[ℝ] ℝ)) :
+    Set (E →L[ℝ] ℝ) :=
+  let D := fun z => -(fderiv ℝ ((mfe_F fs (Function.update a (mfe_idx fs x) 0)) ∘
+    (extChartAt I (fs.c (mfe_idx fs x))).symm) z)
+  D '' {z | z ∈ mfe_Omega' fs x ∧ ¬ Function.Surjective (fderiv ℝ D z)}
+
 omit [SecondCountableTopology M] [Countable ι] in
-/-- The Sard null set for the negated derivative map. -/
+/-- The set `mfe_S x a` of critical values is null for the additive Haar measure on the dual of
+`E`. -/
 private lemma mfe_sard_null (x : M) [DecidableEq ι] (a : ι → (E →L[ℝ] ℝ)) :
-    (MeasureTheory.Measure.addHaar : MeasureTheory.Measure (E →L[ℝ] ℝ))
-      ((fun z => -(fderiv ℝ ((mfe_F fs
-      (Function.update a (mfe_idx fs x) 0)) ∘
-        (extChartAt I (fs.c (mfe_idx fs x))).symm) z)) ''
-      {z | z ∈ mfe_Omega' fs x ∧ ¬ Function.Surjective
-        (fderiv ℝ (fun z => -(fderiv ℝ ((mfe_F fs
-          (Function.update a (mfe_idx fs x) 0)) ∘
-            (extChartAt I (fs.c (mfe_idx fs x))).symm) z)) z)}) = 0 := by
-  have hg := mfe_g_contDiffOn fs x (Function.update a (mfe_idx fs x) 0)
-  have hD : ContDiffOn ℝ ∞ (fderiv ℝ ((mfe_F fs
-      (Function.update a (mfe_idx fs x) 0)) ∘
-        (extChartAt I (fs.c (mfe_idx fs x))).symm))
-      (extChartAt I (fs.c (mfe_idx fs x))).target :=
-    hg.fderiv_of_isOpen (isOpen_extChartAt_target _) (by simp)
-  have hU : mfe_Omega' fs x ⊆ (extChartAt I (fs.c (mfe_idx fs x))).target :=
-    fun z hz => hz.1
-  have hneg : ContDiffOn ℝ ∞ (fun z => -(fderiv ℝ ((mfe_F fs
-      (Function.update a (mfe_idx fs x) 0)) ∘
-        (extChartAt I (fs.c (mfe_idx fs x))).symm) z)) (mfe_Omega' fs x) :=
-    (hD.mono hU).neg
-  exact sard_euclidean_open E (E →L[ℝ] ℝ)
-    (MeasureTheory.Measure.addHaar : MeasureTheory.Measure (E →L[ℝ] ℝ))
-    (mfe_Omega' fs x) (mfe_Omega'_open fs x) _ hneg
+    (MeasureTheory.Measure.addHaar : MeasureTheory.Measure (E →L[ℝ] ℝ)) (mfe_S fs x a) = 0 :=
+  sard_euclidean_open E (E →L[ℝ] ℝ) _ (mfe_Omega' fs x) (mfe_Omega'_open fs x) _
+    (((mfe_g_contDiffOn fs x _).fderiv_of_isOpen (isOpen_extChartAt_target _)
+      (by simp)).mono Set.inter_subset_left).neg
 
 omit [SecondCountableTopology M] [Countable ι] in
 /-- Every bad parameter value is a Sard critical value. -/
 private lemma mfe_bad_mem_S (x : M) [DecidableEq ι] (a : ι → (E →L[ℝ] ℝ))
     (v : E →L[ℝ] ℝ)
     (hbadv : Function.update a (mfe_idx fs x) v ∉ mfe_Good fs x) :
-    v ∈ (fun z => -(fderiv ℝ ((mfe_F fs (Function.update a (mfe_idx fs x) 0)) ∘
-        (extChartAt I (fs.c (mfe_idx fs x))).symm) z)) ''
-      {z | z ∈ mfe_Omega' fs x ∧ ¬ Function.Surjective
-        (fderiv ℝ (fun z => -(fderiv ℝ ((mfe_F fs
-          (Function.update a (mfe_idx fs x) 0)) ∘
-            (extChartAt I (fs.c (mfe_idx fs x))).symm) z)) z)} := by
+    v ∈ mfe_S fs x a := by
   simp only [mfe_Good, Set.mem_ofPred_eq] at hbadv
   push Not at hbadv
   obtain ⟨y, hyK, hcrit, hndeg⟩ := hbadv
-  set z := (extChartAt I (fs.c (mfe_idx fs x))) y with hz_def
-  have hzm : z ∈ mfe_Omega' fs x := mfe_Omega'_mem fs x y hyK
-  have hzT : z ∈ (extChartAt I (fs.c (mfe_idx fs x))).target := hzm.1
-  have hD1 := mfe_update_D1 fs x a v z hzm
-  have hD2 := mfe_update_D2 fs x a v z hzm
-  have h0 : fderiv ℝ ((mfe_F fs (Function.update a (mfe_idx fs x) v)) ∘
-      (extChartAt I (fs.c (mfe_idx fs x))).symm) z = 0 := hcrit
-  have hv_eq : v = -(fderiv ℝ ((mfe_F fs (Function.update a (mfe_idx fs x) 0)) ∘
-      (extChartAt I (fs.c (mfe_idx fs x))).symm) z) := by
-    rw [hD1, add_comm] at h0
-    exact eq_neg_of_add_eq_zero_left h0
+  have hzm := mfe_Omega'_mem fs x y hyK
+  unfold mfe_crit at hcrit
+  rw [mfe_update_D1 fs x a v _ hzm, add_comm] at hcrit
   unfold mfe_nondeg at hndeg
-  rw [hD2] at hndeg
+  rw [mfe_update_D2 fs x a v _ hzm] at hndeg
   push Not at hndeg
   obtain ⟨u, hu, hne⟩ := hndeg
-  have hker : (fderiv ℝ (fderiv ℝ ((mfe_F fs (Function.update a (mfe_idx fs x) 0)) ∘
-      (extChartAt I (fs.c (mfe_idx fs x))).symm)) z) u = 0 :=
-    ContinuousLinearMap.ext fun w => hu w
-  have hninj : ¬ Function.Injective (fderiv ℝ (fderiv ℝ ((mfe_F fs
-      (Function.update a (mfe_idx fs x) 0)) ∘
-        (extChartAt I (fs.c (mfe_idx fs x))).symm)) z) := by
-    intro hinj
-    exact hne (hinj (by rw [hker, map_zero]))
-  have hnsurj : ¬ Function.Surjective (fderiv ℝ (fderiv ℝ ((mfe_F fs
-      (Function.update a (mfe_idx fs x) 0)) ∘
-        (extChartAt I (fs.c (mfe_idx fs x))).symm)) z) := by
-    intro hsurj
-    apply hninj
-    have hinj' : Function.Injective
-        ⇑((fderiv ℝ (fderiv ℝ ((mfe_F fs (Function.update a (mfe_idx fs x) 0)) ∘
-          (extChartAt I (fs.c (mfe_idx fs x))).symm)) z).toLinearMap) :=
-      (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
-        mfe_finrank_dual.symm).mpr hsurj
-    exact hinj'
-  have hDf : ContDiffOn ℝ ∞ (fderiv ℝ ((mfe_F fs
-      (Function.update a (mfe_idx fs x) 0)) ∘
-        (extChartAt I (fs.c (mfe_idx fs x))).symm))
-      (extChartAt I (fs.c (mfe_idx fs x))).target :=
-    (mfe_g_contDiffOn fs x _).fderiv_of_isOpen (isOpen_extChartAt_target _) (by simp)
-  have hg2_diff : DifferentiableAt ℝ (fderiv ℝ ((mfe_F fs
-      (Function.update a (mfe_idx fs x) 0)) ∘
-        (extChartAt I (fs.c (mfe_idx fs x))).symm)) z :=
-    (hDf.contDiffAt ((isOpen_extChartAt_target _).mem_nhds hzT)).differentiableAt
-      (by simp)
-  have hneg_deriv : fderiv ℝ (fun z => -(fderiv ℝ ((mfe_F fs
-      (Function.update a (mfe_idx fs x) 0)) ∘
-        (extChartAt I (fs.c (mfe_idx fs x))).symm) z)) z =
-      -(fderiv ℝ (fderiv ℝ ((mfe_F fs (Function.update a (mfe_idx fs x) 0)) ∘
-        (extChartAt I (fs.c (mfe_idx fs x))).symm)) z) :=
-    (hg2_diff.hasFDerivAt.neg).fderiv
-  have hnsurj_neg : ¬ Function.Surjective (fderiv ℝ (fun z => -(fderiv ℝ ((mfe_F fs
-      (Function.update a (mfe_idx fs x) 0)) ∘
-        (extChartAt I (fs.c (mfe_idx fs x))).symm) z)) z) := by
-    rw [hneg_deriv]
-    intro hsurj_neg
-    apply hnsurj
-    intro w
-    obtain ⟨t, ht⟩ := hsurj_neg (-w)
-    refine ⟨t, neg_inj.mp ?_⟩
-    have h2 : (-(fderiv ℝ (fderiv ℝ ((mfe_F fs
-      (Function.update a (mfe_idx fs x) 0)) ∘
-        (extChartAt I (fs.c (mfe_idx fs x))).symm)) z)) t = -w := ht
-    rw [neg_apply] at h2
-    exact h2
-  exact ⟨z, ⟨hzm, hnsurj_neg⟩, hv_eq.symm⟩
+  refine ⟨_, ⟨hzm, fun hsurj => hne ?_⟩, (eq_neg_of_add_eq_zero_left hcrit).symm⟩
+  rw [fderiv_fun_neg] at hsurj
+  refine (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
+    (f := (-(fderiv ℝ (fderiv ℝ ((mfe_F fs (Function.update a (mfe_idx fs x) 0)) ∘
+      (extChartAt I (fs.c (mfe_idx fs x))).symm)) _)).toLinearMap)
+    mfe_finrank_dual.symm).mpr hsurj ?_
+  ext w
+  simpa using hu w
 
 omit [SecondCountableTopology M] [Countable ι] in
 /-- `Good x` is dense. -/
 private lemma mfe_Good_dense (x : M) : Dense (mfe_Good fs x) := by
   classical
   rw [dense_iff_inter_open]
-  intro U hUopen hUne
-  obtain ⟨a, ha⟩ := hUne
-  set i := mfe_idx fs x with hi
-  set V : Set (E →L[ℝ] ℝ) := {v | Function.update a i v ∈ U} with hV
-  have hcont : Continuous (fun v : E →L[ℝ] ℝ => Function.update a i v) := by
-    rw [continuous_pi_iff]
-    intro j
-    by_cases hji : j = i
-    · subst hji
-      have heq : (fun v : E →L[ℝ] ℝ => Function.update a i v i) = id := by
-        funext v
-        exact Function.update_self i v a
-      rw [heq]
-      exact continuous_id
-    · have heq : (fun v : E →L[ℝ] ℝ => Function.update a i v j) =
-          fun _ => a j := by
-        funext v
-        exact Function.update_of_ne hji _ _
-      rw [heq]
-      exact continuous_const
-  have hVopen : IsOpen V := hUopen.preimage hcont
-  have haiV : a i ∈ V := by
-    change Function.update a i (a i) ∈ U
-    rw [Function.update_eq_self]
-    exact ha
-  set S : Set (E →L[ℝ] ℝ) := (fun z => -(fderiv ℝ ((mfe_F fs
-      (Function.update a i 0)) ∘ (extChartAt I (fs.c i)).symm) z)) ''
-      {z | z ∈ mfe_Omega' fs x ∧ ¬ Function.Surjective
-        (fderiv ℝ (fun z => -(fderiv ℝ ((mfe_F fs
-          (Function.update a i 0)) ∘ (extChartAt I (fs.c i)).symm) z)) z)} with hS
-  have hSnull : (MeasureTheory.Measure.addHaar :
-      MeasureTheory.Measure (E →L[ℝ] ℝ)) S = 0 :=
-    mfe_sard_null fs x a
-  have hint : interior S = ∅ :=
-    MeasureTheory.Measure.interior_eq_empty_of_null hSnull
-  have hnotsub : ∃ v ∈ V, v ∉ S := by
-    by_contra hcon
-    push Not at hcon
-    have hsub : V ⊆ S := fun v hv => hcon v hv
-    have hVint : V ⊆ interior S := interior_maximal hsub hVopen
-    have hne : (interior S).Nonempty := ⟨a i, hVint haiV⟩
-    rw [hint] at hne
-    exact Set.not_nonempty_empty hne
-  obtain ⟨v, hvV, hvS⟩ := hnotsub
-  have hvU : Function.update a i v ∈ U := hvV
-  have hgood : Function.update a i v ∈ mfe_Good fs x := by
-    by_contra hbadv
-    exact hvS (mfe_bad_mem_S fs x a v hbadv)
-  exact ⟨_, hvU, hgood⟩
+  rintro U hUopen ⟨a, ha⟩
+  have hVopen : IsOpen (Function.update a (mfe_idx fs x) ⁻¹' U) :=
+    hUopen.preimage (continuous_const.update _ continuous_id)
+  have hSdense : Dense (mfe_S fs x a)ᶜ := interior_eq_empty_iff_dense_compl.mp
+    (MeasureTheory.Measure.interior_eq_empty_of_null (mfe_sard_null fs x a))
+  obtain ⟨v, hvU, hvS⟩ := hSdense.inter_open_nonempty _ hVopen
+    ⟨a (mfe_idx fs x), by simpa using ha⟩
+  exact ⟨_, hvU, by_contra fun hbadv => hvS (mfe_bad_mem_S fs x a v hbadv)⟩
 
 /-- One parameter is good on every member of the countable compact cover. -/
 private lemma mfe_exists_good :

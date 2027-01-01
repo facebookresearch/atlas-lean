@@ -32,8 +32,8 @@ namespace Projectivization.CellStructure
 
 attribute [local instance] complex
 
-private lemma iso_of_eq {X : TopCat.{0}} {A B : Set X} (h : A ⊆ B) (e : A = B) :
-    IsIso (TopCat.subspaceInclOfSubset h) := by
+private lemma iso_of_eq {X : TopCat.{0}} {A B : Set X} (e : A = B) :
+    IsIso (TopCat.subspaceInclOfSubset e.subset) := by
   subst B; change IsIso (𝟙 (TopCat.of A)); infer_instance
 
 /-- **Vanishing of odd cellular chain groups of finite complex projective space.**
@@ -53,7 +53,7 @@ theorem isZero_odd_cellular (N i : ℕ) (G : AddCommGrpCat.{0}) :
     rw [skeleton_eq, skeleton_eq]
     have h : (2 * i) / 2 + 1 = n / 2 + 1 := by dsimp [n]; omega
     simp only [h]
-  let : IsIso P.map := iso_of_eq (X := lines N) _ eq
+  let : IsIso P.map := iso_of_eq (X := lines N) eq
   let H := singularHomologyIntData AddCommGrpCat.{0} G
   have hz := TopPair.HomologyTheoryData.IsExact.isZero_relative_of_isIso_map H (n : ℤ) P
   exact hz.of_iso ((relativeSingularHomologyNatToIntIso AddCommGrpCat.{0} G n).app P).symm

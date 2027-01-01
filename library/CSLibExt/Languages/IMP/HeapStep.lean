@@ -131,21 +131,14 @@ def Safe (cfg : HConfig) : Prop :=
 namespace HStep
 
 theorem skip_not_step {state : State} {heap : Heap} {next : HConfig} :
-    ¬ HStep (.skip, state, heap) next := by
-  intro h
-  cases h
+    ¬ HStep (.skip, state, heap) next := nofun
 
 @[simp]
 theorem assign_iff {name : Nat} {value : AExp} {state : State} {heap : Heap}
     {next : HConfig} :
     HStep (.assign name value, state, heap) next ↔
-      next = (.skip, Function.update state name (value.eval state), heap) := by
-  constructor
-  · intro h
-    cases h
-    rfl
-  · rintro rfl
-    exact .assign state name value heap
+      next = (.skip, Function.update state name (value.eval state), heap) :=
+  ⟨fun | .assign .. => rfl, fun h => h ▸ .assign state name value heap⟩
 
 theorem seq_iff {first second : HeapCmd} {state : State} {heap : Heap}
     {next : HConfig} :
@@ -153,89 +146,58 @@ theorem seq_iff {first second : HeapCmd} {state : State} {heap : Heap}
       (first = .skip ∧ next = (second, state, heap)) ∨
       ∃ first' state' heap', HStep (first, state, heap) (first', state', heap') ∧
         next = (.seq first' second, state', heap') := by
-  constructor
-  · intro h
-    cases h with
-    | seqSkip => exact Or.inl ⟨rfl, rfl⟩
-    | seqStep hstep => exact Or.inr ⟨_, _, _, hstep, rfl⟩
-  · rintro (⟨rfl, rfl⟩ | ⟨first', state', heap', hstep, rfl⟩)
-    · exact .seqSkip second state heap
-    · exact .seqStep hstep
+  refine ⟨fun
+    | .seqSkip .. => .inl ⟨rfl, rfl⟩
+    | .seqStep h => .inr ⟨_, _, _, h, rfl⟩, ?_⟩
+  rintro (⟨rfl, rfl⟩ | ⟨first', state', heap', h, rfl⟩)
+  exacts [.seqSkip second state heap, .seqStep h]
 
 theorem ite_iff {guard : BExp} {t e : HeapCmd} {state : State} {heap : Heap}
     {next : HConfig} :
     HStep (.ite guard t e, state, heap) next ↔
       (guard.eval state = true ∧ next = (t, state, heap)) ∨
       (guard.eval state = false ∧ next = (e, state, heap)) := by
-  constructor
-  · intro h
-    cases h with
-    | iteTrue hg => exact Or.inl ⟨hg, rfl⟩
-    | iteFalse hg => exact Or.inr ⟨hg, rfl⟩
-  · rintro (⟨hg, rfl⟩ | ⟨hg, rfl⟩)
-    · exact .iteTrue hg
-    · exact .iteFalse hg
+  refine ⟨fun
+    | .iteTrue hg => .inl ⟨hg, rfl⟩
+    | .iteFalse hg => .inr ⟨hg, rfl⟩, ?_⟩
+  rintro (⟨hg, rfl⟩ | ⟨hg, rfl⟩)
+  exacts [.iteTrue hg, .iteFalse hg]
 
 @[simp]
 theorem while_iff {guard : BExp} {body : HeapCmd} {state : State} {heap : Heap}
     {next : HConfig} :
     HStep (.while guard body, state, heap) next ↔
-      next = (.ite guard (.seq body (.while guard body)) .skip, state, heap) := by
-  constructor
-  · intro h
-    cases h
-    rfl
-  · rintro rfl
-    exact .whileStep guard body state heap
+      next = (.ite guard (.seq body (.while guard body)) .skip, state, heap) :=
+  ⟨fun | .whileStep .. => rfl, fun h => h ▸ .whileStep guard body state heap⟩
 
 theorem read_iff {name : Nat} {addr : AExp} {state : State} {heap : Heap}
     {next : HConfig} :
     HStep (.read name addr, state, heap) next ↔
       ∃ value, heap.lookup (addr.eval state) = some value ∧
-        next = (.skip, Function.update state name value, heap) := by
-  constructor
-  · intro h
-    cases h with
-    | read hlookup => exact ⟨_, hlookup, rfl⟩
-  · rintro ⟨value, hlookup, rfl⟩
-    exact .read hlookup
+        next = (.skip, Function.update state name value, heap) :=
+  ⟨fun | .read h => ⟨_, h, rfl⟩, fun ⟨_, h, hn⟩ => hn ▸ .read h⟩
 
 theorem write_iff {addr value : AExp} {state : State} {heap : Heap}
     {next : HConfig} :
     HStep (.write addr value, state, heap) next ↔
       addr.eval state ∈ heap ∧
         next = (.skip, state,
-          Finmap.insert (addr.eval state) (value.eval state) heap) := by
-  constructor
-  · intro h
-    cases h with
-    | write hmem => exact ⟨hmem, rfl⟩
-  · rintro ⟨hmem, rfl⟩
-    exact .write hmem
+          Finmap.insert (addr.eval state) (value.eval state) heap) :=
+  ⟨fun | .write h => ⟨h, rfl⟩, fun ⟨h, hn⟩ => hn ▸ .write h⟩
 
 theorem alloc_iff {name : Nat} {value : AExp} {state : State} {heap : Heap}
     {next : HConfig} :
     HStep (.alloc name value, state, heap) next ↔
       ∃ address, address ∉ heap ∧
         next = (.skip, Function.update state name address,
-          Finmap.insert address (value.eval state) heap) := by
-  constructor
-  · intro h
-    cases h with
-    | alloc hnotMem => exact ⟨_, hnotMem, rfl⟩
-  · rintro ⟨address, hnotMem, rfl⟩
-    exact .alloc hnotMem
+          Finmap.insert address (value.eval state) heap) :=
+  ⟨fun | .alloc h => ⟨_, h, rfl⟩, fun ⟨_, h, hn⟩ => hn ▸ .alloc h⟩
 
 theorem free_iff {addr : AExp} {state : State} {heap : Heap} {next : HConfig} :
     HStep (.free addr, state, heap) next ↔
       addr.eval state ∈ heap ∧
-        next = (.skip, state, Finmap.erase (addr.eval state) heap) := by
-  constructor
-  · intro h
-    cases h with
-    | free hmem => exact ⟨hmem, rfl⟩
-  · rintro ⟨hmem, rfl⟩
-    exact .free hmem
+        next = (.skip, state, Finmap.erase (addr.eval state) heap) :=
+  ⟨fun | .free h => ⟨h, rfl⟩, fun ⟨h, hn⟩ => hn ▸ .free h⟩
 
 end HStep
 
@@ -247,14 +209,8 @@ theorem single {x y : HConfig} (h : HStep x y) : HSteps x y :=
 theorem seq_congr {first first' : HeapCmd} {second : HeapCmd}
     {initial final : State} {heap heap' : Heap}
     (h : HSteps (first, initial, heap) (first', final, heap')) :
-    HSteps (.seq first second, initial, heap) (.seq first' second, final, heap') := by
-  have key : ∀ {x y : HConfig}, HSteps x y →
-      HSteps (.seq x.1 second, x.2.1, x.2.2) (.seq y.1 second, y.2.1, y.2.2) := by
-    intro x y hxy
-    induction hxy with
-    | refl => exact .refl
-    | tail _hsteps hstep ih => exact ih.tail (.seqStep hstep)
-  exact key h
+    HSteps (.seq first second, initial, heap) (.seq first' second, final, heap') :=
+  h.lift (fun x : HConfig => (HeapCmd.seq x.1 second, x.2.1, x.2.2)) fun _ _ h => HStep.seqStep h
 
 theorem seq_skip {second : HeapCmd} {state : State} {heap : Heap} :
     HSteps (.seq .skip second, state, heap) (second, state, heap) :=
@@ -262,11 +218,8 @@ theorem seq_skip {second : HeapCmd} {state : State} {heap : Heap} :
 
 theorem skip_eq {state : State} {heap : Heap} {cfg : HConfig}
     (h : HSteps (.skip, state, heap) cfg) : cfg = (.skip, state, heap) := by
-  induction h with
-  | refl => rfl
-  | tail _hsteps hstep ih =>
-      rw [ih] at hstep
-      exact absurd hstep HStep.skip_not_step
+  obtain rfl | ⟨_, h, -⟩ := h.cases_head
+  exacts [rfl, absurd h HStep.skip_not_step]
 
 end HSteps
 
@@ -279,41 +232,34 @@ theorem Safe.of_steps {cfg cfg' : HConfig} (hsafe : Safe cfg)
 
 namespace HStep
 
-/-- **Adding a frame heap preserves the ability to step.** Let $h$ and $h_f$ be disjoint heaps,
+/-- **Adding a frame heap preserves the ability to step.** Let $h$ and $h_f$ be heaps (no
+disjointness assumption is needed),
 $c$ a heap command and $s$ a store. If the configuration $(c, s, h)$ can take a small step, then
 so can $(c, s, h \cup h_f)$.
 
 Allocation may choose a different fresh address on the larger heap. -/
 theorem exists_step_frame {c : HeapCmd} {s : State} {h hf : Heap}
-    (_hd : Heap.Disjoint h hf) (hex : ∃ cfg', HStep (c, s, h) cfg') :
+    (hex : ∃ cfg', HStep (c, s, h) cfg') :
     ∃ cfg', HStep (c, s, h ∪ hf) cfg' := by
-  have key : ∀ {cfg cfg' : HConfig} {hf : Heap}, HStep cfg cfg' →
-      ∃ cfg'', HStep (cfg.1, cfg.2.1, cfg.2.2 ∪ hf) cfg'' := by
-    intro cfg cfg' hf hstep
-    induction hstep with
-    | assign state name value heap =>
-        exact ⟨_, .assign state name value _⟩
-    | seqSkip second state heap =>
-        exact ⟨_, .seqSkip second state _⟩
-    | seqStep _hstep ih =>
-        obtain ⟨cfg'', hs⟩ := ih
-        exact ⟨_, .seqStep hs⟩
-    | iteTrue hg => exact ⟨_, .iteTrue hg⟩
-    | iteFalse hg => exact ⟨_, .iteFalse hg⟩
-    | whileStep guard body state heap =>
-        exact ⟨_, .whileStep guard body state _⟩
-    | read hlookup =>
-        rw [← Finmap.lookup_union_left (s₂ := hf)
-          (Finmap.mem_of_lookup_eq_some hlookup)] at hlookup
-        exact ⟨_, .read hlookup⟩
-    | write hmem =>
-        exact ⟨_, .write (Finmap.mem_union.mpr (Or.inl hmem))⟩
-    | alloc _hnotMem =>
-        exact ⟨_, .alloc (Heap.exists_notMem _).choose_spec⟩
-    | free hmem =>
-        exact ⟨_, .free (Finmap.mem_union.mpr (Or.inl hmem))⟩
   obtain ⟨cfg', hstep⟩ := hex
-  exact key (hf := hf) hstep
+  induction c generalizing cfg' with
+  | skip => exact absurd hstep skip_not_step
+  | assign => exact ⟨_, .assign ..⟩
+  | seq _ _ ih =>
+      cases hstep with
+      | seqSkip => exact ⟨_, .seqSkip ..⟩
+      | seqStep h => exact ⟨_, .seqStep (ih _ h).choose_spec⟩
+  | ite =>
+      cases hstep with
+      | iteTrue hg => exact ⟨_, .iteTrue hg⟩
+      | iteFalse hg => exact ⟨_, .iteFalse hg⟩
+  | «while» => exact ⟨_, .whileStep ..⟩
+  | read =>
+      obtain ⟨_, hv, -⟩ := read_iff.1 hstep
+      exact ⟨_, .read ((Finmap.lookup_union_left (Finmap.mem_of_lookup_eq_some hv)).trans hv)⟩
+  | write => exact ⟨_, .write (Finmap.mem_union.2 (.inl (write_iff.1 hstep).1))⟩
+  | alloc => exact ⟨_, .alloc (Heap.exists_notMem _).choose_spec⟩
+  | free => exact ⟨_, .free (Finmap.mem_union.2 (.inl (free_iff.1 hstep).1))⟩
 
 /-- **Frame decomposition of a single heap step.** Let $h$ and $h_f$ be disjoint heaps, $c$ a heap
 command and $s$ a store, and suppose that the configuration $(c, s, h)$ can take a small step. If
@@ -325,79 +271,46 @@ theorem decompose_of_safe_step {c c' : HeapCmd} {s s' : State} {h hf h'' : Heap}
     (hd : Heap.Disjoint h hf) (hex : ∃ cfg', HStep (c, s, h) cfg')
     (hstep : HStep (c, s, h ∪ hf) (c', s', h'')) :
     ∃ h₁, HStep (c, s, h) (c', s', h₁) ∧ Heap.Disjoint h₁ hf ∧ h'' = h₁ ∪ hf := by
-  revert hd hex hstep
-  induction c generalizing s h c' s' h'' with
-  | skip =>
-      intro _hd _hex hstep
-      cases hstep
-  | assign name value =>
-      intro hd _hex hstep
-      cases hstep
-      exact ⟨h, .assign s name value h, hd, rfl⟩
-  | seq first second ihFirst _ihSecond =>
-      intro hd hex hstep
+  obtain ⟨cfg, hsmall⟩ := hex
+  induction c generalizing c' cfg with
+  | skip => exact absurd hstep skip_not_step
+  | assign => cases hstep; exact ⟨h, .assign .., hd, rfl⟩
+  | seq _ _ ih =>
       cases hstep with
-      | seqSkip => exact ⟨h, .seqSkip second s h, hd, rfl⟩
+      | seqSkip => exact ⟨h, .seqSkip .., hd, rfl⟩
       | seqStep hinner =>
-          obtain ⟨_cfgSmall, hsmall⟩ := hex
-          rw [seq_iff] at hsmall
-          rcases hsmall with ⟨hskip, _⟩ | ⟨f₂, s₂, h₂, hstepSmall, _⟩
-          · subst hskip
-            exact absurd hinner skip_not_step
-          · obtain ⟨h₁, hs₁, hd₁, heq⟩ :=
-              ihFirst hd ⟨(f₂, s₂, h₂), hstepSmall⟩ hinner
-            exact ⟨h₁, .seqStep hs₁, hd₁, heq⟩
-  | ite _guard _t _e _ihT _ihE =>
-      intro hd _hex hstep
+          cases hsmall with
+          | seqSkip => exact absurd hinner skip_not_step
+          | seqStep hsmall =>
+              obtain ⟨h₁, hs₁, hd₁, heq⟩ := ih hinner _ hsmall
+              exact ⟨h₁, .seqStep hs₁, hd₁, heq⟩
+  | ite =>
       cases hstep with
       | iteTrue hg => exact ⟨h, .iteTrue hg, hd, rfl⟩
       | iteFalse hg => exact ⟨h, .iteFalse hg, hd, rfl⟩
-  | «while» guard body _ihBody =>
-      intro hd _hex hstep
-      cases hstep
-      exact ⟨h, .whileStep guard body s h, hd, rfl⟩
-  | read _name addr =>
-      intro hd hex hstep
+  | «while» => cases hstep; exact ⟨h, .whileStep .., hd, rfl⟩
+  | read =>
       cases hstep with
-      | read hlookup =>
-          obtain ⟨_cfgSmall, hsmall⟩ := hex
-          rw [read_iff] at hsmall
-          obtain ⟨_value, hlookupSmall, _⟩ := hsmall
-          have hmem : addr.eval s ∈ h :=
-            Finmap.mem_of_lookup_eq_some hlookupSmall
-          rw [Finmap.lookup_union_left hmem] at hlookup
-          exact ⟨h, .read hlookup, hd, rfl⟩
-  | write addr value =>
-      intro hd hex hstep
+      | read hv =>
+          obtain ⟨_, hv', -⟩ := read_iff.1 hsmall
+          rw [Finmap.lookup_union_left (Finmap.mem_of_lookup_eq_some hv')] at hv
+          exact ⟨h, .read hv, hd, rfl⟩
+  | write =>
       cases hstep with
-      | write _hmemBig =>
-          obtain ⟨_cfgSmall, hsmall⟩ := hex
-          rw [write_iff] at hsmall
-          obtain ⟨hmemSmall, _⟩ := hsmall
-          have hnotHf : addr.eval s ∉ hf := hd _ hmemSmall
-          refine ⟨Finmap.insert (addr.eval s) (value.eval s) h, .write hmemSmall,
-            ?_, Finmap.insert_union⟩
-          exact Heap.disjoint_insert_left hd hnotHf
-  | alloc _name _value =>
-      intro hd _hex hstep
+      | write =>
+          have hmem := (write_iff.1 hsmall).1
+          exact ⟨_, .write hmem, Heap.disjoint_insert_left hd (hd _ hmem), Finmap.insert_union⟩
+  | alloc =>
       cases hstep with
-      | alloc hnotBig =>
-          have hnotH : ∀ {a : Nat}, a ∉ h ∪ hf → a ∉ h :=
-            fun ha haH => ha (Finmap.mem_union.mpr (Or.inl haH))
-          refine ⟨_, .alloc (hnotH hnotBig), ?_, Finmap.insert_union⟩
-          apply Heap.disjoint_insert_left hd
-          intro haHf
-          exact hnotBig (Finmap.mem_union.mpr (Or.inr haHf))
-  | free addr =>
-      intro hd hex hstep
+      | alloc ha =>
+          rw [Finmap.mem_union, not_or] at ha
+          exact ⟨_, .alloc ha.1, Heap.disjoint_insert_left hd ha.2, Finmap.insert_union⟩
+  | free =>
       cases hstep with
-      | free _hmemBig =>
-          obtain ⟨_cfgSmall, hsmall⟩ := hex
-          rw [free_iff] at hsmall
-          obtain ⟨hmemSmall, _⟩ := hsmall
-          have hnotHf : addr.eval s ∉ hf := hd _ hmemSmall
-          exact ⟨Finmap.erase (addr.eval s) h, .free hmemSmall,
-            Heap.disjoint_erase_left hd, Heap.erase_union_of_notMem hnotHf⟩
+      | free =>
+          have hmem := (free_iff.1 hsmall).1
+          exact ⟨_, .free hmem, Heap.disjoint_erase_left hd,
+            Heap.erase_union_of_notMem (hd _ hmem)⟩
 
 end HStep
 
@@ -415,38 +328,20 @@ theorem decompose_of_safe {c c'' : HeapCmd} {s s'' : State} {h hf h'' : Heap}
     (hsteps : HSteps (c, s, h ∪ hf) (c'', s'', h'')) :
     ∃ h₂, HSteps (c, s, h) (c'', s'', h₂) ∧ Heap.Disjoint h₂ hf ∧
       h'' = h₂ ∪ hf ∧ Safe (c'', s'', h₂) := by
-  have decompCfg : ∀ {cfgMid cfgEnd : HConfig} {hsmall : Heap},
-      Heap.Disjoint hsmall hf →
-      (∃ cfg', HStep (cfgMid.1, cfgMid.2.1, hsmall) cfg') →
-      cfgMid.2.2 = hsmall ∪ hf → HStep cfgMid cfgEnd →
-      ∃ h₁, HStep (cfgMid.1, cfgMid.2.1, hsmall) (cfgEnd.1, cfgEnd.2.1, h₁) ∧
-        Heap.Disjoint h₁ hf ∧ cfgEnd.2.2 = h₁ ∪ hf := by
-    intro cfgMid cfgEnd hsmall hdsmall hex heq hstep
-    obtain ⟨mc, ms, mh⟩ := cfgMid
-    obtain ⟨ec, es, eh⟩ := cfgEnd
-    subst heq
-    exact HStep.decompose_of_safe_step hdsmall hex hstep
-  have skipCfg : ∀ {cfg next : HConfig}, cfg.1 = .skip → ¬ HStep cfg next := by
-    intro cfg _next h
-    obtain ⟨cc, ss, hh⟩ := cfg
-    dsimp only at h
-    subst h
-    exact HStep.skip_not_step
-  have key : ∀ {cfg : HConfig}, HSteps (c, s, h ∪ hf) cfg →
+  suffices key : ∀ {cfg : HConfig}, HSteps (c, s, h ∪ hf) cfg →
       ∃ h₂, HSteps (c, s, h) (cfg.1, cfg.2.1, h₂) ∧ Heap.Disjoint h₂ hf ∧
-        cfg.2.2 = h₂ ∪ hf ∧ Safe (cfg.1, cfg.2.1, h₂) := by
-    intro cfg hstepsCfg
-    induction hstepsCfg with
-    | refl => exact ⟨h, .refl, hd, rfl, hsafe⟩
-    | tail _hprev hlast ih =>
-        obtain ⟨hMid, hsmallSteps, hdMid, hmidEq, hsafeMid⟩ := ih
-        rcases hsafeMid _ .refl with hskip | hexMid
-        · exact absurd hlast (skipCfg hskip)
-        · obtain ⟨h₂, hlastSmall, hd₂, heq₂⟩ :=
-            decompCfg hdMid hexMid hmidEq hlast
-          exact ⟨h₂, hsmallSteps.tail hlastSmall, hd₂, heq₂,
-            Safe.of_steps hsafeMid (HSteps.single hlastSmall)⟩
-  exact key hsteps
+        cfg.2.2 = h₂ ∪ hf ∧ Safe (cfg.1, cfg.2.1, h₂) from key hsteps
+  intro cfg hsteps
+  induction hsteps with
+  | refl => exact ⟨h, .refl, hd, rfl, hsafe⟩
+  | @tail mid _ _ hlast ih =>
+      obtain ⟨c', s', _⟩ := mid
+      obtain ⟨h₁, hs₁, hd₁, rfl, hsafe₁⟩ := ih
+      obtain hskip | hex := hsafe₁ _ .refl
+      · obtain rfl : c' = .skip := hskip
+        exact absurd hlast HStep.skip_not_step
+      · obtain ⟨h₂, hs₂, hd₂, heq⟩ := HStep.decompose_of_safe_step hd₁ hex hlast
+        exact ⟨h₂, hs₁.tail hs₂, hd₂, heq, hsafe₁.of_steps (.single hs₂)⟩
 
 end HSteps
 
@@ -496,54 +391,31 @@ theorem toHeap_iff {c : Cmd} {s : State} {h : Heap} {cfg : HConfig} :
     HStep (c.toHeap, s, h) cfg ↔
       ∃ c' s', Step (c, s) (c', s') ∧ cfg = (c'.toHeap, s', h) := by
   constructor
-  · induction c generalizing s cfg with
-    | skip =>
-        intro hstep
-        rw [Cmd.toHeap_skip] at hstep
-        exact absurd hstep skip_not_step
-    | assign name value =>
-        intro hstep
-        rw [Cmd.toHeap_assign, assign_iff] at hstep
-        refine ⟨.skip, _, Step.assign s name value, ?_⟩
-        rw [hstep, Cmd.toHeap_skip]
-    | seq first second ihFirst _ihSecond =>
-        intro hstep
-        rw [Cmd.toHeap_seq, seq_iff] at hstep
-        rcases hstep with ⟨hskip, rfl⟩ | ⟨f₁, s₁, h₁, hinner, rfl⟩
-        · have hf : first = .skip := Cmd.toHeap_eq_skip.mp hskip
-          subst hf
-          exact ⟨second, s, Step.seqSkip second s, rfl⟩
-        · obtain ⟨fc, sc, hstepF, hcfgEq⟩ := ihFirst hinner
-          simp only [Prod.mk.injEq] at hcfgEq
-          obtain ⟨hfEq, hsEq, hhEq⟩ := hcfgEq
-          refine ⟨.seq fc second, sc, Step.seqStep hstepF, ?_⟩
-          rw [Cmd.toHeap_seq, hfEq, hsEq, hhEq]
-    | ite _guard t e _ihT _ihE =>
-        intro hstep
-        rw [Cmd.toHeap_ite, ite_iff] at hstep
-        rcases hstep with ⟨hg, rfl⟩ | ⟨hg, rfl⟩
-        · exact ⟨t, s, Step.iteTrue hg, rfl⟩
-        · exact ⟨e, s, Step.iteFalse hg, rfl⟩
-    | «while» guard body _ihBody =>
-        intro hstep
-        rw [Cmd.toHeap_while, while_iff] at hstep
-        refine ⟨.ite guard (.seq body (.while guard body)) .skip, s,
-          Step.whileStep guard body s, ?_⟩
-        rw [hstep]
-        simp only [Cmd.toHeap_ite, Cmd.toHeap_seq, Cmd.toHeap_while,
-          Cmd.toHeap_skip]
+  · intro hstep
+    induction c generalizing cfg with
+    | skip => exact absurd hstep skip_not_step
+    | assign name value => exact ⟨.skip, _, .assign s name value, assign_iff.1 hstep⟩
+    | seq first second ih =>
+        obtain ⟨hskip, rfl⟩ | ⟨f₁, s₁, h₁, hinner, rfl⟩ := seq_iff.1 hstep
+        · obtain rfl := Cmd.toHeap_eq_skip.1 hskip
+          exact ⟨second, s, .seqSkip second s, rfl⟩
+        · obtain ⟨fc, sc, hstep', ⟨⟩⟩ := ih hinner
+          exact ⟨.seq fc second, _, .seqStep hstep', rfl⟩
+    | ite _ t e =>
+        obtain ⟨hg, rfl⟩ | ⟨hg, rfl⟩ := ite_iff.1 hstep
+        exacts [⟨t, s, .iteTrue hg, rfl⟩, ⟨e, s, .iteFalse hg, rfl⟩]
+    | «while» guard body => exact ⟨_, s, .whileStep guard body s, while_iff.1 hstep⟩
   · rintro ⟨c', s', hstep, rfl⟩
-    have key : ∀ {x y : Config}, Step x y →
-        HStep (x.1.toHeap, x.2, h) (y.1.toHeap, y.2, h) := by
-      intro x y hxy
-      induction hxy with
-      | assign state name value => exact .assign state name value h
-      | seqSkip second state => exact .seqSkip second.toHeap state h
-      | seqStep _hstep ih => exact .seqStep ih
-      | iteTrue hg => exact .iteTrue hg
-      | iteFalse hg => exact .iteFalse hg
-      | whileStep guard body state => exact .whileStep guard body.toHeap state h
-    exact key hstep
+    suffices key : ∀ {x y : Config}, Step x y →
+        HStep (x.1.toHeap, x.2, h) (y.1.toHeap, y.2, h) from key hstep
+    intro x y hxy
+    induction hxy with
+    | assign => exact .assign ..
+    | seqSkip => exact .seqSkip ..
+    | seqStep _ ih => exact .seqStep ih
+    | iteTrue hg => exact .iteTrue hg
+    | iteFalse hg => exact .iteFalse hg
+    | whileStep => exact .whileStep ..
 
 end HStep
 
@@ -558,22 +430,17 @@ steps. -/
 theorem of_toHeap {c : Cmd} {s : State} {h : Heap} {c₂ : HeapCmd} {s₂ : State}
     {h₂ : Heap} (hsteps : HSteps (c.toHeap, s, h) (c₂, s₂, h₂)) :
     ∃ c₂', c₂ = c₂'.toHeap ∧ Steps (c, s) (c₂', s₂) ∧ h₂ = h := by
-  have key : ∀ {cfg : HConfig}, HSteps (c.toHeap, s, h) cfg →
-      ∃ c', cfg = (c'.toHeap, cfg.2.1, h) ∧ Steps (c, s) (c', cfg.2.1) := by
-    intro cfg hstepsCfg
-    induction hstepsCfg with
-    | refl => exact ⟨c, rfl, .refl⟩
-    | tail _hprev hstep ih =>
-        obtain ⟨cMid, hcfgMid, hstepsMid⟩ := ih
-        rw [hcfgMid] at hstep
-        rw [HStep.toHeap_iff] at hstep
-        obtain ⟨c', s', hstepCmd, rfl⟩ := hstep
-        exact ⟨c', rfl, hstepsMid.tail hstepCmd⟩
-  obtain ⟨c₂', hEq, hSteps⟩ := key hsteps
-  change (c₂, s₂, h₂) = (c₂'.toHeap, s₂, h) at hEq
-  simp only [Prod.mk.injEq] at hEq
-  obtain ⟨hcc, -, hhh⟩ := hEq
-  exact ⟨c₂', hcc, hSteps, hhh⟩
+  suffices key : ∀ {cfg : HConfig}, HSteps (c.toHeap, s, h) cfg →
+      ∃ c' s', cfg = (c'.toHeap, s', h) ∧ Steps (c, s) (c', s') by
+    obtain ⟨c', s', ⟨⟩, hs⟩ := key hsteps
+    exact ⟨c', rfl, hs, rfl⟩
+  intro cfg hsteps
+  induction hsteps with
+  | refl => exact ⟨c, s, rfl, .refl⟩
+  | tail _ hstep ih =>
+      obtain ⟨c', s', rfl, hs⟩ := ih
+      obtain ⟨c'', s'', hstep', rfl⟩ := HStep.toHeap_iff.1 hstep
+      exact ⟨c'', s'', rfl, hs.tail hstep'⟩
 
 /-- **Plain executions lift to the heap language.** Let $c, c_2$ be plain IMP commands, $s, s_2$
 stores and $h$ a heap, and write $\overline{d}$ for the embedding of a plain command $d$ into the
@@ -581,16 +448,9 @@ heap language. If $(c, s)$ reaches $(c_2, s_2)$ in zero or more plain small step
 $(\overline{c}, s, h)$ reaches $(\overline{c_2}, s_2, h)$ in zero or more heap steps. -/
 theorem toHeap_of_steps {c c₂ : Cmd} {s s₂ : State} {h : Heap}
     (hsteps : Steps (c, s) (c₂, s₂)) :
-    HSteps (c.toHeap, s, h) (c₂.toHeap, s₂, h) := by
-  have key : ∀ {x y : Config}, Steps x y →
-      HSteps (x.1.toHeap, x.2, h) (y.1.toHeap, y.2, h) := by
-    intro x y hxy
-    induction hxy with
-    | refl => exact .refl
-    | tail _hprev hstep ih =>
-        refine ih.tail ?_
-        exact HStep.toHeap_iff.mpr ⟨_, _, hstep, rfl⟩
-  exact key hsteps
+    HSteps (c.toHeap, s, h) (c₂.toHeap, s₂, h) :=
+  hsteps.lift (fun x : Config => (x.1.toHeap, x.2, h))
+    fun _ _ hstep => HStep.toHeap_iff.2 ⟨_, _, hstep, rfl⟩
 
 end HSteps
 
@@ -600,15 +460,11 @@ configuration $(\overline{c}, s, h)$ is safe.
 
 This holds because plain IMP never gets stuck except at $\mathtt{skip}$. -/
 theorem safe_toHeap (c : Cmd) (s : State) (h : Heap) : Safe (c.toHeap, s, h) := by
-  intro cfg' hsteps
-  obtain ⟨c₂, s₂, h₂⟩ := cfg'
-  obtain ⟨c₂', rfl, _hSteps, rfl⟩ := HSteps.of_toHeap hsteps
-  by_cases hc : c₂' = .skip
-  · left
-    simp [hc]
-  · right
-    obtain ⟨⟨c₃, s₃⟩, hstep⟩ := Step.exists_step hc
-    exact ⟨_, HStep.toHeap_iff.mpr ⟨c₃, s₃, hstep, rfl⟩⟩
+  rintro ⟨_, s₂, _⟩ hsteps
+  obtain ⟨c₂, rfl, -, rfl⟩ := HSteps.of_toHeap hsteps
+  refine or_iff_not_imp_left.2 fun hc => ?_
+  obtain ⟨⟨c₃, s₃⟩, hstep⟩ := Step.exists_step (state := s₂) (mt Cmd.toHeap_eq_skip.2 hc)
+  exact ⟨_, HStep.toHeap_iff.2 ⟨c₃, s₃, hstep, rfl⟩⟩
 
 /-- **Embedding preserves termination.** Let $c$ be a plain IMP command with embedding
 $\overline{c}$ into the heap language, let $s, s'$ be stores and let $h$ be a heap. Then $c$
@@ -616,15 +472,10 @@ terminates from $s$ with final store $s'$ if and only if $(\overline{c}, s, h)$ 
 $(\mathtt{skip}, s', h)$ in zero or more heap steps. -/
 theorem terminates_toHeap {c : Cmd} {s s' : State} {h : Heap} :
     Terminates c s s' ↔ HSteps (c.toHeap, s, h) (.skip, s', h) := by
-  constructor
-  · intro ht
-    have ht' : Steps (c, s) (.skip, s') := ht
-    simpa using HSteps.toHeap_of_steps (h := h) ht'
-  · intro hs
-    obtain ⟨c₂', hEq, hSteps, _⟩ := HSteps.of_toHeap hs
-    have hc : c₂' = .skip := Cmd.toHeap_eq_skip.mp hEq.symm
-    subst hc
-    exact hSteps
+  refine ⟨HSteps.toHeap_of_steps, fun hs => ?_⟩
+  obtain ⟨c₂, hc, hs, -⟩ := HSteps.of_toHeap hs
+  obtain rfl := Cmd.toHeap_eq_skip.1 hc.symm
+  exact hs
 
 namespace HeapCmd
 
@@ -655,26 +506,12 @@ variables a heap command $c$ may assign to. If the configuration $(c, s, h)$ tak
 $(c', s', h')$, then $\mathrm{mod}(c') \subseteq \mathrm{mod}(c)$. -/
 theorem modVars_subset {c c' : HeapCmd} {s s' : State} {h h' : Heap}
     (hstep : HStep (c, s, h) (c', s', h')) : c'.modVars ⊆ c.modVars := by
-  have key : ∀ {cfg cfg' : HConfig}, HStep cfg cfg' →
-      cfg'.1.modVars ⊆ cfg.1.modVars := by
-    intro cfg cfg' hstepCfg
-    induction hstepCfg with
-    | assign _ _ _ _ => simp [HeapCmd.modVars]
-    | seqSkip _ _ _ => simp [HeapCmd.modVars]
-    | seqStep _hstep ih =>
-        intro x hx
-        simp only [HeapCmd.modVars, Finset.mem_union] at hx ⊢
-        rcases hx with hx | hx
-        · exact Or.inl (ih hx)
-        · exact Or.inr hx
-    | iteTrue _ => simp [HeapCmd.modVars]
-    | iteFalse _ => simp [HeapCmd.modVars]
-    | whileStep _ _ _ _ => simp [HeapCmd.modVars]
-    | read _ => simp [HeapCmd.modVars]
-    | write _ => simp [HeapCmd.modVars]
-    | alloc _ => simp [HeapCmd.modVars]
-    | free _ => simp [HeapCmd.modVars]
-  exact key hstep
+  induction c generalizing c' with
+  | seq _ _ ih =>
+      cases hstep with
+      | seqSkip => exact Finset.subset_union_right
+      | seqStep h => exact Finset.union_subset_union (ih h) subset_rfl
+  | _ => cases hstep <;> simp [HeapCmd.modVars]
 
 /-- **A heap step only changes assignable variables.** If a heap configuration $(c, s, h)$ takes
 one heap step to $(c', s', h')$, then $s'(x) = s(x)$ for every variable $x$ outside the set of
@@ -682,36 +519,13 @@ variables that $c$ may assign to. -/
 theorem store_agree {c c' : HeapCmd} {s s' : State} {h h' : Heap}
     (hstep : HStep (c, s, h) (c', s', h')) :
     ∀ x, x ∉ c.modVars → s' x = s x := by
-  have key : ∀ {cfg cfg' : HConfig}, HStep cfg cfg' →
-      ∀ x, x ∉ cfg.1.modVars → cfg'.2.1 x = cfg.2.1 x := by
-    intro cfg cfg' hstepCfg
-    induction hstepCfg with
-    | assign _ _ _ _ =>
-        intro x hx
-        simp only [HeapCmd.modVars, Finset.mem_singleton] at hx
-        dsimp only
-        rw [Function.update_of_ne hx]
-    | seqSkip _ _ _ => intro x _hx; rfl
-    | seqStep _hstep ih =>
-        intro x hx
-        simp only [HeapCmd.modVars, Finset.mem_union, not_or] at hx
-        exact ih x hx.1
-    | iteTrue _ => intro x _hx; rfl
-    | iteFalse _ => intro x _hx; rfl
-    | whileStep _ _ _ _ => intro x _hx; rfl
-    | read _ =>
-        intro x hx
-        simp only [HeapCmd.modVars, Finset.mem_singleton] at hx
-        dsimp only
-        rw [Function.update_of_ne hx]
-    | write _ => intro x _hx; rfl
-    | alloc _ =>
-        intro x hx
-        simp only [HeapCmd.modVars, Finset.mem_singleton] at hx
-        dsimp only
-        rw [Function.update_of_ne hx]
-    | free _ => intro x _hx; rfl
-  exact key hstep
+  intro x hx
+  induction c generalizing c' with
+  | seq _ _ ih =>
+      cases hstep with
+      | seqSkip => rfl
+      | seqStep h => exact ih h fun hm => hx (Finset.mem_union_left _ hm)
+  | _ => cases hstep <;> simp_all [HeapCmd.modVars]
 
 end HStep
 
@@ -723,33 +537,14 @@ every variable $x$ outside the set of variables that $c$ may assign to. -/
 theorem store_agree {c c' : HeapCmd} {s s' : State} {h h' : Heap}
     (hsteps : HSteps (c, s, h) (c', s', h')) :
     ∀ x, x ∉ c.modVars → s' x = s x := by
-  have stepSubsetCfg : ∀ {cfg cfg' : HConfig}, HStep cfg cfg' →
-      cfg'.1.modVars ⊆ cfg.1.modVars := by
-    intro cfg cfg' hstep
-    obtain ⟨c₁, s₁, h₁⟩ := cfg
-    obtain ⟨c₂, s₂, h₂⟩ := cfg'
-    exact HStep.modVars_subset hstep
-  have stepAgreeCfg : ∀ {cfg cfg' : HConfig}, HStep cfg cfg' →
-      ∀ x, x ∉ cfg.1.modVars → cfg'.2.1 x = cfg.2.1 x := by
-    intro cfg cfg' hstep
-    obtain ⟨c₁, s₁, h₁⟩ := cfg
-    obtain ⟨c₂, s₂, h₂⟩ := cfg'
-    exact HStep.store_agree hstep
-  have stepsSubsetCfg : ∀ {cfg cfg' : HConfig}, HSteps cfg cfg' →
-      cfg'.1.modVars ⊆ cfg.1.modVars := by
-    intro cfg cfg' hstepsCfg
-    induction hstepsCfg with
-    | refl => exact Finset.Subset.rfl
-    | tail _hprev hstep ih => exact (stepSubsetCfg hstep).trans ih
-  intro x hx
-  have key : ∀ {cfg : HConfig}, HSteps (c, s, h) cfg → cfg.2.1 x = s x := by
-    intro cfg hstepsCfg
-    induction hstepsCfg with
-    | refl => rfl
-    | tail hprev hstep ih =>
-        have hxMid : x ∉ _ := fun hmem => hx (stepsSubsetCfg hprev hmem)
-        rw [stepAgreeCfg hstep x hxMid, ih]
-  exact key hsteps
+  suffices key : ∀ {cfg : HConfig}, HSteps (c, s, h) cfg → cfg.1.modVars ⊆ c.modVars ∧
+      ∀ x, x ∉ c.modVars → cfg.2.1 x = s x from (key hsteps).2
+  intro cfg hsteps
+  induction hsteps with
+  | refl => exact ⟨subset_rfl, fun _ _ => rfl⟩
+  | tail _ hstep ih =>
+      exact ⟨(HStep.modVars_subset hstep).trans ih.1, fun x hx =>
+        (HStep.store_agree hstep x fun hm => hx (ih.1 hm)).trans (ih.2 x hx)⟩
 
 end HSteps
 

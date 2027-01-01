@@ -279,86 +279,6 @@ private noncomputable def rightMor (p : ℕ) (E : Type) [Field E]
     (Over.mk ((T.hom ≫ Q.punctureToOriginal) ≫ U.map) : Site p E X) ⟶
       Over.mk ((𝟙 Q.puncture.space ≫ Q.punctureToOriginal) ≫ U.map) :=
   Over.homMk T.hom (by simp)
-private theorem leftInv_natural (p : ℕ) (E : Type) [Field E]
-    (G : Over (Spec (.of E))) [GrpObj G]
-    (H : ∀ V : ESpace p E, GroupDescent p E G V)
-    (P : PullbackPreservation p E G H)
-    {X D : ESpace p E} (d : D ⟶ X) (U : Puncture p E d)
-    (Q : PoleChart p E d U) (M : Modification p E G H P d U)
-    (left : IntegralFrame p E G H d U Q M.left)
-    (T : Site p E Q.puncture.space)
-    (a : (pointGroups p E G).obj (op Q.puncture.space)) :
-    (left.inv.val.hom.app (op (Over.mk (T.hom ≫ Q.puncture.map) : Site p E Q.space)))
-        (((pointGroups p E G).map T.hom.op).hom a)
-      = ((forgetBundles p E G H X).obj M.left).obj.map
-          (leftMor p E d U Q T).op
-          ((left.inv.val.hom.app (op (Over.mk (𝟙 Q.puncture.space ≫ Q.puncture.map) : Site p E
-              Q.space))) a) := by
-  have hnat := (left.inv.val.hom.naturality (localMor p E d U Q T).op)
-  have hcongr := congrArg (fun (h : (regularAction p E G H Q.space).sheaf.obj.obj
-      (op (Over.mk (𝟙 Q.puncture.space ≫ Q.puncture.map) : Site p E Q.space)) ⟶
-      (((actionPullback p E G Q.map (H X) (H Q.space)).obj
-        ((bundleActions p E G H X).obj M.left)).sheaf.obj.obj
-        (op (Over.mk (T.hom ≫ Q.puncture.map) : Site p E Q.space)))) => h a) hnat
-  exact hcongr
-private theorem overCommLeft (p : ℕ) (E : Type) [Field E]
-    {X D : ESpace p E} (d : D ⟶ X) (U : Puncture p E d)
-    (Q : PoleChart p E d U) (T : Site p E Q.puncture.space) :
-    rightMor p E d U Q T ≫ eqToHom (refined_puncture_test_equality p E d U Q (Over.mk (𝟙
-        Q.puncture.space))).symm
-      = eqToHom (refined_puncture_test_equality p E d U Q T).symm ≫ leftMor p E d U Q T := by
-  apply Over.OverMorphism.ext
-  have hforgetT : Over.Hom.left (eqToHom (refined_puncture_test_equality p E d U Q T).symm) =
-      𝟙 T.left := by
-    have h : (Over.forget X).map (eqToHom (refined_puncture_test_equality p E d U Q T).symm) =
-        𝟙 T.left := by
-      rw [eqToHom_map]
-      simp
-    exact h
-  have hforgetId : Over.Hom.left (eqToHom (refined_puncture_test_equality p E d U Q (Over.mk
-      (𝟙 Q.puncture.space))).symm) = 𝟙 Q.puncture.space := by
-    have h : (Over.forget X).map (eqToHom (refined_puncture_test_equality p E d U Q (Over.mk
-        (𝟙 Q.puncture.space))).symm) = 𝟙 Q.puncture.space := by
-      rw [eqToHom_map]
-      simp
-    exact h
-  have hleft : Over.Hom.left (leftMor p E d U Q T) = T.hom := rfl
-  have hright : Over.Hom.left (rightMor p E d U Q T) = T.hom := rfl
-  change Over.Hom.left (rightMor p E d U Q T) ≫ Over.Hom.left (eqToHom
-      (refined_puncture_test_equality p E d U Q (Over.mk (𝟙 Q.puncture.space))).symm)
-    = Over.Hom.left (eqToHom (refined_puncture_test_equality p E d U Q T).symm) ≫
-        Over.Hom.left (leftMor p E d U Q T)
-  rw [hright, hforgetId, hforgetT, hleft]
-  simp
-private theorem overCommRight (p : ℕ) (E : Type) [Field E]
-    {X D : ESpace p E} (d : D ⟶ X) (U : Puncture p E d)
-    (Q : PoleChart p E d U) (T : Site p E Q.puncture.space) :
-    leftMor p E d U Q T ≫ eqToHom (refined_puncture_test_equality p E d U Q (Over.mk (𝟙
-        Q.puncture.space)))
-      = eqToHom (refined_puncture_test_equality p E d U Q T) ≫ rightMor p E d U Q T := by
-  apply Over.OverMorphism.ext
-  have hforgetT : Over.Hom.left (eqToHom (refined_puncture_test_equality p E d U Q T)) = 𝟙
-      T.left := by
-    have h : (Over.forget X).map (eqToHom (refined_puncture_test_equality p E d U Q T)) = 𝟙
-        T.left := by
-      rw [eqToHom_map]
-      simp
-    exact h
-  have hforgetId : Over.Hom.left (eqToHom (refined_puncture_test_equality p E d U Q (Over.mk
-      (𝟙 Q.puncture.space)))) = 𝟙 Q.puncture.space := by
-    have h : (Over.forget X).map (eqToHom (refined_puncture_test_equality p E d U Q (Over.mk
-        (𝟙 Q.puncture.space)))) = 𝟙 Q.puncture.space := by
-      rw [eqToHom_map]
-      simp
-    exact h
-  have hleft : Over.Hom.left (leftMor p E d U Q T) = T.hom := rfl
-  have hright : Over.Hom.left (rightMor p E d U Q T) = T.hom := rfl
-  change Over.Hom.left (leftMor p E d U Q T) ≫ Over.Hom.left (eqToHom
-      (refined_puncture_test_equality p E d U Q (Over.mk (𝟙 Q.puncture.space))))
-    = Over.Hom.left (eqToHom (refined_puncture_test_equality p E d U Q T)) ≫ Over.Hom.left
-        (rightMor p E d U Q T)
-  rw [hleft, hforgetId, hforgetT, hright]
-  simp
 private theorem trL_natural (p : ℕ) (E : Type) [Field E]
     (G : Over (Spec (.of E))) [GrpObj G]
     (H : ∀ V : ESpace p E, GroupDescent p E G V)
@@ -376,33 +296,12 @@ private theorem trL_natural (p : ℕ) (E : Type) [Field E]
       = ((forgetBundles p E G H X).obj M.left).obj.map
           (eqToHom (refined_puncture_test_equality p E d U Q T).symm).op
           (((forgetBundles p E G H X).obj M.left).obj.map (leftMor p E d U Q T).op y) := by
-  have hover := overCommLeft p E d U Q T
-  have hop : (eqToHom (refined_puncture_test_equality p E d U Q (Over.mk (𝟙
-      Q.puncture.space))).symm).op ≫ (rightMor p E d U Q T).op
-      = (leftMor p E d U Q T).op ≫ (eqToHom (refined_puncture_test_equality p E d U Q
-          T).symm).op := by
-    have h := congrArg (fun (f : (Over.mk ((T.hom ≫ Q.punctureToOriginal) ≫ U.map) : Site p E
-        X) ⟶ Over.mk ((𝟙 Q.puncture.space ≫ Q.puncture.map) ≫ Q.map)) => f.op) hover
-    simpa [op_comp] using h
-  have hLHS : ((forgetBundles p E G H X).obj M.left).obj.map
-        (rightMor p E d U Q T).op
-        (((forgetBundles p E G H X).obj M.left).obj.map
-          (eqToHom (refined_puncture_test_equality p E d U Q (Over.mk (𝟙
-              Q.puncture.space))).symm).op y)
-      = ((forgetBundles p E G H X).obj M.left).obj.map
-          ((eqToHom (refined_puncture_test_equality p E d U Q (Over.mk (𝟙
-              Q.puncture.space))).symm).op ≫ (rightMor p E d U Q T).op) y := by
-    rw [Functor.map_comp]
-    rfl
-  have hRHS : ((forgetBundles p E G H X).obj M.left).obj.map
-          (eqToHom (refined_puncture_test_equality p E d U Q T).symm).op
-          (((forgetBundles p E G H X).obj M.left).obj.map (leftMor p E d U Q T).op y)
-      = ((forgetBundles p E G H X).obj M.left).obj.map
-          ((leftMor p E d U Q T).op ≫ (eqToHom (refined_puncture_test_equality p E d U Q
-              T).symm).op) y := by
-    rw [Functor.map_comp]
-    rfl
-  rw [hLHS, hRHS, hop]
+  erw [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp, ← op_comp]
+  apply ConcreteCategory.congr_hom
+  apply Functor.congr_map
+  apply congrArg Quiver.Hom.op
+  apply Over.OverMorphism.ext
+  simp [leftMor, rightMor]
 private theorem trR_natural (p : ℕ) (E : Type) [Field E]
     (G : Over (Spec (.of E))) [GrpObj G]
     (H : ∀ V : ESpace p E, GroupDescent p E G V)
@@ -419,77 +318,12 @@ private theorem trR_natural (p : ℕ) (E : Type) [Field E]
       = ((forgetBundles p E G H X).obj M.right).obj.map
           (eqToHom (refined_puncture_test_equality p E d U Q T)).op
           (((forgetBundles p E G H X).obj M.right).obj.map (rightMor p E d U Q T).op w) := by
-  have hover := overCommRight p E d U Q T
-  have hop : (eqToHom (refined_puncture_test_equality p E d U Q (Over.mk (𝟙
-      Q.puncture.space)))).op ≫ (leftMor p E d U Q T).op
-      = (rightMor p E d U Q T).op ≫ (eqToHom (refined_puncture_test_equality p E d U Q T)).op := by
-    have h := congrArg (fun (f : (Over.mk ((T.hom ≫ Q.puncture.map) ≫ Q.map) : Site p E X) ⟶
-        Over.mk ((𝟙 Q.puncture.space ≫ Q.punctureToOriginal) ≫ U.map)) => f.op) hover
-    simpa [op_comp] using h
-  have hLHS : ((forgetBundles p E G H X).obj M.right).obj.map
-        (leftMor p E d U Q T).op
-        (((forgetBundles p E G H X).obj M.right).obj.map
-          (eqToHom (refined_puncture_test_equality p E d U Q (Over.mk (𝟙 Q.puncture.space)))).op w)
-      = ((forgetBundles p E G H X).obj M.right).obj.map
-          ((eqToHom (refined_puncture_test_equality p E d U Q (Over.mk (𝟙
-              Q.puncture.space)))).op ≫ (leftMor p E d U Q T).op) w := by
-    rw [Functor.map_comp]
-    rfl
-  have hRHS : ((forgetBundles p E G H X).obj M.right).obj.map
-          (eqToHom (refined_puncture_test_equality p E d U Q T)).op
-          (((forgetBundles p E G H X).obj M.right).obj.map (rightMor p E d U Q T).op w)
-      = ((forgetBundles p E G H X).obj M.right).obj.map
-          ((rightMor p E d U Q T).op ≫ (eqToHom (refined_puncture_test_equality p E d U Q
-              T)).op) w := by
-    rw [Functor.map_comp]
-    rfl
-  rw [hLHS, hRHS, hop]
-private theorem mod_natural (p : ℕ) (E : Type) [Field E]
-    (G : Over (Spec (.of E))) [GrpObj G]
-    (H : ∀ V : ESpace p E, GroupDescent p E G V)
-    (P : PullbackPreservation p E G H)
-    {X D : ESpace p E} (d : D ⟶ X) (U : Puncture p E d)
-    (Q : PoleChart p E d U) (M : Modification p E G H P d U)
-    (T : Site p E Q.puncture.space)
-    (z : ((bundleActions p E G H X).obj M.left).sheaf.obj.obj
-      (op (Over.mk ((𝟙 Q.puncture.space ≫ Q.punctureToOriginal) ≫ U.map) : Site p E X))) :
-    ((forgetBundles p E G H U.space).map M.punctured.hom).hom.app
-        (op (Over.mk (T.hom ≫ Q.punctureToOriginal) : Site p E U.space))
-        (((forgetBundles p E G H X).obj M.left).obj.map (rightMor p E d U Q T).op z)
-      = ((forgetBundles p E G H X).obj M.right).obj.map (rightMor p E d U Q T).op
-          (((forgetBundles p E G H U.space).map M.punctured.hom).hom.app
-            (op (Over.mk (𝟙 Q.puncture.space ≫ Q.punctureToOriginal) : Site p E U.space)) z) := by
-  have hnat := ((forgetBundles p E G H U.space).map M.punctured.hom).hom.naturality
-    (originalMor p E d U Q T).op
-  have hcongr := congrArg (fun h => h z) hnat
-  exact hcongr
-private theorem rightHom_natural (p : ℕ) (E : Type) [Field E]
-    (G : Over (Spec (.of E))) [GrpObj G]
-    (H : ∀ V : ESpace p E, GroupDescent p E G V)
-    (P : PullbackPreservation p E G H)
-    {X D : ESpace p E} (d : D ⟶ X) (U : Puncture p E d)
-    (Q : PoleChart p E d U) (M : Modification p E G H P d U)
-    (right : IntegralFrame p E G H d U Q M.right)
-    (T : Site p E Q.puncture.space)
-    (v : ((bundleActions p E G H X).obj M.right).sheaf.obj.obj
-      (op (Over.mk ((𝟙 Q.puncture.space ≫ Q.puncture.map) ≫ Q.map) : Site p E X))) :
-    let x_id : (pointGroups p E G).obj (op Q.puncture.space) :=
-      (right.hom.val.hom.app (op (Over.mk (𝟙 Q.puncture.space ≫ Q.puncture.map) : Site p E
-          Q.space))) v
-    let v_T : ((bundleActions p E G H X).obj M.right).sheaf.obj.obj
-        (op (Over.mk ((T.hom ≫ Q.puncture.map) ≫ Q.map) : Site p E X)) :=
-      ((forgetBundles p E G H X).obj M.right).obj.map (leftMor p E d U Q T).op v
-    let x_T : (pointGroups p E G).obj (op T.left) :=
-      (right.hom.val.hom.app (op (Over.mk (T.hom ≫ Q.puncture.map) : Site p E Q.space))) v_T
-    x_T = ((pointGroups p E G).map T.hom.op).hom x_id := by
-  intro x_id v_T x_T
-  have hnat := (right.hom.val.hom.naturality (localMor p E d U Q T).op)
-  have hcongr := congrArg (fun (h : (((actionPullback p E G Q.map (H X) (H Q.space)).obj
-        ((bundleActions p E G H X).obj M.right)).sheaf.obj.obj
-        (op (Over.mk (𝟙 Q.puncture.space ≫ Q.puncture.map) : Site p E Q.space)) ⟶
-      (regularAction p E G H Q.space).sheaf.obj.obj
-        (op (Over.mk (T.hom ≫ Q.puncture.map) : Site p E Q.space)))) => h v) hnat
-  exact hcongr
+  erw [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp, ← op_comp]
+  apply ConcreteCategory.congr_hom
+  apply Functor.congr_map
+  apply congrArg Quiver.Hom.op
+  apply Over.OverMorphism.ext
+  simp [leftMor, rightMor]
 private theorem comparisonValue_one_natural (p : ℕ) (E : Type) [Field E]
     (G : Over (Spec (.of E))) [GrpObj G]
     (H : ∀ V : ESpace p E, GroupDescent p E G V)
@@ -510,33 +344,13 @@ private theorem comparisonValue_one_natural (p : ℕ) (E : Type) [Field E]
   have hone : (1 : (pointGroups p E G).obj (op T.left))
       = ((pointGroups p E G).map T.hom.op).hom 1 := by simp
   rw [hone]
-  rw [leftInv_natural p E G H P d U Q M left T 1]
-  rw [← trL_natural p E G H P d U Q M T
-    ((left.inv.val.hom.app (op (Over.mk (𝟙 Q.puncture.space ≫ Q.puncture.map) : Site p E
-        Q.space))) (1 : (pointGroups p E G).obj (op Q.puncture.space)))]
-  rw [mod_natural p E G H P d U Q M T
-    (((forgetBundles p E G H X).obj M.left).obj.map
-      (eqToHom (refined_puncture_test_equality p E d U Q (Over.mk (𝟙 Q.puncture.space))).symm).op
-      ((left.inv.val.hom.app (op (Over.mk (𝟙 Q.puncture.space ≫ Q.puncture.map) : Site p E
-          Q.space))) (1 : (pointGroups p E G).obj (op Q.puncture.space))))]
-  rw [← trR_natural p E G H P d U Q M T
-    (((forgetBundles p E G H U.space).map M.punctured.hom).hom.app
-      (op (Over.mk (𝟙 Q.puncture.space ≫ Q.punctureToOriginal) : Site p E U.space))
-      (((forgetBundles p E G H X).obj M.left).obj.map
-        (eqToHom (refined_puncture_test_equality p E d U Q (Over.mk (𝟙 Q.puncture.space))).symm).op
-        ((left.inv.val.hom.app (op (Over.mk (𝟙 Q.puncture.space ≫ Q.puncture.map) : Site p E
-            Q.space))) (1 : (pointGroups p E G).obj (op Q.puncture.space)))))]
-  have h5 := rightHom_natural p E G H P d U Q M right T
-    (((forgetBundles p E G H X).obj M.right).obj.map
-      (eqToHom (refined_puncture_test_equality p E d U Q (Over.mk (𝟙 Q.puncture.space)))).op
-      (((forgetBundles p E G H U.space).map M.punctured.hom).hom.app
-        (op (Over.mk (𝟙 Q.puncture.space ≫ Q.punctureToOriginal) : Site p E U.space))
-        (((forgetBundles p E G H X).obj M.left).obj.map
-          (eqToHom (refined_puncture_test_equality p E d U Q (Over.mk (𝟙
-              Q.puncture.space))).symm).op
-          ((left.inv.val.hom.app (op (Over.mk (𝟙 Q.puncture.space ≫ Q.puncture.map) : Site p E
-              Q.space))) (1 : (pointGroups p E G).obj (op Q.puncture.space))))))
-  exact h5
+  erw [left.inv.val.hom.naturality_apply (localMor p E d U Q T).op
+    (1 : (pointGroups p E G).obj (op Q.puncture.space))]
+  erw [← trL_natural p E G H P d U Q M T]
+  erw [((forgetBundles p E G H U.space).map M.punctured.hom).hom.naturality_apply
+    (originalMor p E d U Q T).op]
+  erw [← trR_natural p E G H P d U Q M T]
+  exact right.hom.val.hom.naturality_apply (localMor p E d U Q T).op _
 private theorem comparisonValue_one_mul (p : ℕ) (E : Type) [Field E]
     (G : Over (Spec (.of E))) [GrpObj G]
     (H : ∀ V : ESpace p E, GroupDescent p E G V)

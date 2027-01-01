@@ -980,30 +980,10 @@ theorem noiseMeasure_apply_eq {n : ℕ} {U : Fin n → Type*} [∀ k, Fintype (U
     [DecidablePred fun u => u ∈ s] :
     noiseMeasure μ s
       = ∑ u ∈ Finset.univ.filter (fun u => u ∈ s), ENNReal.ofReal (noiseWeight μ u) := by
-  have hterm : ∀ u : (k : Fin n) → U k,
-      (ENNReal.ofReal (noiseWeight μ u) • Measure.dirac u) s
-        = (if u ∈ s then ENNReal.ofReal (noiseWeight μ u) else 0) := by
-    intro u
-    rw [smul_apply, smul_eq_mul]
-    by_cases h : u ∈ s
-    · rw [ite_eq_left h]
-      have h1 : Measure.dirac u s = 1 := by
-        exact Measure.dirac_apply_of_mem h
-      rw [h1, mul_one]
-    · rw [ite_eq_right h]
-      have h0 : Measure.dirac u s = 0 := by
-        first
-          | exact Measure.dirac_apply_of_notMem h
-          | rw [Measure.dirac_apply _ (noise_measSet s)]
-          | rw [Measure.dirac_apply' _ (noise_measSet s)]
-            exact Set.indicator_of_notMem h 1
-      rw [h0, mul_zero]
-  have hsum : noiseMeasure μ s
-      = ∑ u ∈ Finset.univ, (ENNReal.ofReal (noiseWeight μ u) • Measure.dirac u) s := by
-    unfold noiseMeasure
-    rw [sum_apply]
-  rw [hsum, Finset.sum_filter]
-  exact Finset.sum_congr rfl fun u _ => hterm u
+  rw [noiseMeasure, sum_apply, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  rw [smul_apply, Measure.dirac_apply' _ (noise_measSet s), Set.indicator_apply]
+  split_ifs <;> simp
 
 /-- The real-valued noise law of a set of noise values is the sum of their product noise
 weights. -/
@@ -1039,40 +1019,12 @@ private theorem noiseMeasure_real_ne_zero {n : ℕ} {U : Fin n → Type*} [∀ k
   have htop : noiseMeasure μ s ≠ ⊤ := ne_of_lt (noiseMeasure_lt_top μ s)
   rw [ENNReal.toReal_ne_zero]; exact ⟨h, htop⟩
 
-private noncomputable def restWeight {n : ℕ} {U : Fin n → Type*}
-    (μ : (k : Fin n) → StdSimplex ℝ (U k))
-    (t : Fin n) (u : (k : Fin n) → U k) : ℝ :=
-  ∏ k ∈ Finset.univ.erase t, (μ k).weights (u k)
-
-private theorem noiseWeight_split {n : ℕ} {U : Fin n → Type*} (μ : (k : Fin n) → StdSimplex ℝ (U k))
-    (t : Fin n) (u : (k : Fin n) → U k) :
-    noiseWeight μ u = (μ t).weights (u t) * restWeight μ t u := by
-  unfold noiseWeight restWeight
-  exact (Finset.prod_erase_mul _ _ (Finset.mem_univ t)).symm.trans (mul_comm _ _)
-
 private theorem paVal_update_congr {α : Type*} {n : ℕ} {U : Fin n → Type*} (M : FiniteSCM α n U)
     (t : Fin n) (u : (k : Fin n) → U k) (v : U t) :
     M.paVal t (M.solve (Function.update u t v)) = M.paVal t (M.solve u) := by
-  have hS : ∀ k ∈ {k : Fin n | k.val < t.val}, ∀ j ∈ M.pa k,
-      Fin.castLE k.2.le j ∈ {k : Fin n | k.val < t.val} := by
-    intro k hk j hj
-    show (Fin.castLE k.2.le j).val < t.val
-    rw [Fin.val_castLE]
-    exact lt_trans j.2 hk
-  have hu : ∀ k ∈ {k : Fin n | k.val < t.val}, Function.update u t v k = u k := by
-    intro k hk
-    have hkt : k ≠ t := by
-      rintro rfl
-      simp at hk
-    exact Function.update_of_ne hkt v u
-  have hcongr := M.solve_congr_of_ancestral hS hu
   funext j
-  show M.solve (Function.update u t v) (Fin.castLE t.2.le ↑j)
-    = M.solve u (Fin.castLE t.2.le ↑j)
-  exact hcongr _ (by
-    show (Fin.castLE t.2.le (↑j : Fin t.val)).val < t.val
-    rw [Fin.val_castLE]
-    exact j.1.2)
+  exact M.solve_congr_of_ancestral (S := {k | k < t}) (fun k hk j _ => Nat.lt_trans j.2 hk)
+    (fun k hk => Function.update_of_ne (ne_of_lt hk) v u) _ j.1.2
 
 private theorem doNode_solve_update {α : Type*} {n : ℕ} {U : Fin n → Type*} (M : FiniteSCM α n U)
     (t : Fin n) (a : α) (u : (k : Fin n) → U k) (v : U t) :
@@ -1093,68 +1045,8 @@ private theorem treated_inter_fiber {α : Type*} {n : ℕ} {U : Fin n → Type*}
     M.treated t a₁ ∩ (fun u => M.paVal t (M.solve u)) ⁻¹' {w}
       = {u | M.f t w (u t) = a₁} ∩ (fun u => M.paVal t (M.solve u)) ⁻¹' {w} := by
   ext u
-  simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff]
-  constructor
-  · intro h
-    obtain ⟨ht, hw⟩ := h
-    have ht' : M.solve u t = a₁ := ht
-    have hsol := M.solve_isSolution u t
-    refine ⟨?_, hw⟩
-    show M.f t w (u t) = a₁
-    rw [← ht', hsol, hw]
-  · intro h
-    obtain ⟨hf, hw⟩ := h
-    have hf' : M.f t w (u t) = a₁ := hf
-    have hsol := M.solve_isSolution u t
-    refine ⟨?_, hw⟩
-    show M.solve u t = a₁
-    rw [hsol, hw]
-    exact hf'
-
-private theorem fiber_sum_update_congr {n : ℕ} {U : Fin n → Type*} [∀ k, Fintype (U k)]
-    (μ : (k : Fin n) → StdSimplex ℝ (U k)) (t : Fin n)
-    {E : Set ((k : Fin n) → U k)}
-    (hE : ∀ u v, Function.update u t v ∈ E ↔ u ∈ E)
-    (v v₀ : U t)
-    [DecidablePred fun u : (k : Fin n) → U k => u ∈ E]
-    [DecidablePred fun u : (k : Fin n) → U k => u t = v]
-    [DecidablePred fun u : (k : Fin n) → U k => u t = v₀] :
-    ∑ u ∈ (Finset.univ.filter (fun u => u ∈ E)).filter
-        (fun u : (k : Fin n) → U k => u t = v), restWeight μ t u
-      = ∑ u ∈ (Finset.univ.filter (fun u => u ∈ E)).filter
-        (fun u : (k : Fin n) → U k => u t = v₀), restWeight μ t u := by
-  refine Finset.sum_bij (fun u _ => Function.update u t v₀) ?_ ?_ ?_ ?_
-  · intro u hu
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
-    obtain ⟨huE, huv⟩ := hu
-    refine ⟨?_, Function.update_self t v₀ u⟩
-    exact (hE u v₀).mpr huE
-  · intro u₁ hu₁ u₂ hu₂ heq
-    have heq' : Function.update u₁ t v₀ = Function.update u₂ t v₀ := heq
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu₁ hu₂
-    obtain ⟨-, huv₁⟩ := hu₁
-    obtain ⟨-, huv₂⟩ := hu₂
-    have e1 : u₁ = Function.update (Function.update u₁ t v₀) t v := by
-      rw [Function.update_idem, ← huv₁, Function.update_eq_self]
-    have e2 : u₂ = Function.update (Function.update u₂ t v₀) t v := by
-      rw [Function.update_idem, ← huv₂, Function.update_eq_self]
-    rw [e1, e2, heq']
-  · intro u' hu'
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu'
-    obtain ⟨hu'E, hu'v₀⟩ := hu'
-    refine ⟨Function.update u' t v, ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      refine ⟨(hE u' v).mpr hu'E, Function.update_self t v u'⟩
-    · show Function.update (Function.update u' t v) t v₀ = u'
-      rw [Function.update_idem, ← hu'v₀, Function.update_eq_self]
-  · intro u hu
-    show restWeight μ t u
-      = restWeight μ t ((fun u _ => Function.update u t v₀) u hu)
-    unfold restWeight
-    refine Finset.prod_congr rfl fun k hk => ?_
-    have hkne : k ≠ t := Finset.ne_of_mem_erase hk
-    show (μ k).weights (u k) = (μ k).weights (Function.update u t v₀ k)
-    rw [Function.update_of_ne hkne v₀ u]
+  refine and_congr_left fun (hw : M.paVal t (M.solve u) = w) => ?_
+  rw [treated, Set.mem_ofPred_eq, Set.mem_ofPred_eq, M.solve_isSolution u t, hw]
 
 private theorem real_coord_inter {n : ℕ} {U : Fin n → Type*} [∀ k, Fintype (U k)]
     [∀ k, MeasurableSpace (U k)] [∀ k, MeasurableSingletonClass (U k)]
@@ -1164,76 +1056,36 @@ private theorem real_coord_inter {n : ℕ} {U : Fin n → Type*} [∀ k, Fintype
     (noiseMeasure μ).real ({u | P (u t)} ∩ E)
       = (∑ v ∈ Finset.univ.filter P, (μ t).weights v) * (noiseMeasure μ).real E := by
   classical
-  by_cases hne : Nonempty (U t)
-  · obtain ⟨v₀⟩ := hne
-    have hfibw : ∀ (G : Finset ((k : Fin n) → U k)) (f : ((k : Fin n) → U k) → ℝ),
-        ∑ u ∈ G, f u
-          = ∑ v ∈ Finset.univ, ∑ u ∈ G.filter
-            (fun u : (k : Fin n) → U k => u t = v), f u :=
-      fun G f => (Finset.sum_fiberwise_of_maps_to (fun u _ => Finset.mem_univ _) f).symm
-    have hFiberWeightFactorization : ∀ v, ∑ u ∈ (Finset.univ.filter (fun u => u ∈ E)).filter
-          (fun u : (k : Fin n) → U k => u t = v), noiseWeight μ u
-        = (μ t).weights v * ∑ u ∈ (Finset.univ.filter (fun u => u ∈ E)).filter
-          (fun u : (k : Fin n) → U k => u t = v₀), restWeight μ t u := by
-      intro v
-      rw [← fiber_sum_update_congr μ t hE v v₀, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun u hu => ?_
-      rw [noiseWeight_split μ t u, (Finset.mem_filter.1 hu).2]
-    have hEeq : (noiseMeasure μ).real E
-        = ∑ u ∈ (Finset.univ.filter (fun u => u ∈ E)).filter
-          (fun u : (k : Fin n) → U k => u t = v₀), restWeight μ t u := by
-      rw [noiseMeasure_real_eq, hfibw,
-        Finset.sum_congr rfl fun v _ => hFiberWeightFactorization v, ← Finset.sum_mul]
-      simp
-    have hAE : (noiseMeasure μ).real ({u | P (u t)} ∩ E)
-        = (∑ v ∈ Finset.univ.filter P, (μ t).weights v)
-          * ∑ u ∈ (Finset.univ.filter (fun u => u ∈ E)).filter
-            (fun u : (k : Fin n) → U k => u t = v₀), restWeight μ t u := by
-      rw [noiseMeasure_real_eq, hfibw]
-      have hinner : ∀ v ∈ Finset.univ,
-          ∑ u ∈ (Finset.univ.filter (fun u => u ∈ {u | P (u t)} ∩ E)).filter
-              (fun u : (k : Fin n) → U k => u t = v), noiseWeight μ u
-            = (if P v then (μ t).weights v * ∑ u ∈ (Finset.univ.filter
-              (fun u => u ∈ E)).filter
-              (fun u : (k : Fin n) → U k => u t = v₀), restWeight μ t u else 0) := by
-        intro v _
-        by_cases hPv : P v
-        · rw [ite_eq_left hPv, ← hFiberWeightFactorization v]
-          have hfilt : (Finset.univ.filter (fun u => u ∈ {u | P (u t)} ∩ E)).filter
-              (fun u : (k : Fin n) → U k => u t = v)
-              = (Finset.univ.filter (fun u => u ∈ E)).filter
-                (fun u : (k : Fin n) → U k => u t = v) := by
-            ext u
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and, Set.mem_inter_iff]
-            exact ⟨fun h => ⟨h.1.2, h.2⟩,
-              fun h => ⟨⟨show P (u t) by rw [h.2]; exact hPv, h.1⟩, h.2⟩⟩
-          rw [hfilt]
-        · rw [ite_eq_right hPv]
-          have hempty : (Finset.univ.filter (fun u => u ∈ {u | P (u t)} ∩ E)).filter
-              (fun u : (k : Fin n) → U k => u t = v) = ∅ := by
-            rw [Finset.eq_empty_iff_forall_notMem]
-            intro u hu
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-              Set.mem_inter_iff] at hu
-            obtain ⟨⟨huA, -⟩, huv⟩ := hu
-            have hPu : P (u t) := huA
-            rw [huv] at hPu
-            exact hPv hPu
-          rw [hempty, Finset.sum_empty]
-      rw [Finset.sum_congr rfl hinner, ← Finset.sum_filter, ← Finset.sum_mul]
-    rw [hAE, hEeq]
-  · have hNoiseEmpty : IsEmpty ((k : Fin n) → U k) := ⟨fun u => hne ⟨u t⟩⟩
-    have hUtEmpty : IsEmpty (U t) := ⟨fun v => hne ⟨v⟩⟩
-    have huniv : (Finset.univ : Finset ((k : Fin n) → U k)) = ∅ :=
-      Finset.univ_eq_empty_iff.mpr hNoiseEmpty
-    have hunivUt : (Finset.univ : Finset (U t)) = ∅ :=
-      Finset.univ_eq_empty_iff.mpr hUtEmpty
-    rw [noiseMeasure_real_eq, huniv]
-    simp only [Finset.filter_empty, Finset.sum_empty]
-    have hWP : (∑ v ∈ Finset.univ.filter P, (μ t).weights v) = 0 := by
-      rw [hunivUt]
-      simp only [Finset.filter_empty, Finset.sum_empty]
-    rw [hWP, zero_mul]
+  -- An independent copy `v` of the coordinate at `t` can be exchanged with this coordinate.
+  let σ : ((k : Fin n) → U k) × U t ≃ ((k : Fin n) → U k) × U t :=
+    Function.Involutive.toPerm (fun p => (Function.update p.1 t p.2, p.1 t)) fun p => by simp
+  have hσ : ∀ (u : (k : Fin n) → U k) (v : U t),
+      noiseWeight μ (Function.update u t v) * (μ t).weights (u t) =
+        noiseWeight μ u * (μ t).weights v := fun u v => by
+    unfold noiseWeight
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ t), Function.update_self,
+      ← Finset.mul_prod_erase _ (fun k => (μ k).weights (u k)) (Finset.mem_univ t),
+      Finset.prod_congr rfl fun k hk => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]]
+    ring
+  calc (noiseMeasure μ).real ({u | P (u t)} ∩ E)
+      = ∑ p : ((k : Fin n) → U k) × U t,
+          if P (p.1 t) ∧ p.1 ∈ E then noiseWeight μ p.1 * (μ t).weights p.2 else 0 := by
+        rw [noiseMeasure_real_eq, Fintype.sum_prod_type, Finset.sum_filter]
+        refine Finset.sum_congr rfl fun u _ => ?_
+        simp only [Set.mem_inter_iff, Set.mem_ofPred_eq]
+        split_ifs <;> simp [← Finset.mul_sum]
+    _ = ∑ p : ((k : Fin n) → U k) × U t,
+          if P p.2 ∧ p.1 ∈ E then noiseWeight μ p.1 * (μ t).weights p.2 else 0 := by
+        rw [← Equiv.sum_comp σ]
+        refine Finset.sum_congr rfl fun p _ => ?_
+        change (if P (Function.update p.1 t p.2 t) ∧ Function.update p.1 t p.2 ∈ E then
+          noiseWeight μ (Function.update p.1 t p.2) * (μ t).weights (p.1 t) else 0) = _
+        simp only [Function.update_self, hσ, hE]
+    _ = _ := by
+        rw [Fintype.sum_prod_type_right, noiseMeasure_real_eq, Finset.sum_filter, Finset.sum_filter,
+          Finset.sum_mul_sum]
+        refine Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun u _ => ?_
+        by_cases hv : P v <;> by_cases hu : u ∈ E <;> simp [hv, hu, mul_comm]
 
 /-- The law of the noise coordinate at node `t`: the noise law of the noise values whose
 coordinate at `t` satisfies `P` is the `μ t`-mass of `P`. -/
@@ -1291,48 +1143,16 @@ theorem ae_eq_observed {α : Type*} {n : ℕ} {U : Fin n → Type*} [∀ k, Fint
     (fun u => g (M.solve u y)) =ᵐ[noiseMeasure μ]
       observed (M.treated t a₁) (M.potentialOutcome t a₀ y g) (M.potentialOutcome t a₁ y g) := by
   classical
-  show ∀ᵐ u ∂(noiseMeasure μ),
-    (fun u => g (M.solve u y)) u
-      = observed (M.treated t a₁) (M.potentialOutcome t a₀ y g)
-        (M.potentialOutcome t a₁ y g) u
-  rw [ae_iff]
-  have hZ : noiseMeasure μ {u | noiseWeight μ u = 0} = 0 := by
-    rw [noiseMeasure_apply_eq]
-    refine Finset.sum_eq_zero fun u hu => ?_
-    have huw : noiseWeight μ u = 0 := (Finset.mem_filter.mp hu).2
-    rw [huw, ENNReal.ofReal_zero]
-  refine measure_mono_null ?_ hZ
-  intro u hu
-  show noiseWeight μ u = 0
-  by_contra hwne
-  have hpt : (fun u => g (M.solve u y)) u
-      = observed (M.treated t a₁) (M.potentialOutcome t a₀ y g)
-        (M.potentialOutcome t a₁ y g) u := by
-    by_cases huT : u ∈ M.treated t a₁
-    · have h1 : M.solve u t = a₁ := huT
-      have hY : M.potentialOutcome t a₁ y g u = g (M.solve u y) := by
-        unfold potentialOutcome
-        rw [M.counterfactual_eq_solve h1]
-      have hnc : u ∉ (M.treated t a₁)ᶜ := fun hc => hc huT
-      show g (M.solve u y) = observed (M.treated t a₁)
-        (M.potentialOutcome t a₀ y g) (M.potentialOutcome t a₁ y g) u
-      unfold observed
-      rw [Pi.add_apply, Set.indicator_of_mem huT, Set.indicator_of_notMem hnc, add_zero]
-      exact hY.symm
-    · have h0 : M.solve u t = a₀ := by
-        rcases hbin u hwne with h0 | h1
-        · exact h0
-        · exact absurd (show u ∈ M.treated t a₁ from h1) huT
-      have hY : M.potentialOutcome t a₀ y g u = g (M.solve u y) := by
-        unfold potentialOutcome
-        rw [M.counterfactual_eq_solve h0]
-      have hmc : u ∈ (M.treated t a₁)ᶜ := (Set.mem_compl_iff _ _).mpr huT
-      show g (M.solve u y) = observed (M.treated t a₁)
-        (M.potentialOutcome t a₀ y g) (M.potentialOutcome t a₁ y g) u
-      unfold observed
-      rw [Pi.add_apply, Set.indicator_of_notMem huT, Set.indicator_of_mem hmc, zero_add]
-      exact hY.symm
-  exact hu hpt
+  rw [Filter.EventuallyEq, ae_iff, noiseMeasure_apply_eq]
+  refine Finset.sum_eq_zero fun u hu => ?_
+  by_contra h
+  have hw : noiseWeight μ u ≠ 0 := fun h0 => h (by rw [h0, ENNReal.ofReal_zero])
+  refine (Finset.mem_filter.1 hu).2 ?_
+  by_cases huT : u ∈ M.treated t a₁
+  · simp [observed, huT, potentialOutcome,
+      M.counterfactual_eq_solve (show M.solve u t = a₁ from huT)]
+  · simp [observed, huT, potentialOutcome,
+      M.counterfactual_eq_solve ((hbin u hw).resolve_right huT)]
 
 /-- **Markovian ignorability**: under independent noises, the treatment is conditionally
 independent of the pair of potential outcomes given the values of the treatment's parents. -/
@@ -1346,34 +1166,11 @@ theorem condIndepDiscrete_potentialOutcomes {α : Type*} {n : ℕ} {U : Fin n �
   classical
   intro B hB w
   have hC := indep_paValFib M t w
-  have hD := indep_potOutFib M t y a₀ a₁ g B
-  have hCD : ∀ u v, Function.update u t v
-      ∈ (fun u => M.paVal t (M.solve u)) ⁻¹' {w} ∩
-        (fun u => (M.potentialOutcome t a₀ y g u, M.potentialOutcome t a₁ y g u)) ⁻¹' B
-      ↔ u ∈ (fun u => M.paVal t (M.solve u)) ⁻¹' {w} ∩
-        (fun u => (M.potentialOutcome t a₀ y g u, M.potentialOutcome t a₁ y g u)) ⁻¹' B := by
-    intro u v
-    simp only [Set.mem_inter_iff, hC u v, hD u v]
-  have hTW := treated_inter_fiber M t a₁ w
-  have hfact1 : (noiseMeasure μ).real
-        ({u | M.f t w (u t) = a₁} ∩ ((fun u => M.paVal t (M.solve u)) ⁻¹' {w} ∩
-          (fun u => (M.potentialOutcome t a₀ y g u, M.potentialOutcome t a₁ y g u)) ⁻¹' B))
-      = (noiseMeasure μ).real {u | M.f t w (u t) = a₁}
-        * (noiseMeasure μ).real ((fun u => M.paVal t (M.solve u)) ⁻¹' {w} ∩
-          (fun u => (M.potentialOutcome t a₀ y g u, M.potentialOutcome t a₁ y g u)) ⁻¹' B) :=
-    factor_real_inter μ t (fun v => M.f t w v = a₁) hCD
-  have hfact2 : (noiseMeasure μ).real
-        ({u | M.f t w (u t) = a₁} ∩ (fun u => M.paVal t (M.solve u)) ⁻¹' {w})
-      = (noiseMeasure μ).real {u | M.f t w (u t) = a₁}
-        * (noiseMeasure μ).real ((fun u => M.paVal t (M.solve u)) ⁻¹' {w}) :=
-    factor_real_inter μ t (fun v => M.f t w v = a₁) hC
-  rw [Set.inter_right_comm, hTW, Set.inter_assoc, hfact1, hfact2]
-  have hCD' : (fun u => M.paVal t (M.solve u)) ⁻¹' {w} ∩
-      (fun u => (M.potentialOutcome t a₀ y g u, M.potentialOutcome t a₁ y g u)) ⁻¹' B
-      = (fun u => (M.potentialOutcome t a₀ y g u, M.potentialOutcome t a₁ y g u)) ⁻¹' B ∩
-        (fun u => M.paVal t (M.solve u)) ⁻¹' {w} :=
-    Set.inter_comm _ _
-  rw [hCD']
+  rw [Set.inter_right_comm, treated_inter_fiber, Set.inter_assoc,
+    factor_real_inter μ t (fun v => M.f t w v = a₁) hC,
+    factor_real_inter μ t (fun v => M.f t w v = a₁)
+      fun u v => and_congr (hC u v) (indep_potOutFib M t y a₀ a₁ g B u v),
+    Set.inter_comm (_ ⁻¹' B)]
   ring
 
 /-- **Strong ignorability given the parents**: if the treatment mechanism gives the value `a₁`
@@ -1389,36 +1186,12 @@ theorem stronglyIgnorable_potentialOutcomes {α : Type*} {n : ℕ} {U : Fin n �
       (fun u => (M.potentialOutcome t a₀ y g u, M.potentialOutcome t a₁ y g u))
       (fun u => M.paVal t (M.solve u)) := by
   classical
-  constructor
-  · exact condIndepDiscrete_potentialOutcomes M μ t y a₀ a₁ g
-  · intro w hwpos
-    have hC := indep_paValFib M t w
-    have hCreal : (noiseMeasure μ).real ((fun u => M.paVal t (M.solve u)) ⁻¹' {w}) ≠ 0 :=
-      noiseMeasure_real_ne_zero μ _ hwpos
-    have hTW := treated_inter_fiber M t a₁ w
-    have hfact : (noiseMeasure μ).real
-          ({u | M.f t w (u t) = a₁} ∩ (fun u => M.paVal t (M.solve u)) ⁻¹' {w})
-        = (noiseMeasure μ).real {u | M.f t w (u t) = a₁}
-          * (noiseMeasure μ).real ((fun u => M.paVal t (M.solve u)) ⁻¹' {w}) :=
-      factor_real_inter μ t (fun v => M.f t w v = a₁) hC
-    have hA : (noiseMeasure μ).real {u | M.f t w (u t) = a₁}
-        = ((μ t).map (M.f t w)).weights a₁ := by
-      rw [real_coord_eq μ t (fun v => M.f t w v = a₁)]
-      rw [Finset.sum_filter]
-      exact (map_weights_eq M μ t w a₁).symm
-    show 0 < propensity (noiseMeasure μ) (M.treated t a₁)
-          (fun u => M.paVal t (M.solve u)) w
-        ∧ propensity (noiseMeasure μ) (M.treated t a₁)
-          (fun u => M.paVal t (M.solve u)) w < 1
-    unfold propensity
-    rw [hTW, hfact, hA]
-    have hcancel : ∀ a : ℝ,
-        a * (noiseMeasure μ).real ((fun u => M.paVal t (M.solve u)) ⁻¹' {w}) /
-          (noiseMeasure μ).real ((fun u => M.paVal t (M.solve u)) ⁻¹' {w}) = a := by
-      intro a
-      exact mul_div_cancel_right₀ a hCreal
-    rw [hcancel]
-    exact hover w
+  refine ⟨condIndepDiscrete_potentialOutcomes M μ t y a₀ a₁ g, fun w hw => ?_⟩
+  rw [propensity, treated_inter_fiber,
+    factor_real_inter μ t (fun v => M.f t w v = a₁) (indep_paValFib M t w),
+    mul_div_cancel_right₀ _ (noiseMeasure_real_ne_zero μ _ hw),
+    real_coord_eq μ t (fun v => M.f t w v = a₁), Finset.sum_filter, ← map_weights_eq M μ t w a₁]
+  exact hover w
 
 /-- **A parentless nondegenerate treatment is ignorable**: if the treatment node has no parents
 and gives `a₁` probability strictly between `0` and `1`, it is (unconditionally) strongly
@@ -1479,21 +1252,9 @@ place of `X_t`, so `t` has no outgoing edges. Used to prove back-door ignorabili
 d-separation. -/
 private def cutModel {α : Type*} {n : ℕ} {U : Fin n → Type*} (M : FiniteSCM α n U) (t : Fin n)
     (a : α) : FiniteSCM α n U where
-  pa k := if h : t.val < k.val then (M.pa k).erase ⟨t.val, h⟩ else M.pa k
-  f k z' u :=
-    M.f k (fun i =>
-      if htk : t.val < k.val then
-        if hi : i.val = (⟨t.val, htk⟩ : Fin k) then a
-        else z' ⟨i.val, by
-          have hpa : (if h : t.val < k.val then (M.pa k).erase ⟨t.val, h⟩ else M.pa k) =
-              (M.pa k).erase ⟨t.val, htk⟩ := by simp [htk]
-          rw [hpa]
-          exact Finset.mem_erase.2 ⟨hi, i.property⟩⟩
-      else z' ⟨i.val, by
-        have hpa : (if h : t.val < k.val then (M.pa k).erase ⟨t.val, h⟩ else M.pa k) = M.pa k := by
-          simp [htk]
-        rw [hpa]
-        exact i.property⟩) u
+  pa k := (M.pa k).filter fun i => i.val ≠ t.val
+  f k z' u := M.f k (fun i => if hi : i.1.val = t.val then a
+    else z' ⟨i.1, Finset.mem_filter.2 ⟨i.2, hi⟩⟩) u
 
 -- Helpers for `condIndepDiscrete_of_backdoor`: fiber sums, cut-model agreement, cut d-separation.
 
@@ -1551,231 +1312,55 @@ private theorem noiseMeasure_real_preimage_solve {n : ℕ} {U : Fin n → Type*}
 
 /-! Cut-model graph helpers. -/
 
-/-- Parents of the cut model, unfolded. -/
-private theorem cutModel_pa_eq {α : Type*} {n : ℕ} {U : Fin n → Type*} (M : FiniteSCM α n U)
-    (t : Fin n) (a : α) (k : Fin n) :
-    (cutModel M t a).pa k =
-      (if h : t.val < k.val then (M.pa k).erase ⟨t.val, h⟩ else M.pa k) := rfl
-
-/-- Structural functions of the cut model, unfolded. -/
-private theorem cutModel_f_eq {α : Type*} {n : ℕ} {U : Fin n → Type*} (M : FiniteSCM α n U)
-    (t : Fin n) (a : α) (k : Fin n) (z' : (cutModel M t a).pa k → α) (w : U k) :
-    (cutModel M t a).f k z' w =
-      M.f k (fun i =>
-        if htk : t.val < k.val then
-          if hi : i.val = (⟨t.val, htk⟩ : Fin k) then a
-          else z' ⟨i.val, by
-            have hpa : (cutModel M t a).pa k = (M.pa k).erase ⟨t.val, htk⟩ := by
-              rw [cutModel_pa_eq M t a k, dite_eq_left htk]
-            rw [hpa]
-            exact Finset.mem_erase.2 ⟨hi, i.property⟩⟩
-        else z' ⟨i.val, by
-          have hpa : (cutModel M t a).pa k = M.pa k := by
-            rw [cutModel_pa_eq M t a k, dite_eq_right htk]
-          rw [hpa]
-          exact i.property⟩) w := rfl
-
-/-- In the cut model, `t` has no outgoing edges. -/
-private theorem cutModel_edge_out_false {α : Type*} {n : ℕ} {U : Fin n → Type*}
-    (M : FiniteSCM α n U) (μ : (k : Fin n) → StdSimplex ℝ (U k)) (t : Fin n) (a : α)
-    (j : Fin n) :
-    ¬ ((cutModel M t a).inducedBayesNet μ).Edge t j := by
-  intro hcon
-  obtain ⟨h, hmem⟩ := hcon
-  have hpa : ((cutModel M t a).inducedBayesNet μ).pa j = (M.pa j).erase ⟨t.val, h⟩ := by
-    have e := cutModel_pa_eq M t a j
-    rw [dite_eq_left h] at e
-    exact e
-  rw [hpa] at hmem
-  exact (Finset.mem_erase.1 hmem).1 rfl
-
-/-- Every cut-model edge is an original-model edge. -/
-private theorem cutModel_edge_to_orig {α : Type*} {n : ℕ} {U : Fin n → Type*}
-    (M : FiniteSCM α n U) (μ : (k : Fin n) → StdSimplex ℝ (U k)) (t : Fin n) (a : α)
-    {i j : Fin n} (h : ((cutModel M t a).inducedBayesNet μ).Edge i j) :
-    (M.inducedBayesNet μ).Edge i j := by
-  obtain ⟨h, hmem⟩ := h
-  refine ⟨h, ?_⟩
-  have hmem' : (⟨i.val, h⟩ : Fin j) ∈ (cutModel M t a).pa j := hmem
-  rw [cutModel_pa_eq] at hmem'
-  by_cases htj : t.val < j.val
-  · rw [dite_eq_left htj] at hmem'
-    exact (Finset.mem_erase.1 hmem').2
-  · rw [dite_eq_right htj] at hmem'
-    exact hmem'
-
-/-- Edges out of nodes other than `t` are also cut-model edges. -/
-private theorem cutModel_edge_of_orig {α : Type*} {n : ℕ} {U : Fin n → Type*}
-    (M : FiniteSCM α n U) (μ : (k : Fin n) → StdSimplex ℝ (U k)) (t : Fin n) (a : α)
-    {i j : Fin n} (hi : i ≠ t) (h : (M.inducedBayesNet μ).Edge i j) :
-    ((cutModel M t a).inducedBayesNet μ).Edge i j := by
-  obtain ⟨h, hmem⟩ := h
-  refine ⟨h, ?_⟩
-  have hmemM : (⟨i.val, h⟩ : Fin j) ∈ M.pa j := hmem
-  have hmem' : (⟨i.val, h⟩ : Fin j) ∈ (cutModel M t a).pa j := by
-    rw [cutModel_pa_eq]
-    by_cases htj : t.val < j.val
-    · rw [dite_eq_left htj]
-      refine Finset.mem_erase.2 ⟨?_, hmemM⟩
-      intro hcon
-      apply hi
-      exact Fin.ext (by simpa using hcon)
-    · rw [dite_eq_right htj]
-      exact hmemM
-  exact hmem'
-
-/-- Every cut-model descendant is an original-model descendant. -/
-private theorem cutModel_desc_to_orig {α : Type*} {n : ℕ} {U : Fin n → Type*}
-    (M : FiniteSCM α n U) (μ : (k : Fin n) → StdSimplex ℝ (U k)) (t : Fin n) (a : α)
-    {i j : Fin n} (h : ((cutModel M t a).inducedBayesNet μ).IsDescendant i j) :
-    (M.inducedBayesNet μ).IsDescendant i j := by
-  unfold BayesNet.IsDescendant at h ⊢
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ h2 ih => exact Relation.ReflTransGen.tail ih (cutModel_edge_to_orig M μ t a h2)
+/-- The edges of the cut model are the edges of the original model that do not start at `t`. -/
+private theorem cutModel_edge_iff {α : Type*} {n : ℕ} {U : Fin n → Type*} (M : FiniteSCM α n U)
+    (μ : (k : Fin n) → StdSimplex ℝ (U k)) (t : Fin n) (a : α) {i j : Fin n} :
+    ((cutModel M t a).inducedBayesNet μ).Edge i j ↔ (M.inducedBayesNet μ).Edge i j ∧ i ≠ t :=
+  ⟨fun ⟨h, hm⟩ => ⟨⟨h, (Finset.mem_filter.1 hm).1⟩, fun e =>
+    (Finset.mem_filter.1 hm).2 (congrArg Fin.val e)⟩,
+    fun ⟨⟨h, hm⟩, ht⟩ => ⟨h, Finset.mem_filter.2 ⟨hm, fun e => ht (Fin.ext e)⟩⟩⟩
 
 /-- Descendants come later in the topological order. -/
 private theorem desc_val_le_aux {α : Type*} {n : ℕ} (b : BayesNet α n) {i j : Fin n}
-    (h : b.IsDescendant i j) : i.val ≤ j.val := by
-  unfold BayesNet.IsDescendant at h
+    (h : b.IsDescendant i j) : i ≤ j := by
   induction h with
-  | refl => exact Nat.le_refl _
-  | tail _ h2 ih =>
-    obtain ⟨hlt, -⟩ := h2
-    exact Nat.le_trans ih (Nat.le_of_lt hlt)
-
-/-- A parent node is edge-connected to its child. -/
-private theorem parent_edge_aux {α : Type*} {n : ℕ} {U : Fin n → Type*} (M : FiniteSCM α n U)
-    (μ : (k : Fin n) → StdSimplex ℝ (U k)) (k : Fin n) (i : M.pa k) :
-    (M.inducedBayesNet μ).Edge (Fin.castLE k.2.le i.val) k := by
-  refine ⟨(i.val).isLt, ?_⟩
-  have heq : (⟨(Fin.castLE k.2.le (i.val : Fin k)).val, (i.val).isLt⟩ : Fin k) = i.val :=
-    Fin.ext rfl
-  rw [heq]
-  exact i.property
+  | refl => exact le_rfl
+  | tail _ h ih => exact ih.trans h.1.le
 
 /-- The cut-model solution agrees with the factual solution at `t` and at non-descendants. -/
 private theorem cutModel_solve_agree {α : Type*} {n : ℕ} {U : Fin n → Type*} (M : FiniteSCM α n U)
     (μ : (k : Fin n) → StdSimplex ℝ (U k)) (t : Fin n) (a : α) (u : (k : Fin n) → U k)
     (j : Fin n) (hj : j = t ∨ ¬ (M.inducedBayesNet μ).IsDescendant t j) :
     (cutModel M t a).solve u j = M.solve u j := by
-  suffices h : ∀ m j (_ : j = t ∨ ¬ (M.inducedBayesNet μ).IsDescendant t j) (_ : j.val < m),
-      (cutModel M t a).solve u j = M.solve u j by
-    exact h (j.val + 1) j hj (Nat.lt_succ_self _)
-  intro m
-  induction m with
-  | zero => intro j _ hz; exact absurd hz (Nat.not_lt_zero _)
-  | succ m ih =>
-    intro j hj hm
-    have hpar : ∀ i : M.pa j, (cutModel M t a).solve u (Fin.castLE j.2.le i.val)
-        = M.solve u (Fin.castLE j.2.le i.val) := by
-      intro i
-      apply ih
-      · by_cases hpt : Fin.castLE j.2.le (i.val : Fin j) = t
-        · exact Or.inl hpt
-        · refine Or.inr fun hdesc_tp => ?_
-          have hedge_pj := parent_edge_aux M μ j i
-          have hdesc_tj : (M.inducedBayesNet μ).IsDescendant t j :=
-            Relation.ReflTransGen.tail hdesc_tp hedge_pj
-          cases hj with
-          | inl hjt =>
-            have hle := desc_val_le_aux (M.inducedBayesNet μ) hdesc_tp
-            have hlt : (Fin.castLE j.2.le (i.val : Fin j)).val < j.val := (i.val).isLt
-            have hval : j.val = t.val := by rw [hjt]
-            omega
-          | inr hnj => exact hnj hdesc_tj
-      · have h1 : (i.val : Fin j).val < j.val := (i.val).isLt
-        have h2 : j.val ≤ m := Nat.le_of_lt_succ hm
-        have h3 : (Fin.castLE j.2.le (i.val : Fin j)).val = (i.val : Fin j).val := rfl
-        omega
-    have e1 := ((cutModel M t a).solve_isSolution u) j
-    have e2 := (M.solve_isSolution u) j
-    rw [e1, e2, cutModel_f_eq]
-    congr 1
-    funext i
-    by_cases htk : t.val < j.val
-    · rw [dite_eq_left htk]
-      by_cases hi : i.val = (⟨t.val, htk⟩ : Fin j)
-      · rw [dite_eq_left hi]
-        exfalso
-        have hmem : (⟨t.val, htk⟩ : Fin j) ∈ M.pa j := by
-          rw [← hi]
-          exact i.property
-        have hedge_tj : (M.inducedBayesNet μ).Edge t j := ⟨htk, hmem⟩
-        have hdesc_tj : (M.inducedBayesNet μ).IsDescendant t j :=
-          Relation.ReflTransGen.single hedge_tj
-        cases hj with
-        | inl hjt =>
-          rw [hjt] at htk
-          exact absurd htk (lt_irrefl _)
-        | inr hnj => exact hnj hdesc_tj
-      · rw [dite_eq_right hi]
-        exact hpar i
-    · rw [dite_eq_right htk]
-      exact hpar i
+  induction j using WellFoundedLT.induction with
+  | ind j ih =>
+    rw [(cutModel M t a).solve_isSolution u j, M.solve_isSolution u j]
+    refine congrArg (fun z => M.f j z (u j)) (funext fun i => ?_)
+    have he : (M.inducedBayesNet μ).Edge (Fin.castLE j.2.le i.1) j := ⟨i.1.2, i.2⟩
+    have hd : ¬ (M.inducedBayesNet μ).IsDescendant t (Fin.castLE j.2.le i.1) := by
+      intro hd
+      rcases hj with rfl | hj
+      · exact absurd he.1 (not_lt.2 (desc_val_le_aux _ hd))
+      · exact hj (hd.tail he)
+    exact (dite_eq_right fun h => hd (Fin.ext (b := t) h ▸ .refl)).trans (ih _ i.1.2 (Or.inr hd))
 
 /-- The cut-model solution agrees with the counterfactual solution away from `t`. -/
 private theorem cutModel_solve_counterfactual {α : Type*} {n : ℕ} {U : Fin n → Type*}
     (M : FiniteSCM α n U) (t : Fin n) (a : α)
     (u : (k : Fin n) → U k) (j : Fin n) (hj : j ≠ t) :
     (cutModel M t a).solve u j = M.counterfactual t a u j := by
-  show (cutModel M t a).solve u j = (M.doNode t a).solve u j
-  suffices h : ∀ m j (_ : j ≠ t) (_ : j.val < m),
-      (cutModel M t a).solve u j = (M.doNode t a).solve u j by
-    exact h (j.val + 1) j hj (Nat.lt_succ_self _)
-  intro m
-  induction m with
-  | zero => intro j _ hz; exact absurd hz (Nat.not_lt_zero _)
-  | succ m ih =>
-    intro j hj hm
-    have hdt : (M.doNode t a).solve u t = a := M.counterfactual_self t a u
-    have e1 := ((cutModel M t a).solve_isSolution u) j
-    have e2 := ((M.doNode t a).solve_isSolution u) j
-    rw [e1, e2, cutModel_f_eq, M.doNode_f_of_ne t a hj]
-    congr 1
-    funext i
-    have hlt : (Fin.castLE j.2.le (i.val : Fin j)).val < m := by
-      have h1 : (i.val : Fin j).val < j.val := (i.val).isLt
-      have h2 : j.val ≤ m := Nat.le_of_lt_succ hm
-      have h3 : (Fin.castLE j.2.le (i.val : Fin j)).val = (i.val : Fin j).val := rfl
-      omega
-    by_cases htk : t.val < j.val
-    · rw [dite_eq_left htk]
-      by_cases hpt : Fin.castLE j.2.le (i.val : Fin j) = t
-      · have hicond : i.val = (⟨t.val, htk⟩ : Fin j) := by
-          apply Fin.ext
-          have hvv : (Fin.castLE j.2.le (i.val : Fin j)).val = t.val := by rw [hpt]
-          have h2 : (i.val : Fin j).val = t.val := hvv
-          exact h2
-        rw [dite_eq_left hicond]
-        have hgen : ∀ Q : (i.val : Fin j) ∈ (M.doNode t a).pa j,
-            (M.doNode t a).paVal j ((M.doNode t a).solve u) ⟨i.val, Q⟩
-              = (M.doNode t a).solve u t := by
-          intro Q
-          show (M.doNode t a).solve u (Fin.castLE j.2.le i.val)
-            = (M.doNode t a).solve u t
-          rw [hpt]
-        exact hdt.symm.trans (hgen _).symm
-      · have hnicond : ¬ i.val = (⟨t.val, htk⟩ : Fin j) := by
-          intro hcon
-          apply hpt
-          apply Fin.ext
-          have hvv : (i.val : Fin j).val = (⟨t.val, htk⟩ : Fin j).val := by rw [hcon]
-          exact hvv
-        rw [dite_eq_right hnicond]
-        show (cutModel M t a).solve u (Fin.castLE j.2.le i.val)
-          = (M.doNode t a).solve u (Fin.castLE j.2.le i.val)
-        exact ih _ hpt hlt
-    · rw [dite_eq_right htk]
-      by_cases hpt : Fin.castLE j.2.le (i.val : Fin j) = t
-      · exfalso
-        have hvv : (Fin.castLE j.2.le (i.val : Fin j)).val = t.val := by rw [hpt]
-        have h1 : (i.val : Fin j).val < j.val := (i.val).isLt
-        have h3 : (Fin.castLE j.2.le (i.val : Fin j)).val = (i.val : Fin j).val := rfl
-        omega
-      · show (cutModel M t a).solve u (Fin.castLE j.2.le i.val)
-          = (M.doNode t a).solve u (Fin.castLE j.2.le i.val)
-        exact ih _ hpt hlt
+  induction j using WellFoundedLT.induction with
+  | ind j ih =>
+    change _ = (M.doNode t a).solve u j
+    rw [(cutModel M t a).solve_isSolution u j, (M.doNode t a).solve_isSolution u j,
+      M.doNode_f_of_ne t a hj]
+    refine congrArg (fun z => M.f j z (u j)) (funext fun i => ?_)
+    change (if hi : i.1.val = t.val then a else (cutModel M t a).solve u (Fin.castLE j.2.le i.1)) =
+      (M.doNode t a).solve u (Fin.castLE j.2.le i.1)
+    split_ifs with h
+    · rw [show Fin.castLE j.2.le i.1 = t from Fin.ext h]
+      exact (M.counterfactual_self t a u).symm
+    · exact ih _ i.1.2 fun e => h (congrArg Fin.val e)
 
 /-- In the cut model, `Z` d-separates `t` from `y`: every cut-path from `t` starts with an
 arrow into `t` (outgoing edges were removed), hence is blocked by the back-door hypothesis. -/
@@ -1786,89 +1371,31 @@ private theorem cutModel_dSeparated {α : Type*} {n : ℕ} {U : Fin n → Type*}
       (∃ h : 1 < p.length, (M.inducedBayesNet μ).Edge p[1] t) →
         (M.inducedBayesNet μ).PathBlocked (Z : Set (Fin n)) p) :
     ((cutModel M t a).inducedBayesNet μ).DSeparated {t} {y} (Z : Set (Fin n)) := by
-  intro x hx y' hy' p hp
-  simp only [Set.mem_singleton_iff] at hx hy'
-  have hx' : t = x := hx.symm
-  subst hx'
-  have hy'' : y = y' := hy'.symm
-  subst hy''
+  intro t' ht y' hy p hp
+  rw [Set.mem_singleton_iff] at ht hy
+  rw [ht, hy] at hp
   obtain ⟨hnd, hchain, hhead, hlast⟩ := hp
-  cases p with
-  | nil => simp at hhead
-  | cons a l =>
-    cases l with
-    | nil =>
-      simp only [List.head?_cons, Option.some.injEq] at hhead
-      simp only [List.getLast?_singleton, Option.some.injEq] at hlast
-      exact absurd (hhead.symm.trans hlast) hty
-    | cons b l2 =>
-      simp only [List.head?_cons, Option.some.injEq] at hhead
-      have hhead' : t = a := hhead.symm
-      subst hhead'
-      have hadj : ((cutModel M t a).inducedBayesNet μ).Adj t b :=
-        (List.isChain_cons_cons.1 hchain).1
-      have hedge_in : ((cutModel M t a).inducedBayesNet μ).Edge b t := by
-        obtain h | h := hadj
-        · exact absurd h (cutModel_edge_out_false M μ t a b)
-        · exact h
-      have hadj_mono : ∀ u v : Fin n, ((cutModel M t a).inducedBayesNet μ).Adj u v →
-          (M.inducedBayesNet μ).Adj u v := by
-        intro u v huv
-        obtain h | h := huv
-        · exact Or.inl (cutModel_edge_to_orig M μ t a h)
-        · exact Or.inr (cutModel_edge_to_orig M μ t a h)
-      have hpathM : (M.inducedBayesNet μ).IsPath t y (t :: b :: l2) :=
-        ⟨hnd, hchain.imp hadj_mono, rfl, hlast⟩
-      have hlen1 : 1 < (t :: b :: l2).length := by simp only [List.length_cons]; omega
-      have hedgeM : (M.inducedBayesNet μ).Edge ((t :: b :: l2)[1]) t :=
-        cutModel_edge_to_orig M μ t a hedge_in
-      have hex : ∃ h : 1 < (t :: b :: l2).length,
-          (M.inducedBayesNet μ).Edge (t :: b :: l2)[1] t :=
-        ⟨hlen1, hedgeM⟩
-      obtain ⟨ib, hib, hblockM⟩ := hblock (t :: b :: l2) hpathM hex
-      refine ⟨ib, hib, ?_⟩
-      have hnd_inj := List.nodup_iff_injective_getElem.1 hnd
-      have hnodup_inj : ∀ k (hk : k < (t :: b :: l2).length), (t :: b :: l2)[k] = t → k = 0 := by
-        intro k hk hkt
-        have hk0 : 0 < (t :: b :: l2).length := by simp only [List.length_cons]; omega
-        have hfin : (⟨k, hk⟩ : Fin (t :: b :: l2).length) = ⟨0, hk0⟩ := by
-          apply hnd_inj
-          show (t :: b :: l2)[k] = (t :: b :: l2)[0]
-          rw [hkt]; rfl
-        simpa using hfin
-      by_cases hib0 : ib = 0
-      · subst hib0
-        obtain hcoll | hnoncoll := hblockM
-        · obtain ⟨het, -, -⟩ := hcoll
-          exfalso
-          have hetM : (M.inducedBayesNet μ).Edge t b := het
-          have hinM : (M.inducedBayesNet μ).Edge b t :=
-            cutModel_edge_to_orig M μ t a hedge_in
-          obtain ⟨hlt1, -⟩ := hetM
-          obtain ⟨hlt2, -⟩ := hinM
-          omega
-        · obtain ⟨hnc, hmem⟩ := hnoncoll
-          refine Or.inr ⟨?_, hmem⟩
-          intro hcon
-          obtain ⟨h1, -⟩ := hcon
-          have h1' : ((cutModel M t a).inducedBayesNet μ).Edge t b := h1
-          exact cutModel_edge_out_false M μ t a b h1'
-      · have hne_u : (t :: b :: l2)[ib] ≠ t := fun h => hib0 (hnodup_inj ib (by omega) h)
-        have hne_w : (t :: b :: l2)[ib + 2] ≠ t := by
-          intro h
-          have h2 := hnodup_inj (ib + 2) (by omega) h
-          omega
-        obtain hcoll | hnoncoll := hblockM
-        · obtain ⟨h1, h2, h3⟩ := hcoll
-          refine Or.inl ⟨cutModel_edge_of_orig M μ t a hne_u h1,
-            cutModel_edge_of_orig M μ t a hne_w h2, ?_⟩
-          intro d hd
-          exact h3 d (cutModel_desc_to_orig M μ t a hd)
-        · obtain ⟨hnc, hmem⟩ := hnoncoll
-          refine Or.inr ⟨?_, hmem⟩
-          intro hcon
-          obtain ⟨h1, h2⟩ := hcon
-          exact hnc ⟨cutModel_edge_to_orig M μ t a h1, cutModel_edge_to_orig M μ t a h2⟩
+  rcases p with _ | ⟨c, _ | ⟨d, l⟩⟩
+  · simp at hhead
+  · simp only [List.head?_cons, List.getLast?_singleton] at hhead hlast
+    exact absurd (Option.some.inj (hhead.symm.trans hlast)) hty
+  obtain rfl : t = c := (Option.some.inj hhead).symm
+  have hiff := fun {i j} => cutModel_edge_iff M μ t a (i := i) (j := j)
+  have hin : (M.inducedBayesNet μ).Edge d t :=
+    (hiff.1 ((List.isChain_cons_cons.1 hchain).1.resolve_left fun h => (hiff.1 h).2 rfl)).1
+  obtain ⟨i, hi, hb⟩ := hblock (t :: d :: l)
+    ⟨hnd, hchain.imp fun _ _ h => h.imp (fun h => (hiff.1 h).1) fun h => (hiff.1 h).1, hhead, hlast⟩
+    ⟨by simp, hin⟩
+  have hne : ∀ k (hk : k < (t :: d :: l).length), k ≠ 0 → (t :: d :: l)[k] ≠ t :=
+    fun k hk hk0 h => hk0 ((hnd.getElem_inj_iff (hi := hk) (hj := by simp)).1 h)
+  refine ⟨i, hi, ?_⟩
+  rcases hb with ⟨h1, h2, h3⟩ | ⟨h1, h2⟩
+  · have hi0 : i ≠ 0 := by
+      rintro rfl
+      exact lt_asymm h1.1 hin.1
+    exact Or.inl ⟨hiff.2 ⟨h1, hne _ _ hi0⟩, hiff.2 ⟨h2, hne _ _ (by omega)⟩, fun e he =>
+      h3 e (Relation.ReflTransGen.mono (fun _ _ h => (hiff.1 h).1) _ _ he)⟩
+  · exact Or.inr ⟨fun h => h1 ⟨(hiff.1 h.1).1, (hiff.1 h.2).1⟩, h2⟩
 
 /-- **The back-door criterion implies conditional ignorability**: if the set `Z` contains no
 descendant of the treatment node `t` and blocks every path between `t` and the outcome node `y`
@@ -1888,264 +1415,57 @@ theorem condIndepDiscrete_of_backdoor {α : Type*} [Fintype α] [Nonempty α] {n
   intro B hB w
   by_cases hyt : y = t
   · -- If `y = t`, the potential outcome is the constant `g a`.
-    have hyt' : t = y := hyt.symm
-    subst hyt'
-    have hVconst : ∀ u : (k : Fin n) → U k, M.potentialOutcome t a t g u = g a := by
-      intro u
-      show g (M.counterfactual t a u t) = g a
-      rw [M.counterfactual_self]
-    have h0 : (noiseMeasure μ).real ∅ = 0 := by
-      rw [noiseMeasure_real_eq]
-      simp
+    subst hyt
+    have hV : ∀ u, M.potentialOutcome y a y g u = g a := fun u =>
+      congrArg g (M.counterfactual_self y a u)
     by_cases hga : g a ∈ B
-    · have hVB : M.potentialOutcome t a t g ⁻¹' B = Set.univ := by
-        ext u
-        simp [Set.mem_preimage, hVconst u, hga]
-      simp only [hVB, Set.inter_univ, Set.univ_inter]
-    · have hVB : M.potentialOutcome t a t g ⁻¹' B = ∅ := by
-        ext u
-        simp [Set.mem_preimage, hVconst u, hga]
-      simp only [hVB, Set.inter_empty, Set.empty_inter, h0, zero_mul, mul_zero]
-  · -- Main case `y ≠ t`: `T`, `Y_a` and `X_Z` are functions of the cut-model solution.
-    have htZ : t ∉ Z := fun h => hdesc t h Relation.ReflTransGen.refl
-    have hTt : ∀ u : (k : Fin n) → U k, M.solve u t = (cutModel M t a).solve u t := fun u =>
-      (cutModel_solve_agree M μ t a u t (Or.inl rfl)).symm
-    have hZ : ∀ u : (k : Fin n) → U k, ∀ i : Z,
-        M.solve u ↑i = (cutModel M t a).solve u ↑i := fun u i =>
-      (cutModel_solve_agree M μ t a u ↑i (Or.inr (hdesc ↑i i.property))).symm
-    have hfun : ∀ u : (k : Fin n) → U k, (fun i : Z => M.solve u ↑i)
-        = (fun i : Z => (cutModel M t a).solve u ↑i) :=
-      fun u => funext fun i => hZ u i
-    have hY : ∀ u : (k : Fin n) → U k,
-        M.counterfactual t a u y = (cutModel M t a).solve u y := fun u =>
-      (cutModel_solve_counterfactual M t a u y hyt).symm
-    have e_TVW : (noiseMeasure μ).real
-          (M.treated t a₁ ∩ M.potentialOutcome t a y g ⁻¹' B ∩
-            (fun u (i : Z) => M.solve u i) ⁻¹' {w})
-        = ∑ x with (x t = a₁ ∧ g (x y) ∈ B) ∧ (fun i : Z => x i) = w,
-            ((cutModel M t a).inducedBayesNet μ).joint x := by
-      have hset : M.treated t a₁ ∩ M.potentialOutcome t a y g ⁻¹' B ∩
-            (fun u (i : Z) => M.solve u i) ⁻¹' {w}
-          = (cutModel M t a).solve ⁻¹' {x | (x t = a₁ ∧ g (x y) ∈ B) ∧
-              (fun i : Z => x i) = w} := by
-        ext u
-        simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_ofPred_eq, treated,
-          potentialOutcome, Set.mem_singleton_iff]
-        rw [hTt u, hY u, hfun u]
-      rw [hset]
-      exact noiseMeasure_real_preimage_solve (cutModel M t a) μ _
-    have e_TW : (noiseMeasure μ).real
-          (M.treated t a₁ ∩ (fun u (i : Z) => M.solve u i) ⁻¹' {w})
-        = ∑ x with x t = a₁ ∧ (fun i : Z => x i) = w,
-            ((cutModel M t a).inducedBayesNet μ).joint x := by
-      have hset : M.treated t a₁ ∩ (fun u (i : Z) => M.solve u i) ⁻¹' {w}
-          = (cutModel M t a).solve ⁻¹' {x | x t = a₁ ∧ (fun i : Z => x i) = w} := by
-        ext u
-        simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_ofPred_eq, treated,
-          Set.mem_singleton_iff]
-        rw [hTt u, hfun u]
-      rw [hset]
-      exact noiseMeasure_real_preimage_solve (cutModel M t a) μ _
-    have e_VW : (noiseMeasure μ).real
-          (M.potentialOutcome t a y g ⁻¹' B ∩ (fun u (i : Z) => M.solve u i) ⁻¹' {w})
-        = ∑ x with g (x y) ∈ B ∧ (fun i : Z => x i) = w,
-            ((cutModel M t a).inducedBayesNet μ).joint x := by
-      have hset : M.potentialOutcome t a y g ⁻¹' B ∩ (fun u (i : Z) => M.solve u i) ⁻¹' {w}
-          = (cutModel M t a).solve ⁻¹' {x | g (x y) ∈ B ∧ (fun i : Z => x i) = w} := by
-        ext u
-        simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_ofPred_eq, potentialOutcome,
-          Set.mem_singleton_iff]
-        rw [hY u, hfun u]
-      rw [hset]
-      exact noiseMeasure_real_preimage_solve (cutModel M t a) μ _
-    have e_W : (noiseMeasure μ).real ((fun u (i : Z) => M.solve u i) ⁻¹' {w})
-        = ∑ x with (fun i : Z => x i) = w,
-            ((cutModel M t a).inducedBayesNet μ).joint x := by
-      have hset : (fun u (i : Z) => M.solve u i) ⁻¹' {w}
-          = (cutModel M t a).solve ⁻¹' {x | (fun i : Z => x i) = w} := by
-        ext u
-        simp only [Set.mem_preimage, Set.mem_ofPred_eq, Set.mem_singleton_iff]
-        rw [hfun u]
-      rw [hset]
-      exact noiseMeasure_real_preimage_solve (cutModel M t a) μ _
-    rw [e_TVW, e_W, e_TW, e_VW]
-    by_cases hyZ : y ∈ Z
-    · -- If `y ∈ Z`, the value `x y` is forced by `w`, so both sides factor directly.
-      have hxy : ∀ x : Fin n → α, (fun i : Z => x i) = w → x y = w ⟨y, hyZ⟩ :=
-        fun x hx => congrFun hx ⟨y, hyZ⟩
-      have hpredB : ∀ x : Fin n → α, ((g (x y) ∈ B ∧ (fun i : Z => x i) = w)
-          ↔ ((fun i : Z => x i) = w ∧ g (w ⟨y, hyZ⟩) ∈ B)) := by
-        intro x
-        constructor
-        · intro h
-          refine ⟨h.2, ?_⟩
-          have hxy' := hxy x h.2
-          rw [← hxy']
-          exact h.1
-        · intro h
-          refine ⟨?_, h.1⟩
-          have hxy' := hxy x h.1
-          rw [hxy']
-          exact h.2
-      have hpredAB : ∀ x : Fin n → α, (((x t = a₁ ∧ g (x y) ∈ B) ∧ (fun i : Z => x i) = w)
-          ↔ ((x t = a₁ ∧ (fun i : Z => x i) = w) ∧ g (w ⟨y, hyZ⟩) ∈ B)) := by
-        intro x
-        constructor
-        · intro h
-          have hxy' := hxy x h.2
-          refine ⟨⟨h.1.1, h.2⟩, ?_⟩
-          rw [← hxy']
-          exact h.1.2
-        · intro h
-          have hxy' := hxy x h.1.2
-          refine ⟨⟨h.1.1, ?_⟩, h.1.2⟩
-          rw [hxy']
-          exact h.2
-      have hSB : (∑ x with g (x y) ∈ B ∧ (fun i : Z => x i) = w,
-            ((cutModel M t a).inducedBayesNet μ).joint x)
-          = (∑ x with (fun i : Z => x i) = w ∧ g (w ⟨y, hyZ⟩) ∈ B,
-            ((cutModel M t a).inducedBayesNet μ).joint x) := by
-        simp only [hpredB]
-      have hSAB : (∑ x with (x t = a₁ ∧ g (x y) ∈ B) ∧ (fun i : Z => x i) = w,
-            ((cutModel M t a).inducedBayesNet μ).joint x)
-          = (∑ x with (x t = a₁ ∧ (fun i : Z => x i) = w) ∧ g (w ⟨y, hyZ⟩) ∈ B,
-            ((cutModel M t a).inducedBayesNet μ).joint x) := by
-        simp only [hpredAB]
-      by_cases hP₀ : g (w ⟨y, hyZ⟩) ∈ B
-      · have hSBw : (∑ x with (fun i : Z => x i) = w ∧ g (w ⟨y, hyZ⟩) ∈ B,
-              ((cutModel M t a).inducedBayesNet μ).joint x)
-            = (∑ x with (fun i : Z => x i) = w,
-              ((cutModel M t a).inducedBayesNet μ).joint x) := by
-          have htrue : ∀ x : Fin n → α, ((((fun i : Z => x i) = w) ∧ g (w ⟨y, hyZ⟩) ∈ B)
-              ↔ ((fun i : Z => x i) = w)) := fun x => ⟨fun h => h.1, fun h => ⟨h, hP₀⟩⟩
-          simp only [htrue]
-        have hSABw : (∑ x with (x t = a₁ ∧ (fun i : Z => x i) = w) ∧ g (w ⟨y, hyZ⟩) ∈ B,
-              ((cutModel M t a).inducedBayesNet μ).joint x)
-            = (∑ x with x t = a₁ ∧ (fun i : Z => x i) = w,
-              ((cutModel M t a).inducedBayesNet μ).joint x) := by
-          have htrue : ∀ x : Fin n → α, ((((x t = a₁ ∧ (fun i : Z => x i) = w)) ∧
-              g (w ⟨y, hyZ⟩) ∈ B) ↔ (x t = a₁ ∧ (fun i : Z => x i) = w)) :=
-            fun x => ⟨fun h => h.1, fun h => ⟨h, hP₀⟩⟩
-          simp only [htrue]
-        rw [hSB, hSAB, hSBw, hSABw]
-      · have hSB0 : (∑ x with (fun i : Z => x i) = w ∧ g (w ⟨y, hyZ⟩) ∈ B,
-              ((cutModel M t a).inducedBayesNet μ).joint x) = 0 := by
-          have hfalse : ∀ x : Fin n → α,
-              ¬ (((fun i : Z => x i) = w) ∧ g (w ⟨y, hyZ⟩) ∈ B) :=
-            fun x h => hP₀ h.2
-          simp [hfalse]
-        have hSAB0 : (∑ x with (x t = a₁ ∧ (fun i : Z => x i) = w) ∧ g (w ⟨y, hyZ⟩) ∈ B,
-              ((cutModel M t a).inducedBayesNet μ).joint x) = 0 := by
-          have hfalse : ∀ x : Fin n → α,
-              ¬ (((x t = a₁ ∧ (fun i : Z => x i) = w)) ∧ g (w ⟨y, hyZ⟩) ∈ B) :=
-            fun x h => hP₀ h.2
-          simp [hfalse]
-        rw [hSB, hSAB, hSB0, hSAB0, zero_mul, mul_zero]
-    · -- If `y ∉ Z`, apply the global Markov property in the cut model, value by value.
-      have hty' : t ≠ y := fun h => hyt h.symm
-      have hdsep := cutModel_dSeparated M μ t y a Z hty' hblock
-      have hCI := ((cutModel M t a).inducedBayesNet μ).condIndep_of_dSeparated hdsep
-      have hCIfin : MetaMathlibExt.FiniteWeight.CondIndep
-          ((cutModel M t a).inducedBayesNet μ).joint
-          ↑({t} : Finset (Fin n)) ↑({y} : Finset (Fin n)) ↑Z := by
-        simpa only [Finset.coe_singleton] using hCI
-      have hCIfin' : ∀ x' : Fin n → α,
-          MetaMathlibExt.FiniteWeight.marginal ((cutModel M t a).inducedBayesNet μ).joint
-              ↑(({t} ∪ {y} ∪ Z : Finset (Fin n))) x' *
-            MetaMathlibExt.FiniteWeight.marginal ((cutModel M t a).inducedBayesNet μ).joint
-              ↑Z x' =
-            MetaMathlibExt.FiniteWeight.marginal ((cutModel M t a).inducedBayesNet μ).joint
-              ↑(({t} ∪ Z : Finset (Fin n))) x' *
-            MetaMathlibExt.FiniteWeight.marginal ((cutModel M t a).inducedBayesNet μ).joint
-              ↑(({y} ∪ Z : Finset (Fin n))) x' :=
-        condIndep_coe_iff.1 hCIfin
-      have hm3 : ∀ v : α, ∀ x' : Fin n → α, x' t = a₁ → x' y = v →
-          (fun i : Z => x' i) = w →
-          MetaMathlibExt.FiniteWeight.marginal ((cutModel M t a).inducedBayesNet μ).joint
-              ↑(({t} ∪ {y} ∪ Z : Finset (Fin n))) x'
-          = ∑ x with (x t = a₁ ∧ (fun i : Z => x i) = w) ∧ x y = v,
-              ((cutModel M t a).inducedBayesNet μ).joint x := by
-        intro v x' hx't hx'y hx'w
-        rw [marginal_coe]
-        subst hx'w hx't hx'y
-        simp [funext_iff, or_imp, forall_and, and_left_comm, and_comm]
-      have hmZ : ∀ x' : Fin n → α, (fun i : Z => x' i) = w →
-          MetaMathlibExt.FiniteWeight.marginal ((cutModel M t a).inducedBayesNet μ).joint
-              ↑Z x'
-          = ∑ x with (fun i : Z => x i) = w,
-              ((cutModel M t a).inducedBayesNet μ).joint x := by
-        intro x' hx'w
-        rw [marginal_coe]
-        subst hx'w
-        simp [funext_iff]
-      have hmT : ∀ x' : Fin n → α, x' t = a₁ → (fun i : Z => x' i) = w →
-          MetaMathlibExt.FiniteWeight.marginal ((cutModel M t a).inducedBayesNet μ).joint
-              ↑(({t} ∪ Z : Finset (Fin n))) x'
-          = ∑ x with x t = a₁ ∧ (fun i : Z => x i) = w,
-              ((cutModel M t a).inducedBayesNet μ).joint x := by
-        intro x' hx't hx'w
-        rw [marginal_coe]
-        subst hx'w hx't
-        simp [funext_iff, or_imp, forall_and]
-      have hmY : ∀ v : α, ∀ x' : Fin n → α, x' y = v → (fun i : Z => x' i) = w →
-          MetaMathlibExt.FiniteWeight.marginal ((cutModel M t a).inducedBayesNet μ).joint
-              ↑(({y} ∪ Z : Finset (Fin n))) x'
-          = ∑ x with (fun i : Z => x i) = w ∧ x y = v,
-              ((cutModel M t a).inducedBayesNet μ).joint x := by
-        intro v x' hx'y hx'w
-        rw [marginal_coe]
-        subst hx'w hx'y
-        simp [funext_iff, or_imp, forall_and, and_comm]
-      have hexv : ∀ v : α, ∃ x' : Fin n → α,
-          x' t = a₁ ∧ x' y = v ∧ (fun i : Z => x' i) = w := by
-        intro v
-        refine ⟨fun j => if hjt : j = t then a₁ else if hjy : j = y then v else
-          if hZ : j ∈ Z then w ⟨j, hZ⟩ else a₁, ?_, ?_, ?_⟩
-        · simp
-        · simp [hyt]
-        · funext i
-          have hnt : (i : Fin n) ≠ t := fun h => htZ (by rw [← h]; exact i.property)
-          have hny : (i : Fin n) ≠ y := fun h => hyZ (by rw [← h]; exact i.property)
-          simp only [dite_eq_right hnt, dite_eq_right hny, dite_eq_left i.property]
-      have hperv : ∀ v : α,
-          (∑ x with (x t = a₁ ∧ (fun i : Z => x i) = w) ∧ x y = v,
-              ((cutModel M t a).inducedBayesNet μ).joint x) *
-            (∑ x with (fun i : Z => x i) = w,
-              ((cutModel M t a).inducedBayesNet μ).joint x) =
-            (∑ x with x t = a₁ ∧ (fun i : Z => x i) = w,
-              ((cutModel M t a).inducedBayesNet μ).joint x) *
-              (∑ x with (fun i : Z => x i) = w ∧ x y = v,
-                ((cutModel M t a).inducedBayesNet μ).joint x) := by
-        intro v
-        obtain ⟨x', hx't, hx'y, hx'w⟩ := hexv v
-        have hci := hCIfin' x'
-        rw [hm3 v x' hx't hx'y hx'w, hmZ x' hx'w, hmT x' hx't hx'w,
-          hmY v x' hx'y hx'w] at hci
-        exact hci
-      have hfib1 : (∑ x with (x t = a₁ ∧ g (x y) ∈ B) ∧ (fun i : Z => x i) = w,
-            ((cutModel M t a).inducedBayesNet μ).joint x)
-          = ∑ v with g v ∈ B, ∑ x with (x t = a₁ ∧ (fun i : Z => x i) = w) ∧ x y = v,
-              ((cutModel M t a).inducedBayesNet μ).joint x := by
-        have hnest : ∀ x : Fin n → α, (((x t = a₁ ∧ g (x y) ∈ B) ∧ (fun i : Z => x i) = w)
-            ↔ ((x t = a₁ ∧ (fun i : Z => x i) = w) ∧ g (x y) ∈ B)) :=
-          fun x => ⟨fun h => ⟨⟨h.1.1, h.2⟩, h.1.2⟩, fun h => ⟨⟨h.1.1, h.2⟩, h.1.2⟩⟩
-        simp only [hnest]
-        exact sum_filter_fiber_eq (fun x => x y)
-          (fun x => ((cutModel M t a).inducedBayesNet μ).joint x)
-          (fun x => x t = a₁ ∧ (fun i : Z => x i) = w) (fun v => g v ∈ B)
-      have hfib2 : (∑ x with g (x y) ∈ B ∧ (fun i : Z => x i) = w,
-            ((cutModel M t a).inducedBayesNet μ).joint x)
-          = ∑ v with g v ∈ B, ∑ x with ((fun i : Z => x i) = w) ∧ x y = v,
-              ((cutModel M t a).inducedBayesNet μ).joint x := by
-        have hnest : ∀ x : Fin n → α, ((g (x y) ∈ B ∧ (fun i : Z => x i) = w)
-            ↔ (((fun i : Z => x i) = w) ∧ g (x y) ∈ B)) :=
-          fun x => ⟨fun h => ⟨h.2, h.1⟩, fun h => ⟨h.2, h.1⟩⟩
-        simp only [hnest]
-        exact sum_filter_fiber_eq (fun x => x y)
-          (fun x => ((cutModel M t a).inducedBayesNet μ).joint x)
-          (fun x => (fun i : Z => x i) = w) (fun v => g v ∈ B)
-      rw [hfib1, hfib2, Finset.sum_mul, Finset.mul_sum]
-      exact Finset.sum_congr rfl (fun v _ => hperv v)
+    · have h : M.potentialOutcome y a y g ⁻¹' B = Set.univ :=
+        Set.eq_univ_of_forall fun u => by rwa [Set.mem_preimage, hV]
+      simp only [h, Set.inter_univ, Set.univ_inter]
+    · have h : M.potentialOutcome y a y g ⁻¹' B = ∅ :=
+        Set.eq_empty_of_forall_notMem fun u => by rwa [Set.mem_preimage, hV]
+      simp [h]
+  -- Main case `y ≠ t`: `T`, `Y_a` and `X_Z` are functions of the cut-model solution.
+  have hT : M.treated t a₁ = (cutModel M t a).solve ⁻¹' {x | x t = a₁} := by
+    ext u
+    exact iff_of_eq (congrArg (· = a₁) (cutModel_solve_agree M μ t a u t (Or.inl rfl)).symm)
+  have hY : M.potentialOutcome t a y g ⁻¹' B = (cutModel M t a).solve ⁻¹' {x | g (x y) ∈ B} := by
+    ext u
+    exact iff_of_eq (congrArg (g · ∈ B) (cutModel_solve_counterfactual M t a u y hyt).symm)
+  have hW : (fun u (i : Z) => M.solve u i) ⁻¹' {w} =
+      (cutModel M t a).solve ⁻¹' {x | (fun i : Z => x i) = w} := by
+    ext u
+    exact iff_of_eq (congrArg (· = w) (funext fun i =>
+      (cutModel_solve_agree M μ t a u i (Or.inr (hdesc i i.2))).symm))
+  rw [hT, hY, hW]
+  simp only [← Set.preimage_inter, ← Set.ofPred_and, noiseMeasure_real_preimage_solve]
+  set b := (cutModel M t a).inducedBayesNet μ
+  -- Split both sides over the value `v` of node `y`.
+  have h1 : ∑ x with (x t = a₁ ∧ g (x y) ∈ B) ∧ (fun i : Z => x i) = w, b.joint x =
+      ∑ v with g v ∈ B, ∑ x with (x t = a₁ ∧ (fun i : Z => x i) = w) ∧ x y = v, b.joint x := by
+    rw [← sum_filter_fiber_eq]
+    exact Finset.sum_congr (Finset.filter_congr fun x _ => and_right_comm) fun _ _ => rfl
+  have h2 : ∑ x with g (x y) ∈ B ∧ (fun i : Z => x i) = w, b.joint x =
+      ∑ v with g v ∈ B, ∑ x with (fun i : Z => x i) = w ∧ x y = v, b.joint x := by
+    rw [← sum_filter_fiber_eq]
+    exact Finset.sum_congr (Finset.filter_congr fun x _ => and_comm) fun _ _ => rfl
+  rw [h1, h2, Finset.sum_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun v _ => ?_
+  by_cases hv : ∃ x : Fin n → α, (fun i : Z => x i) = w ∧ x y = v
+  · -- The global Markov property in the cut model, at the values `a₁`, `v` and `w`.
+    obtain ⟨x, rfl, rfl⟩ := hv
+    have h : MetaMathlibExt.FiniteWeight.CondIndep b.joint ↑({t} : Finset (Fin n))
+        ↑({y} : Finset (Fin n)) ↑Z := by
+      simpa only [Finset.coe_singleton] using b.condIndep_of_dSeparated
+        (cutModel_dSeparated M μ t y a Z (Ne.symm hyt) hblock)
+    replace h := condIndep_coe_iff.1 h (Function.update x t a₁)
+    have hx : ∀ i ∈ Z, Function.update x t a₁ i = x i := fun i hi =>
+      Function.update_of_ne (fun e : i = t => hdesc i hi (e ▸ .refl)) a₁ x
+    simp only [marginal_coe] at h
+    simpa +contextual [funext_iff, or_imp, forall_and, hyt, hx, and_assoc, and_comm,
+      and_left_comm] using h
+  · have h : ∀ x : Fin n → α, ¬((fun i : Z => x i) = w ∧ x y = v) := fun x hx => hv ⟨x, hx⟩
+    simp [and_assoc, h]
 
 /-- **The potential-outcome law is the back-door formula**: under the back-door criterion and
 positivity, the probability that the potential outcome node `y` takes the value `v` after

@@ -40,6 +40,7 @@ module
 public import MathlibExt.AlgebraicGeometry.FormalOmega.DrinfeldDatum
 public import MathlibExt.AlgebraicGeometry.FormalOmega.LatticeStd
 public import MathlibExt.AlgebraicGeometry.FormalOmega.LatticeEdge
+import MathlibExt.AlgebraicGeometry.FormalOmega.QuadrupleBaseChange
 
 @[expose] public section
 
@@ -203,38 +204,6 @@ section FiniteCover
 
 variable {𝒪 : Type} [CommRing 𝒪] {K : Type} [Field K] [Algebra 𝒪 K] (π : 𝒪)
 variable {B : Type} [CommRing B] [Algebra 𝒪 B]
-
-private theorem cov_rTensor_mem_sup {B' : Type} [CommRing B'] [Algebra 𝒪 B'] (f : B →ₐ[𝒪] B')
-    (M : FullLattice 𝒪 K) (N : Submodule B (latticeBaseChange 𝒪 K B M)) (𝔭' : Ideal B')
-    (x : latticeBaseChange 𝒪 K B M)
-    (hx : x ∈ N ⊔ (Ideal.comap f 𝔭' • ⊤ : Submodule B (latticeBaseChange 𝒪 K B M))) :
-    LinearMap.rTensor (↥M.1) f.toLinearMap x ∈
-      lineBaseChange f M N ⊔ (𝔭' • ⊤ : Submodule B' (latticeBaseChange 𝒪 K B' M)) := by
-  have aux : ∀ t ∈ (Ideal.comap f 𝔭' • ⊤ : Submodule B (latticeBaseChange 𝒪 K B M)),
-      LinearMap.rTensor (↥M.1) f.toLinearMap t ∈
-        (𝔭' • ⊤ : Submodule B' (latticeBaseChange 𝒪 K B' M)) := by
-    intro t ht
-    induction ht using Submodule.smul_induction_on' with
-    | smul a ha y _ =>
-      rw [rTensor_smul_left]
-      exact Submodule.smul_mem_smul ha Submodule.mem_top
-    | add y _ z _ hy hz =>
-      rw [map_add]
-      exact Submodule.add_mem _ hy hz
-  obtain ⟨n, hn, t, ht, rfl⟩ := Submodule.mem_sup.1 hx
-  rw [map_add]
-  exact Submodule.add_mem_sup (Submodule.subset_span ⟨n, hn, rfl⟩) (aux t ht)
-
-private theorem cov_edgeNondegAt_of_map {B' : Type} [CommRing B'] [Algebra 𝒪 B']
-    (f : B →ₐ[𝒪] B') (D : DeligneDatum (K := K) π B) (𝔭' : Ideal B') (M' M : FullLattice 𝒪 K)
-    (h : (DeligneDatum.map π f D).EdgeNondegAt π 𝔭' M' M) :
-    D.EdgeNondegAt π (Ideal.comap f 𝔭') M' M := by
-  obtain ⟨h1, h2, h3, h4⟩ := h
-  refine ⟨h1, h2, fun v hv hmem => h3 v hv ?_, fun v' hv' hmem => h4 v' hv' ?_⟩
-  · have := cov_rTensor_mem_sup f M (D.line M) 𝔭' _ hmem
-    rwa [rTensor_one_tmul] at this
-  · have := cov_rTensor_mem_sup f M' (D.line M') 𝔭' _ hmem
-    rwa [rTensor_one_tmul] at this
 
 omit [Algebra 𝒪 B] in
 private theorem cov_isOpen_setOf_not_mem_sup {V : Type} [AddCommGroup V] [Module B V]
@@ -412,7 +381,8 @@ theorem DeligneDatum.exists_finite_cover_isPullback_inEdgeChart_of_finite
       exact DeligneDatum.ext' (funext hpb)
     have hmax := hch (IsLocalRing.maximalIdeal Bp) inferInstance
     rw [hd'] at hmax
-    have := cov_edgeNondegAt_of_map π (IsScalarTower.toAlgHom 𝒪 B Bp) _ _ _ _ hmax
+    have := DrinfeldDatum.QuadAway.edgeNondegAt_of_map (π := π)
+      (IsScalarTower.toAlgHom 𝒪 B Bp) _ _ _ _ hmax
     rwa [show Ideal.comap (IsScalarTower.toAlgHom 𝒪 B Bp) (IsLocalRing.maximalIdeal Bp) =
       𝔭.asIdeal from Localization.AtPrime.under_maximalIdeal (I := 𝔭.asIdeal)] at this
   choose hsel hhsel using hloc
@@ -635,33 +605,6 @@ theorem CerednikDrinfeld.FormalOmega.DeligneDatum.inEdgeChart_act_scalarGL_iff
 
 section DetIndex
 
-private theorem nil_exists_unit_mul_zpow_of_ne_zero
-    {𝒪 : Type} [CommRing 𝒪] [IsDomain 𝒪] [IsDiscreteValuationRing 𝒪] {K : Type} [Field K]
-    [Algebra 𝒪 K] [IsFractionRing 𝒪 K] {π : 𝒪} (hπ : Irreducible π) {x : K} (hx : x ≠ 0) :
-    ∃ (n : ℤ) (u : 𝒪ˣ), x = algebraMap 𝒪 K u * algebraMap 𝒪 K π ^ n := by
-  obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := 𝒪) x
-  have hb0 : b ≠ 0 := nonZeroDivisors.ne_zero hb
-  have hπK : algebraMap 𝒪 K π ≠ 0 :=
-    fun h => hπ.ne_zero (IsFractionRing.injective 𝒪 K (by rw [h, map_zero]))
-  have ha0 : a ≠ 0 := by
-    rintro rfl
-    exact hx (by rw [map_zero, zero_div])
-  obtain ⟨i, ua, hua⟩ := IsDiscreteValuationRing.associated_pow_irreducible ha0 hπ
-  obtain ⟨j, ub, hub⟩ := IsDiscreteValuationRing.associated_pow_irreducible hb0 hπ
-  refine ⟨(i : ℤ) - j, ua⁻¹ * ub, ?_⟩
-  have ha : algebraMap 𝒪 K a = algebraMap 𝒪 K π ^ i * algebraMap 𝒪 K (ua⁻¹ : 𝒪ˣ) := by
-    rw [← map_pow, ← hua, map_mul, mul_assoc, ← map_mul, Units.mul_inv, map_one, mul_one]
-  have hb' : algebraMap 𝒪 K b = algebraMap 𝒪 K π ^ j * algebraMap 𝒪 K (ub⁻¹ : 𝒪ˣ) := by
-    rw [← map_pow, ← hub, map_mul, mul_assoc, ← map_mul, Units.mul_inv, map_one, mul_one]
-  have hubK : algebraMap 𝒪 K (ub : 𝒪ˣ) ≠ 0 := by
-    intro h
-    apply ub.ne_zero
-    exact IsFractionRing.injective 𝒪 K (by rw [h, map_zero])
-  have hBi : algebraMap 𝒪 K (ub⁻¹ : 𝒪ˣ) = (algebraMap 𝒪 K (ub : 𝒪ˣ))⁻¹ :=
-    eq_inv_of_mul_eq_one_left (by rw [← map_mul, Units.inv_mul, map_one])
-  rw [ha, hb', hBi, zpow_sub₀ hπK, zpow_natCast, zpow_natCast, Units.val_mul, map_mul]
-  field_simp
-
 variable {𝒪 : Type} [CommRing 𝒪] {K : Type} [Field K] [Algebra 𝒪 K]
 
 /-- The diagonal matrix `diag(a, 1)`. -/
@@ -721,12 +664,6 @@ private theorem nil_smul_mem_latticeMap_of_forall {π : 𝒪} (l : GL (Fin 2) K)
   rw [← Matrix.mulVec_smul]
   exact mulVec_mem_latticeMap (h w hw)
 
-omit [Field K] in
-private theorem nil_val_det_scalarGL {K : Type} [Field K] (a : Kˣ) :
-    ((Matrix.GeneralLinearGroup.det (scalarGL a) : Kˣ) : K) = (a : K) ^ 2 := by
-  rw [Matrix.GeneralLinearGroup.val_det_apply, scalarGL_coe, Matrix.det_smul, Matrix.det_one,
-    mul_one, Fintype.card_fin]
-
 private theorem nil_val_det_diagFst (a : Kˣ) :
     ((Matrix.GeneralLinearGroup.det (nilDiagFst a) : Kˣ) : K) = (a : K) := by
   rw [Matrix.GeneralLinearGroup.val_det_apply, nilDiagFst_coe, Matrix.det_diagonal]
@@ -757,15 +694,12 @@ private theorem nil_rescale (hπ : Irreducible π) (c : Kˣ) (hc : (c : K) = alg
     · change latticeMap (scalarGL (c ^ (-m)) * s) (stdLattice 𝒪 K) =
         latticeMap (scalarGL (c ^ (-m))) S.1
       rw [latticeMap_mul, hS]
-    · rw [map_mul, Units.val_mul, nil_val_det_scalarGL, hdet, Units.val_zpow_eq_zpow_val, hc,
-        zpow_zero, mul_one]
+    · rw [map_mul, Units.val_mul, hdet, mul_left_comm, zpow_zero]
+      congr 1
       have h1 : (algebraMap 𝒪 K π ^ (-m)) ^ 2 * algebraMap 𝒪 K π ^ (2 * m) = 1 := by
         rw [← zpow_natCast, ← zpow_mul, ← zpow_add₀ hπK,
           show -m * ((2 : ℕ) : ℤ) + 2 * m = 0 by push_cast; ring, zpow_zero]
-      calc (algebraMap 𝒪 K π ^ (-m)) ^ 2 * (algebraMap 𝒪 K ↑u * algebraMap 𝒪 K π ^ (2 * m))
-          = algebraMap 𝒪 K ↑u * ((algebraMap 𝒪 K π ^ (-m)) ^ 2 * algebraMap 𝒪 K π ^ (2 * m)) := by
-            ring
-        _ = algebraMap 𝒪 K ↑u := by rw [h1, mul_one]
+      simpa [Matrix.GeneralLinearGroup.val_det_apply, hc] using h1
 
 private theorem nil_orient (hπ : Irreducible π) (c : Kˣ) (hc : (c : K) = algebraMap 𝒪 K π)
     (e : DeligneDatum (K := K) π C) (l : GL (Fin 2) K) (n : ℤ) (u : 𝒪ˣ)
@@ -807,11 +741,10 @@ private theorem nil_orient (hπ : Irreducible π) (c : Kˣ) (hc : (c : K) = alge
     · intro v hv
       rw [← hc]
       exact mem_latticeMap_scalarGL.mpr ⟨v, hSL hv, rfl⟩
-    · rw [map_mul, Units.val_mul, nil_val_det_scalarGL, hdet, hc, hm]
-      rw [← zpow_natCast, mul_left_comm, ← zpow_add₀ hπK]
+    · rw [map_mul, Units.val_mul, hdet, hm, mul_left_comm, mul_add, mul_one, add_comm,
+        zpow_add₀ hπK]
       congr 2
-      push_cast
-      ring
+      simp [Matrix.GeneralLinearGroup.val_det_apply, ← hc]
   · refine nil_rescale hπ c hc e (l * nilDiagFst c) S L hS hSL hπL hch (m + 1) u ?_
     rw [map_mul, Units.val_mul, nil_val_det_diagFst, hdet, hc, hm, mul_assoc,
       ← zpow_add_one₀ hπK]
@@ -850,8 +783,9 @@ theorem DeligneDatum.exists_finite_cover_inEdgeChart_hasDetIndex_of_isNilpotent
       (d.map π (IsScalarTower.toAlgHom 𝒪 B (Localization.Away (f i)))).InEdgeChart π M' M := by
     intro i
     obtain ⟨d', hpb, hch⟩ := H i (Localization.Away (f i))
-    obtain ⟨n, u, hdet⟩ := nil_exists_unit_mul_zpow_of_ne_zero hπ
-      (Units.ne_zero (Matrix.GeneralLinearGroup.det (h i)))
+    obtain ⟨n, u, hdet⟩ := IsDiscreteValuationRing.exists_units_eq_smul_zpow_of_irreducible hπ
+      (Matrix.GeneralLinearGroup.det (h i)).ne_zero
+    rw [Units.smul_def, Algebra.smul_def] at hdet
     exact nil_orient hπ _ hc _ (h i) n u hdet
       (DeligneDatum.inEdgeChart_act_of_isPullback (h i) hpb hch)
   exact ⟨k, f, hf, fun i => (key i).choose, fun i => (key i).choose_spec.choose,

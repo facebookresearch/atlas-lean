@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/encoded-quantum-circuit-semantics/circuit-norm.md"}], "id": "af_4a3de65999a19893ccbf7edb", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.sqNorm_applyCircuit"}}]}

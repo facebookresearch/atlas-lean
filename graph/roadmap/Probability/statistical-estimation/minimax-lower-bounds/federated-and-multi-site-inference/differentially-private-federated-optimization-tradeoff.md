@@ -23,7 +23,9 @@ $$
 
 ## Depends on
 
-
+- [Differential privacy](../../../../ComputerScience/cryptography/differential-privacy/differentially-private.md)
+- [Neighbouring row databases](../../../../ComputerScience/cryptography/differential-privacy/hamming-adj.md)
+- [Multivariate normal distribution](../../../distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/multivariate-gaussian.md)
 - [Federated Averaging (FedAvg / Local SGD) protocol](fedavg-local-sgd-algorithm.md)
 - [SCAFFOLD control-variate federated optimization algorithm](scaffold-control-variate-algorithm.md)
 - [Differentially private stochastic gradient descent](../../../../ComputerScience/cryptography/privacy-accounting-lower-bounds-and-private-learning/private-convex-optimization-and-noisy-sgd/dp-sgd.md)
@@ -33,7 +35,10 @@ $$
 
 ## Proof depends on
 
-
+- [Rényi differential privacy](../../../../ComputerScience/cryptography/differential-privacy/renyi-differentially-private.md)
+- [Std Gaussian map const add smul](../../../distributions/continuous/gaussian-and-log-normal-laws/translates-and-affine-images-of-the-standard-gau/std-gaussian-map-const-add-smul.md)
+- [Sums of independent multivariate Gaussian vectors](../../../distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/map-sum-multivariate-gaussian-of-i-indep.md)
+- [Post-processing by a measurable map](../../../../ComputerScience/cryptography/differential-privacy/map.md)
 - [SCAFFOLD control-variate federated optimization algorithm](scaffold-control-variate-algorithm.md)
 - [Differentially private stochastic gradient descent](../../../../ComputerScience/cryptography/privacy-accounting-lower-bounds-and-private-learning/private-convex-optimization-and-noisy-sgd/dp-sgd.md)
 - [Tight privacy amplification by subsampling](../../../../ComputerScience/cryptography/privacy-accounting-lower-bounds-and-private-learning/shuffle-model-and-privacy-amplification/privacy-amplification-by-subsampling.md)
@@ -43,9 +48,14 @@ $$
 
 ## Expansion
 
-1. **Combined privacy accounting (Theorem 4.1 and Appendix B).** The local transcript bound takes the one-step Rényi privacy estimate as a hypothesis. Establish that estimate for data subsampling at ratio $s$ and specify the admissible Rényi orders. Justify the aggregate privacy estimate by tracking both the reduction in Gaussian standard deviation by $\sqrt{lM}$ and the change in sensitivity. Convert the per-round Rényi bound to approximate DP, apply amplification at user sampling ratio $l$ and strong adaptive composition over $T$ rounds, and optimize and invert the resulting bound to obtain the stated $\sigma_g$. Account separately for the server, which observes individual contributions and the selected users.
-2. **Convex DP-SCAFFOLD-warm convergence (Theorem 4.2 and Appendix C).** Use the conditional noisy-gradient moment bound and the control-lag definition to establish the server-update, lag, and local-drift estimates and the warm-started Lyapunov recursion. Unroll the recursion with the step-size and averaging choices, then substitute the privacy calibration to separate the privacy contribution from sampling error and deterministic optimization error.
-3. **DP-FedAvg comparison and extensions (Theorem 4.2 and Appendix C).** Starting from bounded gradient dissimilarity, derive the convex DP-FedAvg terms due to user sampling and client drift, including why the sampling term vanishes at full participation while the drift term can remain. Compare those terms with the heterogeneity-free convex DP-SCAFFOLD-warm bound, and develop the strongly convex and nonconvex extensions for both methods.
+1. **Combined privacy accounting (Theorem 4.1 and Appendix B).**
+    - The one-step Rényi privacy bound at local sampling ratio $s$, including the admissible orders.
+    - The sensitivity of the averaged query and the conditional law of the fresh noise averaged over $lM$ users, including the $1/\sqrt{lM}$ factor in its standard deviation.
+    - Per-round Rényi and approximate DP bounds for the aggregate, and the privacy bound for the released iterates after user sampling at ratio $l$.
+    - The separate privacy bound for the server's view of the selected users and their individual contributions.
+    - The calibration of $\sigma_g$ over $T$ adaptive rounds for each observer, at both record and user level.
+2. **Convex DP-SCAFFOLD-warm convergence (Theorem 4.2 and Appendix C).** Bounds on the server update, control lag and local drift, the warm-started Lyapunov recursion, and the weighted excess-risk bound with explicit step sizes and iterate weights.
+3. **DP-FedAvg comparison and extensions (Theorem 4.2 and Appendix C).** Separate bounds for the contributions of user sampling and client drift to convex excess risk, including the full-participation case $l=1$. Strongly convex and nonconvex rates for both algorithms.
 
 ## Sources
 

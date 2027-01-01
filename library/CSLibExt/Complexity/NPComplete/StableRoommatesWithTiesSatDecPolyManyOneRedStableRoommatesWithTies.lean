@@ -92,499 +92,72 @@ private def LocalMatching (f : Fin 6 → Fin 7) : Prop :=
     ¬ (localRank i j.castSucc < localRank i (f i) ∧
        localRank j i.castSucc < localRank j (f j))
 
+-- If i prefers j, stability forces j to rank its partner at least as highly as i.
+private theorem LocalMatching.rank_le_of_prefers {f : Fin 6 → Fin 7} (hf : LocalMatching f)
+    (i j : Fin 6) (hne : i ≠ j) (hi : localRank i j.castSucc < localRank i (f i)) :
+    localRank j (f j) ≤ localRank j i.castSucc := by
+  have hm : f i ≠ j.castSucc := fun h => by simp [h] at hi
+  exact le_of_not_gt fun hj => hf.2.2 i j hne hm ⟨hi, hj⟩
+
+-- Unless 3 and 5 are paired, either 4 (when paired with 3) or 3 prefers 5 to its partner.
+private theorem LocalMatching.partner_of_five {f : Fin 6 → Fin 7} (hf : LocalMatching f) :
+    f 5 = 2 ∨ f 5 = 3 := by
+  by_cases h34 : f 3 = 4
+  · have h43 : f 4 = 3 := hf.2.1 3 4 h34
+    have h54 : f 5 ≠ 4 := mt (hf.2.1 5 4) (by simp [h43])
+    have h5 := hf.rank_le_of_prefers 4 5 (by decide) (by simp [localRank, h43])
+    have choices : ∀ v : Fin 7, v ≠ 5 → v ≠ 4 → localRank 5 v ≤ 1 → v = 2 ∨ v = 3 := by
+      decide
+    exact choices _ (hf.1 5) h54 h5
+  · by_cases h35 : f 3 = 5
+    · exact Or.inr (hf.2.1 3 5 h35)
+    have prefers : ∀ v : Fin 7, v ≠ 3 → v ≠ 4 → v ≠ 5 → localRank 3 5 < localRank 3 v := by
+      decide
+    have h5 := hf.rank_le_of_prefers 3 5 (by decide) (prefers _ (hf.1 3) h34 h35)
+    have choices : ∀ v : Fin 7, v ≠ 5 → localRank 5 v ≤ 0 → v = 2 ∨ v = 3 := by decide
+    exact choices _ (hf.1 5) h5
+
+-- Pairing 5 with 2 exposes port 2. Pairing it with 3 forces 4 to take port 0 or 1.
+private theorem LocalMatching.exposed_port {f : Fin 6 → Fin 7} (hf : LocalMatching f) :
+    ∃ c : Fin 3, 2 < localRank (c.castLE (by decide)) (f (c.castLE (by decide))) := by
+  rcases hf.partner_of_five with h5 | h5
+  · have h2 : f 2 = 5 := hf.2.1 5 2 h5
+    exact ⟨2, by simp [localRank, h2]⟩
+  · have h3 : f 3 = 5 := hf.2.1 5 3 h5
+    have h43 : f 4 ≠ 3 := mt (hf.2.1 4 3) (by simp [h3])
+    have h45 : f 4 ≠ 5 := mt (hf.2.1 4 5) (by simp [h5])
+    have h4 := hf.rank_le_of_prefers 3 4 (by decide) (by simp [localRank, h3])
+    have choices : ∀ v : Fin 7, v ≠ 3 → v ≠ 4 → v ≠ 5 → localRank 4 v ≤ 1 → v = 0 ∨ v = 1 := by
+      decide
+    rcases choices _ h43 (hf.1 4) h45 h4 with h | h
+    · have h0 : f 0 = 4 := hf.2.1 4 0 h
+      exact ⟨0, by simp [localRank, h0]⟩
+    · have h1 : f 1 = 4 := hf.2.1 4 1 h
+      exact ⟨1, by simp [localRank, h1]⟩
+
+-- An agent without a local partner (value 6) would block with the exposed port.
+private theorem LocalMatching.closed_of_exposed {f : Fin 6 → Fin 7} (hf : LocalMatching f)
+    (c : Fin 3) (hc : 2 < localRank (c.castLE (by decide)) (f (c.castLE (by decide)))) :
+    ∀ i, (f i).val < 6 := by
+  have ranks : ∀ (k : Fin 3) (v : Fin 7), let p : Fin 6 := k.castLE (by decide)
+      2 < localRank p v → v ≠ 6 ∧ ∀ i : Fin 6, v ≠ i.castSucc →
+        localRank p i.castSucc < localRank p v ∧ localRank i p.castSucc < localRank i 6 := by
+    decide
+  let p : Fin 6 := c.castLE (by decide)
+  obtain ⟨hp, prefers⟩ := ranks c (f p) hc
+  intro i
+  by_contra! h
+  have hi : f i = 6 := by omega
+  have hne : p ≠ i := fun e => hp (e.symm ▸ hi)
+  have hm : f p ≠ i.castSucc := fun e => Fin.castSucc_ne_last p ((hf.2.1 p i e).symm.trans hi)
+  exact hf.2.2 p i hne hm (by rw [hi]; exact prefers i hm)
+
 private theorem local_complete : ∀ f : Fin 6 → Fin 7, LocalMatching f →
     (∀ i, (f i).val < 6) ∧
       ∃ c : Fin 3, 2 < localRank (c.castLE (by decide)) (f (c.castLE (by decide))) := by
   intro f hf
-  generalize h0 : f (0 : Fin 6) = v0
-  fin_cases v0
-  · exact False.elim (hf.1 0 h0)
-  · have h1 : f 1 = 0 := hf.2.1 0 1 h0
-    generalize h2 : f (2 : Fin 6) = v2
-    fin_cases v2
-    · have h := hf.2.1 2 0 h2
-      simp [h0] at h
-    · have h := hf.2.1 2 1 h2
-      simp [h1] at h
-    · exact False.elim (hf.1 2 h2)
-    · have h3 : f 3 = 2 := hf.2.1 2 3 h2
-      generalize h4 : f (4 : Fin 6) = v4
-      fin_cases v4
-      · have h := hf.2.1 4 0 h4
-        simp [h0] at h
-      · have h := hf.2.1 4 1 h4
-        simp [h1] at h
-      · have h := hf.2.1 4 2 h4
-        simp [h2] at h
-      · have h := hf.2.1 4 3 h4
-        simp [h3] at h
-      · exact False.elim (hf.1 4 h4)
-      · have h5 : f 5 = 4 := hf.2.1 4 5 h4
-        exact False.elim (hf.2.2 3 5 (by decide) (by simp [h3])
-          ⟨by simp [localRank, h3], by simp [localRank, h5]⟩)
-      · exact False.elim (hf.2.2 3 4 (by decide) (by simp [h3])
-          ⟨by simp [localRank, h3], by simp [localRank, h4]⟩)
-    · have h4 : f 4 = 2 := hf.2.1 2 4 h2
-      generalize h3 : f (3 : Fin 6) = v3
-      fin_cases v3
-      · have h := hf.2.1 3 0 h3
-        simp [h0] at h
-      · have h := hf.2.1 3 1 h3
-        simp [h1] at h
-      · have h := hf.2.1 3 2 h3
-        simp [h2] at h
-      · exact False.elim (hf.1 3 h3)
-      · have h := hf.2.1 3 4 h3
-        simp [h4] at h
-      · have h5 : f 5 = 3 := hf.2.1 3 5 h3
-        exact False.elim (hf.2.2 4 3 (by decide) (by simp [h4])
-          ⟨by simp [localRank, h4], by simp [localRank, h3]⟩)
-      · exact False.elim (hf.2.2 0 3 (by decide) (by simp [h0])
-          ⟨by simp [localRank, h0], by simp [localRank, h3]⟩)
-    · have h5 : f 5 = 2 := hf.2.1 2 5 h2
-      generalize h3 : f (3 : Fin 6) = v3
-      fin_cases v3
-      · have h := hf.2.1 3 0 h3
-        simp [h0] at h
-      · have h := hf.2.1 3 1 h3
-        simp [h1] at h
-      · have h := hf.2.1 3 2 h3
-        simp [h2] at h
-      · exact False.elim (hf.1 3 h3)
-      · have h4 : f 4 = 3 := hf.2.1 3 4 h3
-        constructor
-        · intro i
-          fin_cases i <;> simp [h0, h1, h2, h3, h4, h5]
-        · exact ⟨2, by simp [localRank, h2]⟩
-      · have h := hf.2.1 3 5 h3
-        simp [h5] at h
-      · exact False.elim (hf.2.2 0 3 (by decide) (by simp [h0])
-          ⟨by simp [localRank, h0], by simp [localRank, h3]⟩)
-    · generalize h3 : f (3 : Fin 6) = v3
-      fin_cases v3
-      · have h := hf.2.1 3 0 h3
-        simp [h0] at h
-      · have h := hf.2.1 3 1 h3
-        simp [h1] at h
-      · have h := hf.2.1 3 2 h3
-        simp [h2] at h
-      · exact False.elim (hf.1 3 h3)
-      · have h4 : f 4 = 3 := hf.2.1 3 4 h3
-        generalize h5 : f (5 : Fin 6) = v5
-        fin_cases v5
-        · have h := hf.2.1 5 0 h5
-          simp [h0] at h
-        · have h := hf.2.1 5 1 h5
-          simp [h1] at h
-        · have h := hf.2.1 5 2 h5
-          simp [h2] at h
-        · have h := hf.2.1 5 3 h5
-          simp [h3] at h
-        · have h := hf.2.1 5 4 h5
-          simp [h4] at h
-        · exact False.elim (hf.1 5 h5)
-        · exact False.elim (hf.2.2 0 5 (by decide) (by simp [h0])
-            ⟨by simp [localRank, h0], by simp [localRank, h5]⟩)
-      · have h5 : f 5 = 3 := hf.2.1 3 5 h3
-        generalize h4 : f (4 : Fin 6) = v4
-        fin_cases v4
-        · have h := hf.2.1 4 0 h4
-          simp [h0] at h
-        · have h := hf.2.1 4 1 h4
-          simp [h1] at h
-        · have h := hf.2.1 4 2 h4
-          simp [h2] at h
-        · have h := hf.2.1 4 3 h4
-          simp [h3] at h
-        · exact False.elim (hf.1 4 h4)
-        · have h := hf.2.1 4 5 h4
-          simp [h5] at h
-        · exact False.elim (hf.2.2 2 4 (by decide) (by simp [h2])
-            ⟨by simp [localRank, h2], by simp [localRank, h4]⟩)
-      · exact False.elim (hf.2.2 0 3 (by decide) (by simp [h0])
-          ⟨by simp [localRank, h0], by simp [localRank, h3]⟩)
-  · have h2 : f 2 = 0 := hf.2.1 0 2 h0
-    generalize h1 : f (1 : Fin 6) = v1
-    fin_cases v1
-    · have h := hf.2.1 1 0 h1
-      simp [h0] at h
-    · exact False.elim (hf.1 1 h1)
-    · have h := hf.2.1 1 2 h1
-      simp [h2] at h
-    · have h3 : f 3 = 1 := hf.2.1 1 3 h1
-      generalize h4 : f (4 : Fin 6) = v4
-      fin_cases v4
-      · have h := hf.2.1 4 0 h4
-        simp [h0] at h
-      · have h := hf.2.1 4 1 h4
-        simp [h1] at h
-      · have h := hf.2.1 4 2 h4
-        simp [h2] at h
-      · have h := hf.2.1 4 3 h4
-        simp [h3] at h
-      · exact False.elim (hf.1 4 h4)
-      · have h5 : f 5 = 4 := hf.2.1 4 5 h4
-        exact False.elim (hf.2.2 3 5 (by decide) (by simp [h3])
-          ⟨by simp [localRank, h3], by simp [localRank, h5]⟩)
-      · exact False.elim (hf.2.2 2 4 (by decide) (by simp [h2])
-          ⟨by simp [localRank, h2], by simp [localRank, h4]⟩)
-    · have h4 : f 4 = 1 := hf.2.1 1 4 h1
-      generalize h3 : f (3 : Fin 6) = v3
-      fin_cases v3
-      · have h := hf.2.1 3 0 h3
-        simp [h0] at h
-      · have h := hf.2.1 3 1 h3
-        simp [h1] at h
-      · have h := hf.2.1 3 2 h3
-        simp [h2] at h
-      · exact False.elim (hf.1 3 h3)
-      · have h := hf.2.1 3 4 h3
-        simp [h4] at h
-      · have h5 : f 5 = 3 := hf.2.1 3 5 h3
-        constructor
-        · intro i
-          fin_cases i <;> simp [h0, h1, h2, h3, h4, h5]
-        · exact ⟨1, by simp [localRank, h1]⟩
-      · exact False.elim (hf.2.2 0 3 (by decide) (by simp [h0])
-          ⟨by simp [localRank, h0], by simp [localRank, h3]⟩)
-    · have h5 : f 5 = 1 := hf.2.1 1 5 h1
-      generalize h3 : f (3 : Fin 6) = v3
-      fin_cases v3
-      · have h := hf.2.1 3 0 h3
-        simp [h0] at h
-      · have h := hf.2.1 3 1 h3
-        simp [h1] at h
-      · have h := hf.2.1 3 2 h3
-        simp [h2] at h
-      · exact False.elim (hf.1 3 h3)
-      · have h4 : f 4 = 3 := hf.2.1 3 4 h3
-        exact False.elim (hf.2.2 5 4 (by decide) (by simp [h5])
-          ⟨by simp [localRank, h5], by simp [localRank, h4]⟩)
-      · have h := hf.2.1 3 5 h3
-        simp [h5] at h
-      · exact False.elim (hf.2.2 0 3 (by decide) (by simp [h0])
-          ⟨by simp [localRank, h0], by simp [localRank, h3]⟩)
-    · generalize h3 : f (3 : Fin 6) = v3
-      fin_cases v3
-      · have h := hf.2.1 3 0 h3
-        simp [h0] at h
-      · have h := hf.2.1 3 1 h3
-        simp [h1] at h
-      · have h := hf.2.1 3 2 h3
-        simp [h2] at h
-      · exact False.elim (hf.1 3 h3)
-      · have h4 : f 4 = 3 := hf.2.1 3 4 h3
-        generalize h5 : f (5 : Fin 6) = v5
-        fin_cases v5
-        · have h := hf.2.1 5 0 h5
-          simp [h0] at h
-        · have h := hf.2.1 5 1 h5
-          simp [h1] at h
-        · have h := hf.2.1 5 2 h5
-          simp [h2] at h
-        · have h := hf.2.1 5 3 h5
-          simp [h3] at h
-        · have h := hf.2.1 5 4 h5
-          simp [h4] at h
-        · exact False.elim (hf.1 5 h5)
-        · exact False.elim (hf.2.2 0 5 (by decide) (by simp [h0])
-            ⟨by simp [localRank, h0], by simp [localRank, h5]⟩)
-      · have h5 : f 5 = 3 := hf.2.1 3 5 h3
-        generalize h4 : f (4 : Fin 6) = v4
-        fin_cases v4
-        · have h := hf.2.1 4 0 h4
-          simp [h0] at h
-        · have h := hf.2.1 4 1 h4
-          simp [h1] at h
-        · have h := hf.2.1 4 2 h4
-          simp [h2] at h
-        · have h := hf.2.1 4 3 h4
-          simp [h3] at h
-        · exact False.elim (hf.1 4 h4)
-        · have h := hf.2.1 4 5 h4
-          simp [h5] at h
-        · exact False.elim (hf.2.2 2 4 (by decide) (by simp [h2])
-            ⟨by simp [localRank, h2], by simp [localRank, h4]⟩)
-      · exact False.elim (hf.2.2 0 3 (by decide) (by simp [h0])
-          ⟨by simp [localRank, h0], by simp [localRank, h3]⟩)
-  · have h3 : f 3 = 0 := hf.2.1 0 3 h0
-    generalize h1 : f (1 : Fin 6) = v1
-    fin_cases v1
-    · have h := hf.2.1 1 0 h1
-      simp [h0] at h
-    · exact False.elim (hf.1 1 h1)
-    · have h2 : f 2 = 1 := hf.2.1 1 2 h1
-      generalize h4 : f (4 : Fin 6) = v4
-      fin_cases v4
-      · have h := hf.2.1 4 0 h4
-        simp [h0] at h
-      · have h := hf.2.1 4 1 h4
-        simp [h1] at h
-      · have h := hf.2.1 4 2 h4
-        simp [h2] at h
-      · have h := hf.2.1 4 3 h4
-        simp [h3] at h
-      · exact False.elim (hf.1 4 h4)
-      · have h5 : f 5 = 4 := hf.2.1 4 5 h4
-        exact False.elim (hf.2.2 3 5 (by decide) (by simp [h3])
-          ⟨by simp [localRank, h3], by simp [localRank, h5]⟩)
-      · exact False.elim (hf.2.2 3 4 (by decide) (by simp [h3])
-          ⟨by simp [localRank, h3], by simp [localRank, h4]⟩)
-    · have h := hf.2.1 1 3 h1
-      simp [h3] at h
-    · have h4 : f 4 = 1 := hf.2.1 1 4 h1
-      generalize h2 : f (2 : Fin 6) = v2
-      fin_cases v2
-      · have h := hf.2.1 2 0 h2
-        simp [h0] at h
-      · have h := hf.2.1 2 1 h2
-        simp [h1] at h
-      · exact False.elim (hf.1 2 h2)
-      · have h := hf.2.1 2 3 h2
-        simp [h3] at h
-      · have h := hf.2.1 2 4 h2
-        simp [h4] at h
-      · have h5 : f 5 = 2 := hf.2.1 2 5 h2
-        exact False.elim (hf.2.2 1 2 (by decide) (by simp [h1])
-          ⟨by simp [localRank, h1], by simp [localRank, h2]⟩)
-      · exact False.elim (hf.2.2 1 2 (by decide) (by simp [h1])
-          ⟨by simp [localRank, h1], by simp [localRank, h2]⟩)
-    · have h5 : f 5 = 1 := hf.2.1 1 5 h1
-      exact False.elim (hf.2.2 3 5 (by decide) (by simp [h3])
-        ⟨by simp [localRank, h3], by simp [localRank, h5]⟩)
-    · generalize h2 : f (2 : Fin 6) = v2
-      fin_cases v2
-      · have h := hf.2.1 2 0 h2
-        simp [h0] at h
-      · have h := hf.2.1 2 1 h2
-        simp [h1] at h
-      · exact False.elim (hf.1 2 h2)
-      · have h := hf.2.1 2 3 h2
-        simp [h3] at h
-      · have h4 : f 4 = 2 := hf.2.1 2 4 h2
-        exact False.elim (hf.2.2 3 4 (by decide) (by simp [h3])
-          ⟨by simp [localRank, h3], by simp [localRank, h4]⟩)
-      · have h5 : f 5 = 2 := hf.2.1 2 5 h2
-        exact False.elim (hf.2.2 1 2 (by decide) (by simp [h1])
-          ⟨by simp [localRank, h1], by simp [localRank, h2]⟩)
-      · exact False.elim (hf.2.2 1 2 (by decide) (by simp [h1])
-          ⟨by simp [localRank, h1], by simp [localRank, h2]⟩)
-  · have h4 : f 4 = 0 := hf.2.1 0 4 h0
-    generalize h1 : f (1 : Fin 6) = v1
-    fin_cases v1
-    · have h := hf.2.1 1 0 h1
-      simp [h0] at h
-    · exact False.elim (hf.1 1 h1)
-    · have h2 : f 2 = 1 := hf.2.1 1 2 h1
-      generalize h3 : f (3 : Fin 6) = v3
-      fin_cases v3
-      · have h := hf.2.1 3 0 h3
-        simp [h0] at h
-      · have h := hf.2.1 3 1 h3
-        simp [h1] at h
-      · have h := hf.2.1 3 2 h3
-        simp [h2] at h
-      · exact False.elim (hf.1 3 h3)
-      · have h := hf.2.1 3 4 h3
-        simp [h4] at h
-      · have h5 : f 5 = 3 := hf.2.1 3 5 h3
-        constructor
-        · intro i
-          fin_cases i <;> simp [h0, h1, h2, h3, h4, h5]
-        · exact ⟨0, by simp [localRank, h0]⟩
-      · exact False.elim (hf.2.2 0 3 (by decide) (by simp [h0])
-          ⟨by simp [localRank, h0], by simp [localRank, h3]⟩)
-    · have h3 : f 3 = 1 := hf.2.1 1 3 h1
-      generalize h2 : f (2 : Fin 6) = v2
-      fin_cases v2
-      · have h := hf.2.1 2 0 h2
-        simp [h0] at h
-      · have h := hf.2.1 2 1 h2
-        simp [h1] at h
-      · exact False.elim (hf.1 2 h2)
-      · have h := hf.2.1 2 3 h2
-        simp [h3] at h
-      · have h := hf.2.1 2 4 h2
-        simp [h4] at h
-      · have h5 : f 5 = 2 := hf.2.1 2 5 h2
-        exact False.elim (hf.2.2 0 2 (by decide) (by simp [h0])
-          ⟨by simp [localRank, h0], by simp [localRank, h2]⟩)
-      · exact False.elim (hf.2.2 0 2 (by decide) (by simp [h0])
-          ⟨by simp [localRank, h0], by simp [localRank, h2]⟩)
-    · have h := hf.2.1 1 4 h1
-      simp [h4] at h
-    · have h5 : f 5 = 1 := hf.2.1 1 5 h1
-      generalize h2 : f (2 : Fin 6) = v2
-      fin_cases v2
-      · have h := hf.2.1 2 0 h2
-        simp [h0] at h
-      · have h := hf.2.1 2 1 h2
-        simp [h1] at h
-      · exact False.elim (hf.1 2 h2)
-      · have h3 : f 3 = 2 := hf.2.1 2 3 h2
-        exact False.elim (hf.2.2 5 3 (by decide) (by simp [h5])
-          ⟨by simp [localRank, h5], by simp [localRank, h3]⟩)
-      · have h := hf.2.1 2 4 h2
-        simp [h4] at h
-      · have h := hf.2.1 2 5 h2
-        simp [h5] at h
-      · exact False.elim (hf.2.2 0 2 (by decide) (by simp [h0])
-          ⟨by simp [localRank, h0], by simp [localRank, h2]⟩)
-    · exact False.elim (hf.2.2 0 1 (by decide) (by simp [h0])
-        ⟨by simp [localRank, h0], by simp [localRank, h1]⟩)
-  · have h5 : f 5 = 0 := hf.2.1 0 5 h0
-    generalize h1 : f (1 : Fin 6) = v1
-    fin_cases v1
-    · have h := hf.2.1 1 0 h1
-      simp [h0] at h
-    · exact False.elim (hf.1 1 h1)
-    · have h2 : f 2 = 1 := hf.2.1 1 2 h1
-      generalize h3 : f (3 : Fin 6) = v3
-      fin_cases v3
-      · have h := hf.2.1 3 0 h3
-        simp [h0] at h
-      · have h := hf.2.1 3 1 h3
-        simp [h1] at h
-      · have h := hf.2.1 3 2 h3
-        simp [h2] at h
-      · exact False.elim (hf.1 3 h3)
-      · have h4 : f 4 = 3 := hf.2.1 3 4 h3
-        exact False.elim (hf.2.2 5 4 (by decide) (by simp [h5])
-          ⟨by simp [localRank, h5], by simp [localRank, h4]⟩)
-      · have h := hf.2.1 3 5 h3
-        simp [h5] at h
-      · exact False.elim (hf.2.2 5 3 (by decide) (by simp [h5])
-          ⟨by simp [localRank, h5], by simp [localRank, h3]⟩)
-    · have h3 : f 3 = 1 := hf.2.1 1 3 h1
-      exact False.elim (hf.2.2 5 3 (by decide) (by simp [h5])
-        ⟨by simp [localRank, h5], by simp [localRank, h3]⟩)
-    · have h4 : f 4 = 1 := hf.2.1 1 4 h1
-      generalize h2 : f (2 : Fin 6) = v2
-      fin_cases v2
-      · have h := hf.2.1 2 0 h2
-        simp [h0] at h
-      · have h := hf.2.1 2 1 h2
-        simp [h1] at h
-      · exact False.elim (hf.1 2 h2)
-      · have h3 : f 3 = 2 := hf.2.1 2 3 h2
-        exact False.elim (hf.2.2 5 3 (by decide) (by simp [h5])
-          ⟨by simp [localRank, h5], by simp [localRank, h3]⟩)
-      · have h := hf.2.1 2 4 h2
-        simp [h4] at h
-      · have h := hf.2.1 2 5 h2
-        simp [h5] at h
-      · exact False.elim (hf.2.2 1 2 (by decide) (by simp [h1])
-          ⟨by simp [localRank, h1], by simp [localRank, h2]⟩)
-    · have h := hf.2.1 1 5 h1
-      simp [h5] at h
-    · generalize h2 : f (2 : Fin 6) = v2
-      fin_cases v2
-      · have h := hf.2.1 2 0 h2
-        simp [h0] at h
-      · have h := hf.2.1 2 1 h2
-        simp [h1] at h
-      · exact False.elim (hf.1 2 h2)
-      · have h3 : f 3 = 2 := hf.2.1 2 3 h2
-        exact False.elim (hf.2.2 5 3 (by decide) (by simp [h5])
-          ⟨by simp [localRank, h5], by simp [localRank, h3]⟩)
-      · have h4 : f 4 = 2 := hf.2.1 2 4 h2
-        exact False.elim (hf.2.2 5 4 (by decide) (by simp [h5])
-          ⟨by simp [localRank, h5], by simp [localRank, h4]⟩)
-      · have h := hf.2.1 2 5 h2
-        simp [h5] at h
-      · exact False.elim (hf.2.2 1 2 (by decide) (by simp [h1])
-          ⟨by simp [localRank, h1], by simp [localRank, h2]⟩)
-  · generalize h1 : f (1 : Fin 6) = v1
-    fin_cases v1
-    · have h := hf.2.1 1 0 h1
-      simp [h0] at h
-    · exact False.elim (hf.1 1 h1)
-    · have h2 : f 2 = 1 := hf.2.1 1 2 h1
-      generalize h3 : f (3 : Fin 6) = v3
-      fin_cases v3
-      · have h := hf.2.1 3 0 h3
-        simp [h0] at h
-      · have h := hf.2.1 3 1 h3
-        simp [h1] at h
-      · have h := hf.2.1 3 2 h3
-        simp [h2] at h
-      · exact False.elim (hf.1 3 h3)
-      · have h4 : f 4 = 3 := hf.2.1 3 4 h3
-        generalize h5 : f (5 : Fin 6) = v5
-        fin_cases v5
-        · have h := hf.2.1 5 0 h5
-          simp [h0] at h
-        · have h := hf.2.1 5 1 h5
-          simp [h1] at h
-        · have h := hf.2.1 5 2 h5
-          simp [h2] at h
-        · have h := hf.2.1 5 3 h5
-          simp [h3] at h
-        · have h := hf.2.1 5 4 h5
-          simp [h4] at h
-        · exact False.elim (hf.1 5 h5)
-        · exact False.elim (hf.2.2 0 5 (by decide) (by simp [h0])
-            ⟨by simp [localRank, h0], by simp [localRank, h5]⟩)
-      · have h5 : f 5 = 3 := hf.2.1 3 5 h3
-        generalize h4 : f (4 : Fin 6) = v4
-        fin_cases v4
-        · have h := hf.2.1 4 0 h4
-          simp [h0] at h
-        · have h := hf.2.1 4 1 h4
-          simp [h1] at h
-        · have h := hf.2.1 4 2 h4
-          simp [h2] at h
-        · have h := hf.2.1 4 3 h4
-          simp [h3] at h
-        · exact False.elim (hf.1 4 h4)
-        · have h := hf.2.1 4 5 h4
-          simp [h5] at h
-        · exact False.elim (hf.2.2 2 4 (by decide) (by simp [h2])
-            ⟨by simp [localRank, h2], by simp [localRank, h4]⟩)
-      · exact False.elim (hf.2.2 0 3 (by decide) (by simp [h0])
-          ⟨by simp [localRank, h0], by simp [localRank, h3]⟩)
-    · have h3 : f 3 = 1 := hf.2.1 1 3 h1
-      generalize h2 : f (2 : Fin 6) = v2
-      fin_cases v2
-      · have h := hf.2.1 2 0 h2
-        simp [h0] at h
-      · have h := hf.2.1 2 1 h2
-        simp [h1] at h
-      · exact False.elim (hf.1 2 h2)
-      · have h := hf.2.1 2 3 h2
-        simp [h3] at h
-      · have h4 : f 4 = 2 := hf.2.1 2 4 h2
-        exact False.elim (hf.2.2 3 4 (by decide) (by simp [h3])
-          ⟨by simp [localRank, h3], by simp [localRank, h4]⟩)
-      · have h5 : f 5 = 2 := hf.2.1 2 5 h2
-        exact False.elim (hf.2.2 0 2 (by decide) (by simp [h0])
-          ⟨by simp [localRank, h0], by simp [localRank, h2]⟩)
-      · exact False.elim (hf.2.2 0 2 (by decide) (by simp [h0])
-          ⟨by simp [localRank, h0], by simp [localRank, h2]⟩)
-    · have h4 : f 4 = 1 := hf.2.1 1 4 h1
-      exact False.elim (hf.2.2 0 1 (by decide) (by simp [h0])
-        ⟨by simp [localRank, h0], by simp [localRank, h1]⟩)
-    · have h5 : f 5 = 1 := hf.2.1 1 5 h1
-      generalize h2 : f (2 : Fin 6) = v2
-      fin_cases v2
-      · have h := hf.2.1 2 0 h2
-        simp [h0] at h
-      · have h := hf.2.1 2 1 h2
-        simp [h1] at h
-      · exact False.elim (hf.1 2 h2)
-      · have h3 : f 3 = 2 := hf.2.1 2 3 h2
-        exact False.elim (hf.2.2 5 3 (by decide) (by simp [h5])
-          ⟨by simp [localRank, h5], by simp [localRank, h3]⟩)
-      · have h4 : f 4 = 2 := hf.2.1 2 4 h2
-        exact False.elim (hf.2.2 5 4 (by decide) (by simp [h5])
-          ⟨by simp [localRank, h5], by simp [localRank, h4]⟩)
-      · have h := hf.2.1 2 5 h2
-        simp [h5] at h
-      · exact False.elim (hf.2.2 0 2 (by decide) (by simp [h0])
-          ⟨by simp [localRank, h0], by simp [localRank, h2]⟩)
-    · exact False.elim (hf.2.2 0 1 (by decide) (by simp [h0])
-        ⟨by simp [localRank, h0], by simp [localRank, h1]⟩)
-
+  obtain ⟨c, hc⟩ := hf.exposed_port
+  exact ⟨hf.closed_of_exposed c hc, c, hc⟩
 
 private def chosenMatching (c : Fin 3) : Fin 6 → Fin 6 :=
   (![![4, 2, 1, 5, 0, 3], ![2, 4, 0, 5, 1, 3], ![1, 0, 5, 4, 3, 2]] :

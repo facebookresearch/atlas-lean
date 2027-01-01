@@ -66,9 +66,26 @@ private lemma fourier_two_pi (n : ℤ) (θ : ℝ) :
   congr 1
   field_simp [Real.pi_ne_zero]
 
-private lemma fourierCoeff_circle (f : ℂ → ℂ) (c : ℂ) {s : ℝ} (hs : 0 < s) (n : ℤ) :
+private lemma fourierCoeff_circle (f : ℂ → ℂ) (c : ℂ) {s : ℝ} (n : ℤ) :
     fourierCoeffOn two_pi_pos (f ∘ circleMap c s) n = (s : ℂ) ^ n * coeff f c s n := by
-  have hs' : (s : ℂ) ≠ 0 := ofReal_ne_zero.mpr hs.ne'
+  rcases eq_or_ne s 0 with rfl | hs
+  · have hconst : f ∘ circleMap c 0 = fun _ => f c := by
+      funext θ; simp [circleMap_zero_radius]
+    have hcoeff : coeff f c 0 n = (0 : ℂ) ^ (-n) * f c := by
+      rw [coeff]
+      refine circleAverage_const_on_circle (fun x hx => ?_)
+      rw [abs_zero, Metric.sphere_zero, Set.mem_singleton_iff] at hx
+      subst hx
+      simp
+    rw [hconst, hcoeff, fourierCoeffOn]
+    have : Fact (0 < 2 * π - 0) := ⟨by simpa using two_pi_pos⟩
+    have hl : AddCircle.liftIoc (2 * π - 0) 0 (fun _ : ℝ => f c) = fun _ => f c := by
+      funext x; simp [AddCircle.liftIoc]
+    rw [hl, fourierCoeff_const]
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp
+    · simp [hn, zero_zpow n hn]
+  have hs' : (s : ℂ) ≠ 0 := ofReal_ne_zero.mpr hs
   rw [fourierCoeffOn_eq_integral, sub_zero, coeff, circleAverage]
   simp only [one_div, smul_eq_mul, real_smul]
   rw [mul_left_comm ((s : ℂ) ^ n)]
@@ -101,7 +118,7 @@ private lemma hasSum_circle {f : ℂ → ℂ} {c : ℂ} {r R s : ℝ}
     (((continuous_circleMap 0 s).mul continuous_const).smul hcont) hθ
   apply hsum.congr_fun
   intro n
-  rw [fourierCoeff_circle _ _ hs₀, fourier_two_pi, circleMap_sub_center, circleMap_zero, mul_zpow]
+  rw [fourierCoeff_circle _ _, fourier_two_pi, circleMap_sub_center, circleMap_zero, mul_zpow]
   simp only [smul_eq_mul]
   ring
 

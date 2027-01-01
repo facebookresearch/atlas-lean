@@ -30,8 +30,7 @@ expressed through `Matrix.PosSemidef` of differences because Mathlib
 has no Loewner partial-order instance on matrices.
 
 Provenance: the classical monotone convergence theorem for
-Loewner-monotone matrix sequences; control-theory roadmap leaf
-`SSC-G03.T08` (clause `SSC-G03.c04`).
+Loewner-monotone matrix sequences.
 -/
 
 open Filter Topology Matrix
@@ -108,7 +107,7 @@ private lemma quad_expand {m : Type*} [Fintype m] [DecidableEq m]
 
 /-- A Loewner-nondecreasing sequence of real symmetric matrices that is
 bounded above converges entrywise to a symmetric limit dominating every
-term (roadmap leaf `SSC-G03.T08`). Monotonicity and the bound are stated
+term. Monotonicity and the bound are stated
 with `Matrix.PosSemidef` differences: `A j - A i` is positive semidefinite
 for `i ≤ j`, and `B - A n` is positive semidefinite for every `n`. -/
 theorem Matrix.tendsto_of_monotone_loewner {m : Type*} [Fintype m] [DecidableEq m]

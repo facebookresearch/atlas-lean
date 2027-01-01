@@ -19,5 +19,8 @@ Unconditional summation of families in topological monoids, groups, rings and mo
 - [Summation over symmetric closed intervals](summation-over-symmetric-closed-intervals/README.md)
 - [Uniform convergence of infinite products on a set](uniform-convergence-of-infinite-products-on-a-se/README.md)
 - [Upper bounds for infinite products](upper-bounds-for-infinite-products/README.md)
+- [Addition along a summation filter](addition-along-a-summation-filter.md)
 - [Finite products of absolutely summable families](has-sum-prod-pi-of-summable-norm.md)
 - [Sum of a finite product over a function space](has-sum-prod-pi.md)
+- [Sum of a series after removing its initial terms](sum-of-a-series-after-removing-its-initial-terms.md)
+- [Partial sums of a summable sequence converge to its sum](partial-sums-of-a-summable-sequence-converge-to-its-sum.md)

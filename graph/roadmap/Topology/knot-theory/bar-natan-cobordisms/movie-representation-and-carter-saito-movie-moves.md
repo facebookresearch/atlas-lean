@@ -12,16 +12,19 @@ A *movie* $M = (D_0, D_1, \dots, D_m)$ is a finite sequence of regular planar li
 ## Depends on
 
 - [Smooth link cobordisms and elementary Morse pieces](smooth-link-cobordism.md)
-- [Reidemeister moves and Reidemeister's theorem](../combinatorial-link-polynomials/reidemeister-moves-and-theorem.md)
+- [Oriented Reidemeister moves](../combinatorial-link-polynomials/oriented-reidemeister-moves.md)
 
 ## Proof depends on
 
 - [Smooth link cobordisms and elementary Morse pieces](smooth-link-cobordism.md)
-- [Reidemeister moves and Reidemeister's theorem](../combinatorial-link-polynomials/reidemeister-moves-and-theorem.md)
+- [Reidemeister's theorem for oriented links](../combinatorial-link-polynomials/reidemeister-theorem-for-oriented-links.md)
 
 ## Expansion
 
-Decompose into: (1) Roseman's theorem classifying ambient isotopies of knotted surfaces in $\mathbb{R}^4$ via seven local Roseman moves on generic broken surface diagrams in $\mathbb{R}^3$; (2) generic height-function perturbations on broken surface diagrams in $\mathbb{R}^2 \times [0, 1]$ recording critical points of double-point arcs, branch points, and triple points; (3) translation of the seven Roseman moves plus height-singularity bifurcations into the finite list of 15 Carter-Saito movie moves MM1-MM15; and (4) verification of the oriented variants of MM1-MM15.
+- Roseman's theorem on the seven moves for broken surface diagrams of knotted surfaces in $\mathbb{R}^4$.
+- Genericity of height functions on broken surface diagrams, including critical points on double-point arcs, branch points and triple points.
+- Classification of the movie moves arising from Roseman moves and height bifurcations (MM1-MM15).
+- Oriented variants of MM1-MM15.
 
 ## Sources
 

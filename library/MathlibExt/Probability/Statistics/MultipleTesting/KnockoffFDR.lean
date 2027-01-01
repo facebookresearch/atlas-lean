@@ -334,29 +334,27 @@ private theorem integral_le_of_le_mul_sum_nullWeight {Ω : Type*} [MeasurableSpa
           (fun ω => sum_flipped_nullWeight_le_one c H0 q (W ω))) hq0
     _ = q := by simp
 
-set_option linter.unusedVariables false in
 /-- **FDR control by knockoff+.** Let `W : Ω → ℝ^p` be measurable statistics on a probability
 space and `H0` the set of null variables, and suppose that flipping the signs of any set `S ⊆ H0`
-of null statistics leaves the law of `W` unchanged. Then for `0 ≤ q ≤ 1` the knockoff+ selection
+of null statistics leaves the law of `W` unchanged. Then for every `q ≥ 0` the knockoff+ selection
 `Ŝ = {j : W_j ≥ T₊}` has false discovery rate `E[|Ŝ ∩ H0| / (|Ŝ| ∨ 1)] ≤ q`.
 
 Source: R. F. Barber and E. J. Candès, *Controlling the false discovery rate via knockoffs*,
 Ann. Statist. 43 (2015) 2055-2085, arXiv:1404.5609, Theorem 2, through Lemma 1 (i.i.d. signs for
 the nulls), which is the only property of `W` its proof uses; E. Candès, Y. Fan, L. Janson and
 J. Lv, *Panning for gold: model-X knockoffs for high dimensional controlled variable selection*,
-J. R. Statist. Soc. B 80 (2018), arXiv:1610.02351, Theorem 3.4 (knockoff+ part) with Lemma 3.3. -/
+J. R. Statist. Soc. B 80 (2018), arXiv:1610.02351, Theorem 3.4 (knockoff+ part) with Lemma 3.3.
+The sources assume `q ≤ 1`; the trivial range `q > 1` is derived here. -/
 theorem integral_falseDiscoveryProportion_knockoffSelection_one_le {Ω : Type*}
     [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] {p : ℕ} {W : Ω → Fin p → ℝ}
     (hW : Measurable W) (H0 : Finset (Fin p))
-    (hflip : ∀ S ⊆ H0, μ.map (fun ω => flipSigns S (W ω)) = μ.map W) {q : ℝ} (hq0 : 0 ≤ q)
-    (hq1 : q ≤ 1) :
+    (hflip : ∀ S ⊆ H0, μ.map (fun ω => flipSigns S (W ω)) = μ.map W) {q : ℝ} (hq0 : 0 ≤ q) :
     ∫ ω, falseDiscoveryProportion H0 (knockoffSelection 1 q (W ω)) ∂μ ≤ q :=
   integral_le_of_le_mul_sum_nullWeight μ hW H0 hflip 1 hq0
     (fun _ => falseDiscoveryProportion_nonneg _ _) (fun ω => fdp_le_sum_nullWeight H0 q (W ω))
 
-set_option linter.unusedVariables false in
 /-- **Modified FDR control by knockoff.** Under the hypotheses of
-`integral_falseDiscoveryProportion_knockoffSelection_one_le`, for `0 < q ≤ 1` the knockoff
+`integral_falseDiscoveryProportion_knockoffSelection_one_le`, for every `q > 0` the knockoff
 selection `Ŝ = {j : W_j ≥ T}` (offset `0`) satisfies `E[|Ŝ ∩ H0| / (|Ŝ| + q⁻¹)] ≤ q`.
 
 Source: R. F. Barber and E. J. Candès, *Controlling the false discovery rate via knockoffs*,
@@ -364,12 +362,12 @@ Ann. Statist. 43 (2015), arXiv:1404.5609, Theorem 1 (stated for `q ∈ [0, 1]`; 
 source's bound is trivial if `q⁻¹` is read as `+∞`, but Lean's convention `0⁻¹ = 0` can make it
 fail, so only `0 < q` is kept here), through Lemma 1;
 E. Candès, Y. Fan, L. Janson and J. Lv, J. R. Statist. Soc. B 80 (2018), arXiv:1610.02351,
-Theorem 3.4 (knockoff part) with Lemma 3.3. -/
+Theorem 3.4 (knockoff part) with Lemma 3.3.
+The sources assume `q ≤ 1`; the range `q > 1` is derived here. -/
 theorem integral_card_inter_div_knockoffSelection_zero_le {Ω : Type*}
     [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] {p : ℕ} {W : Ω → Fin p → ℝ}
     (hW : Measurable W) (H0 : Finset (Fin p))
-    (hflip : ∀ S ⊆ H0, μ.map (fun ω => flipSigns S (W ω)) = μ.map W) {q : ℝ} (hq0 : 0 < q)
-    (hq1 : q ≤ 1) :
+    (hflip : ∀ S ⊆ H0, μ.map (fun ω => flipSigns S (W ω)) = μ.map W) {q : ℝ} (hq0 : 0 < q) :
     ∫ ω, ((knockoffSelection 0 q (W ω) ∩ H0).card : ℝ) /
         ((knockoffSelection 0 q (W ω)).card + q⁻¹) ∂μ ≤ q :=
   integral_le_of_le_mul_sum_nullWeight μ hW H0 hflip 0 hq0.le (fun _ => by positivity)

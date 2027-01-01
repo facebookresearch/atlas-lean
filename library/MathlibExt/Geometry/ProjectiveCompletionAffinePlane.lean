@@ -91,8 +91,7 @@ private theorem affine_eq_or_eq {A LA : Type*} [Membership A LA] [AffinePlane A 
   classical
   by_cases h : P = Q
   · exact Or.inl h
-  · obtain ⟨j, _, hj⟩ := AffinePlane.line_unique (LA := LA) P Q h
-    exact Or.inr ((hj l ⟨hP, hQ⟩).trans (hj k ⟨hP', hQ'⟩).symm)
+  · exact Or.inr ((AffinePlane.line_unique P Q h).unique ⟨hP, hQ⟩ ⟨hP', hQ'⟩)
 
 private theorem affine_off {A LA : Type*} [Membership A LA] [AffinePlane A LA] (l : LA) :
     ∃ P : A, P ∉ l := by
@@ -132,8 +131,7 @@ private theorem parallel_trans {A LA : Type*} [Membership A LA] [AffinePlane A L
   classical
   by_cases h : ∃ P : A, P ∈ l ∧ P ∈ j
   · obtain ⟨P, hP, hP'⟩ := h
-    obtain ⟨t, _, ht⟩ := parallel_through k P
-    exact Or.inl ((ht l ⟨hP, parallel_symm hlk⟩).trans (ht j ⟨hP', hkj⟩).symm)
+    exact Or.inl ((parallel_through k P).unique ⟨hP, parallel_symm hlk⟩ ⟨hP', hkj⟩)
   · exact Or.inr (fun P hP hP' => h ⟨P, hP, hP'⟩)
 
 private def ideal {A LA : Type*} [Membership A LA] (l : LA) :
@@ -164,39 +162,17 @@ private theorem class_through {A LA : Type*} [Membership A LA] [AffinePlane A LA
 private theorem completion_eq_or_eq {A LA : Type*} [Membership A LA] [AffinePlane A LA]
     {P Q : CompletionPoint A LA} {l k : CompletionLine LA}
     (hP : P ∈ l) (hQ : Q ∈ l) (hP' : P ∈ k) (hQ' : Q ∈ k) : P = Q ∨ l = k := by
-  cases P with
-  | inl P =>
-    cases l with
-    | none => exact False.elim hP
-    | some l =>
-      cases k with
-      | none => exact False.elim hP'
-      | some k =>
-        cases Q with
-        | inl Q =>
-          exact (affine_eq_or_eq (A := A) (LA := LA) hP hQ hP' hQ').imp
-            (congrArg Sum.inl) (congrArg some)
-        | inr S =>
-          obtain ⟨j, _, hj⟩ := class_through S P
-          exact Or.inr (congrArg some ((hj l ⟨hP, hQ⟩).trans (hj k ⟨hP', hQ'⟩).symm))
-  | inr S =>
-    cases Q with
-    | inl Q =>
-      cases l with
-      | none => exact False.elim hQ
-      | some l =>
-        cases k with
-        | none => exact False.elim hQ'
-        | some k =>
-          obtain ⟨j, _, hj⟩ := class_through S Q
-          exact Or.inr (congrArg some ((hj l ⟨hQ, hP⟩).trans (hj k ⟨hQ', hP'⟩).symm))
-    | inr T =>
-      cases l with
-      | some l => exact Or.inl (congrArg Sum.inr (class_unique S T hP hQ))
-      | none =>
-        cases k with
-        | none => exact Or.inr rfl
-        | some k => exact Or.inl (congrArg Sum.inr (class_unique S T hP' hQ'))
+  match P, Q, l, k with
+  | .inl _, .inl _, some _, some _ =>
+    exact (affine_eq_or_eq (A := A) (LA := LA) hP hQ hP' hQ').imp
+      (congrArg Sum.inl) (congrArg some)
+  | .inl P, .inr S, some _, some _ =>
+    exact Or.inr (congrArg some ((class_through S P).unique ⟨hP, hQ⟩ ⟨hP', hQ'⟩))
+  | .inr S, .inl Q, some _, some _ =>
+    exact Or.inr (congrArg some ((class_through S Q).unique ⟨hQ, hP⟩ ⟨hQ', hP'⟩))
+  | .inr S, .inr T, some _, _ => exact Or.inl (congrArg Sum.inr (class_unique S T hP hQ))
+  | .inr S, .inr T, _, some _ => exact Or.inl (congrArg Sum.inr (class_unique S T hP' hQ'))
+  | .inr _, .inr _, none, none => exact Or.inr rfl
 
 private theorem completion_join {A LA : Type*} [Membership A LA] [AffinePlane A LA]
     (P Q : CompletionPoint A LA) (h : P ≠ Q) :
@@ -255,14 +231,11 @@ private theorem completion_plane {A LA : Type*} [Membership A LA] [AffinePlane A
   classical
   obtain ⟨P, Q, R, l, k, j, hPl, hQl, hPk, hRk, hQj, hRj, hRl, hQk, _⟩ :=
     affine_triangle (A := A) (LA := LA)
-  have hlj : ¬ AffineParallel A LA j l := by
-    rintro (h | h)
-    · exact hRl (h ▸ hRj)
-    · exact h Q hQj hQl
-  have hkj : ¬ AffineParallel A LA j k := by
-    rintro (h | h)
-    · exact hQk (h ▸ hQj)
-    · exact h R hRj hRk
+  have hnp {t : LA} {X Y : A} (hX : X ∈ j) (hXt : X ∉ t) (hY : Y ∈ j) (hYt : Y ∈ t) :
+      ¬ AffineParallel A LA j t :=
+    fun h => h.elim (fun h => hXt (h ▸ hX)) (fun h => h Y hY hYt)
+  have hlj := hnp hRj hRl hQj hQl
+  have hkj := hnp hQj hQk hRj hRk
   refine ⟨{
     exists_point := ?_
     exists_line := ?_
@@ -285,11 +258,8 @@ private theorem completion_plane {A LA : Type*} [Membership A LA] [AffinePlane A
       by_cases hl : l ∈ S.val
       · refine ⟨some j, ?_⟩
         intro hj
-        have he := (class_eq S hl).symm.trans (class_eq S hj)
-        have hm : l ∈ (ideal (A := A) j).val := by
-          rw [← he]
-          exact Or.inl rfl
-        exact hlj hm
+        rw [class_eq S hj] at hl
+        exact hlj hl
       · exact ⟨some l, hl⟩
   · exact ⟨Sum.inr (ideal (A := A) j), Sum.inl P, Sum.inl Q, none, some l, some k,
       hlj, hkj, not_false, hPl, hPk, not_false, hQl, hQk⟩
@@ -328,42 +298,29 @@ private theorem projective_three {P L : Type*} [Membership P L]
   have hab : a ≠ b := fun h => hBa (h.symm ▸ hBb)
   have hac : a ≠ c := fun h => hBa (h.symm ▸ hBc)
   have hbc : b ≠ c := fun h => hCc (h ▸ hCb)
-  let D : P := mkPoint hab
-  have hDa : D ∈ a := (mkPoint_ax hab).1
-  have hDb : D ∈ b := (mkPoint_ax hab).2
+  have habc {T : P} (hTa : T ∈ a) (hTb : T ∈ b) : T ∉ c := fun hTc =>
+    hBa ((eq_or_eq hTb hBb hTc hBc).resolve_right hbc ▸ hTa)
+  obtain ⟨D, ⟨hDa, hDb⟩, _⟩ := existsUnique_point P L a b hab
   have hBC : B ≠ C := fun h => hCc (h ▸ hBc)
   have hBD : B ≠ D := fun h => hBa (h.symm ▸ hDa)
   have hCD : C ≠ D := fun h => hCa (h.symm ▸ hDa)
-  have hDc : D ∉ c := by
-    intro h
-    have he : D = B := (eq_or_eq hDb hBb h hBc).resolve_right hbc
-    exact hBa (he ▸ hDa)
-  let E : P := mkPoint hac
-  have hEa : E ∈ a := (mkPoint_ax hac).1
-  have hEc : E ∈ c := (mkPoint_ax hac).2
-  have hEb : E ∉ b := by
-    intro h
-    have he : E = B := (eq_or_eq h hBb hEc hBc).resolve_right hbc
-    exact hBa (he ▸ hEa)
+  obtain ⟨E, ⟨hEa, hEc⟩, _⟩ := existsUnique_point P L a c hac
+  have hEb : E ∉ b := fun h => habc hEa h hEc
   have hO : ∃ O : P, O ∉ b ∧ O ∉ m := by
     by_cases hAm : A ∈ m
     · by_cases hEm : E ∈ m
       · have hbm : b ≠ m := fun h => hAb (h.symm ▸ hAm)
         have hX : ∃ X : P, X ∈ b ∧ X ∉ c ∧ X ∉ m := by
           by_cases hCm : C ∈ m
-          · refine ⟨D, hDb, hDc, ?_⟩
+          · refine ⟨D, hDb, habc hDa hDb, ?_⟩
             intro hDm
             exact hbm ((eq_or_eq hCb hDb hCm hDm).resolve_left hCD)
           · exact ⟨C, hCb, hCc, hCm⟩
         obtain ⟨X, hXb, hXc, hXm⟩ := hX
         have hAX : A ≠ X := fun h => hAb (h.symm ▸ hXb)
-        let t : L := mkLine hAX
-        have hAt : A ∈ t := (mkLine_ax hAX).1
-        have hXt : X ∈ t := (mkLine_ax hAX).2
+        obtain ⟨t, ⟨hAt, hXt⟩, _⟩ := existsUnique_line P L A X hAX
         have htc : t ≠ c := fun h => hAc (h ▸ hAt)
-        let O : P := mkPoint htc
-        have hOt : O ∈ t := (mkPoint_ax htc).1
-        have hOc : O ∈ c := (mkPoint_ax htc).2
+        obtain ⟨O, ⟨hOt, hOc⟩, _⟩ := existsUnique_point P L t c htc
         refine ⟨O, ?_, ?_⟩
         · intro hOb
           have he : O = X := (eq_or_eq hOb hXb hOt hXt).resolve_right
@@ -377,33 +334,18 @@ private theorem projective_three {P L : Type*} [Membership P L]
     · exact ⟨A, hAb, hAm⟩
   obtain ⟨O, hOb, hOm⟩ := hO
   obtain ⟨f, hf⟩ := projective_projection b m O hOb hOm
-  refine ⟨(f ⟨B, hBb⟩).val, (f ⟨C, hCb⟩).val, (f ⟨D, hDb⟩).val,
-    (f ⟨B, hBb⟩).property, (f ⟨C, hCb⟩).property, (f ⟨D, hDb⟩).property, ?_, ?_, ?_⟩
-  · intro h
-    exact hBC (congrArg Subtype.val (hf (Subtype.ext h)))
-  · intro h
-    exact hCD (congrArg Subtype.val (hf (Subtype.ext h)))
-  · intro h
-    exact hBD (congrArg Subtype.val (hf (Subtype.ext h)))
+  have hne {X Y : P} (hX : X ∈ b) (hY : Y ∈ b) (h : X ≠ Y) : (f ⟨X, hX⟩).val ≠ (f ⟨Y, hY⟩).val :=
+    fun h' => h (congrArg Subtype.val (hf (Subtype.ext h')))
+  exact ⟨_, _, _, (f ⟨B, hBb⟩).property, (f ⟨C, hCb⟩).property, (f ⟨D, hDb⟩).property,
+    hne hBb hCb hBC, hne hCb hDb hCD, hne hBb hDb hBD⟩
 
 private theorem projective_third {P L : Type*} [Membership P L]
     [Configuration.ProjectivePlane P L] (m : L) (X Y : P) :
     ∃ Z : P, Z ∈ m ∧ Z ≠ X ∧ Z ≠ Y := by
   classical
   obtain ⟨B, C, D, hB, hC, hD, hBC, hCD, hBD⟩ := projective_three m
-  by_cases hBX : B = X
-  · by_cases hCY : C = Y
-    · exact ⟨D, hD, fun h => hBD (hBX.trans h.symm), fun h => hCD (hCY.trans h.symm)⟩
-    · by_cases hCX : C = X
-      · exact False.elim (hBC (hBX.trans hCX.symm))
-      · exact ⟨C, hC, hCX, hCY⟩
-  · by_cases hBY : B = Y
-    · by_cases hCX : C = X
-      · exact ⟨D, hD, fun h => hCD (hCX.trans h.symm), fun h => hBD (hBY.trans h.symm)⟩
-      · by_cases hCY : C = Y
-        · exact False.elim (hBC (hBY.trans hCY.symm))
-        · exact ⟨C, hC, hCX, hCY⟩
-    · exact ⟨B, hB, hBX, hBY⟩
+  by_contra! h
+  grind +splitImp
 
 private theorem projective_off_two {P L : Type*} [Membership P L]
     [Configuration.ProjectivePlane P L] (l m : L) : ∃ X : P, X ∉ l ∧ X ∉ m := by
@@ -413,9 +355,7 @@ private theorem projective_off_two {P L : Type*} [Membership P L]
   · obtain ⟨Y, hYm⟩ := exists_point (P := P) m
     by_cases hYl : Y ∈ l
     · have hXY : X ≠ Y := fun h => hYm (h ▸ hXm)
-      let k : L := mkLine hXY
-      have hXk : X ∈ k := (mkLine_ax hXY).1
-      have hYk : Y ∈ k := (mkLine_ax hXY).2
+      obtain ⟨k, ⟨hXk, hYk⟩, _⟩ := existsUnique_line P L X Y hXY
       obtain ⟨Z, hZk, hZX, hZY⟩ := projective_third k X Y
       refine ⟨Z, ?_, ?_⟩
       · intro hZl
@@ -425,6 +365,14 @@ private theorem projective_off_two {P L : Type*} [Membership P L]
     · exact ⟨Y, hYl, hYm⟩
   · exact ⟨X, hXl, hXm⟩
 
+/-- In a projective plane with a line `m`, a point `X` off `m` and a point `Y ≠ X`, which may
+lie on `m`, are on exactly one common line different from `m`. -/
+private theorem deleted_line_unique {P L : Type*} [Membership P L]
+    [Configuration.ProjectivePlane P L] {m : L} {X Y : P} (hX : X ∉ m) (h : X ≠ Y) :
+    ∃! l : DeletedLine L m, X ∈ l.val ∧ Y ∈ l.val := by
+  obtain ⟨l, hl, hu⟩ := existsUnique_line P L X Y h
+  exact ⟨⟨l, fun h => hX (h ▸ hl.1)⟩, hl, fun k hk => Subtype.ext (hu k.val hk)⟩
+
 private theorem deleted_noncollinear {P L : Type*} [Membership P L]
     [Configuration.ProjectivePlane P L] (m : L) :
     ∃ X Y Z : DeletedPoint P L m, X ≠ Y ∧ Y ≠ Z ∧ X ≠ Z ∧
@@ -433,10 +381,7 @@ private theorem deleted_noncollinear {P L : Type*} [Membership P L]
   obtain ⟨X, hXm⟩ := exists_point (P := P) m
   obtain ⟨I, _, _, hIm, _⟩ := projective_three m
   have hXI : X ≠ I := fun h => hXm (h.symm ▸ hIm)
-  let k : L := mkLine hXI
-  have hXk : X ∈ k := (mkLine_ax hXI).1
-  have hIk : I ∈ k := (mkLine_ax hXI).2
-  have hkm : k ≠ m := fun h => hXm (h ▸ hXk)
+  obtain ⟨⟨k, hkm⟩, ⟨hXk, hIk⟩, _⟩ := deleted_line_unique hXm hXI
   obtain ⟨Y, hYk, hYX, hYI⟩ := projective_third k X I
   have hYm : Y ∉ m := fun h => hYI ((eq_or_eq hYk hIk h hIm).resolve_right hkm)
   obtain ⟨Z, hZk, hZm⟩ := projective_off_two k m
@@ -453,46 +398,6 @@ private theorem deleted_noncollinear {P L : Type*} [Membership P L]
     have he : k = l.val :=
       (eq_or_eq (P := P) (L := L) hXk hYk hXl hYl).resolve_left hYX.symm
     exact hZk (he.symm ▸ hZl)
-
-private theorem deleted_affine {P L : Type*} [Membership P L]
-    [Configuration.ProjectivePlane P L] (m : L) :
-    AffinePlane (DeletedPoint P L m) (DeletedLine L m) := by
-  classical
-  refine { line_unique := ?_, playfair := ?_, exists_noncollinear := deleted_noncollinear m }
-  · intro X Y hXY
-    have hn : X.val ≠ Y.val := fun h => hXY (Subtype.ext h)
-    obtain ⟨l, hl, hu⟩ := existsUnique_line P L X.val Y.val hn
-    have hlm : l ≠ m := fun h => X.property (h ▸ hl.1)
-    exact ⟨⟨l, hlm⟩, hl, fun k hk => Subtype.ext (hu k.val hk)⟩
-  · intro l X hXl
-    change X.val ∉ l.val at hXl
-    let I : P := mkPoint l.property
-    have hIl : I ∈ l.val := (mkPoint_ax l.property).1
-    have hIm : I ∈ m := (mkPoint_ax l.property).2
-    have hXI : X.val ≠ I := fun h => X.property (h.symm ▸ hIm)
-    let k : L := mkLine hXI
-    have hXk : X.val ∈ k := (mkLine_ax hXI).1
-    have hIk : I ∈ k := (mkLine_ax hXI).2
-    have hkm : k ≠ m := by
-      intro h
-      apply X.property
-      simpa only [h] using hXk
-    have hlk : l.val ≠ k := fun h => hXl (h.symm ▸ hXk)
-    refine ⟨⟨k, hkm⟩, ⟨hXk, ?_⟩, ?_⟩
-    · intro Y hYl hYk
-      have he : Y.val = I := (eq_or_eq (P := P) (L := L) hYl hIl hYk hIk).resolve_right hlk
-      exact Y.property (he.symm ▸ hIm)
-    · intro j hj
-      have hlj : l.val ≠ j.val := fun h => hXl (h.symm ▸ hj.1)
-      let J : P := mkPoint hlj
-      have hJl : J ∈ l.val := (mkPoint_ax hlj).1
-      have hJj : J ∈ j.val := (mkPoint_ax hlj).2
-      have hJm : J ∈ m := by
-        by_contra h
-        exact hj.2 ⟨J, h⟩ hJl hJj
-      have hJI : J = I := (eq_or_eq hJl hIl hJm hIm).resolve_right l.property
-      apply Subtype.ext
-      exact (eq_or_eq (P := P) (L := L) hj.1 (hJI ▸ hJj) hXk hIk).resolve_left hXI
 
 private noncomputable def direction {P L : Type*} [Membership P L]
     [Configuration.ProjectivePlane P L] (m : L) (l : DeletedLine L m) :
@@ -515,31 +420,37 @@ private theorem deleted_parallel_iff {P L : Type*} [Membership P L]
     AffineParallel (DeletedPoint P L m) (DeletedLine L m) l k ↔
       direction (P := P) m l = direction m k := by
   classical
+  by_cases hlk : l = k
+  · exact iff_of_true (Or.inl hlk) (congrArg (direction m) hlk)
+  obtain ⟨I, ⟨hIl, hIk⟩, hu⟩ :=
+    existsUnique_point P L l.val k.val (fun h => hlk (Subtype.ext h))
   constructor
-  · rintro (h | h)
-    · exact congrArg (direction m) h
-    · by_cases hlk : l = k
-      · exact congrArg (direction m) hlk
-      · have hn : l.val ≠ k.val := fun h => hlk (Subtype.ext h)
-        let I : P := mkPoint hn
-        have hIl : I ∈ l.val := (mkPoint_ax hn).1
-        have hIk : I ∈ k.val := (mkPoint_ax hn).2
-        have hIm : I ∈ m := by
-          by_contra h'
-          exact h ⟨I, h'⟩ hIl hIk
-        exact ((direction_eq_iff m ⟨I, hIm⟩ l).mpr hIl).symm.trans
-          ((direction_eq_iff m ⟨I, hIm⟩ k).mpr hIk)
   · intro h
-    by_cases hlk : l = k
-    · exact Or.inl hlk
-    · refine Or.inr ?_
-      intro X hXl hXk
-      have hIl : (direction m l).val ∈ l.val := (mkPoint_ax l.property).1
-      have hIk : (direction m l).val ∈ k.val := (direction_eq_iff m _ k).mp h
-      have he : X.val = (direction m l).val :=
-        (eq_or_eq (P := P) (L := L) hXl hIl hXk hIk).resolve_right
-          (fun h => hlk (Subtype.ext h))
-      exact X.property (he.symm ▸ (direction m l).property)
+    have hIm : I ∈ m := by
+      by_contra h'
+      exact h.resolve_left hlk ⟨I, h'⟩ hIl hIk
+    exact ((direction_eq_iff m ⟨I, hIm⟩ l).mpr hIl).symm.trans
+      ((direction_eq_iff m ⟨I, hIm⟩ k).mpr hIk)
+  · intro h
+    refine Or.inr (fun X hXl hXk => X.property ?_)
+    have hd := hu _ ⟨(direction_eq_iff m _ l).mp rfl, (direction_eq_iff m _ k).mp h⟩
+    exact ((hu X.val ⟨hXl, hXk⟩).trans hd.symm) ▸ (direction m l).property
+
+private theorem deleted_affine {P L : Type*} [Membership P L]
+    [Configuration.ProjectivePlane P L] (m : L) :
+    AffinePlane (DeletedPoint P L m) (DeletedLine L m) := by
+  refine {
+    line_unique := fun X Y h => deleted_line_unique X.property (fun h' => h (Subtype.ext h'))
+    playfair := ?_
+    exists_noncollinear := deleted_noncollinear m }
+  intro l X hXl
+  have hp {j : DeletedLine L m} (hXj : X ∈ j) :
+      (∀ Y : DeletedPoint P L m, Y ∈ l → Y ∈ j → False) ↔ (direction m l).val ∈ j.val := by
+    rw [← direction_eq_iff, ← deleted_parallel_iff]
+    exact ⟨Or.inr, fun h => h.resolve_left (fun h => hXl (h ▸ hXj))⟩
+  obtain ⟨k, hk, hu⟩ := deleted_line_unique (Y := (direction m l).val) X.property
+    (fun h => X.property (h ▸ (direction m l).property))
+  exact ⟨k, ⟨hk.1, (hp hk.1).mpr hk.2⟩, fun j hj => hu j ⟨hj.1, (hp hj.1).mp hj.2⟩⟩
 
 private noncomputable def class_direction {P L : Type*} [Membership P L]
     [Configuration.ProjectivePlane P L] (m : L)
@@ -560,11 +471,8 @@ private theorem direction_surjective {P L : Type*} [Membership P L]
     ∃ l : DeletedLine L m, direction m l = I := by
   obtain ⟨X, hXm⟩ := exists_point (P := P) m
   have hXI : X ≠ I.val := fun h => hXm (h.symm ▸ I.property)
-  let k : L := mkLine hXI
-  have hXk : X ∈ k := (mkLine_ax hXI).1
-  have hIk : I.val ∈ k := (mkLine_ax hXI).2
-  have hkm : k ≠ m := fun h => hXm (h ▸ hXk)
-  exact ⟨⟨k, hkm⟩, ((direction_eq_iff m I ⟨k, hkm⟩).mpr hIk).symm⟩
+  obtain ⟨k, hk, _⟩ := deleted_line_unique hXm hXI
+  exact ⟨k, ((direction_eq_iff m I k).mpr hk.2).symm⟩
 
 private noncomputable def direction_equiv {P L : Type*} [Membership P L]
     [Configuration.ProjectivePlane P L] (m : L) :

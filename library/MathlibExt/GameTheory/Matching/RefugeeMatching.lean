@@ -121,35 +121,47 @@ structure Predicates (F L D : Type*) [Fintype F] [DecidableEq F]
     [Fintype L] [DecidableEq L] [Fintype D] [DecidableEq D]
     (nullLoc : L) (size : F → D → ℕ) (cap : L → D → WithTop ℕ)
     (prio : L → F → F → Prop) (endow : F → L) where
+  /-- `CanAccommodate ℓ G`: locality `ℓ` can accommodate the set `G` of families. -/
   CanAccommodate : L → Finset F → Prop
   canAccommodate_iff : ∀ ℓ G,
     CanAccommodate ℓ G ↔ ∀ d, ((∑ g ∈ G, size g d : ℕ) : WithTop ℕ) ≤ cap ℓ d
+  /-- `CanAccommodateAlongside ℓ f G`: locality `ℓ` can accommodate family `f` alongside the set `G`
+  of families. -/
   CanAccommodateAlongside : L → F → Finset F → Prop
   alongside_iff : ∀ ℓ f G,
     CanAccommodateAlongside ℓ f G ↔ CanAccommodate ℓ (insert f G)
+  /-- `IsMatching μ`: the assignment `μ` of families to localities is a matching. -/
   IsMatching : (F → L) → Prop
   matching_iff : ∀ μ, IsMatching μ ↔ ∀ ℓ, CanAccommodate ℓ (assigned μ ℓ)
+  /-- `IsPreferenceProfile pref`: `pref` is a preference profile of the families. -/
   IsPreferenceProfile : (F → L → L → Prop) → Prop
   pref_iff : ∀ pref, IsPreferenceProfile pref ↔
     ∀ f, IsStrictOrder L (pref f) ∧ (∀ ℓ, ℓ ≠ nullLoc → pref f ℓ nullLoc)
+  /-- `ParetoDominates pref μ μ'`: `μ` Pareto dominates `μ'` under `pref`. -/
   ParetoDominates : (F → L → L → Prop) → (F → L) → (F → L) → Prop
   pareto_iff : ∀ pref μ μ', ParetoDominates pref μ μ' ↔
     (∀ f, IsWeakPref (pref f) (μ f) (μ' f)) ∧ (∃ f, pref f (μ f) (μ' f))
+  /-- `ParetoWeak pref μ μ'`: `μ` Pareto dominates `μ'` under `pref` or equals it. -/
   ParetoWeak : (F → L → L → Prop) → (F → L) → (F → L) → Prop
   paretoWeak_iff : ∀ pref μ μ',
     ParetoWeak pref μ μ' ↔ ParetoDominates pref μ μ' ∨ μ = μ'
+  /-- `IsMechanism φ`: the map `φ` from preference profiles to assignments is a mechanism. -/
   IsMechanism : ((F → L → L → Prop) → (F → L)) → Prop
   mechanism_iff : ∀ φ, IsMechanism φ ↔
     ∀ pref, IsPreferenceProfile pref → IsMatching (φ pref)
+  /-- `IsStrategyProof φ`: `φ` is a strategy-proof mechanism. -/
   IsStrategyProof : ((F → L → L → Prop) → (F → L)) → Prop
   strategyproof_iff : ∀ φ, IsStrategyProof φ ↔ IsMechanism φ ∧
     ∀ (pref : F → L → L → Prop) (_ : IsPreferenceProfile pref) (f : F)
       (mis : L → L → Prop),
       (IsStrictOrder L mis ∧ (∀ ℓ, ℓ ≠ nullLoc → mis ℓ nullLoc)) →
       ¬ pref f (φ (fun g => if g = f then mis else pref g) f) (φ pref f)
+  /-- `IsIndividuallyRational pref μ`: `μ` is an individually rational matching under `pref`. -/
   IsIndividuallyRational : (F → L → L → Prop) → (F → L) → Prop
   ir_iff : ∀ pref μ,
     IsIndividuallyRational pref μ ↔ IsMatching μ ∧ ParetoWeak pref μ endow
+  /-- `IsParetoImprovingChain pref μ n fams locs`: the families `fams` and localities `locs` form a
+  Pareto-improving chain of length `n` for `μ` under `pref`. -/
   IsParetoImprovingChain : (F → L → L → Prop) → (F → L) →
     (n : ℕ) → (Fin n → F) → (Fin n → L) → Prop
   chain_iff : ∀ pref μ n fams locs,
@@ -163,12 +175,15 @@ structure Predicates (F L D : Type*) [Fintype F] [DecidableEq F]
       (∀ ilast ifirst : Fin n, ilast.val + 1 = n → ifirst.val = 0 →
         CanAccommodateAlongside (locs ilast) (fams ilast)
           ((assigned μ (locs ilast)).erase (fams ifirst)))
+  /-- `IsChainEfficient pref μ`: `μ` is a chain-efficient matching under `pref`. -/
   IsChainEfficient : (F → L → L → Prop) → (F → L) → Prop
   chainEff_iff : ∀ pref μ, IsChainEfficient pref μ ↔
     IsMatching μ ∧ ¬ ∃ n fams locs, IsParetoImprovingChain pref μ n fams locs
+  /-- `IsMechanismIR φ`: `φ` is an individually rational mechanism. -/
   IsMechanismIR : ((F → L → L → Prop) → (F → L)) → Prop
   mechIR_iff : ∀ φ, IsMechanismIR φ ↔ IsMechanism φ ∧
     ∀ pref, IsPreferenceProfile pref → IsIndividuallyRational pref (φ pref)
+  /-- `IsMechanismChainEfficient φ`: `φ` is a chain-efficient mechanism. -/
   IsMechanismChainEfficient : ((F → L → L → Prop) → (F → L)) → Prop
   mechChainEff_iff : ∀ φ, IsMechanismChainEfficient φ ↔ IsMechanism φ ∧
     ∀ pref, IsPreferenceProfile pref → IsChainEfficient pref (φ pref)

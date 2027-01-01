@@ -49,12 +49,12 @@ zero over $K(\sqrt a)$ iff it contains a binary subform of determinant square cl
 an orthogonal basis of that subform, the product of its two diagonal coefficients is $-a$
 times a nonzero square.
 The nonvanishing of the coefficients is the source's standing nondegeneracy convention; it
-follows from anisotropy and the proof does not use it.
+Clark states `w i ≠ 0` explicitly; omitting that hypothesis is derived here.
 
 Source: P. L. Clark, [*Quadratic Forms over Global Fields*](https://web.archive.org/web/20210107203231id_/http://math.uga.edu/~pete/qforms-global.pdf),
 Theorem 21, p. 12. -/
 public theorem quadratic_extension_isotropy_binary_subform (a : K) (ha : ¬IsSquare a)
-    (h2 : (2 : K) ≠ 0) (w : ι → K) (_hw : ∀ i, w i ≠ 0)
+    (h2 : (2 : K) ≠ 0) (w : ι → K)
     (han : ∀ x : ι → K, (∑ i, w i * x i ^ 2) = 0 → x = 0) :
     (∃ z : ι → QuadraticAlgebra K a 0, z ≠ 0 ∧
       (∑ i, algebraMap K (QuadraticAlgebra K a 0) (w i) * z i ^ 2) = 0) ↔

@@ -47,7 +47,7 @@ open QuasimapBasepointDefects QuasimapSectionLengths QuasimapPicardDegrees
 open QuasimapInvariantAlgebras
 
 variable (G W : Over (Spec (.of ℂ))) [GrpObj G] [ModObj G W]
-variable [IsAffine G.left] [IsAffine W.left]
+variable [IsAffine W.left]
 variable (L : CharacterPolarization G W) [A : InvariantAlgebraModel G W L]
 
 /-- Source-normalized stable-locus geometry for the actual GIT Proj. -/
@@ -154,11 +154,15 @@ def thetaDegreeDefect
     {R : RegularizedMap F B U Q O} (D : IndividualDegrees R) : ℤ :=
   D.originalBeta.beta (lineClass G W L.line) - D.regularBeta.beta (lineClass G W L.line)
 
-/-- Total length sums the source-normalized rational lengths over the actual base support. -/
+/-- Total length sums the source-normalized rational lengths over the actual base support.
+It needs only that the base support is finite and the lengths at its points; for a
+prestable quasimap (`IsPrestable`, Ciocan-Fontanine–Kim–Maulik, Definitions 3.1.1–3.1.2)
+the finiteness is its first conjunct. -/
 def totalBasepointLength (F : Family G W n g (Over.mk (𝟙 (Spec (.of ℂ)))))
-    (B : AssociatedFamily F) (U : AssociatedUnstable L F.quotient B) (h : IsPrestable F B U)
-    (D : ∀ x : F.curve.X, BasepointLength G W F.quotient L x) : ℚ :=
-  ∑ x ∈ h.1.toFinset, (D x).value
+    (B : AssociatedFamily F) (U : AssociatedUnstable L F.quotient B)
+    (h : (Set.range (basepointInclusion L U)).Finite)
+    (D : ∀ x ∈ Set.range (basepointInclusion L U), BasepointLength G W F.quotient L x) : ℚ :=
+  ∑ x ∈ h.toFinset.attach, (D x.1 (h.mem_toFinset.mp x.2)).value
 
 /-- A family shrinking is an actual open parameter and an actual Cartesian
 curve/torsor family restriction. It contains no blanket regularization law. -/

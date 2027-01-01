@@ -9,3 +9,5 @@ The condition removes extra choices at identity arrows. It does not require pres
 ## Statements
 
 - [Strictly unitary pseudofunctors](statement.md) (`CategoryTheory.StrictlyUnitaryPseudofunctor`)
+- [The identity strictly unitary pseudofunctor](identity-strictly-unitary-pseudofunctor.md) (`CategoryTheory.StrictlyUnitaryPseudofunctor.id`)
+- [Composition of strictly unitary pseudofunctors](composition-of-strictly-unitary-pseudofunctors.md) (`CategoryTheory.StrictlyUnitaryPseudofunctor.comp`)

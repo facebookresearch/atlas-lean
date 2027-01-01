@@ -4,7 +4,7 @@
 
 $$\mu\, b'(e^\ast;h) + (1-\mu)\, b'(e^\ast;l) = c,$$
 
-and is assumed increasing in $\mu$. Assume also $c < b'(0;l)$ (the source's Assumption 2: even when certain that the infection level is low, individuals take some positive unilateral effort); the source's Example 2 shows that the theorems below can fail without it. The government picks $\pi$ in an optimistic (best equilibrium) or pessimistic (worst equilibrium) Stackelberg sense.
+and is assumed strictly increasing in $\mu$. Assume also $c < b'(0;l)$ (the source's Assumption 2: even when certain that the infection level is low, individuals take some positive unilateral effort); the source's Example 2 shows that the theorems below can fail without it. The government picks $\pi$ in an optimistic (best equilibrium) or pessimistic (worst equilibrium) Stackelberg sense.
 
 **Theorem (structure of equilibrium objectives).** Let $\alpha(G)$ be the independence number of $G$.
 1. The largest expected aggregate effort over Nash equilibria equals $\alpha(G)\,\mathbb{E}[e^\ast]$, attained by the specialised equilibrium in which a maximum independent set exerts $e^\ast$ and everyone else free-rides.
@@ -19,13 +19,7 @@ Here $b = \mu\,b(\cdot;h) + (1-\mu)\,b(\cdot;l)$ and $\Delta b$ are the function
 
 ## Remarks
 
-In arXiv:2207.11578v1, Pathak and Kulkarni state part 3 without that condition: the worst equilibrium value of the safety objective equals $\mathbb{E}_{\iota,\iota_S}[b(e^\ast_{\iota_S};\iota)]$, and distributed equilibria, when there are any, reach that value of the objective (Theorem 1, part 3); their Theorem 2, part 3, on the pessimistic safety objective, rests on it. Their proof of part 3 cites their Lemma 2, by which every equilibrium has aggregate benefit at least $n\,b(e^\ast)$, with equality at a distributed equilibrium as soon as one exists (Appendix A.1 and A.2). Without a distributed equilibrium the value can fail; see the Expansion.
-
-## Expansion
-
-By the Bramoullé–Kranton correspondence, specialised equilibria of a public-goods game with concave benefit are exactly the maximal independent sets, each active player exerting $e^\ast$; this collapses every equilibrium objective to a graph constant times a function of the posterior, either $e^\ast(\mu)$ or $b(e^\ast(\mu))$. The government's problem then becomes standard Bayesian persuasion: it chooses a distribution of posteriors with mean $\mu_0$, so the value is the concave envelope of the objective in $\mu$. Differentiating the first-order condition twice gives ${e^\ast}''$ proportional to $b'''\,{e^\ast}' + 2(b''(\cdot;h) - b''(\cdot;l))$, and its sign is that of $-\mathcal{R}$: $e^\ast$ is strictly concave when $\mathcal{R} > 0$ (keep beliefs at the prior, i.e. say nothing) and strictly convex when $\mathcal{R} < 0$ (spread beliefs to the extremes, i.e. reveal everything). Because the network enters only through $\alpha(G)$ or $m(G)$, the optimal signal is independent of the graph, which is what makes the framework scale to heterogeneous networks.
-
-Derived here, not stated in the source: every equilibrium has $\mathcal{E}_k \ge e^\ast$ for every $k$, so the worst value of the safety objective is $\mathbb{E}[b(e^\ast_{\iota_S};\iota)]$ exactly when some nonnegative profile has every closed-neighbourhood effort equal to $e^\ast$, as such a profile is an equilibrium; a distributed equilibrium is one. On the bull graph, a triangle $\{a, b, c\}$ with a pendant vertex $d$ at $a$ and $e$ at $b$, the equations $\mathcal{E}_k(x) = e^\ast$ for $k = c, a, b$ force $x_d = x_e = 0$, those for $k = d, e$ then force $x_a = x_b = e^\ast$, and that for $k = c$ gives $x_c = -e^\ast < 0$; so no such profile exists. The equilibria of the bull graph are the specialised ones on $\{a, e\}$, $\{b, d\}$ and $\{c, d, e\}$, whose closed-neighbourhood efforts exceed $e^\ast$ at one, one and two vertices, where they equal $2e^\ast$; so the worst equilibrium value of the safety objective is $\mathbb{E}\big[\tfrac45\, b(e^\ast_{\iota_S};\iota) + \tfrac15\, b(2e^\ast_{\iota_S};\iota)\big]$, larger than $\mathbb{E}[b(e^\ast_{\iota_S};\iota)]$.
+In arXiv:2207.11578v1, Pathak and Kulkarni state part 3 without that condition: the worst equilibrium value of the safety objective equals $\mathbb{E}_{\iota,\iota_S}[b(e^\ast_{\iota_S};\iota)]$, and distributed equilibria, when there are any, reach that value of the objective (Theorem 1, part 3); their Theorem 2, part 3, on the pessimistic safety objective, rests on it. Their proof of part 3 cites their Lemma 2, by which every equilibrium has aggregate benefit at least $n\,b(e^\ast)$, with equality at a distributed equilibrium as soon as one exists (Appendix A.1 and A.2).
 
 ## Sources
 

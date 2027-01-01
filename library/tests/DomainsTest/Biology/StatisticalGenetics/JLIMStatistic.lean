@@ -13,8 +13,8 @@ import Domains.Biology.StatisticalGenetics.JLIMStatistic
 # Tests for the JLIM statistic
 
 Two SNPs, the identity LD matrix for both traits and the resolution $\theta = 1/2$. The tests
-check that the LD neighbourhood of each SNP is the SNP itself; that the JLIM statistic at
-$m^* = 0$ equals $L_1(0)/2 \cdot (w_0^2 - w_1^2)$; and that for $W = (1, 0)$, where
+check that the LD neighbourhood of each SNP is the SNP itself; that the JLIM statistic at a most
+associated SNP $m^* = 0$ equals $L_1(0)/2 \cdot (w_0^2 - w_1^2)$; and that for $W = (1, 0)$, where
 $w_0^2 - w_1^2 = 1$, it equals $1/(4\pi)$ at $Z = (2, 0)$ and $e^{-1/2}/(4\pi)$ at $Z = (2, 1)$.
 -/
 
@@ -55,7 +55,7 @@ private theorem sup'_compl_one (i j : Fin 2) (hij : i ≠ j) (f : Fin 2 → ℝ)
     rw [Finset.mem_compl, ldNeighbourhood_one, Finset.mem_singleton]
     exact Ne.symm hij
 
--- The closed form for two SNPs with the identity LD matrix, at `m* = 0`.
+-- The closed form for two SNPs with the identity LD matrix, at a most associated SNP `m* = 0`.
 private theorem jlimStatistic_one (Z W : EuclideanSpace ℝ (Fin 2)) :
     jlimStatistic 1 1 (1 / 2) Z W 0 (fun i _ => compl_nonempty i) =
       profileLik 1 Z 0 / 2 * (W 0 ^ 2 - W 1 ^ 2) := by
@@ -63,7 +63,8 @@ private theorem jlimStatistic_one (Z W : EuclideanSpace ℝ (Fin 2)) :
     rw [ldNeighbourhood_one]
     exact Finset.mem_singleton_self 0
   rw [jlimStatistic_eq Matrix.PosDef.one Matrix.PosDef.one (fun i => Matrix.one_apply_eq i)
-    (fun i => Matrix.one_apply_eq i), Finset.sum_eq_single_of_mem ⟨0, h0⟩ (Finset.mem_attach _ _)]
+    (fun i => Matrix.one_apply_eq i) (1 / 2) Z W 0,
+    Finset.sum_eq_single_of_mem ⟨0, h0⟩ (Finset.mem_attach _ _)]
   · have h := sup'_compl_one 0 1 (by decide) fun j => W j ^ 2
     simp only [h, sub_self, zero_div, Real.exp_zero, one_mul]
   · rintro ⟨k, hk⟩ _ hne

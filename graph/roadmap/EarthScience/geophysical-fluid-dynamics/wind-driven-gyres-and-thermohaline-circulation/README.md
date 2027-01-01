@@ -11,6 +11,9 @@ Stommel and Munk theories of western boundary intensification in wind-driven oce
 - [Rooth three-box interhemispheric thermohaline model](rooth-three-box-interhemispheric-model.md)
 - [Pole-to-pole steady states and saddle-node collapse in Rooth's three-box model](rooth-three-box-steady-states-and-saddle-node-collapse.md)
 - [Rooth three-box salinity equations in both overturning regimes](rooth-three-box-salinity-equations.md)
+- [Luyten–Pedlosky–Stommel ventilated thermocline model](luyten-pedlosky-stommel-ventilated-thermocline.md)
+- [Rhines–Young potential vorticity homogenization theorem](rhines-young-pv-homogenization.md)
+- [Stommel–Arons abyssal circulation model](stommel-arons-abyssal-circulation.md)
 
 ## Pycnocline depth and Atlantic overturning
 

@@ -34,3 +34,4 @@ Retain the exact coordinate test and the chart-selected measures when formalizin
 - OpenAI Math, [boundary measure and distinct area/constraint predicates](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CKSBondiPenrose.lean#L1892-L1930).
 - OpenAI Math, [extended cut infimum and continuous integrable constraints](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CKSBondiPenrose.lean#L2915-L2955).
 - OpenAI Math, [real-valued cut and enclosing-area infimum](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CKSBondiPenrose.lean#L3070-L3083).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

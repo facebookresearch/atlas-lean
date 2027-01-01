@@ -7,16 +7,15 @@ A point summand merely translates the other summand; it does not give a proper d
 ## Depends on
 
 - [Lattice polytopes](../../../../Combinatorics/polytopes-simplicial-complexes/ehrhart-polynomials-with-roots-on-the-canonical/lattice-polytope.md)
-- [The convex hull of a Minkowski sum is the sum of the convex hulls](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-hulls-of-finite-sets/convex-hull-of-minkowski-sum.md)
-- [Convex polytope](../../../../Geometry/discrete-geometry/part-01/platonic-solids-and-regular-polytopes/convex-polytope.md)
 
 ## Proof depends on
 
 None; this is a definition.
 
-## Expansion
+## Related results
 
-Define proper integral decomposition using two nonpoint lattice summands, as in Gao–Lauder, §2.1, p. 5.
+- [The convex hull of a Minkowski sum is the sum of the convex hulls](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-hulls-of-finite-sets/convex-hull-of-minkowski-sum.md)
+- [Convex polytope](../../../../Geometry/discrete-geometry/part-01/platonic-solids-and-regular-polytopes/convex-polytope.md)
 
 ## Sources
 

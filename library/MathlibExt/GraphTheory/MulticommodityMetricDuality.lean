@@ -113,12 +113,10 @@ theorem isSemimetric_iff_pseudoMetric (D : Sym2 V → ℝ≥0) : IsSemimetric D 
 omit [DecidableEq V] [Fintype I] [DecidableEq I] in
 private theorem edgeCost_all (w : Sym2 V → ℝ≥0) :
     edgeCost N w = ∑ e, capacityAt N e * w e := by
-  let F := fun e ↦ capacityAt N e * w e
-  calc
-    _ = ∑ e : G.edgeSet, F e.val := sum_congr rfl fun e _ ↦ by simp [F, capacityAt, e.prop]
-    _ = ∑ e ∈ G.edgeFinset, F e := (sum_subtype G.edgeFinset (fun e ↦ G.mem_edgeFinset) F).symm
-    _ = _ := sum_subset (subset_univ _)
-      (fun e _ he ↦ by simp [F, capacityAt, G.mem_edgeFinset.not.mp he])
+  unfold edgeCost
+  refine Fintype.sum_of_injective Subtype.val Subtype.val_injective _ _ ?_ ?_
+  · intro e he; simp [capacityAt, show e ∉ G.edgeSet from fun h ↦ he ⟨⟨e, h⟩, rfl⟩]
+  · intro e; simp [capacityAt, e.prop]
 
 omit [Fintype I] [DecidableEq I] [DecidableRel G.Adj] in
 private theorem weight_sum (p : Routes N) (w : Sym2 V → ℝ≥0) :
@@ -163,24 +161,17 @@ private theorem lower_routes (lam : ℝ≥0) : Routable N lam ↔ ∃ f : Routes
       simp [load, off, capacityAt, h]
   · rintro ⟨f, nf, sends, ok⟩
     let k := fun i ↦ (lam : ℝ) * N.demand i / vol N f i
-    have den (i : I) : 0 ≤ vol N f i := (mul_nonneg lam.prop (N.demand i).prop).trans (sends i)
-    have nk (i) : 0 ≤ k i := div_nonneg (mul_nonneg lam.prop (N.demand i).prop) (den i)
-    have small (i) : k i ≤ 1 := by
-      by_cases zero : vol N f i = 0
-      · simp [k, zero]
-      · exact (div_le_one (lt_of_le_of_ne (den i) (Ne.symm zero))).mpr (sends i)
+    have req (i) := mul_nonneg lam.prop (N.demand i).prop
+    have den (i) := (req i).trans (sends i)
+    have nk (i) : 0 ≤ k i := div_nonneg (req i) (den i)
+    have small (i) : k i ≤ 1 := div_le_one_of_le₀ (sends i) (den i)
     refine ⟨fun p ↦ k p.1 * f p, fun p ↦ mul_nonneg (nk _) (nf p), ?_, ?_⟩
     · intro i
       calc
         _ = k i * vol N f i := by
           rw [vol, mul_sum]; apply sum_congr rfl; intro p _
           by_cases h : p.1 = i <;> simp [h]
-        _ = _ := by by_cases h : vol N f i = 0
-                    · have both := sends i
-                      rw [h] at both
-                      simpa [k, h] using
-                        (both.antisymm (mul_nonneg lam.prop (N.demand i).prop)).symm
-                    · exact div_mul_cancel₀ _ h
+        _ = _ := div_mul_cancel_of_imp fun h ↦ ((sends i).trans_eq h).antisymm (req i)
     · intro e
       apply le_trans _ (show load N f e.val ≤ (N.capacity e : ℝ) by
         simpa [capacityAt, e.prop] using ok e.val)
@@ -198,9 +189,7 @@ private theorem edge_row (f : Routes N → ℝ) (e : Sym2 V) :
   simp [constraints, mulVec, dotProduct, load, ite_mul]
 private theorem demand_row (f : Routes N → ℝ) (i : I) :
     ((constraints N) *ᵥ f) (.inr i) = -vol N f i := by
-  simp only [constraints, mulVec, dotProduct, of_apply, ite_mul, neg_one_mul, zero_mul, vol,
-    ← sum_neg_distrib]
-  apply sum_congr rfl; intro p _; split <;> simp_all
+  simp [constraints, mulVec, dotProduct, vol, ite_mul, ← sum_neg_distrib, neg_ite]
 
 omit [DecidableRel G.Adj] in
 private theorem path_col (w : Sym2 V → ℝ≥0) (z : I → ℝ≥0) (p : Routes N) :
@@ -219,13 +208,7 @@ private theorem dual_routes (lam : ℝ≥0) : Routable N lam ↔
     (fun i ↦ -((lam : ℝ) * N.demand i))
   have primal : Routable N lam ↔ ∃ f : Routes N → ℝ, (∀ p, 0 ≤ f p) ∧
       ∀ r, ((constraints N) *ᵥ f) r ≤ b r := by
-    rw [lower_routes]; apply exists_congr; intro f; constructor
-    · rintro ⟨nf, dem, cap⟩; refine ⟨nf, ?_⟩; rintro (e|i)
-      · rw [edge_row]; exact cap _
-      · rw [demand_row]; exact neg_le_neg (dem i)
-    · rintro ⟨nf, feas⟩
-      exact ⟨nf, fun i ↦ neg_le_neg_iff.mp ((demand_row N f i) ▸ feas (.inr i)),
-        fun e ↦ (edge_row N f e) ▸ feas (.inl e)⟩
+    simp [lower_routes, Sum.forall, edge_row, demand_row, b, and_comm]
   have objective (w : Sym2 V → ℝ≥0) (z : I → ℝ≥0) :
       b ⬝ᵥ Sum.elim (fun e ↦ (w e : ℝ)) (fun i ↦ (z i : ℝ)) =
         (edgeCost N w : ℝ) - (lam : ℝ) * ↑(∑ i, N.demand i * z i) := by
@@ -303,8 +286,7 @@ theorem japanese_theorem : Routable N 1 ↔ ∀ w : Sym2 V → ℝ≥0,
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 private theorem dist_symm {u v : V} (w : Sym2 V → ℝ≥0) :
-    G.weightedDist w u v = G.weightedDist w v u := by
-  apply le_antisymm <;> apply le_iInf <;> intro p <;> simpa using weightedDist_le_walk w p.reverse
+    G.weightedDist w u v = G.weightedDist w v u := G.weightedDist_comm w u v
 
 private noncomputable def truncated (w : Sym2 V → ℝ≥0) (B : ℝ≥0) : Sym2 V → ℝ≥0 :=
   Sym2.lift ⟨fun u v ↦ (min (G.weightedDist w u v) (B : ℝ≥0∞)).toNNReal,
@@ -315,18 +297,20 @@ private theorem trunc_val (w : Sym2 V → ℝ≥0) (B : ℝ≥0) (u v : V) :
     (truncated (G := G) w B s(u, v) : ℝ≥0∞) = min (G.weightedDist w u v) B :=
   ENNReal.coe_toNNReal (ne_top_of_le_ne_top ENNReal.coe_ne_top (min_le_right ..))
 
+/-- In a canonically ordered additive monoid with a linear order, if $x ≤ y + z$, then
+clipping all three terms at any common bound $B$ preserves this inequality. -/
+private theorem clip_triangle {α : Type*} [add : AddMonoid α] [ord : LinearOrder α]
+    [canon : CanonicallyOrderedAdd α]
+    {x y z : α} (B : α) (h : x ≤ y + z) : min x B ≤ min y B + min z B :=
+  (min_le_min_right B h).trans ((min_add_distrib' ..).le.trans (min_le_left ..))
+
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 private theorem trunc_metric (w : Sym2 V → ℝ≥0) (B : ℝ≥0) :
     IsSemimetric (truncated (G := G) w B) := by
   constructor
-  · intro v; apply ENNReal.coe_eq_zero.mp; rw [trunc_val]; apply le_antisymm _ bot_le
-    exact (min_le_left ..).trans ((weightedDist_le_walk w (.nil : G.Walk v v)).trans_eq (by simp))
+  · intro v; apply ENNReal.coe_eq_zero.mp; simp [trunc_val]
   · intro u v z; apply ENNReal.coe_le_coe.mp; rw [ENNReal.coe_add, trunc_val, trunc_val, trunc_val]
-    by_cases a : G.weightedDist w u v ≤ B
-    · rw [min_eq_left a]; by_cases b : G.weightedDist w v z ≤ B
-      · rw [min_eq_left b]; exact (min_le_left ..).trans (G.weightedDist_triangle w u v z)
-      · rw [min_eq_right (le_of_not_ge b)]; exact (min_le_right ..).trans le_add_self
-    · rw [min_eq_right (le_of_not_ge a)]; exact (min_le_right ..).trans le_self_add
+    exact clip_triangle _ (G.weightedDist_triangle w u v z)
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 private theorem metric_walk {w : Sym2 V → ℝ≥0} (metric : IsSemimetric w) {s t : V}
@@ -513,6 +497,108 @@ theorem cut_cone_minimum (pos : ∃ i, N.source i ≠ N.target i ∧ 0 < N.deman
         exact mul_le_mul_right (bound T) _
 
 
+/-! ## Multicommodity flows and sparsest cuts
+
+`MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.IsFeasibleFlow` checks conservation of a
+single flow on directed arcs. Here `Routable` enforces conservation through simple paths and
+shares each undirected edge's capacity across commodities and orientations.
+-/
+
+/-- **Maximum concurrent flow.** The supremum of nonnegative throughputs achievable by sending
+that multiple of each demand along simple paths within the shared edge capacities. If the
+throughputs are unbounded, the nonnegative real supremum defaults to zero.
+
+Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
+(Exercise 8.6, §15.1 and §15.4)][williamson2011design] (not read; unverified). -/
+noncomputable def maximumConcurrentFlow : ℝ≥0 := sSup {lam | Routable N lam}
+
+/-- **Separated demand.** Sum the demands of commodities with exactly one terminal in `S`.
+
+Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
+(Exercise 8.6, §15.1 and §15.4)][williamson2011design] (not read; unverified). -/
+def separatedDemand (S : Finset V) : ℝ≥0 := demandCost N (cutDistance S)
+
+/-- **Sparsest cut ratio.** The minimum crossing capacity per unit of separated demand over
+cuts separating positive demand, or zero if there are no such cuts.
+
+Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
+(Exercise 8.6, §15.1 and §15.4)][williamson2011design] (not read; unverified). -/
+noncomputable def sparsestCutRatio : ℝ≥0 := sInf {r | ∃ S, 0 < separatedDemand N S ∧
+  r = edgeCost N (cutDistance S) / separatedDemand N S}
+
+/-- **Flow–cut gap.** Divide the sparsest cut ratio by the maximum concurrent flow, restricting
+this definition to instances with positive throughput.
+
+Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
+(Exercise 8.6, §15.1 and §15.4)][williamson2011design] (not read; unverified). -/
+noncomputable def flowCutGap (_h : 0 < maximumConcurrentFlow N) : ℝ≥0 :=
+  sparsestCutRatio N / maximumConcurrentFlow N
+
+/-- **Uniform demand.** Each unordered pair of distinct vertices has total demand one.
+
+Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
+(Exercise 8.6, §15.1 and §15.4)][williamson2011design] (not read; unverified). -/
+def IsUniformDemand : Prop := ∀ u v : V, u ≠ v →
+  (∑ i with s(N.source i, N.target i) = s(u, v), N.demand i) = 1
+
+omit [DecidableEq I] [DecidableRel G.Adj] in
+/-- **Uniform cut demand.** With unit demand on every unordered pair of distinct vertices,
+the demand across a cut is the product of the two shore sizes, including for empty shores.
+
+Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
+(Exercise 8.6, §15.1 and §15.4)][williamson2011design] (not read; unverified). -/
+theorem separatedDemand_of_uniform (h : IsUniformDemand N) (S : Finset V) :
+    separatedDemand N S = (S.card : ℝ≥0) * Sᶜ.card := by
+  let ends := fun i ↦ s(N.source i, N.target i)
+  let pairs := (S ×ˢ Sᶜ).image (fun p ↦ s(p.1, p.2))
+  have mem (u v : V) : s(u, v) ∈ pairs ↔ ¬ (u ∈ S ↔ v ∈ S) := by
+    simp only [pairs, Finset.mem_image, Prod.exists, mem_product, Finset.mem_compl, Sym2.eq_iff]
+    grind
+  calc
+    _ = ∑ i with ends i ∈ pairs, N.demand i := by
+      simp [separatedDemand, demandCost, ends, sum_filter, mem, cutDistance, mul_ite]
+    _ = ∑ e ∈ pairs, ∑ i with ends i = e, N.demand i :=
+      (sum_fiberwise_eq_sum_filter _ _ _ _).symm
+    _ = ∑ _ ∈ S ×ˢ Sᶜ, (1 : ℝ≥0) := by
+      unfold pairs
+      rw [sum_image]
+      · refine sum_congr rfl ?_
+        rintro ⟨u, v⟩ huv
+        apply h u v
+        simp only [mem_product, Finset.mem_compl] at huv
+        grind
+      · rintro ⟨u, v⟩ huv ⟨x, y⟩ hxy eq
+        simp only [mem_coe, mem_product, Finset.mem_compl, Sym2.eq_iff] at *
+        grind
+    _ = _ := by simp
+
+/-- **Weak duality for multicommodity flows.** On a finite undirected network with distinct
+terminals for each commodity and positive total demand, the maximum concurrent flow times the
+demand separated by any positive-demand cut is at most its crossing capacity. Positivity of
+the separated demand is needed only to divide by it. Both the sparsest cut ratio and the
+normalized semimetric optimum bound the throughput from above.
+
+Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
+(Exercise 8.6, §15.1 and §15.4)][williamson2011design] (not read; unverified). -/
+theorem flow_cut_weak_duality (hne : ∀ i, N.source i ≠ N.target i) (hd : 0 < ∑ i, N.demand i) :
+    (∀ S, 0 < separatedDemand N S →
+      maximumConcurrentFlow N * separatedDemand N S ≤ edgeCost N (cutDistance S)) ∧
+    maximumConcurrentFlow N ≤ sparsestCutRatio N ∧
+    maximumConcurrentFlow N ≤ sInf (metricValues N) := by
+  obtain ⟨i, _, hi⟩ := Finset.sum_pos_iff.mp hd
+  have pos : ∃ j, N.source j ≠ N.target j ∧ 0 < N.demand j := ⟨i, hne i, hi⟩
+  obtain ⟨best, eq⟩ := concurrent_metric_duality N pos
+  have feasible : Routable N (maximumConcurrentFlow N) := by
+    rw [maximumConcurrentFlow, eq]
+    exact best.1
+  have bound (S : Finset V) : maximumConcurrentFlow N * separatedDemand N S ≤
+      edgeCost N (cutDistance S) := (semimetric_feasible N _).mp feasible _ (cut_metric S)
+  refine ⟨fun S _ ↦ bound S, ?_, eq.le⟩
+  obtain ⟨S, hs, least, _⟩ := cut_cone_minimum N pos
+  unfold sparsestCutRatio separatedDemand
+  rw [least.csInf_eq]
+  exact (le_div_iff₀ hs).mpr (bound S)
+
 /-- **A minimizing semimetric exists even on a disconnected supply graph.** With some positive
 demand between distinct vertices, one normalized vertex semimetric has capacity cost equal
 to the maximum achievable throughput. All its pair distances may be bounded by the sum of
@@ -531,11 +617,7 @@ theorem optimal_bounded_semimetric (pos : ∃ i, N.source i ≠ N.target i ∧ 0
   have clip {D} (hd : IsSemimetric D) (unit : demandCost N D = 1) : F D ∈ domain := by
     refine ⟨⟨⟨fun _ ↦ zero_le, fun e ↦ min_le_right ..⟩, ?_⟩, ?_⟩
     · refine ⟨fun v ↦ by simp [F, hd.1], fun u v z ↦ ?_⟩
-      by_cases l : D s(u, v) ≤ B <;> by_cases r : D s(v, z) ≤ B
-      · exact (min_le_left ..).trans (by simpa [F, min_eq_left l, min_eq_left r] using hd.2 u v z)
-      · exact (min_le_right ..).trans (by simp [F, min_eq_right (le_of_not_ge r)])
-      · exact (min_le_right ..).trans (by simp [F, min_eq_right (le_of_not_ge l)])
-      · exact (min_le_right ..).trans (by simp [F, min_eq_right (le_of_not_ge l)])
+      exact clip_triangle B (hd.2 u v z)
     · change demandCost N (F D) = 1; rw [← unit]; apply sum_congr rfl; intro i _
       by_cases zero : N.demand i = 0
       · simp [zero]
@@ -683,19 +765,11 @@ private theorem spindle_demand (D : Sym2 (Left ⊕ Right) → ℝ≥0) : demandC
 private theorem spindle_cost [DecidableRel K.Adj] (D : Sym2 (Left ⊕ Right) → ℝ≥0) :
     edgeCost oddSpindle D =
     ∑ i : Left, ∑ j : Right, D s(lft i, rgt j) := by
-  let embed := fun z : Left × Right ↦ s(lft z.1, rgt z.2)
-  have mem (z) : embed z ∈ K.edgeSet := by
-    simp [embed, SimpleGraph.mem_edgeSet, completeBipartiteGraph]
-  let e : Left × Right ≃ K.edgeSet := Equiv.ofBijective (fun z ↦ ⟨embed z, mem z⟩) ⟨by
-    rintro ⟨i, j⟩ ⟨i', j'⟩ h
-    have eq : s(lft i, rgt j) = s(lft i', rgt j') := congrArg Subtype.val h
-    simpa [Sym2.eq_iff] using eq, by
-    rintro ⟨z, h⟩; rw [edgeSet_completeBipartiteGraph] at h
-    obtain ⟨v, hv⟩ := h; exact ⟨v, Subtype.ext hv⟩⟩
-  calc
-    _ = ∑ z : Left × Right, D (embed z) :=
-      (Equiv.sum_comp e (fun z ↦ D z.val)).symm ▸ (by simp [edgeCost, oddSpindle])
-    _ = _ := Fintype.sum_prod_type _
+  rw [edgeCost_all, ← Fintype.sum_prod_type']
+  refine (Fintype.sum_of_injective (fun z : Left × Right ↦ s(lft z.1, rgt z.2)) ?_ _ _ ?_ ?_).symm
+  · rintro ⟨i, j⟩ ⟨i', j'⟩ h; simpa [Sym2.eq_iff] using h
+  · intro e he; rw [← edgeSet_completeBipartiteGraph] at he; simp [capacityAt, he]
+  · intro z; simp [capacityAt, oddSpindle, SimpleGraph.mem_edgeSet, completeBipartiteGraph]
 
 private def spindleDistance : Sym2 (Left ⊕ Right) → ℕ := Sym2.lift ⟨fun u v ↦
   if u = v then 0 else if u.isLeft = v.isLeft then 2 else 1, fun u v ↦ by simp only [eq_comm]⟩
@@ -729,15 +803,12 @@ theorem oddSpindle_gap [DecidableRel (completeBipartiteGraph (Fin 2) (Fin 3)).Ad
   · constructor
     · apply (semimetric_feasible oddSpindle _).mpr; intro D hD
       rw [spindle_cost, spindle_demand, Fin.sum_univ_two]; simp only [Fin.sum_univ_three]
-      have tri (u v z) := hD.2 u v z
       have lr (i j) : D s(rgt j, lft i) = D s(lft i, rgt j) := congrArg D Sym2.eq_swap
-      have left (j) := tri (lft 0) (rgt j) (lft 1)
-      have right (i j k) := tri (rgt j) (lft i) (rgt k)
-      simp only [lr] at left right
+      have tri (u v z) := NNReal.coe_le_coe.mpr (hD.2 u v z)
+      have a (j) := tri (lft 0) (rgt j) (lft 1)
+      have b (i j k) := tri (rgt j) (lft i) (rgt k)
+      simp only [lr, NNReal.coe_add] at a b
       apply NNReal.coe_le_coe.mp; push_cast
-      have a (j) := NNReal.coe_le_coe.mpr (left j)
-      have b (i j k) := NNReal.coe_le_coe.mpr (right i j k)
-      push_cast at a b
       linarith only [a 0, a 1, a 2, b 0 0 1, b 0 1 2, b 0 0 2, b 1 0 1, b 1 1 2, b 1 0 2]
     · intro lam feasible; let D := fun e ↦ (spindleDistance e : ℝ≥0)
       have metric : IsSemimetric D := by

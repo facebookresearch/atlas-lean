@@ -8,4 +8,4 @@ counts are supplied separately and cost no payload bits.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The payload layout with externally supplied dimensions is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The payload layout with externally supplied dimensions is defined here.

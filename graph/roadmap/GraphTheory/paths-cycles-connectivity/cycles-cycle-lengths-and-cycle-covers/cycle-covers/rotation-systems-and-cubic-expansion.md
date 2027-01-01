@@ -13,9 +13,10 @@ In particular, a two-element fiber gives two different parallel ring edges, inde
 
 - [Circuits and double covers of finite loopless multigraphs](loopless-multigraph-circuit-cover.md): the underlying multigraph model with distinct edge objects.
 
-## Expansion
+## Related topics
 
-Prove that every finite bridgeless loopless multigraph has a rotation system, and that for every rotation system the cubic expansion is loopless, has every vertex of degree three, and is bridgeless whenever the multigraph is.
+- [A bridgeless loopless multigraph admits a rotation system](rotation-system-of-bridgeless-loopless-multigraph.md)
+- [The cubic expansion of a bridgeless loopless multigraph is bridgeless](bridgelessness-of-a-cubic-expansion.md)
 
 ## Sources
 

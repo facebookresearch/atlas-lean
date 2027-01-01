@@ -17,6 +17,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Data.Finset.PeriodicCount
 
 /-!
 # Reciprocal distances of roots of unity from one
@@ -73,17 +74,6 @@ private theorem signed_reciprocal_chord (q a : ℕ) {s : ℤ} (hs : s = 1 ∨ s 
   unfold reciprocalChord
   rw [one_div]
   rcases hs with rfl | rfl <;> simp [x]
-
-private theorem sum_range_mul_residue (k r : ℕ) (F : ℕ → ℝ) :
-    (∑ a ∈ range (k * r), F (a % r)) = (k : ℝ) * ∑ a ∈ range r, F (a % r) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-      rw [Nat.succ_mul, sum_range_add, ih, Nat.cast_succ, add_mul, one_mul]
-      congr 1
-      refine sum_congr rfl fun a _ ↦ ?_
-      congr 1
-      simp [Nat.add_mod]
 
 private theorem sum_mul_permute {r u : ℕ} (hr : 0 < r) (hru : Nat.gcd r u = 1)
     (F : ℕ → ℝ) : (∑ a ∈ range r, F (a * u % r)) = ∑ a ∈ range r, F a := by
@@ -273,8 +263,8 @@ public theorem sum_inv_norm_one_sub_additive_character {q ℓ : ℕ} (hq : 2 ≤
   refine ⟨?_, ?_⟩
   · rw [sum_filter]
     calc
-      _ = ∑ a ∈ range (d * r), reciprocalChord ((a * u % r : ℕ) / (r : ℝ)) := by
-        rw [mul_comm d r, hrq]
+      _ = ∑ a ∈ range (r * d), reciprocalChord ((a * u % r : ℕ) / (r : ℝ)) := by
+        rw [hrq]
         refine sum_congr rfl fun a _ ↦ ?_
         have hdiv : q ∣ a * ℓ ↔ r ∣ a * u := by
           rw [← hrq, ← huℓ, ← mul_assoc]
@@ -288,11 +278,9 @@ public theorem sum_inv_norm_one_sub_additive_character {q ℓ : ℕ} (hq : 2 ≤
             field_simp
           rw [hratio, reciprocalChord_nat_mod hr]
       _ = (d : ℝ) * ∑ a ∈ range r, reciprocalChord ((a * u % r : ℕ) / (r : ℝ)) := by
-        let F (a : ℕ) := reciprocalChord ((a * u % r : ℕ) / (r : ℝ))
-        have hh (a : ℕ) : F (a % r) = F a := by
-          unfold F
-          rw [(Nat.mod_modEq a r).mul_right u]
-        simpa only [hh] using sum_range_mul_residue d r F
+        rw [ModularCurve.CupPairing.OrbitSum.sum_range_mul_of_periodic _ r ?_ d, nsmul_eq_mul]
+        intro a
+        rw [Nat.add_mul, Nat.add_mul_mod_self_left]
       _ = (d : ℝ) * ∑ a ∈ range r, reciprocalChord ((a : ℝ) / r) := by
         exact congrArg ((d : ℝ) * ·) (sum_mul_permute hr hcop fun a ↦ reciprocalChord ((a : ℝ) / r))
       _ ≤ (d : ℝ) * ((r : ℝ) / 2 * Real.log (Real.exp 1 * r / 2)) := by

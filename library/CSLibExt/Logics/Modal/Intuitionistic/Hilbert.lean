@@ -57,9 +57,7 @@ The substitution instance $\varphi[\sigma]$ of a formula $\varphi$ replaces ever
 every letter $p$ in $\varphi$ by $\sigma(p)$, and keeps $\bot$ and the connectives $\wedge$,
 $\vee$, $\to$, $\Box$ and $\Diamond$.
 
-Source: as defined on the repository page [Hilbert derivability in CK and its axiom
-extensions](https://github.com/facebookresearch/atlas-lean/blob/442a2bb648658b79ba7127ef204998f0ed80745d/graph/roadmap/Logic/modal-logic/intuitionistic-modal-logic/ck-derivability.md),
-which credits [J. de Groot, I. Shillito and R. Clouston, *Semantical Analysis of Intuitionistic
+Source: [J. de Groot, I. Shillito and R. Clouston, *Semantical Analysis of Intuitionistic
 Modal Logics between CK and IK* (§I ($K_\Box$, $K_\Diamond$), Definition III.1 (the contextual
 rules, including theorem-only necessitation), and §III (finitarity and the deduction theorem);
 arXiv:2408.00262v3, PDF pp. 1, 3–4)][deGroot2025semanticalv3] (not read; unverified). -/
@@ -79,9 +77,7 @@ $\wedge$, $\vee$ and $\to$. The instance $A[\sigma]$ is the modal formula obtain
 replacing every occurrence of every letter $p$ by $\sigma(p)$; $\bot$, $\wedge$, $\vee$ and $\to$
 are kept.
 
-Source: as defined on the repository page [Hilbert derivability in CK and its axiom
-extensions](https://github.com/facebookresearch/atlas-lean/blob/442a2bb648658b79ba7127ef204998f0ed80745d/graph/roadmap/Logic/modal-logic/intuitionistic-modal-logic/ck-derivability.md),
-which credits [J. de Groot, I. Shillito and R. Clouston, *Semantical Analysis of Intuitionistic
+Source: [J. de Groot, I. Shillito and R. Clouston, *Semantical Analysis of Intuitionistic
 Modal Logics between CK and IK* (§I ($K_\Box$, $K_\Diamond$), Definition III.1 (the contextual
 rules, including theorem-only necessitation), and §III (finitarity and the deduction theorem);
 arXiv:2408.00262v3, PDF pp. 1, 3–4)][deGroot2025semanticalv3] (not read; unverified). -/
@@ -220,9 +216,7 @@ $\to$ that natural deduction derives from no hypotheses. The relation $\vdash_{\
 $\vdash_\varnothing$, and the theorems of $\mathrm{CK} \oplus E$ are the formulas derivable from
 the empty set.
 
-Source: as defined on the repository page [Hilbert derivability in CK and its axiom
-extensions](https://github.com/facebookresearch/atlas-lean/blob/442a2bb648658b79ba7127ef204998f0ed80745d/graph/roadmap/Logic/modal-logic/intuitionistic-modal-logic/ck-derivability.md),
-which credits [J. de Groot, I. Shillito and R. Clouston, *Semantical Analysis of Intuitionistic
+Source: [J. de Groot, I. Shillito and R. Clouston, *Semantical Analysis of Intuitionistic
 Modal Logics between CK and IK* (§I ($K_\Box$, $K_\Diamond$), Definition III.1 (the contextual
 rules, including theorem-only necessitation), and §III (finitarity and the deduction theorem);
 arXiv:2408.00262v3, PDF pp. 1, 3–4)][deGroot2025semanticalv3] (not read; unverified). -/

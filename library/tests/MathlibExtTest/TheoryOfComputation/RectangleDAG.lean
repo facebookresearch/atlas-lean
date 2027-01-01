@@ -66,7 +66,7 @@ private abbrev Conditions (d : RectangleDAGData Bool Bool Bool (Fin 5)) : Prop :
 
 private theorem model (d : RectangleDAGData Bool Bool Bool (Fin 5)) :
     Represents d ↔ Conditions d :=
-  (rectangleDAG_model Bool Bool Bool (Fin 5) search (fun x _ => ⟨x, rfl⟩)).1 d
+  (rectangleDAG_model Bool Bool Bool (Fin 5) search).1 d
 
 example : Represents sample := by
   apply (model sample).mpr
@@ -97,8 +97,7 @@ once even when it has several parents. -/
 public theorem five_vertices_size
     (D : RectangleDAG (Fin 5) Bool Bool Bool (fun x _ o => o = x)) :
     D.size = 5 := by
-  simpa using (rectangleDAG_model Bool Bool Bool (Fin 5) search
-    (fun x _ => ⟨x, rfl⟩)).2 D
+  simpa using (rectangleDAG_model Bool Bool Bool (Fin 5) search).2 D
 
 private abbrev cyclic : RectangleDAGData Bool Bool Bool (Fin 5) :=
   { sample with

@@ -1102,10 +1102,6 @@ private theorem vacSurv_zero (hν : VacAdmissible M.vacLaw) : M.vacSurv 0 = 1 :=
 
 private theorem vacSurv_nonneg (a : ℝ) : 0 ≤ M.vacSurv a := measureReal_nonneg
 
-private theorem vacSurv_le_one (hν : VacAdmissible M.vacLaw) (a : ℝ) : M.vacSurv a ≤ 1 := by
-  have := hν.isProbabilityMeasure
-  exact measureReal_le_one
-
 private theorem measurable_vacSurv (hν : VacAdmissible M.vacLaw) : Measurable M.vacSurv := by
   have := hν.isProbabilityMeasure
   exact Antitone.measurable fun x y hxy => measureReal_mono (Ioi_subset_Ioi hxy)

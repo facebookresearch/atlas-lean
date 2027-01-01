@@ -209,7 +209,7 @@ private theorem identity_system_image_not_le :
 -- Client: the page-facing null-controllability test rejects this real system at step one.
 example : ¬ (∀ x : Fin 1 → ℝ, ∃ u, tvTraj (fun _ => I₁) (fun _ => B₀) u x 1 = 0) := by
   obtain ⟨_, _, _, _, _, _, _, _, h⟩ :=
-    discrete_reachability_and_null_controllability I₁ B₀ (by decide)
+    discrete_reachability_and_null_controllability I₁ B₀
   apply (not_congr (h 1)).mpr
   simpa only [pow_one] using identity_system_image_not_le
 

@@ -84,89 +84,66 @@ theorem sw_vertU_support_eq (x y0 : ℤ) (m : ℕ) :
   rw [Walk.support_append, Walk.support_copy, Walk.support_cons, Walk.support_nil]
   rfl
 
+/-- A list of sites that starts at `f a` and gains `f (a + m + 1)` at step `m` consists, after `n`
+steps, of the sites `f (a + k)` for `k = 0, …, n`. -/
+private theorem line_support_eq_map (f : ℤ → Site 2) (a : ℤ) (S : ℕ → List (Site 2))
+    (h0 : S 0 = [f a]) (hS : ∀ m : ℕ, S (m + 1) = S m ++ [f (a + m + 1)]) (n : ℕ) :
+    S n = (List.range (n + 1)).map fun k : ℕ ↦ f (a + k) := by
+  induction n with
+  | zero => simp [h0]
+  | succ m ih => rw [hS, ih, List.range_succ (n := m + 1)]; simp [add_assoc]
+
+private theorem line_mem_support (f : ℤ → Site 2) (a : ℤ) (S : ℕ → List (Site 2))
+    (h0 : S 0 = [f a]) (hS : ∀ m : ℕ, S (m + 1) = S m ++ [f (a + m + 1)]) (n : ℕ) (z : Site 2) :
+    z ∈ S n ↔ ∃ t : ℤ, 0 ≤ t ∧ t ≤ n ∧ z = f (a + t) := by
+  rw [line_support_eq_map f a S h0 hS, List.mem_map]
+  constructor
+  · rintro ⟨k, hk, rfl⟩
+    exact ⟨k, by positivity, by have := List.mem_range.1 hk; omega, rfl⟩
+  · rintro ⟨t, ht0, htn, rfl⟩
+    lift t to ℕ using ht0
+    exact ⟨t, List.mem_range.2 (by omega), rfl⟩
+
+private theorem line_support_nodup (f : ℤ → Site 2) (hf : Function.Injective f) (a : ℤ)
+    (S : ℕ → List (Site 2)) (h0 : S 0 = [f a])
+    (hS : ∀ m : ℕ, S (m + 1) = S m ++ [f (a + m + 1)]) (n : ℕ) : (S n).Nodup := by
+  rw [line_support_eq_map f a S h0 hS]
+  exact List.nodup_range.map fun _ _ h ↦ by simpa using hf h
+
+/-- The sites `f (a + t)` with `0 ≤ t ≤ b - a` are the sites `f t` with `t` between `a` and `b`. -/
+private theorem exists_offset_iff_exists_mem_uIcc (f : ℤ → Site 2) {a b : ℤ} (h : a ≤ b)
+    (z : Site 2) : (∃ t : ℤ, 0 ≤ t ∧ t ≤ ((b - a).toNat : ℤ) ∧ z = f (a + t))
+      ↔ ∃ t : ℤ, t ∈ Set.uIcc a b ∧ z = f t := by
+  rw [Int.toNat_of_nonneg (sub_nonneg.2 h), Set.uIcc_of_le h]
+  constructor
+  · rintro ⟨t, ht0, htn, rfl⟩
+    exact ⟨a + t, ⟨by omega, by omega⟩, rfl⟩
+  · rintro ⟨t, ⟨hta, htb⟩, rfl⟩
+    exact ⟨t - a, by omega, by omega, by rw [add_sub_cancel]⟩
+
 /-- The support of `sw_horizR y x0 n` is the set of sites `(x0 + t, y)` with `0 ≤ t ≤ n`. -/
 theorem sw_horizR_mem_support (y x0 : ℤ) (n : ℕ) (z : Site 2) :
     z ∈ (sw_horizR y x0 n).support
       ↔ ∃ t : ℤ, 0 ≤ t ∧ t ≤ (n : ℤ) ∧ z = ![x0 + t, y] := by
-  induction n with
-  | zero =>
-    simp only [sw_horizR, Walk.support_copy, Walk.support_nil, List.mem_singleton]
-    constructor
-    · intro h; exact ⟨0, le_refl _, by norm_num, by rw [h]; norm_num⟩
-    · rintro ⟨t, ht0, htn, rfl⟩
-      have : t = 0 := le_antisymm (by exact_mod_cast htn) ht0
-      simp [this]
-  | succ m ih =>
-    rw [sw_horizR_support_eq, List.mem_append, List.mem_singleton, ih]
-    push_cast
-    constructor
-    · rintro (⟨t, ht0, htm, rfl⟩ | rfl)
-      · exact ⟨t, ht0, by linarith, rfl⟩
-      · exact ⟨(m : ℤ) + 1, by positivity, le_refl _, by norm_num [add_assoc]⟩
-    · rintro ⟨t, ht0, htm, rfl⟩
-      rcases eq_or_lt_of_le htm with h | h
-      · right; rw [h]; ring_nf
-      · left; exact ⟨t, ht0, by linarith, rfl⟩
+  exact line_mem_support (![·, y]) x0 (fun m ↦ (sw_horizR y x0 m).support) (by simp [sw_horizR])
+    (sw_horizR_support_eq y x0) n z
 
 /-- The support of `sw_vertU x y0 n` is the set of sites `(x, y0 + t)` with `0 ≤ t ≤ n`. -/
 theorem sw_vertU_mem_support (x y0 : ℤ) (n : ℕ) (z : Site 2) :
     z ∈ (sw_vertU x y0 n).support
       ↔ ∃ t : ℤ, 0 ≤ t ∧ t ≤ (n : ℤ) ∧ z = ![x, y0 + t] := by
-  induction n with
-  | zero =>
-    simp only [sw_vertU, Walk.support_copy, Walk.support_nil, List.mem_singleton]
-    constructor
-    · intro h; exact ⟨0, le_refl _, by norm_num, by rw [h]; norm_num⟩
-    · rintro ⟨t, ht0, htn, rfl⟩
-      have : t = 0 := le_antisymm (by exact_mod_cast htn) ht0
-      simp [this]
-  | succ m ih =>
-    rw [sw_vertU_support_eq, List.mem_append, List.mem_singleton, ih]
-    push_cast
-    constructor
-    · rintro (⟨t, ht0, htm, rfl⟩ | rfl)
-      · exact ⟨t, ht0, by linarith, rfl⟩
-      · exact ⟨(m : ℤ) + 1, by positivity, le_refl _, by norm_num [add_assoc]⟩
-    · rintro ⟨t, ht0, htm, rfl⟩
-      rcases eq_or_lt_of_le htm with h | h
-      · right; rw [h]; ring_nf
-      · left; exact ⟨t, ht0, by linarith, rfl⟩
+  exact line_mem_support (![x, ·]) y0 (fun m ↦ (sw_vertU x y0 m).support) (by simp [sw_vertU])
+    (sw_vertU_support_eq x y0) n z
 
 theorem sw_horizR_support_nodup (y x0 : ℤ) (n : ℕ) :
     (sw_horizR y x0 n).support.Nodup := by
-  induction n with
-  | zero => simp [sw_horizR]
-  | succ m ih =>
-    rw [sw_horizR_support_eq, List.nodup_append]
-    refine ⟨ih, List.nodup_singleton _, ?_⟩
-    intro a ha b hb
-    rw [List.mem_singleton] at hb
-    subst hb
-    rw [sw_horizR_mem_support] at ha
-    obtain ⟨t, ht0, htm, heq⟩ := ha
-    intro hcontra
-    rw [heq] at hcontra
-    have hx : x0 + t = x0 + (m : ℤ) + 1 := by
-      have := congrFun hcontra 0; simpa using this
-    linarith
+  exact line_support_nodup (![·, y]) (fun _ _ h ↦ congrFun h 0) x0
+    (fun m ↦ (sw_horizR y x0 m).support) (by simp [sw_horizR]) (sw_horizR_support_eq y x0) n
 
 theorem sw_vertU_support_nodup (x y0 : ℤ) (n : ℕ) :
     (sw_vertU x y0 n).support.Nodup := by
-  induction n with
-  | zero => simp [sw_vertU]
-  | succ m ih =>
-    rw [sw_vertU_support_eq, List.nodup_append]
-    refine ⟨ih, List.nodup_singleton _, ?_⟩
-    intro a ha b hb
-    rw [List.mem_singleton] at hb
-    subst hb
-    rw [sw_vertU_mem_support] at ha
-    obtain ⟨t, ht0, htm, heq⟩ := ha
-    intro hcontra
-    rw [heq] at hcontra
-    have hy : y0 + t = y0 + (m : ℤ) + 1 := by
-      have := congrFun hcontra 1; simpa using this
-    linarith
+  exact line_support_nodup (![x, ·]) (fun _ _ h ↦ congrFun h 1) y0
+    (fun m ↦ (sw_vertU x y0 m).support) (by simp [sw_vertU]) (sw_vertU_support_eq x y0) n
 
 /-- The straight horizontal walk along row `y` from `(x0, y)` to `(x1, y)`, going right if
 `x0 ≤ x1` and left otherwise. -/
@@ -197,24 +174,11 @@ theorem sw_horizSeg_mem_support (y x0 x1 : ℤ) (z : Site 2) :
       ↔ ∃ t : ℤ, t ∈ Set.uIcc x0 x1 ∧ z = ![t, y] := by
   unfold sw_horizSeg
   by_cases h : x0 ≤ x1
-  · rw [dite_eq_left h, Walk.support_copy, sw_horizR_mem_support, Set.uIcc_of_le h]
-    constructor
-    · rintro ⟨t, ht0, htn, rfl⟩
-      rw [Int.toNat_of_nonneg (by linarith)] at htn
-      exact ⟨x0 + t, ⟨by linarith, by linarith⟩, rfl⟩
-    · rintro ⟨s, ⟨hs0, hs1⟩, rfl⟩
-      refine ⟨s - x0, by linarith, ?_, by ring_nf⟩
-      rw [Int.toNat_of_nonneg (by linarith)]; linarith
-  · have hle : x1 ≤ x0 := le_of_lt (lt_of_not_ge h)
-    rw [dite_eq_right h, Walk.support_copy, Walk.support_reverse, List.mem_reverse,
-      sw_horizR_mem_support, Set.uIcc_of_ge hle]
-    constructor
-    · rintro ⟨t, ht0, htn, rfl⟩
-      rw [Int.toNat_of_nonneg (by linarith)] at htn
-      exact ⟨x1 + t, ⟨by linarith, by linarith⟩, rfl⟩
-    · rintro ⟨s, ⟨hs1, hs0⟩, rfl⟩
-      refine ⟨s - x1, by linarith, ?_, by ring_nf⟩
-      rw [Int.toNat_of_nonneg (by linarith)]; linarith
+  · rw [dite_eq_left h, Walk.support_copy, sw_horizR_mem_support]
+    exact exists_offset_iff_exists_mem_uIcc (![·, y]) h z
+  · rw [dite_eq_right h, Walk.support_copy, Walk.support_reverse, List.mem_reverse,
+      sw_horizR_mem_support, Set.uIcc_comm]
+    exact exists_offset_iff_exists_mem_uIcc (![·, y]) (le_of_not_ge h) z
 
 /-- The support of the vertical segment from `(x, y0)` to `(x, y1)` is the set of sites
 `(x, t)` with `t` between `y0` and `y1`. -/
@@ -223,24 +187,11 @@ theorem sw_vertSeg_mem_support (x y0 y1 : ℤ) (z : Site 2) :
       ↔ ∃ t : ℤ, t ∈ Set.uIcc y0 y1 ∧ z = ![x, t] := by
   unfold sw_vertSeg
   by_cases h : y0 ≤ y1
-  · rw [dite_eq_left h, Walk.support_copy, sw_vertU_mem_support, Set.uIcc_of_le h]
-    constructor
-    · rintro ⟨t, ht0, htn, rfl⟩
-      rw [Int.toNat_of_nonneg (by linarith)] at htn
-      exact ⟨y0 + t, ⟨by linarith, by linarith⟩, rfl⟩
-    · rintro ⟨s, ⟨hs0, hs1⟩, rfl⟩
-      refine ⟨s - y0, by linarith, ?_, by ring_nf⟩
-      rw [Int.toNat_of_nonneg (by linarith)]; linarith
-  · have hle : y1 ≤ y0 := le_of_lt (lt_of_not_ge h)
-    rw [dite_eq_right h, Walk.support_copy, Walk.support_reverse, List.mem_reverse,
-      sw_vertU_mem_support, Set.uIcc_of_ge hle]
-    constructor
-    · rintro ⟨t, ht0, htn, rfl⟩
-      rw [Int.toNat_of_nonneg (by linarith)] at htn
-      exact ⟨y1 + t, ⟨by linarith, by linarith⟩, rfl⟩
-    · rintro ⟨s, ⟨hs1, hs0⟩, rfl⟩
-      refine ⟨s - y1, by linarith, ?_, by ring_nf⟩
-      rw [Int.toNat_of_nonneg (by linarith)]; linarith
+  · rw [dite_eq_left h, Walk.support_copy, sw_vertU_mem_support]
+    exact exists_offset_iff_exists_mem_uIcc (![x, ·]) h z
+  · rw [dite_eq_right h, Walk.support_copy, Walk.support_reverse, List.mem_reverse,
+      sw_vertU_mem_support, Set.uIcc_comm]
+    exact exists_offset_iff_exists_mem_uIcc (![x, ·]) (le_of_not_ge h) z
 
 theorem sw_seg_support_mem (y x0 x1 a b : ℤ) :
     (![a, b] : Site 2) ∈ (sw_horizSeg y x0 x1).support

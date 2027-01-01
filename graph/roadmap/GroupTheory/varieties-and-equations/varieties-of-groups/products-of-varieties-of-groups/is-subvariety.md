@@ -1,3 +1,6 @@
 # Inclusion of varieties given by laws
 
-For sets $L_A, L_M$ of laws in the free group $F$ on countably many generators, the variety defined by $L_A$ is contained in the variety defined by $L_M$: every group satisfying all laws in $L_A$ satisfies all laws in $L_M$.
+Let $L_A$ and $L_M$ be sets of words in the free group on countably many generators. The
+variety given by $L_A$ is a subvariety of that given by $L_M$ precisely when every group
+satisfying all the laws in $L_A$ also satisfies all those in $L_M$. Each law requires its
+word to evaluate to the identity under every substitution.

@@ -12,10 +12,18 @@ where $\gamma_d$ is the minimal number of cones of angle $\pi/6$ centered at the
 
 ## Expansion
 
-Reduce to the $L^1$ error of the k-NN regression estimate via the plug-in excess-risk bound. Show $\mathbb E\int|\eta_n-\eta|\,dP_X\to0$ using Stone's theorem; the time $n_0$ at which this mean drops below $\varepsilon/2$ depends on the distribution. Control the fluctuation of $\int|\eta_n-\eta|\,dP_X$ around its mean by McDiarmid's bounded-differences inequality, using the geometric fact that a single point is among the $k$ nearest neighbors of at most $k\gamma_d$ other points; this part has distribution-free constants. Borel–Cantelli then gives almost sure convergence.
+Stone's cone-covering lemma: in a finite set of $m$ points in $\mathbb R^d$ with no distance ties at any point, each point is among the $k$ nearest neighbors of at most $k\gamma_d$ other points, for $1\le k<m$.
 
 ## Depends on
 
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Equality in distribution on possibly different measure spaces](../../../../Probability/foundations/identically-distributed-random-variables/equality-in-distribution-on-possibly-different-m.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [The 0-1 loss as an abstract loss](../../pac-learning/risk-of-the-0-1-loss/zero-one-loss.md)
+- [Expected risk](../../generalization-bounds-and-concentration/risk.md)
+- [Kernel True Prob](../../pac-learning/bayes-optimal-predictor/kernel-true-prob.md)
+- [Binary Bayes Classifier](../../pac-learning/1-nearest-neighbor-rule/binary-bayes-classifier.md)
 - [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
 
 ## Proof depends on
@@ -23,6 +31,14 @@ Reduce to the $L^1$ error of the k-NN regression estimate via the plug-in excess
 - [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
 - [Stone's theorem on universal consistency of local averaging rules](stone-universal-consistency-theorem.md)
 - [Regression error bounds for plug-in classification](../bayes-decision-and-discriminant-analysis/plug-in-regression-error-bounds.md)
+- [Measurability of the conditional true-label probability](../../pac-learning/bayes-optimal-predictor/measurable-kernel-true-prob.md)
+- [Cauchy–Schwarz inequality](../../../../Probability/moments/variances-and-covariances/covariance-of-random-variables/cauchy-schwarz.md)
+- [Marked items in a uniform random sample](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md)
+- [Variance of the hypergeometric distribution](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/sum-sq-sub-mean-mul-hypergeometric-real.md)
+- [McDiarmid's inequality, upper tail](../../../../Probability/concentration-inequalities/mcdiarmid-s-inequality/measure-real-sub-integral-ge-le-of-bound.md)
+- [McDiarmid's inequality, lower tail](../../../../Probability/concentration-inequalities/mcdiarmid-s-inequality/measure-real-integral-sub-ge-le-of-bound.md)
+- [Convergence of the geometric series](../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md)
+- [First Borel–Cantelli lemma for outer measures](../../../../Probability/foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 
 ## Sources
 

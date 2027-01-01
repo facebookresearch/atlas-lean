@@ -30,8 +30,10 @@ example : Dense (Submodule.span ℂ (Set.range fun w : {z : ℂ | z.im ≠ 0 ∧
     change (z n).im ≠ 0 ∧ (z n).re ≠ 0
     simp only [z, add_im, ofReal_im, zero_add, I_im, add_re, ofReal_re, I_re, add_zero]
     exact ⟨one_ne_zero, by positivity⟩
-  · intro m n h
-    simpa [z, one_div] using h
+  · refine Frequently.of_forall fun n h => ?_
+    have h' := congrArg Complex.re h
+    simp only [z, add_re, ofReal_re, I_re, add_zero] at h'
+    exact (by positivity : (0 : ℝ) < 1 / ((n : ℝ) + 1)).ne' h'
   · have ht := (continuous_ofReal.tendsto 0).comp
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
     simpa [z, Function.comp_def] using ht.add_const I

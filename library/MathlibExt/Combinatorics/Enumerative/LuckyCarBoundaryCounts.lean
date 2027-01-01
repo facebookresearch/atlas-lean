@@ -62,21 +62,6 @@ public theorem card_filter_restrict {a b : ℕ} (s : Finset (Fin b)) (e : Fin a 
     have hv : (e j).val = i := congrArg Subtype.val hj
     exact ⟨j, mem_filter.mpr ⟨mem_univ _, hv.symm ▸ hpi⟩, hv⟩
 
-/-- Pollak's count of partial parking functions, with the empty map for zero cars. -/
-private theorem card_partial (s t : ℕ) (hst : s ≤ t) :
-    Fintype.card {f : Fin s → Fin t // IsPartialParkingFunction s t f} =
-      if s = 0 then 1 else (t + 1 - s) * (t + 1) ^ (s - 1) := by
-  by_cases hs : s = 0
-  · subst s
-    have h : IsPartialParkingFunction 0 t Fin.elim0 := by intro j; simp
-    let : Unique {f : Fin 0 → Fin t // IsPartialParkingFunction 0 t f} :=
-      ⟨⟨⟨Fin.elim0, h⟩⟩, fun f => Subtype.ext (funext fun i => i.elim0)⟩
-    exact (Fintype.card_unique
-      (α := {f : Fin 0 → Fin t // IsPartialParkingFunction 0 t f})).trans
-        (ite_eq_left (show (0 : ℕ) = 0 from rfl)).symm
-  · rw [ite_eq_right hs, ← Nat.card_eq_fintype_card]
-    exact pollak_partial_parking_functions_card s t (Nat.pos_of_ne_zero hs) hst
-
 namespace Boundary
 
 local instance {n : ℕ} (f : Fin n → Fin n) (i : Fin n) : Decidable (IsLuckyCar f i) :=
@@ -234,7 +219,7 @@ private theorem tail_success {m : ℕ} (π : Fin m → Fin (m + 1)) (a j : Fin (
     (occ : {s : Finset (Fin (m + 1)) // s.card ≤ m}) (ho : linOccAux m (m + 1) π m = some occ)
     (hole : ∀ b, b ∉ occ.val ↔ b = j) :
     IsParkingFunction (m + 1) (Fin.snoc π a) ↔ a ≤ j := by
-  rw [IsParkingFunction, ← linSuccess_iff_isPartialParkingFunction _ _ _ le_rfl]
+  rw [IsParkingFunction, ← linSuccess_iff_isPartialParkingFunction _ _ _]
   have hpre := (append_prefix π a m le_rfl).trans ho
   unfold LinSuccess
   simp only [linOccAux, hpre, dite_eq_left (by omega : m < m + 1)]
@@ -270,7 +255,7 @@ private theorem last_iff_shuffle {m : ℕ} (π : Fin m → Fin (m + 1)) (a : Fin
   rw [← hclass]
   change (IsParkingFunction (m + 1) f ∧ _) ↔ _
   by_cases hp : IsParkingFunction (m + 1) f
-  · have hs := (linSuccess_iff_isPartialParkingFunction _ _ f le_rfl).mpr hp
+  · have hs := (linSuccess_iff_isPartialParkingFunction _ _ f).mpr hp
     obtain ⟨o, ho⟩ := linOccAux_eq_some_of_isSome _ _ f m
       (linOccAux_some_of_le _ _ f m (by omega) hs)
     have hπ : linOccAux m (m + 1) π m = some o := (append_prefix π a m le_rfl).symm.trans ho
@@ -344,7 +329,7 @@ private theorem lucky_zero_iff {m : ℕ} (f : Fin (m + 1) → Fin (m + 1)) (hp :
   have lucky (b : Fin (m + 1)) (hb : f b = 0) (h : ∀ j < b, f j ≠ 0) : IsLuckyCar f b :=
     lucky_of_lt_before fun j hj => hb ▸ Fin.pos_iff_ne_zero.mpr (h j hj)
   refine ⟨fun hi => ?_, lucky i hfi⟩
-  have hs := (linSuccess_iff_isPartialParkingFunction _ _ f le_rfl).mpr hp
+  have hs := (linSuccess_iff_isPartialParkingFunction _ _ f).mpr hp
   have he : parkSpots f i = parkSpots f a :=
     hi.trans (hfi.trans (ha.symm.trans (lucky a ha first).symm))
   rw [spot_assign f hs i, spot_assign f hs a] at he
@@ -415,7 +400,7 @@ private theorem zero_fiber_card {m : ℕ} (Z : Finset (Fin (m + 1))) :
 public theorem partial_rat (a m : ℕ) (ham : a ≤ m) :
     (Nat.card {f : Fin a → Fin m // IsPartialParkingFunction a m f} : ℚ) =
       ((m + 1 : ℚ) - a) * (m + 1 : ℚ) ^ ((a : ℤ) - 1) := by
-  rw [Nat.card_eq_fintype_card, card_partial a m ham]
+  rw [Nat.card_eq_fintype_card, MetaMathlibExt.card_isPartialParkingFunction a m ham]
   cases a with
   | zero => simp [show (m : ℚ) + 1 ≠ 0 by positivity]
   | succ a =>

@@ -13,7 +13,14 @@ these pages expand the
 [independence of the continuum hypothesis](../../cardinal-arithmetic/continuum-hypothesis/independence-of-the-continuum-hypothesis.md).
 
 - [Forcing notions and generic filters](generic-filter.md)
-- [Names and the generic extension M[G]](generic-extension.md)
+- [Well-foundedness of the first-coordinate relation on names](first-coordinates-in-a-transitive-set.md)
+- [Existence and uniqueness of valuation on a transitive set](valuation-on-a-transitive-set.md)
+- [Valuation of forcing names and the generic extension](valuation-of-forcing-names.md)
+- [Canonical names in the ground model](canonical-names-in-the-ground-model.md)
+- [Membership induction for ZF sets](membership-induction-for-zf-sets.md)
+- [Evaluation of canonical names](evaluation-of-canonical-names.md)
+- [Rank recursion for restricted forcing names in a transitive model](rank-recursion-for-restricted-forcing-names-in-a-transitive-model.md)
+- [Membership criterion for a restricted $P$-name](membership-criterion-for-a-restricted-p-name.md)
 - [The forcing theorem](forcing-theorem.md)
 - [The generic model theorem](generic-model-theorem.md)
 - [Forcing with a ccc partial order preserves cardinals](ccc-forcing-preserves-cardinals.md)

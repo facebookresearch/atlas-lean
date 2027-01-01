@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/hashing-analysis/is-near-universal-on-2.md"}], "id": "af_bc2d629d9132d22d356047dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UniversalHashing.IsUniversalOn.isNearUniversalOn"}}]}

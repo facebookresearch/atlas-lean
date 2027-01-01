@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.FunctionFieldMultiplicitySelbergDelangeFunctionField
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.FunctionField.Multiplicity
 public import Mathlib.MeasureTheory.Integral.CircleIntegral
@@ -15,7 +16,12 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.RingTheory.Polynomial.Pochhammer
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import MathlibExt.NumberTheory.FunctionField.HFreeMoments
+public import MathlibExt.NumberTheory.FunctionField.HFullHFreeCount
 public import MathlibExt.NumberTheory.FunctionFieldMultiplicityIteratedDerivSubIsBigOOfUniformApprox
+public import MathlibExt.NumberTheory.FunctionFieldMultiplicityOmegaMultNoNormalOrderHFree
+public import MathlibExt.NumberTheory.FunctionFieldMultiplicityOmegaMultNoNormalOrderHFull
+public import MathlibExt.NumberTheory.FunctionFieldMultiplicityCardHFullHFreeCoprimeAsymptotic
 
 /-!
 # Prime factors with given multiplicity in h-free and h-full polynomials (statements)
@@ -23,9 +29,12 @@ public import MathlibExt.NumberTheory.FunctionFieldMultiplicityIteratedDerivSubI
 Statement-only targets from Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given
 Multiplicity in h-Free and h-Full Polynomials over Function Fields*, over a finite field `F`
 with `q = Fintype.card F` elements: Erdős–Kac laws for `ω_1` on `h`-free and `ω_h` on `h`-full
-monic polynomials, normal-order questions for `ω_k`, a coprime count for `h`-full, `ℓ`-free
-polynomials, and Perron's formula. `ω_k(f)` counts the monic irreducible `P` with `P^k ∥ f`
-for positive `k` and nonzero `f`.
+monic polynomials, and Perron's formula. `ω_k(f)` counts the monic irreducible `P` with
+`P^k ∥ f` for positive `k` and nonzero `f`.
+
+Proved targets (`omegaMult_no_normalOrder_hFree`, `omegaMult_no_normalOrder_hFull`,
+`card_hFull_hFree_asymptotic`, `card_hFull_hFree_coprime_asymptotic`) are re-exported via the
+module header above.
 -/
 
 open scoped Interval
@@ -36,116 +45,6 @@ namespace MetaMathlibExt
 attribute [local instance] Classical.propDecidable
 
 @[expose] public section
-
-/--
-**$h$-full polynomials.** Let $F$ be a field and $h \in \mathbb{N}$. The set $N_h$ of $h$-full
-polynomials over $F$ consists of the monic polynomials $f$ such that $P^h$ divides $f$ for
-every monic irreducible polynomial $P$ that divides $f$.
-
-As in the source, theorem statements impose $h \ge 2$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Definitions.
--/
-public def hFull (F : Type*) [Field F] (h : ℕ) : Set (Polynomial F) :=
-  {f | f.Monic ∧ ∀ P ∈ monicIrreducible F, P ∣ f → P ^ h ∣ f}
-
-/--
-**The polynomial $1$ is $h$-full.** For every field $F$ and every natural number $h$, the
-constant polynomial $1 \in F[X]$ is $h$-full: it is monic, and whenever a monic irreducible
-polynomial $P$ divides it, so does $P^h$.
-
-The divisibility condition holds vacuously, since no irreducible polynomial divides $1$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Definitions.
--/
-public theorem one_mem_hFull (F : Type*) [Field F] (h : ℕ) :
-    (1 : Polynomial F) ∈ hFull F h := by
-  refine ⟨monic_one, ?_⟩
-  intro P hP hdiv
-  exact False.elim (hP.2.not_isUnit (isUnit_iff_dvd_one.mpr hdiv))
-
-/--
-**Degree-nondecreasing functions.** Let $F$ be a field, $U$ a set of polynomials over $F$ and
-$G$ a real-valued function on polynomials over $F$. Then $G$ is degree-nondecreasing on $U$
-when for all $f_1, f_2 \in U$ with $\deg f_2 \le \deg f_1$ we have $G(f_2) \le G(f_1)$. Here
-$\deg$ is the natural degree, with $\deg 0 = 0$.
-
-In particular $G$ takes the same value on members of $U$ of equal degree. The natural degree is
-adequate because $U$ will consist of monic, hence nonzero, polynomials.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 3 (definition preceding the requested normal-order results).
--/
-public def IsDegreeNondecreasing (F : Type*) [Field F] (U : Set (Polynomial F))
-    (G : Polynomial F → ℝ) : Prop :=
-  ∀ ⦃f₁ f₂ : Polynomial F⦄, f₁ ∈ U → f₂ ∈ U → f₂.natDegree ≤ f₁.natDegree →
-    G f₂ ≤ G f₁
-
-/--
-**Constant functions are degree-nondecreasing.** Let $F$ be a field and $U$ a set of
-polynomials over $F$. For every real number $c$, the constant function with value $c$ is
-degree-nondecreasing on $U$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 3 (definition preceding the requested normal-order results).
--/
-public theorem isDegreeNondecreasing_const (F : Type*) [Field F]
-    (U : Set (Polynomial F)) (c : ℝ) :
-    IsDegreeNondecreasing F U (fun _ => c) := by
-  intro f₁ f₂ hf₁ hf₂ hdeg
-  exact le_rfl
-
-/--
-**Normal order on a set of polynomials.** Let $F$ be a finite field, let $U$ be a set of
-polynomials over $F$, and let $g, G$ be real-valued functions on polynomials over $F$. For
-$n \in \mathbb{N}$ let $M_n$ be the set of monic polynomials of degree $n$ over $F$. Then $g$
-has normal order $G$ on $U$ when $g$ and $G$ are nonnegative on $U$, $G$ is
-degree-nondecreasing on $U$ (for $f_1, f_2 \in U$, $\deg f_2 \le \deg f_1$ implies
-$G(f_2) \le G(f_1)$, with $\deg$ the natural degree), and for every real $\varepsilon > 0$ the
-number of $f \in U \cap M_n$ for which $(1 - \varepsilon)G(f) < g(f) < (1 + \varepsilon)G(f)$
-fails is $o(|U \cap M_n|)$ as $n \to \infty$.
-
-The paper takes $g, G : U \to \mathbb{R}_{\ge 0}$; here both are total real-valued functions,
-with nonnegativity imposed on $U$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 3 (definition preceding the requested normal-order results).
--/
-public noncomputable def HasNormalOrder (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (U : Set (Polynomial F)) (g G : Polynomial F → ℝ) : Prop := by
-  classical
-  exact
-    (∀ f ∈ U, 0 ≤ g f) ∧ (∀ f ∈ U, 0 ≤ G f) ∧ IsDegreeNondecreasing F U G ∧
-      ∀ ε : ℝ, 0 < ε →
-        Asymptotics.IsLittleO atTop
-          (fun n : ℕ =>
-            (((fixedDegreeMonic F n).filter fun f =>
-              f ∈ U ∧ ¬((1 - ε) * G f < g f ∧ g f < (1 + ε) * G f)).card : ℝ))
-          (fun n : ℕ => (((fixedDegreeMonic F n).filter fun f => f ∈ U).card : ℝ))
-
-/--
-**Normal orders are nonnegative.** Let $F$ be a finite field, $U$ a set of polynomials over $F$,
-and $g, G$ real-valued functions on polynomials over $F$. If $g$ has normal order $G$ on $U$, then
-$G(f) \ge 0$ for every $f \in U$.
-
-This is the second defining clause of a normal order.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 3 (definition preceding the requested normal-order results).
--/
-public theorem HasNormalOrder.nonnegative (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (U : Set (Polynomial F)) (g G : Polynomial F → ℝ)
-    (horder : HasNormalOrder F U g G) (f : Polynomial F) (hf : f ∈ U) :
-    0 ≤ G f := by
-  exact horder.2.1 f hf
 
 /--
 **Erdős–Kac theorem for $\omega_1$ on $h$-free polynomials.** Let $F$ be a finite field, let
@@ -175,26 +74,6 @@ public theorem_wanted erdosKac_omegaOne_hFree
       atTop
       (nhds ((1 / Real.sqrt (2 * Real.pi)) *
         ∫ t : ℝ in α..β, Real.exp (-(t ^ 2) / 2)))
-
-/--
-**$\omega_k$ has no normal order on $h$-free polynomials for $1 < k < h$.** Let $F$ be a finite
-field, let $h \ge 2$ and $1 < k < h$, and let $S_h$ be the set of $h$-free monic polynomials over
-$F$. Let $G$ be a real-valued function on polynomials over $F$ that is nonnegative on $S_h$ and
-degree-nondecreasing on $S_h$, that is, $G(f_2) \le G(f_1)$ whenever $f_1, f_2 \in S_h$ and
-$\deg f_2 \le \deg f_1$. Then $\omega_k$, the number of monic irreducible factors of multiplicity
-exactly $k$, viewed as a real-valued function, does not have normal order $G$ on $S_h$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 4.
--/
-public theorem_wanted omegaMult_no_normalOrder_hFree
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (h k : ℕ) (hh : 2 ≤ h) (hk₁ : 1 < k) (hkh : k < h)
-    (G : Polynomial F → ℝ)
-    (hGnonneg : ∀ f ∈ hFree F h, 0 ≤ G f)
-    (hGmono : IsDegreeNondecreasing F (hFree F h) G) :
-    ¬HasNormalOrder F (hFree F h) (fun f => (omegaMult F k f : ℝ)) G
 
 /--
 **Erdős–Kac theorem for $\omega_h$ on $h$-full polynomials.** Let $F$ be a finite field, let
@@ -227,26 +106,6 @@ public theorem_wanted erdosKac_omegaH_hFull
         ∫ t : ℝ in α..β, Real.exp (-(t ^ 2) / 2)))
 
 /--
-**$\omega_k$ has no normal order on $h$-full polynomials for $k > h$.** Let $F$ be a finite
-field, let $2 \le h < k$, and let $N_h$ be the set of $h$-full monic polynomials over $F$. Let
-$G$ be a real-valued function on polynomials over $F$ that is nonnegative on $N_h$ and
-degree-nondecreasing on $N_h$, that is, $G(f_2) \le G(f_1)$ whenever $f_1, f_2 \in N_h$ and
-$\deg f_2 \le \deg f_1$. Then $\omega_k$, the number of monic irreducible factors of multiplicity
-exactly $k$, viewed as a real-valued function, does not have normal order $G$ on $N_h$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 8.
--/
-public theorem_wanted omegaMult_no_normalOrder_hFull
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (h k : ℕ) (hh : 2 ≤ h) (hhk : h < k)
-    (G : Polynomial F → ℝ)
-    (hGnonneg : ∀ f ∈ hFull F h, 0 ≤ G f)
-    (hGmono : IsDegreeNondecreasing F (hFull F h) G) :
-    ¬HasNormalOrder F (hFull F h) (fun f => (omegaMult F k f : ℝ)) G
-
-/--
 **Perron's formula for degree slices of monic polynomials.** Let $F$ be a finite field,
 let $M_m$ be the set of monic polynomials of degree $m$ over $F$, let
 $a \colon F[X] \to \mathbb{C}$, and write $c_m = \sum_{f \in M_m} a(f)$. Let $r$ be a real
@@ -277,21 +136,6 @@ public theorem_wanted perron_formula_polynomial_degree_slice
       (1 / (2 * Real.pi * Complex.I)) *
         ∮ u in C(0, r), A u / u ^ (n + 1)
 
-
-/-- **Squared prime sum for multiplicity $k$ on $h$-free polynomials.** Let $F$ be a finite field
-with $q$ elements and let $h$, $k$ be natural numbers. For a monic irreducible polynomial $P$
-over $F$ write $|P| = q^{\deg P}$ and $a_P = |P|^{\max(h-k-1,\,0)} (|P| - 1)/(|P|^h - 1)$, read
-as $0$ when the denominator vanishes (only when $h = 0$). The squared prime sum is the real
-number $\sum_P a_P^2$, the sum over all monic irreducible $P$, taken to be $0$ when the series
-does not converge absolutely.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 3. -/
-public noncomputable def hFreeOmegaMultSqSum (F : Type*) [Field F] [Fintype F] (h k : ℕ) : ℝ :=
-  ∑' P : monicIrreducible F,
-    (polyNorm F P ^ (h - k - 1) * (polyNorm F P - 1) / (polyNorm F P ^ h - 1)) ^ 2
-
 /-- **Series formula for the squared prime sum for multiplicity $k$ on $h$-free polynomials.**
 Let $F$ be a finite field with $q$ elements and let $h$, $k$ be natural numbers. For a monic
 irreducible polynomial $P$ over $F$ write $|P| = q^{\deg P}$ and
@@ -306,98 +150,6 @@ Theorem 3. -/
 public theorem hFreeOmegaMultSqSum_eq (F : Type*) [Field F] [Fintype F] (h k : ℕ) :
     hFreeOmegaMultSqSum F h k = ∑' P : monicIrreducible F,
       (polyNorm F P ^ (h - k - 1) * (polyNorm F P - 1) / (polyNorm F P ^ h - 1)) ^ 2 := rfl
-
-/-- **Second moment of $\omega_k$ over $h$-free polynomials.** Let $F$ be a finite field with $q$
-elements, let $h, k$ be natural numbers with $1 < k < h$, and let $\varepsilon > 0$. Write
-$S_h \cap M_n$ for the set of monic polynomials $f$ of degree $n$ over $F$ that are $h$-free (no
-$P^h$ with $P$ monic irreducible divides $f$), and $\omega_k(f)$ for the number of monic
-irreducible $P$ that divide $f$ exactly $k$ times. For monic irreducible $P$ put
-$|P| = q^{\deg P}$ and $a_P = |P|^{h-k-1}(|P| - 1)/(|P|^h - 1)$, and let $S_{h,k} = \sum_P a_P$,
-the sum over monic irreducible $P$. Then, as $n \to \infty$, the mean of $\omega_k^2$ over
-$S_h \cap M_n$ is $S_{h,k}^2 - \sum_P a_P^2 + S_{h,k} + O(q^{n/k - n + \varepsilon n})$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 3, Equation (7) (`integers-2025-A9-thm-3`). -/
-public theorem_wanted omegaMult_hFree_secondMoment_asymptotic
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h k : ℕ) (hk : 1 < k) (hkh : k < h)
-    (ε : ℝ) (hε : 0 < ε) :
-    (fun n : ℕ => hFreeMoment F h k 2 n -
-        (hFreeOmegaMultSum F h k ^ 2 - hFreeOmegaMultSqSum F h k + hFreeOmegaMultSum F h k))
-      =O[atTop] (fun n : ℕ => (Fintype.card F : ℝ) ^ ((n : ℝ) / k - n + ε * n))
-
-/-- **Selberg–Delange theorem for function fields.** Let $q > 1$ and $A > 0$ be real numbers,
-and let $B_z(n)$ and $C_z(n)$ be complex numbers, for $z \in \mathbb{C}$ and integers $n \ge 0$,
-such that for all $z$ and $n$
-$$C_z(n) = \sum_{a=0}^{n} B_z(a)\, q^{n-a} \frac{(z)_{n-a}}{(n-a)!},$$
-where $(z)_m = z(z+1)\cdots(z+m-1)$ is the rising factorial. Suppose there is a constant $M$
-such that for every complex $z$ with $|z| \le A$ the series
-$\sum_{n \ge 0} |B_z(n)| (n+1)^{2A+2} q^{-n}$ converges and its sum is at most $M$. Then there
-is a constant $K$ such that for every complex $z$ with $|z| \le A$ and every integer $n \ge 1$,
-$$\left| C_z(n) - \frac{q^n n^{z-1}}{\Gamma(z)} \sum_{a \ge 0} \frac{B_z(a)}{q^a} \right|
-\le K q^n n^{\operatorname{Re} z - 2}.$$
-
-In terms of the generating functions $B(u, z) = \sum_{n \ge 0} B_z(n) u^n$ and
-$C(u, z) = \sum_{n \ge 0} C_z(n) u^n$, and with $Z_q(u) = (1 - qu)^{-1}$, the hypothesis on
-$C_z(n)$ says $C(u, z) = B(u, z) Z_q(u)^z$, and the main term is
-$q^n n^{z-1} B(1/q, z)/\Gamma(z)$. The paper's $q$ is the size of the field. The weight
-$(n+1)^{2A+2}$ replaces the paper's $n^{2A+2}$: equivalent for $n \ge 1$, it also bounds
-$B_z(0)$ uniformly, without which the conclusion fails (unbounded $B_z(0)$ along $z \to 2$
-with $A = 2$).
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 10 (`integers-2025-A9-thm-10`). -/
-public theorem_wanted selbergDelange_functionField
-    (q : ℝ) (hq : 1 < q) (A : ℝ) (hA : 0 < A) (B Cz : ℂ → ℕ → ℂ)
-    (hC : ∀ z n, Cz z n = ∑ a ∈ Finset.range (n + 1),
-      B z a * (q : ℂ) ^ (n - a) * (ascPochhammer ℂ (n - a)).eval z / ((n - a).factorial : ℂ))
-    (hB : ∃ M : ℝ, ∀ z : ℂ, ‖z‖ ≤ A →
-      Summable (fun n : ℕ => ‖B z n‖ * ((n : ℝ) + 1) ^ (2 * A + 2) / q ^ n) ∧
-        ∑' n : ℕ, ‖B z n‖ * ((n : ℝ) + 1) ^ (2 * A + 2) / q ^ n ≤ M) :
-    ∃ K : ℝ, ∀ z : ℂ, ‖z‖ ≤ A → ∀ n : ℕ, 1 ≤ n →
-      ‖Cz z n - (q : ℂ) ^ n * (n : ℂ) ^ (z - 1) / Complex.Gamma z *
-          ∑' a : ℕ, B z a / (q : ℂ) ^ a‖ ≤ K * q ^ n * (n : ℝ) ^ (z.re - 2)
-
-/-- **Selberg–Delange theorem, $h$-th power version.** Let $q > 1$ and $A > 0$ be real numbers,
-let $h \ge 1$ be an integer, let $\xi$ be a primitive $h$-th root of unity in $\mathbb{C}$, and
-let $B_z(n)$ and $C_z(n)$ be complex numbers, for $z \in \mathbb{C}$ and integers $n \ge 0$,
-such that for all $z$ and $n$
-$$C_z(n) = \sum_{\substack{0 \le a \le n \\ h \mid n - a}} B_z(a)\, q^{(n-a)/h}
-\frac{(z)_{(n-a)/h}}{((n-a)/h)!},$$
-where $(z)_m = z(z+1)\cdots(z+m-1)$ is the rising factorial. Suppose there is a constant $M$
-such that for every complex $z$ with $|z| \le A$ the series
-$\sum_{n \ge 0} |B_z(n)| (n+1)^{2A+2} q^{-n/h}$ converges and its sum is at most $M$. Then there
-is a constant $K$ such that for every complex $z$ with $|z| \le A$ and every integer $n \ge 1$,
-$$\left| C_z(n) - \frac{q^{n/h} n^{z-1}}{h^z \Gamma(z)} \sum_{j=0}^{h-1} \xi^{jn}
-\sum_{a \ge 0} B_z(a) \left(q^{1/h} \xi^j\right)^{-a} \right|
-\le K q^{n/h} n^{\operatorname{Re} z - 2}.$$
-
-In terms of the generating functions $B(u, z) = \sum_{n \ge 0} B_z(n) u^n$ and
-$C(u, z) = \sum_{n \ge 0} C_z(n) u^n$, and with $Z_q(u) = (1 - qu)^{-1}$, the hypothesis on
-$C_z(n)$ says $C(u, z) = B(u, z) Z_q(u^h)^z$, and the inner sums are
-$B((q^{1/h} \xi^j)^{-1}, z)$. The paper's $q$ is the size of the field. As in the case $h = 1$,
-the weight is $(n+1)^{2A+2}$ rather than $n^{2A+2}$, so that $B_z(0)$ is bounded uniformly.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 11 (`integers-2025-A9-thm-11`). -/
-public theorem_wanted selbergDelange_functionField_pow
-    (q : ℝ) (hq : 1 < q) (h : ℕ) (hh : 1 ≤ h) (ξ : ℂ) (hξ : IsPrimitiveRoot ξ h)
-    (A : ℝ) (hA : 0 < A) (B Cz : ℂ → ℕ → ℂ)
-    (hC : ∀ z n, Cz z n = ∑ a ∈ (Finset.range (n + 1)).filter (fun a => h ∣ n - a),
-      B z a * (q : ℂ) ^ ((n - a) / h) * (ascPochhammer ℂ ((n - a) / h)).eval z /
-        (((n - a) / h).factorial : ℂ))
-    (hB : ∃ M : ℝ, ∀ z : ℂ, ‖z‖ ≤ A →
-      Summable (fun n : ℕ => ‖B z n‖ * ((n : ℝ) + 1) ^ (2 * A + 2) / q ^ ((n : ℝ) / h)) ∧
-        ∑' n : ℕ, ‖B z n‖ * ((n : ℝ) + 1) ^ (2 * A + 2) / q ^ ((n : ℝ) / h) ≤ M) :
-    ∃ K : ℝ, ∀ z : ℂ, ‖z‖ ≤ A → ∀ n : ℕ, 1 ≤ n →
-      ‖Cz z n - ((q ^ ((n : ℝ) / h) : ℝ) : ℂ) * (n : ℂ) ^ (z - 1) /
-          ((h : ℂ) ^ z * Complex.Gamma z) *
-          ∑ j ∈ Finset.range h, ξ ^ (j * n) *
-            ∑' a : ℕ, B z a * (((q ^ ((1 : ℝ) / h) : ℝ) : ℂ) * ξ ^ j)⁻¹ ^ a‖
-        ≤ K * q ^ ((n : ℝ) / h) * (n : ℝ) ^ (z.re - 2)
-
 
 /-- **Coefficients of $B_{1,S_h}(u, z)$.** Let $F$ be a finite field with $q$ elements, let $h$
 be a natural number and let $z$ be a complex number. Let $S_h$ be the set of $h$-free monic
@@ -524,20 +276,6 @@ public theorem_wanted hFullOmegaHB_weighted_sum_bounded
       ∑ a ∈ Finset.range (n + 1),
         ‖hFullOmegaHB F h z a‖ / (Fintype.card F : ℝ) ^ (σ * a) ≤ c
 
-/-- **The pole parameter $q^{1/h}\xi^j$.** Let $F$ be a finite set with $q$ elements, and let
-$h, j \in \mathbb{N}$ and $\xi \in \mathbb{C}$. The pole parameter is the complex number
-$q^{1/h}\xi^j$, where $q^{1/h}$ is the nonnegative real $h$-th root of $q$ (for $h = 0$ the
-exponent $1/h$ is read as $0$, so that $q^{1/h} = 1$).
-
-When $F$ is a field, $h \ge 1$ and $\xi$ is a primitive $h$-th root of unity, the inverses
-$(q^{1/h}\xi^j)^{-1}$ are the poles $u$ of $Z_q(u^h)$, where $Z_q(u) = 1/(1 - qu)$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Section 4. -/
-public noncomputable def hFullRoot (F : Type*) [Fintype F] (h : ℕ) (ξ : ℂ) (j : ℕ) : ℂ :=
-  (((Fintype.card F : ℝ) ^ ((1 : ℝ) / h) : ℝ) : ℂ) * ξ ^ j
-
 /-- **Formula for the pole parameter.** Let $F$ be a finite set with $q$ elements, and let
 $h, j \in \mathbb{N}$ and $\xi \in \mathbb{C}$. The pole parameter $q^{1/h}\xi^j$ equals the
 real power $q^{1/h}$, whose exponent is the real number $1/h$ (read as $0$ when $h = 0$), viewed
@@ -548,24 +286,6 @@ h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article
 Section 4. -/
 public theorem hFullRoot_eq (F : Type*) [Fintype F] (h : ℕ) (ξ : ℂ) (j : ℕ) :
     hFullRoot F h ξ j = (((Fintype.card F : ℝ) ^ ((1 : ℝ) / h) : ℝ) : ℂ) * ξ ^ j := rfl
-
-/-- **The Euler product $H_{N_h, S_\ell}$ for $h$-full, $\ell$-free polynomials.** Let $F$ be a
-finite field, let $h$ and $\ell$ be natural numbers and let $u$ be a complex number. Then
-$H_{N_h, S_\ell}(u)$ is the complex number
-$$H_{N_h, S_\ell}(u) = \prod_P (1 + \frac{x^{h+1} - x^{\ell} - x^{2h} + x^{h+\ell}}{1 - x}),$$
-the product running over all monic irreducible polynomials $P$ over $F$, where $x = u^{\deg P}$
-in the factor for $P$ (Equation (53)), the quotient is read as $0$ when $x = 1$, and the product
-is taken to be $1$ if it does not converge unconditionally.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Lemma 5, Equation (53). -/
-public noncomputable def hFullFreeEulerH (F : Type*) [Field F] [Fintype F] (h ℓ : ℕ) (u : ℂ) :
-    ℂ :=
-  ∏' P : monicIrreducible F,
-    (1 + ((u ^ (P : Polynomial F).natDegree) ^ (h + 1) - (u ^ (P : Polynomial F).natDegree) ^ ℓ -
-        (u ^ (P : Polynomial F).natDegree) ^ (2 * h) +
-        (u ^ (P : Polynomial F).natDegree) ^ (h + ℓ)) / (1 - u ^ (P : Polynomial F).natDegree))
 
 /-- **Unfolding the Euler product $H_{N_h, S_\ell}$.** Let $F$ be a finite field, let $h$ and
 $\ell$ be natural numbers and let $u$ be a complex number. Then $H_{N_h, S_\ell}(u)$ equals the
@@ -583,61 +303,6 @@ public theorem hFullFreeEulerH_eq (F : Type*) [Field F] [Fintype F] (h ℓ : ℕ
           (u ^ (P : Polynomial F).natDegree) ^ (2 * h) +
           (u ^ (P : Polynomial F).natDegree) ^ (h + ℓ)) /
         (1 - u ^ (P : Polynomial F).natDegree)) := rfl
-
-/-- **Counting $h$-full, $\ell$-free polynomials.** Let $F$ be a finite field with $q$ elements,
-let $h$ and $\ell$ be natural numbers with $0 < h < \ell$, let $\xi \in \mathbb{C}$ be a primitive
-$h$-th root of unity and let $\varepsilon > 0$. A monic polynomial $f$ over $F$ is $h$-full if
-$P^h \mid f$ for every monic irreducible $P$ dividing $f$, and $\ell$-free if $P^\ell \nmid f$ for
-every monic irreducible $P$. Write $r_j = q^{1/h} \xi^j$ with $q^{1/h}$ the positive real root,
-and let $H(u)$ be the product over all monic irreducible $P$ over $F$ of
-$1 + (x^{h+1} - x^\ell - x^{2h} + x^{h+\ell})/(1 - x)$, where $x = u^{\deg P}$. Then there is a
-constant $C$ such that for every $n \ge \ell$ the number $N$ of monic polynomials of degree $n$
-over $F$ that are $h$-full and $\ell$-free satisfies
-$$\Bigl| N - \frac{q^{n/h}}{h} \sum_{j=0}^{h-1} \xi^{jn} H(r_j^{-1}) \Bigr|
-\le C q^{n/(h+1) + \varepsilon n}.$$
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Lemma 5, Equation (51) (`integers-2025-A9-lem-5`). -/
-public theorem_wanted card_hFull_hFree_asymptotic
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h ℓ : ℕ) (hh : 0 < h) (hhℓ : h < ℓ)
-    (ξ : ℂ) (hξ : IsPrimitiveRoot ξ h) (ε : ℝ) (hε : 0 < ε) :
-    ∃ C : ℝ, ∀ n : ℕ, ℓ ≤ n →
-      ‖((((fixedDegreeMonic F n).filter fun f => f ∈ hFull F h ∧ f ∈ hFree F ℓ).card : ℂ)) -
-          (((Fintype.card F : ℝ) ^ ((n : ℝ) / h) / h : ℝ) : ℂ) *
-            ∑ j ∈ Finset.range h, ξ ^ (j * n) * hFullFreeEulerH F h ℓ (hFullRoot F h ξ j)⁻¹‖ ≤
-        C * (Fintype.card F : ℝ) ^ ((n : ℝ) / (h + 1) + ε * n)
-
-/-- **Counting $h$-full, $\ell$-free polynomials coprime to an irreducible.** Let $F$ be a finite
-field with $q$ elements, let $h$ and $\ell$ be natural numbers with $0 < h < \ell$, let
-$\xi \in \mathbb{C}$ be a primitive $h$-th root of unity, let $P_0$ be a monic irreducible
-polynomial over $F$ and let $\varepsilon > 0$. A monic polynomial $f$ over $F$ is $h$-full if
-$P^h \mid f$ for every monic irreducible $P$ dividing $f$, and $\ell$-free if $P^\ell \nmid f$ for
-every monic irreducible $P$. Write $r_j = q^{1/h} \xi^j$ with $q^{1/h}$ the positive real root,
-$y_j = r_j^{-\deg P_0}$, and let $H(u)$ be the product over all monic irreducible $P$ over $F$ of
-$1 + (x^{h+1} - x^\ell - x^{2h} + x^{h+\ell})/(1 - x)$, where $x = u^{\deg P}$. Then there is a
-constant $C$ (which may depend on $P_0$) such that for every $n \ge \ell$ the number $N$ of monic
-polynomials of degree $n$ over $F$ that are $h$-full, $\ell$-free and coprime to $P_0$ satisfies
-$$\Bigl| N - \frac{q^{n/h}}{h} \sum_{j=0}^{h-1} \xi^{jn} H(r_j^{-1})
-\frac{1 - y_j}{1 - y_j + y_j^h - y_j^\ell} \Bigr| \le C q^{n/(h+1) + \varepsilon n}.$$
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Lemma 5, Equation (52) (`integers-2025-A9-lem-5`). -/
-public theorem_wanted card_hFull_hFree_coprime_asymptotic
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h ℓ : ℕ) (hh : 0 < h) (hhℓ : h < ℓ)
-    (ξ : ℂ) (hξ : IsPrimitiveRoot ξ h) (P₀ : Polynomial F) (hP₀ : P₀ ∈ monicIrreducible F)
-    (ε : ℝ) (hε : 0 < ε) :
-    ∃ C : ℝ, ∀ n : ℕ, ℓ ≤ n →
-      ‖((((fixedDegreeMonic F n).filter fun f =>
-            f ∈ hFull F h ∧ f ∈ hFree F ℓ ∧ IsCoprime f P₀).card : ℂ)) -
-          (((Fintype.card F : ℝ) ^ ((n : ℝ) / h) / h : ℝ) : ℂ) *
-            ∑ j ∈ Finset.range h, ξ ^ (j * n) * hFullFreeEulerH F h ℓ (hFullRoot F h ξ j)⁻¹ *
-              ((1 - (hFullRoot F h ξ j)⁻¹ ^ P₀.natDegree) /
-                (1 - (hFullRoot F h ξ j)⁻¹ ^ P₀.natDegree +
-                  ((hFullRoot F h ξ j)⁻¹ ^ P₀.natDegree) ^ h -
-                  ((hFullRoot F h ξ j)⁻¹ ^ P₀.natDegree) ^ ℓ))‖ ≤
-        C * (Fintype.card F : ℝ) ^ ((n : ℝ) / (h + 1) + ε * n)
 
 /-- **The $j$-th moment of $\omega_k$ over $h$-full polynomials of degree $n$.** Let $F$ be a
 finite field and let $h$, $k$, $j$ and $n$ be natural numbers. Let $N_h \cap M_n$ be the finite

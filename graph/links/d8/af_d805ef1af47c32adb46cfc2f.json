@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/mean-payoff-automata/quantitative-universality-at-a-threshold.md"}], "id": "af_d805ef1af47c32adb46cfc2f", "object": [{"location": {"declaration": "Cslib.Automata.MeanPayoff.QuantitativeLanguage.UniversalAt"}}]}

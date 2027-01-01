@@ -4,18 +4,24 @@ In the households SIR epidemic, individuals are grouped into small households; t
 
 ## Depends on
 
+
 - [Household R](../household-r.md)
+- [Two-level Poisson SIR model with variable household sizes](two-level-poisson-household-sir.md)
+- [Household branching process with size-biased household sizes](size-biased-household-branching-process.md)
 
 ## Proof depends on
 
+
 - [Galton–Watson extinction criterion](../../../../../Probability/branching-processes/galton-watson-process/extinction-prob-eq-one-iff.md)
+- [Combining the two within-household contact rates preserves the epidemic law](combine-within-household-contact-rates.md)
+- [Survival of the household process iff `R₀ > 1`](../extinction-prob-lt-one-iff.md)
 
 ## Expansion
 
-1. The model: households, the local and global contact processes, and the infectious-period distribution.
-2. The household-level branching process and its mean offspring $R^*$, with the [Galton–Watson extinction criterion](../../../../../Probability/branching-processes/galton-watson-process/extinction-prob-eq-one-iff.md).
-3. The coupling of the early epidemic with this branching process as the number of households grows.
-4. The threshold statement, the limit of the probability of a major outbreak, and the law of large numbers and central limit theorem for the final size of a major outbreak proved by Ball, Mollison and Scalia-Tomba, as separate statements.
+1. Specify the assumptions on household sizes and their empirical distribution as the number of households grows. Match the contact-rate conventions for this limit, including the case $\lambda_H=0$ when $\lambda_G>0$, where the finite-population rate conversion does not apply in reverse.
+2. Derive the offspring mean $R^*=(\lambda_G/\gamma)\mu_H$ for the size-biased household branching process, with $1/\gamma$ the mean infectious period and $\mu_H$ the mean local outbreak size including its initial case. Verify the hypotheses of the linked Galton–Watson extinction criterion for this offspring law and apply it.
+3. State and prove the coupling of the early finite epidemic with the household branching process as the number of households tends to infinity, including the initial conditions and the range over which the coupling holds.
+4. Give separate statements for the major-outbreak threshold in the finite-epidemic limit, the limiting probability of a major outbreak, the law of large numbers for final size conditional on a major outbreak, and the corresponding central limit theorem. Specify the major-outbreak event and the hypotheses of each limit.
 
 ## Sources
 

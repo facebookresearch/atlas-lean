@@ -472,7 +472,8 @@ lemma PeriodicPlaneEmbedding.openRectWalkArc_range_subset
     c ≤ E.vertexCoord w.1 1 ∧ E.vertexCoord w.1 1 ≤ d
   exact w.2
 
-/-- The restriction of a bond configuration to the edges of the rectangle graph. -/
+/-- The restriction of a bond configuration to the unordered pairs of vertices of the rectangle
+(only the values at edges of the rectangle graph matter for `openSub`). -/
 def PeriodicPlaneEmbedding.rectRestrict
     (E : PeriodicPlaneEmbedding P) (a b c d : ℝ)
     (omega : ConfigSpace (Sym2 V)) :

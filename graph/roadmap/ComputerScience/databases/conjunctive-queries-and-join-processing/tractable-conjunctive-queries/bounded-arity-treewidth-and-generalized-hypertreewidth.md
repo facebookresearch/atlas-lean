@@ -14,7 +14,13 @@ $n > 2k$.
 ## Depends on
 
 - [Treewidth of a conjunctive query](treewidth-of-a-conjunctive-query.md)
-- [Generalized hypertree decompositions and generalized hypertreewidth](generalized-hypertree-decompositions-and-width.md)
+- [GHW](../generalized-hypertree-decompositions/ghw.md)
+- [Generalized Hypertreewidth](../generalized-hypertree-decompositions/generalized-hypertreewidth-2.md)
+- [Generalized hypertreewidth at most one is acyclicity](generalized-hypertreewidth-one-is-acyclicity.md)
+
+## Proof depends on
+
+- [Tree-width of complete graphs](../../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most-top-iff.md)
 
 ## Sources
 

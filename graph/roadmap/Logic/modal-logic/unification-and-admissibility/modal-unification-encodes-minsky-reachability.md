@@ -21,12 +21,14 @@ $$
 - [Truth of universal possibility](satisfies-some.md)
 - [Substitution induces a valuation](satisfies-subst-2.md)
 - [Soundness of $\mathbf{K4}_u$ on transitive frames](sound-3.md)
+- [A run defect selects the first missing configuration](../unification/minsky-run-first-missing-configuration.md)
+- [The defect-guarded substitution for a Minsky run](../unification/minsky-run-ground-substitution.md)
+- [A run defect fixes the substituted counter markers](../unification/minsky-run-substitution-at-a-defect.md)
 
 ## Expansion
 
-For an unreachable $\mathfrak b$, Chagrov's frame validates $AxP$ and contains the point for $\mathfrak a$, but has no point for $\mathfrak b$. The variable-free consequent $C(\mathfrak b)$ is false throughout the frame. Validity of $AxP$ under every valuation gives validity of every substitution instance of it, so every substitution instance of $\psi(\mathfrak b)$ is refuted in this transitive frame and lies outside $\mathbf{K4}_u$.
 
-For a reachable $\mathfrak b$, the source uses a finite run from $\mathfrak a$ to $\mathfrak b$. Its defect formulas record the first missing coded configuration in a frame, and its substitution for the two variables is built from these defect formulas and the appropriate counter markers. The argument seeks validity of the substituted implication on **arbitrary** frames and then uses the characterization of $\mathbf K_u$ in Fact 2.1. A good expansion verifies the arbitrary-frame marker and selector identities used in this direction, including the zero-register cases, and records the resulting proof prerequisites. The properties of the designated transitive frame alone are not the required arbitrary-frame identities.
+For an unreachable target, Chagrov's transitive frame validates $AxP$ under every valuation and realizes the starting configuration but not the target, so it refutes every substitution instance. For a reachable target, on an arbitrary frame where the start is represented and the target is absent, the defect formulas identify the first missing configuration. The ground substitution then reduces at every world to the two markers assigned to that defect, using the lower index only for a positive decrement. The remaining step is to justify the selector replacements from Claims 2.7–2.8 inside the instruction clauses on arbitrary frames, including marker index zero and both zero-test branches. The corresponding properties of Chagrov's transitive frame do not suffice.
 
 ## Sources
 

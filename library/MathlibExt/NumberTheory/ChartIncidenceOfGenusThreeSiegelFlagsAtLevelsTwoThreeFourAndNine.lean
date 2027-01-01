@@ -128,18 +128,22 @@ private lemma action [CommRing R] (c d : C) (a : S R) (x : V R) :
     simp [low, high, basisPt, pair, changeM, residual, h, k, Matrix.mulVec, dotProduct,
       Matrix.one_apply, ite_mul, Finset.sum_neg_distrib]
 
+/-- Let `X`, `Y`, `P`, `Q` be `3 × 3` matrices over a commutative ring with `Xᵀ * Y = Yᵀ * X`. If
+`P k i * Q k j - Q k i * P k j = X k i * Y k j - Y k i * X k j` for every row `k` and all columns
+`i`, `j`, then `Pᵀ * Q = Qᵀ * P`. -/
+private lemma symmetryOfRows [CommRing R] {X Y P Q : A R} (h : Xᵀ * Y = Yᵀ * X)
+    (e : ∀ k i j, P k i * Q k j - Q k i * P k j = X k i * Y k j - Y k i * X k j) :
+    Pᵀ * Q = Qᵀ * P := by
+  apply Matrix.ext; intro i j
+  have z := congrFun (congrFun h i) j
+  simp only [Matrix.mul_apply, transpose_apply] at z ⊢
+  rw [← sub_eq_zero, ← sum_sub_distrib] at z ⊢
+  simpa only [e] using z
+
 private lemma pairing [CommRing R] (c d : C) (a : S R) :
     (changeM c d a)ᵀ * residual c d a = (residual c d a)ᵀ * changeM c d a := by
-  let X := changeM c d a; let Y := residual c d a; apply Matrix.ext; intro i j
-  rw [Matrix.mul_apply, Matrix.mul_apply, ← sub_eq_zero, ← Finset.sum_sub_distrib]
-  have e (k : J) :
-    X k i * Y k j - Y k i * X k j =
-      (1 : A R) k i * sym a k j - sym a k i * (1 : A R) k j :=
-    by cases h : c k <;> cases g : d k <;> simp [X, Y, changeM, residual, h, g] <;> ring
-  change (∑ k : J, (X k i * Y k j - Y k i * X k j)) = 0
-  rw [sum_congr rfl (fun k _ => e k), Finset.sum_sub_distrib]
-  change ((1 : A R)ᵀ * sym a) i j - ((sym a)ᵀ * (1 : A R)) i j = 0
-  rw [transpose_one, one_mul, symS, mul_one, sub_self]
+  refine symmetryOfRows (X := 1) (Y := sym a) (by simp [symS]) fun k i j => ?_
+  cases h : c k <;> cases g : d k <;> simp [changeM, residual, h, g] <;> ring
 
 private lemma testM [CommRing R] (c d : C) (a : S R) :
     IsUnit (changeM c d a) ↔ IsUnit ((select (mask c d) a).det) := by
@@ -162,6 +166,33 @@ private lemma testM [CommRing R] (c d : C) (a : S R) :
   · intro h; have hh := u.mul h; simpa only [← Matrix.mul_assoc, es, one_mul] using hh
   · exact u.mul
 
+/-- Over a finite commutative ring, a set `L` lies in chart `d` if its points are exactly those
+whose coordinates in that chart are `(P *ᵥ t, Q *ᵥ t)` for some `t`, where `P` is invertible and
+`Pᵀ * Q = Qᵀ * P`. The proof takes `L` as the graph of the symmetric matrix `Q * P⁻¹`. -/
+private lemma chartOfFrame [CommRing R] [Fintype R] (d : C) (L : Set (V R × V R))
+    (P Q : A R) (hP : IsUnit P) (s : Pᵀ * Q = Qᵀ * P)
+    (hL : ∀ z, z ∈ L ↔ ∃ t, low d z.1 z.2 = P *ᵥ t ∧ high d z.1 z.2 = Q *ᵥ t) :
+    L ∈ chart d := by
+  classical
+  obtain ⟨u, rfl⟩ := hP
+  let B : A R := Q * ↑u⁻¹
+  have eq : B * ↑u = Q := by simp [B, Matrix.mul_assoc]
+  have sb : Bᵀ = B := by
+    rw [← eq, transpose_mul, ← Matrix.mul_assoc] at s
+    exact (((isUnit_transpose _).mpr u.isUnit).mul_right_inj.mp
+      (u.isUnit.mul_left_inj.mp s)).symm
+  refine mem_image.mpr ⟨read B, mem_univ _, ?_⟩
+  ext z
+  rw [hL]
+  change high d z.1 z.2 = sym (read B) *ᵥ low d z.1 z.2 ↔ _
+  rw [symRead B sb]
+  constructor
+  · intro hz
+    exact ⟨↑u⁻¹ *ᵥ low d z.1 z.2, by simp [Matrix.mulVec_mulVec],
+      by rw [hz, Matrix.mulVec_mulVec]⟩
+  · rintro ⟨t, hl, hh⟩
+    rw [hl, hh, Matrix.mulVec_mulVec, eq]
+
 private lemma chartIff [CommRing R] [Fintype R] (c d : C) (a : S R) :
     graph c a ∈ chart d ↔ IsUnit (changeM c d a) := by
   classical constructor
@@ -171,35 +202,17 @@ private lemma chartIff [CommRing R] [Fintype R] (c d : C) (a : S R) :
     obtain ⟨x, hx⟩ := (parametrization c a).surjective ⟨z.val, hz⟩; refine ⟨x, ?_⟩
     have h := congrArg (fun v : ↥(graph c a) => low d v.val.1 v.val.2) hx
     exact (action c d a x).1.symm.trans (h.trans (coordinates ..).1)
-  · rintro ⟨u, eu⟩; let X := changeM c d a; let Y := residual c d a
-    let b : A R := Y * ↑u⁻¹
-    have e : b * X = Y := by
-      change Y * ↑u⁻¹ * changeM c d a = Y
-      rw [← eu, Matrix.mul_assoc]; simp
-    have sb : bᵀ = b := by
-      have z := pairing c d a; change Xᵀ * Y = Yᵀ * X at z
-      rw [← e, transpose_mul, ← Matrix.mul_assoc] at z
-      have hX : IsUnit X := ⟨u, eu⟩; have ht : IsUnit Xᵀ := (isUnit_transpose X).mpr hX
-      exact (ht.mul_right_inj.mp (hX.mul_left_inj.mp z)).symm
-    refine mem_image.mpr ⟨read b, mem_univ _, ?_⟩; ext z; constructor
-    · intro hz; let t := low d z.1 z.2; let x : V R := (↑u⁻¹ : A R) *ᵥ t
-      have xm : X *ᵥ x = t := by
-        change changeM c d a *ᵥ (↑u⁻¹ *ᵥ t) = t
-        rw [← eu, Matrix.mulVec_mulVec]; simp
-      let w := basisPt c a x; have h := action c d a x
-      have L : low d w.val.1 w.val.2 = low d z.1 z.2 := h.1.trans xm
-      have H : high d w.val.1 w.val.2 = high d z.1 z.2 := by
-        change high d z.1 z.2 = sym (read b) *ᵥ t at hz; rw [symRead b sb] at hz
-        rw [h.2]; change Y *ᵥ x = high d z.1 z.2; rw [← e, ← Matrix.mulVec_mulVec, xm, hz]
-      have eq : w.val = z :=
-        (inverseC d w.val.1 w.val.2).symm.trans
-          ((congrArg₂ (pair d) L H).trans (inverseC d z.1 z.2))
-      exact eq ▸ w.property
-    · intro hz; obtain ⟨x, hx⟩ := (parametrization c a).surjective ⟨z, hz⟩
-      have e' : (basisPt c a x).val = z := congrArg Subtype.val hx; rw [← e']
-      change high d _ _ = sym (read b) *ᵥ low d _ _
-      rw [(action c d a x).1, (action c d a x).2, symRead b sb, Matrix.mulVec_mulVec]
-      change Y *ᵥ x = (b * X) *ᵥ x; rw [e]
+  · intro hu
+    refine chartOfFrame d _ _ _ hu (pairing c d a) fun z => ⟨fun hz => ?_, ?_⟩
+    · obtain ⟨x, hx⟩ := (parametrization c a).surjective ⟨z, hz⟩
+      have e : (basisPt c a x).val = z := congrArg Subtype.val hx
+      exact ⟨x, e ▸ action c d a x⟩
+    · rintro ⟨x, hl, hh⟩
+      have h := action c d a x
+      have eq : (basisPt c a x).val = z :=
+        (inverseC d _ _).symm.trans ((congrArg₂ (pair d) (h.1.trans hl.symm)
+          (h.2.trans hh.symm)).trans (inverseC d z.1 z.2))
+      exact eq ▸ (basisPt c a x).property
 
 private noncomputable def score [CommRing R] (a : S R) : ℕ := by
   classical exact (univ.filter (fun d : C => IsUnit ((select d a).det))).card
@@ -495,356 +508,83 @@ private lemma contracted [CommRing R] (X Y : A R) (s : Xᵀ * Y = Yᵀ * X) (v :
   simp only [Matrix.mul_apply, transpose_apply, Fin.sum_univ_three] at h1 h2 h3
   unfold volume; linear_combination v 0 * h1 + v 1 * h2 + v 2 * h3
 
+/-- Any three rows, repeated or not, of a `3 × 3` matrix `M` over a commutative ring with
+`M.det = 0` have zero volume. -/
+private lemma volumeRows [CommRing R] (M : A R) (h : M.det = 0) (i j k : J) :
+    volume (M i) (M j) (M k) = 0 := by
+  have e : M.submatrix ![i, j, k] id = (1 : A R).submatrix ![i, j, k] id * M := by
+    apply Matrix.ext; intro a b
+    simp only [submatrix_apply, Matrix.mul_apply, Matrix.one_apply, ite_mul, one_mul, zero_mul,
+      sum_ite_eq, mem_univ, ite_true, id]
+  have z : (M.submatrix ![i, j, k] id).det = 0 := by rw [e, det_mul, h, mul_zero]
+  exact (detRows _).symm.trans z
+
+/-- Suppose `Xᵀ * Y = Yᵀ * X` for `3 × 3` matrices over a field, and each of the eight coordinate
+projections of `(X, Y)` has zero determinant. Then for `i ≠ j` the rows `X i`, `Y i` and either
+row of index `j` (`Y j` if `c j` holds, `X j` otherwise) have zero volume, in each of the three
+positions of the last row. -/
+private lemma pairedRows {K : Type*} [Field K] (X Y : A K) (s : Xᵀ * Y = Yᵀ * X)
+    (z : ∀ c : C, (project c X Y).det = 0) (c : C) (i j : J) (hij : i ≠ j) :
+    volume (X i) (Y i) (project c X Y j) = 0 ∧
+      volume (X i) (project c X Y j) (Y i) = 0 ∧
+        volume (project c X Y j) (X i) (Y i) = 0 := by
+  obtain ⟨k, hik, hjk, hs⟩ : ∃ k, i ≠ k ∧ j ≠ k ∧ (univ : Finset J) = {i, j, k} := by
+    decide +revert
+  let v := project c X Y j
+  have iso : ∑ l, volume (X l) (Y l) v = 0 := by
+    rw [Fin.sum_univ_three]; exact contracted X Y s v
+  rw [hs, sum_insert (by simp [hij, hik]), sum_insert (by simp [hjk]), sum_singleton] at iso
+  have own : volume (X j) (Y j) v = 0 := by
+    cases h : c j <;> simp only [v, project, h, volume] <;> simp <;> ring
+  have cross (b : Bool) : volume (X i) (if b then Y k else X k) v = 0 := by
+    have h := volumeRows _ (z fun l => if l = i then false else if l = k then b else c l) i k j
+    simpa [project, v, hij.symm, hik.symm, hjk] using h
+  have h := plucker (X i) (Y i) (X k) (Y k) v
+  rw [show volume (X i) (X k) v = 0 from cross false,
+    show volume (X i) (Y k) v = 0 from cross true, zero_mul, zero_mul, sub_self,
+    mul_eq_zero] at h
+  have van : volume (X i) (Y i) v = 0 :=
+    h.elim id fun e => by rwa [own, e, add_zero, add_zero] at iso
+  refine ⟨van, ?_, ?_⟩ <;> unfold volume at van ⊢
+  · linear_combination -van
+  · linear_combination van
+
 private lemma coverage {K : Type*} [Field K] (X Y : A K) (s : Xᵀ * Y = Yᵀ * X)
     (z : ∀ c : C, (project c X Y).det = 0) : ∀ k : Fin 20, (subframe k X Y).det = 0 := by
-  let u := stacked X Y
-  have e0 : volume (u 0) (u 1) (u 2) = 0 := by
-    have h := z (![false, false, false])
-    rw [detRows] at h; exact h
-  have e4 : volume (u 0) (u 1) (u 5) = 0 := by
-    have h := z (![false, false, true])
-    rw [detRows] at h; exact h
-  have e2 : volume (u 0) (u 4) (u 2) = 0 := by
-    have h := z (![false, true, false])
-    rw [detRows] at h; exact h
-  have e6 : volume (u 0) (u 4) (u 5) = 0 := by
-    have h := z (![false, true, true])
-    rw [detRows] at h; exact h
-  have e1 : volume (u 3) (u 1) (u 2) = 0 := by
-    have h := z (![true, false, false])
-    rw [detRows] at h; exact h
-  have e5 : volume (u 3) (u 1) (u 5) = 0 := by
-    have h := z (![true, false, true])
-    rw [detRows] at h; exact h
-  have e3 : volume (u 3) (u 4) (u 2) = 0 := by
-    have h := z (![true, true, false])
-    rw [detRows] at h; exact h
-  have e7 : volume (u 3) (u 4) (u 5) = 0 := by
-    have h := z (![true, true, true])
-    rw [detRows] at h; exact h
-  intro k; fin_cases k
-  · rw [detRows]; change volume (u 0) (u 1) (u 2) = 0; have h := e0; unfold volume at *
-    linear_combination (1) * h
-  · rw [detRows]; change volume (u 0) (u 1) (u 3) = 0
-    have iso := contracted X Y s (u 1)
-    change
-      volume (u 0) (u 3) (u 1) + volume (u 1) (u 4) (u 1) + volume (u 2) (u 5) (u 1) =
-        0 at iso
-    have sum : volume (u 0) (u 3) (u 1) + volume (u 2) (u 5) (u 1) = 0 := by
-      unfold volume at iso ⊢; linear_combination iso
-    have h := plucker (u 0) (u 3) (u 2) (u 5) (u 1)
-    have q0 : volume (u 0) (u 2) (u 1) = 0 := by
-      have h := e0; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q1 : volume (u 3) (u 5) (u 1) = 0 := by
-      have h := e5; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q2 : volume (u 0) (u 5) (u 1) = 0 := by
-      have h := e4; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q3 : volume (u 3) (u 2) (u 1) = 0 := by
-      have h := e1; unfold volume at h ⊢
-      linear_combination (-1) * h
-    rw [q0, q1, q2, q3, mul_zero, sub_self, mul_eq_zero] at h
-    have van : volume (u 0) (u 3) (u 1) = 0 :=
-      h.elim id (fun e => by rw [e, add_zero] at sum; exact sum)
-    unfold volume at van ⊢; linear_combination (-1) * van
-  · rw [detRows]; change volume (u 0) (u 1) (u 4) = 0
-    have iso := contracted X Y s (u 0)
-    change
-      volume (u 0) (u 3) (u 0) + volume (u 1) (u 4) (u 0) + volume (u 2) (u 5) (u 0) =
-        0 at iso
-    have sum : volume (u 1) (u 4) (u 0) + volume (u 2) (u 5) (u 0) = 0 := by
-      unfold volume at iso ⊢; linear_combination iso
-    have h := plucker (u 1) (u 4) (u 2) (u 5) (u 0)
-    have q0 : volume (u 1) (u 2) (u 0) = 0 := by
-      have h := e0; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q1 : volume (u 4) (u 5) (u 0) = 0 := by
-      have h := e6; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q2 : volume (u 1) (u 5) (u 0) = 0 := by
-      have h := e4; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q3 : volume (u 4) (u 2) (u 0) = 0 := by
-      have h := e2; unfold volume at h ⊢
-      linear_combination (1) * h
-    rw [q0, q1, q2, q3, mul_zero, sub_self, mul_eq_zero] at h
-    have van : volume (u 1) (u 4) (u 0) = 0 :=
-      h.elim id (fun e => by rw [e, add_zero] at sum; exact sum)
-    unfold volume at van ⊢; linear_combination (1) * van
-  · rw [detRows]; change volume (u 0) (u 1) (u 5) = 0; have h := e4; unfold volume at *
-    linear_combination (1) * h
-  · rw [detRows]; change volume (u 0) (u 2) (u 3) = 0
-    have iso := contracted X Y s (u 2)
-    change
-      volume (u 0) (u 3) (u 2) + volume (u 1) (u 4) (u 2) + volume (u 2) (u 5) (u 2) =
-        0 at iso
-    have sum : volume (u 0) (u 3) (u 2) + volume (u 1) (u 4) (u 2) = 0 := by
-      unfold volume at iso ⊢; linear_combination iso
-    have h := plucker (u 0) (u 3) (u 1) (u 4) (u 2)
-    have q0 : volume (u 0) (u 1) (u 2) = 0 := by
-      have h := e0; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q1 : volume (u 3) (u 4) (u 2) = 0 := by
-      have h := e3; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q2 : volume (u 0) (u 4) (u 2) = 0 := by
-      have h := e2; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q3 : volume (u 3) (u 1) (u 2) = 0 := by
-      have h := e1; unfold volume at h ⊢
-      linear_combination (1) * h
-    rw [q0, q1, q2, q3, mul_zero, sub_self, mul_eq_zero] at h
-    have van : volume (u 0) (u 3) (u 2) = 0 :=
-      h.elim id (fun e => by rw [e, add_zero] at sum; exact sum)
-    unfold volume at van ⊢; linear_combination (-1) * van
-  · rw [detRows]; change volume (u 0) (u 2) (u 4) = 0; have h := e2; unfold volume at *
-    linear_combination (-1) * h
-  · rw [detRows]; change volume (u 0) (u 2) (u 5) = 0
-    have iso := contracted X Y s (u 0)
-    change
-      volume (u 0) (u 3) (u 0) + volume (u 1) (u 4) (u 0) + volume (u 2) (u 5) (u 0) =
-        0 at iso
-    have sum : volume (u 2) (u 5) (u 0) + volume (u 1) (u 4) (u 0) = 0 := by
-      unfold volume at iso ⊢; linear_combination iso
-    have h := plucker (u 2) (u 5) (u 1) (u 4) (u 0)
-    have q0 : volume (u 2) (u 1) (u 0) = 0 := by
-      have h := e0; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q1 : volume (u 5) (u 4) (u 0) = 0 := by
-      have h := e6; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q2 : volume (u 2) (u 4) (u 0) = 0 := by
-      have h := e2; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q3 : volume (u 5) (u 1) (u 0) = 0 := by
-      have h := e4; unfold volume at h ⊢
-      linear_combination (-1) * h
-    rw [q0, q1, q2, q3, mul_zero, sub_self, mul_eq_zero] at h
-    have van : volume (u 2) (u 5) (u 0) = 0 :=
-      h.elim id (fun e => by rw [e, add_zero] at sum; exact sum)
-    unfold volume at van ⊢; linear_combination (1) * van
-  · rw [detRows]; change volume (u 0) (u 3) (u 4) = 0
-    have iso := contracted X Y s (u 4)
-    change
-      volume (u 0) (u 3) (u 4) + volume (u 1) (u 4) (u 4) + volume (u 2) (u 5) (u 4) =
-        0 at iso
-    have sum : volume (u 0) (u 3) (u 4) + volume (u 2) (u 5) (u 4) = 0 := by
-      unfold volume at iso ⊢; linear_combination iso
-    have h := plucker (u 0) (u 3) (u 2) (u 5) (u 4)
-    have q0 : volume (u 0) (u 2) (u 4) = 0 := by
-      have h := e2; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q1 : volume (u 3) (u 5) (u 4) = 0 := by
-      have h := e7; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q2 : volume (u 0) (u 5) (u 4) = 0 := by
-      have h := e6; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q3 : volume (u 3) (u 2) (u 4) = 0 := by
-      have h := e3; unfold volume at h ⊢
-      linear_combination (-1) * h
-    rw [q0, q1, q2, q3, mul_zero, sub_self, mul_eq_zero] at h
-    have van : volume (u 0) (u 3) (u 4) = 0 :=
-      h.elim id (fun e => by rw [e, add_zero] at sum; exact sum)
-    unfold volume at van ⊢; linear_combination (1) * van
-  · rw [detRows]; change volume (u 0) (u 3) (u 5) = 0
-    have iso := contracted X Y s (u 5)
-    change
-      volume (u 0) (u 3) (u 5) + volume (u 1) (u 4) (u 5) + volume (u 2) (u 5) (u 5) =
-        0 at iso
-    have sum : volume (u 0) (u 3) (u 5) + volume (u 1) (u 4) (u 5) = 0 := by
-      unfold volume at iso ⊢; linear_combination iso
-    have h := plucker (u 0) (u 3) (u 1) (u 4) (u 5)
-    have q0 : volume (u 0) (u 1) (u 5) = 0 := by
-      have h := e4; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q1 : volume (u 3) (u 4) (u 5) = 0 := by
-      have h := e7; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q2 : volume (u 0) (u 4) (u 5) = 0 := by
-      have h := e6; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q3 : volume (u 3) (u 1) (u 5) = 0 := by
-      have h := e5; unfold volume at h ⊢
-      linear_combination (1) * h
-    rw [q0, q1, q2, q3, mul_zero, sub_self, mul_eq_zero] at h
-    have van : volume (u 0) (u 3) (u 5) = 0 :=
-      h.elim id (fun e => by rw [e, add_zero] at sum; exact sum)
-    unfold volume at van ⊢; linear_combination (1) * van
-  · rw [detRows]; change volume (u 0) (u 4) (u 5) = 0; have h := e6; unfold volume at *
-    linear_combination (1) * h
-  · rw [detRows]; change volume (u 1) (u 2) (u 3) = 0; have h := e1; unfold volume at *
-    linear_combination (1) * h
-  · rw [detRows]; change volume (u 1) (u 2) (u 4) = 0
-    have iso := contracted X Y s (u 2)
-    change
-      volume (u 0) (u 3) (u 2) + volume (u 1) (u 4) (u 2) + volume (u 2) (u 5) (u 2) =
-        0 at iso
-    have sum : volume (u 1) (u 4) (u 2) + volume (u 0) (u 3) (u 2) = 0 := by
-      unfold volume at iso ⊢; linear_combination iso
-    have h := plucker (u 1) (u 4) (u 0) (u 3) (u 2)
-    have q0 : volume (u 1) (u 0) (u 2) = 0 := by
-      have h := e0; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q1 : volume (u 4) (u 3) (u 2) = 0 := by
-      have h := e3; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q2 : volume (u 1) (u 3) (u 2) = 0 := by
-      have h := e1; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q3 : volume (u 4) (u 0) (u 2) = 0 := by
-      have h := e2; unfold volume at h ⊢
-      linear_combination (-1) * h
-    rw [q0, q1, q2, q3, mul_zero, sub_self, mul_eq_zero] at h
-    have van : volume (u 1) (u 4) (u 2) = 0 :=
-      h.elim id (fun e => by rw [e, add_zero] at sum; exact sum)
-    unfold volume at van ⊢; linear_combination (-1) * van
-  · rw [detRows]; change volume (u 1) (u 2) (u 5) = 0
-    have iso := contracted X Y s (u 1)
-    change
-      volume (u 0) (u 3) (u 1) + volume (u 1) (u 4) (u 1) + volume (u 2) (u 5) (u 1) =
-        0 at iso
-    have sum : volume (u 2) (u 5) (u 1) + volume (u 0) (u 3) (u 1) = 0 := by
-      unfold volume at iso ⊢; linear_combination iso
-    have h := plucker (u 2) (u 5) (u 0) (u 3) (u 1)
-    have q0 : volume (u 2) (u 0) (u 1) = 0 := by
-      have h := e0; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q1 : volume (u 5) (u 3) (u 1) = 0 := by
-      have h := e5; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q2 : volume (u 2) (u 3) (u 1) = 0 := by
-      have h := e1; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q3 : volume (u 5) (u 0) (u 1) = 0 := by
-      have h := e4; unfold volume at h ⊢
-      linear_combination (1) * h
-    rw [q0, q1, q2, q3, mul_zero, sub_self, mul_eq_zero] at h
-    have van : volume (u 2) (u 5) (u 1) = 0 :=
-      h.elim id (fun e => by rw [e, add_zero] at sum; exact sum)
-    unfold volume at van ⊢; linear_combination (1) * van
-  · rw [detRows]; change volume (u 1) (u 3) (u 4) = 0
-    have iso := contracted X Y s (u 3)
-    change
-      volume (u 0) (u 3) (u 3) + volume (u 1) (u 4) (u 3) + volume (u 2) (u 5) (u 3) =
-        0 at iso
-    have sum : volume (u 1) (u 4) (u 3) + volume (u 2) (u 5) (u 3) = 0 := by
-      unfold volume at iso ⊢; linear_combination iso
-    have h := plucker (u 1) (u 4) (u 2) (u 5) (u 3)
-    have q0 : volume (u 1) (u 2) (u 3) = 0 := by
-      have h := e1; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q1 : volume (u 4) (u 5) (u 3) = 0 := by
-      have h := e7; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q2 : volume (u 1) (u 5) (u 3) = 0 := by
-      have h := e5; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q3 : volume (u 4) (u 2) (u 3) = 0 := by
-      have h := e3; unfold volume at h ⊢
-      linear_combination (1) * h
-    rw [q0, q1, q2, q3, mul_zero, sub_self, mul_eq_zero] at h
-    have van : volume (u 1) (u 4) (u 3) = 0 :=
-      h.elim id (fun e => by rw [e, add_zero] at sum; exact sum)
-    unfold volume at van ⊢; linear_combination (-1) * van
-  · rw [detRows]; change volume (u 1) (u 3) (u 5) = 0; have h := e5; unfold volume at *
-    linear_combination (-1) * h
-  · rw [detRows]; change volume (u 1) (u 4) (u 5) = 0
-    have iso := contracted X Y s (u 5)
-    change
-      volume (u 0) (u 3) (u 5) + volume (u 1) (u 4) (u 5) + volume (u 2) (u 5) (u 5) =
-        0 at iso
-    have sum : volume (u 1) (u 4) (u 5) + volume (u 0) (u 3) (u 5) = 0 := by
-      unfold volume at iso ⊢; linear_combination iso
-    have h := plucker (u 1) (u 4) (u 0) (u 3) (u 5)
-    have q0 : volume (u 1) (u 0) (u 5) = 0 := by
-      have h := e4; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q1 : volume (u 4) (u 3) (u 5) = 0 := by
-      have h := e7; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q2 : volume (u 1) (u 3) (u 5) = 0 := by
-      have h := e5; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q3 : volume (u 4) (u 0) (u 5) = 0 := by
-      have h := e6; unfold volume at h ⊢
-      linear_combination (-1) * h
-    rw [q0, q1, q2, q3, mul_zero, sub_self, mul_eq_zero] at h
-    have van : volume (u 1) (u 4) (u 5) = 0 :=
-      h.elim id (fun e => by rw [e, add_zero] at sum; exact sum)
-    unfold volume at van ⊢; linear_combination (1) * van
-  · rw [detRows]; change volume (u 2) (u 3) (u 4) = 0; have h := e3; unfold volume at *
-    linear_combination (1) * h
-  · rw [detRows]; change volume (u 2) (u 3) (u 5) = 0
-    have iso := contracted X Y s (u 3)
-    change
-      volume (u 0) (u 3) (u 3) + volume (u 1) (u 4) (u 3) + volume (u 2) (u 5) (u 3) =
-        0 at iso
-    have sum : volume (u 2) (u 5) (u 3) + volume (u 1) (u 4) (u 3) = 0 := by
-      unfold volume at iso ⊢; linear_combination iso
-    have h := plucker (u 2) (u 5) (u 1) (u 4) (u 3)
-    have q0 : volume (u 2) (u 1) (u 3) = 0 := by
-      have h := e1; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q1 : volume (u 5) (u 4) (u 3) = 0 := by
-      have h := e7; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q2 : volume (u 2) (u 4) (u 3) = 0 := by
-      have h := e3; unfold volume at h ⊢
-      linear_combination (-1) * h
-    have q3 : volume (u 5) (u 1) (u 3) = 0 := by
-      have h := e5; unfold volume at h ⊢
-      linear_combination (-1) * h
-    rw [q0, q1, q2, q3, mul_zero, sub_self, mul_eq_zero] at h
-    have van : volume (u 2) (u 5) (u 3) = 0 :=
-      h.elim id (fun e => by rw [e, add_zero] at sum; exact sum)
-    unfold volume at van ⊢; linear_combination (-1) * van
-  · rw [detRows]; change volume (u 2) (u 4) (u 5) = 0
-    have iso := contracted X Y s (u 4)
-    change
-      volume (u 0) (u 3) (u 4) + volume (u 1) (u 4) (u 4) + volume (u 2) (u 5) (u 4) =
-        0 at iso
-    have sum : volume (u 2) (u 5) (u 4) + volume (u 0) (u 3) (u 4) = 0 := by
-      unfold volume at iso ⊢; linear_combination iso
-    have h := plucker (u 2) (u 5) (u 0) (u 3) (u 4)
-    have q0 : volume (u 2) (u 0) (u 4) = 0 := by
-      have h := e2; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q1 : volume (u 5) (u 3) (u 4) = 0 := by
-      have h := e7; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q2 : volume (u 2) (u 3) (u 4) = 0 := by
-      have h := e3; unfold volume at h ⊢
-      linear_combination (1) * h
-    have q3 : volume (u 5) (u 0) (u 4) = 0 := by
-      have h := e6; unfold volume at h ⊢
-      linear_combination (1) * h
-    rw [q0, q1, q2, q3, mul_zero, sub_self, mul_eq_zero] at h
-    have van : volume (u 2) (u 5) (u 4) = 0 :=
-      h.elim id (fun e => by rw [e, add_zero] at sum; exact sum)
-    unfold volume at van ⊢; linear_combination (-1) * van
-  · rw [detRows]; change volume (u 3) (u 4) (u 5) = 0; have h := e7; unfold volume at *
-    linear_combination (1) * h
+  have e (c : C) := volumeRows _ (z c)
+  have q := pairedRows X Y s z
+  let x : C := fun _ => false
+  let y : C := fun _ => true
+  intro k
+  rw [detRows]
+  fin_cases k
+  · exact e x 0 1 2
+  · exact (q x 0 1 (by decide)).2.1
+  · exact (q x 1 0 (by decide)).2.2
+  · exact e ![false, false, true] 0 1 2
+  · exact (q x 0 2 (by decide)).2.1
+  · exact e ![false, true, false] 0 2 1
+  · exact (q x 2 0 (by decide)).2.2
+  · exact (q y 0 1 (by decide)).1
+  · exact (q y 0 2 (by decide)).1
+  · exact e ![false, true, true] 0 1 2
+  · exact e ![true, false, false] 1 2 0
+  · exact (q x 1 2 (by decide)).2.1
+  · exact (q x 2 1 (by decide)).2.2
+  · exact (q y 1 0 (by decide)).2.1
+  · exact e ![true, false, true] 1 0 2
+  · exact (q y 1 2 (by decide)).1
+  · exact e ![true, true, false] 2 0 1
+  · exact (q y 2 0 (by decide)).2.1
+  · exact (q y 2 1 (by decide)).2.1
+  · exact e y 0 1 2
 
 private lemma changeSym [CommRing R] (c : C) (X Y : A R) (h : Xᵀ * Y = Yᵀ * X) :
     let P := project c X Y
     let Q := other c X Y
     Pᵀ * Q = Qᵀ * P := by
-  dsimp only; apply Matrix.ext; intro i j
-  rw [Matrix.mul_apply, Matrix.mul_apply, ← sub_eq_zero, ← sum_sub_distrib]
-  have e (k : J) :
-    ((project c X Y) k i * (other c X Y) k j - (other c X Y) k i * (project c X Y) k j) =
-      X k i * Y k j - Y k i * X k j :=
-    by cases z : c k <;> simp [project, other, z]; ring
-  change
-    (∑ k : J,
-        ((project c X Y) k i * (other c X Y) k j -
-          (other c X Y) k i * (project c X Y) k j)) =
-      0
-  rw [sum_congr rfl (fun k _ => e k), sum_sub_distrib]
-  change (Xᵀ * Y) i j - (Yᵀ * X) i j = 0; rw [h, sub_self]
+  refine symmetryOfRows h fun k i j => ?_
+  cases z : c k <;> simp [project, other, z]; ring
 
 private def form [CommRing R] (X Y : A R) : Set (V R × V R) :=
   Set.range (fun t : V R => (X *ᵥ t, Y *ᵥ t))
@@ -854,34 +594,17 @@ private def flag [CommRing R] (L : Set (V R × V R)) : Prop :=
 
 private lemma representative [CommRing R] [Fintype R] (X Y : A R) (s : Xᵀ * Y = Yᵀ * X)
     (c : C) (h : IsUnit (project c X Y)) : form X Y ∈ chart c := by
-  classical obtain ⟨u, hu⟩ := h; let P := project c X Y; let Q := other c X Y
-  let B := Q * (↑u⁻¹ : A R)
-  have eq : B * P = Q := by
-    change Q * ↑u⁻¹ * project c X Y = Q
-    rw [← hu, Matrix.mul_assoc]; simp
-  have hP : IsUnit P := ⟨u, hu⟩
-  have sb : Bᵀ = B := by
-    have z := changeSym c X Y s; change Pᵀ * Q = Qᵀ * P at z
-    rw [← eq, transpose_mul, ← Matrix.mul_assoc] at z
-    exact (((isUnit_transpose P).mpr hP).mul_right_inj.mp (hP.mul_left_inj.mp z)).symm
-  have coordinates (t : V R) :
-    low c (X *ᵥ t) (Y *ᵥ t) = P *ᵥ t ∧ high c (X *ᵥ t) (Y *ᵥ t) = Q *ᵥ t := by
+  have coords (t : V R) : low c (X *ᵥ t) (Y *ᵥ t) = project c X Y *ᵥ t ∧
+      high c (X *ᵥ t) (Y *ᵥ t) = other c X Y *ᵥ t := by
     constructor <;> funext j <;> cases v : c j <;>
-      simp [low, high, P, Q, project, other, Matrix.mulVec, dotProduct, v,
+      simp [low, high, project, other, Matrix.mulVec, dotProduct, v,
         Finset.sum_neg_distrib]
-  refine mem_image.mpr ⟨read B, mem_univ _, ?_⟩; ext z; constructor
-  · intro g; let t : V R := (↑u⁻¹ : A R) *ᵥ low c z.1 z.2
-    have pt : P *ᵥ t = low c z.1 z.2 := by
-      change project c X Y *ᵥ ((↑u⁻¹ : A R) *ᵥ low c z.1 z.2) = _
-      rw [← hu, Matrix.mulVec_mulVec]; simp
-    have l : low c (X *ᵥ t) (Y *ᵥ t) = low c z.1 z.2 := (coordinates t).1.trans pt
-    have v : high c (X *ᵥ t) (Y *ᵥ t) = high c z.1 z.2 := by
-      change high c z.1 z.2 = sym (read B) *ᵥ _ at g; rw [symRead B sb] at g
-      rw [(coordinates t).2, ← eq, ← Matrix.mulVec_mulVec, pt]; exact g.symm
-    exact ⟨t, (inverseC ..).symm.trans ((congrArg₂ (pair c) l v).trans (inverseC ..))⟩
+  refine chartOfFrame c _ _ _ h (changeSym c X Y s) fun z => ⟨?_, ?_⟩
   · rintro ⟨t, rfl⟩
-    change high c (X *ᵥ t) (Y *ᵥ t) = sym (read B) *ᵥ low c (X *ᵥ t) (Y *ᵥ t)
-    rw [(coordinates t).1, (coordinates t).2, symRead B sb, Matrix.mulVec_mulVec, eq]
+    exact ⟨t, coords t⟩
+  · rintro ⟨t, hl, hh⟩
+    exact ⟨t, (inverseC c _ _).symm.trans ((congrArg₂ (pair c) ((coords t).1.trans hl.symm)
+      ((coords t).2.trans hh.symm)).trans (inverseC c z.1 z.2))⟩
 
 private lemma complete [CommRing R] [Fintype R] {K : Type*} [Field K] (f : R →+* K)
     (unit : ∀ x, IsUnit x ↔ f x ≠ 0) (L : Set (V R × V R)) (h : flag L) : L ∈ atlas R := by
@@ -915,6 +638,13 @@ private def direction : Fin 8 → C :=
 
 private lemma directionAll : Function.Surjective direction := by decide +kernel
 
+/-- Over a commutative ring, a `3 × 3` matrix `M` whose row `i` is row `σ i` of the identity for
+every `i`, where `σ` is a permutation of the indices, has unit determinant. -/
+private lemma permutedIdentity [CommRing R] (M : A R) (σ : Equiv.Perm J)
+    (h : ∀ i x, M i x = (1 : A R) (σ i) x) : IsUnit M.det := by
+  rw [show M = (1 : A R).submatrix σ id from Matrix.ext h, det_permute, det_one, mul_one]
+  exact (Equiv.Perm.sign σ).isUnit.map (Int.castRingHom R)
+
 private lemma graphed [CommRing R] (c : C) (a : S R) : flag (graph c a) := by
   let z : C := fun _ => false; let X := changeM c z a; let Y := residual c z a
   have act (u : V R) : (basisPt c a u).val = (X *ᵥ u, Y *ᵥ u) := by
@@ -930,71 +660,10 @@ private lemma graphed [CommRing R] (c : C) (a : S R) : flag (graph c a) := by
       exact (basisPt c a u).property
   · obtain ⟨j, h⟩ := directionAll c
     change ∃ k, IsUnit ((subframe k (changeM c z a) (residual c z a)).det); rw [← h]
-    fin_cases j
-    · refine ⟨0, ?_⟩
-      have e :
-        subframe 0 (changeM (direction 0) z a) (residual (direction 0) z a) =
-          (!![1, 0, 0; 0, 1, 0; 0, 0, 1] : A R) :=
-        by apply Matrix.ext; intro x y; fin_cases x <;> fin_cases y <;> rfl
-      change
-        IsUnit (subframe 0 (changeM (direction 0) z a) (residual (direction 0) z a)).det
-      rw [e, detRows]; norm_num [volume]
-    · refine ⟨10, ?_⟩
-      have e :
-        subframe 10 (changeM (direction 1) z a) (residual (direction 1) z a) =
-          (!![0, 1, 0; 0, 0, 1; 1, 0, 0] : A R) :=
-        by apply Matrix.ext; intro x y; fin_cases x <;> fin_cases y <;> rfl
-      change
-        IsUnit (subframe 10 (changeM (direction 1) z a) (residual (direction 1) z a)).det
-      rw [e, detRows]; norm_num [volume]
-    · refine ⟨5, ?_⟩
-      have e :
-        subframe 5 (changeM (direction 2) z a) (residual (direction 2) z a) =
-          (!![1, 0, 0; 0, 0, 1; 0, 1, 0] : A R) :=
-        by apply Matrix.ext; intro x y; fin_cases x <;> fin_cases y <;> rfl
-      change
-        IsUnit (subframe 5 (changeM (direction 2) z a) (residual (direction 2) z a)).det
-      rw [e, detRows]; norm_num [volume]
-    · refine ⟨16, ?_⟩
-      have e :
-        subframe 16 (changeM (direction 3) z a) (residual (direction 3) z a) =
-          (!![0, 0, 1; 1, 0, 0; 0, 1, 0] : A R) :=
-        by apply Matrix.ext; intro x y; fin_cases x <;> fin_cases y <;> rfl
-      change
-        IsUnit (subframe 16 (changeM (direction 3) z a) (residual (direction 3) z a)).det
-      rw [e, detRows]; norm_num [volume]
-    · refine ⟨3, ?_⟩
-      have e :
-        subframe 3 (changeM (direction 4) z a) (residual (direction 4) z a) =
-          (!![1, 0, 0; 0, 1, 0; 0, 0, 1] : A R) :=
-        by apply Matrix.ext; intro x y; fin_cases x <;> fin_cases y <;> rfl
-      change
-        IsUnit (subframe 3 (changeM (direction 4) z a) (residual (direction 4) z a)).det
-      rw [e, detRows]; norm_num [volume]
-    · refine ⟨14, ?_⟩
-      have e :
-        subframe 14 (changeM (direction 5) z a) (residual (direction 5) z a) =
-          (!![0, 1, 0; 1, 0, 0; 0, 0, 1] : A R) :=
-        by apply Matrix.ext; intro x y; fin_cases x <;> fin_cases y <;> rfl
-      change
-        IsUnit (subframe 14 (changeM (direction 5) z a) (residual (direction 5) z a)).det
-      rw [e, detRows]; norm_num [volume]
-    · refine ⟨9, ?_⟩
-      have e :
-        subframe 9 (changeM (direction 6) z a) (residual (direction 6) z a) =
-          (!![1, 0, 0; 0, 1, 0; 0, 0, 1] : A R) :=
-        by apply Matrix.ext; intro x y; fin_cases x <;> fin_cases y <;> rfl
-      change
-        IsUnit (subframe 9 (changeM (direction 6) z a) (residual (direction 6) z a)).det
-      rw [e, detRows]; norm_num [volume]
-    · refine ⟨19, ?_⟩
-      have e :
-        subframe 19 (changeM (direction 7) z a) (residual (direction 7) z a) =
-          (!![1, 0, 0; 0, 1, 0; 0, 0, 1] : A R) :=
-        by apply Matrix.ext; intro x y; fin_cases x <;> fin_cases y <;> rfl
-      change
-        IsUnit (subframe 19 (changeM (direction 7) z a) (residual (direction 7) z a)).det
-      rw [e, detRows]; norm_num [volume]
+    refine ⟨(![0, 10, 5, 16, 3, 14, 9, 19] : Fin 8 → Fin 20) j,
+      permutedIdentity _ ((![1, finRotate 3, Equiv.swap 1 2, (finRotate 3)⁻¹, 1,
+        Equiv.swap 0 1, 1, 1] : Fin 8 → Equiv.Perm J) j) fun i x => ?_⟩
+    fin_cases j <;> fin_cases i <;> fin_cases x <;> rfl
 
 private lemma atlasIff [CommRing R] [Fintype R] {K : Type*} [Field K] (f : R →+* K)
     (unit : ∀ x, IsUnit x ↔ f x ≠ 0) (L : Set (V R × V R)) : L ∈ atlas R ↔ flag L := by

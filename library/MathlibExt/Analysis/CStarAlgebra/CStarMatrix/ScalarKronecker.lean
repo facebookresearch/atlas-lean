@@ -34,22 +34,23 @@ universe u
 
 variable {R : Type u} {l m n l' m' n' : Type*}
 
-/-- Let `R` be a complex module. Let `l` be an index type. Let `m` be an index type. Let `l'` be an
-index type. Let `m'` be an index type. For `S : CStarMatrix l m ℂ` and `M : CStarMatrix l' m' R`.
-Finite scalar-coordinate Kronecker multiplication, in the C-star `CStarMatrix` representation.
+/-- Let `R` be a type with a complex scalar action; every complex module is a special case. Let `l`
+be an index type. Let `m` be an index type. Let `l'` be an index type. Let `m'` be an index type.
+For `S : CStarMatrix l m ℂ` and `M : CStarMatrix l' m' R`. Finite scalar-coordinate Kronecker
+multiplication, in the C-star `CStarMatrix` representation.
 -/
-def scalarKronecker [AddCommMonoid R] [Module ℂ R]
+def scalarKronecker [SMul ℂ R]
     (S : CStarMatrix l m ℂ) (M : CStarMatrix l' m' R) :
     CStarMatrix (l × l') (m × m') R :=
-  ofMatrix (Matrix.kroneckerMapBilinear (LinearMap.lsmul ℂ R)
-    (ofMatrix.symm S) (ofMatrix.symm M))
+  ofMatrix (Matrix.kroneckerMap (fun a x => a • x) (ofMatrix.symm S) (ofMatrix.symm M))
 
-/-- Let `R` be a complex module. Let `l` be an index type. Let `m` be an index type. Let `l'` be an
-index type. Let `m'` be an index type. For `S : CStarMatrix l m ℂ`, `M : CStarMatrix l' m' R`, `i :
-l × l'` and `j : m × m'`. Literal scalar-coordinate entries.
+/-- Let `R` be a type with a complex scalar action; every complex module is a special case. Let `l`
+be an index type. Let `m` be an index type. Let `l'` be an index type. Let `m'` be an index type.
+For `S : CStarMatrix l m ℂ`, `M : CStarMatrix l' m' R`, `i : l × l'` and `j : m × m'`. Literal
+scalar-coordinate entries.
 -/
 @[simp]
-theorem scalarKronecker_apply [AddCommMonoid R] [Module ℂ R]
+theorem scalarKronecker_apply [SMul ℂ R]
     (S : CStarMatrix l m ℂ) (M : CStarMatrix l' m' R)
     (i : l × l') (j : m × m') :
     scalarKronecker S M i j = S i.1 j.1 • M i.2 j.2 :=
@@ -217,18 +218,19 @@ theorem scalarKroneckerFin_star
   intro i j
   simp only [CStarMatrix.star_apply, scalarKroneckerFin_apply, star_smul]
 
-/-- Let `R` be a possibly nonunital, nonassociative semiring. Let `T` be a possibly nonunital,
-nonassociative semiring. `R` has a complex module structure. `R` has a star operation. `T` has a
-complex module structure. `T` has a star operation. For `f : R →⋆ₙₐ[ℂ] T`, natural numbers `m` and
-`n`, `S : CStarMatrix (Fin m) (Fin m) ℂ` and `M : CStarMatrix (Fin n) (Fin n) R`. Pointwise
-coefficient homomorphisms commute with the finite scalar action. This is a matrix characteristic
-law, not Bott group naturality.
+/-- Let `R` be a complex module. Let `T` be a complex module. For a map `f : F` from `R` to `T` that
+commutes with the complex scalar action, natural numbers `m` and `n`, `S : CStarMatrix (Fin m) (Fin
+m) ℂ` and `M : CStarMatrix (Fin n) (Fin n) R`. Pointwise coefficient maps commuting with complex
+scalars commute with the finite scalar action. Complex-linear maps and coefficient homomorphisms
+`f : R →⋆ₙₐ[ℂ] T` between possibly nonunital, nonassociative complex semirings with star operations
+are special cases. This is a matrix characteristic law, not Bott group naturality.
 -/
 theorem scalarKroneckerFin_map
-    {T : Type*}
-    [NonUnitalNonAssocSemiring R] [Module ℂ R] [Star R]
-    [NonUnitalNonAssocSemiring T] [Module ℂ T] [Star T]
-    (f : R →⋆ₙₐ[ℂ] T)
+    {T : Type*} {F : Type*}
+    [AddCommMonoid R] [Module ℂ R]
+    [AddCommMonoid T] [Module ℂ T]
+    [FunLike F R T] [MulActionHomClass F ℂ R T]
+    (f : F)
     {m n : ℕ} (S : CStarMatrix (Fin m) (Fin m) ℂ)
     (M : CStarMatrix (Fin n) (Fin n) R) :
     CStarMatrix.map (scalarKroneckerFin S M) f =

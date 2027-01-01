@@ -34,6 +34,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.CategoryTheory.Adjunction.Mates
+import Mathlib.AlgebraicGeometry.AffineScheme
 
 /-!
 # Base-change morphisms for sheaves of modules over schemes
@@ -252,7 +253,7 @@ private theorem map_eqToHom_comp_map_eqToHom {Y : Scheme.{u}} (M : Y.Modules)
 
 private theorem ext_of_unit_app_comp {T T' : Scheme.{u}} (ψ : T' ⟶ T)
     {M : T.Modules} {N : T'.Modules} (f₁ f₂ : (pullback ψ).obj M ⟶ N)
-    (h : ∀ U : T.Opens,
+    (h : ∀ U : T.Opens, IsAffineOpen U →
       ((pullbackPushforwardAdjunction ψ).unit.app M).app U ≫
           f₁.app (ψ ⁻¹ᵁ U) =
         ((pullbackPushforwardAdjunction ψ).unit.app M).app U ≫
@@ -260,8 +261,13 @@ private theorem ext_of_unit_app_comp {T T' : Scheme.{u}} (ψ : T' ⟶ T)
     f₁ = f₂ := by
   apply ((pullbackPushforwardAdjunction ψ).homEquiv _ _).injective
   rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
-  refine hom_ext _ _ fun U => ?_
-  exact h U
+  apply (SheafOfModules.toSheaf _).map_injective
+  apply Sheaf.hom_ext
+  refine TopCat.Sheaf.hom_ext (B := fun U : T.affineOpens => (U : T.Opens)) _
+    ((SheafOfModules.toSheaf _).obj ((pushforward ψ).obj N)) ?_ ?_
+  · simpa using T.isBasis_affineOpens
+  · rintro ⟨U, hU⟩
+    exact h U hU
 
 private theorem inv_app_map_eqToHom_hom_app {Y : Scheme.{u}}
     {P Q : Y.Modules} (c : P ≅ Q) {W₁ W₃ : Y.Opens} (e : W₃ = W₁) :
@@ -302,7 +308,7 @@ public theorem baseChangeHom_comp_horizontal
   have h₁₂ : (g'' ≫ g') ≫ π = π'' ≫ (ψ' ≫ ψ) :=
     comp_eq_of_horizontal h₁ h₂
   apply ext_of_unit_app_comp (ψ' ≫ ψ)
-  intro U
+  intro U _
   have e₁ : (π' ≫ ψ) ⁻¹ᵁ U = (g' ≫ π) ⁻¹ᵁ U := by rw [h₁]
   have e₂ : (π'' ≫ ψ') ⁻¹ᵁ (ψ ⁻¹ᵁ U) = (g'' ≫ π') ⁻¹ᵁ (ψ ⁻¹ᵁ U) := by
     rw [h₂]

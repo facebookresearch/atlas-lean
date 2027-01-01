@@ -7,7 +7,8 @@ $f([u_1], \dots, [u_n]) \to [f(u_1, \dots, u_n)]$ and final states the classes o
 
 ## Depends on
 
-- [Bottom-up finite tree automata](bottom-up-finite-tree-automata.md)
+- [Recognizable tree language](bottom-up-runs-and-languages/is-recognizable.md)
+- [Determinism of a bottom-up finite tree automaton](bottom-up-runs-and-languages/deterministic.md)
 - [Myhill–Nerode theorem for tree languages](myhill-nerode-theorem-for-tree-languages.md)
 
 ## Sources

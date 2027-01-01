@@ -226,22 +226,11 @@ private theorem queryState_appendSteps_of_lt (U V : ℕ → Matrix.unitaryGroup 
     (O : Matrix R R ℂ) (ψ₀ : R → ℂ) {T₁ t : ℕ} (ht : t < T₁) :
     queryState (fun t => (appendSteps U V T₁ t : Matrix R R ℂ)) O ψ₀ t =
       queryState (fun t => (U t : Matrix R R ℂ)) O ψ₀ t := by
-  revert ht
   induction t with
-  | zero =>
-    intro ht
-    have h0 : (appendSteps U V T₁ 0 : Matrix R R ℂ) = (U 0 : Matrix R R ℂ) := by
-      unfold appendSteps
-      rw [ite_eq_left ht]
-    simp only [queryState, h0]
+  | zero => simp only [queryState, appendSteps, ite_eq_left ht]
   | succ t ih =>
-    intro ht
-    have ht' : t < T₁ := by omega
-    have hstep : (appendSteps U V T₁ (t + 1) : Matrix R R ℂ) =
-        (U (t + 1) : Matrix R R ℂ) := by
-      unfold appendSteps
-      rw [ite_eq_left ht]
-    simp only [queryState, ih ht', hstep]
+    simp only [queryState, ih (Nat.lt_of_succ_lt ht)]
+    simp only [appendSteps, ite_eq_left ht]
 
 private theorem queryState_appendSteps_self (U V : ℕ → Matrix.unitaryGroup R ℂ)
     (O : Matrix R R ℂ) (ψ₀ : R → ℂ) (T₁ : ℕ) :
@@ -366,87 +355,15 @@ private noncomputable def phaseBool (c : Bool) : Matrix Bool Bool ℂ :=
 private theorem answerBlock_mul (M N : ι → Matrix Bool Bool ℂ) :
     answerBlock (W := W) M * answerBlock N = answerBlock fun i => M i * N i := by
   ext r c
-  simp only [answerBlock, Matrix.mul_apply, Matrix.of_apply]
-  by_cases h1 : r.1.1 = c.1.1
-  · by_cases h2 : r.2 = c.2
-    · have h : r.1.1 = c.1.1 ∧ r.2 = c.2 := ⟨h1, h2⟩
-      rw [ite_eq_left h]
-      simp only [Fintype.sum_prod_type]
-      have h_outer : ∀ x : ι, x ≠ r.1.1 →
-          (∑ b : Bool, ∑ w : W,
-            (if r.1.1 = x ∧ r.2 = w then M r.1.1 r.1.2 b else 0) *
-            (if x = c.1.1 ∧ w = c.2 then N x b c.1.2 else 0)) = 0 := by
-        intro x hx
-        apply Fintype.sum_eq_zero
-        intro b
-        apply Fintype.sum_eq_zero
-        intro w
-        have hneg : ¬ (r.1.1 = x ∧ r.2 = w) := fun h => hx h.1.symm
-        rw [ite_eq_right hneg, zero_mul]
-      rw [Fintype.sum_eq_single r.1.1 h_outer]
-      have h_inner : ∀ b : Bool,
-          (∑ w : W,
-            (if r.1.1 = r.1.1 ∧ r.2 = w then M r.1.1 r.1.2 b else 0) *
-            (if r.1.1 = c.1.1 ∧ w = c.2 then N r.1.1 b c.1.2 else 0)) =
-          M r.1.1 r.1.2 b * N r.1.1 b c.1.2 := by
-        intro b
-        have hw : ∀ w : W, w ≠ r.2 →
-            ((if r.1.1 = r.1.1 ∧ r.2 = w then M r.1.1 r.1.2 b else 0) *
-            (if r.1.1 = c.1.1 ∧ w = c.2 then N r.1.1 b c.1.2 else 0)) = 0 := by
-          intro w hww
-          have hneg : ¬ (r.1.1 = r.1.1 ∧ r.2 = w) := fun h => hww h.2.symm
-          rw [ite_eq_right hneg, zero_mul]
-        rw [Fintype.sum_eq_single r.2 hw]
-        have hr : r.1.1 = r.1.1 ∧ r.2 = r.2 := ⟨rfl, rfl⟩
-        have hc : r.1.1 = c.1.1 ∧ r.2 = c.2 := ⟨h1, h2⟩
-        rw [ite_eq_left hr, ite_eq_left hc]
-      calc (∑ b : Bool, ∑ w : W,
-          (if r.1.1 = r.1.1 ∧ r.2 = w then M r.1.1 r.1.2 b else 0) *
-          (if r.1.1 = c.1.1 ∧ w = c.2 then N r.1.1 b c.1.2 else 0))
-          = ∑ b : Bool, M r.1.1 r.1.2 b * N r.1.1 b c.1.2 :=
-            Finset.sum_congr rfl (fun b _ => h_inner b)
-        _ = (M r.1.1 * N r.1.1) r.1.2 c.1.2 := by
-            simp only [Matrix.mul_apply]
-    · have hrc : ¬ (r.1.1 = c.1.1 ∧ r.2 = c.2) := fun h => h2 h.2
-      simp only [ite_eq_right hrc]
-      apply Fintype.sum_eq_zero
-      intro m
-      by_cases hr : r.2 = m.2
-      · by_cases hm : m.2 = c.2
-        · have : r.2 = c.2 := hr.trans hm
-          contradiction
-        · have hmc : ¬ (m.1.1 = c.1.1 ∧ m.2 = c.2) := fun h => hm h.2
-          simp only [ite_eq_right hmc, mul_zero]
-      · have hrm : ¬ (r.1.1 = m.1.1 ∧ r.2 = m.2) := fun h => hr h.2
-        simp only [ite_eq_right hrm, zero_mul]
-  · have hrc : ¬ (r.1.1 = c.1.1 ∧ r.2 = c.2) := fun h => h1 h.1
-    simp only [ite_eq_right hrc]
-    apply Fintype.sum_eq_zero
-    intro m
-    by_cases hr : r.1.1 = m.1.1
-    · by_cases hm : m.1.1 = c.1.1
-      · have : r.1.1 = c.1.1 := hr.trans hm
-        contradiction
-      · have hmc : ¬ (m.1.1 = c.1.1 ∧ m.2 = c.2) := fun h => hm h.1
-        simp only [ite_eq_right hmc, mul_zero]
-    · have hrm : ¬ (r.1.1 = m.1.1 ∧ r.2 = m.2) := fun h => hr h.1
-      simp only [ite_eq_right hrm, zero_mul]
+  by_cases h₁ : r.1.1 = c.1.1 <;> by_cases h₂ : r.2 = c.2 <;>
+    simp [answerBlock, Matrix.mul_apply, Fintype.sum_prod_type, ite_and, h₁, h₂]
 
 omit [Fintype ι] [Fintype W] in
 private theorem conjTranspose_answerBlock (M : ι → Matrix Bool Bool ℂ) :
     (answerBlock (W := W) M)ᴴ = answerBlock fun i => (M i)ᴴ := by
   ext r c
-  simp only [answerBlock, Matrix.conjTranspose_apply, Matrix.of_apply]
-  by_cases h : r.1.1 = c.1.1 ∧ r.2 = c.2
-  · have hsymm : c.1.1 = r.1.1 ∧ c.2 = r.2 := ⟨h.1.symm, h.2.symm⟩
-    simp only [ite_eq_left hsymm, ite_eq_left h]
-    rw [hsymm.1]
-  · have hsymm : ¬ (c.1.1 = r.1.1 ∧ c.2 = r.2) := by
-      intro hc
-      apply h
-      exact ⟨hc.1.symm, hc.2.symm⟩
-    simp only [ite_eq_right hsymm, ite_eq_right h]
-    exact star_zero _
+  by_cases h₁ : r.1.1 = c.1.1 <;> by_cases h₂ : r.2 = c.2 <;>
+    simp [answerBlock, Matrix.conjTranspose_apply, h₁, h₂, eq_comm]
 
 omit [Fintype ι] [Fintype W] in
 private theorem answerBlock_one : answerBlock (ι := ι) (W := W) (fun _ => 1) = 1 := by
@@ -523,30 +440,17 @@ private theorem hadamardBool_mul_flipBool_mul_hadamardBool (c : Bool) :
 omit [Fintype ι] [Fintype W] in
 private theorem bitOracle_eq_answerBlock (x : ι → Bool) :
     bitOracle (W := W) x = answerBlock fun i => flipBool (x i) := by
-  ext r c
-  obtain ⟨⟨i1, b1⟩, w1⟩ := r
-  obtain ⟨⟨i2, b2⟩, w2⟩ := c
-  simp only [bitOracle, answerBlock, flipBool]
-  by_cases h1 : i1 = i2
-  · by_cases h2 : w1 = w2
-    · cases b1 <;> cases b2 <;> cases (x i1) <;> simp [h1, h2]
-    · have h2s : ¬ w2 = w1 := fun h => h2 h.symm
-      cases b1 <;> cases b2 <;> cases (x i1) <;> simp [h1, h2]
-  · have h1s : ¬ i2 = i1 := fun h => h1 h.symm
-    cases b1 <;> cases b2 <;> cases (x i1) <;> simp [h1]
+  ext ⟨⟨i₁, b₁⟩, w₁⟩ ⟨⟨i₂, b₂⟩, w₂⟩
+  by_cases h₁ : i₁ = i₂ <;> by_cases h₂ : w₁ = w₂ <;>
+    cases b₁ <;> cases b₂ <;> cases h : x i₁ <;> simp_all [bitOracle, answerBlock, flipBool]
 
 omit [Fintype ι] [Fintype W] in
 private theorem controlledPhaseOracle_eq_answerBlock (x : ι → Bool) :
     controlledPhaseOracle (W := W) x = answerBlock fun i => phaseBool (x i) := by
-  ext r c
-  obtain ⟨⟨i1, b1⟩, w1⟩ := r
-  obtain ⟨⟨i2, b2⟩, w2⟩ := c
-  simp only [controlledPhaseOracle, answerBlock, phaseBool]
-  by_cases h1 : i1 = i2
-  · by_cases h2 : w1 = w2
-    · cases b1 <;> cases b2 <;> cases (x i1) <;> simp [h1, h2]
-    · cases b1 <;> cases b2 <;> cases (x i1) <;> simp [h1, h2]
-  · cases b1 <;> cases b2 <;> cases (x i1) <;> simp [h1]
+  ext ⟨⟨i₁, b₁⟩, w₁⟩ ⟨⟨i₂, b₂⟩, w₂⟩
+  by_cases h₁ : i₁ = i₂ <;> by_cases h₂ : w₁ = w₂ <;>
+    cases b₁ <;> cases b₂ <;> cases h : x i₁ <;>
+      simp_all [controlledPhaseOracle, answerBlock, phaseBool]
 
 omit [Fintype ι] [Fintype W] in
 private theorem answerHadamard_eq_answerBlock :
@@ -556,162 +460,27 @@ private theorem answerHadamard_eq_answerBlock :
 private theorem bitOracle_mulVec_apply (x : ι → Bool) (v : (ι × Bool) × W → ℂ)
     (r : (ι × Bool) × W) :
     (bitOracle x *ᵥ v) r = v ((r.1.1, xor r.1.2 (x r.1.1)), r.2) := by
-  simp only [Matrix.mulVec_apply_eq_sum, bitOracle, Matrix.of_apply]
-  have hxor : ∀ a b : Bool, xor (xor a b) b = a := by
-    intro a b
-    cases a <;> cases b <;> rfl
-  have hflip : ∀ c : (ι × Bool) × W,
-      (r = ((c.1.1, xor c.1.2 (x c.1.1)), c.2)) ↔
-      (c = ((r.1.1, xor r.1.2 (x r.1.1)), r.2)) := by
-    intro c
-    constructor
-    · rintro rfl
-      change c = ((c.1.1, xor (xor c.1.2 (x c.1.1)) (x c.1.1)), c.2)
-      rw [hxor]
-    · rintro rfl
-      change r = ((r.1.1, xor (xor r.1.2 (x r.1.1)) (x r.1.1)), r.2)
-      rw [hxor]
-  simp only [hflip]
-  have h_single : ∀ c : (ι × Bool) × W,
-      c ≠ ((r.1.1, xor r.1.2 (x r.1.1)), r.2) →
-      ((if c = ((r.1.1, xor r.1.2 (x r.1.1)), r.2) then (1 : ℂ) else 0) * v c) = 0 := by
-    intro c hc
-    rw [ite_eq_right hc, zero_mul]
-  rw [Fintype.sum_eq_single _ h_single]
-  have hself : ((r.1.1, xor r.1.2 (x r.1.1)), r.2) =
-      ((r.1.1, xor r.1.2 (x r.1.1)), r.2) := rfl
-  rw [ite_eq_left hself, one_mul]
-
-private theorem valueOracle_mulVec_apply {m : ℕ} (k : ℕ) (x : ι → Fin m)
-    (v : (ι × (Fin k → Bool)) × W → ℂ) (r : (ι × (Fin k → Bool)) × W) :
-    (valueOracle k x *ᵥ v) r =
-      v ((r.1.1, fun j => xor (r.1.2 j) (binaryEnc k (x r.1.1) j)), r.2) := by
-  simp only [Matrix.mulVec_apply_eq_sum, valueOracle, Matrix.of_apply]
-  have hxor : ∀ a b : Bool, xor (xor a b) b = a := by
-    intro a b
-    cases a <;> cases b <;> rfl
-  have hflip : ∀ c : (ι × (Fin k → Bool)) × W,
-      (r = ((c.1.1, fun j => xor (c.1.2 j) (binaryEnc k (x c.1.1) j)), c.2)) ↔
-      (c = ((r.1.1, fun j => xor (r.1.2 j) (binaryEnc k (x r.1.1) j)), r.2)) := by
-    intro c
-    constructor
-    · rintro rfl
-      change c = ((c.1.1,
-        fun j => xor (xor (c.1.2 j) (binaryEnc k (x c.1.1) j))
-          (binaryEnc k (x c.1.1) j)), c.2)
-      simp only [hxor]
-    · rintro rfl
-      change r = ((r.1.1,
-        fun j => xor (xor (r.1.2 j) (binaryEnc k (x r.1.1) j))
-          (binaryEnc k (x r.1.1) j)), r.2)
-      simp only [hxor]
-  simp only [hflip]
-  have h_single : ∀ c : (ι × (Fin k → Bool)) × W,
-      c ≠ ((r.1.1, fun j => xor (r.1.2 j) (binaryEnc k (x r.1.1) j)), r.2) →
-      ((if c = ((r.1.1, fun j => xor (r.1.2 j) (binaryEnc k (x r.1.1) j)), r.2)
-        then (1 : ℂ) else 0) * v c) = 0 := by
-    intro c hc
-    rw [ite_eq_right hc, zero_mul]
-  rw [Fintype.sum_eq_single _ h_single]
-  have hself : ((r.1.1, fun j => xor (r.1.2 j) (binaryEnc k (x r.1.1) j)), r.2) =
-      ((r.1.1, fun j => xor (r.1.2 j) (binaryEnc k (x r.1.1) j)), r.2) := rfl
-  rw [ite_eq_left hself, one_mul]
+  have hf : Function.Involutive
+      fun r : (ι × Bool) × W => ((r.1.1, xor r.1.2 (x r.1.1)), r.2) := fun r => by simp
+  simp [Matrix.mulVec_apply_eq_sum, bitOracle, ← hf.eq_iff]
 
 omit [Fintype ι] [Fintype W] in
 private theorem conjTranspose_valueOracle {m : ℕ} (k : ℕ) (x : ι → Fin m) :
     (valueOracle (W := W) k x)ᴴ = valueOracle k x := by
+  have hf : Function.Involutive fun r : (ι × (Fin k → Bool)) × W =>
+      ((r.1.1, fun j => xor (r.1.2 j) (binaryEnc k (x r.1.1) j)), r.2) := fun r => by simp
   ext r c
-  obtain ⟨⟨i1, b1⟩, w1⟩ := r
-  obtain ⟨⟨i2, b2⟩, w2⟩ := c
-  simp only [valueOracle, Matrix.conjTranspose_apply]
-  have h_inv : ∀ a e : Bool, xor (xor a e) e = a := by
-    intro a e
-    cases a <;> cases e <;> rfl
-  have h_forward :
-      ((i1, b1), w1) = ((i2, fun j => xor (b2 j) (binaryEnc k (x i2) j)), w2) →
-      ((i2, b2), w2) = ((i1, fun j => xor (b1 j) (binaryEnc k (x i1) j)), w1) := by
-    intro h
-    have hi : i1 = i2 := by
-      have h1 := congrArg (fun p : (ι × (Fin k → Bool)) × W => p.1.1) h
-      simpa using h1
-    have hw : w1 = w2 := by
-      have h2 := congrArg (fun p : (ι × (Fin k → Bool)) × W => p.2) h
-      simpa using h2
-    have hb : b1 = fun j => xor (b2 j) (binaryEnc k (x i2) j) := by
-      have h3 := congrArg (fun p : (ι × (Fin k → Bool)) × W => p.1.2) h
-      simpa using h3
-    have hb2 : b2 = fun j => xor (b1 j) (binaryEnc k (x i1) j) := by
-      funext j
-      have hbj : b1 j = xor (b2 j) (binaryEnc k (x i2) j) := congrFun hb j
-      have hej : binaryEnc k (x i1) j = binaryEnc k (x i2) j := by rw [hi]
-      have hcalc : xor (b1 j) (binaryEnc k (x i1) j) = b2 j := by
-        rw [hbj, hej, h_inv]
-      exact hcalc.symm
-    rw [hi.symm, hw.symm, hb2]
-  have h_backward :
-      ((i2, b2), w2) = ((i1, fun j => xor (b1 j) (binaryEnc k (x i1) j)), w1) →
-      ((i1, b1), w1) = ((i2, fun j => xor (b2 j) (binaryEnc k (x i2) j)), w2) := by
-    intro h
-    have hi : i2 = i1 := by
-      have h1 := congrArg (fun p : (ι × (Fin k → Bool)) × W => p.1.1) h
-      simpa using h1
-    have hw : w2 = w1 := by
-      have h2 := congrArg (fun p : (ι × (Fin k → Bool)) × W => p.2) h
-      simpa using h2
-    have hb : b2 = fun j => xor (b1 j) (binaryEnc k (x i1) j) := by
-      have h3 := congrArg (fun p : (ι × (Fin k → Bool)) × W => p.1.2) h
-      simpa using h3
-    have hb1 : b1 = fun j => xor (b2 j) (binaryEnc k (x i2) j) := by
-      funext j
-      have hbj : b2 j = xor (b1 j) (binaryEnc k (x i1) j) := congrFun hb j
-      have hej : binaryEnc k (x i2) j = binaryEnc k (x i1) j := by rw [hi]
-      have hcalc : xor (b2 j) (binaryEnc k (x i2) j) = b1 j := by
-        rw [hbj, hej, h_inv]
-      exact hcalc.symm
-    rw [hi.symm, hw.symm, hb1]
-  by_cases hP : ((i1, b1), w1) =
-      ((i2, fun j => xor (b2 j) (binaryEnc k (x i2) j)), w2)
-  · have hQ : ((i2, b2), w2) =
-        ((i1, fun j => xor (b1 j) (binaryEnc k (x i1) j)), w1) :=
-      h_forward hP
-    rw [Matrix.of_apply, Matrix.of_apply, apply_ite star, star_one, star_zero,
-      ite_eq_left hP, ite_eq_left hQ]
-  · have hQ : ¬ ((i2, b2), w2) =
-        ((i1, fun j => xor (b1 j) (binaryEnc k (x i1) j)), w1) := by
-      intro hq
-      apply hP
-      exact h_backward hq
-    rw [Matrix.of_apply, Matrix.of_apply, apply_ite star, star_one, star_zero,
-      ite_eq_right hP, ite_eq_right hQ]
+  rw [Matrix.conjTranspose_apply, valueOracle, Matrix.of_apply, Matrix.of_apply,
+    apply_ite star, star_one, star_zero]
+  exact if_congr (eq_comm.trans hf.eq_iff) rfl rfl
 
 /-! ### Oracle facts -/
 
 /-- The bit oracle maps the basis state `|(i, b), w⟩` to `|(i, b ⊕ xᵢ), w⟩`. -/
 theorem bitOracle_mulVec_single (x : ι → Bool) (i : ι) (b : Bool) (w : W) :
     bitOracle x *ᵥ Pi.single ((i, b), w) 1 = Pi.single ((i, xor b (x i)), w) 1 := by
-  funext r
-  obtain ⟨⟨i', b'⟩, w'⟩ := r
-  simp only [bitOracle_mulVec_apply, Pi.single_apply]
-  have hx : ∀ (a b c : Bool), (xor a c = b) ↔ (a = xor b c) := by
-    intro a b c
-    cases a <;> cases b <;> cases c <;> decide
-  have hiff : ((((i', xor b' (x i')), w') = ((i, b), w)) ↔
-      (((i', b'), w') = ((i, xor b (x i)), w))) := by
-    simp only [Prod.mk.injEq]
-    constructor
-    · intro h
-      obtain ⟨⟨h1, h2⟩, h3⟩ := h
-      refine ⟨⟨h1, ?_⟩, h3⟩
-      have hxc : x i' = x i := by rw [h1]
-      rw [hxc] at h2
-      exact (hx _ _ _).mp h2
-    · intro h
-      obtain ⟨⟨h1, h2⟩, h3⟩ := h
-      refine ⟨⟨h1, ?_⟩, h3⟩
-      have hxc : x i' = x i := by rw [h1]
-      rw [hxc]
-      exact (hx _ _ _).mpr h2
-  simp only [hiff]
+  ext r
+  simp [bitOracle, Pi.single_apply]
 
 /-- On `Fin n`, the bit oracle acts on basis states as the basis-level query oracle
 `Cslib.Quantum.queryOracle`, with the workspace unchanged. -/
@@ -798,33 +567,8 @@ theorem valueOracle_mulVec_single {m : ℕ} (k : ℕ) (x : ι → Fin m) (i : ι
     (w : W) :
     valueOracle k x *ᵥ Pi.single ((i, b), w) 1 =
       Pi.single ((i, fun j => xor (b j) (binaryEnc k (x i) j)), w) 1 := by
-  funext r
-  obtain ⟨⟨i', b'⟩, w'⟩ := r
-  simp only [valueOracle_mulVec_apply, Pi.single_apply]
-  have hx : ∀ (a b c : Bool), (xor a c = b) ↔ (a = xor b c) := by
-    intro a b c
-    cases a <;> cases b <;> cases c <;> decide
-  have hiff : ((((i', fun j => xor (b' j) (binaryEnc k (x i') j)), w') = ((i, b), w)) ↔
-      (((i', b'), w') = ((i, fun j => xor (b j) (binaryEnc k (x i) j)), w))) := by
-    simp only [Prod.mk.injEq]
-    constructor
-    · intro h
-      obtain ⟨⟨h1, h2⟩, h3⟩ := h
-      refine ⟨⟨h1, ?_⟩, h3⟩
-      funext j
-      have h2j := congrFun h2 j
-      have hxc : binaryEnc k (x i') j = binaryEnc k (x i) j := by rw [h1]
-      rw [hxc] at h2j
-      exact (hx _ _ _).mp h2j
-    · intro h
-      obtain ⟨⟨h1, h2⟩, h3⟩ := h
-      refine ⟨⟨h1, ?_⟩, h3⟩
-      funext j
-      have h2j := congrFun h2 j
-      have hxc : binaryEnc k (x i') j = binaryEnc k (x i) j := by rw [h1]
-      rw [hxc]
-      exact (hx _ _ _).mpr h2j
-  simp only [hiff]
+  ext r
+  simp [valueOracle, Pi.single_apply]
 
 /-- The value oracle is its own inverse (the exclusive or is reversible). -/
 theorem valueOracle_mul_self {m : ℕ} (k : ℕ) (x : ι → Fin m) :
@@ -832,14 +576,9 @@ theorem valueOracle_mul_self {m : ℕ} (k : ℕ) (x : ι → Fin m) :
   apply Matrix.ext_of_mulVec_single
   intro r
   obtain ⟨⟨i, b⟩, w⟩ := r
-  rw [← Matrix.mulVec_mulVec, valueOracle_mulVec_single,
-    valueOracle_mulVec_single, Matrix.one_mulVec]
-  have hgen : ∀ a e : Bool, xor (xor a e) e = a := by
-    intro a e
-    cases a <;> cases e <;> rfl
-  have hflip : (fun j => xor (xor (b j) (binaryEnc k (x i) j))
-      (binaryEnc k (x i) j)) = b := funext fun j => hgen _ _
-  rw [hflip]
+  rw [← Matrix.mulVec_mulVec, valueOracle_mulVec_single, valueOracle_mulVec_single,
+    Matrix.one_mulVec]
+  simp
 
 /-- The value oracle is unitary. -/
 theorem valueOracle_mem_unitaryGroup {m : ℕ} (k : ℕ) (x : ι → Fin m) :

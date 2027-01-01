@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/selection-diagrams.md"}], "id": "af_661370747ac8443db6c2a90b", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"atlas": "Cslib.MachineLearning.GraphicalModels.SelectionDiagram", "relation": "variant"}]}}}

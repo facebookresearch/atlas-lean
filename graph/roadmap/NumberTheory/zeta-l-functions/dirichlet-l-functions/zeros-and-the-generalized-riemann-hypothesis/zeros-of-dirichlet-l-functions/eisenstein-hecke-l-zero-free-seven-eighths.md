@@ -46,3 +46,4 @@ Derive the two rescaled even Hurwitz theta kernels for each parity by splitting 
 - [Source residue model and uncompletion](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HeckeSevenEighths.lean#L206-L239)
 - [Mathlib weak FE-pair modification](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean#L246-L251)
 - [Mathlib meromorphic Mellin transform](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean#L376-L408)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

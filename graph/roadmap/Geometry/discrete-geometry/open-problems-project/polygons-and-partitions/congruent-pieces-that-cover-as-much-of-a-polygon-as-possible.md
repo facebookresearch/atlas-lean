@@ -4,17 +4,13 @@
 
 ## Depends on
 
-- [Simple polygons](../../../../ComputerScience/computational-geometry/polygons-and-triangulations/simple-polygons.md)
-- [Rigid motions](../../part-01/platonic-solids-and-regular-polytopes/isom.md): congruence of the pieces in the unrestricted problem.
+- [Congruent packings in a polygon](congruent-packings-in-a-polygon.md): compare the rule allowing reflected copies with the rule allowing only rotations and translations.
+- [Perfect tilings and optimal packings](perfect-tilings-and-optimal-packings.md): exact coverage, minimization and upper bounds on the uncovered area.
 
 ## Proof depends on
 
 The question does not assume an answer.
 
-## Expansion
-
-Distinguish a perfect tiling from an optimal packing with gaps. In the unrestricted version, reflected copies are allowed as well as rotations and translations.
-
 ## Sources
 
-- [The Open Problems Project, problem 73](https://topp.openproblem.net/p73).
+- [The Open Problems Project, problem 73](https://topp.openproblem.net/p73), R. Nandakumar, *Congruent Partitions of Polygons* (2009, revised 2011), Statement and Partial and Related Results, items 2–4.

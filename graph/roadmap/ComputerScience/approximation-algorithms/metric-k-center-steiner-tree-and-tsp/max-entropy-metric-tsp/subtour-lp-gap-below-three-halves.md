@@ -18,7 +18,7 @@ The later paper keeps the structure of the approximation analysis but replaces i
 
 - [Subtour elimination LP of a metric TSP instance](subtour-elimination-lp.md)
 - [Max-entropy rounding algorithm for metric TSP](max-entropy-tsp-algorithm.md)
-- [Integrality gaps of linear programming relaxations](../../lp-based-approximation/integrality-gaps-of-linear-programming.md)
+- [Integrality gaps of linear programming relaxations](../../lp-based-approximation/integrality-gap-of-an-lp-relaxation.md)
 
 ## Proof depends on
 

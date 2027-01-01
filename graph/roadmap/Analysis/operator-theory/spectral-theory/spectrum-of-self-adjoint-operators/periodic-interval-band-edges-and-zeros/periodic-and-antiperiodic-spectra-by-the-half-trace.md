@@ -18,10 +18,10 @@ Each spectrum consists of real eigenvalues without finite accumulation. At such 
 - [Fundamental matrix of a linear system](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): solution uniqueness identifies eigenfunctions with nonzero initial states in the required monodromy eigenspace.
 - [Liouville's formula for the principal matrix solution](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/fundamental-matrix-liouville-det.md): the first-order state system has zero trace, so the period matrix has determinant one.
 - [The spectrum of a real 2 × 2 matrix is its set of characteristic roots](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/mem-spectrum-iff-is-char-root.md): its characteristic polynomial is $z^2-2\Delta(E)z+1$ at real $E$. The sign $\sigma$ is a root exactly at $\Delta(E)=\sigma$.
-
-## Expansion
-
-Attach the coupled-domain symmetry and Green-kernel argument alluded to in the proof of Theorem 5.28. The exercises in Problem 5.33, p. 183, ask for symmetry, the Green function and spectral consequences; the book does not work them out here.
+- [Lagrange identity at the endpoints](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/boundary-data-for-sturm-liouville-operators/lagrange-identity-at-the-endpoints.md): the boundary form vanishes on the coupled domain, so $L_\sigma$ is symmetric and its eigenvalues are real.
+- [Variation of constants for time-varying linear systems](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md): solving $(L-E)u=g$ under the coupled condition when $\Delta(E)\ne\sigma$.
+- [Entire dependence of the principal matrix on the spectral parameter](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/entire-principal-matrix.md): $\Delta$ is an entire function of $E$.
+- [Identity theorem for analytic functions](../../../../complex-analysis/cauchy-theory/identity-theorem-for-analytic-functions.md): the zeros of $\Delta-\sigma$ do not accumulate.
 
 ## Related topics
 

@@ -10,18 +10,28 @@ Dividing by the [expected number of size-$i$ mutations](integral-sfs.md), $\math
 
 ## Depends on
 
+- [Rate matrix of Kingman's partition-valued coalescent](../../partition-valued-kingman-coalescent/partition-rate.md)
+- [Holding times of Kingman's coalescent](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
+- [Infinite-sites mutation on the Kingman genealogy](../poisson-mutation-on-the-kingman-genealogy/kingman-mutation-kernel.md)
+- [Definition of a site-frequency count from branch mutations](../covariances-of-the-site-frequency-spectrum/sfs-count-as-branch-sum.md)
+- [The law of a uniform random variable](../../../../Probability/distributions/uniform-laws-relative-to-a-reference-measure/the-law-of-a-uniform-random-variable.md)
 - [Expected site frequency spectrum](integral-sfs.md)
 
 ## Proof depends on
 
 - [Poisson point process with finite intensity](../../../../Probability/point-processes/poisson-point-processes/poisson-point-process.md)
-
-## Expansion
-
-1. The time of a mutation on a period-$k$ branch, from the Poisson construction conditional on the genealogy.
-2. The weight $k \binom{n-i-1}{k-2} / \binom{n-1}{k-1}$, from the independence of the topology and the holding times.
-3. The moments $\mathbb{E}[T_k] = 1/c_k$, $\mathbb{E}[T_k^2] = 2/c_k^2$ and the independence of $T_k$ from $V_{k+1}$, which give the bracket.
-4. The checks: for $n = 2$, $i = 1$ the total is $\theta$ and the mean age is $1$. For $n = 3$, $i = 1$ the total is $5\theta/6$.
+- [Restriction theorem](../../../../Probability/point-processes/poisson-point-processes/map-restrict-pi.md)
+- [Mapping theorem](../../../../Probability/point-processes/poisson-point-processes/map-map.md)
+- [Campbell's formula](../../../../Probability/point-processes/poisson-point-processes/lintegral-lintegral.md)
+- [Integral of Icc](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/moments-of-a-uniform-law-on-a-real-interval/integral-of-icc.md)
+- [Holding times and jump chain of Kingman's n-coalescent are independent](../../partition-valued-kingman-coalescent/holding-times-and-jump-chain-of-kingman-s-n-coal.md)
+- [Random-joining law on block-size lists](random-joining.md)
+- [Expected number of blocks of size $i$](join-step-iterate-count.md)
+- [Expected coalescent holding time](../../kingman-s-coalescent-and-watterson-s-estimator/integral-t.md)
+- [Second moments of the holding times](../../kingman-s-coalescent-and-watterson-s-estimator/integral-t-mul-t.md)
+- [Measurable functions of disjoint blocks preserve mutual independence](../../../../Probability/foundations/independence-and-zero-one-laws/i-indep-fun-block-functions.md)
+- [The integral of a product of independent functions](../../../../Probability/foundations/independence-and-zero-one-laws/the-integral-of-a-product-of-independent-functio/the-integral-of-a-product-of-independent-functio.md)
+- [Expected block counts weighted by coalescence times sum to $2/i$](sum-block-count-mul-inv-choose-two.md)
 
 ## Sources
 

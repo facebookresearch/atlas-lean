@@ -21,14 +21,18 @@ import MathlibExt.Analysis.Normed.Module.DualDistanceFormula
 /-!
 # Topological annihilators and the bipolar theorem
 
-For a subspace `S` of a normed space `E` over `𝕜 = ℝ, ℂ`, the
+For a subspace `S` of a seminormed space `E` over a normed field `𝕜`, the
 **topological annihilator** `S.topologicalAnnihilator` is the subspace of
 the continuous dual `E →L[𝕜] 𝕜` consisting of the functionals that vanish
 on `S`, and the **topological coannihilator** of a subspace `Φ` of the
 dual is the subspace of `E` killed by every functional in `Φ`. The main
 result is the **bipolar theorem**
 (`topologicalAnnihilator_topologicalCoannihilator_eq_topologicalClosure`):
-the double annihilator of `S` is the topological closure of `S`.
+the double annihilator of `S` is the topological closure of `S`. The definitions and the
+elementary lattice and closure properties hold over any normed field and need no Hausdorff
+assumption; the case of a normed space over `𝕜 = ℝ, ℂ` is a special case. The bipolar theorem,
+the separation results and `topologicalCoannihilator_top` use the Hahn–Banach theorem and are
+stated for normed spaces over `𝕜 = ℝ, ℂ`.
 
 This is the topological counterpart of Mathlib's algebraic dual
 annihilator (`Submodule.dualAnnihilator`, which uses the algebraic dual
@@ -69,64 +73,71 @@ as a topological closure. No completeness hypothesis is used.
 
 namespace Submodule
 
-variable {𝕜 : Type*} [RCLike 𝕜]
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+section NormedField
 
-/-- **Topological annihilator.** Let $E$ be a normed space over $\mathbb{K} = \mathbb{R}$ or
-$\mathbb{C}$, with continuous dual $E^*$. The topological annihilator of a subspace $S$ of $E$
-is the subspace of $E^*$ consisting of the continuous linear functionals $f$ with $f(x) = 0$
-for all $x \in S$. -/
+/-! ### Over a normed field
+
+The definitions and the Hahn–Banach-free results hold for a seminormed space over any normed
+field. -/
+
+variable {𝕜 : Type*} [NormedField 𝕜]
+variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace 𝕜 E]
+
+/-- **Topological annihilator.** Let $\mathbb{K}$ be a normed field and $E$ a seminormed space over
+$\mathbb{K}$ (for instance a normed space over $\mathbb{R}$ or $\mathbb{C}$), with continuous dual
+$E^*$. The topological annihilator of a subspace $S$ of $E$ is the subspace of $E^*$ consisting of
+the continuous linear functionals $f$ with $f(x) = 0$ for all $x \in S$. -/
 def topologicalAnnihilator (S : Submodule 𝕜 E) : Submodule 𝕜 (E →L[𝕜] 𝕜) where
   carrier := { f | ∀ x ∈ S, f x = 0 }
   zero_mem' := fun _ _ => by simp
   add_mem' := fun hf hg x hx => by simp [hf x hx, hg x hx]
   smul_mem' := fun c f hf x hx => by simp [hf x hx]
 
-/-- **Topological coannihilator.** Let $E$ be a normed space over $\mathbb{K} = \mathbb{R}$ or
-$\mathbb{C}$, with continuous dual $E^*$. The topological coannihilator of a subspace $\Phi$ of
-$E^*$ is the subspace of $E$ consisting of the vectors $x$ with $f(x) = 0$ for all
-$f \in \Phi$. -/
+/-- **Topological coannihilator.** Let $\mathbb{K}$ be a normed field and $E$ a seminormed space
+over $\mathbb{K}$ (for instance a normed space over $\mathbb{R}$ or $\mathbb{C}$), with continuous
+dual $E^*$. The topological coannihilator of a subspace $\Phi$ of $E^*$ is the subspace of $E$
+consisting of the vectors $x$ with $f(x) = 0$ for all $f \in \Phi$. -/
 def topologicalCoannihilator (Φ : Submodule 𝕜 (E →L[𝕜] 𝕜)) : Submodule 𝕜 E where
   carrier := { x | ∀ f ∈ Φ, f x = 0 }
   zero_mem' := fun _ _ => by simp
   add_mem' := fun hx hy f hf => by simp [hx f hf, hy f hf]
   smul_mem' := fun c x hx f hf => by simp [hx f hf]
 
-/-- **Membership in the topological annihilator.** Let $E$ be a normed space over $\mathbb{K}$,
-where $\mathbb{K}$ is $\mathbb{R}$ or $\mathbb{C}$, let $S$ be a subspace of $E$, and let
-$f : E \to \mathbb{K}$ be a continuous linear functional. Then $f$ lies in the topological
-annihilator of $S$ if and only if $f(x) = 0$ for every $x \in S$. -/
+/-- **Membership in the topological annihilator.** Let $\mathbb{K}$ be a normed field and $E$ a
+seminormed space over $\mathbb{K}$ (for instance a normed space over $\mathbb{R}$ or $\mathbb{C}$),
+let $S$ be a subspace of $E$, and let $f : E \to \mathbb{K}$ be a continuous linear functional. Then
+$f$ lies in the topological annihilator of $S$ if and only if $f(x) = 0$ for every $x \in S$. -/
 theorem mem_topologicalAnnihilator {S : Submodule 𝕜 E} {f : E →L[𝕜] 𝕜} :
     f ∈ S.topologicalAnnihilator ↔ ∀ x ∈ S, f x = 0 := Iff.rfl
 
-/-- **Membership in the topological coannihilator.** Let $E$ be a normed space over $\mathbb{K}$,
-where $\mathbb{K}$ is $\mathbb{R}$ or $\mathbb{C}$, let $\Phi$ be a subspace of the continuous dual
-of $E$, and let $x \in E$. Then $x$ lies in the topological coannihilator of $\Phi$ if and only if
-$f(x) = 0$ for every $f \in \Phi$. -/
+/-- **Membership in the topological coannihilator.** Let $\mathbb{K}$ be a normed field and $E$ a
+seminormed space over $\mathbb{K}$ (for instance a normed space over $\mathbb{R}$ or $\mathbb{C}$),
+let $\Phi$ be a subspace of the continuous dual of $E$, and let $x \in E$. Then $x$ lies in the
+topological coannihilator of $\Phi$ if and only if $f(x) = 0$ for every $f \in \Phi$. -/
 theorem mem_topologicalCoannihilator {Φ : Submodule 𝕜 (E →L[𝕜] 𝕜)} {x : E} :
     x ∈ Φ.topologicalCoannihilator ↔ ∀ f ∈ Φ, f x = 0 := Iff.rfl
 
-/-- **The topological annihilator reverses inclusion.** Let $E$ be a normed space over
-$\mathbb{K}$, where $\mathbb{K}$ is $\mathbb{R}$ or $\mathbb{C}$, and let $S \subseteq T$ be
-subspaces of $E$. Then the topological annihilator of $T$ is contained in the topological
-annihilator of $S$. -/
+/-- **The topological annihilator reverses inclusion.** Let $\mathbb{K}$ be a normed field and $E$ a
+seminormed space over $\mathbb{K}$ (for instance a normed space over $\mathbb{R}$ or $\mathbb{C}$),
+and let $S \subseteq T$ be subspaces of $E$. Then the topological annihilator of $T$ is contained in
+the topological annihilator of $S$. -/
 theorem topologicalAnnihilator_anti {S T : Submodule 𝕜 E} (h : S ≤ T) :
     T.topologicalAnnihilator ≤ S.topologicalAnnihilator := by
   intro f hf x hx
   exact (mem_topologicalAnnihilator.mp hf) x (h hx)
 
-/-- **The topological coannihilator is antitone.** Let $E$ be a normed space over
-$\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, with continuous dual $E^*$. If $\Phi \subseteq \Psi$
-are subspaces of $E^*$, then the topological coannihilator of $\Psi$ is contained in the
-topological coannihilator of $\Phi$. -/
+/-- **The topological coannihilator is antitone.** Let $\mathbb{K}$ be a normed field and $E$ a
+seminormed space over $\mathbb{K}$ (for instance a normed space over $\mathbb{R}$ or $\mathbb{C}$),
+with continuous dual $E^*$. If $\Phi \subseteq \Psi$ are subspaces of $E^*$, then the topological
+coannihilator of $\Psi$ is contained in the topological coannihilator of $\Phi$. -/
 theorem topologicalCoannihilator_anti {Φ Ψ : Submodule 𝕜 (E →L[𝕜] 𝕜)} (h : Φ ≤ Ψ) :
     Ψ.topologicalCoannihilator ≤ Φ.topologicalCoannihilator := by
   intro x hx f hf
   exact (mem_topologicalCoannihilator.mp hx) f (h hf)
 
-/-- **Topological annihilator of the zero subspace.** Let $E$ be a normed space over $\mathbb{K}$,
-where $\mathbb{K}$ is $\mathbb{R}$ or $\mathbb{C}$. The topological annihilator of the zero subspace
-of $E$ is the whole continuous dual of $E$. -/
+/-- **Topological annihilator of the zero subspace.** Let $\mathbb{K}$ be a normed field and $E$ a
+seminormed space over $\mathbb{K}$ (for instance a normed space over $\mathbb{R}$ or $\mathbb{C}$).
+The topological annihilator of the zero subspace of $E$ is the whole continuous dual of $E$. -/
 @[simp]
 theorem topologicalAnnihilator_bot :
     (⊥ : Submodule 𝕜 E).topologicalAnnihilator = ⊤ := by
@@ -138,10 +149,10 @@ theorem topologicalAnnihilator_bot :
     rw [(Submodule.mem_bot 𝕜).mp hx]
     simp
 
-/-- **Topological annihilator of the whole space.** Let $E$ be a normed space over
-$\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, with continuous dual $E^*$. The topological
-annihilator of $E$, viewed as a subspace of itself, is the zero subspace of $E^*$: a continuous
-linear functional vanishing everywhere on $E$ is zero. -/
+/-- **Topological annihilator of the whole space.** Let $\mathbb{K}$ be a normed field and $E$ a
+seminormed space over $\mathbb{K}$ (for instance a normed space over $\mathbb{R}$ or $\mathbb{C}$),
+with continuous dual $E^*$. The topological annihilator of $E$, viewed as a subspace of itself, is
+the zero subspace of $E^*$: a continuous linear functional vanishing everywhere on $E$ is zero. -/
 @[simp]
 theorem topologicalAnnihilator_top :
     (⊤ : Submodule 𝕜 E).topologicalAnnihilator = ⊥ := by
@@ -156,9 +167,10 @@ theorem topologicalAnnihilator_top :
     rw [h]
     simp
 
-/-- **Topological coannihilator of the zero subspace.** Let $E$ be a normed space over
-$\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, with continuous dual $E^*$. The topological
-coannihilator of the zero subspace of $E^*$ is all of $E$. -/
+/-- **Topological coannihilator of the zero subspace.** Let $\mathbb{K}$ be a normed field and $E$ a
+seminormed space over $\mathbb{K}$ (for instance a normed space over $\mathbb{R}$ or $\mathbb{C}$),
+with continuous dual $E^*$. The topological coannihilator of the zero subspace of $E^*$ is all of
+$E$. -/
 @[simp]
 theorem topologicalCoannihilator_bot :
     (⊥ : Submodule 𝕜 (E →L[𝕜] 𝕜)).topologicalCoannihilator = ⊤ := by
@@ -169,6 +181,83 @@ theorem topologicalCoannihilator_bot :
   · intro _ f hf
     rw [(Submodule.mem_bot 𝕜).mp hf]
     simp
+
+/-- **A subspace lies in its double annihilator.** Let $\mathbb{K}$ be a normed field and $E$ a
+seminormed space over $\mathbb{K}$ (for instance a normed space over $\mathbb{R}$ or $\mathbb{C}$).
+Every subspace $S$ of $E$ is contained in the topological coannihilator of the topological
+annihilator of $S$. -/
+theorem le_topologicalCoannihilator_topologicalAnnihilator (S : Submodule 𝕜 E) :
+    S ≤ S.topologicalAnnihilator.topologicalCoannihilator := by
+  intro x hx
+  rw [mem_topologicalCoannihilator]
+  intro f hf
+  exact (mem_topologicalAnnihilator.mp hf) x hx
+
+/-- **Topological annihilator of the closure.** Let $\mathbb{K}$ be a normed field and $E$ a
+seminormed space over $\mathbb{K}$ (for instance a normed space over $\mathbb{R}$ or $\mathbb{C}$).
+For every subspace $S$ of $E$, the topological annihilator of the topological closure $\overline{S}$
+equals the topological annihilator of $S$: a continuous linear functional vanishing on $S$ vanishes
+on $\overline{S}$. -/
+theorem topologicalAnnihilator_topologicalClosure (S : Submodule 𝕜 E) :
+    S.topologicalClosure.topologicalAnnihilator = S.topologicalAnnihilator := by
+  apply le_antisymm
+  · exact topologicalAnnihilator_anti S.le_topologicalClosure
+  · intro f hf
+    rw [mem_topologicalAnnihilator] at hf ⊢
+    intro x hx
+    have hS : S ≤ LinearMap.ker (f : E →ₗ[𝕜] 𝕜) := by
+      intro y hy
+      exact LinearMap.mem_ker.mpr (hf y hy)
+    have hfclosed : IsClosed (LinearMap.ker (f : E →ₗ[𝕜] 𝕜) : Set E) :=
+      isClosed_singleton.preimage f.continuous
+    exact LinearMap.mem_ker.mp (S.topologicalClosure_minimal hS hfclosed hx)
+
+/-- **Topological annihilator of a sum of subspaces.** Let $\mathbb{K}$ be a normed field and $E$ a
+seminormed space over $\mathbb{K}$ (for instance a normed space over $\mathbb{R}$ or $\mathbb{C}$),
+and let $S$ and $T$ be subspaces of $E$. The topological annihilator of $S + T$ is the intersection
+of the topological annihilators of $S$ and $T$. -/
+theorem topologicalAnnihilator_sup (S T : Submodule 𝕜 E) :
+    (S ⊔ T).topologicalAnnihilator =
+      S.topologicalAnnihilator ⊓ T.topologicalAnnihilator := by
+  ext f
+  simp only [mem_topologicalAnnihilator, Submodule.mem_sup, Submodule.mem_inf]
+  constructor
+  · intro h
+    refine ⟨fun x hx => h x ⟨x, hx, 0, zero_mem T, by simp⟩,
+      fun x hx => h x ⟨0, zero_mem S, x, hx, by simp⟩⟩
+  · rintro ⟨h1, h2⟩ x hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := hx
+    simp [map_add, h1 a ha, h2 b hb]
+
+/-- **Topological coannihilator of a sum of subspaces.** Let $\mathbb{K}$ be a normed field and $E$
+a seminormed space over $\mathbb{K}$ (for instance a normed space over $\mathbb{R}$ or
+$\mathbb{C}$), with continuous dual $E^*$. For subspaces $\Phi$ and $\Psi$ of $E^*$, the topological
+coannihilator of their supremum $\Phi + \Psi$ is the intersection of the topological coannihilators
+of $\Phi$ and $\Psi$. -/
+theorem topologicalCoannihilator_sup (Φ Ψ : Submodule 𝕜 (E →L[𝕜] 𝕜)) :
+    (Φ ⊔ Ψ).topologicalCoannihilator =
+      Φ.topologicalCoannihilator ⊓ Ψ.topologicalCoannihilator := by
+  ext x
+  simp only [mem_topologicalCoannihilator, Submodule.mem_sup, Submodule.mem_inf]
+  constructor
+  · intro h
+    refine ⟨fun f hf => h f ⟨f, hf, 0, zero_mem Ψ, by simp⟩,
+      fun f hf => h f ⟨0, zero_mem Φ, f, hf, by simp⟩⟩
+  · rintro ⟨h1, h2⟩ f hf
+    obtain ⟨a, ha, b, hb, rfl⟩ := hf
+    simp [h1 a ha, h2 b hb]
+
+end NormedField
+
+section RCLike
+
+/-! ### Over `ℝ` or `ℂ`
+
+The results below use the Hahn–Banach theorem, so they are stated for a normed space over
+`𝕜 = ℝ, ℂ`. -/
+
+variable {𝕜 : Type*} [RCLike 𝕜]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
 
 /-- **Topological coannihilator of the whole dual.** Let $E$ be a normed space over
 $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, with continuous dual $E^*$. The topological
@@ -192,34 +281,6 @@ theorem topologicalCoannihilator_top :
   · intro h
     rw [h]
     simp
-
-/-- **A subspace lies in its double annihilator.** Let $E$ be a normed space over $\mathbb{K}$,
-where $\mathbb{K}$ is $\mathbb{R}$ or $\mathbb{C}$. Every subspace $S$ of $E$ is contained in the
-topological coannihilator of the topological annihilator of $S$. -/
-theorem le_topologicalCoannihilator_topologicalAnnihilator (S : Submodule 𝕜 E) :
-    S ≤ S.topologicalAnnihilator.topologicalCoannihilator := by
-  intro x hx
-  rw [mem_topologicalCoannihilator]
-  intro f hf
-  exact (mem_topologicalAnnihilator.mp hf) x hx
-
-/-- **Topological annihilator of the closure.** Let $E$ be a normed space over
-$\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$. For every subspace $S$ of $E$, the topological
-annihilator of the topological closure $\overline{S}$ equals the topological annihilator of
-$S$: a continuous linear functional vanishing on $S$ vanishes on $\overline{S}$. -/
-theorem topologicalAnnihilator_topologicalClosure (S : Submodule 𝕜 E) :
-    S.topologicalClosure.topologicalAnnihilator = S.topologicalAnnihilator := by
-  apply le_antisymm
-  · exact topologicalAnnihilator_anti S.le_topologicalClosure
-  · intro f hf
-    rw [mem_topologicalAnnihilator] at hf ⊢
-    intro x hx
-    have hS : S ≤ LinearMap.ker (f : E →ₗ[𝕜] 𝕜) := by
-      intro y hy
-      exact LinearMap.mem_ker.mpr (hf y hy)
-    have hfclosed : IsClosed (LinearMap.ker (f : E →ₗ[𝕜] 𝕜) : Set E) :=
-      isClosed_singleton.preimage f.continuous
-    exact LinearMap.mem_ker.mp (S.topologicalClosure_minimal hS hfclosed hx)
 
 /-- **Separation.** Let $E$ be a normed space over $\mathbb{K}$, where $\mathbb{K}$ is $\mathbb{R}$
 or $\mathbb{C}$, let $S$ be a subspace of $E$, and let $x \in E$ lie outside the topological
@@ -298,38 +359,6 @@ theorem topologicalAnnihilator_eq_iff_topologicalClosure_eq {S T : Submodule �
     rw [← topologicalAnnihilator_topologicalClosure S,
       ← topologicalAnnihilator_topologicalClosure T, h]
 
-/-- **Topological annihilator of a sum of subspaces.** Let $E$ be a normed space over $\mathbb{K}$,
-where $\mathbb{K}$ is $\mathbb{R}$ or $\mathbb{C}$, and let $S$ and $T$ be subspaces of $E$. The
-topological annihilator of $S + T$ is the intersection of the topological annihilators of $S$
-and $T$. -/
-theorem topologicalAnnihilator_sup (S T : Submodule 𝕜 E) :
-    (S ⊔ T).topologicalAnnihilator =
-      S.topologicalAnnihilator ⊓ T.topologicalAnnihilator := by
-  ext f
-  simp only [mem_topologicalAnnihilator, Submodule.mem_sup, Submodule.mem_inf]
-  constructor
-  · intro h
-    refine ⟨fun x hx => h x ⟨x, hx, 0, zero_mem T, by simp⟩,
-      fun x hx => h x ⟨0, zero_mem S, x, hx, by simp⟩⟩
-  · rintro ⟨h1, h2⟩ x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    simp [map_add, h1 a ha, h2 b hb]
-
-/-- **Topological coannihilator of a sum of subspaces.** Let $E$ be a normed space over
-$\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, with continuous dual $E^*$. For subspaces $\Phi$
-and $\Psi$ of $E^*$, the topological coannihilator of their supremum $\Phi + \Psi$ is the
-intersection of the topological coannihilators of $\Phi$ and $\Psi$. -/
-theorem topologicalCoannihilator_sup (Φ Ψ : Submodule 𝕜 (E →L[𝕜] 𝕜)) :
-    (Φ ⊔ Ψ).topologicalCoannihilator =
-      Φ.topologicalCoannihilator ⊓ Ψ.topologicalCoannihilator := by
-  ext x
-  simp only [mem_topologicalCoannihilator, Submodule.mem_sup, Submodule.mem_inf]
-  constructor
-  · intro h
-    refine ⟨fun f hf => h f ⟨f, hf, 0, zero_mem Ψ, by simp⟩,
-      fun f hf => h f ⟨0, zero_mem Φ, f, hf, by simp⟩⟩
-  · rintro ⟨h1, h2⟩ f hf
-    obtain ⟨a, ha, b, hb, rfl⟩ := hf
-    simp [h1 a ha, h2 b hb]
+end RCLike
 
 end Submodule

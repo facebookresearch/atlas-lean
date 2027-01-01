@@ -478,8 +478,7 @@ lemma PeriodicGraph.freeBufferedMeasure_real_cylinder
     change (Measure.map (P.extendEdge (P.bufferedRadius m))
         (fkPMF (P.bufferedGraph m) hp hp1 hq).toMeasure).real (P.bufferedCylinder N S) = _
     unfold Measure.real
-    rw [Measure.map_apply (P.measurable_extendEdge (P.bufferedRadius m))
-      (P.bufferedCylinder_measurableSet N S)]
+    rw [Measure.map_apply Measurable.of_discrete (P.bufferedCylinder_measurableSet N S)]
   have hpre : P.extendEdge (P.bufferedRadius m) ⁻¹' P.bufferedCylinder N S =
       P.bufferedRestrictLE hNm ⁻¹' S := by
     ext omega
@@ -503,8 +502,7 @@ lemma PeriodicGraph.wiredBufferedMeasure_real_cylinder
         (P.extendEdge (P.bufferedRadius m) ⁻¹' P.bufferedCylinder N S)).toReal := by
     unfold PeriodicGraph.wiredBufferedMeasure Measure.real
     simp only [ProbabilityMeasure.coe_mk]
-    rw [Measure.map_apply (P.measurable_extendEdge (P.bufferedRadius m))
-      (P.bufferedCylinder_measurableSet N S)]
+    rw [Measure.map_apply Measurable.of_discrete (P.bufferedCylinder_measurableSet N S)]
   have hpre : P.extendEdge (P.bufferedRadius m) ⁻¹' P.bufferedCylinder N S =
       P.bufferedRestrictLE hNm ⁻¹' S := by
     ext omega
@@ -897,7 +895,9 @@ lemma PeriodicGraph.wiredBuffered_subseq_finiteCylinder_eq
   rw [P.fullCylinder_eq_bufferedCylinder N s S hs]
   exact P.wiredBuffered_subseq_allCylinder_eq hp hp1 hq nu phi hphi hconv N _
 
-private lemma probabilityMeasure_eq_of_finiteCylinder_real_eq
+namespace PeriodicPlanarDualPair
+
+lemma probabilityMeasure_eq_of_finiteCylinder_real_eq
     {E : Type*}
     (mu nu : ProbabilityMeasure (ConfigSpace E))
     (h : ∀ (s : Finset E) (S : Set (∀ _i : s, Bool)),
@@ -909,13 +909,15 @@ private lemma probabilityMeasure_eq_of_finiteCylinder_real_eq
     generateFrom_measurableCylinders.symm isPiSystem_measurableCylinders
   · intro C hC
     rw [mem_measurableCylinders] at hC
-    obtain ⟨s, S, hS, rfl⟩ := hC
+    obtain ⟨s, S, _hS, rfl⟩ := hC
     have hreal := h s S
     unfold Measure.real at hreal
     exact (ENNReal.toReal_eq_toReal_iff'
       (measure_ne_top (mu : Measure (ConfigSpace E)) (cylinder s S))
       (measure_ne_top (nu : Measure (ConfigSpace E)) (cylinder s S))).mp hreal
   · rw [measure_univ, measure_univ]
+
+end PeriodicPlanarDualPair
 
 lemma PeriodicGraph.freeBuffered_subseq_eq
     (P : PeriodicGraph V) {p q : ℝ}
@@ -925,7 +927,7 @@ lemma PeriodicGraph.freeBuffered_subseq_eq
     (hconv : WeakConvergesTo
       (fun n => P.freeBufferedMeasure (phi n) hp hp1 (zero_lt_one.trans_le hq)) nu) :
     nu = P.freeBufferedInfiniteVolume hp hp1 (zero_lt_one.trans_le hq) := by
-  apply probabilityMeasure_eq_of_finiteCylinder_real_eq
+  apply PeriodicPlanarDualPair.probabilityMeasure_eq_of_finiteCylinder_real_eq
   exact P.freeBuffered_subseq_finiteCylinder_eq hp hp1 hq nu phi hphi hconv
 
 lemma PeriodicGraph.wiredBuffered_subseq_eq
@@ -936,7 +938,7 @@ lemma PeriodicGraph.wiredBuffered_subseq_eq
     (hconv : WeakConvergesTo
       (fun n => P.wiredBufferedMeasure (phi n) hp hp1 (zero_lt_one.trans_le hq)) nu) :
     nu = P.wiredBufferedInfiniteVolume hp hp1 (zero_lt_one.trans_le hq) := by
-  apply probabilityMeasure_eq_of_finiteCylinder_real_eq
+  apply PeriodicPlanarDualPair.probabilityMeasure_eq_of_finiteCylinder_real_eq
   exact P.wiredBuffered_subseq_finiteCylinder_eq hp hp1 hq nu phi hphi hconv
 
 /-- For `0 < p < 1` and `q ≥ 1`, the free buffered measures converge weakly to the free

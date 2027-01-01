@@ -6,7 +6,7 @@
 - [Parikh vectors add over concatenation](parikh-vector-append.md)
 - [Parikh image of a union of languages](parikh-image-union.md)
 - [Parikh image of the empty language is empty](parikh-image-empty.md)
-- [Parikh image of a singleton language](parikh-image-singleton.md)
+- [Image of a singleton set under a function](parikh-image-singleton.md)
 - [Linear combination of period vectors](lin-comb.md)
 - [Unguarded linear combination agrees on equal lengths](lin-comb-eq-aux-of-length-eq.md)
 - [Linear combination with too few coefficients is zero](lin-comb-eq-zero-of-length-lt.md)

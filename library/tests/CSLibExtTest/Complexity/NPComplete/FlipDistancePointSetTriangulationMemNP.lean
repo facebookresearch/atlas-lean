@@ -13,12 +13,13 @@ import all CSLibExt.Complexity.NPComplete.FlipDistancePointSetTriangulationMemNP
 /-!
 # FLIP DISTANCE OF POINT-SET TRIANGULATIONS belongs to NP: tests
 
-Checks the theorem statement; positive and negative `check` and `verify` evaluations on a 4-point
-convex square, degenerate `n = 0` and `n = 2` instances, malformed inputs (`k = 0`, collinear
-points, duplicate points, duplicate or reversed edges, non-canonical repeated binary naturals,
-non-maximal or crossing graphs, a wrong vertex list, invalid flip steps, and over-budget walks);
-and the existential NP verifier accepting the square and rejecting both a 5-point convex pentagon
-no-instance at `k = 1` (at least two flips are needed) and the empty malformed bitstring.
+Test the decoded check on a square, on instances with zero and two points, and on malformed
+instances and invalid walks. Test decoding the instance and certificate together, including a
+repeated edge whose second endpoint has two different encodings.
+
+For the square at `k = 1`, some polynomial-time NP verifier accepts a witness within its
+polynomial length bound. The same verifier rejects every witness within that bound for the
+pentagon below at `k = 1` and for the empty input.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.FlipDistancePointSetTriangulationMemNP
@@ -43,22 +44,27 @@ private abbrev sqCert : Certificate := ([0, 1, 2, 3], [sqE₁, sqE₂])
 
 example : check sqInst sqCert = true := by decide
 
-example : verify (bitEncode sqInst, bitEncode sqCert) = true := by
-  rw [verify_of_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+-- Decode the pair as in `mem_NP_of_polyRaw`.
+private def checkPair (x : List Bool) : Bool :=
+  (bitDecode (α := FlipDistancePointSetTriangulationInstance × Certificate) x).elim false
+    fun z => check z.1 z.2
+
+example : checkPair (bitEncode (sqInst, sqCert)) = true := by
+  rw [checkPair, bitDecode_bitEncode]
   decide
 
 private theorem sq_accepted : flipDistancePointSetTriangulationDec (bitEncode sqInst) = true := by
   have h := check_sound (i := sqInst) (W := sqCert) (by decide)
   simp [flipDistancePointSetTriangulationDec, bitDecode_bitEncode, h]
 
--- Degenerate `n = 0` and `n = 2` yes-instances pass both `check` and `verify`.
+-- Degenerate `n = 0` and `n = 2` yes-instances pass both directly and after decoding.
 private abbrev inst0 : FlipDistancePointSetTriangulationInstance := (0, [], [], [], 1)
 private abbrev cert0 : Certificate := ([], [[]])
 
 example : check inst0 cert0 = true := by decide
 
-example : verify (bitEncode inst0, bitEncode cert0) = true := by
-  rw [verify_of_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+example : checkPair (bitEncode (inst0, cert0)) = true := by
+  rw [checkPair, bitDecode_bitEncode]
   decide
 
 private abbrev inst2 : FlipDistancePointSetTriangulationInstance :=
@@ -67,8 +73,8 @@ private abbrev cert2 : Certificate := ([0, 1], [[(0, 1)]])
 
 example : check inst2 cert2 = true := by decide
 
-example : verify (bitEncode inst2, bitEncode cert2) = true := by
-  rw [verify_of_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+example : checkPair (bitEncode (inst2, cert2)) = true := by
+  rw [checkPair, bitDecode_bitEncode]
   decide
 
 -- Negative checks: `k = 0`, collinear points, duplicate points, duplicate or reversed edges,
@@ -97,7 +103,7 @@ example : check sqInst ([0, 1, 2, 3], [sqE₁, sqE₂, sqE₁, sqE₂]) = false 
 example : check (4, sqPts, sqE₁, sqE₁, 1) ([0, 1, 2, 3], [sqE₁, sqE₁]) = false := by decide
 
 -- Non-canonical duplicate edge encoding: `(0, 2)` encoded twice, with canonical `[false, true]`
--- and non-canonical `[false]` for `2`, is rejected by `verify`.
+-- and non-canonical `[false]` for `2`, is rejected after decoding.
 private def rawDupEdges : List Bool :=
   bitEncode ([(0, 1), (1, 2), (2, 3), (3, 0)] : List (ℕ × ℕ)) ++
     delimit (delimit [] ++ [false, true]) ++ delimit (delimit [] ++ [false])
@@ -138,8 +144,8 @@ private theorem decode_rawDupInst :
     simp [rawDupInst, List.append_assoc]
   rwa [hraw]
 
-example : verify (rawDupInst, bitEncode sqCert) = false := by
-  rw [verify_of_decode decode_rawDupInst (bitDecode_bitEncode _)]
+example : checkPair (delimit rawDupInst ++ bitEncode sqCert) = false := by
+  rw [checkPair, decode_pair_delimit decode_rawDupInst (bitDecode_bitEncode _)]
   decide
 
 -- Well-formed 5-point pentagon no-instance at `k = 1`: `T₁` has diagonals `{0-2, 0-3}` while `T₂`

@@ -1,9 +1,14 @@
 # Ramsey lower bound at the recursive palette sizes
 
-Let $H,a$ be integers with $H,a\ge 2$
-and $\log H\le a$. Set $w=\lceil 2H\log H\rceil$, $s=w(w+1)+1$, and $q=Has$. For the
-$q$-color triangle Ramsey number, $R_q(3)\ge(H/e^4)^q$.
+Let palette sizes $p_0,p_1,p_2,\dots$
+grow by the recursion $p_{j+1}=p_j+s_j$, so that step $j$ adds a block of $s_j$ new colors. Then for
+every natural number $m$,
+
+$$(R_{p_0}(3)-1)\prod_{j\lt m}(R_{s_j}(3)-1) < R_{p_m}(3),$$
+
+where $R_k(3)$ is the multicolor triangle Ramsey number. Empty palettes and empty blocks are
+allowed: they contribute the factor $R_0(3)-1=1$.
 
 ## Sources
 
-- R. Steiner, *Locally bipartite subgraphs via multicolor Ramsey numbers*, [§3.1, Lemmas 3.1–3.2, and §3.2, Lemma 3.3, pp. 8–9](https://arxiv.org/pdf/2608.02522v2#page=8), restates the coordinate-covering and palette-packing bounds for sufficiently large $H$ and gives a recursion with $t=s\lceil\log H\rceil$. The explicit base $H/e^4$ at the stated palette sizes, the free parameter $a$ and the range starting at $H=2$ are not stated there and are proved here.
+- D. Conlon and A. Ferber, [*Lower bounds for multicolor Ramsey numbers*](https://arxiv.org/abs/2009.10458v3), arXiv:2009.10458v3, §1, pp. 1–2, who iterate the product bound from four colors in blocks of three. The form with arbitrary first palette and blocks is derived here in the same way.

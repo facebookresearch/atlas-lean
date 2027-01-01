@@ -13,11 +13,11 @@ On the first line the new root has modulus $\varepsilon$; on the second it has m
 
 ## Proof depends on
 
+- [Reconstructing a polynomial from a fixed-width coefficient list](../../../../ComputerScience/algebraic-and-numerical-algorithms/binary-polynomial-arithmetic-on-bitvectors/of-coeff-list-of-fn-coeff.md)
 - [Coefficient recurrence for multiplication by a linear polynomial](../../../polynomials/coefficients-of-products-with-linear-factors/get-d-mul-linear-coeff-list.md)
-
-## Expansion
-
-Formalize the small-parameter linear factors that insert at the two ends of the moduli order in Kostov, Remark 1, p. 2.
+- [Coefficient-list multiplication agrees with polynomial multiplication](../../../polynomials/coefficients-of-products-with-linear-factors/of-coeff-list-mul-linear-coeff-list.md)
+- [Evaluating a product after mapping coefficients](../../../polynomials/reciprocal-0-1-polynomials/littlewood-divisors-with-newman-multiples/evaluation-of-a-product-with-mapped-coefficients.md)
+- [A polynomial over an integral domain has at most as many roots as its degree](../../card-roots-le-degree.md)
 
 ## Sources
 

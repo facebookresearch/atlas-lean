@@ -85,363 +85,12 @@ private lemma wz_sum_Icc_sub (G : ℤ → ℚ) (a b : ℤ) (hab : a ≤ b + 1) :
       ring
   exact key b (by omega)
 
-
-private lemma wz_interior (M N : ℕ) (hM : 1 ≤ M) (hN : 1 ≤ N) (k : ℤ)
-    (hk1 : max (-(M : ℤ)) (-(N : ℤ)) + 1 ≤ k) (hk2 : k ≤ min (M : ℤ) (N : ℤ) - 1) :
-    ((M:ℚ)+(N:ℚ)) * ((-1:ℚ)^k * (Nat.choose (2*M) (((M:ℤ)+k).toNat) : ℚ) *
-      (Nat.choose (2*N) (((N:ℤ)+k).toNat) : ℚ))
-    - 2*((2:ℚ)*M-1) * ((-1:ℚ)^k * (Nat.choose (2*M-2) ((((M:ℤ)-1)+k).toNat) : ℚ) *
-      (Nat.choose (2*N) (((N:ℤ)+k).toNat) : ℚ))
-    = ((-1:ℚ)^((k+1)+1) * (Nat.choose (2*M-1) (((M:ℤ)-k-1).toNat) : ℚ) * (2*(N:ℚ)) *
-      (Nat.choose (2*N-1) (((N:ℤ)-k-1).toNat) : ℚ))
-    - ((-1:ℚ)^(k+1) * (Nat.choose (2*M-1) (((M:ℤ)-k).toNat) : ℚ) * (2*(N:ℚ)) *
-      (Nat.choose (2*N-1) (((N:ℤ)-k).toNat) : ℚ)) := by
-  have gMk : (0:ℤ) ≤ (M:ℤ)+k := by omega
-  have gmk : (0:ℤ) ≤ ((M:ℤ)-1)+k := by omega
-  have gNk : (0:ℤ) ≤ (N:ℤ)+k := by omega
-  have gMk1 : (0:ℤ) ≤ (M:ℤ)-k-1 := by omega
-  have gNk1 : (0:ℤ) ≤ (N:ℤ)-k-1 := by omega
-  have gMk0 : (0:ℤ) ≤ (M:ℤ)-k := by omega
-  have gNk0 : (0:ℤ) ≤ (N:ℤ)-k := by omega
-  have h1 : (((M:ℤ)+k).toNat) ≤ 2*M := by omega
-  have h2 : (((N:ℤ)+k).toNat) ≤ 2*N := by omega
-  have h3 : ((((M:ℤ)-1)+k).toNat) ≤ 2*M-2 := by omega
-  have h4 : (((M:ℤ)-k).toNat) ≤ 2*M-1 := by omega
-  have h5 : (((N:ℤ)-k).toNat) ≤ 2*N-1 := by omega
-  have h6 : (((M:ℤ)-k-1).toNat) ≤ 2*M-1 := by omega
-  have h7 : (((N:ℤ)-k-1).toNat) ≤ 2*N-1 := by omega
-  set a := (((M:ℤ)+k).toNat) with ha_def
-  set b := (((N:ℤ)+k).toNat) with hb_def
-  set c := ((((M:ℤ)-1)+k).toNat) with hc_def
-  set d := (((M:ℤ)-k).toNat) with hd_def
-  set e := (((N:ℤ)-k).toNat) with he_def
-  set f := (((M:ℤ)-k-1).toNat) with hf_def
-  set g := (((N:ℤ)-k-1).toNat) with hg_def
-  have e1 := Nat.choose_eq_factorial_div_factorial h1
-  have e2 := Nat.choose_eq_factorial_div_factorial h2
-  have e3 := Nat.choose_eq_factorial_div_factorial h3
-  have e4 := Nat.choose_eq_factorial_div_factorial h4
-  have e5 := Nat.choose_eq_factorial_div_factorial h5
-  have e6 := Nat.choose_eq_factorial_div_factorial h6
-  have e7 := Nat.choose_eq_factorial_div_factorial h7
-  rw [e1, e2, e3, e4, e5, e6, e7]
-  rw [Nat.cast_div (Nat.factorial_mul_factorial_dvd_factorial h1),
-      Nat.cast_div (Nat.factorial_mul_factorial_dvd_factorial h2),
-      Nat.cast_div (Nat.factorial_mul_factorial_dvd_factorial h3),
-      Nat.cast_div (Nat.factorial_mul_factorial_dvd_factorial h4),
-      Nat.cast_div (Nat.factorial_mul_factorial_dvd_factorial h5),
-      Nat.cast_div (Nat.factorial_mul_factorial_dvd_factorial h6),
-      Nat.cast_div (Nat.factorial_mul_factorial_dvd_factorial h7)]
-  · field_simp
-    have hac : a = c + 1 := by omega
-    have hdf : d = f + 1 := by omega
-    have heg : e = g + 1 := by omega
-    have hsign : (-1:ℚ)^(k+1) = -(-1:ℚ)^k := by
-      rw [zpow_add_one₀ (by norm_num) k]; ring
-    have hsign2 : (-1:ℚ)^((k+1)+1) = (-1:ℚ)^k := by
-      rw [zpow_add_one₀ (by norm_num) (k+1), hsign]; ring
-    -- unify complementary factorial arguments to primary variables
-    have i1 : 2*M - a = d := by omega
-    have i2 : 2*M - 2 - c = f := by omega
-    have i3 : 2*M - 1 - d = c := by omega
-    have i4 : 2*M - 1 - f = a := by omega
-    have i5 : 2*N - b = e := by omega
-    have i6 : 2*N - 1 - g = b := by omega
-    rw [i1, i2, i3, i4, i5, i6]
-    have fa : a.factorial = (c + 1) * c.factorial := by
-      conv_lhs => rw [hac]; exact Nat.factorial_succ _
-    have fM1q : ((((2*M : ℕ)).factorial : ℕ):ℚ) =
-        (2*(M:ℚ)) * ((2*(M:ℚ)-1)) * (((((2*M-2 : ℕ)).factorial : ℕ)):ℚ) := by
-      have g1 : ((2*M : ℕ)).factorial = (2*M) * ((2*M-1)).factorial := by
-        have e : 2*M = (2*M-1)+1 := by omega
-        rw [e, Nat.factorial_succ, ← e]
-      have g2 : ((2*M-1 : ℕ)).factorial = (2*M-1) * ((2*M-2)).factorial := by
-        have e : 2*M-1 = (2*M-2)+1 := by omega
-        rw [e, Nat.factorial_succ, ← e]
-      have cs : ((2*M-1 : ℕ):ℚ) = 2*(M:ℚ)-1 := by
-        rw [Nat.cast_sub (by omega : 1 ≤ 2*M), Nat.cast_one]
-        push_cast
-        ring
-      rw [g1, g2]; simp only [Nat.cast_mul]; rw [cs]; ring
-    have fM2 : ((((2*M-1 : ℕ)).factorial : ℕ):ℚ) =
-        (2*(M:ℚ)-1) * (((((2*M-2 : ℕ)).factorial : ℕ)):ℚ) := by
-      have h : ((2*M-1 : ℕ)).factorial = (2*M-1) * ((2*M-2)).factorial := by
-        have e : 2*M-1 = (2*M-2)+1 := by omega
-        rw [e, Nat.factorial_succ, ← e]
-      have cs : ((2*M-1 : ℕ):ℚ) = 2*(M:ℚ)-1 := by
-        rw [Nat.cast_sub (by omega : 1 ≤ 2*M), Nat.cast_one]
-        push_cast
-        ring
-      rw [h, Nat.cast_mul, cs]
-    have fd : d.factorial = (f + 1) * f.factorial := by
-      conv_lhs => rw [hdf]; exact Nat.factorial_succ _
-    have fe : e.factorial = (g + 1) * g.factorial := by
-      conv_lhs => rw [heg]; exact Nat.factorial_succ _
-    have fN1 : ((2*N : ℕ)).factorial = (2*N) * ((2*N-1)).factorial := by
-      have e : 2*N = (2*N-1)+1 := by omega
-      rw [e, Nat.factorial_succ, ← e]
-    have hb1 : b = (2*N-1 - e) + 1 := by omega
-    have fb1 : b.factorial = ((2*N-1 - e) + 1) * (2*N-1 - e).factorial := by
-      conv_lhs => rw [hb1]; exact Nat.factorial_succ _
-    rw [fa, fM1q, fd, fe, fN1, fb1, hsign, hsign2, fM2]
-    -- eliminate dependent nat variables using k-free relations
-    have hec : e = M + N - 1 - c := by omega
-    have hgc : g = M + N - 2 - c := by omega
-    have hfc : f = 2*M - 2 - c := by omega
-    rw [hec, hgc, hfc]
-    -- expand nat-subtraction multipliers to ℚ form
-    have q1p : (((2*M-2-c+1) : ℕ):ℚ) = (2*(M:ℚ)-2-↑c)+1 := by
-      rw [Nat.cast_add, Nat.cast_one, Nat.cast_sub (by omega : c ≤ 2*M-2),
-        Nat.cast_sub (by omega : 2 ≤ 2*M)]
-      push_cast
-      ring
-    have q2p : (((M+N-2-c+1) : ℕ):ℚ) = (↑M+↑N-2-↑c)+1 := by
-      rw [Nat.cast_add, Nat.cast_one, Nat.cast_sub (by omega : c ≤ M+N-2),
-        Nat.cast_sub (by omega : 2 ≤ M+N)]
-      push_cast
-      ring
-    have q3p : (((2*N-1-(M+N-1-c)+1) : ℕ):ℚ) = (↑N-↑M+↑c)+1 := by
-      have e0 : (((2*N-1-(M+N-1-c)) : ℕ):ℚ)
-          = ((2*N-1 : ℕ):ℚ) - ((M+N-1-c : ℕ):ℚ) :=
-        Nat.cast_sub (by omega)
-      have e1 : (((2*N-1 : ℕ)):ℚ) = 2*(N:ℚ) - 1 := by
-        rw [Nat.cast_sub (by omega : 1 ≤ 2*N)]; push_cast; ring
-      have e2 : (((M+N-1-c : ℕ)):ℚ) = (↑M+↑N-1) - ↑c := by
-        rw [Nat.cast_sub (by omega : c ≤ M+N-1)]
-        have e3 : (((M+N-1 : ℕ)):ℚ) = (↑M+↑N) - 1 := by
-          rw [Nat.cast_sub (by omega : 1 ≤ M+N)]; push_cast; ring
-        rw [e3]
-      rw [Nat.cast_add, Nat.cast_one, e0, e1, e2]; ring
-    have q0p : (((c + 1 : ℕ)) : ℚ) = ↑c + 1 := by push_cast; ring
-    simp only [Nat.cast_mul]
-    rw [q1p, q2p, q3p, q0p]
-    ring
-  all_goals positivity
-
-
-/-- Edge 1 key (right edge, M ≤ N): (M+N)·C(2N,N+M) = 2N·C(2N-1,N-M). -/
-private lemma wz_edge1_key (M N : ℕ) (hM : 1 ≤ M) (hMN : M ≤ N) :
-    ((M : ℚ) + (N : ℚ)) * (Nat.choose (2 * N) (N + M) : ℚ)
-      = 2 * (N : ℚ) * (Nat.choose (2 * N - 1) (N - M) : ℚ) := by
-  have h1 : N + M ≤ 2 * N := by omega
-  have h2 : N - M ≤ 2 * N - 1 := by omega
-  have e1 := Nat.choose_eq_factorial_div_factorial h1
-  have e2 := Nat.choose_eq_factorial_div_factorial h2
-  rw [e1, e2]
-  rw [Nat.cast_div (Nat.factorial_mul_factorial_dvd_factorial h1),
-    Nat.cast_div (Nat.factorial_mul_factorial_dvd_factorial h2)]
-  · field_simp
-    have i1 : 2 * N - (N + M) = N - M := by omega
-    have i2 : 2 * N - 1 - (N - M) = N + M - 1 := by omega
-    rw [i1, i2]
-    have fN : (((2 * N : ℕ)).factorial : ℕ) = (2 * N) * ((2 * N - 1)).factorial := by
-      have e : 2 * N = (2 * N - 1) + 1 := by omega
-      rw [e, Nat.factorial_succ, ← e]
-    have fNM : ((N + M : ℕ)).factorial = (N + M) * ((N + M - 1)).factorial := by
-      have e : N + M = (N + M - 1) + 1 := by omega
-      rw [e, Nat.factorial_succ, ← e]
-    have cNM : (((N + M : ℕ)) : ℚ) = (N : ℚ) + (M : ℚ) := by push_cast; ring
-    rw [fN, fNM]
-    simp only [Nat.cast_mul, Nat.cast_ofNat]
-    rw [cNM]
-    ring
-  all_goals positivity
-
-/-- Edge 3 key (left edge, M ≤ N): (M+N)·C(2N,N-M) = 2N·C(2N-1,N+M-1). -/
-private lemma wz_edge3_key (M N : ℕ) (hM : 1 ≤ M) (hMN : M ≤ N) :
-    ((M : ℚ) + (N : ℚ)) * (Nat.choose (2 * N) (N - M) : ℚ)
-      = 2 * (N : ℚ) * (Nat.choose (2 * N - 1) (N + M - 1) : ℚ) := by
-  -- binomial symmetry reduces this to `wz_edge1_key`
-  rw [Nat.choose_symm_of_eq_add (by omega : 2 * N = (N - M) + (N + M)),
-    Nat.choose_symm_of_eq_add (by omega : 2 * N - 1 = (N + M - 1) + (N - M))]
-  exact wz_edge1_key M N hM hMN
-
-/-- Edge 2 key (right edge, N < M). -/
-private lemma wz_edge2_key (M N : ℕ) (hM : 1 ≤ M) (hNM : N < M) :
-    ((M : ℚ) + (N : ℚ)) * (Nat.choose (2 * M) (M + N) : ℚ)
-      - 2 * (2 * (M : ℚ) - 1) * (Nat.choose (2 * M - 2) (M + N - 1) : ℚ)
-      = 2 * (N : ℚ) * (Nat.choose (2 * M - 1) (M - N) : ℚ) := by
-  have h1 : M + N ≤ 2 * M := by omega
-  have h2 : M + N - 1 ≤ 2 * M - 2 := by omega
-  have h3 : M - N ≤ 2 * M - 1 := by omega
-  have e1 := Nat.choose_eq_factorial_div_factorial h1
-  have e2 := Nat.choose_eq_factorial_div_factorial h2
-  have e3 := Nat.choose_eq_factorial_div_factorial h3
-  rw [e1, e2, e3]
-  rw [Nat.cast_div (Nat.factorial_mul_factorial_dvd_factorial h1),
-    Nat.cast_div (Nat.factorial_mul_factorial_dvd_factorial h2),
-    Nat.cast_div (Nat.factorial_mul_factorial_dvd_factorial h3)]
-  · field_simp
-    have i1 : 2 * M - (M + N) = M - N := by omega
-    have i2 : 2 * M - 2 - (M + N - 1) = M - N - 1 := by omega
-    have i3 : 2 * M - 1 - (M - N) = M + N - 1 := by omega
-    rw [i1, i2, i3]
-    have f2M : (((2 * M : ℕ)).factorial : ℕ) = (2 * M) * ((2 * M - 1)).factorial := by
-      have e : 2 * M = (2 * M - 1) + 1 := by omega
-      rw [e, Nat.factorial_succ, ← e]
-    have f2M1 : (((2 * M - 1 : ℕ)).factorial : ℕ) = (2 * M - 1) * ((2 * M - 2)).factorial := by
-      have e : 2 * M - 1 = (2 * M - 2) + 1 := by omega
-      rw [e, Nat.factorial_succ, ← e]
-    have fMN : ((M + N : ℕ)).factorial = (M + N) * ((M + N - 1)).factorial := by
-      have e : M + N = (M + N - 1) + 1 := by omega
-      rw [e, Nat.factorial_succ, ← e]
-    have fMN' : ((M - N : ℕ)).factorial = (M - N) * ((M - N - 1)).factorial := by
-      have e : M - N = (M - N - 1) + 1 := by omega
-      rw [e, Nat.factorial_succ, ← e]
-    have cMN : (((M + N : ℕ)) : ℚ) = (M : ℚ) + (N : ℚ) := by push_cast; ring
-    have cMN' : (((M - N : ℕ)) : ℚ) = (M : ℚ) - (N : ℚ) := by
-      rw [Nat.cast_sub (by omega : N ≤ M)]
-    have c2M1 : (((2 * M - 1 : ℕ)) : ℚ) = 2 * (M : ℚ) - 1 := by
-      rw [Nat.cast_sub (by omega : 1 ≤ 2 * M)]
-      push_cast
-      ring
-    rw [f2M, f2M1, fMN, fMN']
-    simp only [Nat.cast_mul, Nat.cast_ofNat]
-    rw [cMN, cMN', c2M1]
-    ring
-  all_goals positivity
-
-/-- Edge 4 key (left edge, N < M). -/
-private lemma wz_edge4_key (M N : ℕ) (hM : 1 ≤ M) (hNM : N < M) :
-    ((M : ℚ) + (N : ℚ)) * (Nat.choose (2 * M) (M - N) : ℚ)
-      - 2 * (2 * (M : ℚ) - 1) * (Nat.choose (2 * M - 2) (M - N - 1) : ℚ)
-      = 2 * (N : ℚ) * (Nat.choose (2 * M - 1) (M + N - 1) : ℚ) := by
-  -- binomial symmetry reduces this to `wz_edge2_key`
-  rw [Nat.choose_symm_of_eq_add (by omega : 2 * M = (M - N) + (M + N)),
-    Nat.choose_symm_of_eq_add (by omega : 2 * M - 2 = (M - N - 1) + (M + N - 1)),
-    Nat.choose_symm_of_eq_add (by omega : 2 * M - 1 = (M + N - 1) + (M - N))]
-  exact wz_edge2_key M N hM hNM
-
 /-- At an integer index `t` equal to the cast of a natural number `s`, the if-form
 binomial is the ordinary binomial: `wzB N t = C(N, s)`. -/
 private lemma wzB_eq_choose (N s : ℕ) {t : ℤ} (h : t = (s : ℤ)) :
     wzB N t = ((Nat.choose N s : ℕ) : ℚ) := by
   subst h
   rw [wzB_of_nonneg _ _ (by positivity), Int.toNat_natCast]
-
-/-- Right edge (M ≤ N, k = M): pointwise identity in if-form. -/
-private lemma wz_edge1 (M N : ℕ) (hM : 1 ≤ M) (hMN : M ≤ N) :
-    ((M : ℚ) + (N : ℚ)) * wzE M N ((M : ℤ))
-      - 2 * (2 * (M : ℚ) - 1) * wzElow M N ((M : ℤ))
-      = wzG M N (((M : ℤ)) + 1) - wzG M N ((M : ℤ)) := by
-  have b1 : wzB (2 * M) ((M : ℤ) + (M : ℤ)) = 1 := by
-    rw [wzB_eq_choose (2 * M) (2 * M) (by omega), Nat.choose_self, Nat.cast_one]
-  have b2 : wzB (2 * N) ((N : ℤ) + (M : ℤ))
-      = ((Nat.choose (2 * N) (N + M) : ℕ) : ℚ) :=
-    wzB_eq_choose (2 * N) (N + M) (by omega)
-  have b3 : wzB (2 * M - 2) (((M : ℤ) - 1) + (M : ℤ)) = 0 := by
-    exact wzB_gt _ _ (by omega)
-  have g1 : wzB (2 * M - 1) ((M : ℤ) - ((M : ℤ) + 1)) = 0 := by
-    exact wzB_neg _ _ (by omega)
-  have g2 : wzB (2 * M - 1) ((M : ℤ) - (M : ℤ)) = 1 := by
-    rw [wzB_eq_choose (2 * M - 1) 0 (by omega), Nat.choose_zero_right, Nat.cast_one]
-  have g3 : wzB (2 * N - 1) ((N : ℤ) - (M : ℤ))
-      = ((Nat.choose (2 * N - 1) (N - M) : ℕ) : ℚ) :=
-    wzB_eq_choose (2 * N - 1) (N - M) (by omega)
-  have hsign : (-1 : ℚ) ^ ((M : ℤ) + 1) = -(-1 : ℚ) ^ (M : ℤ) := by
-    rw [zpow_add_one₀ (by norm_num)]
-    ring
-  unfold wzE wzElow wzG
-  rw [b1, b2, b3, g1, g2, g3, hsign]
-  simp only [mul_one, mul_zero, zero_mul, sub_zero, zero_sub]
-  linear_combination (-1 : ℚ) ^ (M : ℤ) * wz_edge1_key M N hM hMN
-
-/-- Left edge (M ≤ N, k = -M): pointwise identity in if-form. -/
-private lemma wz_edge3 (M N : ℕ) (hM : 1 ≤ M) (hMN : M ≤ N) :
-    ((M : ℚ) + (N : ℚ)) * wzE M N ((-(M : ℤ)))
-      - 2 * (2 * (M : ℚ) - 1) * wzElow M N ((-(M : ℤ)))
-      = wzG M N (((-(M : ℤ))) + 1) - wzG M N ((-(M : ℤ))) := by
-  have e1 : wzB (2 * M) ((M : ℤ) + (-(M : ℤ))) = 1 := by
-    rw [wzB_eq_choose (2 * M) 0 (by omega), Nat.choose_zero_right, Nat.cast_one]
-  have e2 : wzB (2 * N) ((N : ℤ) + (-(M : ℤ)))
-      = ((Nat.choose (2 * N) (N - M) : ℕ) : ℚ) :=
-    wzB_eq_choose (2 * N) (N - M) (by omega)
-  have l1 : wzB (2 * M - 2) (((M : ℤ) - 1) + (-(M : ℤ))) = 0 := by
-    exact wzB_neg _ _ (by omega)
-  have h1 : wzB (2 * M - 1) ((M : ℤ) - ((-(M : ℤ)) + 1)) = 1 := by
-    rw [wzB_eq_choose (2 * M - 1) (2 * M - 1) (by omega), Nat.choose_self, Nat.cast_one]
-  have h2 : wzB (2 * N - 1) ((N : ℤ) - ((-(M : ℤ)) + 1))
-      = ((Nat.choose (2 * N - 1) (N + M - 1) : ℕ) : ℚ) :=
-    wzB_eq_choose (2 * N - 1) (N + M - 1) (by omega)
-  have z1 : wzB (2 * M - 1) ((M : ℤ) - (-(M : ℤ))) = 0 := by
-    exact wzB_gt _ _ (by omega)
-  have hsign3 : (-1 : ℚ) ^ (((-(M : ℤ)) + 1) + 1) = (-1 : ℚ) ^ (-(M : ℤ)) := by
-    rw [zpow_add_one₀ (by norm_num), zpow_add_one₀ (by norm_num)]
-    ring
-  unfold wzE wzElow wzG
-  rw [e1, e2, l1, h1, h2, z1, hsign3]
-  simp only [mul_one, mul_zero, zero_mul, sub_zero]
-  linear_combination (-1 : ℚ) ^ (-(M : ℤ)) * wz_edge3_key M N hM hMN
-
-/-- Right edge (N < M, k = N): pointwise identity in if-form. -/
-private lemma wz_edge2 (M N : ℕ) (hM : 1 ≤ M) (hNM : N < M) :
-    ((M : ℚ) + (N : ℚ)) * wzE M N ((N : ℤ))
-      - 2 * (2 * (M : ℚ) - 1) * wzElow M N ((N : ℤ))
-      = wzG M N (((N : ℤ)) + 1) - wzG M N ((N : ℤ)) := by
-  have e1 : wzB (2 * M) ((M : ℤ) + (N : ℤ))
-      = ((Nat.choose (2 * M) (M + N) : ℕ) : ℚ) :=
-    wzB_eq_choose (2 * M) (M + N) (by omega)
-  have e2 : wzB (2 * N) ((N : ℤ) + (N : ℤ)) = 1 := by
-    rw [wzB_eq_choose (2 * N) (2 * N) (by omega), Nat.choose_self, Nat.cast_one]
-  have l1 : wzB (2 * M - 2) (((M : ℤ) - 1) + (N : ℤ))
-      = ((Nat.choose (2 * M - 2) (M + N - 1) : ℕ) : ℚ) :=
-    wzB_eq_choose (2 * M - 2) (M + N - 1) (by omega)
-  have h1 : wzB (2 * N - 1) ((N : ℤ) - ((N : ℤ) + 1)) = 0 := by
-    exact wzB_neg _ _ (by omega)
-  have g1 : wzB (2 * M - 1) ((M : ℤ) - (N : ℤ))
-      = ((Nat.choose (2 * M - 1) (M - N) : ℕ) : ℚ) :=
-    wzB_eq_choose (2 * M - 1) (M - N) (by omega)
-  have g2 : wzB (2 * N - 1) ((N : ℤ) - (N : ℤ)) = 1 := by
-    rw [wzB_eq_choose (2 * N - 1) 0 (by omega), Nat.choose_zero_right, Nat.cast_one]
-  have hsignN : (-1 : ℚ) ^ ((N : ℤ) + 1) = -(-1 : ℚ) ^ (N : ℤ) := by
-    rw [zpow_add_one₀ (by norm_num)]
-    ring
-  unfold wzE wzElow wzG
-  rw [e1, e2, l1, h1, g1, g2, hsignN]
-  simp only [mul_one, mul_zero, zero_sub]
-  linear_combination (-1 : ℚ) ^ (N : ℤ) * wz_edge2_key M N hM hNM
-
-/-- Left edge (N < M, k = -N): pointwise identity in if-form. -/
-private lemma wz_edge4 (M N : ℕ) (hM : 1 ≤ M) (hNM : N < M) :
-    ((M : ℚ) + (N : ℚ)) * wzE M N ((-(N : ℤ)))
-      - 2 * (2 * (M : ℚ) - 1) * wzElow M N ((-(N : ℤ)))
-      = wzG M N (((-(N : ℤ))) + 1) - wzG M N ((-(N : ℤ))) := by
-  have e1 : wzB (2 * M) ((M : ℤ) + (-(N : ℤ)))
-      = ((Nat.choose (2 * M) (M - N) : ℕ) : ℚ) :=
-    wzB_eq_choose (2 * M) (M - N) (by omega)
-  have e2 : wzB (2 * N) ((N : ℤ) + (-(N : ℤ))) = 1 := by
-    rw [wzB_eq_choose (2 * N) 0 (by omega), Nat.choose_zero_right, Nat.cast_one]
-  have l1 : wzB (2 * M - 2) (((M : ℤ) - 1) + (-(N : ℤ)))
-      = ((Nat.choose (2 * M - 2) (M - N - 1) : ℕ) : ℚ) :=
-    wzB_eq_choose (2 * M - 2) (M - N - 1) (by omega)
-  rcases Nat.eq_zero_or_pos N with rfl | hN
-  · -- N = 0: both G terms vanish via the 2N factor.
-    have g10 : wzG M 0 (-((0 : ℕ) : ℤ) + 1) = 0 := by
-      unfold wzG
-      simp
-    have g00 : wzG M 0 (-((0 : ℕ) : ℤ)) = 0 := by
-      unfold wzG
-      simp
-    have key0 := wz_edge4_key M 0 hM hNM
-    unfold wzE wzElow
-    rw [e1, e2, l1, g10, g00, sub_self]
-    simp only [mul_one]
-    linear_combination (-1 : ℚ) ^ (-((0 : ℕ) : ℤ)) * key0
-  · -- N ≥ 1: standard evaluations.
-    have h1 : wzB (2 * M - 1) ((M : ℤ) - ((-(N : ℤ)) + 1))
-        = ((Nat.choose (2 * M - 1) (M + N - 1) : ℕ) : ℚ) :=
-      wzB_eq_choose (2 * M - 1) (M + N - 1) (by omega)
-    have h2 : wzB (2 * N - 1) ((N : ℤ) - ((-(N : ℤ)) + 1)) = 1 := by
-      rw [wzB_eq_choose (2 * N - 1) (2 * N - 1) (by omega), Nat.choose_self, Nat.cast_one]
-    have z1 : wzB (2 * N - 1) ((N : ℤ) - (-(N : ℤ))) = 0 := by
-      exact wzB_gt _ _ (by omega)
-    have hsign4 : (-1 : ℚ) ^ (((-(N : ℤ)) + 1) + 1) = (-1 : ℚ) ^ (-(N : ℤ)) := by
-      rw [zpow_add_one₀ (by norm_num), zpow_add_one₀ (by norm_num)]
-      ring
-    unfold wzE wzElow wzG
-    rw [e1, e2, l1, h1, h2, z1, hsign4]
-    simp only [mul_one, mul_zero, sub_zero]
-    linear_combination (-1 : ℚ) ^ (-(N : ℤ)) * wz_edge4_key M N hM hNM
 
 /-- If-form summatory function. -/
 private def wzF (m n : ℕ) : ℚ :=
@@ -532,71 +181,61 @@ private lemma wz_extend (M N : ℕ) (hM : 1 ≤ M) :
       rw [e1, e2]
     rw [hlo, hhi]
 
-/-- Pointwise WZ identity: interior via wz_interior, edges via wz_edge1-4. -/
-private lemma wz_pointwise (M N : ℕ) (hM : 1 ≤ M) (k : ℤ)
-    (hlo : max (-(M : ℤ)) (-(N : ℤ)) ≤ k)
-    (hhi : k ≤ min ((M : ℤ)) ((N : ℤ))) :
+/-- Lower the top index using complementary indices `r + s = n`. The factors of `n`
+keep both identities valid even when `n = 0`. -/
+private lemma wzB_step (n : ℕ) (r s : ℤ) (h : r + s = n) :
+    (n : ℚ) * wzB (n - 1) r = s * wzB n s ∧
+    (n : ℚ) * wzB (n - 1) (r - 1) = r * wzB n s := by
+  by_cases hr : r < 0
+  · rw [wzB_neg _ _ hr, wzB_neg _ (r - 1) (by omega), wzB_gt n s (by omega)]
+    simp
+  by_cases hs : s < 0
+  · rw [wzB_neg _ _ hs, wzB_gt (n - 1) r (by omega)]
+    by_cases hn : n = 0
+    · simp [hn]
+    rw [wzB_gt (n - 1) (r - 1) (by omega)]
+    simp
+  obtain ⟨a, rfl⟩ : ∃ a : ℕ, r = a := ⟨r.toNat, by omega⟩
+  obtain ⟨b, rfl⟩ : ∃ b : ℕ, s = b := ⟨s.toNat, by omega⟩
+  cases n with
+  | zero => simp [show a = 0 by omega, show b = 0 by omega]
+  | succ n =>
+    rw [Nat.succ_sub_one, wzB_eq_choose n a rfl, wzB_eq_choose (n + 1) b rfl,
+      Nat.choose_symm_of_eq_add (show n + 1 = b + a by omega)]
+    constructor
+    · have hchoose := Nat.choose_mul_succ_eq n a
+      rw [show n + 1 - a = b by omega] at hchoose
+      rw [mul_comm, mul_comm ((b : ℤ) : ℚ)]
+      exact_mod_cast hchoose
+    · cases a with
+      | zero => rw [wzB_neg _ _ (by omega)]; simp
+      | succ a =>
+        rw [wzB_eq_choose n a (by omega), mul_comm _ (↑((n + 1).choose (a + 1)) : ℚ)]
+        exact_mod_cast Nat.add_one_mul_choose_eq n a
+
+/-- The same WZ identity holds at every integer index, including the endpoints. -/
+private lemma wz_pointwise (M N : ℕ) (hM : 1 ≤ M) (k : ℤ) :
     ((M : ℚ) + (N : ℚ)) * wzE M N k
       - 2 * (2 * (M : ℚ) - 1) * wzElow M N k
       = wzG M N (k + 1) - wzG M N k := by
-  by_cases hkbot : k = max (-(M : ℤ)) (-(N : ℤ))
-  · -- left edge
-    subst hkbot
-    by_cases hMN : M ≤ N
-    · have hbot : max (-(M : ℤ)) (-(N : ℤ)) = -(M : ℤ) := by
-        apply max_eq_left
-        omega
-      rw [hbot]
-      exact wz_edge3 M N hM hMN
-    · have hbot : max (-(M : ℤ)) (-(N : ℤ)) = -(N : ℤ) := by
-        apply max_eq_right
-        omega
-      rw [hbot]
-      exact wz_edge4 M N hM (by omega)
-  by_cases hktop : k = min ((M : ℤ)) ((N : ℤ))
-  · -- right edge
-    subst hktop
-    by_cases hMN : M ≤ N
-    · have htop : min ((M : ℤ)) ((N : ℤ)) = (M : ℤ) := by
-        apply min_eq_left
-        omega
-      rw [htop]
-      exact wz_edge1 M N hM hMN
-    · have htop : min ((M : ℤ)) ((N : ℤ)) = (N : ℤ) := by
-        apply min_eq_right
-        omega
-      rw [htop]
-      exact wz_edge2 M N hM (by omega)
-  -- interior
-  have hk1 : max (-(M : ℤ)) (-(N : ℤ)) + 1 ≤ k := by omega
-  have hk2 : k ≤ min ((M : ℤ)) ((N : ℤ)) - 1 := by omega
-  have hN : 1 ≤ N := by omega
-  have c1 : wzB (2 * M) ((M : ℤ) + k)
-      = ((Nat.choose (2 * M) (((M : ℤ) + k).toNat) : ℕ) : ℚ) := by
-    rw [wzB_of_nonneg _ _ (by omega)]
-  have c2 : wzB (2 * N) ((N : ℤ) + k)
-      = ((Nat.choose (2 * N) (((N : ℤ) + k).toNat) : ℕ) : ℚ) := by
-    rw [wzB_of_nonneg _ _ (by omega)]
-  have c3 : wzB (2 * M - 2) (((M : ℤ) - 1) + k)
-      = ((Nat.choose (2 * M - 2) ((((M : ℤ) - 1) + k).toNat) : ℕ) : ℚ) := by
-    rw [wzB_of_nonneg _ _ (by omega)]
-  have e4 : (M : ℤ) - (k + 1) = (M : ℤ) - k - 1 := by ring
-  have c4 : wzB (2 * M - 1) ((M : ℤ) - (k + 1))
-      = ((Nat.choose (2 * M - 1) (((M : ℤ) - k - 1).toNat) : ℕ) : ℚ) := by
-    rw [wzB_of_nonneg _ _ (by omega), e4]
-  have e5 : (N : ℤ) - (k + 1) = (N : ℤ) - k - 1 := by ring
-  have c5 : wzB (2 * N - 1) ((N : ℤ) - (k + 1))
-      = ((Nat.choose (2 * N - 1) (((N : ℤ) - k - 1).toNat) : ℕ) : ℚ) := by
-    rw [wzB_of_nonneg _ _ (by omega), e5]
-  have c6 : wzB (2 * M - 1) ((M : ℤ) - k)
-      = ((Nat.choose (2 * M - 1) (((M : ℤ) - k).toNat) : ℕ) : ℚ) := by
-    rw [wzB_of_nonneg _ _ (by omega)]
-  have c7 : wzB (2 * N - 1) ((N : ℤ) - k)
-      = ((Nat.choose (2 * N - 1) (((N : ℤ) - k).toNat) : ℕ) : ℚ) := by
-    rw [wzB_of_nonneg _ _ (by omega)]
+  have step (m : ℕ) := wzB_step (2 * m) (m - k) (m + k) (by omega)
+  have hlow := (wzB_step (2 * M - 1) (M - 1 + k) (M - k) (by omega)).1
+  rw [show 2 * M - 1 - 1 = 2 * M - 2 by omega, Nat.cast_sub (by omega : 1 ≤ 2 * M)] at hlow
+  obtain ⟨hm, hm'⟩ := step M
+  obtain ⟨hn, hn'⟩ := step N
+  push_cast at hm hm' hn hn' hlow
+  have hprev := congrArg₂ (· * ·) hm hn
+  have hnext := congrArg₂ (· * ·) hm' hn'
+  have hscale : (2 * (M : ℚ)) * ((2 * M - 1) * wzB (2 * M - 2) (M - 1 + k)) =
+      (M - (k : ℚ)) * ((M + (k : ℚ)) * wzB (2 * M) (M + k)) := by
+    rw [hlow, mul_left_comm, hm]
+  -- Clear only the factor `2M`; no positivity assumption on `N` is needed.
+  apply mul_left_cancel₀ (show 2 * (M : ℚ) ≠ 0 by positivity)
   unfold wzE wzElow wzG
-  rw [c1, c2, c3, c4, c5, c6, c7]
-  exact wz_interior M N hM hN k hk1 hk2
+  rw [sub_add_eq_sub_sub, sub_add_eq_sub_sub, zpow_add_one₀ (by norm_num : (-1 : ℚ) ≠ 0) (k + 1),
+    zpow_add_one₀ (by norm_num : (-1 : ℚ) ≠ 0) k]
+  linear_combination -2 * (-1 : ℚ) ^ k * wzB (2 * N) (N + k) * hscale -
+    (-1 : ℚ) ^ k * hprev - (-1 : ℚ) ^ k * hnext
 
 /-- The WZ recurrence for the if-form sums. -/
 private lemma wz_recurrence (M N : ℕ) (hM : 1 ≤ M) :
@@ -604,13 +243,6 @@ private lemma wz_recurrence (M N : ℕ) (hM : 1 ≤ M) :
   rw [wz_flow_eq M N hM, wz_extend M N hM]
   have hab : max (-(M : ℤ)) (-(N : ℤ)) ≤ min ((M : ℤ)) ((N : ℤ)) + 1 := by
     omega
-  have hpt : ∀ k ∈ Finset.Icc (max (-(M : ℤ)) (-(N : ℤ)))
-      (min ((M : ℤ)) ((N : ℤ))),
-      ((M : ℚ) + (N : ℚ)) * wzE M N k - 2 * (2 * (M : ℚ) - 1) * wzElow M N k
-      = wzG M N (k + 1) - wzG M N k := by
-    intro k hk
-    simp only [Finset.mem_Icc] at hk
-    exact wz_pointwise M N hM k hk.1 hk.2
   have hGtop : wzG M N (min ((M : ℤ)) ((N : ℤ)) + 1) = 0 := by
     by_cases hMN : M ≤ N
     · have e : min ((M : ℤ)) ((N : ℤ)) = (M : ℤ) := by
@@ -654,7 +286,8 @@ private lemma wz_recurrence (M N : ℕ) (hM : 1 ≤ M) :
         simp
   simp only [wzF]
   rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib,
-    Finset.sum_congr rfl hpt, wz_sum_Icc_sub _ _ _ hab, hGtop, hGbot, sub_self]
+    Finset.sum_congr rfl (fun k _ => wz_pointwise M N hM k),
+    wz_sum_Icc_sub _ _ _ hab, hGtop, hGbot, sub_self]
 
 /-- Sign bridge: natAbs-pow in ℤ equals zpow. -/
 private lemma wz_sign (k : ℤ) : (((-1 : ℤ) ^ k.natAbs : ℤ) : ℚ) = (-1 : ℚ) ^ k := by

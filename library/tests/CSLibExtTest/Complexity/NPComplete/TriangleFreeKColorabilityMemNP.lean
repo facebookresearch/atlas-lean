@@ -15,8 +15,8 @@ import all CSLibExt.Complexity.NPComplete.TriangleFreeKColorabilityMemNP
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.TriangleFreeKColorability
 
-example (k : ℕ) (hk : 3 ≤ k) : triangleFreeKColorabilityDec k ∈ Cslib.Complexity.NP :=
-  triangleFreeKColorability_mem_NP k hk
+example (k : ℕ) : triangleFreeKColorabilityDec k ∈ Cslib.Complexity.NP :=
+  triangleFreeKColorability_mem_NP k
 
 -- The edges form a triangle even though the given orientations have no directed cycle.
 -- The first edge writes 2 as `[false]`, the second as its canonical `[false, true]`.

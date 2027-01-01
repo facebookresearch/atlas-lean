@@ -2,27 +2,29 @@
 """Which of CI's checks a pull request needs, from the paths its merge commit changes.
 
     git diff-tree -r -z --no-commit-id --name-only HEAD^1 HEAD -- > PATHS
-    python3 -I scripts/ci_scope.py PATHS >> "$GITHUB_OUTPUT"
+    git show HEAD^1:scripts/ci_scope.py -- | python3 -I - PATHS
 
-.github/workflows/ci.yml and blueprint-pages.yml run it on pull requests only: merge groups, pushes,
-scheduled and manual runs run every check without asking. It prints one line per check it can skip:
+.github/workflows/ci.yml runs the copy of the commit a change is based on, never the change's own, so that no change
+skips its own tests: an edit here counts from the next change on. It asks on pull requests: merge groups, pushes,
+scheduled and manual runs run every check without asking, but for the slow tests of `check the graph`,
+of which a push leaves some out by what changed since its base. It prints one line per check it can skip:
 
 - `build=false` when every changed path is one that the build never reads: graph data (the wiki's
   folder, blueprint/ or graph/, the graph's data files in scripts/ and the card move ledger's
   fragments, the .jsonl files directly in scripts/card-moves.d/), documentation (Markdown outside
   the wiki's folder, scripts/, .github/ and autoform/, and the agent guidance in .agents/ and
-  .claude/), or AutoformBot's tree, autoform/;
+  .claude/), or autoform's tree, autoform/;
 - `tool_tests=false` when every changed path is graph data, documentation or a Lean source of the nine libraries:
-  the tool tests of scripts/test_scripts.sh read only scripts, workflows, the pins and AutoformBot's tree, autoform/,
+  the tool tests of scripts/test_scripts.sh read only scripts, workflows, the pins and autoform's tree, autoform/,
   which scripts/graph imports (its cards check asks autoform_cli.moved where a moved address leads), so a change
-  there runs them;
+  there runs them; so do the tests of its slow suites marked `tool_test`, which `check the graph` then leaves out;
 - `site_tests=false` when every changed path is documentation or a Lean source of the nine
   libraries, and none of the files in SITE_TEST_READS: the site-script tests of
-  .github/workflows/blueprint-pages.yml read the graph's data, their own code, AutoformBot and those
+  .github/workflows/blueprint-pages.yml read the graph's data, their own code, autoform and those
   files;
-- `autoform_tests=false` when no changed path is in autoform/ or the workflow that tests it,
-  .github/workflows/ci.yml, whose `repository integrity` runs them: AutoformBot's own tests read
-  only its tree.
+- `autoform_tests=false` when no changed path is in autoform/, the workflow that tests it,
+  .github/workflows/ci.yml, whose `repository integrity` runs them, or a docs page its commands'
+  --help names (ENGINE_TEST_INPUTS): autoform's own tests read only those.
 
 Any other path, or no path at all, prints `true`. The workflow skips a check only on `false`, so a
 failure here, or of its step, runs everything as before. Changed paths are never printed.
@@ -42,10 +44,20 @@ GRAPH_FILES = frozenset({
 })
 
 
-# AutoformBot, which ATLAS keeps in its own tree: its tests read only this folder, and the Lean build never reads it.
+# autoform, which ATLAS keeps in its own tree: its tests read only this folder, and the Lean build never reads it.
 ENGINE = "autoform"
-# What AutoformBot's tests read or run them: its tree, and the workflow that runs them (`repository integrity`).
-ENGINE_TEST_INPUTS = (".github/workflows/ci.yml",)
+# What autoform's tests read or run them: its tree, the workflow that runs them (`repository integrity`), and the docs
+# pages its contributor commands' --help names, whose existence they check.
+ENGINE_TEST_INPUTS = (
+    ".github/workflows/ci.yml",
+    "docs/contributing/picking-work.md",
+    "docs/contributing/reviewing.md",
+    "docs/contributing/workflow.md",
+    "docs/contributing/working.md",
+    "docs/graph/data.md",  # autoform/autoform_cli/README.md links its rendering-the-graph section, which a test checks
+    "docs/infra/merging.md",
+    "docs/infra/work-in-progress.md",
+)
 
 
 def engine(path: str) -> bool:
@@ -133,7 +145,7 @@ def main(argv: list[str]) -> int:
     print(f"Changed paths: {len(paths)}. build: {'runs' if build else 'skipped'}; "
           f"tool tests: {'run' if tool_tests else 'skipped'}; "
           f"site-script tests: {'run' if site_tests else 'skipped'}; "
-          f"AutoformBot's tests: {'run' if autoform_tests else 'skipped'}.", file=sys.stderr)
+          f"autoform's tests: {'run' if autoform_tests else 'skipped'}.", file=sys.stderr)
     return 0
 
 

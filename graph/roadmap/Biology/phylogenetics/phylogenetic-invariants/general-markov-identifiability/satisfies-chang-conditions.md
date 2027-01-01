@@ -1,5 +1,9 @@
 # Satisfies Chang Conditions
 
-The hypotheses of Theorem 4.1 for the field `μ` on `T` and the class `𝓜`: some node has a
-positive marginal, and every edge transition matrix, in both orientations, is invertible, is not
-a permutation matrix and lies in `𝓜`.
+For the field `μ` on `T`, at least one vertex has strictly positive marginal mass for
+every state. On each edge, both directed transition matrices belong to `𝓜`, have nonzero
+determinant and are not permutation matrices.
+
+## Sources
+
+- [J. T. Chang, *Full reconstruction of Markov models on evolutionary trees: identifiability and consistency* (Theorem 4.1)](<https://doi.org/10.1016/S0025-5564(96)00075-2>) (not read; unverified).

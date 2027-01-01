@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/smoothness-extensions/smoothness-is-preserved-by-nonnegative-scaling.md"}], "id": "af_6744e5d3389530a86257d3ee", "object": [{"location": {"declaration": "MathlibExt.GameTheory.NoRegretDynamics.IsSmooth.nonneg_smul"}}]}

@@ -1,10 +1,11 @@
 # Exact posterior marginal of a pseudo-marginal Metropolis–Hastings chain
 
-Let $\Theta,U$ be standard Borel spaces, $\lambda$ sigma-finite on
-$\Theta$, $p$ a finite prior density, and $m_\theta$ a measurable probability
-kernel on $U$. Let the jointly measurable finite estimator
-$\widehat L(\theta,u)\ge0$ satisfy
-$\int\widehat L(\theta,u)m_\theta(du)=L(\theta)$ and assume
+Let $\Theta,U$ be standard Borel spaces, $\lambda$ a σ-finite measure on
+$\Theta$, $p:\Theta\to[0,\infty)$ a measurable prior density relative to
+$\lambda$, and $m$ a probability kernel from $\Theta$ to $U$. Write
+$m_\theta=m(\theta,\cdot)$ and use $0\cdot\infty=0$ in nonnegative integrals.
+Let the jointly measurable finite estimator $\widehat L(\theta,u)\ge0$ satisfy
+$\int\widehat L(\theta,u)m_\theta(du)=L(\theta)$ for every $\theta$, and assume
 $0<Z=\int p(\theta)L(\theta)\lambda(d\theta)<\infty$.
 Then
 
@@ -13,9 +14,12 @@ $$\overline\pi(d\theta,du)
 
 is a probability measure with exact posterior marginal
 $Z^{-1}p(\theta)L(\theta)\lambda(d\theta)$.
-Given current state $(\theta,u)$, propose $\theta'$ with density
-$q(\theta,\theta')$ relative to $\lambda$, independently draw
-$u'\sim m_{\theta'}$, and use acceptance probability
+
+Let $q:\Theta\times\Theta\to[0,\infty)$ be a jointly measurable proposal
+density with $\int q(\theta,\theta')\lambda(d\theta')=1$ for every $\theta$.
+From $(\theta,u)$, propose $\theta'$ with this density relative to $\lambda$.
+Conditional on $\theta'$, draw a fresh $u'\sim m_{\theta'}$ independently of
+the current state. Accept the proposed pair with probability
 
 $$\min\left(1,
  \frac{p(\theta')\widehat L(\theta',u')q(\theta',\theta)}
@@ -24,30 +28,39 @@ $$\min\left(1,
 Use acceptance one when the denominator is zero, as in the general
 MH convention. On rejection retain **both** $\theta$ and the old $u$;
 on acceptance retain the proposed pair. This kernel is reversible and
-invariant for $\overline\pi$. Therefore its parameter marginal at
-stationarity is the exact posterior. This is not by itself a convergence
+invariant for $\overline\pi$. Under this stationary law the parameter has
+the exact posterior distribution. This is not by itself a convergence
 or mixing guarantee.
 
 ## Depends on
 
+- [Polish spaces](../../../../Topology/descriptive-set-theory/polish-spaces/polish-spaces.md)
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [σ-finite measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md)
+- [Product σ-algebra from coordinate projections](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/product-sigma-algebras-and-sections/coordinate-product.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [A probability law at every input](../../../../Probability/kernels/markov-kernels/a-probability-law-at-every-input.md)
+- [Joint measure of a measure and a kernel](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/measure-kernel-product.md)
+- [Transporting a measure along a function](../../../../MeasureTheory/measures/measures-and-countable-additivity/pushforward-measures/transporting-a-measure-along-a-function.md)
 - [Metropolis–Hastings acceptance probability for densities](../markov-chain-monte-carlo/metropolis-hastings-with-densities/mh-density-acceptance.md)
+- [Metropolis–Hastings transition with densities](../markov-chain-monte-carlo/metropolis-hastings-with-densities/mh-density-transition.md)
 
 ## Proof depends on
 
+- [Composition of measurable maps](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/composition.md)
+- [Pointwise product of measurable maps](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/product.md)
+- [Measurability of a constant indicator](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/constant-indicator.md)
+- [Measurability of a parameter-dependent kernel integral](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/measurable-kernel-integral.md)
+- [Integrating against a measure with a density](../../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/lintegral-with-density-eq-lintegral-mul.md)
+- [Tonelli's theorem for a measure and a kernel](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/lintegral-comp-prod.md)
+- [Additivity and positive homogeneity of the integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-nonnegative-additive-homogeneous.md)
+- [Integral of a constant on a set](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md)
 - [Reversibility of the Metropolis–Hastings transition with densities](../markov-chain-monte-carlo/metropolis-hastings-with-densities/mh-density-reversibility.md)
 - [Reversibility of a Markov kernel implies invariance](../markov-chain-monte-carlo/metropolis-hastings-with-densities/reversible-kernel-invariance.md)
 
-## Expansion
-
-Use the fixed reference measure
-$\Lambda(d\theta,du)=\lambda(d\theta)m_\theta(du)$, which is sigma-finite
-because $\lambda$ is and each $m_\theta$ is a probability measure.
-The target density relative to $\Lambda$ is $p\widehat L/Z$, and the
-proposal density on the extended space is simply $q(\theta,\theta')$.
-The linked theorem therefore applies even when the $m_\theta$ are not
-dominated by a common measure on $U$. Tonelli and unbiasedness give the
-claimed marginal. Estimator variance need not be finite for this target
-identity, although it can affect mixing.
+## Limitations
 
 If $\widehat L=L$ deterministically, the parameter chain reduces to
 ordinary MH. If its mean is instead $c(\theta)L(\theta)$, with finite

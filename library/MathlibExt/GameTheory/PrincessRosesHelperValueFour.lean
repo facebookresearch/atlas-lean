@@ -157,92 +157,6 @@ private theorem valueFour_e (h : z < x + y ∧ y ≤ 2 * x + 1 ∧ y = x + 1 ∧
   iterate 7 right
   exact .inl h.2.2
 
-private theorem valueFour_f₁
-    (h : z < x + y ∧ y ≤ 2 * x + 1 ∧ y = x ∧ z = x + 3 ∧ x % 4 = 1 ∧ x ≠ 5) :
-    ValueFour x y z := by
-  refine .inl ⟨h.1, h.2.1, ?_⟩
-  unfold ValueFourU
-  iterate 8 right
-  exact .inl h.2.2
-
-private theorem valueFour_f₂ (h : z < x + y ∧ y ≤ 2 * x + 1 ∧ y = x ∧ z = x + 5 ∧ x % 8 = 3) :
-    ValueFour x y z := by
-  refine .inl ⟨h.1, h.2.1, ?_⟩
-  unfold ValueFourU
-  iterate 9 right
-  exact .inl h.2.2
-
-private theorem valueFour_f₃ (h : z < x + y ∧ y ≤ 2 * x + 1 ∧ x = 4 ∧ y = 5 ∧ z = 7) :
-    ValueFour x y z := by
-  refine .inl ⟨h.1, h.2.1, ?_⟩
-  unfold ValueFourU
-  iterate 10 right
-  exact .inl h.2.2
-
-private theorem valueFour_f₄ (h : z < x + y ∧ y ≤ 2 * x + 1 ∧ x = 8 ∧ y = 9 ∧ z = 11) :
-    ValueFour x y z := by
-  refine .inl ⟨h.1, h.2.1, ?_⟩
-  unfold ValueFourU
-  iterate 11 right
-  exact .inl h.2.2
-
-private theorem valueFour_f₅ (h : z < x + y ∧ y ≤ 2 * x + 1 ∧ y = x + 1 ∧ z = x + 4 ∧ x % 4 = 3) :
-    ValueFour x y z := by
-  refine .inl ⟨h.1, h.2.1, ?_⟩
-  unfold ValueFourU
-  iterate 12 right
-  exact .inl h.2.2
-
-private theorem valueFour_f₆ (h : z < x + y ∧ y ≤ 2 * x + 1 ∧ y = x + 1 ∧ z = x + 5 ∧ x % 8 = 6) :
-    ValueFour x y z := by
-  refine .inl ⟨h.1, h.2.1, ?_⟩
-  unfold ValueFourU
-  iterate 13 right
-  exact .inl h.2.2
-
-private theorem valueFour_f₇ (h : z < x + y ∧ y ≤ 2 * x + 1 ∧ y = x + 1 ∧ z = x + 6 ∧ x % 8 = 5) :
-    ValueFour x y z := by
-  refine .inl ⟨h.1, h.2.1, ?_⟩
-  unfold ValueFourU
-  iterate 14 right
-  exact .inl h.2.2
-
-private theorem valueFour_f₈ (h : z < x + y ∧ y ≤ 2 * x + 1 ∧ y = x + 1 ∧ x + 7 ≤ z ∧ z % 4 = 3) :
-    ValueFour x y z := by
-  refine .inl ⟨h.1, h.2.1, ?_⟩
-  unfold ValueFourU
-  iterate 15 right
-  exact .inl h.2.2
-
-private theorem valueFour_f₉ (h : z < x + y ∧ y ≤ 2 * x + 1 ∧ x = 3 ∧ y = 5 ∧ z = 6) :
-    ValueFour x y z := by
-  refine .inl ⟨h.1, h.2.1, ?_⟩
-  unfold ValueFourU
-  iterate 16 right
-  exact .inl h.2.2
-
-private theorem valueFour_f₁₀ (h : z < x + y ∧ y ≤ 2 * x + 1 ∧ x = 7 ∧ y = 9 ∧ z = 10) :
-    ValueFour x y z := by
-  refine .inl ⟨h.1, h.2.1, ?_⟩
-  unfold ValueFourU
-  iterate 17 right
-  exact .inl h.2.2
-
-private theorem valueFour_f₁₁ (h : z < x + y ∧ y ≤ 2 * x + 1 ∧ y = x + 2 ∧ z = x + 5 ∧ x % 8 = 5) :
-    ValueFour x y z := by
-  refine .inl ⟨h.1, h.2.1, ?_⟩
-  unfold ValueFourU
-  iterate 18 right
-  exact .inl h.2.2
-
-private theorem valueFour_f₁₂
-    (h : z < x + y ∧ y ≤ 2 * x + 1 ∧ y = x + 2 ∧ x + 7 ≤ z ∧ z % 4 = 2 ∧ x % 2 = 1) :
-    ValueFour x y z := by
-  refine .inl ⟨h.1, h.2.1, ?_⟩
-  unfold ValueFourU
-  iterate 19 right
-  exact .inl h.2.2
-
 private theorem valueFour_f₁₃
     (h : z < x + y ∧ y ≤ 2 * x + 1 ∧ x + 3 ≤ y ∧ (y + z) % 4 = x % 4 ∧ 0 < x % 2 + y % 2 + z % 2) :
     ValueFour x y z := by
@@ -383,9 +297,9 @@ From a sorted triple outside `ValueFour` of none of the values zero to three, a 
 private theorem mod_four_cases (s : ℕ) : s % 4 = 0 ∨ s % 4 = 1 ∨ s % 4 = 2 ∨ s % 4 = 3 := by
   omega
 
--- A triple of case (f) of Theorem 13 on `U` lies in one of the cases `f₁`–`f₁₃` of `ValueFourU`:
--- split by `y - x` and then by `z - x`, the exceptions of case (f) leave only those cases. Each
--- branch keeps only the exceptions it uses, as `omega` splits on every disjunction it sees.
+-- For `x ≤ y`, a triple of case (f) of Theorem 13 on `U` lies in one of the last thirteen cases of
+-- `ValueFourU`: split by `y - x` and then by `z - x`, the exceptions of (f) leave only those cases.
+-- Each branch keeps only the exceptions it uses, as `omega` splits on every disjunction it sees.
 private theorem valueFourU_of_f {x y z : ℕ} (hxy : x ≤ y) (hUR : z < x + y)
     (hs : (y + z - x) % 4 = 0) (hA : 0 < x % 2 + y % 2 + z % 2) (hz : x + 2 < z)
     (he₁ : ¬ (x = 5 ∧ y = 5 ∧ z = 8)) (he₂ : ¬ (x + 4 < z ∧ (y + z - x) % 8 = 4 ∧ x = y))

@@ -78,13 +78,6 @@ def_wanted native_relative_source_frame [IsNoetherianRing k] (X Y : DerivedStack
     (lx : IsLocallyOfFinitePresentationStack X) (ly : IsLocallyOfFinitePresentationStack Y) :
     RelativeSourceFrame (U := U) (R := R) (L := L) (D := D) (NC := NC) f
 
-/-- Prove the isotropic boundary of the literal source NC/DK coefficient and computed correction. -/
-def_wanted native_isotropic_boundary {X Y : Prestack k} {f : X ⟶ Y}
-    (F : RelativeSourceFrame (U := U) (R := R) (L := L) (D := D) (NC := NC) f)
-    (n : ℤ) (ω : SourceClosedForm F.target n)
-    (h : IsotropicPath F.domain.forms n
-      ((closedPullback f F.target.forms F.domain.forms n).app (op ⦋0⦌) ω)) :
-    IsotropicBoundaryWitness F.pullback n ω h
 
 /-- Choose one compatible NC/cotangent source for the entire actual derived-fibre diagram. -/
 def_wanted native_fibre_source_frame [IsNoetherianRing k] (X Y T : DerivedStack Q)
@@ -94,9 +87,5 @@ def_wanted native_fibre_source_frame [IsNoetherianRing k] (X Y T : DerivedStack 
     (lx : IsLocallyOfFinitePresentationStack X) (ly : IsLocallyOfFinitePresentationStack Y)
     (lt : IsLocallyOfFinitePresentationStack T) :
     FibreSourceFrame (U := U) (R := R) (L := L) (D := D) (NC := NC) Z n
-
-/-- Realize the exact closed NC cochain h+u-j-s0(left), with the native form degree n-1. -/
-def_wanted native_residue_closed_vertex {X : Prestack k} {F : GlobalNCModel D 2 NC X}
-    {n : ℤ} (P : ResiduePaths F n) : ResidueClosedFormSource P
 
 end WantedExt.AlgebraicGeometry.DerivedSourceFibreWanted

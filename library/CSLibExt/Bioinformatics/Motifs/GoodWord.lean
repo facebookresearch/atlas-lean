@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Motifs.PWM
+public import MathlibExt.Data.Fintype.Oscillation
 public import Mathlib.Data.Fin.Tuple.Take
 import Mathlib.Algebra.Order.Rearrangement
 
@@ -355,7 +356,7 @@ theorem scoreMass_perm (p : α → ℝ) (W : Fin m → α → ℝ) (π : Equiv.P
   rfl
 
 /-- The spread of a column: largest score minus smallest score. -/
-noncomputable def spread (c : α → ℝ) : ℝ := univ.sup' univ_nonempty c - univ.inf' univ_nonempty c
+noncomputable abbrev spread (c : α → ℝ) : ℝ := Fintype.oscillation c
 
 /-- Sum, over all nonempty prefix lengths, of the upper endpoint of the useful-score
 bound minus its lower endpoint. For `a ≤ b` these are real interval widths, not counts
@@ -368,7 +369,7 @@ theorem totalRangeWidth_eq (W : Fin m → α → ℝ) (a b : ℝ) :
     totalRangeWidth W a b = m * (b - a) + ∑ j, (j.val : ℝ) * spread (W j) := by
   have hterm (j : Fin m) : (b - worst W (remaining j.succ)) - (a - best W (remaining j.succ)) =
       (b - a) + ∑ i ∈ remaining j.succ, spread (W i) := by
-    simp only [best, worst, spread, sum_sub_distrib]
+    simp only [best, worst, spread, Fintype.oscillation, sum_sub_distrib]
     ring
   simp only [totalRangeWidth, hterm, sum_add_distrib, sum_const, card_univ, Fintype.card_fin,
     nsmul_eq_mul]

@@ -153,9 +153,9 @@ $p_{\mathrm{corr}} = 0$ and $\lambda = \infty$ when $-\log_{10} p_{\mathrm{corr}
 matrices $W \in \mathbb R^{M \times K}$, $H_{\mathrm{trait}}$ with $K$ rows and the columns of
 $V_{\mathrm{trait}}$, and $H_{\mathrm{tissue}} \in \mathbb R^{K \times \tau}$, the objective is
 
-$$J = \tfrac12 \|V_{\mathrm{trait}} - W H_{\mathrm{trait}}\|_F^2
-  + \tfrac12 \|V_{\mathrm{tissue}} - W H_{\mathrm{tissue}}\|_F^2
-  + \sum_{k \in \kappa} \lambda\bigl((V_{\mathrm{trait}} H_{\mathrm{trait}}^\top)_{\cdot k},
+$$J = \tfrac12 \|V_{\mathrm{trait}} - W H_{\mathrm{trait}}\|_F^2 +
+  \tfrac12 \|V_{\mathrm{tissue}} - W H_{\mathrm{tissue}}\|_F^2 +
+  \sum_{k \in \kappa} \lambda\bigl((V_{\mathrm{trait}} H_{\mathrm{trait}}^\top)_{\cdot k},
     (V_{\mathrm{tissue}} H_{\mathrm{tissue}}^\top)_{\cdot k}\bigr) \in [0, \infty],$$
 
 where $X_{\cdot k}$ is the column $k$ of $X$. A triple
@@ -254,9 +254,9 @@ $\lambda(u, v) = 0$ if $p_{\mathrm{corr}}(u, v) = 0$, and otherwise
 $\lambda(u, v) = (-\log_{10} p_{\mathrm{corr}}(u, v))^{-1} \in [0, \infty]$, read as $\infty$ when
 $-\log_{10} p_{\mathrm{corr}}(u, v) \le 0$. Then the objective
 
-$$J = \tfrac12 \|V_{\mathrm{trait}} - W H_{\mathrm{trait}}\|_F^2
-  + \tfrac12 \|V_{\mathrm{tissue}} - W H_{\mathrm{tissue}}\|_F^2
-  + \sum_{k \in \kappa} \lambda(u_k, v_k) \in [0, \infty]$$
+$$J = \tfrac12 \|V_{\mathrm{trait}} - W H_{\mathrm{trait}}\|_F^2 +
+  \tfrac12 \|V_{\mathrm{tissue}} - W H_{\mathrm{tissue}}\|_F^2 +
+  \sum_{k \in \kappa} \lambda(u_k, v_k) \in [0, \infty]$$
 
 is finite if and only if $p_{\mathrm{corr}}(u_k, v_k) \ne 1$ for every cluster $k$.
 

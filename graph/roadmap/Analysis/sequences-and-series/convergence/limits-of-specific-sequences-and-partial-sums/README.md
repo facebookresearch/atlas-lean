@@ -1,10 +1,13 @@
 # Limits of specific sequences and partial sums
 
+- [A constant divided by the index tends to zero](tendsto-const-div-at-top-nhds-zero-nat.md)
 - [Partial sums of $a_k + 1/a_k$](x-seq.md)
 - [The reciprocals of $\sum_{k=0}^{n} (a_k + 1/a_k)$ tend to zero](tendsto-one-div-sum-add-inv-zero.md)
 - [Geometric upper bound from successive inequalities](le-geom.md)
 - [When powers in an ordered field tend to zero](tendsto-pow-at-top-nhds-zero-iff.md)
+- [Powers of a real number of absolute value less than one](geometric-sequence-limit.md)
 - [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](geometric-series-convergence.md)
+- [Closed form of a finite geometric sum](geom-sum-eq.md)
 - [Uniform convergence of the complex geometric series on closed subdiscs](uniform-convergence-of-the-complex-geometric-series.md)
 - [Profile](profile.md)
 - [Fractional-part correction](tendsto-corrected-ratio.md)
@@ -14,4 +17,8 @@
 - [Geometrically weighted reciprocals of `N - j`, asymptotically](is-big-o-sum-ico-pow-div-sub-sub.md)
 - [Partial sums of the logarithmic series, asymptotically](is-big-o-sum-ico-pow-div-add-log.md)
 - [Tail of a geometric series](has-sum-geometric-tail-of-norm-lt-one.md)
+- [Geometrically bounded steps give a Cauchy sequence](geometrically-bounded-steps-give-a-cauchy-sequence.md)
+- [Distance to the limit from geometrically bounded steps](distance-to-the-limit-from-geometrically-bounded-steps.md)
 - [A nonnegative sequence that drops by a multiple of its square tends to zero](tendsto-zero-of-le-sub-mul-sq.md)
+- [Comparison test for summable families](comparison-test-for-summable-families.md)
+- [Powers of a nonnegative number below one tend to zero](powers-of-a-nonnegative-number-below-one-tend-to-zero.md)

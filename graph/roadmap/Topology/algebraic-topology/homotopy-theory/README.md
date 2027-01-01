@@ -4,6 +4,7 @@ Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, con
 
 - [Paths and path homotopies](paths-and-path-homotopies/README.md)
 - [Homotopy lifting for covering spaces](homotopy-lifting-for-covering-spaces/README.md)
+- [Simply connected spaces](simply-connected-spaces/README.md)
 - [Contractibility and local contractibility](contractibility-and-local-contractibility/README.md)
 - [Bing's house with two rooms](bing-s-house-with-two-rooms/README.md)
 - [Cones and suspensions](cones-and-suspensions/README.md)
@@ -23,6 +24,8 @@ Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, con
 ## CW complexes and fibrations
 
 - [CW complexes](cw-complex.md)
+- [Cellular maps between CW complexes](cellular-map.md)
+- [Products of CW complexes](../../topological-spaces/subspace-quotient-and-dependent-product-topologi/products-of-cw-complexes.md)
 - [Cofibrations and homotopy extension](cofibration.md)
 - [A CW subcomplex is a cofibration](cw-pair-cofibration.md)
 - [Serre fibrations](serre-fibration.md)

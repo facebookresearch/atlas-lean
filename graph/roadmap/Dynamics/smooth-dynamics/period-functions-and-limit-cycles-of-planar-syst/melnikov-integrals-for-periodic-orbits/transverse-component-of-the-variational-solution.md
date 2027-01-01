@@ -27,12 +27,8 @@ $$
 ## Proof depends on
 
 - [Variation of constants for time-varying linear systems](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md)
-
-## Expansion
-
-- Prove that for every periodic orbit in the period annulus, differentiating $\Phi(T(v), y(u, v)) = y(u, v)$, where $y(u, v) = \Phi(u, \Psi(v, x_0))$ with $\Psi$ the flow of $f^\perp$ and $T(v) = T(y(u, v))$, with respect to the transverse coordinate $v$ yields $\beta_{x_0}(T(x_0)) = 1$ (Teschl, 2012, §12.4, (12.47)–(12.51), p. 325).
-- Prove that for every $s$, $g(x(s), 0) = \frac{f(x(s)) \cdot g(x(s), 0)}{\|f(x(s))\|^2} f(x(s)) + \frac{f(x(s)) \wedge g(x(s), 0)}{\|f(x(s))\|^2} f^\perp(x(s))$ (stated without proof in Teschl, 2012, §12.4, (12.55), p. 326).
-- Prove that $x_\varepsilon(T(x_0)) = \int_0^{T(x_0)} \Pi_{x_0}(T(x_0), s)\, g(x(s), 0)\,ds$, where $\Pi_{x_0}(t, s)$ is the transition matrix of $\dot y = A(t)y$ ([Variation of constants for time-varying linear systems](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md)).
+- [Tangent-vector transport identity](tangent-vector-transport-identity.md)
+- [Transverse coefficient after one period](transverse-coefficient-after-one-period.md)
 
 ## Sources
 

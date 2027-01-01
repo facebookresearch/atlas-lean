@@ -17,6 +17,11 @@ public import MathlibExt.Algebra.Category.ModuleCat.RingHomInduction.Basic
 
 The semilinear map extension `r ⊗ m ↦ r • f m` is inverse to evaluation on `1 ⊗ m`. Naturality
 gives the induction–restriction adjunction in a module universe containing both scalar rings.
+
+The extension, restriction and additive Hom equivalence need only a semiring source `k`, and
+`restrictHom` needs only an additive commutative monoid target. The case of rings `k` and `R` is
+a special case. The regular-module isomorphism and the `ModuleCat` adjunction keep `[Ring k]`:
+the first uses the additive group of `k`, and `ModuleCat k` needs a ring.
 -/
 
 @[expose] public section
@@ -27,11 +32,17 @@ universe u v w z t
 
 namespace ModuleCat.RingHomInduction
 
-variable {k : Type u} {R : Type v} [Ring k] [Ring R] (φ : k →+* R)
-variable {M : Type w} {N : Type z}
-  [AddCommGroup M] [AddCommGroup N] [Module k M] [Module R N]
+section Semilinear
 
-/-- The scalar evaluation as an integer-bilinear map. -/
+variable {k : Type u} {R : Type v} [Semiring k] [Ring R] (φ : k →+* R)
+variable {M : Type w} {N : Type z}
+
+section
+
+variable [AddCommGroup M] [AddCommGroup N] [Module k M] [Module R N]
+
+/-- The scalar evaluation as an integer-bilinear map. The source `k` need only be a semiring; a
+ring source is a special case. -/
 def evaluationBilinear (f : M →ₛₗ[φ] N) : R →ₗ[ℤ] M →ₗ[ℤ] N :=
   ({ toFun := fun r =>
       ({ toFun := fun m => r • f m
@@ -47,11 +58,13 @@ def evaluationBilinear (f : M →ₛₗ[φ] N) : R →ₗ[ℤ] M →ₗ[ℤ] N :
        intro m
        exact add_smul r s (f m) } : R →+ (M →ₗ[ℤ] N)).toIntLinearMap
 
-/-- The public bilinear evaluation has the scalar value on every pair. -/
+/-- The public bilinear evaluation has the scalar value on every pair. The source `k` need only be
+a semiring; a ring source is a special case. -/
 theorem evaluationBilinear_apply (f : M →ₛₗ[φ] N) (r : R) (m : M) :
     evaluationBilinear φ f r m = r • f m := rfl
 
-/-- The semilinear evaluation respects the balancing action. -/
+/-- The semilinear evaluation respects the balancing action. The source `k` need only be a
+semiring; a ring source is a special case. -/
 theorem evaluation_balanced (f : M →ₛₗ[φ] N) :
     letI := rightModule φ
     ∀ (a : k) (r : R) (m : M),
@@ -61,16 +74,19 @@ theorem evaluation_balanced (f : M →ₛₗ[φ] N) :
   change (r * φ a) • f m = r • f (a • m)
   rw [f.map_smulₛₗ, mul_smul]
 
-/-- Integer-linear evaluation on the induced module, constructed through its balancing quotient. -/
+/-- Integer-linear evaluation on the induced module, constructed through its balancing quotient.
+The source `k` need only be a semiring; a ring source is a special case. -/
 def descent (f : M →ₛₗ[φ] N) : Carrier φ M →ₗ[ℤ] N := by
   letI := rightModule φ
   exact TensorProduct.Balanced.lift (evaluationBilinear φ f) (evaluation_balanced φ f)
 
-/-- The descended integer-linear evaluation retains the pure tensor value. -/
+/-- The descended integer-linear evaluation retains the pure tensor value. The source `k` need only
+be a semiring; a ring source is a special case. -/
 theorem descent_tensor (f : M →ₛₗ[φ] N) (r : R) (m : M) :
     descent φ f (tensor φ M r m) = r • f m := rfl
 
-/-- The quotient evaluation intertwines the outer R-action. -/
+/-- The quotient evaluation intertwines the outer R-action. The source `k` need only be a semiring;
+a ring source is a special case. -/
 theorem descent_smul (f : M →ₛₗ[φ] N) (s : R) (x : Carrier φ M) :
     descent φ f (s • x) = s • descent φ f x := by
   let := rightModule φ
@@ -90,7 +106,8 @@ theorem descent_smul (f : M →ₛₗ[φ] N) (s : R) (x : Carrier φ M) :
     rw [smul_tensor, descent_tensor, descent_tensor, mul_smul])
   exact congrArg (fun q : Carrier φ M →+ N => q x) h
 
-/-- Extend an semilinear map to the induced `R`-module. -/
+/-- Extend an semilinear map to the induced `R`-module. The source `k` need only be a semiring; a
+ring source is a special case. -/
 def extendHom (f : M →ₛₗ[φ] N) : Carrier φ M →ₗ[R] N where
   toFun := descent φ f
   map_add' := (descent φ f).map_add
@@ -99,7 +116,15 @@ def extendHom (f : M →ₛₗ[φ] N) : Carrier φ M →ₗ[R] N where
 theorem extendHom_tensor (f : M →ₛₗ[φ] N) (r : R) (m : M) :
     extendHom φ f (tensor φ M r m) = r • f m := rfl
 
-/-- Restriction of the induced-module map is evaluation on the unit tensor. -/
+end
+
+section
+
+variable [AddCommGroup M] [AddCommMonoid N] [Module k M] [Module R N]
+
+/-- Restriction of the induced-module map is evaluation on the unit tensor. The target `N` need
+only be an additive commutative monoid and the source `k` only a semiring; an additive group
+target and a ring source are special cases. -/
 def restrictHom (g : Carrier φ M →ₗ[R] N) : M →ₛₗ[φ] N where
   toFun m := g (tensor φ M 1 m)
   map_add' m n := by rw [tensor_add_right, g.map_add]
@@ -107,6 +132,12 @@ def restrictHom (g : Carrier φ M →ₗ[R] N) : M →ₛₗ[φ] N where
 
 theorem restrictHom_apply (g : Carrier φ M →ₗ[R] N) (m : M) :
     restrictHom φ g m = g (tensor φ M 1 m) := rfl
+
+end
+
+section
+
+variable [AddCommGroup M] [AddCommGroup N] [Module k M] [Module R N]
 
 theorem restrict_extend (f : M →ₛₗ[φ] N) : restrictHom φ (extendHom φ f) = f := by
   apply LinearMap.ext
@@ -122,7 +153,8 @@ theorem extend_restrict (g : Carrier φ M →ₗ[R] N) : extendHom φ (restrictH
     r • g (tensor φ M 1 m) = g (r • tensor φ M 1 m) := (g.map_smul r _).symm
     _ = g (tensor φ M r m) := congrArg g (by rw [smul_tensor, mul_one])
 
-/-- The additive Hom equivalence for independent coefficient universes. -/
+/-- The additive Hom equivalence for independent coefficient universes. The source `k` need only be
+a semiring; a ring source is a special case. -/
 def homAddEquiv (M : Type w) (N : Type z)
     [AddCommGroup M] [AddCommGroup N] [Module k M] [Module R N] :
     (Carrier φ M →ₗ[R] N) ≃+ (M →ₛₗ[φ] N) where
@@ -134,6 +166,14 @@ def homAddEquiv (M : Type w) (N : Type z)
     apply LinearMap.ext
     intro m
     rfl
+
+end
+
+end Semilinear
+
+section Regular
+
+variable {k : Type u} {R : Type v} [Ring k] [Ring R] (φ : k →+* R)
 
 /-- The ring homomorphism itself is the semilinear regular-module map. -/
 def ringHomSemilinear : k →ₛₗ[φ] R where
@@ -177,6 +217,8 @@ theorem regularEquiv_tensor (r : R) (a : k) :
 
 theorem regularEquiv_symm (r : R) :
     (regularEquiv φ).symm r = tensor φ k r 1 := rfl
+
+end Regular
 
 end ModuleCat.RingHomInduction
 

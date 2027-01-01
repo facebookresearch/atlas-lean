@@ -57,17 +57,6 @@ theorem normalized_prices_and_growth
     (hcpos : ∀ t ∈ Set.Ioo (0 : ℝ) 2, 0 < chat t)
     (hkpos : ∀ t ∈ Set.Ioo (0 : ℝ) 2, 0 < khat t)
     (hchat : DifferentiableOn ℝ chat (Set.Ioo 0 2))
-    (hE : DifferentiableOn ℝ E (Set.Ioo 0 2))
-    (hS : DifferentiableOn ℝ S (Set.Ioo 0 2))
-    (hT : DifferentiableOn ℝ T (Set.Ioo 0 2))
-    (hkhat : DifferentiableOn ℝ khat (Set.Ioo 0 2))
-    (hlamS : DifferentiableOn ℝ lamS (Set.Ioo 0 2))
-    (hlamT : DifferentiableOn ℝ lamT (Set.Ioo 0 2))
-    (hlamK : DifferentiableOn ℝ lamK (Set.Ioo 0 2))
-    (hSeq : ∀ t ∈ Set.Ioo (0 : ℝ) 2, deriv S t = E t)
-    (hTeq : ∀ t ∈ Set.Ioo (0 : ℝ) 2, deriv T t = S t - T t)
-    (hkEq : ∀ t ∈ Set.Ioo (0 : ℝ) 2, deriv khat t =
-      outputPerWorker (fun k => 2 * k) 1 1 1 (khat t) (E t) (T t) - chat t - khat t)
     (hfoc : SatisfiesFirstOrderConditions (fun k => 2 * k) 1 1 1 1 1 0 0 1 2 1 0 2
       chat E S T khat lamS lamT lamK) :
     lamS 1 / lamK 1 = outputPerWorker (fun k => 2 * k) 1 1 1 (khat 1) (E 1) (T 1)
@@ -79,15 +68,9 @@ theorem normalized_prices_and_growth
       - 1 := by
   have hf : DifferentiableOn ℝ (fun k : ℝ => 2 * k) (Set.Ioi 0) :=
     (differentiable_id.const_mul 2).differentiableOn
-  have hfpos : ∀ k ∈ Set.Ioi (0 : ℝ), 0 < 2 * k := by
-    intro k hk
-    exact mul_pos (by norm_num) hk
   have h := cumulativeEmissions_firstOrderConditions 1 1 1 1 1 0 0 1 2 1
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (fun k => 2 * k) hf hfpos 0 2 (by norm_num)
-    (by norm_num) chat E S T khat lamS lamT lamK hcpos hkpos hchat hE hS hT hkhat
-    hlamS hlamT hlamK hSeq (by simpa only [one_mul] using hTeq)
-    (by simpa only [add_zero, one_mul] using hkEq) hfoc 1 (by norm_num)
+    (by norm_num) (fun k => 2 * k) hf 0 2
+    chat E S T khat lamS lamT lamK hcpos hkpos hchat hfoc 1 (by norm_num)
   obtain ⟨⟨hK, hSprice⟩, hSderiv, hTderiv, hgrowth⟩ := h
   simp only [effectiveDiscount, sub_zero, mul_zero, add_zero,
     one_mul] at hSprice hSderiv hTderiv hgrowth

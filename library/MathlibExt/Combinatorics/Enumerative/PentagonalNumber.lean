@@ -44,8 +44,6 @@ $p(1) = 1$: the only partition of $1$ is $1$ itself. -/
 theorem partitionFunction_one : partitionFunction 1 = 1 :=
   Fintype.card_unique
 
-private theorem pentagonal_zero : pentagonal 0 = 0 := by simp [pentagonal_def]
-
 private theorem genFun_one_coeff (n : ℕ) :
     (Nat.Partition.genFun (fun _ _ => (1 : ℤ))).coeff n = ((partitionFunction n : ℕ) : ℤ) := by
   rw [Nat.Partition.coeff_genFun]
@@ -130,226 +128,6 @@ theorem mk_partitionFunction_mul_pentagonalSeries :
     Multipliable.tprod_mul hmult1 hmult2
   rw [hP, hS, ← hprod, h1]
 
-private theorem filter_one_eq_erase (n : ℕ) :
-    Finset.filter (fun m : ℕ => 1 ≤ m) (Finset.range (n + 1))
-      = (Finset.range (n + 1)).erase 0 := by
-  ext x
-  simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_erase]
-  omega
-
-private theorem natAbs_le_pentagonal (j : ℤ) (hj : j ≠ 0) :
-    (j.natAbs : ℤ) ≤ (pentagonal j : ℤ) := by
-  have h2 := two_mul_natCast_pentagonal j
-  rw [Int.natCast_natAbs]
-  rcases lt_or_gt_of_ne hj with h | h
-  · rw [abs_of_neg h]
-    have h1 : (0 : ℤ) ≤ -j := by omega
-    have h2' : (0 : ℤ) ≤ -3 * j - 1 := by omega
-    nlinarith [mul_nonneg h1 h2', h2]
-  · rw [abs_of_pos h]
-    have h1 : (0 : ℤ) ≤ j := by omega
-    have h2' : (0 : ℤ) ≤ 3 * j - 3 := by omega
-    nlinarith [mul_nonneg h1 h2', h2]
-
-private theorem mem_s0 (n : ℕ) (j : ℤ) (hj : pentagonal j ≤ n) :
-    j ∈ (Finset.image (fun m : ℕ => (m : ℤ))
-        (Finset.filter (fun m => 1 ≤ m) (Finset.range (n + 1))))
-      ∪ (Finset.image (fun m : ℕ => (-(m : ℤ))) (Finset.range (n + 1))) := by
-  by_cases hj0 : j = 0
-  · subst hj0
-    apply Finset.mem_union_right
-    exact Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ n), by simp⟩
-  · have hle : j.natAbs ≤ n := by
-      have h1 := natAbs_le_pentagonal j hj0
-      have h2 : ((pentagonal j : ℕ) : ℤ) ≤ (n : ℕ) := by exact_mod_cast hj
-      exact_mod_cast le_trans h1 h2
-    have hm1 : 1 ≤ j.natAbs := Int.natAbs_pos.mpr hj0
-    have hmM : j.natAbs ∈ Finset.filter (fun m => 1 ≤ m) (Finset.range (n + 1)) := by
-      rw [Finset.mem_filter, Finset.mem_range]
-      exact ⟨by omega, hm1⟩
-    have hmR : j.natAbs ∈ Finset.range (n + 1) := Finset.mem_range.mpr (by omega)
-    rcases le_total 0 j with hle0 | hle0
-    · have hjm : ((j.natAbs : ℕ) : ℤ) = j := by
-        rw [Int.natCast_natAbs, abs_of_nonneg hle0]
-      apply Finset.mem_union_left
-      exact Finset.mem_image.mpr ⟨j.natAbs, hmM, hjm⟩
-    · have hjm : ((j.natAbs : ℕ) : ℤ) = -j := by
-        rw [Int.natCast_natAbs, abs_of_nonpos hle0]
-      apply Finset.mem_union_right
-      refine Finset.mem_image.mpr ⟨j.natAbs, hmR, ?_⟩
-      rw [hjm, neg_neg]
-
-private theorem sum_range_conv (n : ℕ) (f : ℕ → ℤ) :
-    ∑ k ∈ Finset.range (n + 1), (PowerSeries.pentagonalSeries ℤ).coeff k * f k
-      = ∑ j ∈ Finset.filter (fun j : ℤ => pentagonal j ≤ n)
-          ((Finset.image (fun m : ℕ => (m : ℤ))
-              (Finset.filter (fun m => 1 ≤ m) (Finset.range (n + 1))))
-            ∪ (Finset.image (fun m : ℕ => (-(m : ℤ))) (Finset.range (n + 1)))),
-          ((j.negOnePow : ℤ) * f (pentagonal j)) := by
-  have himg_sub : Finset.image pentagonal (Finset.filter (fun j : ℤ => pentagonal j ≤ n)
-      ((Finset.image (fun m : ℕ => (m : ℤ)) (Finset.filter (fun m => 1 ≤ m) (Finset.range (n + 1))))
-        ∪ (Finset.image (fun m : ℕ => (-(m : ℤ))) (Finset.range (n + 1)))))
-      ⊆ Finset.range (n + 1) := by
-    intro k hk
-    obtain ⟨j, hjf, rfl⟩ := Finset.mem_image.mp hk
-    exact Finset.mem_range.mpr (by have h := (Finset.mem_filter.mp hjf).2; omega)
-  have hvan : ∀ k ∈ Finset.range (n + 1),
-      k ∉ Finset.image pentagonal (Finset.filter (fun j : ℤ => pentagonal j ≤ n)
-        ((Finset.image (fun m : ℕ => (m : ℤ))
-            (Finset.filter (fun m => 1 ≤ m) (Finset.range (n + 1))))
-          ∪ (Finset.image (fun m : ℕ => (-(m : ℤ))) (Finset.range (n + 1)))))
-      → (PowerSeries.pentagonalSeries ℤ).coeff k * f k = 0 := by
-    intro k hk hkm
-    suffices h : (PowerSeries.pentagonalSeries ℤ).coeff k = 0 by rw [h, zero_mul]
-    apply PowerSeries.coeff_pentagonalSeries_eq_zero
-    rintro ⟨j, rfl⟩
-    apply hkm
-    refine Finset.mem_image.mpr ⟨j, Finset.mem_filter.mpr ⟨?_, ?_⟩, rfl⟩
-    · apply mem_s0
-      have h : pentagonal j < n + 1 := Finset.mem_range.mp hk
-      omega
-    · have h : pentagonal j < n + 1 := Finset.mem_range.mp hk
-      omega
-  trans ∑ k ∈ Finset.image pentagonal (Finset.filter (fun j : ℤ => pentagonal j ≤ n)
-      ((Finset.image (fun m : ℕ => (m : ℤ)) (Finset.filter (fun m => 1 ≤ m) (Finset.range (n + 1))))
-        ∪ (Finset.image (fun m : ℕ => (-(m : ℤ))) (Finset.range (n + 1))))),
-      (PowerSeries.pentagonalSeries ℤ).coeff k * f k
-  · exact (Finset.sum_subset himg_sub hvan).symm
-  · rw [Finset.sum_image (fun _ _ _ _ h => pentagonal_injective h)]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [PowerSeries.coeff_pentagonalSeries_pentagonal]
-    simp only [Int.cast_id]
-
-private theorem sum_s0_split (n : ℕ) (F : ℤ → ℤ) :
-    ∑ j ∈ Finset.filter (fun j : ℤ => pentagonal j ≤ n)
-        ((Finset.image (fun m : ℕ => (m : ℤ))
-            (Finset.filter (fun m => 1 ≤ m) (Finset.range (n + 1))))
-          ∪ (Finset.image (fun m : ℕ => (-(m : ℤ))) (Finset.range (n + 1)))),
-        F j
-    = (∑ m ∈ Finset.filter (fun m => 1 ≤ m) (Finset.range (n + 1)),
-        (if pentagonal (m : ℤ) ≤ n then F (m : ℤ) else 0))
-      + F 0
-      + (∑ m ∈ Finset.filter (fun m => 1 ≤ m) (Finset.range (n + 1)),
-        (if pentagonal (-(m : ℤ)) ≤ n then F (-(m : ℤ)) else 0)) := by
-  have hdisj : Disjoint
-      (Finset.image (fun m : ℕ => (m : ℤ)) (Finset.filter (fun m => 1 ≤ m) (Finset.range (n + 1))))
-      (Finset.image (fun m : ℕ => (-(m : ℤ))) (Finset.range (n + 1))) := by
-    rw [Finset.disjoint_left]
-    intro x hxA hxB
-    obtain ⟨m, hmM, rfl⟩ := Finset.mem_image.mp hxA
-    obtain ⟨m', _, hm'⟩ := Finset.mem_image.mp hxB
-    have hm1 : 1 ≤ m := (Finset.mem_filter.mp hmM).2
-    omega
-  have hdisjF : Disjoint
-      (Finset.filter (fun j : ℤ => pentagonal j ≤ n)
-        (Finset.image (fun m : ℕ => (m : ℤ))
-            (Finset.filter (fun m => 1 ≤ m) (Finset.range (n + 1)))))
-      (Finset.filter (fun j : ℤ => pentagonal j ≤ n)
-        (Finset.image (fun m : ℕ => (-(m : ℤ))) (Finset.range (n + 1)))) :=
-    Finset.disjoint_left.mpr fun x hx1 hx2 =>
-      Finset.disjoint_left.mp hdisj
-        (Finset.mem_of_subset (Finset.filter_subset _ _) hx1)
-        (Finset.mem_of_subset (Finset.filter_subset _ _) hx2)
-  rw [Finset.filter_union, Finset.sum_union hdisjF,
-    Finset.filter_image (f := fun m : ℕ => (m : ℤ)),
-    Finset.filter_image (f := fun m : ℕ => (-(m : ℤ)))]
-  rw [Finset.sum_image (fun _ _ _ _ h => Nat.cast_injective h),
-    Finset.sum_image (fun _ _ _ _ h => Nat.cast_injective (neg_injective h)),
-    ← Finset.sum_filter, ← Finset.sum_filter]
-  have hq0 : pentagonal (-(((0 : ℕ)) : ℤ)) ≤ n := by simp [pentagonal_zero]
-  have h0 : (0 : ℕ) ∈ Finset.range (n + 1) := Finset.mem_range.mpr (Nat.zero_lt_succ n)
-  have h0mem :
-      (0 : ℕ) ∈ Finset.filter (fun m : ℕ => pentagonal (-(m : ℤ)) ≤ n) (Finset.range (n + 1)) :=
-    Finset.mem_filter.mpr ⟨h0, hq0⟩
-  have he : F (-(((0 : ℕ)) : ℤ))
-      + ∑ x ∈ (Finset.filter (fun m : ℕ => pentagonal (-(m : ℤ)) ≤ n)
-          (Finset.range (n + 1))).erase 0,
-        F (-(x : ℤ))
-      = ∑ x ∈ Finset.filter (fun m : ℕ => pentagonal (-(m : ℤ)) ≤ n) (Finset.range (n + 1)),
-        F (-(x : ℤ)) :=
-    Finset.add_sum_erase _ (fun x : ℕ => F (-(x : ℤ))) h0mem
-  have herase1 :
-      (Finset.filter (fun m : ℕ => pentagonal (-(m : ℤ)) ≤ n) (Finset.range (n + 1))).erase 0
-      = Finset.filter (fun m : ℕ => pentagonal (-(m : ℤ)) ≤ n)
-        ((Finset.range (n + 1)).erase 0) := by
-    ext x
-    simp only [Finset.mem_erase, Finset.mem_filter]
-    tauto
-  have herase2 :
-      Finset.filter (fun m : ℕ => pentagonal (-(m : ℤ)) ≤ n) ((Finset.range (n + 1)).erase 0)
-      = Finset.filter (fun m : ℕ => pentagonal (-(m : ℤ)) ≤ n)
-        (Finset.filter (fun m => 1 ≤ m) (Finset.range (n + 1))) := by
-    rw [filter_one_eq_erase n]
-  have hG0 : F (-(((0 : ℕ)) : ℤ)) = F 0 := by simp
-  rw [← he, herase1, herase2, hG0]
-  rw [add_assoc]
-
-private theorem reflect_help (n : ℕ) (S P : ℕ → ℤ) :
-    (∑ k ∈ Finset.range (n + 1), S (n - k) * P k)
-      = (∑ k ∈ Finset.range (n + 1), S k * P (n - k)) := by
-  have hr := Finset.sum_range_reflect (fun j => S j * P (n - j)) (n + 1)
-  beta_reduce at hr
-  rw [← hr]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hk1 : k < n + 1 := Finset.mem_range.mp hk
-  have e1 : n + 1 - 1 - k = n - k := by omega
-  have e2 : n - (n + 1 - 1 - k) = k := by omega
-  rw [e2, e1]
-
-private theorem coeff_conv (n : ℕ) :
-    (PowerSeries.mk (fun j => ((partitionFunction j : ℕ) : ℤ)) *
-      PowerSeries.pentagonalSeries ℤ).coeff n
-    = ∑ k ∈ Finset.range (n + 1),
-        (PowerSeries.pentagonalSeries ℤ).coeff k
-          * (PowerSeries.mk (fun j => ((partitionFunction j : ℕ) : ℤ))).coeff (n - k) := by
-  have h1 : (PowerSeries.mk (fun j => ((partitionFunction j : ℕ) : ℤ)) *
-        PowerSeries.pentagonalSeries ℤ).coeff n
-      = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
-        (PowerSeries.pentagonalSeries ℤ).coeff ij.2
-          * (PowerSeries.mk (fun j => ((partitionFunction j : ℕ) : ℤ))).coeff ij.1 := by
-    rw [PowerSeries.coeff_mul]
-    apply Finset.sum_congr rfl
-    intro ij _
-    rw [mul_comm]
-  have h2 := Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-    (fun a b => (PowerSeries.pentagonalSeries ℤ).coeff b
-      * (PowerSeries.mk (fun j => ((partitionFunction j : ℕ) : ℤ))).coeff a) n
-  have h3 : Finset.range n.succ = Finset.range (n + 1) := by
-    congr 1
-  rw [h1]
-  rw [h3] at h2
-  exact h2.trans (reflect_help n (fun k => (PowerSeries.pentagonalSeries ℤ).coeff k)
-    (fun k => (PowerSeries.mk (fun j => ((partitionFunction j : ℕ) : ℤ))).coeff k))
-
-private theorem pow_neg_one_succ (m : ℕ) (X : ℤ) :
-    (-1 : ℤ) ^ (m + 1) * X = -((m : ℤ).negOnePow * X) := by
-  have hnegpow : (m : ℤ).negOnePow = (-1 : ℤ) ^ m := Int.coe_negOnePow_natCast m
-  rw [pow_succ, ← hnegpow, mul_neg, mul_one, neg_mul]
-
-private theorem negOnePow_neg_coe (m : ℕ) :
-    ((-(m : ℤ)).negOnePow : ℤ) = ((m : ℤ).negOnePow : ℤ) := by
-  rw [Int.negOnePow_neg]
-
-/-- For an index map `j : ℕ → ℤ` with `((j m).negOnePow : ℤ) = ((m : ℤ).negOnePow : ℤ)` for every
-`m : ℕ`, the sum over `S` of `(-1)^(m+1) * (if g(j m) ≤ n then p(n - g(j m)) else 0)` equals
-minus the sum over `S` of `if g(j m) ≤ n then (j m).negOnePow * p(n - g(j m)) else 0`, where `g`
-is `pentagonal` and `p` is `partitionFunction`. -/
-private theorem signed_ite_sum (n : ℕ) (S : Finset ℕ) (j : ℕ → ℤ)
-    (hj : ∀ m, ((j m).negOnePow : ℤ) = ((m : ℤ).negOnePow : ℤ)) :
-    ∑ m ∈ S, (-1 : ℤ) ^ (m + 1) *
-        (if pentagonal (j m) ≤ n then (partitionFunction (n - pentagonal (j m)) : ℤ) else 0)
-      = -∑ m ∈ S, (if pentagonal (j m) ≤ n
-          then ((j m).negOnePow : ℤ) * ((partitionFunction (n - pentagonal (j m)) : ℕ) : ℤ)
-          else 0) := by
-  rw [← Finset.sum_neg_distrib]
-  apply Finset.sum_congr rfl
-  intro m _
-  by_cases h : pentagonal (j m) ≤ n
-  · rw [ite_eq_left h, ite_eq_left h, pow_neg_one_succ, hj]
-  · rw [ite_eq_right h, ite_eq_right h, mul_zero, neg_zero]
-
 /-- **Euler's pentagonal recurrence for the partition function.** Let $p(n)$ be the number of
 partitions of $n$, and for an integer $k$ let $g(k) = k(3k - 1)/2$ be the generalized pentagonal
 number of $k$. For every natural number $n \ge 1$,
@@ -371,46 +149,40 @@ theorem pentagonal_number_theorem (n : ℕ) (hn : 1 ≤ n) :
             (if pentagonal (-(m : ℤ)) ≤ n
               then (partitionFunction (n - pentagonal (-(m : ℤ))) : ℤ)
               else 0))) := by
-  have hprod := mk_partitionFunction_mul_pentagonalSeries
-  have h0 : (PowerSeries.mk (fun j => ((partitionFunction j : ℕ) : ℤ)) *
-      PowerSeries.pentagonalSeries ℤ).coeff n = 0 := by
-    rw [hprod, PowerSeries.coeff_one, ite_eq_right (by omega)]
-  rw [coeff_conv] at h0
-  simp only [PowerSeries.coeff_mk] at h0
-  have e2 := sum_range_conv n (fun l => ((partitionFunction (n - l) : ℕ) : ℤ))
-  have e3 := sum_s0_split n
-    (fun j => ((j.negOnePow : ℤ)) * ((partitionFunction (n - pentagonal j) : ℕ) : ℤ))
-  beta_reduce at e2
-  rw [e2, e3] at h0
-  have hF0 : (((0:ℤ).negOnePow : ℤ)) * ((partitionFunction (n - pentagonal 0) : ℕ) : ℤ)
-      = ((partitionFunction n : ℕ) : ℤ) := by
-    rw [pentagonal_zero, Nat.sub_zero, Int.negOnePow_zero]
-    simp
-  have hAeq := signed_ite_sum n (Finset.filter (fun m : ℕ => 1 ≤ m) (Finset.range (n + 1)))
-    (fun m => (m : ℤ)) (fun _ => rfl)
-  have hBeq := signed_ite_sum n (Finset.filter (fun m : ℕ => 1 ≤ m) (Finset.range (n + 1)))
-    (fun m => -(m : ℤ)) negOnePow_neg_coe
-  have hRHS : ∑ m ∈ Finset.filter (fun m : ℕ => 1 ≤ m) (Finset.range (n + 1)),
-        (((-1 : ℤ) ^ (m + 1) *
-          (if pentagonal (m : ℤ) ≤ n
-            then (partitionFunction (n - pentagonal (m : ℤ)) : ℤ)
-            else 0)) +
-          ((-1 : ℤ) ^ (m + 1) *
-            (if pentagonal (-(m : ℤ)) ≤ n
-              then (partitionFunction (n - pentagonal (-(m : ℤ))) : ℤ)
-              else 0)))
-      = (∑ m ∈ Finset.filter (fun m : ℕ => 1 ≤ m) (Finset.range (n + 1)),
-        (((-1 : ℤ) ^ (m + 1)) *
-          (if pentagonal (m : ℤ) ≤ n
-            then (partitionFunction (n - pentagonal (m : ℤ)) : ℤ)
-            else 0)))
-        + (∑ m ∈ Finset.filter (fun m : ℕ => 1 ≤ m) (Finset.range (n + 1)),
-        (((-1 : ℤ) ^ (m + 1)) *
-          (if pentagonal (-(m : ℤ)) ≤ n
-            then (partitionFunction (n - pentagonal (-(m : ℤ))) : ℤ)
-            else 0))) :=
-    Finset.sum_add_distrib
-  rw [hRHS, hAeq, hBeq]
-  omega
+  let F (k : ℤ) : ℤ := (k.negOnePow : ℤ) *
+    (if pentagonal k ≤ n then (partitionFunction (n - pentagonal k) : ℤ) else 0)
+  have hF : HasSum F 0 := by
+    have h := ((PowerSeries.WithPiTopology.hasSum_pentagonalSeries ℤ).mul_left
+      (PowerSeries.mk fun j => (partitionFunction j : ℤ))).map (PowerSeries.coeff n)
+      (PowerSeries.WithPiTopology.continuous_coeff ℤ n)
+    rw [mk_partitionFunction_mul_pentagonalSeries, PowerSeries.coeff_one,
+      ite_eq_right (by omega)] at h
+    convert h using 1
+    funext k
+    rw [Function.comp_apply, mul_left_comm, ← zsmul_eq_mul, map_zsmul, smul_eq_mul,
+      PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk]
+  have hlt (m : ℕ) (hm : m ∉ Finset.range (n + 1)) :
+      n < pentagonal (m : ℤ) ∧ n < pentagonal (-(m : ℤ)) := by
+    have h1 := two_mul_natCast_pentagonal m
+    have h2 := two_mul_natCast_pentagonal_neg m
+    rw [Finset.mem_range] at hm
+    constructor <;> nlinarith
+  have hsum : 0 + F 0 = ∑ m ∈ Finset.range (n + 1), (F m + F (-m)) :=
+    hF.nat_add_neg.unique (hasSum_sum_of_ne_finset_zero fun m hm => by
+      simp [F, (hlt m hm).1.not_ge, (hlt m hm).2.not_ge])
+  have hfilter : Finset.filter (fun m : ℕ => 1 ≤ m) (Finset.range (n + 1)) =
+      (Finset.range (n + 1)).erase 0 := by
+    ext m
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_erase]
+    omega
+  have hF0 : F 0 = partitionFunction n := by simp [F, pentagonal_def]
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_range.mpr n.succ_pos), ← hfilter] at hsum
+  have hneg : ∑ m ∈ Finset.range (n + 1) with 1 ≤ m, (F m + F (-m)) = -partitionFunction n := by
+    simp only [Nat.cast_zero, neg_zero, hF0] at hsum
+    omega
+  rw [← neg_eq_iff_eq_neg.mpr hneg, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  simp only [F, Int.negOnePow_neg, Int.coe_negOnePow_natCast]
+  ring
 
 end MetaMathlibExt

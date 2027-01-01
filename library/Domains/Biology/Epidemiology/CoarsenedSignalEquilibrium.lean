@@ -34,12 +34,19 @@ been coarsened to high/low at threshold `T`: `F T` is the probability of a low s
 `r1` and `r2` are the utilities of a bacterial infection without and with effective
 treatment. -/
 structure DichotomousGame where
+  /-- The effectiveness per dose. -/
   α : ℝ
+  /-- The utility of a bacterial infection without effective treatment. -/
   r1 : ℝ
+  /-- The utility of a bacterial infection with effective treatment. -/
   r2 : ℝ
+  /-- The probability `F t` of a low signal when the threshold is `t`. -/
   F : ℝ → ℝ
+  /-- The threshold at which the diagnostic signal is coarsened to high/low. -/
   T : ℝ
+  /-- The posterior induced by a high signal. -/
   pH : ℝ
+  /-- The posterior induced by a low signal. -/
   pL : ℝ
 
 /-- A stationary Markov decision rule for one E-state: treat every patient or only

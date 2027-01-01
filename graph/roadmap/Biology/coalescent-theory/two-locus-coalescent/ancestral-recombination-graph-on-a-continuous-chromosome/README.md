@@ -4,3 +4,4 @@ The ancestral recombination graph on a finite set of loci, viewed as a coagulati
 
 - [Stationary law of the ancestral recombination graph under strong recombination](stationary-law-of-the-ancestral-recombination-graph-under-strong-recombination.md)
 - [Scale-invariant Poisson structure of the IBD cluster of a locus](scale-invariant-poisson-structure-of-the-ibd-cluster-of-a-locus.md)
+- [State and transition kernel of the Wiuf–Hein algorithm](wiuf-hein-state-and-transition-kernel.md)

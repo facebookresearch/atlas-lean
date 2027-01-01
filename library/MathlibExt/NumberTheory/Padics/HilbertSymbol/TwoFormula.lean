@@ -135,9 +135,6 @@ end Field
 private theorem coe_two : ((2 : ℤ_[2]) : ℚ_[2]) = 2 := by
   simpa using PadicInt.coe_natCast (p := 2) 2
 
-private theorem coe_four : ((4 : ℤ_[2]) : ℚ_[2]) = 4 := by
-  simpa using PadicInt.coe_natCast (p := 2) 4
-
 /-- Residues modulo $8$ of units of $\mathbb{Z}_2$. -/
 private def OddRes (r : ZMod 8) : Prop :=
   r = 1 ∨ r = 3 ∨ r = 5 ∨ r = 7

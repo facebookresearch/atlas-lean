@@ -4,8 +4,6 @@ Adding a transitive closure operator to two-variable first-order logic, which is
 
 **Theorem (Grädel, Otto and Rosen).** The satisfiability problem for two-variable first-order logic extended by the transitive closure operator, $\mathrm{FO}^2(\mathrm{TC})$, is undecidable, and so is the satisfiability problem for two-variable logic extended by the deterministic transitive closure operator, $\mathrm{FO}^2(\mathrm{DTC})$, which applies transitive closure only to paths without choices. Hence satisfiability of full [first-order logic with transitive closure](../../../../TheoryOfComputation/computational-complexity/descriptive-complexity/transitive-closure-logic-and-nl/tcfo.md) $\mathrm{FO(TC)}$ is undecidable too.
 
-Two-variable first-order logic $\mathrm{FO}^2$ itself is decidable, NEXPTIME-complete. Figueira, Figueira and Nakamura describe satisfiability of full transitive closure logic as highly undecidable, citing Corollary 6.7 of Grädel, Otto and Rosen, and show that the guarded negation fragment of transitive closure logic has decidable satisfiability.
-
 ## Depends on
 
 - [Formulas of first-order logic with transitive closure](../../../../TheoryOfComputation/computational-complexity/descriptive-complexity/transitive-closure-logic-and-nl/tcfo.md)
@@ -14,11 +12,14 @@ Two-variable first-order logic $\mathrm{FO}^2$ itself is decidable, NEXPTIME-com
 
 ## Proof depends on
 
-- [The tiling problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
+- [Quadrant tilings from serial commuting relations in two-variable logic](quadrant-tilings-from-serial-commuting-relations-in-two-variable-logic.md)
+- [Quadrant tiling is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
 
-## Expansion
+## Remarks
 
-The copies read state the result without proof. Immerman, Rabinovich, Reps, Sagiv and Yorsh recall it as the reason that transitive closure makes even very tame logics undecidable, and note that any logic able to express tilings of a grid has undecidable satisfiability; the original proof is in Grädel, Otto and Rosen. A good expansion links the tiling problem and a page showing that $\mathrm{FO}^2(\mathrm{DTC})$ expresses tilings of a grid.
+The sources' claims beyond the statement above.
+
+- Two-variable first-order logic $\mathrm{FO}^2$ itself is decidable, NEXPTIME-complete. Figueira, Figueira and Nakamura describe satisfiability of full transitive closure logic as highly undecidable, citing Corollary 6.7 of Grädel, Otto and Rosen, and show that the guarded negation fragment of transitive closure logic has decidable satisfiability.
 
 ## Sources
 

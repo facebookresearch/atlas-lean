@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/decision-problems-for-subshifts-of-finite-type/shifts-patterns-and-presentations-on-groups/subshift-of-an-sft-presentation.md"}], "id": "af_eff3b5baff1d69449d84fa0e", "object": [{"location": {"declaration": "SymbolicDynamics.GroupSubshift.SFTPresentation.toSubshift"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/stationary-divisor-methods/delta-rounding.md"}], "id": "af_ce1b6dc44e2c5cad8a119c6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.StationaryDivisorMethods.rounding"}}]}

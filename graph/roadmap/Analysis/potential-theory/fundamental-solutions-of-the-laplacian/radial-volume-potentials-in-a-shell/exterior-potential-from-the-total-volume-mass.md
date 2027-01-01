@@ -15,10 +15,8 @@ The full mass is $\sigma_n\int_0^R s^{n-1}F(s)\,ds$, not just that one-dimension
 ## Proof depends on
 
 - [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): polar integration of the radial density gives its volume mass, including the sphere area.
-
-## Expansion
-
-Attach the radial harmonic exterior profile and the coefficient determination by the spherical flux in (7.2.2) and (7.3.2), pp. 251, 258–259.
+- [Radial harmonic profile of an exterior volume potential](radial-harmonic-profile-of-an-exterior-volume-potential.md): gives the exterior power law and eliminates the additive constant by normalization at infinity.
+- [Exterior radial coefficient from spherical flux](exterior-radial-coefficient-from-spherical-flux.md): determines the power-law coefficient from the full volume mass.
 
 ## Sources
 

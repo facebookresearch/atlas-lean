@@ -133,18 +133,18 @@ public theorem basePDigit_towerTau_neg_one_eq_zero_iff (p d : ℕ) [Fact p.Prime
 
 /-- **Digits of $m/d$ after the radix point are constant.** Let $p$ be a prime, $d$ a divisor of
 $p - 1$, and write $[p^j](x)$ for the $j$-th base-$p$ digit of a rational number $x$. For every
-positive integer $m$ and every integer $k \ge 1$, $[p^{-(k+1)}](m/d) = [p^{-k}](m/d)$; that is,
+natural number $m$ and every integer $k \ge 1$, $[p^{-(k+1)}](m/d) = [p^{-k}](m/d)$; that is,
 the base-$p$ expansion of $m/d$ is periodic with period $1$ right after the radix point.
 
-The source assumes $p$ odd; for $p = 2$ only $d = 1$ occurs.
+Booher et al. (Corollary 2) assume $p$ odd and $m > 0$; the statement for every prime $p$ and
+every natural number $m$ (including $m = 0$) is derived here.
 
 Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
 *Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
 Corollary 2 (`integers-2026-A78-cor-2`). -/
 public theorem basePDigit_div_periodic_one (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1)
-    (m : ℕ) (hm : 0 < m) (k : ℤ) (hk : 1 ≤ k) :
+    (m : ℕ) (k : ℤ) (hk : 1 ≤ k) :
     basePDigit p ((m : ℚ) / d) (-(k + 1)) = basePDigit p ((m : ℚ) / d) (-k) := by
-  have _ := hm -- The source requires positivity, although the digit calculation does not.
   obtain ⟨n, rfl⟩ : ∃ n : ℕ, k = (n : ℤ) + 1 := ⟨(k - 1).toNat, by omega⟩
   rw [basePDigit_neg_eq_iff]
   simp only [← Int.natCast_succ, zpow_natCast]

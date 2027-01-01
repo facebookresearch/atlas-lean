@@ -9,3 +9,6 @@ Iteration counts applications of a single map. In particular it makes sense with
 ## Statements
 
 - [Definition of iteration of a self-map (`Nat.iterate`)](definition-of-iteration-of-a-self-map.md).
+- [Applying an iterate at a sum of indices](applying-an-iterate-at-a-sum-of-indices.md).
+- [Iterates at a fixed point](iterates-at-a-fixed-point.md).
+- [Preservation of a binary operation under iteration](iterates-preserve-a-binary-operation.md).

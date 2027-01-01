@@ -6,6 +6,7 @@ Second variation of area and stability, the Weierstrass–Enneper representation
 - [Weierstrass–Enneper representation of minimal surfaces](weierstrass-enneper-representation.md)
 - [Convex hull property and nonexistence of closed minimal surfaces in Euclidean space](convex-hull-property-of-minimal-surfaces.md)
 - [Monotonicity formula for minimal submanifolds in Euclidean space](monotonicity-formula-for-minimal-submanifolds.md)
+- [Courant–Lebesgue estimate for circular arcs](courant-lebesgue-estimate-for-circular-arcs.md)
 - [Douglas–Radó solution of Plateau's problem](plateau-problem-douglas-rado.md)
 - [Isoperimetric inequality for minimal surfaces](minimal-surface-isoperimetric-inequality.md)
 - [Bernstein's theorem for minimal graphs in three-space](bernstein-theorem-in-r3.md)

@@ -39,8 +39,8 @@ example : iharaConstantOf (fun g => g) = 1 := by
     simp
   · apply le_iharaConstantOf_of_frequently_le
     refine (Filter.eventually_atTop.2 ⟨1, ?_⟩).frequently
-    intro g hg
-    exact ⟨by omega, by simp⟩
+    intro g _
+    simp
 
 /-- The affine counting sequence `g ↦ 2g + 3` has constant `2`. -/
 example : iharaConstantOf (fun g => 2 * g + 3) = 2 := by
@@ -50,8 +50,7 @@ example : iharaConstantOf (fun g => 2 * g + 3) = 2 := by
     simp
   · apply le_iharaConstantOf_of_frequently_le
     refine (Filter.eventually_atTop.2 ⟨1, ?_⟩).frequently
-    intro g hg
-    refine ⟨by omega, ?_⟩
+    intro g _
     exact_mod_cast (by omega : 2 * g ≤ 2 * g + 3)
 
 /-- A finite change at genus zero does not affect the limsup. -/
@@ -64,8 +63,8 @@ example : iharaConstantOf (fun g => if g = 0 then 100 else g) = 1 := by
       simp
     · apply le_iharaConstantOf_of_frequently_le
       refine (Filter.eventually_atTop.2 ⟨1, ?_⟩).frequently
-      intro g hg
-      exact ⟨by omega, by simp⟩
+      intro g _
+      simp
   · intro g hg
     simp [show g ≠ 0 by omega]
 
@@ -78,7 +77,7 @@ example : iharaConstantOf (fun g => if Even g then 2 * g else 0) = 2 := by
   · apply le_iharaConstantOf_of_frequently_le
     rw [Filter.frequently_atTop]
     intro a
-    refine ⟨2 * (a + 1), by omega, by omega, ?_⟩
+    refine ⟨2 * (a + 1), by omega, ?_⟩
     simp
 
 end IharaConstantOfTest

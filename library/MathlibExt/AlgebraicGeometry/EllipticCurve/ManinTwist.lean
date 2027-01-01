@@ -15,6 +15,7 @@ public import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 import MathlibExt.AlgebraicGeometry.EllipticCurve.PointCount
 import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.FieldTheory.RatFunc.Basic
 import Mathlib.FieldTheory.RatFunc.Degree
 import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.AddSubMap
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
@@ -1360,7 +1361,8 @@ private lemma pointCount_eq_fiber_sum [Fintype F]
   rw [W.toAffine.natCard_point_eq_natCard_affineSolutions_add_one]
   rw [Nat.card_congr (affineSolutionsEquivSquareFibers W), Nat.card_sigma]
 
-private lemma natDegree_num_div (p q : F[X]) (hq : q ≠ 0) :
+open scoped Classical in
+lemma natDegree_num_div (p q : F[X]) (hq : q ≠ 0) :
     (RatFunc.num
       (algebraMap F[X] (RatFunc F) p / algebraMap F[X] (RatFunc F) q)).natDegree =
       (p / gcd p q).natDegree := by
@@ -1858,7 +1860,7 @@ private lemma duplicationNumerator_natDegree (W : WeierstrassCurve F) :
   unfold duplicationNumerator
   compute_degree <;> norm_num
 
-private lemma natDegree_num_div_of_isCoprime (p q : F[X])
+lemma natDegree_num_div_of_isCoprime (p q : F[X])
     (hp : p ≠ 0) (hq : q ≠ 0) (hcop : IsCoprime p q) :
     (RatFunc.num
       (algebraMap F[X] (RatFunc F) p /

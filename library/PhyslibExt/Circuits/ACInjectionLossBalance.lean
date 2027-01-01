@@ -153,45 +153,6 @@ positive factor and does not rotate them. With `x / 0 = 0` it is `0` at `Sbase =
 noncomputable def perUnitComplexPower (S : ℂ) (Sbase : ℝ) : ℂ :=
   powerPerUnit 1 (Sbase / 3) S
 
-private theorem re_sum {ι : Type*} (s : Finset ι) (f : ι → ℂ) :
-    (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re := by
-  classical
-  refine Finset.induction_on s ?_ ?_
-  · simp
-  · intro a t hmem ih
-    rw [Finset.sum_insert hmem, Finset.sum_insert hmem, Complex.add_re, ih]
-
-private theorem im_sum {ι : Type*} (s : Finset ι) (f : ι → ℂ) :
-    (∑ i ∈ s, f i).im = ∑ i ∈ s, (f i).im := by
-  classical
-  refine Finset.induction_on s ?_ ?_
-  · simp
-  · intro a t hmem ih
-    rw [Finset.sum_insert hmem, Finset.sum_insert hmem, Complex.add_im, ih]
-
-private theorem conj_mul_ofReal_re (z : ℂ) (r : ℝ) :
-    (conj z * ((r : ℝ) : ℂ)).re = z.re * r := by
-  rw [Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.ofReal_re,
-    Complex.ofReal_im]
-  ring
-
-private theorem conj_mul_ofReal_im (z : ℂ) (r : ℝ) :
-    (conj z * ((r : ℝ) : ℂ)).im = -(z.im * r) := by
-  rw [Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_re,
-    Complex.ofReal_im]
-  ring
-
-private theorem mul_conj_factor (a b : ℂ) :
-    a * (conj b * conj a) = conj b * ((Complex.normSq a : ℝ) : ℂ) := by
-  have h := Complex.mul_conj a
-  calc a * (conj b * conj a) = conj b * (a * conj a) := by ring
-    _ = conj b * ((Complex.normSq a : ℝ) : ℂ) := by rw [h]
-
-private theorem conj_mul_normSq (u : ℂ) :
-    conj u * u = ((Complex.normSq u : ℝ) : ℂ) := by
-  rw [mul_comm]
-  exact Complex.mul_conj u
-
 /-! ## B. Total power balance -/
 
 /-- Nodal decomposition: the complex power supplied at node `v` is the voltage times the
@@ -203,7 +164,7 @@ private lemma nodeComplexPower_eq_branch_add_shunt (nN nE : ℕ)
       V v * conj (∑ e : Fin nE, (B v e : ℂ) * (y e * branchDrop nN nE B V e)) +
         conj (ys v) * ((Complex.normSq (V v) : ℝ) : ℂ) := by
   unfold nodeComplexPower complexPower nodeInjection
-  rw [map_add, mul_add, map_mul, mul_conj_factor]
+  rw [map_add, mul_add, map_mul, mul_left_comm (V v), Complex.mul_conj]
 
 /-- Total supplied complex power splits into a branch part and a shunt
 part: each branch contributes conjugated admittance times squared drop
@@ -229,7 +190,7 @@ theorem total_complexPower_eq_branch_add_shunt (nN nE : ℕ)
       refine Finset.sum_congr rfl (fun v _ => by ring)
     have hdrop : (∑ v : Fin nN, ((B v e : ℝ) : ℂ) * V v)
         = branchDrop nN nE B V e := rfl
-    rw [hfactor, hdrop, mul_assoc, conj_mul_normSq]
+    rw [hfactor, hdrop, mul_assoc, ← Complex.normSq_eq_conj_mul_self]
 
 /-- Headline balance: total supplied real power equals total branch
 conductive loss plus total shunt conductive loss, with squared magnitudes
@@ -243,8 +204,8 @@ theorem total_realPower_eq_branch_add_shunt_losses (nN nE : ℕ)
         ∑ v : Fin nN, (ys v).re * Complex.normSq (V v) := by
   have h := total_complexPower_eq_branch_add_shunt nN nE B V y ys
   have h2 := congrArg Complex.re h
-  simp only [re_sum, Complex.add_re] at h2
-  simp only [conj_mul_ofReal_re] at h2
+  simp only [Complex.re_sum, Complex.add_re] at h2
+  simp only [Complex.re_mul_ofReal, Complex.conj_re] at h2
   exact h2
 
 /-- Total supplied reactive power equals minus the branch susceptive part
@@ -258,9 +219,8 @@ lemma total_reactivePower_eq_neg_susceptive (nN nE : ℕ)
         ∑ v : Fin nN, (ys v).im * Complex.normSq (V v) := by
   have h := total_complexPower_eq_branch_add_shunt nN nE B V y ys
   have h2 := congrArg Complex.im h
-  simp only [im_sum, Complex.add_im] at h2
-  simp only [conj_mul_ofReal_im] at h2
-  rw [Finset.sum_neg_distrib, Finset.sum_neg_distrib] at h2
+  simp only [Complex.im_sum, Complex.add_im] at h2
+  simp only [Complex.im_mul_ofReal, Complex.conj_im, neg_mul, Finset.sum_neg_distrib] at h2
   rw [sub_eq_add_neg]
   exact h2
 
@@ -276,7 +236,7 @@ lemma node_realPower_eq_branch_add_shunt (nN nE : ℕ)
       (V v * conj (∑ e : Fin nE,
         (B v e : ℂ) * (y e * branchDrop nN nE B V e))).re +
         (ys v).re * Complex.normSq (V v) := by
-  rw [nodeComplexPower_eq_branch_add_shunt, Complex.add_re, conj_mul_ofReal_re]
+  rw [nodeComplexPower_eq_branch_add_shunt, Complex.add_re, Complex.re_mul_ofReal, Complex.conj_re]
 
 /-- Reactive injection equation at one node: the imaginary supplied power
 is the imaginary part of voltage times conjugated branch injection, minus
@@ -288,7 +248,8 @@ lemma node_reactivePower_eq_branch_sub_shunt (nN nE : ℕ)
       (V v * conj (∑ e : Fin nE,
         (B v e : ℂ) * (y e * branchDrop nN nE B V e))).im -
         (ys v).im * Complex.normSq (V v) := by
-  rw [nodeComplexPower_eq_branch_add_shunt, Complex.add_im, conj_mul_ofReal_im, sub_eq_add_neg]
+  rw [nodeComplexPower_eq_branch_add_shunt, Complex.add_im, Complex.im_mul_ofReal, Complex.conj_im,
+    neg_mul, sub_eq_add_neg]
 
 /-! ## D. Sign, reactive, and per-unit consequences -/
 

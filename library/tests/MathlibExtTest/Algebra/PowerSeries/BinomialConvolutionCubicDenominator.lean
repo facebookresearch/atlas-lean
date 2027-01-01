@@ -45,10 +45,14 @@ example :
     change _ = linearFactor 1 * linearFactor 2 * linearFactor 4
     simp only [linearFactor, map_neg, map_one, map_ofNat]
     ring
-  have hα : ∀ i j k, ¬(i = j ∧ j = k) → 2 * α i ≠ α j + α k := by
+  have hα' : ∀ i j k, ¬(i = j ∧ j = k) → 2 * α i ≠ α j + α k := by
     intro i j k
     fin_cases i <;> fin_cases j <;> fin_cases k <;>
       simp (config := { decide := true }) only [α] <;> norm_num
+  have hα : Function.Injective α := by
+    intro i j h
+    by_contra hij
+    exact hα' i i j (fun he ↦ hij he.2) (by rw [← h, two_mul])
   have hp : p.degree < 3 := by
     refine (Polynomial.degree_lt_iff_coeff_zero p 3).2 ?_
     intro n hn
@@ -74,7 +78,7 @@ example :
           Polynomial.coe_X
         simp only [p, map_sub, map_add, map_mul, map_pow, map_ofNat, linearFactor, map_one, hX]
         ring
-  have h := binomialProduct_cubic_denominator (-7 : ℚ) 14 (-8) (by norm_num)
+  have h := binomialProduct_cubic_denominator (-7 : ℚ) 14 (-8)
     α hD hα f f p p hp hp hf hf
   norm_num only at h
   exact h

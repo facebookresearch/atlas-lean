@@ -535,48 +535,31 @@ private theorem tendsto_zero_of_lyapunov_sq {W W' f f' : ℝ → ℝ} {m M : ℝ
     linarith
   linarith [hWnn (t + h) (by linarith)]
 
-private theorem tendsto_deriv_zero_of_tendsto_zero {f f' f'' : ℝ → ℝ} {M : ℝ}
-    (hM : 0 < M) (hf_lim : Tendsto f atTop (𝓝 0))
-    (hfderiv : ∀ t, 0 ≤ t → HasDerivAt f (f' t) t)
-    (hf'deriv : ∀ t, 0 ≤ t → HasDerivAt f' (f'' t) t)
-    (hf''bd : ∀ t, 0 ≤ t → |f'' t| ≤ M) :
-    Tendsto f' atTop (𝓝 0) := by
-  rw [Metric.tendsto_atTop] at hf_lim ⊢
+/-- If `F(t)` converges to a finite limit as `t → ∞` and, at every `t ≥ 0`, `F` has derivative
+`g(t)`, `g` has derivative `g'(t)` and `|g'(t)| ≤ M` with `M > 0`, then `g(t) → 0` as `t → ∞`. By
+the mean value theorem, `g(t)` is within `M h` of `(F(t + h) - F(t)) / h` for every `h > 0`. -/
+private theorem tendsto_zero_of_hasDerivAt_of_deriv_bound {F g g' : ℝ → ℝ} {c M : ℝ} (hM : 0 < M)
+    (hF : Tendsto F atTop (𝓝 c)) (hd : ∀ t, 0 ≤ t → HasDerivAt F (g t) t)
+    (hg : ∀ t, 0 ≤ t → HasDerivAt g (g' t) t) (hbd : ∀ t, 0 ≤ t → |g' t| ≤ M) :
+    Tendsto g atTop (𝓝 0) := by
+  rw [Metric.tendsto_nhds]
   intro ε hε
-  set h := ε / (2 * M)
-  have hh : 0 < h := div_pos hε (by positivity)
-  obtain ⟨T₀, hT₀⟩ := hf_lim (ε * h / 4) (by positivity)
-  refine ⟨max T₀ 0, fun t ht => ?_⟩
-  have ht0 : 0 ≤ t := (le_max_right T₀ 0).trans ht
-  have htT : T₀ ≤ t := (le_max_left T₀ 0).trans ht
-  have hft : |f t| < ε * h / 4 := by
-    simpa [Real.dist_eq] using hT₀ t htT
-  have hfth : |f (t + h)| < ε * h / 4 := by
-    simpa [Real.dist_eq] using hT₀ (t + h) (by linarith)
-  obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope f f' (by linarith : t < t + h)
-    (fun s hs => (hfderiv s (ht0.trans hs.1)).continuousAt.continuousWithinAt)
-    (fun s hs => hfderiv s (ht0.trans (Set.Ioo_subset_Icc_self hs).1))
-  have hc_sub : t + h - t = h := by ring
-  rw [hc_sub] at hslope
-  have hfc : |f' c| < ε / 2 := by
-    rw [hslope, abs_div, abs_of_pos hh]
-    have htri : |f (t + h) - f t| ≤ |f (t + h)| + |f t| := abs_sub _ _
-    have hsum : |f (t + h) - f t| < ε * h / 2 := by linarith
-    rw [div_lt_iff₀ hh]
-    linarith
-  have hdiff : |f' c - f' t| ≤ ε / 2 := by
-    have h1 := abs_sub_le_of_deriv_bound hc.1.le
-      (fun s hs => hf'deriv s (ht0.trans hs.1))
-      (fun s hs => hf''bd s (ht0.trans hs.1))
-    have hct : c - t ≤ h := by linarith [hc.2]
-    have h2 : M * (c - t) ≤ M * h := mul_le_mul_of_nonneg_left hct hM.le
-    have h3 : M * h = ε / 2 := by dsimp only [h]; field_simp [hM.ne']
-    linarith
+  obtain ⟨h, hh, hMh⟩ : ∃ h, 0 < h ∧ M * h = ε / 2 := ⟨ε / 2 / M, by positivity, by field_simp⟩
+  have hquot : Tendsto (fun t => (F (t + h) - F t) / h) atTop (𝓝 0) := by
+    simpa using ((hF.comp (tendsto_atTop_add_const_right _ h tendsto_id)).sub hF).div_const h
+  filter_upwards [eventually_ge_atTop 0, Metric.tendsto_nhds.mp hquot (ε / 2) (half_pos hε)]
+    with t ht hnear
+  obtain ⟨s, hs, hslope⟩ := exists_hasDerivAt_eq_slope F g (lt_add_of_pos_right t hh)
+    (fun u hu => (hd u (ht.trans hu.1)).continuousAt.continuousWithinAt)
+    (fun u hu => hd u (ht.trans hu.1.le))
+  rw [add_sub_cancel_left] at hslope
+  rw [Real.dist_eq, sub_zero, ← hslope] at hnear
+  have hclose := abs_sub_le_of_deriv_bound hs.1.le (fun u hu => hg u (ht.trans hu.1))
+    (fun u hu => hbd u (ht.trans hu.1))
+  have hle : M * (s - t) ≤ M * h := mul_le_mul_of_nonneg_left (by linarith [hs.2]) hM.le
+  have htri := abs_sub_abs_le_abs_sub (g t) (g s)
+  rw [abs_sub_comm] at htri
   rw [Real.dist_eq, sub_zero]
-  have htri : |f' t| ≤ |f' c - f' t| + |f' c| := by
-    have := abs_add_le (f' t - f' c) (f' c)
-    rw [sub_add_cancel, abs_sub_comm] at this
-    exact this
   linarith
 
 /-- The payoff matrix of the **four-member hypercycle** with rates `k`:
@@ -1341,7 +1324,7 @@ private theorem hc_tendsto_d_and_ab {k : Fin 4 → ℝ} (hk : ∀ i, 0 < k i)
     dsimp only [d'', M2] at hsum ⊢
     linarith
   have hd'_lim : Tendsto (hcD' k x) atTop (𝓝 0) :=
-    tendsto_deriv_zero_of_tendsto_zero hM2 hd_lim
+    tendsto_zero_of_hasDerivAt_of_deriv_bound hM2 hd_lim
       (fun t ht => (hc_derivs_d_a_b hk hx hxpos ht).1) hd'_deriv hd''_bd
   have hq_lim := hc_tendsto_div_cR hk hpmax (fun t ht => (hbd x hsimp hxpos t ht).1) hd'_lim
   have heq_ev : (fun t => hcA k x t * hcB k x t) =ᶠ[atTop]
@@ -1526,7 +1509,7 @@ private theorem hc_tendsto_a2_sub_b2 {k : Fin 4 → ℝ} (hk : ∀ i, 0 < k i)
     dsimp only [ab'', M3] at hsum ⊢
     linarith
   have hab'_lim : Tendsto ab' atTop (𝓝 0) :=
-    tendsto_deriv_zero_of_tendsto_zero hM3 hab_lim hab_deriv hab'_deriv hab''_bd
+    tendsto_zero_of_hasDerivAt_of_deriv_bound hM3 hab_lim hab_deriv hab'_deriv hab''_bd
   have hq_lim := hc_tendsto_div_cR hk hpmax (fun t ht => (hbd x hsimp hxpos t ht).1) hab'_lim
   have herr_lim : Tendsto (fun t => (hcA k x t ^ 2 + hcB k x t ^ 2) * hcD k x t) atTop (𝓝 0) := by
     refine squeeze_zero_norm' (a := fun t => 2 * |hcD k x t|) ?_ ?_

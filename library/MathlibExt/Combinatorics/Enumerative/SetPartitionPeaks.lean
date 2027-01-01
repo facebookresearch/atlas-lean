@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Algebra.Order.Star.Int
@@ -40,172 +41,75 @@ def partitionWords (n k : ℕ) : Finset (Fin n → Fin k) :=
 
 private lemma tp_N2 (n k : ℕ) (g : Fin n → Fin (k + 1)) (hg : g ∈ partitionWords n (k + 1))
     (a : Fin (k + 1)) : Fin.snoc g a ∈ partitionWords (n+1) (k+1) := by
-  rw [partitionWords, Finset.mem_filter] at hg ⊢
-  simp only [Finset.mem_univ, true_and] at hg ⊢
-  obtain ⟨hsurj, hgrow⟩ := hg
-  refine ⟨?_, ?_⟩
-  · intro v
-    obtain ⟨i, hi⟩ := hsurj v
-    exact ⟨i.castSucc, by rw [Fin.snoc_castSucc]; exact hi⟩
-  · intro i' m
-    refine Fin.lastCases ?_ ?_ i'
-    · intro hm2
-      rw [Fin.snoc_last] at hm2
+  obtain ⟨hsurj, hgrow⟩ := (Finset.mem_filter.mp hg).2
+  refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩
+  · intro m
+    obtain ⟨i, hi⟩ := hsurj m
+    exact ⟨i.castSucc, by rw [Fin.snoc_castSucc, hi]⟩
+  · intro i m hm
+    cases i using Fin.lastCases with
+    | last =>
       obtain ⟨j, hj⟩ := hsurj m
-      exact ⟨j.castSucc, ⟨by rw [Fin.val_castSucc, Fin.val_last]; omega,
-        by rw [Fin.snoc_castSucc]; exact hj⟩⟩
-    · intro i hm2
-      rw [Fin.snoc_castSucc] at hm2
-      obtain ⟨j, hjlt, hj⟩ := hgrow i m hm2
-      exact ⟨j.castSucc, ⟨by rw [Fin.val_castSucc, Fin.val_castSucc]; exact hjlt,
-        by rw [Fin.snoc_castSucc]; exact hj⟩⟩
+      exact ⟨j.castSucc, j.isLt, by rw [Fin.snoc_castSucc, hj]⟩
+    | cast i =>
+      rw [Fin.snoc_castSucc] at hm
+      obtain ⟨j, hj, hjm⟩ := hgrow i m hm
+      exact ⟨j.castSucc, hj, by rw [Fin.snoc_castSucc, hjm]⟩
+
 private lemma tp_N3 (n k : ℕ) (g : Fin n → Fin k) (hg : g ∈ partitionWords n k) :
     Fin.snoc (Fin.castSucc ∘ g) (Fin.last k) ∈ partitionWords (n+1) (k+1) := by
-  rw [partitionWords, Finset.mem_filter] at hg ⊢
-  simp only [Finset.mem_univ, true_and] at hg ⊢
-  obtain ⟨hsurj, hgrow⟩ := hg
-  have hcast : ∀ m : Fin (k+1), m.val < k → ∃ m' : Fin k, m'.castSucc = m := by
-    intro m hm
-    have hne : m ≠ Fin.last k := by
-      intro heq
-      rw [heq, Fin.val_last] at hm
-      exact lt_irrefl k hm
-    exact (Fin.exists_castSucc_eq).mpr hne
-  refine ⟨?_, ?_⟩
-  · intro v
-    by_cases hv : v = Fin.last k
-    · exact ⟨Fin.last n, by rw [Fin.snoc_last]; exact hv.symm⟩
-    · obtain ⟨v', hv'⟩ := (Fin.exists_castSucc_eq).mpr hv
-      obtain ⟨i, hi⟩ := hsurj v'
-      exact ⟨i.castSucc, by rw [Fin.snoc_castSucc]; simp only [Function.comp]; rw [hi, hv']⟩
-  · intro i' m
-    refine Fin.lastCases ?_ ?_ i'
-    · intro hm2
-      rw [Fin.snoc_last] at hm2
-      have hlt : m.val < k := by rw [Fin.val_last] at hm2; exact hm2
-      obtain ⟨m', hm'⟩ := hcast m hlt
-      obtain ⟨j, hj⟩ := hsurj m'
-      exact ⟨j.castSucc, ⟨by rw [Fin.val_castSucc, Fin.val_last]; omega,
-        by rw [Fin.snoc_castSucc]; simp only [Function.comp]; rw [hj, hm']⟩⟩
-    · intro i hm2
-      rw [Fin.snoc_castSucc] at hm2
-      simp only [Function.comp_apply, Fin.val_castSucc] at hm2
-      have hlt : m.val < k := lt_trans hm2 (g i).isLt
-      obtain ⟨m', hm'⟩ := hcast m hlt
-      have e : m'.val = m.val := by rw [← Fin.val_castSucc m', hm']
-      have hm'val : m'.val < (g i).val := by omega
-      obtain ⟨j, hjlt, hj⟩ := hgrow i m' hm'val
-      exact ⟨j.castSucc, ⟨by rw [Fin.val_castSucc, Fin.val_castSucc]; exact hjlt,
-        by rw [Fin.snoc_castSucc]; simp only [Function.comp]; rw [hj, hm']⟩⟩
+  obtain ⟨hsurj, hgrow⟩ := (Finset.mem_filter.mp hg).2
+  refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩
+  · intro m
+    cases m using Fin.lastCases with
+    | last => exact ⟨Fin.last n, Fin.snoc_last ..⟩
+    | cast m =>
+      obtain ⟨i, hi⟩ := hsurj m
+      exact ⟨i.castSucc, by simp [hi]⟩
+  · intro i m hm
+    obtain ⟨m, rfl⟩ := Fin.exists_castSucc_eq.mpr (Fin.ne_last_of_lt hm)
+    cases i using Fin.lastCases with
+    | last =>
+      obtain ⟨j, hj⟩ := hsurj m
+      exact ⟨j.castSucc, j.isLt, by simp [hj]⟩
+    | cast i =>
+      rw [Fin.snoc_castSucc] at hm
+      obtain ⟨j, hj, hjm⟩ := hgrow i m hm
+      exact ⟨j.castSucc, hj, by simp [hjm]⟩
+
 private lemma tp_N4 (n k : ℕ) (f : Fin (n + 1) → Fin (k + 1))
     (hf : f ∈ partitionWords (n + 1) (k + 1)) :
     Fin.init f ∈ partitionWords n (k+1) ∨
       (f (Fin.last n) = Fin.last k ∧
         ∃ g : Fin n → Fin k, g ∈ partitionWords n k ∧ Fin.init f = Fin.castSucc ∘ g) := by
-  rw [partitionWords, Finset.mem_filter] at hf
-  simp only [Finset.mem_univ, true_and] at hf
-  obtain ⟨hfsurj, hfgrow⟩ := hf
-  have hinit_grow : ∀ (i : Fin n) (m : Fin (k+1)),
-      m.val < (Fin.init f i).val → ∃ j : Fin n, j.val < i.val ∧ Fin.init f j = m := by
-    intro i m hm
-    have hm2 : m.val < (f i.castSucc).val := hm
-    obtain ⟨j, hjlt, hj⟩ := hfgrow i.castSucc m hm2
-    have hjlt2 : j.val < i.val := by
-      have h : j.val < (i.castSucc).val := hjlt
-      rw [Fin.val_castSucc] at h
-      exact h
-    have hne : j ≠ Fin.last n := by
-      intro heq
-      have hi := i.isLt
-      rw [heq, Fin.val_last] at hjlt2
-      omega
-    obtain ⟨j', hj'⟩ := (Fin.exists_castSucc_eq).mpr hne
-    refine ⟨j', ?_, ?_⟩
-    · have e : j'.val = j.val := by rw [← Fin.val_castSucc j', hj']
-      omega
-    · change f j'.castSucc = m
-      rw [hj']; exact hj
-  by_cases hsurj : Function.Surjective (Fin.init f)
+  obtain ⟨hsurj, hgrow⟩ := (Finset.mem_filter.mp hf).2
+  -- Any earlier occurrence is in the prefix, even when i is the last position.
+  have earlier (i : Fin (n + 1)) (m : Fin (k + 1)) (hm : m.val < (f i).val) :
+      ∃ j : Fin n, j.val < i.val ∧ Fin.init f j = m := by
+    obtain ⟨j, hj, hjm⟩ := hgrow i m hm
+    exact ⟨j.castPred (Fin.ne_last_of_lt hj), hj, hjm⟩
+  -- In particular, all letters below the largest already occur in the prefix.
+  obtain ⟨p, hp⟩ := hsurj (Fin.last k)
+  have smaller (m : Fin k) : ∃ i, Fin.init f i = m.castSucc := by
+    obtain ⟨j, _, hj⟩ := earlier p m.castSucc (by rw [hp]; exact m.isLt)
+    exact ⟨j, hj⟩
+  by_cases hlast : ∃ i, Fin.init f i = Fin.last k
   · left
-    rw [partitionWords, Finset.mem_filter]
-    simp only [Finset.mem_univ, true_and]
-    exact ⟨hsurj, hinit_grow⟩
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, fun i => earlier i.castSucc⟩
+    intro m
+    exact Fin.lastCases hlast smaller m
   · right
-    rw [Function.Surjective] at hsurj
-    push Not at hsurj
-    obtain ⟨v, hv⟩ := hsurj
-    obtain ⟨p, hp⟩ := hfsurj v
-    have hlast : f (Fin.last n) = v := by
-      revert hp
-      refine Fin.lastCases ?_ ?_ p
-      · intro hp
-        exact hp
-      · intro i hp
-        exfalso
-        exact hv i hp
-    have hvk : v = Fin.last k := by
-      by_contra hne
-      obtain ⟨q, hq⟩ := hfsurj (Fin.last k)
-      have hmem : v.val < k := by
-        have h1 : v.val < k + 1 := v.isLt
-        have h2 : v.val ≠ k := by
-          intro heq
-          apply hne
-          exact Fin.ext heq
-        omega
-      revert hq
-      refine Fin.lastCases ?_ ?_ q
-      · intro hq
-        exact hne (hlast.symm.trans hq)
-      · intro i hq
-        have hlt : v.val < (Fin.init f i).val := by
-          change v.val < (f i.castSucc).val
-          rw [hq, Fin.val_last]; exact hmem
-        obtain ⟨j, _, hj⟩ := hinit_grow i v hlt
-        exact hv j hj
-    have hne_all : ∀ i : Fin n, Fin.init f i ≠ Fin.last k := by
-      intro i hi
-      exact hv i (by rw [hvk]; exact hi)
-    refine ⟨by rw [hlast, hvk], ?_⟩
-    let g : Fin n → Fin k := fun i => (Fin.init f i).castPred (hne_all i)
-    have hcomp : Fin.init f = Fin.castSucc ∘ g := by
-      funext i
-      have hci : (g i).castSucc = Fin.init f i := Fin.castSucc_castPred _ _
-      simp only [Function.comp_apply]
-      exact hci.symm
-    have hgsurj : Function.Surjective g := by
-      intro w
-      obtain ⟨p, hp⟩ := hfsurj w.castSucc
-      have hne_p : p ≠ Fin.last n := by
-        intro heq
-        rw [heq, hlast, hvk] at hp
-        exact Fin.castSucc_ne_last w hp.symm
-      obtain ⟨i, hi⟩ := (Fin.exists_castSucc_eq).mpr hne_p
-      refine ⟨i, ?_⟩
-      have h1 : f i.castSucc = w.castSucc := by rw [hi]; exact hp
-      have hci := congrFun hcomp i
-      simp only [Function.comp_apply] at hci
-      have h2 : (g i).castSucc = w.castSucc := hci ▸ h1
-      exact Fin.castSucc_injective _ h2
-    have hggrow : ∀ (i : Fin n) (m : Fin k),
-        m.val < (g i).val → ∃ j : Fin n, j.val < i.val ∧ g j = m := by
-      intro i m hm
-      have hci := congrFun hcomp i
-      simp only [Function.comp_apply] at hci
-      have hm2 : (m.castSucc).val < (Fin.init f i).val := by
-        rw [hci]
-        simp only [Fin.val_castSucc]
-        have e : (g i).val = ((g i).castSucc).val := (Fin.val_castSucc _).symm
-        omega
-      obtain ⟨j, hjlt, hj⟩ := hinit_grow i m.castSucc hm2
-      refine ⟨j, hjlt, ?_⟩
-      have hcj := congrFun hcomp j
-      simp only [Function.comp_apply] at hcj
-      have h2 : (g j).castSucc = m.castSucc := hcj ▸ hj
-      exact Fin.castSucc_injective _ h2
-    exact ⟨g, by
-      rw [partitionWords, Finset.mem_filter]; simp only [Finset.mem_univ, true_and]
-      exact ⟨hgsurj, hggrow⟩, hcomp⟩
+    rcases Fin.eq_castSucc_or_eq_last p with ⟨i, rfl⟩ | rfl
+    · exact (hlast ⟨i, hp⟩).elim
+    let g (i : Fin n) := (Fin.init f i).castPred (fun h => hlast ⟨i, h⟩)
+    refine ⟨hp, g, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩,
+      funext fun i => (Fin.castSucc_castPred _ _).symm⟩
+    · intro m
+      obtain ⟨i, hi⟩ := smaller m
+      exact ⟨i, (Fin.castPred_eq_iff_eq_castSucc ..).mpr hi⟩
+    · intro i m hm
+      obtain ⟨j, hj, hjm⟩ := earlier i.castSucc m.castSucc hm
+      exact ⟨j, hj, (Fin.castPred_eq_iff_eq_castSucc ..).mpr hjm⟩
 
 /-- **Last-letter decomposition of a sum over partition words.** For natural numbers $n,k$,
 let $P_{n,k}$ be the surjective restricted-growth words of length $n$ on $k$ letters. For any
@@ -218,93 +122,41 @@ theorem sum_partitionWords_snoc (n k : ℕ) (F : (Fin (n + 1) → Fin (k + 1)) �
     ∑ f ∈ partitionWords (n+1) (k+1), F f
       = (∑ g ∈ partitionWords n k, F (Fin.snoc (Fin.castSucc ∘ g) (Fin.last k)))
         + ∑ g ∈ partitionWords n (k+1), ∑ a : Fin (k+1), F (Fin.snoc g a) := by
-  set φ : (Fin n → Fin k) → (Fin (n+1) → Fin (k+1)) :=
-    fun g => Fin.snoc (α := fun _ => Fin (k+1)) (Fin.castSucc ∘ g) (Fin.last k) with hφ
-  set ψ : (Fin n → Fin (k+1)) × Fin (k+1) → (Fin (n+1) → Fin (k+1)) :=
-    fun p => Fin.snoc (α := fun _ => Fin (k+1)) p.1 p.2 with hψ
-  set S1 := (partitionWords n k).image φ with hS1
-  set S2 := ((partitionWords n (k+1)) ×ˢ Finset.univ).image ψ with hS2
-  have hφinj : ∀ g1 ∈ partitionWords n k, ∀ g2 ∈ partitionWords n k, φ g1 = φ g2 → g1 = g2 := by
-    intro g1 _ g2 _ h
-    have hcon := congrArg Fin.init h
-    simp only [hφ, Fin.init_snoc] at hcon
-    have h2 : (Fin.castSucc ∘ g1) = (Fin.castSucc ∘ g2) := hcon
-    funext i
-    have hi := congrFun h2 i
-    simp only [Function.comp_apply] at hi
-    exact Fin.castSucc_injective _ hi
-  have hψinj : ∀ p1 ∈ (partitionWords n (k+1)) ×ˢ Finset.univ,
-      ∀ p2 ∈ (partitionWords n (k+1)) ×ˢ Finset.univ, ψ p1 = ψ p2 → p1 = p2 := by
-    intro ⟨g1, a1⟩ _ ⟨g2, a2⟩ _ h
-    have hcon := congrArg Fin.init h
-    simp only [hψ, Fin.init_snoc] at hcon
-    have hg : g1 = g2 := hcon
-    have hcon2 := congrFun h (Fin.last n)
-    simp only [hψ, Fin.snoc_last] at hcon2
-    have ha : a1 = a2 := hcon2
-    exact Prod.ext hg ha
-  have hdisj : Disjoint S1 S2 := by
-    rw [Finset.disjoint_left]
-    intro f hf1 hf2
-    obtain ⟨g, hg, rfl⟩ := Finset.mem_image.mp hf1
-    obtain ⟨⟨g', a⟩, hg'prod, h2⟩ := Finset.mem_image.mp hf2
-    obtain ⟨hg', _⟩ := Finset.mem_product.mp hg'prod
-    rw [partitionWords, Finset.mem_filter] at hg'
-    simp only [Finset.mem_univ, true_and] at hg'
-    obtain ⟨hgsurj, _⟩ := hg'
-    have hcon := congrArg Fin.init h2
-    simp only [hφ, hψ, Fin.init_snoc] at hcon
-    have h3 : g' = (Fin.castSucc ∘ g) := hcon
-    obtain ⟨i, hi⟩ := hgsurj (Fin.last k)
-    have hbad : (g i).castSucc = Fin.last k := by
-      have hci := congrFun h3 i
-      simp only [Function.comp_apply] at hci
-      rw [hci] at hi
-      exact hi
-    exact Fin.castSucc_ne_last _ hbad
-  have hunion : S1 ∪ S2 = partitionWords (n+1) (k+1) := by
-    apply Finset.ext
-    intro f
+  let newBlock : (Fin n → Fin k) → (Fin (n+1) → Fin (k+1)) :=
+    fun g => Fin.snoc (Fin.castSucc ∘ g) (Fin.last k)
+  let extend : (Fin n → Fin (k+1)) × Fin (k+1) → (Fin (n+1) → Fin (k+1)) :=
+    fun p => Fin.snoc p.1 p.2
+  have hnew : Function.Injective newBlock := by
+    intro g g' h
+    exact (Fin.castSucc_injective k).comp_left (Fin.snoc_inj.mp h).1
+  have hext : Function.Injective extend := by
+    intro p q h
+    exact Prod.ext (Fin.snoc_inj.mp h).1 (Fin.snoc_inj.mp h).2
+  let S := (partitionWords n k).image newBlock
+  let T := ((partitionWords n (k+1)) ×ˢ Finset.univ).image extend
+  have hdisj : Disjoint S T := by
+    refine Finset.disjoint_left.mpr fun f hf hf' => ?_
+    obtain ⟨g, _, rfl⟩ := Finset.mem_image.mp hf
+    obtain ⟨⟨g', a⟩, hg', heq⟩ := Finset.mem_image.mp hf'
+    have hprefix : g' = Fin.castSucc ∘ g := (Fin.snoc_inj.mp heq).1
+    obtain ⟨hsurj, _⟩ := (Finset.mem_filter.mp (Finset.mem_product.mp hg').1).2
+    obtain ⟨i, hi⟩ := hsurj (Fin.last k)
+    rw [hprefix] at hi
+    exact Fin.castSucc_ne_last (g i) hi
+  have hsplit : partitionWords (n+1) (k+1) = S ∪ T := by
+    ext f
+    simp only [S, T, Finset.mem_union, Finset.mem_image, Finset.mem_product, Finset.mem_univ,
+      and_true]
     constructor
-    · intro hmem
-      rw [hS1, hS2, Finset.mem_union, Finset.mem_image, Finset.mem_image] at hmem
-      obtain ⟨g, hg, rfl⟩ | ⟨⟨g', a⟩, hmem', rfl⟩ := hmem
+    · intro hf
+      rcases tp_N4 n k f hf with h | ⟨hlast, g, hg, hinit⟩
+      · exact Or.inr ⟨(Fin.init f, f (Fin.last n)), h, Fin.snoc_init_self f⟩
+      · exact Or.inl ⟨g, hg, by simpa only [hinit, hlast] using Fin.snoc_init_self f⟩
+    · rintro (⟨g, hg, rfl⟩ | ⟨⟨g, a⟩, hg, rfl⟩)
       · exact tp_N3 n k g hg
-      · obtain ⟨hg', _⟩ := Finset.mem_product.mp hmem'
-        exact tp_N2 n k g' hg' a
-    · intro hfm
-      rcases tp_N4 n k f hfm with hleft | ⟨hlast_eq, g, hg, hcomp⟩
-      · apply Finset.mem_union.mpr
-        right
-        rw [hS2, Finset.mem_image]
-        refine ⟨(Fin.init f, f (Fin.last n)),
-          Finset.mem_product.mpr ⟨hleft, Finset.mem_univ _⟩, ?_⟩
-        show ψ (Fin.init f, f (Fin.last n)) = f
-        have hself := Fin.snoc_init_self f
-        simp only [hψ] at ⊢
-        exact hself
-      · apply Finset.mem_union.mpr
-        left
-        rw [hS1, Finset.mem_image]
-        refine ⟨g, hg, ?_⟩
-        show φ g = f
-        have hself := Fin.snoc_init_self f
-        simp only [hφ] at ⊢
-        rw [← hcomp, ← hlast_eq]
-        exact hself
-  have e1 : ∑ f ∈ S1, F f = ∑ g ∈ partitionWords n k, F (φ g) := by
-    rw [hS1]
-    exact Finset.sum_image (fun g1 hg1 g2 hg2 h => hφinj g1 hg1 g2 hg2 h)
-  have e2 : ∑ f ∈ S2, F f
-      = ∑ g ∈ partitionWords n (k+1), ∑ a ∈ (Finset.univ : Finset (Fin (k+1))), F (ψ (g, a)) := by
-    rw [hS2]
-    rw [Finset.sum_image (fun p1 hp1 p2 hp2 h => hψinj p1 hp1 p2 hp2 h)]
-    exact Finset.sum_product _ _ _
-  calc ∑ f ∈ partitionWords (n+1) (k+1), F f = ∑ f ∈ S1 ∪ S2, F f := by rw [← hunion]
-    _ = (∑ f ∈ S1, F f) + ∑ f ∈ S2, F f := Finset.sum_union hdisj
-    _ = (∑ g ∈ partitionWords n k, F (Fin.snoc (Fin.castSucc ∘ g) (Fin.last k)))
-        + ∑ g ∈ partitionWords n (k+1), ∑ a : Fin (k+1), F (Fin.snoc g a) := by
-      rw [e1, e2]
+      · exact tp_N2 n k g hg a
+  rw [hsplit, Finset.sum_union hdisj, Finset.sum_image hnew.injOn,
+    Finset.sum_image hext.injOn, Finset.sum_product]
 
 end MetaMathlibExt.symmetricPeaks_derivative_generatingFunction
 
@@ -444,60 +296,15 @@ restricted-growth words of length $n$ on $k$ letters is the Stirling number of t
 $S(n,k)$. -/
 theorem card_partitionWords (n k : ℕ) : (partitionWords n k).card = Nat.stirlingSecond n k := by
   induction n generalizing k with
-  | zero =>
-    cases k with
-    | zero =>
-      have hkeep : ∀ f : Fin 0 → Fin 0, f ∈ partitionWords 0 0 := by
-        intro f
-        rw [partitionWords, Finset.mem_filter]
-        simp only [Finset.mem_univ, true_and]
-        refine ⟨?_, ?_⟩
-        · intro b
-          exact Fin.elim0 b
-        · intro i
-          exact Fin.elim0 i
-      have huniv : partitionWords 0 0 = Finset.univ := Finset.eq_univ_of_forall hkeep
-      rw [huniv, Finset.card_univ, Nat.stirlingSecond_zero]
-      simp
-    | succ k =>
-      have hempty : partitionWords 0 (k+1) = ∅ := by
-        rw [Finset.eq_empty_iff_forall_notMem]
-        intro f hf
-        rw [partitionWords, Finset.mem_filter] at hf
-        obtain ⟨hsurj, _⟩ := hf.2
-        obtain ⟨a, _⟩ := hsurj ⟨0, Nat.zero_lt_succ k⟩
-        exact Fin.elim0 a
-      rw [hempty, Finset.card_empty, Nat.stirlingSecond_zero_succ]
+  | zero => cases k <;> simp [partitionWords, Function.Surjective]
   | succ n ih =>
     cases k with
-    | zero =>
-      have hempty : partitionWords (n+1) 0 = ∅ := by
-        rw [Finset.eq_empty_iff_forall_notMem]
-        intro f _
-        exact Fin.elim0 (f ⟨0, Nat.zero_lt_succ n⟩)
-      rw [hempty, Finset.card_empty, Nat.stirlingSecond_succ_zero]
+    | zero => simp [partitionWords]
     | succ k =>
-      have hcard : (partitionWords (n+1) (k+1)).card = ∑ _f ∈ partitionWords (n+1) (k+1), (1:ℕ) :=
-        Finset.card_eq_sum_ones _
-      rw [hcard, sum_partitionWords_snoc n k (fun _ => 1)]
-      change (∑ _g ∈ partitionWords n k, (1 : ℕ)) +
-          (∑ _g ∈ partitionWords n (k+1), ∑ _a : Fin (k+1), (1 : ℕ))
-        = Nat.stirlingSecond (n+1) (k+1)
-      have h1 : (∑ _g ∈ partitionWords n k, (1:ℕ)) = Nat.stirlingSecond n k := by
-        rw [← Finset.card_eq_sum_ones]
-        exact ih k
-      have h2 : ∀ _g : Fin n → Fin (k+1), (∑ _a : Fin (k+1), (1:ℕ)) = k + 1 := by
-        intro _
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one]
-      have houter : (∑ _g ∈ partitionWords n (k+1), ∑ _a : Fin (k+1), (1:ℕ))
-          = (partitionWords n (k+1)).card * (k + 1) := by
-        calc (∑ _g ∈ partitionWords n (k+1), ∑ _a : Fin (k+1), (1:ℕ))
-            = ∑ _g ∈ partitionWords n (k+1), (k + 1) :=
-              Finset.sum_congr rfl (fun g _ => h2 g)
-          _ = (partitionWords n (k+1)).card * (k + 1) := by
-              rw [Finset.sum_const, smul_eq_mul]
-      rw [h1, houter, ih (k+1), Nat.stirlingSecond_succ_succ]
-      ring
+      rw [Finset.card_eq_sum_ones, sum_partitionWords_snoc n k (fun _ => 1)]
+      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one,
+        ih, Nat.stirlingSecond_succ_succ]
+      rw [mul_comm, add_comm]
 
 end MetaMathlibExt.symmetricPeaks_derivative_generatingFunction
 
@@ -524,362 +331,56 @@ private def tpA (n k : ℕ) : ℕ :=
     (if (g (Fin.castSucc (Fin.last n))).val < (g (Fin.last (n+1))).val
       then (g (Fin.last (n+1))).val else 0)
 
-private def tpPk (m K : ℕ) (f : Fin m → Fin K) (v : ℕ) : ℕ :=
-  if h : v < m then
-    if _ : 0 < v then
-      if hv1 : v + 1 < m then
-        if (f ⟨v - 1, lt_of_le_of_lt (Nat.sub_le v 1) h⟩).val < (f ⟨v, h⟩).val ∧
-           (f ⟨v + 1, hv1⟩).val < (f ⟨v, h⟩).val then 1 else 0
-      else 0
-    else 0
-  else 0
-private lemma tp_bridge (m K : ℕ) (f : Fin m → Fin K) :
-    tpPeaks m K f = ∑ v ∈ Finset.range m, tpPk m K f v := by
-  have hcard : tpPeaks m K f
-      = ∑ i : Fin m, (if i.val ≠ 0 ∧
-          (if h : i.val + 1 < m then
-            (f ⟨i.val - 1, lt_of_le_of_lt (Nat.sub_le i.val 1) i.isLt⟩).val <
-                (f i).val ∧
-              (f ⟨i.val + 1, h⟩).val < (f i).val
-          else False) then (1:ℕ) else 0) := by
-    change ((Finset.univ.filter _).card) = _
-    rw [Finset.card_filter]
-  rw [hcard, ← Fin.sum_univ_eq_sum_range (tpPk m K f) m]
-  apply Finset.sum_congr rfl
-  intro i _
-  show (if i.val ≠ 0 ∧
-      (if h : i.val + 1 < m then
-        (f ⟨i.val - 1, lt_of_le_of_lt (Nat.sub_le i.val 1) i.isLt⟩).val <
-            (f i).val ∧
-          (f ⟨i.val + 1, h⟩).val < (f i).val
-      else False) then (1:ℕ) else 0) = tpPk m K f i.val
-  unfold tpPk
-  split_ifs with h1 h2 h3 h4 h5
-  all_goals simp_all
+-- Index the interior positions by their left neighbours.
+private lemma tp_bridge (n K : ℕ) (f : Fin (n + 2) → Fin K) :
+    tpPeaks (n + 2) K f = ∑ i : Fin n,
+      if (f i.castSucc.castSucc).val < (f i.succ.castSucc).val ∧
+          (f i.succ.succ).val < (f i.succ.castSucc).val then 1 else 0 := by
+  rw [tpPeaks, Finset.card_filter, Fin.sum_univ_castSucc, Fin.sum_univ_succ]
+  simp
+  rfl
 
 private lemma tp_N7 (n K : ℕ) (g : Fin (n + 2) → Fin K) (a : Fin K) :
     tpPeaks (n+3) K (Fin.snoc (α := fun _ => Fin K) g a)
       = tpPeaks (n+2) K g
         + (if (g (Fin.castSucc (Fin.last n))).val < (g (Fin.last (n+1))).val ∧
             a.val < (g (Fin.last (n+1))).val then 1 else 0) := by
-  have hsnoc : ∀ (v : ℕ) (h : v < n + 3) (hv : v < n + 2),
-      (Fin.snoc (α := fun _ => Fin K) g a) ⟨v, h⟩ = g ⟨v, hv⟩ := by
-    intro v h hv
-    simp [Fin.snoc, hv]
-  have hsnoc_val : ∀ (v : ℕ) (h : v < n + 3) (hv : v < n + 2),
-      ((Fin.snoc (α := fun _ => Fin K) g a) ⟨v, h⟩).val = (g ⟨v, hv⟩).val := by
-    intro v h hv
-    rw [hsnoc v h hv]
-  have htop : ∀ (hw : n + 2 < n + 3),
-      ((Fin.snoc (α := fun _ => Fin K) g a) ⟨n+2, hw⟩).val = a.val := by
-    intro hw
-    have e : (⟨n + 2, hw⟩ : Fin (n+3)) = Fin.last (n+2) := by
-      apply Fin.ext
-      change n + 2 = (Fin.last (n+2)).val
-      rw [Fin.val_last]
-    rw [e, Fin.snoc_last]
-  rw [tp_bridge, tp_bridge]
-  have eL : (∑ v ∈ Finset.range (n+3), tpPk (n+3) K (Fin.snoc (α := fun _ => Fin K) g a) v)
-      = (∑ v ∈ Finset.range (n+2), tpPk (n+3) K (Fin.snoc (α := fun _ => Fin K) g a) v)
-        + tpPk (n+3) K (Fin.snoc (α := fun _ => Fin K) g a) (n+2) := by
-    change (∑ v ∈ Finset.range ((n+2)+1), tpPk (n+3) K (Fin.snoc (α := fun _ => Fin K) g a) v) = _
-    rw [Finset.sum_range_succ]
-  have eL2 : (∑ v ∈ Finset.range (n+2), tpPk (n+3) K (Fin.snoc (α := fun _ => Fin K) g a) v)
-      = (∑ v ∈ Finset.range (n+1), tpPk (n+3) K (Fin.snoc (α := fun _ => Fin K) g a) v)
-        + tpPk (n+3) K (Fin.snoc (α := fun _ => Fin K) g a) (n+1) := by
-    change (∑ v ∈ Finset.range ((n+1)+1), tpPk (n+3) K (Fin.snoc (α := fun _ => Fin K) g a) v) = _
-    rw [Finset.sum_range_succ]
-  have eR : (∑ v ∈ Finset.range (n+2), tpPk (n+2) K g v)
-      = (∑ v ∈ Finset.range (n+1), tpPk (n+2) K g v) + tpPk (n+2) K g (n+1) := by
-    change (∑ v ∈ Finset.range ((n+1)+1), tpPk (n+2) K g v) = _
-    rw [Finset.sum_range_succ]
-  rw [eL, eL2, eR]
-  have hPtop : tpPk (n+3) K (Fin.snoc (α := fun _ => Fin K) g a) (n+2) = 0 := by
-    unfold tpPk
-    split_ifs with c1 c2 c3 c4
-    all_goals omega
-  have hQtop : tpPk (n+2) K g (n+1) = 0 := by
-    unfold tpPk
-    split_ifs with c1 c2 c3 c4
-    all_goals omega
-  have u1 : ∀ (p : n < n + 2),
-      (⟨n, p⟩ : Fin (n+2)) = Fin.castSucc (Fin.last n) := by
-    intro p
-    apply Fin.ext
-    change n = (Fin.castSucc (Fin.last n)).val
-    rw [Fin.val_castSucc, Fin.val_last]
-  have u2 : ∀ (p : n + 1 < n + 2),
-      (⟨n+1, p⟩ : Fin (n+2)) = Fin.last (n+1) := by
-    intro p
-    apply Fin.ext
-    change n + 1 = (Fin.last (n+1)).val
-    rw [Fin.val_last]
-  have hPmid : tpPk (n+3) K (Fin.snoc (α := fun _ => Fin K) g a) (n+1)
-      = (if (g (Fin.castSucc (Fin.last n))).val < (g (Fin.last (n+1))).val ∧
-          a.val < (g (Fin.last (n+1))).val then 1 else 0) := by
-    have c1 : n + 1 < n + 3 := by omega
-    have c2 : 0 < n + 1 := by omega
-    have c3 : n + 1 + 1 < n + 3 := by omega
-    have e1 : n + 1 - 1 = n := by omega
-    have e2 : n + 1 + 1 = n + 2 := by omega
-    have hn2 : n < n + 2 := by omega
-    have hn12 : n + 1 < n + 2 := by omega
-    unfold tpPk
-    rw [dite_eq_left c1, dite_eq_left c2, dite_eq_left c3]
-    simp only [e1, e2, htop]
-    rw [hsnoc_val n _ hn2, hsnoc_val (n+1) _ hn12, u1 hn2, u2 hn12]
-  have hmid : (∑ v ∈ Finset.range (n+1),
-        tpPk (n+3) K (Fin.snoc (α := fun _ => Fin K) g a) v)
-      = ∑ v ∈ Finset.range (n+1), tpPk (n+2) K g v := by
-    apply Finset.sum_congr rfl
-    intro v hv
-    have hvmem : v < n + 1 := Finset.mem_range.mp hv
-    have hv3 : v < n + 3 := by omega
-    have hv2 : v < n + 2 := by omega
-    have hv13 : v + 1 < n + 3 := by omega
-    have hv12 : v + 1 < n + 2 := by omega
-    have e1' : v - 1 < n + 2 := by omega
-    have e2' : v + 1 < n + 2 := by omega
-    unfold tpPk
-    rw [dite_eq_left hv3, dite_eq_left hv2, dite_eq_left hv13, dite_eq_left hv12]
-    rw [hsnoc_val (v-1) _ e1', hsnoc_val v _ hv2, hsnoc_val (v+1) _ e2']
-  rw [hmid, hPtop, hQtop, hPmid]
-  ring
-
-private lemma tp_peak_castSucc (n k : ℕ) (g : Fin n → Fin k) :
-    tpPeaks n (k+1) (Fin.castSucc ∘ g) = tpPeaks n k g := by
-  unfold tpPeaks
-  rw [Finset.card_filter, Finset.card_filter]
-  apply Finset.sum_congr rfl
-  intro i _
-  simp only [Function.comp_apply, Fin.val_castSucc]
+  rw [tp_bridge, tp_bridge, Fin.sum_univ_castSucc]
+  simp only [Fin.succ_castSucc, Fin.snoc_castSucc, Fin.succ_last, Fin.snoc_last]
 
 private lemma tp_N8 (n k : ℕ) :
     tpT (n+3) (k+1) = tpT (n+2) k + (k+1) * tpT (n+2) (k+1) + tpA n k := by
-  have h5 := sum_partitionWords_snoc (n+2) k (fun f => tpPeaks ((n+2)+1) (k+1) f)
-  change tpT ((n+2)+1) (k+1) = tpT (n+2) k + (k+1) * tpT (n+2) (k+1) + tpA n k
-  have hT : tpT ((n+2)+1) (k+1)
-      = ∑ f ∈ partitionWords ((n+2)+1) (k+1), tpPeaks ((n+2)+1) (k+1) f := rfl
-  rw [hT, h5]
-  have hnew : (∑ g ∈ partitionWords (n+2) k,
-        tpPeaks ((n+2)+1) (k+1) (Fin.snoc (Fin.castSucc ∘ g) (Fin.last k)))
-      = tpT (n+2) k := by
-    change (∑ g ∈ partitionWords (n+2) k,
-        tpPeaks ((n+2)+1) (k+1) (Fin.snoc (Fin.castSucc ∘ g) (Fin.last k)))
-      = ∑ g ∈ partitionWords (n+2) k, tpPeaks (n+2) k g
-    apply Finset.sum_congr rfl
-    intro g hg
-    have h7 := tp_N7 n (k+1) (Fin.castSucc ∘ g) (Fin.last k)
-    have hcs := tp_peak_castSucc (n+2) k g
-    have hnew0 : (if ((Fin.castSucc ∘ g) (Fin.castSucc (Fin.last n))).val
-            < ((Fin.castSucc ∘ g) (Fin.last (n+1))).val ∧
-          (Fin.last k).val < ((Fin.castSucc ∘ g) (Fin.last (n+1))).val
-        then (1:ℕ) else 0) = 0 := by
-      have hfalse : ¬ (((Fin.castSucc ∘ g) (Fin.castSucc (Fin.last n))).val
-            < ((Fin.castSucc ∘ g) (Fin.last (n+1))).val ∧
-          (Fin.last k).val < ((Fin.castSucc ∘ g) (Fin.last (n+1))).val) := by
-        rintro ⟨_, h2⟩
-        rw [Fin.val_last] at h2
-        simp only [Function.comp_apply, Fin.val_castSucc] at h2
-        have hlt := (g (Fin.last (n+1))).isLt
-        omega
-      rw [ite_eq_right hfalse]
-    change tpPeaks (n+3) (k+1)
-        (Fin.snoc (α := fun _ => Fin (k+1)) (Fin.castSucc ∘ g) (Fin.last k))
-      = tpPeaks (n+2) k g
-    rw [h7, hcs, hnew0, add_zero]
-  have hold : (∑ g ∈ partitionWords (n+2) (k+1), ∑ a : Fin (k+1),
-        tpPeaks ((n+2)+1) (k+1) (Fin.snoc g a))
-      = (k+1) * tpT (n+2) (k+1) + tpA n k := by
-    have hper : ∀ g ∈ partitionWords (n+2) (k+1),
-        (∑ a : Fin (k+1), tpPeaks ((n+2)+1) (k+1) (Fin.snoc g a))
-        = (k+1) * tpPeaks (n+2) (k+1) g
-          + (if (g (Fin.castSucc (Fin.last n))).val < (g (Fin.last (n+1))).val
-              then (g (Fin.last (n+1))).val else 0) := by
-      intro g hg
-      have h7a : ∀ a : Fin (k+1),
-          tpPeaks ((n+2)+1) (k+1) (Fin.snoc g a)
-          = tpPeaks (n+2) (k+1) g
-            + (if (g (Fin.castSucc (Fin.last n))).val < (g (Fin.last (n+1))).val ∧
-                a.val < (g (Fin.last (n+1))).val then (1:ℕ) else 0) := by
-        intro a
-        change tpPeaks (n+3) (k+1) (Fin.snoc (α := fun _ => Fin (k+1)) g a) = _
-        exact tp_N7 n (k+1) g a
-      calc (∑ a : Fin (k+1), tpPeaks ((n+2)+1) (k+1) (Fin.snoc g a))
-          = ∑ a : Fin (k+1), (tpPeaks (n+2) (k+1) g
-            + (if (g (Fin.castSucc (Fin.last n))).val < (g (Fin.last (n+1))).val ∧
-                a.val < (g (Fin.last (n+1))).val then (1:ℕ) else 0)) :=
-            Finset.sum_congr rfl (fun a _ => h7a a)
-        _ = (k+1) * tpPeaks (n+2) (k+1) g
-            + (if (g (Fin.castSucc (Fin.last n))).val < (g (Fin.last (n+1))).val
-              then (g (Fin.last (n+1))).val else 0) := by
-            rw [Finset.sum_add_distrib]
-            congr 1
-            · rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-                smul_eq_mul]
-            · by_cases hc : (g (Fin.castSucc (Fin.last n))).val
-                < (g (Fin.last (n+1))).val
-              · have hL : (∑ a : Fin (k+1),
-                    (if (g (Fin.castSucc (Fin.last n))).val
-                      < (g (Fin.last (n+1))).val ∧ a.val < (g (Fin.last (n+1))).val
-                      then (1:ℕ) else 0))
-                  = (g (Fin.last (n+1))).val := by
-                  simp only [hc, true_and]
-                  exact tp_N1 (k+1) _ (le_of_lt (g (Fin.last (n+1))).isLt)
-                rw [hL, ite_eq_left hc]
-              · have hL : (∑ a : Fin (k+1),
-                    (if (g (Fin.castSucc (Fin.last n))).val
-                      < (g (Fin.last (n+1))).val ∧ a.val < (g (Fin.last (n+1))).val
-                      then (1:ℕ) else 0)) = 0 := by
-                  simp only [hc, false_and]
-                  simp
-                rw [hL, ite_eq_right hc]
-    calc (∑ g ∈ partitionWords (n+2) (k+1), ∑ a : Fin (k+1),
-          tpPeaks ((n+2)+1) (k+1) (Fin.snoc g a))
-        = ∑ g ∈ partitionWords (n+2) (k+1), ((k+1) * tpPeaks (n+2) (k+1) g
-          + (if (g (Fin.castSucc (Fin.last n))).val < (g (Fin.last (n+1))).val
-              then (g (Fin.last (n+1))).val else 0)) :=
-          Finset.sum_congr rfl (fun g hg => hper g hg)
-      _ = (k+1) * tpT (n+2) (k+1) + tpA n k := by
-          have hT2 : tpT (n+2) (k+1)
-              = ∑ g ∈ partitionWords (n+2) (k+1), tpPeaks (n+2) (k+1) g := rfl
-          have hA2 : tpA n k = ∑ g ∈ partitionWords (n+2) (k+1),
-              (if (g (Fin.castSucc (Fin.last n))).val < (g (Fin.last (n+1))).val
-                then (g (Fin.last (n+1))).val else 0) := rfl
-          rw [Finset.sum_add_distrib, hT2, hA2, ← Finset.mul_sum]
-  rw [hnew, hold]
-  ring
+  rw [add_assoc (tpT (n + 2) k)]
+  unfold tpT tpA
+  rw [sum_partitionWords_snoc (n + 2) k]
+  congr 1
+  · -- A new largest letter cannot complete a peak.
+    refine Finset.sum_congr rfl fun g _ => ?_
+    rw [tp_N7, ite_eq_right, add_zero]
+    · rfl
+    · exact fun h => (g (Fin.last (n + 1))).isLt.asymm h.2
+  · -- After a rise, each letter below the final letter of the prefix completes a peak.
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun g _ => ?_
+    simp only [tp_N7 n, Finset.sum_add_distrib, ite_and, Finset.sum_ite_irrel,
+      tp_N1 _ _ (g (Fin.last (n + 1))).isLt.le, Finset.sum_const_zero]
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
 
 private lemma tp_N10 (n k : ℕ) :
     tpA n k = k * Nat.stirlingSecond (n+1) k
       + tpSq (k+1) * Nat.stirlingSecond n (k+1) := by
-  have hA : tpA n k = ∑ g ∈ partitionWords ((n+1)+1) (k+1),
-      (if (g (Fin.castSucc (Fin.last n))).val < (g (Fin.last (n+1))).val
-        then (g (Fin.last (n+1))).val else 0) := rfl
-  have h5 : (∑ g ∈ partitionWords ((n+1)+1) (k+1),
-        (if (g (Fin.castSucc (Fin.last n))).val < (g (Fin.last (n+1))).val
-          then (g (Fin.last (n+1))).val else 0))
-      = (∑ h ∈ partitionWords (n+1) k,
-          (if ((Fin.snoc (α := fun _ => Fin (k+1)) (Fin.castSucc ∘ h) (Fin.last k))
-            (Fin.castSucc (Fin.last n))).val
-            < ((Fin.snoc (α := fun _ => Fin (k+1)) (Fin.castSucc ∘ h) (Fin.last k))
-              (Fin.last (n+1))).val
-          then ((Fin.snoc (α := fun _ => Fin (k+1)) (Fin.castSucc ∘ h) (Fin.last k))
-            (Fin.last (n+1))).val else 0))
-        + (∑ h ∈ partitionWords (n+1) (k+1), ∑ b : Fin (k+1),
-          (if ((Fin.snoc (α := fun _ => Fin (k+1)) h b) (Fin.castSucc (Fin.last n))).val
-            < ((Fin.snoc (α := fun _ => Fin (k+1)) h b) (Fin.last (n+1))).val
-          then ((Fin.snoc (α := fun _ => Fin (k+1)) h b) (Fin.last (n+1))).val else 0)) :=
-    sum_partitionWords_snoc (n+1) k _
-  rw [hA, h5]
-  have hnew : (∑ h ∈ partitionWords (n+1) k,
-        (if ((Fin.snoc (α := fun _ => Fin (k+1)) (Fin.castSucc ∘ h) (Fin.last k))
-          (Fin.castSucc (Fin.last n))).val
-          < ((Fin.snoc (α := fun _ => Fin (k+1)) (Fin.castSucc ∘ h) (Fin.last k))
-            (Fin.last (n+1))).val
-        then ((Fin.snoc (α := fun _ => Fin (k+1)) (Fin.castSucc ∘ h) (Fin.last k))
-          (Fin.last (n+1))).val else 0))
-      = k * Nat.stirlingSecond (n+1) k := by
-    have hterm : ∀ h ∈ partitionWords (n+1) k,
-        (if ((Fin.snoc (α := fun _ => Fin (k+1)) (Fin.castSucc ∘ h) (Fin.last k))
-          (Fin.castSucc (Fin.last n))).val
-          < ((Fin.snoc (α := fun _ => Fin (k+1)) (Fin.castSucc ∘ h) (Fin.last k))
-            (Fin.last (n+1))).val
-        then ((Fin.snoc (α := fun _ => Fin (k+1)) (Fin.castSucc ∘ h) (Fin.last k))
-          (Fin.last (n+1))).val else 0) = k := by
-      intro h hg
-      rw [Fin.snoc_castSucc, Fin.snoc_last]
-      simp only [Function.comp_apply, Fin.val_castSucc, Fin.val_last]
-      rw [ite_eq_left (h (Fin.last n)).isLt]
-    calc (∑ h ∈ partitionWords (n+1) k, (if ((Fin.snoc (α := fun _ => Fin (k+1)) (Fin.castSucc ∘ h)
-        (Fin.last k))
-            (Fin.castSucc (Fin.last n))).val
-            < ((Fin.snoc (α := fun _ => Fin (k+1)) (Fin.castSucc ∘ h) (Fin.last k))
-              (Fin.last (n+1))).val
-          then ((Fin.snoc (α := fun _ => Fin (k+1)) (Fin.castSucc ∘ h) (Fin.last k))
-            (Fin.last (n+1))).val else 0))
-        = ∑ _h ∈ partitionWords (n+1) k, k :=
-          Finset.sum_congr rfl (fun h hg => hterm h hg)
-      _ = k * Nat.stirlingSecond (n+1) k := by
-          rw [Finset.sum_const, card_partitionWords, smul_eq_mul, mul_comm]
-  have hold : (∑ h ∈ partitionWords (n+1) (k+1), ∑ b : Fin (k+1),
-        (if ((Fin.snoc (α := fun _ => Fin (k+1)) h b)
-          (Fin.castSucc (Fin.last n))).val
-          < ((Fin.snoc (α := fun _ => Fin (k+1)) h b) (Fin.last (n+1))).val
-        then ((Fin.snoc (α := fun _ => Fin (k+1)) h b)
-          (Fin.last (n+1))).val else 0))
-      = tpSq (k+1) * Nat.stirlingSecond n (k+1) := by
-    have hC : (∑ h ∈ partitionWords (n+1) (k+1), ∑ b : Fin (k+1),
-          (if ((Fin.snoc (α := fun _ => Fin (k+1)) h b)
-            (Fin.castSucc (Fin.last n))).val
-            < ((Fin.snoc (α := fun _ => Fin (k+1)) h b) (Fin.last (n+1))).val
-          then ((Fin.snoc (α := fun _ => Fin (k+1)) h b)
-            (Fin.last (n+1))).val else 0))
-        = (∑ h ∈ partitionWords (n+1) (k+1), ∑ b : Fin (k+1),
-          (if (h (Fin.last n)).val < b.val then b.val else 0)) :=
-      Finset.sum_congr rfl (fun h _ => Finset.sum_congr rfl (fun b _ => by
-        rw [Fin.snoc_castSucc, Fin.snoc_last]))
-    have h5b : (∑ h ∈ partitionWords (n+1) (k+1), ∑ b : Fin (k+1),
-          (if (h (Fin.last n)).val < b.val then b.val else 0))
-        = (∑ h'' ∈ partitionWords n k, ∑ b : Fin (k+1),
-            (if (((Fin.snoc (α := fun _ => Fin (k+1))
-              (Fin.castSucc ∘ h'') (Fin.last k)) (Fin.last n))).val < b.val
-            then b.val else 0))
-          + (∑ h'' ∈ partitionWords n (k+1), ∑ c : Fin (k+1), ∑ b : Fin (k+1),
-            (if (((Fin.snoc (α := fun _ => Fin (k+1)) h'' c)
-              (Fin.last n))).val < b.val then b.val else 0)) :=
-      sum_partitionWords_snoc n k _
-    have hnew0 : (∑ h'' ∈ partitionWords n k, ∑ b : Fin (k+1),
-          (if (((Fin.snoc (α := fun _ => Fin (k+1))
-            (Fin.castSucc ∘ h'') (Fin.last k)) (Fin.last n))).val < b.val
-          then b.val else 0)) = 0 := by
-      apply Finset.sum_eq_zero
-      intro h'' _
-      have h0 : ∀ b : Fin (k+1),
-          (if (((Fin.snoc (α := fun _ => Fin (k+1))
-            (Fin.castSucc ∘ h'') (Fin.last k)) (Fin.last n))).val < b.val
-          then b.val else 0) = 0 := by
-        intro b
-        have hkk : (((Fin.snoc (α := fun _ => Fin (k+1))
-          (Fin.castSucc ∘ h'') (Fin.last k)) (Fin.last n))).val = k := by
-          rw [Fin.snoc_last, Fin.val_last]
-        rw [hkk]
-        have hb := b.isLt
-        have hneg : ¬ k < b.val := by omega
-        rw [ite_eq_right hneg]
-      rw [Finset.sum_congr rfl (fun b _ => h0 b)]
-      simp
-    have hold2 : (∑ h'' ∈ partitionWords n (k+1), ∑ c : Fin (k+1), ∑ b : Fin (k+1),
-          (if (((Fin.snoc (α := fun _ => Fin (k+1)) h'' c)
-            (Fin.last n))).val < b.val then b.val else 0))
-        = tpSq (k+1) * Nat.stirlingSecond n (k+1) := by
-      have hper2 : ∀ h'' ∈ partitionWords n (k+1),
-          (∑ c : Fin (k+1), ∑ b : Fin (k+1),
-            (if (((Fin.snoc (α := fun _ => Fin (k+1)) h'' c)
-              (Fin.last n))).val < b.val then b.val else 0))
-          = tpSq (k+1) := by
-        intro h'' _
-        calc (∑ c : Fin (k+1), ∑ b : Fin (k+1),
-              (if (((Fin.snoc (α := fun _ => Fin (k+1)) h'' c)
-                (Fin.last n))).val < b.val then b.val else 0))
-            = ∑ c : Fin (k+1), ∑ b : Fin (k+1),
-              (if c.val < b.val then b.val else 0) := by
-              apply Finset.sum_congr rfl
-              intro c _
-              apply Finset.sum_congr rfl
-              intro b _
-              rw [Fin.snoc_last]
-          _ = tpSq (k+1) := tp_N9 k
-      calc (∑ h'' ∈ partitionWords n (k+1), ∑ c : Fin (k+1), ∑ b : Fin (k+1),
-            (if (((Fin.snoc (α := fun _ => Fin (k+1)) h'' c)
-              (Fin.last n))).val < b.val then b.val else 0))
-          = ∑ _h'' ∈ partitionWords n (k+1), tpSq (k+1) :=
-            Finset.sum_congr rfl (fun h'' hh => hper2 h'' hh)
-        _ = tpSq (k+1) * Nat.stirlingSecond n (k+1) := by
-            rw [Finset.sum_const, card_partitionWords, smul_eq_mul]
-            ring
-    rw [hC, h5b, hnew0, hold2, zero_add]
-  rw [hnew, hold]
+  unfold tpA
+  rw [sum_partitionWords_snoc (n + 1) k]
+  simp only [Fin.snoc_castSucc, Fin.snoc_last, Function.comp_apply, Fin.val_castSucc,
+    Fin.val_last, Fin.is_lt, ↓reduceIte]
+  congr 1
+  · rw [Finset.sum_const, card_partitionWords, smul_eq_mul, mul_comm]
+  · -- Split the prefix again: a new largest penultimate letter precludes a final rise.
+    rw [sum_partitionWords_snoc n k]
+    have hmax (b : Fin (k + 1)) : ¬ k < b.val := Nat.not_lt.mpr (Nat.le_of_lt_succ b.isLt)
+    simp only [Fin.snoc_last, Fin.val_last, hmax, ↓reduceIte, Finset.sum_const_zero,
+      zero_add, tp_N9]
+    rw [Finset.sum_const, card_partitionWords, smul_eq_mul, mul_comm, tpSq]
 
 private lemma tp_Rnorm (n k : ℕ) : tpR n k
     = Nat.choose k 2 * Nat.stirlingSecond (n-1) k
@@ -895,52 +396,19 @@ private lemma tp_N14 (m k : ℕ) :
     tpR (m+3) (k+1) = tpR (m+2) k + (k+1) * tpR (m+2) (k+1)
       + k * Nat.stirlingSecond (m+1) k
       + tpSq (k+1) * Nat.stirlingSecond m (k+1) := by
-  simp only [tp_Rnorm]
-  have e1 : m + 3 - 1 = m + 2 := by omega
-  have e2 : m + 3 - 2 = m + 1 := by omega
-  have e3 : m + 2 - 1 = m + 1 := by omega
-  have e4 : m + 2 - 2 = m := by omega
-  rw [e1, e2, e3, e4]
-  have hS : Nat.stirlingSecond (m+2) (k+1)
-      = (k+1) * Nat.stirlingSecond (m+1) (k+1) + Nat.stirlingSecond (m+1) k :=
-    Nat.stirlingSecond_succ_succ (m+1) k
-  have hC : Nat.choose (k+1) 2 = Nat.choose k 2 + k := by
-    have h := Nat.choose_succ_succ k 1
-    rw [show Nat.succ 1 = 2 from rfl, Nat.choose_one_right,
-      Nat.succ_eq_add_one] at h
-    omega
+  simp only [tp_Rnorm, Nat.reduceSubDiff, Nat.add_sub_cancel]
+  have hC : Nat.choose (k+1) 2 = k + Nat.choose k 2 := by
+    simpa only [Nat.choose_one_right] using Nat.choose_succ_succ k 1
   by_cases hk : k = 0
-  · subst hk
-    have q1 : Finset.Icc 2 1 = (∅ : Finset ℕ) := Finset.Icc_eq_empty (by omega)
-    have q2 : Finset.Icc 2 0 = (∅ : Finset ℕ) := Finset.Icc_eq_empty (by omega)
-    rw [q1, q2, Finset.sum_empty, Finset.sum_empty]
-    have c1 : Nat.choose 1 2 = 0 := by decide
-    have c0 : Nat.choose 0 2 = 0 := by decide
-    have s1 : tpSq 1 = 0 := by decide
-    rw [c1, c0, s1]
-    ring
-  · have h2k : 2 ≤ k + 1 := by omega
-    have hH : ∀ j ∈ Finset.Icc 2 (k+1),
-        tpSq j * tpH (m+1) (k+1) j
-        = (k+1) * (tpSq j * tpH m (k+1) j) + tpSq j * tpH m k j := by
-      intro j _
-      rw [tp_N12b]
-      ring
-    have hLHS2 : (∑ j ∈ Finset.Icc 2 (k+1), tpSq j * tpH (m+1) (k+1) j)
-        = (k+1) * (∑ j ∈ Finset.Icc 2 (k+1), tpSq j * tpH m (k+1) j)
-          + (∑ j ∈ Finset.Icc 2 (k+1), tpSq j * tpH m k j) :=
-      calc (∑ j ∈ Finset.Icc 2 (k+1), tpSq j * tpH (m+1) (k+1) j)
-          = ∑ j ∈ Finset.Icc 2 (k+1),
-            ((k+1) * (tpSq j * tpH m (k+1) j) + tpSq j * tpH m k j) :=
-            Finset.sum_congr rfl hH
-        _ = (k+1) * (∑ j ∈ Finset.Icc 2 (k+1), tpSq j * tpH m (k+1) j)
-            + (∑ j ∈ Finset.Icc 2 (k+1), tpSq j * tpH m k j) := by
-            rw [Finset.sum_add_distrib, ← Finset.mul_sum]
-    have hsplit : (∑ j ∈ Finset.Icc 2 (k+1), tpSq j * tpH m k j)
-          = (∑ j ∈ Finset.Icc 2 k, tpSq j * tpH m k j)
-            + tpSq (k+1) * tpH m k (k+1) := by
-      rw [Finset.sum_Icc_succ_top h2k]
-    rw [hLHS2, hsplit, tp_N12a, hS, hC]
+  · subst k
+    simp [tpSq]
+  · have hterm (j : ℕ) : tpSq j * tpH (m+1) (k+1) j =
+        (k+1) * (tpSq j * tpH m (k+1) j) + tpSq j * tpH m k j := by
+      rw [tp_N12b, mul_add, mul_left_comm]
+    simp_rw [hterm]
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum,
+      Finset.sum_Icc_succ_top (by omega : 2 ≤ k+1) (fun j => tpSq j * tpH m k j),
+      tp_N12a, Nat.stirlingSecond_succ_succ (m+1) k, hC]
     ring
 
 private lemma tp_N15a (m k : ℕ) (hm : m ≤ 2) : tpT m k = 0 := by
@@ -959,12 +427,9 @@ private lemma tp_N15a (m k : ℕ) (hm : m ≤ 2) : tpT m k = 0 := by
   · simp [h] at hd
 
 private lemma tp_N15b (m : ℕ) : tpT (m+1) 0 = 0 := by
-  change (∑ f ∈ partitionWords (m+1) 0, tpPeaks (m+1) 0 f) = 0
   have hempty : partitionWords (m+1) 0 = ∅ := by
-    rw [Finset.eq_empty_iff_forall_notMem]
-    intro f _
-    exact Fin.elim0 (f ⟨0, Nat.zero_lt_succ m⟩)
-  rw [hempty, Finset.sum_empty]
+    rw [← Finset.card_eq_zero, card_partitionWords, Nat.stirlingSecond_succ_zero]
+  simp [tpT, hempty]
 
 private lemma tp_N15c (m k : ℕ) (hm : m ≤ 2) : tpR m k = 0 := by
   have hempty : Finset.Icc 3 (m - k) = (∅ : Finset ℕ) := by

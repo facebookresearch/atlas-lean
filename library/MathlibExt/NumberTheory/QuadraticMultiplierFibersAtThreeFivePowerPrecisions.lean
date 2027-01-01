@@ -73,26 +73,11 @@ private theorem compat {R : Type*} [CommRing R] (b c u v : R) (hb : b * u = 1)
   · rintro ⟨h1, h2⟩; constructor
     · linear_combination b * c * h1 - c * hb + b * hc
     · linear_combination b * c * h2 - (4 * b - 2) * c * hb + (4 * c - 2) * b * hc
-  · rintro ⟨h1, h2⟩; constructor
-    · let e := 2 * (2 * b - 1) + u - (2 * (2 * c - 1) + v)
-      have h : b * c * e = 0 := by unfold e; linear_combination h1 + c * hb - b * hc
-      have he : e = 0 := by linear_combination u * v * h - (e * c * v) * hb - e * hc
-      exact sub_eq_zero.mp he
-    · have h :
-        b * c *
-            ((2 * b - 1) ^ 2 + 2 * (2 * b - 1) * u -
-              ((2 * c - 1) ^ 2 + 2 * (2 * c - 1) * v)) =
-          0 :=
-        by linear_combination h2 + (4 * b - 2) * c * hb - (4 * c - 2) * b * hc
-      linear_combination
-        u * v * h -
-            (((2 * b - 1) ^ 2 + 2 * (2 * b - 1) * u -
-                    ((2 * c - 1) ^ 2 + 2 * (2 * c - 1) * v)) *
-                  c *
-                v) *
-              hb -
-          ((2 * b - 1) ^ 2 + 2 * (2 * b - 1) * u - ((2 * c - 1) ^ 2 + 2 * (2 * c - 1) * v)) *
-            hc
+  · have cancel (e : R) (h : b * c * e = 0) : e = 0 := by
+      linear_combination u * v * h - (e * c * v) * hb - e * hc
+    rintro ⟨h1, h2⟩; constructor <;> refine sub_eq_zero.mp (cancel _ ?_)
+    · linear_combination h1 + c * hb - b * hc
+    · linear_combination h2 + (4 * b - 2) * c * hb - (4 * c - 2) * b * hc
 
 private def asResidue (i : Fin 3) (b : ℕ) : ZMod (modu i) × ZMod (modu i) :=
   let x : ZMod (modu i) := b;
@@ -114,13 +99,9 @@ private theorem mag (i : Fin 3) (b : ℕ) : (sig i b).1 < modu i ∧ (sig i b).2
 private theorem injP (i : Fin 3) {v w : ℕ × ℕ}
     (h : (v.1 : ZMod (modu i)) = (w.1 : ZMod (modu i)))
     (j : (v.2 : ZMod (modu i)) = (w.2 : ZMod (modu i))) (hv : v.1 < modu i ∧ v.2 < modu i)
-    (hw : w.1 < modu i ∧ w.2 < modu i) : v = w := by
-  have eq (a b : ℕ) (he : (a : ZMod (modu i)) = b) (ha : a < modu i) (hb : b < modu i) :
-    a = b := by
-    have k := (ZMod.natCast_eq_natCast_iff _ _ _).mp he
-    change a % modu i = b % modu i at k;
-    simpa only [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] using k
-  exact Prod.ext (eq _ _ h hv.1 hw.1) (eq _ _ j hv.2 hw.2)
+    (hw : w.1 < modu i ∧ w.2 < modu i) : v = w :=
+  Prod.ext (((ZMod.natCast_eq_natCast_iff _ _ _).mp h).eq_of_lt_of_lt hv.1 hw.1)
+    (((ZMod.natCast_eq_natCast_iff _ _ _).mp j).eq_of_lt_of_lt hv.2 hw.2)
 
 private theorem exactP (i : Fin 3) (b c : ℕ) (hb : unitC i b) (hc : unitC i c) :
     let z : ZMod (modu i) := b;
@@ -5765,6 +5746,12 @@ private def rankCheck (i : Fin 3) (j : ℕ) : Prop :=
         valP i (atRank i (loc / 64)) = v ∧
           (j + 1 < loc / 64 + loc % 64 → valP i (atRank i (j + 1)) = v)
 
+/-- If `P (50 * b + t)` holds for every block index `b < m` and every offset `t < 50`, then `P n`
+holds for every `n < 50 * m`. -/
+private theorem of_fifty_blocks {P : ℕ → Prop} (m : ℕ)
+    (h : ∀ (b : Fin m) (t : Fin 50), P (50 * b.val + t.val)) (n : ℕ) (hn : n < 50 * m) : P n :=
+  Nat.div_add_mod n 50 ▸ h ⟨n / 50, by omega⟩ ⟨n % 50, by omega⟩
+
 private def rr0 (j : ℕ) : Prop :=
   rowCheck 0 j
 
@@ -5782,15 +5769,11 @@ private theorem rrall0C2 : ∀ t : Fin 25, rr0 (100 + t.val) := by
 
 private theorem rrall0 (n : ℕ) (hn : n ≤ 124) : rr0 n := by
   by_cases high : 100 ≤ n
-  · let t : Fin 25 := ⟨n - 100, by omega⟩; have e : 100 + t.val = n := by dsimp [t]; omega
-    exact e ▸ rrall0C2 t
-  let b : Fin 2 := ⟨n / 50, by omega⟩; let t : Fin 50 := Fin.ofNat 50 n;
-  have h : ∀ b : Fin 2, rr0 (50 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact rrall0C0 t
-    · exact rrall0C1 t
-  have e : 50 * b.val + t.val = n := by change 50 * (n / 50) + n % 50 = n; omega
-  exact e ▸ h b
+  · exact Nat.add_sub_of_le high ▸ rrall0C2 ⟨n - 100, by omega⟩
+  refine of_fifty_blocks 2 (fun b t ↦ ?_) n (by omega)
+  fin_cases b
+  · exact rrall0C0 t
+  · exact rrall0C1 t
 
 private def ii0 (j : ℕ) : Prop :=
   rankCheck 0 j
@@ -5804,13 +5787,10 @@ private theorem iiall0C1 : ∀ t : Fin 50, ii0 (50 + t.val) := by
   decide +kernel
 
 private theorem iiall0 (n : ℕ) (hn : n ≤ 99) : ii0 n := by
-  let b : Fin 2 := ⟨n / 50, by omega⟩; let t : Fin 50 := Fin.ofNat 50 n;
-  have h : ∀ b : Fin 2, ii0 (50 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact iiall0C0 t
-    · exact iiall0C1 t
-  have e : 50 * b.val + t.val = n := by change 50 * (n / 50) + n % 50 = n; omega
-  exact e ▸ h b
+  refine of_fifty_blocks 2 (fun b t ↦ ?_) n (by omega)
+  fin_cases b
+  · exact iiall0C0 t
+  · exact iiall0C1 t
 
 private def rr1 (j : ℕ) : Prop :=
   rowCheck 1 j
@@ -5869,25 +5849,21 @@ private theorem rrall1C12 : ∀ t : Fin 25, rr1 (600 + t.val) := by
 
 private theorem rrall1 (n : ℕ) (hn : n ≤ 624) : rr1 n := by
   by_cases high : 600 ≤ n
-  · let t : Fin 25 := ⟨n - 600, by omega⟩; have e : 600 + t.val = n := by dsimp [t]; omega
-    exact e ▸ rrall1C12 t
-  let b : Fin 12 := ⟨n / 50, by omega⟩; let t : Fin 50 := Fin.ofNat 50 n;
-  have h : ∀ b : Fin 12, rr1 (50 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact rrall1C0 t
-    · exact rrall1C1 t
-    · exact rrall1C2 t
-    · exact rrall1C3 t
-    · exact rrall1C4 t
-    · exact rrall1C5 t
-    · exact rrall1C6 t
-    · exact rrall1C7 t
-    · exact rrall1C8 t
-    · exact rrall1C9 t
-    · exact rrall1C10 t
-    · exact rrall1C11 t
-  have e : 50 * b.val + t.val = n := by change 50 * (n / 50) + n % 50 = n; omega
-  exact e ▸ h b
+  · exact Nat.add_sub_of_le high ▸ rrall1C12 ⟨n - 600, by omega⟩
+  refine of_fifty_blocks 12 (fun b t ↦ ?_) n (by omega)
+  fin_cases b
+  · exact rrall1C0 t
+  · exact rrall1C1 t
+  · exact rrall1C2 t
+  · exact rrall1C3 t
+  · exact rrall1C4 t
+  · exact rrall1C5 t
+  · exact rrall1C6 t
+  · exact rrall1C7 t
+  · exact rrall1C8 t
+  · exact rrall1C9 t
+  · exact rrall1C10 t
+  · exact rrall1C11 t
 
 private def ii1 (j : ℕ) : Prop :=
   rankCheck 1 j
@@ -5933,21 +5909,18 @@ private theorem iiall1C9 : ∀ t : Fin 50, ii1 (450 + t.val) := by
   decide +kernel
 
 private theorem iiall1 (n : ℕ) (hn : n ≤ 499) : ii1 n := by
-  let b : Fin 10 := ⟨n / 50, by omega⟩; let t : Fin 50 := Fin.ofNat 50 n;
-  have h : ∀ b : Fin 10, ii1 (50 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact iiall1C0 t
-    · exact iiall1C1 t
-    · exact iiall1C2 t
-    · exact iiall1C3 t
-    · exact iiall1C4 t
-    · exact iiall1C5 t
-    · exact iiall1C6 t
-    · exact iiall1C7 t
-    · exact iiall1C8 t
-    · exact iiall1C9 t
-  have e : 50 * b.val + t.val = n := by change 50 * (n / 50) + n % 50 = n; omega
-  exact e ▸ h b
+  refine of_fifty_blocks 10 (fun b t ↦ ?_) n (by omega)
+  fin_cases b
+  · exact iiall1C0 t
+  · exact iiall1C1 t
+  · exact iiall1C2 t
+  · exact iiall1C3 t
+  · exact iiall1C4 t
+  · exact iiall1C5 t
+  · exact iiall1C6 t
+  · exact iiall1C7 t
+  · exact iiall1C8 t
+  · exact iiall1C9 t
 
 private def rr2 (j : ℕ) : Prop :=
   rowCheck 2 j
@@ -6206,75 +6179,71 @@ private theorem rrall2C62 : ∀ t : Fin 25, rr2 (3100 + t.val) := by
 
 private theorem rrall2 (n : ℕ) (hn : n ≤ 3124) : rr2 n := by
   by_cases high : 3100 ≤ n
-  · let t : Fin 25 := ⟨n - 3100, by omega⟩; have e : 3100 + t.val = n := by dsimp [t]; omega
-    exact e ▸ rrall2C62 t
-  let b : Fin 62 := ⟨n / 50, by omega⟩; let t : Fin 50 := Fin.ofNat 50 n;
-  have h : ∀ b : Fin 62, rr2 (50 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact rrall2C0 t
-    · exact rrall2C1 t
-    · exact rrall2C2 t
-    · exact rrall2C3 t
-    · exact rrall2C4 t
-    · exact rrall2C5 t
-    · exact rrall2C6 t
-    · exact rrall2C7 t
-    · exact rrall2C8 t
-    · exact rrall2C9 t
-    · exact rrall2C10 t
-    · exact rrall2C11 t
-    · exact rrall2C12 t
-    · exact rrall2C13 t
-    · exact rrall2C14 t
-    · exact rrall2C15 t
-    · exact rrall2C16 t
-    · exact rrall2C17 t
-    · exact rrall2C18 t
-    · exact rrall2C19 t
-    · exact rrall2C20 t
-    · exact rrall2C21 t
-    · exact rrall2C22 t
-    · exact rrall2C23 t
-    · exact rrall2C24 t
-    · exact rrall2C25 t
-    · exact rrall2C26 t
-    · exact rrall2C27 t
-    · exact rrall2C28 t
-    · exact rrall2C29 t
-    · exact rrall2C30 t
-    · exact rrall2C31 t
-    · exact rrall2C32 t
-    · exact rrall2C33 t
-    · exact rrall2C34 t
-    · exact rrall2C35 t
-    · exact rrall2C36 t
-    · exact rrall2C37 t
-    · exact rrall2C38 t
-    · exact rrall2C39 t
-    · exact rrall2C40 t
-    · exact rrall2C41 t
-    · exact rrall2C42 t
-    · exact rrall2C43 t
-    · exact rrall2C44 t
-    · exact rrall2C45 t
-    · exact rrall2C46 t
-    · exact rrall2C47 t
-    · exact rrall2C48 t
-    · exact rrall2C49 t
-    · exact rrall2C50 t
-    · exact rrall2C51 t
-    · exact rrall2C52 t
-    · exact rrall2C53 t
-    · exact rrall2C54 t
-    · exact rrall2C55 t
-    · exact rrall2C56 t
-    · exact rrall2C57 t
-    · exact rrall2C58 t
-    · exact rrall2C59 t
-    · exact rrall2C60 t
-    · exact rrall2C61 t
-  have e : 50 * b.val + t.val = n := by change 50 * (n / 50) + n % 50 = n; omega
-  exact e ▸ h b
+  · exact Nat.add_sub_of_le high ▸ rrall2C62 ⟨n - 3100, by omega⟩
+  refine of_fifty_blocks 62 (fun b t ↦ ?_) n (by omega)
+  fin_cases b
+  · exact rrall2C0 t
+  · exact rrall2C1 t
+  · exact rrall2C2 t
+  · exact rrall2C3 t
+  · exact rrall2C4 t
+  · exact rrall2C5 t
+  · exact rrall2C6 t
+  · exact rrall2C7 t
+  · exact rrall2C8 t
+  · exact rrall2C9 t
+  · exact rrall2C10 t
+  · exact rrall2C11 t
+  · exact rrall2C12 t
+  · exact rrall2C13 t
+  · exact rrall2C14 t
+  · exact rrall2C15 t
+  · exact rrall2C16 t
+  · exact rrall2C17 t
+  · exact rrall2C18 t
+  · exact rrall2C19 t
+  · exact rrall2C20 t
+  · exact rrall2C21 t
+  · exact rrall2C22 t
+  · exact rrall2C23 t
+  · exact rrall2C24 t
+  · exact rrall2C25 t
+  · exact rrall2C26 t
+  · exact rrall2C27 t
+  · exact rrall2C28 t
+  · exact rrall2C29 t
+  · exact rrall2C30 t
+  · exact rrall2C31 t
+  · exact rrall2C32 t
+  · exact rrall2C33 t
+  · exact rrall2C34 t
+  · exact rrall2C35 t
+  · exact rrall2C36 t
+  · exact rrall2C37 t
+  · exact rrall2C38 t
+  · exact rrall2C39 t
+  · exact rrall2C40 t
+  · exact rrall2C41 t
+  · exact rrall2C42 t
+  · exact rrall2C43 t
+  · exact rrall2C44 t
+  · exact rrall2C45 t
+  · exact rrall2C46 t
+  · exact rrall2C47 t
+  · exact rrall2C48 t
+  · exact rrall2C49 t
+  · exact rrall2C50 t
+  · exact rrall2C51 t
+  · exact rrall2C52 t
+  · exact rrall2C53 t
+  · exact rrall2C54 t
+  · exact rrall2C55 t
+  · exact rrall2C56 t
+  · exact rrall2C57 t
+  · exact rrall2C58 t
+  · exact rrall2C59 t
+  · exact rrall2C60 t
+  · exact rrall2C61 t
 
 private def ii2 (j : ℕ) : Prop :=
   rankCheck 2 j
@@ -6480,61 +6449,58 @@ private theorem iiall2C49 : ∀ t : Fin 50, ii2 (2450 + t.val) := by
   decide +kernel
 
 private theorem iiall2 (n : ℕ) (hn : n ≤ 2499) : ii2 n := by
-  let b : Fin 50 := ⟨n / 50, by omega⟩; let t : Fin 50 := Fin.ofNat 50 n;
-  have h : ∀ b : Fin 50, ii2 (50 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact iiall2C0 t
-    · exact iiall2C1 t
-    · exact iiall2C2 t
-    · exact iiall2C3 t
-    · exact iiall2C4 t
-    · exact iiall2C5 t
-    · exact iiall2C6 t
-    · exact iiall2C7 t
-    · exact iiall2C8 t
-    · exact iiall2C9 t
-    · exact iiall2C10 t
-    · exact iiall2C11 t
-    · exact iiall2C12 t
-    · exact iiall2C13 t
-    · exact iiall2C14 t
-    · exact iiall2C15 t
-    · exact iiall2C16 t
-    · exact iiall2C17 t
-    · exact iiall2C18 t
-    · exact iiall2C19 t
-    · exact iiall2C20 t
-    · exact iiall2C21 t
-    · exact iiall2C22 t
-    · exact iiall2C23 t
-    · exact iiall2C24 t
-    · exact iiall2C25 t
-    · exact iiall2C26 t
-    · exact iiall2C27 t
-    · exact iiall2C28 t
-    · exact iiall2C29 t
-    · exact iiall2C30 t
-    · exact iiall2C31 t
-    · exact iiall2C32 t
-    · exact iiall2C33 t
-    · exact iiall2C34 t
-    · exact iiall2C35 t
-    · exact iiall2C36 t
-    · exact iiall2C37 t
-    · exact iiall2C38 t
-    · exact iiall2C39 t
-    · exact iiall2C40 t
-    · exact iiall2C41 t
-    · exact iiall2C42 t
-    · exact iiall2C43 t
-    · exact iiall2C44 t
-    · exact iiall2C45 t
-    · exact iiall2C46 t
-    · exact iiall2C47 t
-    · exact iiall2C48 t
-    · exact iiall2C49 t
-  have e : 50 * b.val + t.val = n := by change 50 * (n / 50) + n % 50 = n; omega
-  exact e ▸ h b
+  refine of_fifty_blocks 50 (fun b t ↦ ?_) n (by omega)
+  fin_cases b
+  · exact iiall2C0 t
+  · exact iiall2C1 t
+  · exact iiall2C2 t
+  · exact iiall2C3 t
+  · exact iiall2C4 t
+  · exact iiall2C5 t
+  · exact iiall2C6 t
+  · exact iiall2C7 t
+  · exact iiall2C8 t
+  · exact iiall2C9 t
+  · exact iiall2C10 t
+  · exact iiall2C11 t
+  · exact iiall2C12 t
+  · exact iiall2C13 t
+  · exact iiall2C14 t
+  · exact iiall2C15 t
+  · exact iiall2C16 t
+  · exact iiall2C17 t
+  · exact iiall2C18 t
+  · exact iiall2C19 t
+  · exact iiall2C20 t
+  · exact iiall2C21 t
+  · exact iiall2C22 t
+  · exact iiall2C23 t
+  · exact iiall2C24 t
+  · exact iiall2C25 t
+  · exact iiall2C26 t
+  · exact iiall2C27 t
+  · exact iiall2C28 t
+  · exact iiall2C29 t
+  · exact iiall2C30 t
+  · exact iiall2C31 t
+  · exact iiall2C32 t
+  · exact iiall2C33 t
+  · exact iiall2C34 t
+  · exact iiall2C35 t
+  · exact iiall2C36 t
+  · exact iiall2C37 t
+  · exact iiall2C38 t
+  · exact iiall2C39 t
+  · exact iiall2C40 t
+  · exact iiall2C41 t
+  · exact iiall2C42 t
+  · exact iiall2C43 t
+  · exact iiall2C44 t
+  · exact iiall2C45 t
+  · exact iiall2C46 t
+  · exact iiall2C47 t
+  · exact iiall2C48 t
+  · exact iiall2C49 t
 
 private theorem rrC (i : Fin 3) (n : ℕ) (h : n < modu i) : rowCheck i n := by
   fin_cases i
@@ -6629,31 +6595,6 @@ private theorem nums :
             mass i j * width i j :=
   by decide +kernel
 
-private theorem allC :
-    (∀ i : Fin 3,
-        ∀ b c : ℕ,
-          unitC i b →
-            unitC i c →
-              let z : ZMod (modu i) := b;
-              let w : ZMod (modu i) := c;
-              (sig i b = sig i c ↔
-                (z - w) * (4 * z * w - 1) = 0 ∧
-                  (z - w) * (4 * z * w * (z + w - 1) + 2) = 0)) ∧
-      (∀ i : Fin 3, ∀ j : Fin 4, 0 < width i j → numS i (width i j) = mass i j) ∧
-        ∀ i : Fin 3,
-          ∀ b ∈ domainC i,
-            (sig i b = cuspV i ↔ (2 * b + 1) % (![25, 25, 125] i) = 0) ∧
-              (1 < (fiber i (sig i b)).card → b % 5 = 2) ∧
-                (fiber i (sig i b)).card ≤ peak i ∧
-                  ((fiber i (sig i b)).card = peak i ↔ sig i b ∈ pmax i) ∧
-                    (fiber i (sig i b)).card ∈ List.ofFn (width i) := by
-  refine ⟨exactP, ?_, ?_⟩
-  · intro i j hw; have e := (totalW i (width i j)).trans (nums i j hw);
-    exact Nat.eq_of_mul_eq_mul_right hw e
-  · intro i b h; rw [sizeC i b h]; have a := ok i b h (Finset.mem_filter.mp h).2;
-    have z := a.2.2.2.2.2.2; refine ⟨z.1, z.2.1, z.2.2.1, ?_, z.2.2.2.2⟩; rw [a.1];
-    exact z.2.2.2.1
-
 /-- **Determine quadratic multiplier fibers at three five-power precisions**
 
 For the family $bz+1/z$ let $a=2b-1$ and $t=1/b$, the two repeated and remaining fixed-point
@@ -6715,6 +6656,11 @@ public theorem quadratic_multiplier_fibers_at_three_five_power_precisions :
                   ((fiber i (sig i b)).card = peak i ↔ sig i b ∈ pmax i) ∧
                     (fiber i (sig i b)).card ∈ List.ofFn (width i) := by
   intro modu unitC sig domainC fiber numS width cuspV peak pmax mass
-  exact allC
+  refine ⟨exactP, fun i j hw ↦ Nat.eq_of_mul_eq_mul_right hw
+    ((totalW i (width i j)).trans (nums i j hw)), fun i b h ↦ ?_⟩
+  have a := ok i b h (Finset.mem_filter.mp h).2
+  have z := a.2.2.2.2.2.2
+  rw [← a.1, ← sizeC i b h] at z
+  exact z
 
 end MetaMathlibExt

@@ -13,3 +13,4 @@ Separate the circuit-size carrier and coefficient projection from the Zariski cl
 ## Sources
 
 - OpenAI, [Coefficient vectors, closure and minimum size](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/BorderVNP/Model.lean#L18-L129) and [Degree-component model predicate](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Hierarchy/DegreeBorder.lean#L16-L35).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

@@ -98,6 +98,78 @@ def IsBinaryHierarchy {α : Type*} [DecidableEq α] (S : Finset α) (H : Finset 
     (∀ C ∈ H, ∀ D ∈ H, C ⊆ D ∨ D ⊆ C ∨ Disjoint C D) ∧
     ∀ C ∈ H, 1 < C.card → ∃ D₁ ∈ H, ∃ D₂ ∈ H, Disjoint D₁ D₂ ∧ D₁ ∪ D₂ = C
 
+/-- In a binary hierarchy, a member `C` contained in the union of two disjoint members `D₁` and
+`D₂` is that union or lies inside `D₁` or inside `D₂`. -/
+private theorem eq_union_or_subset_of_subset_union {α : Type*} [DecidableEq α] {S : Finset α}
+    {H : Finset (Finset α)} (hH : IsBinaryHierarchy S H) {C D₁ D₂ : Finset α} (hC : C ∈ H)
+    (h₁ : D₁ ∈ H) (h₂ : D₂ ∈ H) (hd : Disjoint D₁ D₂) (hCs : C ⊆ D₁ ∪ D₂) :
+    C = D₁ ∪ D₂ ∨ C ⊆ D₁ ∨ C ⊆ D₂ := by
+  obtain ⟨-, hsub, -, hlam, -⟩ := hH
+  obtain ⟨x, hx⟩ := (hsub C hC).1
+  rcases hlam C hC D₁ h₁ with hc | hc | hc
+  · exact Or.inr (Or.inl hc)
+  · rcases hlam C hC D₂ h₂ with hc' | hc' | hc'
+    · obtain ⟨y, hy⟩ := (hsub D₁ h₁).1
+      exact absurd (hc' (hc hy)) (Finset.disjoint_left.mp hd hy)
+    · exact Or.inl (le_antisymm hCs (Finset.union_subset hc hc'))
+    · exact Or.inr (Or.inl (hc'.left_le_of_le_sup_right hCs))
+  · rcases hlam C hC D₂ h₂ with hc' | hc' | hc'
+    · exact Or.inr (Or.inr hc')
+    · exact Or.inr (Or.inr (hc.left_le_of_le_sup_left hCs))
+    · rcases Finset.mem_union.mp (hCs hx) with hx' | hx'
+      · exact absurd hx' (Finset.disjoint_left.mp hc hx)
+      · exact absurd hx' (Finset.disjoint_left.mp hc' hx)
+
+/-- `D` is a child of `C` in `H`: `D ⊂ C` and every member strictly containing `D` contains
+`C`. -/
+private def IsChild {X : Type*} [DecidableEq X] (H : Finset (Finset X)) (D C : Finset X) :
+    Prop :=
+  D ⊂ C ∧ ∀ E ∈ H, D ⊂ E → C ⊆ E
+
+private theorem isChild_unique {X : Type*} [DecidableEq X] {H : Finset (Finset X)}
+    {C D D' : Finset X} (h : IsChild H D C) (h' : IsChild H D' C) (hD : D ∈ H) (hD' : D' ∈ H)
+    (hcomp : D ⊆ D' ∨ D' ⊆ D) : D = D' := by
+  by_contra hne
+  rcases hcomp with hc | hc
+  · have := h.2 D' hD' (Finset.ssubset_iff_subset_ne.mpr ⟨hc, hne⟩)
+    exact absurd (this.trans_ssubset h'.1) (lt_irrefl _)
+  · have := h'.2 D hD (Finset.ssubset_iff_subset_ne.mpr ⟨hc, Ne.symm hne⟩)
+    exact absurd (this.trans_ssubset h.1) (lt_irrefl _)
+
+/-- The two parts of a split are exactly the children. -/
+private theorem isChild_iff_split {X : Type*} [DecidableEq X] {S : Finset X}
+    {H : Finset (Finset X)} (hH : IsBinaryHierarchy S H) {C D₁ D₂ : Finset X} (hC : C ∈ H)
+    (h₁ : D₁ ∈ H) (h₂ : D₂ ∈ H) (hd : Disjoint D₁ D₂) (hu : D₁ ∪ D₂ = C) {D : Finset X}
+    (hD : D ∈ H) : IsChild H D C ↔ D = D₁ ∨ D = D₂ := by
+  have ⟨_, hsub, _, hlam, _⟩ := hH
+  have child : ∀ {A B : Finset X}, A ∈ H → B ∈ H → Disjoint A B → A ∪ B = C →
+      IsChild H A C := by
+    intro A B hA hB hAB hABC
+    obtain ⟨y, hy⟩ := (hsub B hB).1
+    obtain ⟨z, hz⟩ := (hsub A hA).1
+    refine ⟨Finset.ssubset_iff_subset_ne.mpr ⟨hABC ▸ Finset.subset_union_left, fun he => ?_⟩,
+      fun E hE hAE => ?_⟩
+    · have : y ∈ A := he ▸ hABC ▸ Finset.mem_union_right _ hy
+      exact Finset.disjoint_left.mp hAB this hy
+    · rcases hlam E hE C hC with h | h | h
+      · rcases eq_union_or_subset_of_subset_union hH hE hA hB hAB (hABC ▸ h) with h' | h' | h'
+        · exact (h'.trans hABC).ge
+        · exact absurd (hAE.trans_le h') (lt_irrefl _)
+        · exact absurd (h' (hAE.1 hz)) (Finset.disjoint_left.mp hAB hz)
+      · exact h
+      · exact absurd (hABC ▸ Finset.mem_union_left _ hz) (Finset.disjoint_left.mp h (hAE.1 hz))
+  have hc₁ := child h₁ h₂ hd hu
+  have hc₂ := child h₂ h₁ hd.symm (Finset.union_comm D₂ D₁ ▸ hu)
+  constructor
+  · intro hc
+    rcases eq_union_or_subset_of_subset_union hH hD h₁ h₂ hd (hu ▸ hc.1.1) with h | h | h
+    · exact absurd (h.trans hu) hc.1.ne
+    · exact Or.inl (isChild_unique hc hc₁ hD h₁ (Or.inl h))
+    · exact Or.inr (isChild_unique hc hc₂ hD h₂ (Or.inl h))
+  · rintro (rfl | rfl)
+    · exact hc₁
+    · exact hc₂
+
 /-- The leaf set of a planar tree, as a finset. -/
 private def leafSet {α : Type u} [DecidableEq α] (t : PlaneTree α) : Finset α :=
   t.leaves.toFinset
@@ -181,23 +253,20 @@ private theorem isBinaryHierarchy_clusterFinset {α : Type u} [DecidableEq α]
     refine ⟨leafSet_mem _, mem_clusterFinset_sub _, ?_, ?_, ?_⟩
     · intro x hx
       rw [leafSet_node, Finset.mem_union] at hx
-      rcases hx with hx | hx
-      · simp [clusterFinset, hxl x hx]
-      · simp [clusterFinset, hxr x hx]
+      simp [clusterFinset, hx.imp (hxl x) (hxr x)]
     · intro C hC D hD
       have hsub := (mem_clusterFinset_sub _ C hC).2
       have hsubD := (mem_clusterFinset_sub _ D hD).2
       rw [leafSet_node] at hsub hsubD
       rcases hmem C hC with rfl | hC | hC
       · exact Or.inr (Or.inl hsubD)
-      · rcases hmem D hD with rfl | hD | hD
-        · exact Or.inl hsub
-        · exact hlaml C hC D hD
-        · exact Or.inr (Or.inr (hd.mono (hsl C hC).2 (hsr D hD).2))
-      · rcases hmem D hD with rfl | hD | hD
-        · exact Or.inl hsub
-        · exact Or.inr (Or.inr (hd.symm.mono (hsr C hC).2 (hsl D hD).2))
-        · exact hlamr C hC D hD
+      all_goals rcases hmem D hD with rfl | hD | hD
+      · exact Or.inl hsub
+      · exact hlaml C hC D hD
+      · exact Or.inr (Or.inr (hd.mono (hsl C hC).2 (hsr D hD).2))
+      · exact Or.inl hsub
+      · exact Or.inr (Or.inr (hd.symm.mono (hsr C hC).2 (hsl D hD).2))
+      · exact hlamr C hC D hD
     · intro C hC hc
       rcases hmem C hC with rfl | hC | hC
       · exact ⟨leafSet l, by simp [clusterFinset, leafSet_mem], leafSet r,
@@ -277,85 +346,34 @@ private theorem equiv_of_clusterFinset_eq {α : Type u} [DecidableEq α] (s : Pl
         (by simpa [leafSet, PlaneTree.leaves] using not_leafSet_singleton_node l r hns b)
     | node l' r' =>
       obtain ⟨hnl, hnr, hd⟩ := nodup_disjoint hns
-      obtain ⟨hnl', hnr', hd'⟩ := nodup_disjoint hnt
-      have hroot := leafSet_eq_of_clusterFinset_eq h
-      rw [leafSet_node, leafSet_node] at hroot
-      -- each child leaf set of `s` is a child leaf set of `t`
-      have key : ∀ (l r l' r' : PlaneTree α), (PlaneTree.node l r).leaves.Nodup →
-          (PlaneTree.node l' r').leaves.Nodup →
-          clusterFinset (.node l r) = clusterFinset (.node l' r') →
-          leafSet l = leafSet l' ∨ leafSet l = leafSet r' := by
-        intro l r l' r' hns hnt h
-        obtain ⟨-, -, hd⟩ := nodup_disjoint hns
-        obtain ⟨-, -, hd'⟩ := nodup_disjoint hnt
+      -- the case where the left subtrees have equal leaf sets
+      have key : ∀ l' r' : PlaneTree α, (PlaneTree.node l' r').leaves.Nodup →
+          clusterFinset (.node l r) = clusterFinset (.node l' r') → leafSet l = leafSet l' →
+          Relation.EqvGen PlaneTree.Swap (.node l r) (.node l' r') := by
+        intro l' r' hnt h he
+        obtain ⟨hnl', hnr', hd'⟩ := nodup_disjoint hnt
         have hroot := leafSet_eq_of_clusterFinset_eq h
         rw [leafSet_node, leafSet_node] at hroot
-        have hlm : leafSet l ∈ clusterFinset (.node l' r') := by
-          rw [← h]; simp [clusterFinset, leafSet_mem]
-        have hne : leafSet l ≠ leafSet l ∪ leafSet r := by
-          intro he
-          obtain ⟨y, hy⟩ := leafSet_nonempty r
-          have : y ∈ leafSet l := he ▸ Finset.mem_union_right _ hy
-          exact Finset.disjoint_left.mp hd this hy
-        -- every cluster of `s` other than its leaf set lies below `l` or `r`
-        have hback : ∀ C ∈ clusterFinset (.node l r), C ≠ leafSet l ∪ leafSet r →
-            C ⊆ leafSet l ∨ C ⊆ leafSet r := by
-          intro C hC hCne
-          simp only [clusterFinset, Finset.mem_insert, Finset.mem_union] at hC
-          rcases hC with hC | hC | hC
-          · exact absurd hC hCne
-          · exact Or.inl (mem_clusterFinset_sub l C hC).2
-          · exact Or.inr (mem_clusterFinset_sub r C hC).2
-        have hl'm : leafSet l' ∈ clusterFinset (.node l r) := by
-          rw [h]; simp [clusterFinset, leafSet_mem]
-        have hr'm : leafSet r' ∈ clusterFinset (.node l r) := by
-          rw [h]; simp [clusterFinset, leafSet_mem]
-        have hne' : ∀ (p q : PlaneTree α), Disjoint (leafSet p) (leafSet q) →
-            leafSet p ≠ leafSet p ∪ leafSet q := by
-          intro p q hpq he
-          obtain ⟨y, hy⟩ := leafSet_nonempty q
-          exact Finset.disjoint_left.mp hpq (he ▸ Finset.mem_union_right _ hy) hy
-        have hne'' : ∀ (p q : PlaneTree α), Disjoint (leafSet p) (leafSet q) →
-            leafSet q ≠ leafSet p ∪ leafSet q := by
-          intro p q hpq he
-          obtain ⟨y, hy⟩ := leafSet_nonempty p
-          exact Finset.disjoint_left.mp hpq hy (he ▸ Finset.mem_union_left _ hy)
-        simp only [clusterFinset, Finset.mem_insert, Finset.mem_union] at hlm
-        rcases hlm with hlm | hlm | hlm
-        · exact absurd (hlm.trans hroot.symm) hne
-        · have h1 := (mem_clusterFinset_sub l' _ hlm).2
-          rcases hback _ hl'm (hroot ▸ hne' l' r' hd') with h2 | h2
-          · exact Or.inl (le_antisymm h1 h2)
-          · obtain ⟨x, hx⟩ := leafSet_nonempty l
-            exact absurd (h2 (h1 hx)) (Finset.disjoint_left.mp hd hx)
-        · have h1 := (mem_clusterFinset_sub r' _ hlm).2
-          rcases hback _ hr'm (hroot ▸ hne'' l' r' hd') with h2 | h2
-          · exact Or.inr (le_antisymm h1 h2)
-          · obtain ⟨x, hx⟩ := leafSet_nonempty l
-            exact absurd (h2 (h1 hx)) (Finset.disjoint_left.mp hd hx)
-      have hcompl : ∀ {A B A' B' : Finset α}, Disjoint A B → Disjoint A' B' →
-          A ∪ B = A' ∪ B' → A = A' → B = B' := by
-        intro A B A' B' h1 h2 h3 h4
-        subst h4
-        rw [← Finset.union_sdiff_cancel_left h1, h3, Finset.union_sdiff_cancel_left h2]
-      rcases key l r l' r' hns hnt h with he | he
-      · have he' : leafSet r = leafSet r' := hcompl hd hd' hroot he
-        have hcl : clusterFinset l = clusterFinset l' := by
-          rw [← filter_clusterFinset_left l r hns, ← filter_clusterFinset_left l' r' hnt, h, he]
-        have hcr : clusterFinset r = clusterFinset r' := by
-          rw [← filter_clusterFinset_right l r hns, ← filter_clusterFinset_right l' r' hnt, h,
-            he']
-        exact PlaneTree.eqvGen_swap_node (ihl l' hnl hnl' hcl) (ihr r' hnr hnr' hcr)
-      · have he' : leafSet r = leafSet l' :=
-          hcompl hd hd'.symm (hroot.trans (Finset.union_comm _ _)) he
-        have hcl : clusterFinset l = clusterFinset r' := by
-          rw [← filter_clusterFinset_left l r hns, ← filter_clusterFinset_right l' r' hnt, h,
-            he]
-        have hcr : clusterFinset r = clusterFinset l' := by
-          rw [← filter_clusterFinset_right l r hns, ← filter_clusterFinset_left l' r' hnt, h,
-            he']
-        exact .trans _ _ _ (PlaneTree.eqvGen_swap_node (ihl r' hnl hnr' hcl) (ihr l' hnr hnl' hcr))
-          (.rel _ _ (.root _ _))
+        have he' : leafSet r = leafSet r' := by
+          rw [← Finset.union_sdiff_cancel_left hd, hroot, he, Finset.union_sdiff_cancel_left hd']
+        refine PlaneTree.eqvGen_swap_node (ihl l' hnl hnl' ?_) (ihr r' hnr hnr' ?_)
+        · rw [← filter_clusterFinset_left l r hns, ← filter_clusterFinset_left l' r' hnt, h, he]
+        · rw [← filter_clusterFinset_right l r hns, ← filter_clusterFinset_right l' r' hnt, h, he']
+      -- the leaf set of `l` is a child of the root cluster, so it is that of `l'` or of `r'`
+      have hH := isBinaryHierarchy_clusterFinset _ hns
+      have hsub : ∀ l r : PlaneTree α, leafSet l ∈ clusterFinset (.node l r) ∧
+          leafSet r ∈ clusterFinset (.node l r) := by simp [clusterFinset, leafSet_mem]
+      obtain ⟨hl, hr⟩ := hsub l r
+      obtain ⟨hl', hr'⟩ := h ▸ hsub l' r'
+      have hroot : leafSet l' ∪ leafSet r' = leafSet (.node l r) := by
+        rw [← leafSet_node, leafSet_eq_of_clusterFinset_eq h]
+      have hchild : IsChild (clusterFinset (.node l r)) (leafSet l) (leafSet (.node l r)) :=
+        (isChild_iff_split hH (leafSet_mem _) hl hr hd (leafSet_node l r).symm hl).mpr (Or.inl rfl)
+      rcases (isChild_iff_split hH (leafSet_mem _) hl' hr' (nodup_disjoint hnt).2.2 hroot hl).mp
+        hchild with he | he
+      · exact key l' r' hnt h he
+      · exact .trans _ _ _ (key r' l' (by simpa [PlaneTree.leaves, add_comm] using hnt)
+          (h.trans (swap_clusterFinset (.root l' r')).1) he) (.rel _ _ (.root _ _))
 
 /-- The members of a binary hierarchy below a member form a binary hierarchy. -/
 theorem isBinaryHierarchy_filter {α : Type u} [DecidableEq α] {S D : Finset α}
@@ -377,27 +395,71 @@ theorem isBinaryHierarchy_filter {α : Type u} [DecidableEq α] {S D : Finset α
     · exact (hu ▸ Finset.subset_union_left).trans hC.2
     · exact (hu ▸ Finset.subset_union_right).trans hC.2
 
-/-- In a binary hierarchy, a member `C` contained in the union of two disjoint members `D₁` and
-`D₂` is that union or lies inside `D₁` or inside `D₂`. -/
-private theorem eq_union_or_subset_of_subset_union {α : Type*} [DecidableEq α] {S : Finset α}
-    {H : Finset (Finset α)} (hH : IsBinaryHierarchy S H) {C D₁ D₂ : Finset α} (hC : C ∈ H)
-    (h₁ : D₁ ∈ H) (h₂ : D₂ ∈ H) (hd : Disjoint D₁ D₂) (hCs : C ⊆ D₁ ∪ D₂) :
-    C = D₁ ∪ D₂ ∨ C ⊆ D₁ ∨ C ⊆ D₂ := by
-  obtain ⟨-, hsub, -, hlam, -⟩ := hH
-  obtain ⟨x, hx⟩ := (hsub C hC).1
-  rcases hlam C hC D₁ h₁ with hc | hc | hc
-  · exact Or.inr (Or.inl hc)
-  · rcases hlam C hC D₂ h₂ with hc' | hc' | hc'
-    · obtain ⟨y, hy⟩ := (hsub D₁ h₁).1
-      exact absurd (hc' (hc hy)) (Finset.disjoint_left.mp hd hy)
-    · exact Or.inl (le_antisymm hCs (Finset.union_subset hc hc'))
-    · exact Or.inr (Or.inl (hc'.left_le_of_le_sup_right hCs))
-  · rcases hlam C hC D₂ h₂ with hc' | hc' | hc'
-    · exact Or.inr (Or.inr hc')
-    · exact Or.inr (Or.inr (hc.left_le_of_le_sup_left hCs))
-    · rcases Finset.mem_union.mp (hCs hx) with hx' | hx'
-      · exact absurd hx' (Finset.disjoint_left.mp hc hx)
-      · exact absurd hx' (Finset.disjoint_left.mp hc' hx)
+open Finset in
+/-- **Restricting a binary hierarchy to a subset.** Let $S$ be a finite set, $Y \subseteq S$ a
+nonempty subset, and $H$ a binary hierarchy on $S$: a family of nonempty subsets of $S$ that
+contains $S$ and every singleton $\{x\}$ with $x \in S$, any two of whose members are nested or
+disjoint, and each of whose members with at least two elements is the union of two disjoint
+members. Then the nonempty sets $C \cap Y$, for $C \in H$, form a binary hierarchy on $Y$.
+
+Source: derived here. -/
+theorem isBinaryHierarchy_restrict {α : Type*} [DecidableEq α] {S Y : Finset α}
+    {H : Finset (Finset α)} (hH : IsBinaryHierarchy S H) (hYS : Y ⊆ S) (hY : Y.Nonempty) :
+    IsBinaryHierarchy Y ((H.image (· ∩ Y)).filter (·.Nonempty)) := by
+  obtain ⟨hS, hsub, hsing, hnest, hbin⟩ := hH
+  have hmem : ∀ {C}, C ∈ (H.image (· ∩ Y)).filter (·.Nonempty) ↔
+      C.Nonempty ∧ ∃ D ∈ H, D ∩ Y = C := by
+    intro C
+    rw [mem_filter, mem_image]
+    tauto
+  refine ⟨hmem.2 ⟨hY, S, hS, inter_eq_right.2 hYS⟩, fun C hC => ?_, fun x hx => ?_,
+    fun C hC D hD => ?_, fun C hC hcard => ?_⟩
+  · obtain ⟨hne, D, -, rfl⟩ := hmem.1 hC
+    exact ⟨hne, inter_subset_right⟩
+  · refine hmem.2 ⟨singleton_nonempty x, {x}, hsing x (hYS hx), ?_⟩
+    ext y
+    simp only [mem_inter, mem_singleton]
+    constructor
+    · exact fun h => h.1
+    · rintro rfl
+      exact ⟨rfl, hx⟩
+  · obtain ⟨-, C₀, hC₀, rfl⟩ := hmem.1 hC
+    obtain ⟨-, D₀, hD₀, rfl⟩ := hmem.1 hD
+    rcases hnest C₀ hC₀ D₀ hD₀ with h | h | h
+    · exact Or.inl (inter_subset_inter_right h)
+    · exact Or.inr (Or.inl (inter_subset_inter_right h))
+    · exact Or.inr (Or.inr (disjoint_of_subset_left inter_subset_left
+        (disjoint_of_subset_right inter_subset_left h)))
+  · obtain ⟨hCne, -⟩ := hmem.1 hC
+    -- A member of `H` of least size whose restriction is `C`.
+    have hex : (H.filter fun D => D ∩ Y = C).Nonempty := by
+      obtain ⟨-, D, hD, hDC⟩ := hmem.1 hC
+      exact ⟨D, mem_filter.2 ⟨hD, hDC⟩⟩
+    obtain ⟨C₀, hC₀, hmin⟩ := exists_min_image _ card hex
+    rw [mem_filter] at hC₀
+    obtain ⟨hC₀H, hC₀C⟩ := hC₀
+    have hcard₀ : 1 < C₀.card := hcard.trans_le (hC₀C ▸ card_le_card inter_subset_left)
+    obtain ⟨D₁, hD₁, D₂, hD₂, hd, hDC⟩ := hbin C₀ hC₀H hcard₀
+    have hD₁ne := (hsub D₁ hD₁).1
+    have hD₂ne := (hsub D₂ hD₂).1
+    have hcardD : C₀.card = D₁.card + D₂.card := by rw [← hDC, card_union_of_disjoint hd]
+    have hrestr : D₁ ∩ Y ∪ D₂ ∩ Y = C := by rw [← union_inter_distrib_right, hDC, hC₀C]
+    -- Both restrictions are nonempty, by the minimality of `C₀`.
+    have hne₁ : (D₁ ∩ Y).Nonempty := by
+      by_contra h
+      rw [not_nonempty_iff_eq_empty] at h
+      have := hmin D₂ (mem_filter.2 ⟨hD₂, by rw [← hrestr, h, empty_union]⟩)
+      have := hD₁ne.card_pos
+      omega
+    have hne₂ : (D₂ ∩ Y).Nonempty := by
+      by_contra h
+      rw [not_nonempty_iff_eq_empty] at h
+      have := hmin D₁ (mem_filter.2 ⟨hD₁, by rw [← hrestr, h, union_empty]⟩)
+      have := hD₂ne.card_pos
+      omega
+    exact ⟨_, hmem.2 ⟨hne₁, D₁, hD₁, rfl⟩, _, hmem.2 ⟨hne₂, D₂, hD₂, rfl⟩,
+      disjoint_of_subset_left inter_subset_left (disjoint_of_subset_right inter_subset_left hd),
+      hrestr⟩
 
 /-- Every binary hierarchy is the cluster set of a drawing. -/
 private theorem exists_drawing {α : Type u} [DecidableEq α] (n : ℕ) :
@@ -1167,12 +1229,6 @@ private noncomputable def parentSet {X : Type} [DecidableEq X] (H : Finset (Fins
   if h : (upper H C).Nonempty then Classical.choose (Finset.exists_min_image _ Finset.card h)
   else C
 
-/-- `D` is a child of `C` in `H`: `D ⊂ C` and every member strictly containing `D` contains
-`C`. -/
-private def IsChild {X : Type} [DecidableEq X] (H : Finset (Finset X)) (D C : Finset X) :
-    Prop :=
-  D ⊂ C ∧ ∀ E ∈ H, D ⊂ E → C ⊆ E
-
 private theorem parentSet_spec {X : Type} [DecidableEq X] {S : Finset X}
     {H : Finset (Finset X)} (hH : IsBinaryHierarchy S H) {C : Finset X} (hC : C ∈ H)
     (hCS : C ≠ S) : parentSet H C ∈ H ∧ IsChild H C (parentSet H C) := by
@@ -1204,50 +1260,6 @@ private theorem parentSet_eq_of_isChild {X : Type} [DecidableEq X] {S : Finset X
     exact lt_irrefl _ (h.1.trans_le (hH.2.1 C hC).2)
   obtain ⟨hPm, hPc⟩ := parentSet_spec hH hD hDS
   exact ⟨hDS, le_antisymm (hPc.2 C hC h.1) (h.2 _ hPm hPc.1)⟩
-
-private theorem isChild_unique {X : Type} [DecidableEq X] {H : Finset (Finset X)}
-    {C D D' : Finset X} (h : IsChild H D C) (h' : IsChild H D' C) (hD : D ∈ H) (hD' : D' ∈ H)
-    (hcomp : D ⊆ D' ∨ D' ⊆ D) : D = D' := by
-  by_contra hne
-  rcases hcomp with hc | hc
-  · have := h.2 D' hD' (Finset.ssubset_iff_subset_ne.mpr ⟨hc, hne⟩)
-    exact absurd (this.trans_ssubset h'.1) (lt_irrefl _)
-  · have := h'.2 D hD (Finset.ssubset_iff_subset_ne.mpr ⟨hc, Ne.symm hne⟩)
-    exact absurd (this.trans_ssubset h.1) (lt_irrefl _)
-
-/-- The two parts of a split are exactly the children. -/
-private theorem isChild_iff_split {X : Type} [DecidableEq X] {S : Finset X}
-    {H : Finset (Finset X)} (hH : IsBinaryHierarchy S H) {C D₁ D₂ : Finset X} (hC : C ∈ H)
-    (h₁ : D₁ ∈ H) (h₂ : D₂ ∈ H) (hd : Disjoint D₁ D₂) (hu : D₁ ∪ D₂ = C) {D : Finset X}
-    (hD : D ∈ H) : IsChild H D C ↔ D = D₁ ∨ D = D₂ := by
-  have ⟨_, hsub, _, hlam, _⟩ := hH
-  have child : ∀ {A B : Finset X}, A ∈ H → B ∈ H → Disjoint A B → A ∪ B = C →
-      IsChild H A C := by
-    intro A B hA hB hAB hABC
-    obtain ⟨y, hy⟩ := (hsub B hB).1
-    obtain ⟨z, hz⟩ := (hsub A hA).1
-    refine ⟨Finset.ssubset_iff_subset_ne.mpr ⟨hABC ▸ Finset.subset_union_left, fun he => ?_⟩,
-      fun E hE hAE => ?_⟩
-    · have : y ∈ A := he ▸ hABC ▸ Finset.mem_union_right _ hy
-      exact Finset.disjoint_left.mp hAB this hy
-    · rcases hlam E hE C hC with h | h | h
-      · rcases eq_union_or_subset_of_subset_union hH hE hA hB hAB (hABC ▸ h) with h' | h' | h'
-        · exact (h'.trans hABC).ge
-        · exact absurd (hAE.trans_le h') (lt_irrefl _)
-        · exact absurd (h' (hAE.1 hz)) (Finset.disjoint_left.mp hAB hz)
-      · exact h
-      · exact absurd (hABC ▸ Finset.mem_union_left _ hz) (Finset.disjoint_left.mp h (hAE.1 hz))
-  have hc₁ := child h₁ h₂ hd hu
-  have hc₂ := child h₂ h₁ hd.symm (Finset.union_comm D₂ D₁ ▸ hu)
-  constructor
-  · intro hc
-    rcases eq_union_or_subset_of_subset_union hH hD h₁ h₂ hd (hu ▸ hc.1.1) with h | h | h
-    · exact absurd (h.trans hu) hc.1.ne
-    · exact Or.inl (isChild_unique hc hc₁ hD h₁ (Or.inl h))
-    · exact Or.inr (isChild_unique hc hc₂ hD h₂ (Or.inl h))
-  · rintro (rfl | rfl)
-    · exact hc₁
-    · exact hc₂
 
 
 private theorem parGraph_neighborFinset {V : Type} [Fintype V] [DecidableEq V] {ρ : V}
@@ -1342,66 +1354,32 @@ private theorem hier_degree_some {X : Type} [DecidableEq X] {S : Finset X}
   rw [← SimpleGraph.card_neighborFinset_eq_degree,
     parGraph_neighborFinset (hierDepth_par hH)]
   simp only [reduceCtorEq, ↓reduceIte]
-  have hcne := (hH.2.1 C.1 C.2).1
   split_ifs with h1
   · have : Finset.univ.filter (fun w : Option {C // C ∈ H} => w ≠ none ∧
         hierPar hH w = some C) = ∅ := by
-      ext w
-      rcases w with _ | D
-      · simp
-      · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty,
-          iff_false, not_and]
-        intro _ hD
-        rw [hierPar_some_eq_some] at hD
-        obtain ⟨x, hx⟩ := Finset.card_eq_one.mp h1
-        have hDne := (hH.2.1 D.1 D.2).1
-        have := hD.1
-        rw [hx] at this
-        exact absurd ((Finset.Nonempty.subset_singleton_iff hDne).mp this.1) this.ne
+      refine Finset.filter_eq_empty_iff.mpr ?_
+      rintro (_ | D) - ⟨hne, hD⟩
+      · exact hne rfl
+      · have := Finset.card_lt_card ((hierPar_some_eq_some hH C D).mp hD).1
+        have := (hH.2.1 D.1 D.2).1.card_pos
+        omega
     rw [this, Finset.union_empty, Finset.card_singleton]
-  · have h2 : 1 < C.1.card := by have := hcne.card_pos; omega
+  · have h2 : 1 < C.1.card := by have := (hH.2.1 C.1 C.2).1.card_pos; omega
     obtain ⟨D₁, hD₁, D₂, hD₂, hd, hu⟩ := hH.2.2.2.2 C.1 C.2 h2
     have hchild : Finset.univ.filter (fun w : Option {C // C ∈ H} => w ≠ none ∧
         hierPar hH w = some C) = {some ⟨D₁, hD₁⟩, some ⟨D₂, hD₂⟩} := by
-      ext w
-      rcases w with _ | D
+      ext (_ | D)
       · simp
-      · simp only [Finset.mem_filter, Finset.mem_univ, true_and, ne_eq, reduceCtorEq,
-          not_false_eq_true, hierPar_some_eq_some, Finset.mem_insert, Finset.mem_singleton,
-          Option.some.injEq]
-        rw [isChild_iff_split hH C.2 hD₁ hD₂ hd hu D.2]
-        constructor
-        · rintro (h | h)
-          · exact Or.inl (Subtype.ext h)
-          · exact Or.inr (Subtype.ext h)
-        · rintro (h | h)
-          · exact Or.inl (by rw [h])
-          · exact Or.inr (by rw [h])
-    rw [hchild]
-    have hdep : ∀ (D : {C // C ∈ H}), hierPar hH (some D) = some C →
-        hierDepth H (some D) = hierDepth H (some C) + 1 := by
-      intro D hD
-      have := hierDepth_par hH (some D) (Option.some_ne_none D)
-      rw [hD] at this
+      · simp [hierPar_some_eq_some, isChild_iff_split hH C.2 hD₁ hD₂ hd hu D.2, Subtype.ext_iff]
+    rw [Finset.singleton_union, Finset.card_insert_of_notMem, hchild, Finset.card_pair]
+    · simpa using hd.ne (hH.2.1 D₁ hD₁).1.ne_empty
+    · -- a parent of `some C` that is also a child of it would have two depths
+      intro h
+      obtain ⟨hne, he⟩ := (Finset.mem_filter.mp h).2
+      have h₁ := hierDepth_par hH _ hne
+      have h₂ := hierDepth_par hH (some C) (Option.some_ne_none C)
+      rw [he] at h₁
       omega
-    have hpd := hierDepth_par hH (some C) (Option.some_ne_none C)
-    have hc₁ : hierPar hH (some ⟨D₁, hD₁⟩) = some C := (hierPar_some_eq_some hH _ _).mpr
-      ((isChild_iff_split hH C.2 hD₁ hD₂ hd hu hD₁).mpr (Or.inl rfl))
-    have hc₂ : hierPar hH (some ⟨D₂, hD₂⟩) = some C := (hierPar_some_eq_some hH _ _).mpr
-      ((isChild_iff_split hH C.2 hD₁ hD₂ hd hu hD₂).mpr (Or.inr rfl))
-    have h₁ := hdep _ hc₁
-    have h₂ := hdep _ hc₂
-    have hD12 : (some ⟨D₁, hD₁⟩ : Option {C // C ∈ H}) ≠ some ⟨D₂, hD₂⟩ := by
-      intro he
-      simp only [Option.some.injEq, Subtype.mk.injEq] at he
-      subst he
-      obtain ⟨y, hy⟩ := (hH.2.1 D₁ hD₁).1
-      exact Finset.disjoint_left.mp hd hy hy
-    rw [Finset.singleton_union, Finset.card_insert_of_notMem, Finset.card_pair hD12]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    constructor
-    · intro he; rw [he] at hpd; omega
-    · intro he; rw [he] at hpd; omega
 
 
 

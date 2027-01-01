@@ -8,6 +8,8 @@ The source poses the correspondence decision problem for every finite set $(g_1,
 
 Rudolph states the result for the same instances, his PCP instances being finite sets of pairs of nonempty words over $\{a, b\}$ (Definition 3), as his Theorem 5, which he credits to Post (1946) (KR 2016, p. 250).
 
+Leads in the library: [MPCP is undecidable](exists-not-tm2-decidable-mpcp.md) is stated for instances with nonempty words, with the reductions of [MPCP to PCP](many-one-reducible-mpcp-pcp.md) and of [PCP over a finite alphabet to PCP over the binary alphabet](many-one-reducible-pcp-bool.md); a route through them also needs that these reductions send instances with nonempty words to instances with nonempty words.
+
 ## Depends on
 
 - [Domino (Post correspondence problem)](domino.md)
@@ -16,14 +18,10 @@ Rudolph states the result for the same instances, his PCP instances being finite
 - [The Post correspondence problem](pcp.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
-## Expansion
+## Proof depends on
 
-Post derives the theorem from the recursive unsolvability of deciding, for normal systems on $a$, $b$, which strings they assert, a result he treats as known (p. 264): a *normal system* $S$ over the letters $a$, $b$ consists of a non-null initial string $A$ and finitely many operations that turn a string $\alpha_i P$ into $P \alpha'_i$, and the problem asks, for $S$ and a non-null string $B$, whether $B$ is among the assertions of $S$ (pp. 264–265). He notes that the problem stays unsolvable when every $\alpha_i$ and every $\alpha'_i$ is non-null (p. 265), with a footnote that refers to his reference [3] for it, and then reduces the problem for normal systems to the correspondence problem (pp. 265–268). A good expansion adds pages for the two prerequisites:
-
-- the recursive unsolvability of deciding the assertions of normal systems on $a$, $b$ with non-null $\alpha_i$ and $\alpha'_i$, which Post cites from his reference [4, §2] (E. L. Post, *Recursively enumerable sets of positive integers and their decision problems*, *Bull. Amer. Math. Soc.* 50 (1944), pp. 284–316, an informal proof) and from A. Church's review [2] (*Journal of Symbolic Logic* 8 (1943), pp. 50–52) of his reference [3] (E. L. Post, *Formal reductions of the general combinatorial decision problem*, *Amer. J. Math.* 65 (1943), pp. 197–215);
-- Post's reduction of that problem to the correspondence problem over non-null strings on $a$, $b$ (pp. 265–268), with the computability of the reduction, which Post asserts through Gödel representations (p. 268).
-
-Leads in the library: [MPCP is undecidable](exists-not-tm2-decidable-mpcp.md) is stated for instances with nonempty words, with the reductions of [MPCP to PCP](many-one-reducible-mpcp-pcp.md) and of [PCP over a finite alphabet to PCP over the binary alphabet](many-one-reducible-pcp-bool.md); a route through them also needs that these reductions send instances with nonempty words to instances with nonempty words.
+- [Deciding the assertions of normal systems on two letters is recursively unsolvable](normal-system-assertions-are-undecidable.md)
+- [Post's reduction of normal-system assertions to the correspondence problem](normal-system-assertions-reduce-to-pcp.md)
 
 ## Sources
 

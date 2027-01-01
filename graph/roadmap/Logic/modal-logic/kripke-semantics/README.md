@@ -55,3 +55,8 @@ Read [modal formulas](formula.md), [models](kripke-model.md), [satisfaction](sat
 - [Truth depends only on the visible part of the valuation](satisfies-congr.md)
 - [Semantic substitution lemma](satisfies-subst.md)
 - [Kripke model with one atom reinterpreted](update-atom.md)
+- [Goldblatt–Thomason theorem](goldblatt-thomason-theorem.md)
+- [Ladner's complexity of the modal logics K, T and S4](ladner-modal-logic-pspace.md)
+- [Fischer–Ladner and Pratt: PDL satisfiability is EXPTIME-complete](fischer-ladner-pdl-exptime.md)
+- [Gödel–McKinsey–Tarski translation of intuitionistic logic into S4](mckinsey-tarski-godel-translation.md)
+- [Bull's theorem on normal extensions of S4.3](bull-s43-finite-model-property.md)

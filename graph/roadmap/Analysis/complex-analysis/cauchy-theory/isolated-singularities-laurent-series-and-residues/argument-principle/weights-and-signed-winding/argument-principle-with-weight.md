@@ -12,17 +12,23 @@ Sum over the zeros and poles with nonzero index; there are only finitely many su
 - [Winding number and null homology for a planar cycle](null-homologous-plane-cycle.md)
 - [Fréchet derivative at a point](../../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Meromorphic function on a region](../../isolated-singularities/meromorphic-function-on-a-region.md)
+- [Order of a meromorphic function at a point](../../isolated-singularities/meromorphic-order-at.md)
+- [Logarithmic derivative of a complex function](../complex-logarithmic-derivative.md)
+- [Finite set](../../../../../../SetTheory/finite-sets/finite-set.md)
 
 ## Proof depends on
 
 - [The residue as a circle integral](../../residue-theorem/residue-eq-circle-integral.md)
 - [Cauchy's theorem for cycles](../../../the-general-cauchy-theorem-and-integral-formula/sum-curve-integral-eq-zero.md)
-- [Residue of a holomorphically weighted logarithmic derivative](residue-of-a-weighted-logarithmic-derivative.md): each local residue is the signed order multiplied by the weight.
-- [Winding numbers vanish near infinity](../../../winding-numbers-of-closed-piecewise-c1-paths/eventually-winding-number-eq-zero.md): each closed path has zero winding sufficiently far away.
+- [Order of a meromorphic function as a local factorisation](../../local-normal-form-of-holomorphic-functions/meromorphic-order-eq-int-iff.md)
+- [Residue of a holomorphically weighted logarithmic derivative](residue-of-a-weighted-logarithmic-derivative.md)
+- [Winding numbers vanish near infinity](../../../winding-numbers-of-closed-piecewise-c1-paths/eventually-winding-number-eq-zero.md)
+- [The residue theorem with signed winding numbers for a cycle](../../residue-theorem/the-residue-theorem-with-signed-winding-numbers-for-a-cycle.md)
 
 ## Expansion
 
-Attach the finite-set reduction stated before the proof of Theorem 5.4.1: finiteness at nonzero index and passage to a smaller open set are posed as Exercises 5.4.1–2 (p. 138); Theorem 5.3.2 (p. 132) gives the signed-cycle residue sum on the reduced set. Attach the residue theorem for a cycle homologous to zero (Lebl, Theorem 5.3.2, p. 132).
+- Finiteness of the set $S$ of zeros and poles of $f$ with nonzero index.
+- Existence of an open set $V\subseteq U$ such that $\Gamma$ is a cycle in $V$ homologous to zero in $V$ and every zero or pole of $f$ in $V$ has nonzero index (Exercises 5.4.1–2, p. 138).
 
 ## Related topics
 

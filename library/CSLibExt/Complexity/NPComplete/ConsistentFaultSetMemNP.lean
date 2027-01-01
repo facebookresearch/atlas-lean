@@ -10,6 +10,7 @@ module
 public import CSLibExt.Complexity.NPComplete.ConsistentFaultSetDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.EdgeMatchingPuzzle
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
@@ -246,16 +247,6 @@ private theorem scan_arcStep {P : List Bool} {a : ℕ × ℕ} (h : bitDecode P =
   unfold normalizeNat
   split_ifs <;> simp_all
 
--- A decoded list is the concatenation of the frames of raw payloads, one per element, each
--- decoding to its element.
-private theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
-    (h : bitDecode r = some as) :
-    ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
-      List.Forall₂ (fun p a => bitDecode p = some a) ps as := by
-  change (undelimitBlocks r).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨ps, blocks_decode_sound hps, List.mapM_eq_some_iff_forall₂.mp hm⟩
-
 /-- The frames of the canonical codes of the arcs of a list of raw tests. -/
 private def codesRaw : List Bool → List Bool :=
   frameMap arcStep arcFinish (false, false, false) ∘ frameMap firstStep (fun _ => []) (some false)
@@ -266,7 +257,7 @@ private theorem polyCodesRaw : IsPolyTime codesRaw :=
 private theorem codesRaw_eq {x : List Bool} {tests : List ((ℕ × ℕ) × Bool)}
     (h : bitDecode x = some tests) :
     codesRaw x = ((tests.map Prod.fst).map fun a => delimit (bitEncode a)).flatten := by
-  obtain ⟨ps, rfl, hps⟩ := list_parts h
+  obtain ⟨ps, rfl, hps⟩ := EdgeMatchingPuzzle.list_parts h
   simp only [codesRaw, Function.comp_apply]
   rw [frameMap_frames, scan_firstStep]
   have hm : (ps.map fun p => delimit (firstFrame p)) = (ps.map firstFrame).map delimit := by

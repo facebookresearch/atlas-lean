@@ -12,11 +12,11 @@ Let $f=u+iv$ be a plane map that is continuously differentiable in the two real 
 ## Proof depends on
 
 - [Continuous partial derivatives satisfying the Cauchy–Riemann equations give complex differentiability](../cauchy-riemann-sufficient-condition.md)
-- [Orientation-preserving conformal matrices in the plane](orientation-preserving-conformal-matrices-in-the-plane.md): the real differential has the orientation-preserving conformal matrix form.
+- [Orientation-preserving conformal matrices in the plane](angle-preserving-matrices-and-positive-scaled-rotations.md): the real differential has the orientation-preserving conformal matrix form.
 - [The Jacobian matrix computes the derivative](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-mul-vec-eq-fderiv.md): the Jacobian acts on a tangent vector by the real differential.
 - [The Wirtinger derivative with respect to z̄](../../../several-complex-variables/hartogs-extension-theorem/bar-deriv.md): the resulting coordinate identities make the Wirtinger derivative with respect to the conjugate coordinate vanish.
 - [Cauchy–Riemann criterion for complex differentiability](../../../several-complex-variables/hartogs-extension-theorem/differentiable-at-of-bar-deriv-eq-zero.md): real differentiability and that vanishing imply complex differentiability.
 
 ## Sources
 
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=11), MAT 205A, revision of May 14, 2020, §3.2, Theorem 3 and its proof, printed p. 8; the meaning of conformality is given in §3.1, p. 6, and Lemma 2 follows on p. 9.
+- Dan Romik, *Complex Analysis Lecture Notes*, MAT 205A, revision of May 14, 2020, §3.2, Theorem 3 and its proof, printed p. 8; the meaning of conformality is given in §3.1, p. 6, and Lemma 2 follows on p. 9.

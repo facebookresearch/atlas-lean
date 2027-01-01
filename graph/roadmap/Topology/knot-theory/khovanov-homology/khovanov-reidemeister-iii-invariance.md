@@ -7,7 +7,7 @@ Let $D_1$ and $D_2$ be oriented link diagrams differing by a single Reidemeister
 ## Depends on
 
 - [Khovanov bigraded cochain complex and Khovanov homology](khovanov-bigraded-chain-complex.md)
-- [Reidemeister moves and Reidemeister's theorem](../combinatorial-link-polynomials/reidemeister-moves-and-theorem.md)
+- [Oriented Reidemeister moves](../combinatorial-link-polynomials/oriented-reidemeister-moves.md)
 - [Homotopy equivalence of homological complexes](../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/homotopy-category-of-complexes/chain-homotopy-equivalence.md)
 
 ## Proof depends on

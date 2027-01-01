@@ -125,101 +125,20 @@ namespace Value
 
 /-- Values do not step: if `t` is a value, there is no `t'` with `Step t t'`. -/
 theorem not_step {t t' : Tm} (hv : Value t) : ¬ Step t t' := by
-  induction hv generalizing t' with
-  | unit => intro hs; cases hs
-  | lam _ => intro hs; cases hs
-  | fold _ ih =>
-      intro hs
-      cases hs with
-      | foldL h => exact ih h
-  | pair _ _ ih₁ ih₂ =>
-      intro hs
-      cases hs with
-      | pairL h => exact ih₁ h
-      | pairR _ h => exact ih₂ h
-  | inl _ ih =>
-      intro hs
-      cases hs with
-      | inlL h => exact ih h
-  | inr _ ih =>
-      intro hs
-      cases hs with
-      | inrL h => exact ih h
+  induction hv generalizing t' <;> intro hs <;> cases hs <;> solve_by_elim
 
 end Value
 
 /-- Reduction is deterministic: if `t` steps to `t₁` and to `t₂`, then `t₁ = t₂`. -/
 theorem Step.deterministic {t t₁ t₂ : Tm} (h₁ : Step t t₁) (h₂ : Step t t₂) : t₁ = t₂ := by
-  induction h₁ generalizing t₂ with
-  | appL h ih =>
-      cases h₂ with
-      | appL h' => rw [ih h']
-      | appR hv _ => exact absurd h (Value.not_step hv)
-      | beta _ => exact absurd h (Value.not_step (Value.lam _))
-  | appR hv h ih =>
-      cases h₂ with
-      | appL h' => exact absurd h' (Value.not_step hv)
-      | appR _ h' => rw [ih h']
-      | beta hu => exact absurd h (Value.not_step hu)
-  | beta hu =>
-      cases h₂ with
-      | appL h' => exact absurd h' (Value.not_step (Value.lam _))
-      | appR _ h' => exact absurd h' (Value.not_step hu)
-      | beta _ => rfl
-  | unfoldL h ih =>
-      cases h₂ with
-      | unfoldL h' => rw [ih h']
-      | unfoldFold hv => exact absurd h (Value.not_step (Value.fold hv))
-  | foldL _ ih =>
-      cases h₂ with
-      | foldL h' => rw [ih h']
-  | unfoldFold hv =>
-      cases h₂ with
-      | unfoldL h' => exact absurd h' (Value.not_step (Value.fold hv))
-      | unfoldFold _ => rfl
-  | pairL h ih =>
-      cases h₂ with
-      | pairL h' => rw [ih h']
-      | pairR hv _ => exact absurd h (Value.not_step hv)
-  | pairR hv _ ih =>
-      cases h₂ with
-      | pairL h' => exact absurd h' (Value.not_step hv)
-      | pairR _ h' => rw [ih h']
-  | fstL h ih =>
-      cases h₂ with
-      | fstL h' => rw [ih h']
-      | fstPair hv hw => exact absurd h (Value.not_step (Value.pair hv hw))
-  | sndL h ih =>
-      cases h₂ with
-      | sndL h' => rw [ih h']
-      | sndPair hv hw => exact absurd h (Value.not_step (Value.pair hv hw))
-  | inlL _ ih =>
-      cases h₂ with
-      | inlL h' => rw [ih h']
-  | inrL _ ih =>
-      cases h₂ with
-      | inrL h' => rw [ih h']
-  | caseL h ih =>
-      cases h₂ with
-      | caseL h' => rw [ih h']
-      | caseInl hv => exact absurd h (Value.not_step (Value.inl hv))
-      | caseInr hv => exact absurd h (Value.not_step (Value.inr hv))
-  | fstPair hv hw =>
-      cases h₂ with
-      | fstL h' => exact absurd h' (Value.not_step (Value.pair hv hw))
-      | fstPair _ _ => rfl
-  | sndPair hv hw =>
-      cases h₂ with
-      | sndL h' => exact absurd h' (Value.not_step (Value.pair hv hw))
-      | sndPair _ _ => rfl
-  | caseInl hv =>
-      cases h₂ with
-      | caseL h' => exact absurd h' (Value.not_step (Value.inl hv))
-      | caseInl _ => rfl
-  | caseInr hv =>
-      cases h₂ with
-      | caseL h' => exact absurd h' (Value.not_step (Value.inr hv))
-      | caseInr _ => rfl
+  induction h₁ generalizing t₂ <;> cases h₂
+  -- Two steps by the same rule agree, by induction for the congruence rules. In every other
+  -- overlap a value would step.
+  all_goals first
+    | rfl
+    | congr 1 <;> solve_by_elim
+    | exfalso
+      solve_by_elim [Value.not_step, Value.lam, Value.fold, Value.pair, Value.inl, Value.inr]
 
 /-! ### Weakening and substitution -/
 
@@ -308,70 +227,15 @@ closed terms: if `t` has type `a` in a context `Γ` and `t` steps to `t'`, then 
 in `Γ`. -/
 theorem preservation {Γ : List Ty} {t t' : Tm} {a : Ty} (h : HasType Γ t a) (hs : Step t t') :
     HasType Γ t' a := by
-  induction hs generalizing a with
-  | appL _ ih =>
-      obtain ⟨_, hf, hu⟩ := HasType.app_inv h
-      exact HasType.app (ih hf) hu
-  | appR _ _ ih =>
-      obtain ⟨_, hf, hu⟩ := HasType.app_inv h
-      exact HasType.app hf (ih hu)
-  | beta _ =>
-      obtain ⟨_, hf, hu⟩ := HasType.app_inv h
-      obtain ⟨_, _, he, hb⟩ := HasType.lam_inv hf
-      obtain ⟨rfl, rfl⟩ := Ty.arr.inj he
-      exact HasType.subst hb hu
-  | unfoldL _ ih =>
-      obtain ⟨_, rfl, ht⟩ := HasType.unfold_inv h
-      exact HasType.unfold (ih ht)
-  | foldL _ ih =>
-      obtain ⟨_, rfl, ht⟩ := HasType.fold_inv h
-      exact HasType.fold (ih ht)
-  | unfoldFold _ =>
-      obtain ⟨_, rfl, ht⟩ := HasType.unfold_inv h
-      obtain ⟨_, he, ht'⟩ := HasType.fold_inv ht
-      obtain rfl := Ty.mu.inj he
-      exact ht'
-  | pairL _ ih =>
-      obtain ⟨_, _, rfl, ht, hu⟩ := HasType.pair_inv h
-      exact HasType.pair (ih ht) hu
-  | pairR _ _ ih =>
-      obtain ⟨_, _, rfl, ht, hu⟩ := HasType.pair_inv h
-      exact HasType.pair ht (ih hu)
-  | fstL _ ih =>
-      obtain ⟨_, ht⟩ := HasType.fst_inv h
-      exact HasType.fst (ih ht)
-  | sndL _ ih =>
-      obtain ⟨_, ht⟩ := HasType.snd_inv h
-      exact HasType.snd (ih ht)
-  | inlL _ ih =>
-      obtain ⟨_, _, rfl, ht⟩ := HasType.inl_inv h
-      exact HasType.inl (ih ht)
-  | inrL _ ih =>
-      obtain ⟨_, _, rfl, ht⟩ := HasType.inr_inv h
-      exact HasType.inr (ih ht)
-  | caseL _ ih =>
-      obtain ⟨_, _, ht, hf, hg⟩ := HasType.case_inv h
-      exact HasType.case (ih ht) hf hg
-  | fstPair _ _ =>
-      obtain ⟨_, ht⟩ := HasType.fst_inv h
-      obtain ⟨_, _, he, hv, -⟩ := HasType.pair_inv ht
-      obtain ⟨rfl, -⟩ := Ty.prod.inj he
-      exact hv
-  | sndPair _ _ =>
-      obtain ⟨_, ht⟩ := HasType.snd_inv h
-      obtain ⟨_, _, he, -, hw⟩ := HasType.pair_inv ht
-      obtain ⟨-, rfl⟩ := Ty.prod.inj he
-      exact hw
-  | caseInl _ =>
-      obtain ⟨_, _, ht, hf, -⟩ := HasType.case_inv h
-      obtain ⟨_, _, he, hv⟩ := HasType.inl_inv ht
-      obtain ⟨rfl, -⟩ := Ty.sum.inj he
-      exact HasType.app hf hv
-  | caseInr _ =>
-      obtain ⟨_, _, ht, -, hg⟩ := HasType.case_inv h
-      obtain ⟨_, _, he, hv⟩ := HasType.inr_inv ht
-      obtain ⟨-, rfl⟩ := Ty.sum.inj he
-      exact HasType.app hg hv
+  induction hs generalizing a <;> cases h
+  case beta.app => cases ‹HasType _ (.lam _) _›; exact HasType.subst ‹_› ‹_›
+  case unfoldFold.unfold ht => cases ht; assumption
+  case fstPair.fst ht => cases ht; assumption
+  case sndPair.snd ht => cases ht; assumption
+  case caseInl.case ht hf _ => cases ht; exact HasType.app hf ‹_›
+  case caseInr.case ht _ hg => cases ht; exact HasType.app hg ‹_›
+  -- The remaining rules are the congruence rules.
+  all_goals constructor <;> solve_by_elim
 
 /-- Preservation along reduction sequences: if `t` has type `a` in `Γ` and `t` reduces to `t'` in
 finitely many steps, then `t'` has type `a` in `Γ`. -/

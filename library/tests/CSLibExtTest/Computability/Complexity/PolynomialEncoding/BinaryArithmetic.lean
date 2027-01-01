@@ -32,4 +32,14 @@ example : step (state [true] 10 1) = state [true] 10 1 := by decide
 
 example : step^[2] (state [true, false] 0 0) = state [] 0 0 := by decide
 
+-- Signed arithmetic closure: `(a - b) * (a - b) ≤ a * a + b * b` is polynomial-time testable.
+example : IsPolyTime fun s =>
+    decide ((((decodeNat (firstFrame s) : ℤ) - decodeNat (afterFrame s)) *
+      ((decodeNat (firstFrame s) : ℤ) - decodeNat (afterFrame s))) ≤
+      (decodeNat (firstFrame s) : ℤ) * decodeNat (firstFrame s) +
+        (decodeNat (afterFrame s) : ℤ) * decodeNat (afterFrame s)) := by
+  have ha := PolySigned.ofNat polyFirstFrame
+  have hb := PolySigned.ofNat polyAfterFrame
+  exact ((ha.sub hb).mul (ha.sub hb)).le ((ha.mul ha).add (hb.mul hb))
+
 end Cslib.Complexity.PolynomialEncoding.FrameLoop

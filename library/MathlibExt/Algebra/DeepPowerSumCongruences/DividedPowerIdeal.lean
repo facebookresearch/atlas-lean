@@ -25,14 +25,17 @@ factorial and the binomial coefficient is a multiple of `n`.
 
 namespace MetaMathlibExt
 
-/-- **Divided-power ideal.** An ideal $I$ of a commutative ring $A$ is a *divided-power ideal* when
-for every $a \in I$ and every integer $k \ge 1$ there is $c \in I$ with $a^k = k! \, c$, that is,
-$a^k \in k! \, I$. For a prime $p$, in a torsion-free $\mathbb{Z}_{(p)}$-algebra this says
+/-- **Divided-power ideal.** An ideal $I$ of a commutative semiring $A$ is a *divided-power ideal*
+when for every $a \in I$ and every integer $k \ge 1$ there is $c \in I$ with $a^k = k! \, c$, that
+is, $a^k \in k! \, I$. For a prime $p$, in a torsion-free $\mathbb{Z}_{(p)}$-algebra this says
 $a^k / k! \in I$.
+
+The paper gives the definition for commutative rings; that is the special case where $A$ is a
+commutative ring.
 
 Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
 Congruences*, INTEGERS 24 (2024), Article A46, Section 2.2. -/
-@[expose] public def IsDividedPowerIdeal {A : Type*} [CommRing A] (I : Ideal A) : Prop :=
+@[expose] public def IsDividedPowerIdeal {A : Type*} [CommSemiring A] (I : Ideal A) : Prop :=
   ∀ a ∈ I, ∀ k : ℕ, 1 ≤ k → ∃ c ∈ I, a ^ k = (k.factorial : A) * c
 
 /-- **The $p$-th power criterion for divided-power ideals.** Let $p$ be a prime and let $A$ be a
@@ -115,13 +118,16 @@ public theorem pow_sub_pow_mem_of_sub_mem {p : ℕ} {A : Type*} [CommRing A]
   have h := hI.exists_pow_sub_pow_eq_mul hxy
   exact ⟨fun m => by simpa only [Nat.cast_pow] using h (p ^ m), h⟩
 
-/-- **Product of a divided-power ideal with an ideal.** Let $A$ be a commutative ring. If
+/-- **Product of a divided-power ideal with an ideal.** Let $A$ be a commutative semiring. If
 $\mathfrak{a}$ is a divided-power ideal of $A$, then for every ideal $\mathfrak{b}$ of $A$ the
 product $\mathfrak{a}\mathfrak{b}$ is a divided-power ideal.
 
+The paper states this for commutative rings; Corollary 6 is the special case where $A$ is a
+commutative ring.
+
 Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
 Congruences*, INTEGERS 24 (2024), Article A46, Corollary 6 (`integers-2024-A46-cor-6`). -/
-public theorem IsDividedPowerIdeal.mul {A : Type*} [CommRing A] {I : Ideal A}
+public theorem IsDividedPowerIdeal.mul {A : Type*} [CommSemiring A] {I : Ideal A}
     (hI : IsDividedPowerIdeal I) (J : Ideal A) : IsDividedPowerIdeal (I * J) := by
   intro a ha
   refine Submodule.mul_induction_on (M := I) (N := J)

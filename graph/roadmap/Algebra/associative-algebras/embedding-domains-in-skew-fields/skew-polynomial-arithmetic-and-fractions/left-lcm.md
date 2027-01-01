@@ -17,10 +17,13 @@ $$
 - [A monic greatest common right divisor has a left Bézout expression](right-gcd-bezout.md)
 - [Left Ore condition and skew field of fractions](../../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/left-ore-condition-and-skew-fraction-field.md)
 - [The twisted convolution product of skew polynomials](twisted-convolution.md)
+- [A basis for quotients of nested left ideals in an Ore ring](left-ideal-quotient-basis.md)
+- [First isomorphism theorem for modules](../../../modules/first-isomorphism-theorem-modules.md)
+- [Nonzero commutative rings have invariant basis number](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/invariant-basis-number-of-nontrivial-of.md)
 
 ## Expansion
 
-The common-multiple assertion in the Ore criterion does not supply the degree identity. The expansion needs the sided Euclidean degree calculation in Theorem 2.8(c)–(d).
+The common-multiple assertion in the Ore criterion does not supply the degree identity. The remaining prerequisite is uniqueness of the monic generator of a nonzero left ideal of $A$.
 
 ## Sources
 

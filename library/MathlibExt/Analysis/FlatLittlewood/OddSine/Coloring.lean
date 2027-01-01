@@ -20,7 +20,8 @@ Ann. of Math. 192 (2020), Lemma 5.3) choose a sign $\alpha_i$ for every interval
 so that the target coefficients
 $\hat\varepsilon_j = 4K\sqrt n \sum_i \alpha_i \int_{I_i} \sin((2j + 1)\theta)\,d\theta$ all lie
 in $[-1, 1]$, provided the family has at most $\gamma n$ intervals for a small $\gamma$. The form
-for an arbitrary $K > 0$ (`exists_signs_small`) is derived here.
+for an arbitrary real $K$ (`exists_signs_small`) is derived here; Lemma 5.3, stated there for a
+fixed $K > 0$, is the special case $K > 0$.
 -/
 
 @[expose] public section
@@ -31,17 +32,30 @@ open Real Finset
 open MathlibExt.Combinatorics.Discrepancy
 
 /-- **Signing the bad intervals (a form of Balister et al., Lemma 5.3; arbitrary $K$ derived
-here).** For every $K > 0$ there is $\gamma \in (0, 1/1000]$ such that for every $n$ every bad
+here).** For every real $K$ there is $\gamma \in (0, 1/1000]$ such that for every $n$ every bad
 family $I_i = [a_i\pi/n, b_i\pi/n]$, $i < N$ (natural numbers $100 \le a_i < b_i \le a_i + 6$ with
 $2b_i + 200 \le n$ and $b_i + 1 \le a_j$ for $i < j$), with $N \le \gamma n$ has signs
 $\alpha_i = \pm 1$ with
 $\left|4K\sqrt n \sum_i \alpha_i \int_{I_i} \sin((2j+1)\theta)\,d\theta\right| \le 1$ for every
-$j < n$. -/
-theorem exists_signs_small {K : ℝ} (hK : 0 < K) :
+$j < n$.
+
+Lemma 5.3 itself, for a fixed $K > 0$, is the special case $K > 0$. The case $K < 0$ follows from
+the case $-K$, since the quantity only changes sign, and for $K = 0$ the quantity is $0$. -/
+theorem exists_signs_small {K : ℝ} :
     ∃ γ : ℝ, 0 < γ ∧ γ ≤ 1 / 1000 ∧ ∀ (n : ℕ) (F : BadFamily n), (F.N : ℝ) ≤ γ * n →
       ∃ α : Fin F.N → ℝ, (∀ i, α i = 1 ∨ α i = -1) ∧ ∀ j : Fin n,
         |4 * K * √n * ∑ i, α i * ∫ θ in ((F.a i : ℝ) * π / n)..((F.b i : ℝ) * π / n),
           sin ((2 * (j : ℝ) + 1) * θ)| ≤ 1 := by
+  wlog hK : 0 < K generalizing K with H
+  · rcases (not_lt.mp hK).lt_or_eq with hK | rfl
+    · obtain ⟨γ, hγ0, hγ1, h⟩ := H (K := -K) (neg_pos.mpr hK)
+      refine ⟨γ, hγ0, hγ1, fun n F hN => ?_⟩
+      obtain ⟨α, hα, hb⟩ := h n F hN
+      refine ⟨α, hα, fun j => ?_⟩
+      have := hb j
+      rwa [show 4 * -K = -(4 * K) by ring, neg_mul, neg_mul, abs_neg] at this
+    · exact ⟨1 / 1000, by norm_num, le_rfl, fun n F _ =>
+        ⟨fun _ => 1, fun _ => Or.inl rfl, fun j => by simp⟩⟩
   set A : ℝ := 16384 with hAdef
   set B : ℝ := 96 with hBdef
   set D : ℝ := 4354 with hDdef

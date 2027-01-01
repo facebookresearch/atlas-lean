@@ -46,7 +46,7 @@ theorem expNeg_stretched (n : ℕ) :
 example : ∃ c > 0, ∃ C > 0, ∀ n : ℕ, Real.exp (-(n : ℝ)) ≤ C * Real.exp (-c * n) :=
   rxd_exp_decay_of_stretched (fun n : ℕ => Real.exp (-(n : ℝ))) (fun _ => (Real.exp_pos _).le)
     (fun n => Real.exp_le_one_iff.mpr (by simp))
-    (fun m n hmn => Real.exp_le_exp.mpr (by simpa using hmn)) 1 one_pos expNeg_stretched
+    (fun m n hmn => Real.exp_le_exp.mpr (by simpa using hmn)) 1 expNeg_stretched
     (fun m n => by rw [← Real.exp_add]; push_cast; ring_nf; exact le_rfl)
 
 example : ∃ c > 0, ∀ n : ℕ, Real.exp (-(n : ℝ)) ≤ Real.exp (-c * n) :=

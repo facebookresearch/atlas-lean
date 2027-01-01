@@ -8,8 +8,8 @@ When both sides can retain several partners, a profitable bilateral addition and
 
 ## Statements
 
-- [Many-to-many matching, pairwise and setwise stability](many-to-many-matching-pairwise-and-setwise-stability.md)
-- [The fixed-point operator of many-to-many matching](the-fixed-point-operator-of-many-to-many-matching.md)
+- [Many-to-many matching](many-to-many-matching/README.md): markets, blocking and the three stability criteria.
+- [The fixed-point operator of many-to-many matching](fixed-point-operator-of-many-to-many-matching/README.md)
 - [Strongly pairwise stable many-to-many matchings](strongly-pairwise-stable-many-to-many-matchings.md)
 - [Fixed points of the many-to-many operator are individually rational matchings](fixed-points-of-the-many-to-many-operator-are-individually-rational-matchings.md)
 - [Fixed points are strongly pairwise stable, and strong pairwise stability implies pairwise stability](fixed-points-are-strongly-pairwise-stable-and-strong-pairwise-stability-implies-pairwise-stability.md)

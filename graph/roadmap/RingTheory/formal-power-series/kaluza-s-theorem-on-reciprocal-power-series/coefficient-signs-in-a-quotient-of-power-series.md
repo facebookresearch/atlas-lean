@@ -17,15 +17,17 @@ $$\frac{f(x)}{g(x)}=\sum_{n\ge0}q_nx^n.$$
 ## Proof depends on
 
 - [Kaluza's bounds for the coefficients of a reciprocal power series](kaluza-coeff-inv-bounds.md), for the signs of the positive-degree coefficients of the reciprocal denominator.
+- [Reciprocal-weighted formula for quotient coefficients](reciprocal-weighted-formula-for-quotient-coefficients.md)
 
 ## Expansion
 
-Formalize the two coefficient-sign implications of Baricz–Vesti–Vuorinen, Theorem 4.4, p. 14, using the coefficient identity for a product of power series.
+
+Use the reciprocal-weighted formula to isolate the differences $a_k/b_k-a_n/b_n$ for $k<n$. To obtain both implications of Theorem 4.4 (p. 14), combine the sign of each difference with $b_k>0$ and Kaluza’s nonpositivity bound for the reciprocal coefficient of degree $n-k$, then sum the resulting inequalities.
 
 ## Related results
 
 - [Reciprocal signs of a Gauss hypergeometric series](https://github.com/facebookresearch/atlas-lean/blob/db715dfd7aeb7b18300868ab8a961eb72c93d2f0/graph/roadmap/RingTheory/formal-power-series/kaluza-s-theorem-on-reciprocal-power-series/reciprocal-signs-of-gauss-hypergeometric-series.md), for parameter conditions on a reciprocal rather than on a quotient with arbitrary numerator.
-- [Reciprocal signs for positive combinations and Hadamard products](https://github.com/facebookresearch/atlas-lean/blob/f59591fedf2475bbd3670ebc0a6e6f01462ab9cd/graph/roadmap/RingTheory/formal-power-series/kaluza-s-theorem-on-reciprocal-power-series/positive-combinations-and-hadamard-products.md), for operations preserving reciprocal signs.
+- [Reciprocal signs for positive combinations and Hadamard products](positive-combinations-and-hadamard-products.md), for operations preserving reciprocal signs.
 
 ## Sources
 

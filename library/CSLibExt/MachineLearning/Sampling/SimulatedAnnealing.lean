@@ -77,6 +77,12 @@ noncomputable def gibbs [Nonempty S] (T : ℝ) : PMF S :=
     · intro i _
       exact le_of_lt (Real.softmax_pos _ _))
 
+omit [DecidableEq S] in
+-- Every point has positive probability under the Gibbs law.
+theorem gibbs_ne_zero [Nonempty S] (T : ℝ) (x : S) : gibbs V T x ≠ 0 := by
+  simp only [gibbs, PMF.ofFintype_apply, ne_eq, ENNReal.ofReal_eq_zero, not_le]
+  exact Real.softmax_pos _ _
+
 /-- Acceptance probability of a move `x → y` at temperature `T`. -/
 noncomputable def accept (T : ℝ) (x y : S) : ℝ≥0∞ :=
   min 1 (ENNReal.ofReal (Real.exp (-(max (V y - V x) 0) / T)))
@@ -344,10 +350,8 @@ private theorem ReachableAt.mono {E E' : ℝ} {j i : S} (h : ∀ b, V b ≤ E �
 
 omit [DecidableEq S] in
 /-- Non-global local minima have positive depth. -/
-theorem depth_pos_of_localMin {s : S} (hs : IsHajekLocalMin R V s)
-    (hg : s ∉ globalMinSet V) :
+theorem depth_pos_of_localMin {s : S} (hs : IsHajekLocalMin R V s) :
     0 < depth R V s := by
-  have _ : s ∉ globalMinSet V := hg
   obtain ⟨gap, hgap_pos, hgap_le⟩ := exists_pos_le_of_pos (fun u => V u - V s)
     (fun u => V s < V u) fun u hu => sub_pos.mpr hu
   have hle : ENNReal.ofReal gap ≤ depth R V s := by
@@ -375,9 +379,8 @@ theorem depth_pos_of_localMin {s : S} (hs : IsHajekLocalMin R V s)
 omit [DecidableEq S] in
 /-- Under SI, local minima have finite depth. -/
 theorem depth_lt_top_of_localMin (hSI : StronglyIrreducible R V) {s : S}
-    (hs : IsHajekLocalMin R V s) (hg : s ∉ globalMinSet V) :
+    (hg : s ∉ globalMinSet V) :
     depth R V s < ⊤ := by
-  have _ : IsHajekLocalMin R V s := hs
   have hex : ∃ t, V t < V s := by
     by_contra hcon
     apply hg
@@ -410,7 +413,7 @@ theorem dStar_lt_top (hSI : StronglyIrreducible R V) : dStar R V < ⊤ := by
     intro s
     by_cases h : IsHajekLocalMin R V s ∧ s ∉ globalMinSet V
     · rw [iSup_pos h]
-      exact depth_lt_top_of_localMin R V hSI h.1 h.2
+      exact depth_lt_top_of_localMin R V hSI h.2
     · rw [iSup_neg h]
       exact bot_lt_top
   have hEq : (⨆ s : S, ⨆ _ : IsHajekLocalMin R V s ∧ s ∉ globalMinSet V,

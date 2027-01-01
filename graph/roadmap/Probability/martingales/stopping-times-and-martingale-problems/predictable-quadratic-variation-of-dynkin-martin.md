@@ -20,12 +20,16 @@ Since $B$ is bounded on $C(E)$, $f^2$ lies in its domain for every $f\in C(E)$. 
 
 ## Proof depends on
 
+- [Feller processes solve the martingale problem of their generator](../../markov-chains/martingale-problems/feller-markov-processes-solve-their-martingale-p.md), for the semigroup $e^{tB}$, which is Feller by the page on bounded-rate jump processes
+- [Compensator of the square of a Dynkin martingale](compensator-of-the-square-of-a-dynkin-martingale.md)
 - [Optional stopping for right-continuous martingales](optional-stopping-right-continuous.md)
 
 ## Expansion
 
-A full proof derives the Dynkin martingale from the semigroup ($\frac d{dt}e^{tB}f=e^{tB}Bf$ in norm), applies it to $f^2$, and expands $(M^f_t)^2$ to identify the compensator $\int\Gamma(f)(X_s)\,ds$. The increment bound follows from optional stopping at $\tau$ and $\tau+\delta$ for the martingales $M^f$ and $(M^f)^2-\int\Gamma(f)(X_s)\,ds$; this needs optional stopping for right-continuous martingales, not only continuous ones.
+A good expansion starts by checking the statement against the book cited below, with an exact proposition and page, and the form of $\Gamma(f)$ for a jump kernel. It then gives a page to the increment bound at a bounded stopping time, which follows from the linked pages on the martingale problem of a Feller process and on the compensator of the square, and from optional stopping.
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley, 1986, <https://doi.org/10.1002/9780470316658>, martingales associated with Markov jump processes (topic).
+The result is derived here from the linked pages. The following source is credited for the subject only.
+
+- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley, 1986, <https://doi.org/10.1002/9780470316658>, martingales associated with Markov jump processes (topic) (not read; unverified).

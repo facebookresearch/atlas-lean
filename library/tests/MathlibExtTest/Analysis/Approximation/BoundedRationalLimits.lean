@@ -22,10 +22,9 @@ private lemma bounded_poly_limit (p : ℕ → ℂ[X]) (f : ℝ → ℂ) (d : ℕ
     (hl : ∀ x ∈ Icc (0 : ℝ) 1, Tendsto (fun k => (p k).eval (x : ℂ)) atTop (𝓝 (f x))) :
     ∃ P : ℂ[X], P.natDegree ≤ d ∧ ∀ x ∈ Icc (0 : ℝ) 1, P.eval (x : ℂ) = f x := by
   let S := Complex.ofReal '' Icc (0 : ℝ) 1
-  have hS : S.Infinite := Set.Infinite.image Complex.ofReal_injective.injOn
-    (Icc_infinite (show (0 : ℝ) < 1 by norm_num))
-  obtain ⟨P, Q, hP, hQ, hn, he⟩ := exists_cross_of_tendsto_bounded_quotients hS
-    (f := f ∘ Complex.re) hd (q := fun _ => (1 : ℂ[X])) (n := 0) (by simp) (by simp) (by
+  obtain ⟨P, Q, hP, hQ, hn, he⟩ := exists_cross_of_tendsto_bounded_quotients (S := S)
+    (f := f ∘ Complex.re) (Eventually.of_forall hd) (q := fun _ => (1 : ℂ[X])) (n := 0)
+    (by simp) (by simp) (by
       rintro _ ⟨x, hx, rfl⟩; simpa using hl x hx)
   have hc := eq_C_of_natDegree_le_zero hQ
   have h₀ : Q.coeff 0 ≠ 0 := by intro hz; rw [hz, C_0] at hc; exact hn hc
@@ -52,15 +51,16 @@ example (p : ℕ → ℂ[X]) (f : ℝ → ℂ)
       (fun _ hx => (h.tendsto_at hx).comp hφ.tendsto_atTop)
     exact hn ⟨P, hp⟩
 
--- On the whole real line any pole-free quotient of type (1,1) is affine: a nonconstant
--- linear denominator would have a real zero. Test the continuous-limit theorem directly.
+-- On the whole real line any continuous limit of quotients of type (1,1) is affine, even when
+-- the denominators have real zeros: a pole-free limiting quotient with a nonconstant linear
+-- denominator would have a real zero. Test the continuous-limit theorem directly.
 example (p q : ℕ → ℝ[X]) (f : ℝ → ℝ) (hf : Continuous f)
     (hp : ∀ k, (p k).natDegree ≤ 1) (hq : ∀ k, (q k).natDegree ≤ 1)
-    (hd : ∀ k x, (q k).eval x ≠ 0)
     (ht : ∀ x, Tendsto (fun k => (p k).eval x / (q k).eval x) atTop (𝓝 (f x))) :
     ∃ a b : ℝ, ∀ x, f x = a * x + b := by
-  obtain ⟨P, Q, hP, hQ, h₀, he⟩ := exists_quotient_of_tendsto_of_continuousOn infinite_univ
-    PerfectSpace.univ_preperfect hf.continuousOn hp hq (fun k x _ => hd k x) (fun x _ => ht x)
+  obtain ⟨P, Q, hP, hQ, h₀, he⟩ := exists_quotient_of_tendsto_of_continuousOn
+    PerfectSpace.univ_preperfect hf.continuousOn (Eventually.of_forall hp)
+    (Eventually.of_forall hq) (fun x _ => ht x)
   have hdeg : Q.natDegree ≠ 1 := by
     intro hh; obtain ⟨x, hx⟩ := exists_root_of_natDegree_eq_one hh; exact h₀ x (mem_univ _) hx
   have hC := eq_C_of_natDegree_eq_zero (show Q.natDegree = 0 by omega)

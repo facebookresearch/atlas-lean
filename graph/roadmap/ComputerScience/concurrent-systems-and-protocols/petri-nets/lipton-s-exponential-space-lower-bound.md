@@ -1,6 +1,6 @@
 # Lipton's exponential-space lower bound
 
-There is a constant $d > 0$ such that neither the covering problem nor the boundedness problem for [vector addition systems](vector-addition-systems.md) of size $n$ can be decided in space $2^{d\sqrt{n}}$, even when every component of every vector in the addition set is $-1$, $0$ or $1$. The reachability problem for Petri nets also requires exponential space. So [Rackoff's upper bound](rackoff-s-exponential-space-bound.md) is close to optimal. The proof simulates a deterministic exponentially bounded automaton by a Petri net of polynomial size.
+There is a constant $d > 0$ such that neither the covering problem nor the boundedness problem for vector addition systems of size $n$ can be decided in space $2^{d\sqrt{n}}$, even when every component of every vector in the addition set is $-1$, $0$ or $1$. The reachability problem for Petri nets also requires exponential space. So the two upper bounds are close to optimal: [Rackoff's space bound for covering](rackoff-covering-space-bound.md) and [Rackoff's space bound for boundedness](rackoff-boundedness-space-bound.md). The proof simulates a deterministic exponentially bounded automaton by a Petri net of polynomial size.
 
 ## Depends on
 

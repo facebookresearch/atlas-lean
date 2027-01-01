@@ -44,11 +44,8 @@ and follows from the general result.
 The private helpers in `PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance` are
 `PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.lagrangian_partials` and
 `PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.current_formulas` for the current,
-`PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.mixed_partials` and
 `PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.polynomial_divergence`
-for local conservation,
-and `PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.slice_time`,
-`PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.slice_space`, and
+for local conservation, and
 `PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.integrated_balance` for the interval law.
 
 ## iv. References
@@ -94,16 +91,6 @@ private lemma current_formulas (c ω : ℝ) (φ : ℝ × ℝ → ℝ) (p : ℝ �
     (lagrangian_partials c ω (φ p, fderiv ℝ φ p (1, 0), fderiv ℝ φ p (0, 1))).2]
   constructor <;> ring
 
-private lemma mixed_partials (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ)
-    (hφ : ContDiffAt ℝ 2 φ p) :
-    fderiv ℝ (fun q => fderiv ℝ φ q (0, 1)) p (1, 0) =
-      fderiv ℝ (fun q => fderiv ℝ φ q (1, 0)) p (0, 1) := by
-  have hd : DifferentiableAt ℝ (fderiv ℝ φ) p :=
-    (hφ.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
-  rw [fderiv_clm_apply hd (differentiableAt_const _),
-    fderiv_clm_apply hd (differentiableAt_const _)]
-  simpa using (hφ.isSymmSndFDerivAt (by norm_num)).eq (1, 0) (0, 1)
-
 private lemma polynomial_divergence (c ω : ℝ) (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ)
     (hφ : ContDiffAt ℝ 2 φ p)
     (hEL : fderiv ℝ (fun q => fderiv ℝ φ q (1, 0)) p (1, 0) -
@@ -132,26 +119,14 @@ private lemma polynomial_divergence (c ω : ℝ) (φ : ℝ × ℝ → ℝ) (p : 
   rw [he'.fderiv, hj.fderiv]
   simp only [add_apply, smul_apply, smul_eq_mul,
     pow_one, Nat.reduceSub, Nat.cast_ofNat, nsmul_eq_mul]
-  have hm : fderiv ℝ w p (1, 0) = fderiv ℝ v p (0, 1) := mixed_partials φ p hφ
+  have hm : fderiv ℝ w p (1, 0) = fderiv ℝ v p (0, 1) := by
+    simp [w, v, fderiv_clm_apply (hd.differentiableAt one_ne_zero) (differentiableAt_const _),
+      (hφ.isSymmSndFDerivAt (by norm_num)).eq (1, 0) (0, 1)]
   rw [hm]
   change fderiv ℝ v p (1, 0) - c ^ 2 * fderiv ℝ w p (0, 1) + ω ^ 2 * φ p = 0 at hEL
   calc
     _ = v p * (fderiv ℝ v p (1, 0) - c ^ 2 * fderiv ℝ w p (0, 1) + ω ^ 2 * φ p) := by ring
     _ = 0 := by rw [hEL, mul_zero]
-
-private lemma slice_time (f : ℝ × ℝ → ℝ) (t x : ℝ)
-    (hf : DifferentiableAt ℝ f (t, x)) :
-    HasDerivAt (fun s => f (s, x)) (fderiv ℝ f (t, x) (1, 0)) t := by
-  convert hf.hasFDerivAt.comp_hasDerivAt t
-    ((hasDerivAt_id t).prodMk (hasDerivAt_const t x)) using 1
-  rfl
-
-private lemma slice_space (f : ℝ × ℝ → ℝ) (t x : ℝ)
-    (hf : DifferentiableAt ℝ f (t, x)) :
-    HasDerivAt (fun y => f (t, y)) (fderiv ℝ f (t, x) (0, 1)) x := by
-  convert hf.hasFDerivAt.comp_hasDerivAt x
-    ((hasDerivAt_const x t).prodMk (hasDerivAt_id x)) using 1
-  rfl
 
 private lemma integrated_balance (a b : ℝ) (hab : a < b) (I : Set ℝ) (hI : IsOpen I)
     (U : Set (ℝ × ℝ)) (hU : IsOpen U) (hRegion : I ×ˢ Icc a b ⊆ U)
@@ -178,19 +153,18 @@ private lemma integrated_balance (a b : ℝ) (hab : a < b) (I : Set ℝ) (hI : I
     apply intervalIntegral.integral_congr
     intro x hx
     have hp : (t, x) ∈ U := hsub ⟨ht, hx⟩
-    have hd := slice_time e t x ((he.contDiffAt (hU.mem_nhds hp)).differentiableAt one_ne_zero)
-    have hval : fderiv ℝ (fun s => e (s, x)) t 1 = fderiv ℝ e (t, x) (1, 0) := by
-      simpa only [deriv] using hd.deriv
-    change fderiv ℝ (fun s => e (s, x)) t 1 = -fderiv ℝ j (t, x) (0, 1)
-    rw [hval]
+    have hd := (he.contDiffAt (hU.mem_nhds hp)).differentiableAt one_ne_zero
+    change deriv (e ∘ fun s => (s, x)) t = -fderiv ℝ j (t, x) (0, 1)
+    rw [(hd.hasFDerivAt.comp_hasDerivAt t ((hasDerivAt_id' t).prodMk (hasDerivAt_const t x))).deriv]
     linarith [hdiv (t, x) hp]
   have hjD : ContinuousOn (fun x => fderiv ℝ j (t, x) (0, 1)) (uIcc a b) :=
     ((hj.fderiv_of_isOpen hU (m := 0) (by simp)).continuousOn.comp (f := fun x : ℝ => (t, x))
       (continuousOn_const.prodMk continuousOn_id) (fun x hx => hsub ⟨ht, hx⟩)).clm_apply
         continuousOn_const
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun x hx => slice_space j t x
-      ((hj.contDiffAt (hU.mem_nhds (hsub ⟨ht, hx⟩))).differentiableAt one_ne_zero))
+    (fun x hx =>
+      have hd := (hj.contDiffAt (hU.mem_nhds (hsub ⟨ht, hx⟩))).differentiableAt one_ne_zero
+      hd.hasFDerivAt.comp_hasDerivAt x ((hasDerivAt_const x t).prodMk (hasDerivAt_id' x)))
     hjD.intervalIntegrable
   rw [heq, intervalIntegral.integral_neg, hFTC, neg_sub] at hderiv
   exact hderiv

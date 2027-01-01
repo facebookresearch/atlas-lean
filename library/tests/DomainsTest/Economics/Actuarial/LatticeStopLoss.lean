@@ -18,6 +18,7 @@ namespace DomainsTest.Economics.Actuarial
 
 open Domains.Economics.Actuarial MathlibExt.Probability.Finance.OptionPayoffs
 open MeasureTheory ProbabilityTheory
+open MathlibExt.Probability.Decision.ExpectedImprovement (expectedImprovement)
 
 -- At unit spacing the recurrence applies to any integrable natural-valued severity,
 -- with no bound on its range.
@@ -39,8 +40,8 @@ local notation "P" => bernoulliMeasure false true quarter
 example : stopLossTransform P severity 2 = 3 ∧ (P).real {ω | 2 < severity ω} = 3 / 4 ∧
     stopLossTransform P severity 4 = 3 / 2 := by
   have hlow : stopLossTransform P severity 2 = 3 := by
-    norm_num [stopLossTransform, integral_bernoulliMeasure, europeanCallPayoff, severity, quarter,
-      smul_eq_mul]
+    norm_num [stopLossTransform, expectedImprovement, integral_bernoulliMeasure,
+      europeanCallPayoff, severity, quarter, smul_eq_mul]
   have htail : (P).real {ω | 2 < severity ω} = 3 / 4 := by
     rw [bernoulliMeasure_real_apply_of_notMem_of_mem quarter .of_discrete
       (by norm_num [severity]) (by norm_num [severity])]
@@ -63,8 +64,8 @@ example {h : ℝ} (hh : 0 < h) : europeanCallPayoff h 0 - europeanCallPayoff h h
 -- Above both support points the premiums vanish, while at zero the premium is the mean.
 example : stopLossTransform P severity 0 = 5 ∧ stopLossTransform P severity 8 = 0 ∧
     stopLossTransform P severity 10 = 0 := by
-  norm_num [stopLossTransform, integral_bernoulliMeasure, europeanCallPayoff, severity, quarter,
-    smul_eq_mul]
+  norm_num [stopLossTransform, expectedImprovement, integral_bernoulliMeasure, europeanCallPayoff,
+    severity, quarter, smul_eq_mul]
 
 -- The identity on ℝ is not everywhere lattice-valued. Concentrating its law at 4 is enough.
 example (j : ℕ) : stopLossTransform (Measure.dirac (4 : ℝ)) id ((j + 1 : ℝ) * 2) =
@@ -78,7 +79,7 @@ example (j : ℕ) : stopLossTransform (Measure.dirac (4 : ℝ)) id ((j + 1 : ℝ
 example : stopLossTransform (Measure.dirac (3 : ℝ)) id 2 -
     stopLossTransform (Measure.dirac (3 : ℝ)) id 4 ≠
       2 * (Measure.dirac (3 : ℝ)).real (Set.Ioi 2) := by
-  norm_num [stopLossTransform, europeanCallPayoff, measureReal_def, Measure.dirac_apply',
-    measurableSet_Ioi]
+  norm_num [stopLossTransform, expectedImprovement, europeanCallPayoff, measureReal_def,
+    Measure.dirac_apply', measurableSet_Ioi]
 
 end DomainsTest.Economics.Actuarial

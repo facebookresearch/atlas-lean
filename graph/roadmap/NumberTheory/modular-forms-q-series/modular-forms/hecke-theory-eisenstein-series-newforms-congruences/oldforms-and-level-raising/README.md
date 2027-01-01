@@ -23,6 +23,7 @@
 ## The Atkin-Lehner main lemma
 
 - [Atkin-Lehner main lemma](mem-i-sup-range-rescale-lin-of-q-coeff-e.md)
+- [A cusp form that keeps its level when rescaled by a prime outside the level is zero](cusp-forms-that-keep-their-level-under-rescaling.md)
 
 ## Old and new subspaces of cusp forms on `Γ₀(N)`
 

@@ -53,48 +53,6 @@ private theorem mem_ltPairs {t : Finset ℕ} {p : ℕ × ℕ} :
     p ∈ ltPairs t ↔ p.1 ∈ t ∧ p.2 ∈ t ∧ p.1 < p.2 := by
   simp [ltPairs, and_assoc]
 
-private theorem card_ltPairs (t : Finset ℕ) : (ltPairs t).card = t.card * (t.card - 1) / 2 := by
-  classical
-  have hswap : ((t ×ˢ t).filter (fun p => p.2 < p.1)).card = (ltPairs t).card := by
-    refine Finset.card_nbij' Prod.swap Prod.swap ?_ ?_ ?_ ?_
-    · intro p hp
-      rw [Finset.mem_coe] at hp ⊢
-      simp only [ltPairs, Finset.mem_filter, Finset.mem_product, Prod.fst_swap,
-        Prod.snd_swap] at hp ⊢
-      exact ⟨⟨hp.1.2, hp.1.1⟩, hp.2⟩
-    · intro p hp
-      rw [Finset.mem_coe] at hp ⊢
-      simp only [ltPairs, Finset.mem_filter, Finset.mem_product, Prod.fst_swap,
-        Prod.snd_swap] at hp ⊢
-      exact ⟨⟨hp.1.2, hp.1.1⟩, hp.2⟩
-    · intro p _
-      simp
-    · intro p _
-      simp
-  have hoff : t.offDiag.card =
-      (ltPairs t).card + ((t ×ˢ t).filter (fun p => p.2 < p.1)).card := by
-    rw [← Finset.card_union_of_disjoint]
-    · congr 1
-      ext ⟨a, b⟩
-      simp only [Finset.mem_offDiag, Finset.mem_union, mem_ltPairs, Finset.mem_filter,
-        Finset.mem_product]
-      constructor
-      · rintro ⟨ha, hb, hab⟩
-        rcases lt_or_gt_of_ne hab with h | h
-        · exact Or.inl ⟨ha, hb, h⟩
-        · exact Or.inr ⟨⟨ha, hb⟩, h⟩
-      · rintro (⟨ha, hb, h⟩ | ⟨⟨ha, hb⟩, h⟩)
-        · exact ⟨ha, hb, h.ne⟩
-        · exact ⟨ha, hb, h.ne'⟩
-    · rw [Finset.disjoint_left]
-      rintro ⟨a, b⟩ h1 h2
-      rw [mem_ltPairs] at h1
-      rw [Finset.mem_filter] at h2
-      exact absurd h1.2.2 (not_lt.2 h2.2.le)
-  rw [Finset.offDiag_card, hswap] at hoff
-  have : t.card * (t.card - 1) = t.card * t.card - t.card := Nat.mul_sub_one _ _
-  omega
-
 /-- A nonnegative function on event kinds that vanishes off the events possible in `s` sums to
 its sum over branching, coalescence of ordered pairs, mutation and idle events. -/
 private theorem hasSum_channel (s : ASGState) (F : ASGChannel → ℝ≥0)
@@ -189,7 +147,7 @@ private theorem hasSum_asgEventRate (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (
     rw [Finset.sum_congr rfl fun p hp => (by
       rw [mem_ltPairs] at hp
       simp [asgEventRate, hp] : asgEventRate σ ϑ ν s (.coalesce p.1 p.2) = 1)]
-    simp [card_ltPairs]
+    simp [ltPairs, Finset.card_product_filter_lt, Nat.choose_two_right]
   have e3 : ∑ i ∈ s.active, ∑ a, asgEventRate σ ϑ ν s (.mutation i a) = s.active.card * ϑ := by
     rw [Finset.sum_congr rfl fun i hi => (by
       simp [asgEventRate, hi, Fin.sum_univ_two, ← mul_add, hν] :
@@ -369,7 +327,7 @@ theorem asgJump_drift (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (hν : ν 0 + �
     · refine (Finset.sum_le_sum hb).trans ?_
       simp [hk]
     · refine (Finset.sum_le_sum hcoal).trans ?_
-      simp [card_ltPairs, hk]
+      simp [ltPairs, Finset.card_product_filter_lt, Nat.choose_two_right, hk]
     · simp [hk]
   -- the arithmetic
   have hreal : (V : ℝ) + 3⁻¹ ≤ k := by

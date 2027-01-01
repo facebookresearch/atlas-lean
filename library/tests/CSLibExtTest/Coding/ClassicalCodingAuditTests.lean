@@ -98,12 +98,11 @@ example {F : Type*} [Field F] [Fintype F] [DecidableEq F] {n t : ℕ} {C : Linea
 /-! ### Bounds on the size of a code -/
 
 example {α : Type*} [Fintype α] [DecidableEq α] {n t : ℕ} (C : Finset (Fin n → α))
-    (hα : 2 ≤ Fintype.card α)
     (hDist : ∀ c₁ ∈ C, ∀ c₂ ∈ C, c₁ ≠ c₂ → 2 * t + 1 ≤ hammingDist c₁ c₂) :
     C.card * (∑ i ∈ Finset.range (t + 1), n.choose i * (Fintype.card α - 1) ^ i) ≤
       Fintype.card α ^ n :=
   MathlibExt.Combinatorics.Coding.HammingSpherePacking.hamming_sphere_packing_bound (C := C)
-    (hα := hα) (hDist := hDist)
+    (hDist := hDist)
 
 example {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {n d : ℕ}
     (C : Finset (Fin n → α)) (hd1 : 1 ≤ d) (hd2 : d ≤ n)

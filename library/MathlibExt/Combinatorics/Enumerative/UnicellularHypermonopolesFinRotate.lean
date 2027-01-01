@@ -15,6 +15,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.Combinatorics.Enumerative.StirlingAscPochhammer
+import MathlibExt.Combinatorics.Enumerative.TranspositionCycleCount
 import MathlibExt.Combinatorics.Enumerative.ZagierCyclicPermutationProduct
 
 /-!
@@ -44,24 +45,13 @@ namespace MetaMathlibExt
 
 namespace card_unicellular_hypermonopoles_finRotate
 
-private theorem cycleCount_eq_cycleType {n : ℕ} (σ : Equiv.Perm (Fin n)) :
+public theorem cycleCount_eq_cycleType {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     cycleQuotientCount σ = Multiset.card σ.cycleType + (n - σ.cycleType.sum) := by
   rw [cycleQuotientCount_eq, Equiv.Perm.card_fixedPoints, Fintype.card_fin]
 
-private theorem cycleCount_inv {n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    cycleQuotientCount σ⁻¹ = cycleQuotientCount σ := by
-  rw [cycleCount_eq_cycleType, cycleCount_eq_cycleType, Equiv.Perm.cycleType_inv]
-
-private theorem cycleCount_conj {n : ℕ} (g σ : Equiv.Perm (Fin n)) :
+public theorem cycleCount_conj {n : ℕ} (g σ : Equiv.Perm (Fin n)) :
     cycleQuotientCount (g * σ * g⁻¹) = cycleQuotientCount σ := by
   rw [cycleCount_eq_cycleType, cycleCount_eq_cycleType, Equiv.Perm.cycleType_conj]
-
-private theorem cycleCount_le {n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    cycleQuotientCount σ ≤ n := by
-  rw [cycleQuotientCount]
-  calc Nat.card (Quotient (Equiv.Perm.SameCycle.setoid σ)) ≤ Nat.card (Fin n) :=
-        Nat.card_le_card_of_surjective _ Quotient.mk_surjective
-    _ = n := Nat.card_eq_fintype_card.trans (Fintype.card_fin n)
 
 private theorem cycleCount_pos {n : ℕ} (hn : 0 < n) (σ : Equiv.Perm (Fin n)) :
     0 < cycleQuotientCount σ := by
@@ -74,31 +64,6 @@ private theorem cycleCount_fin_zero (σ : Equiv.Perm (Fin 0)) : cycleQuotientCou
   rw [cycleQuotientCount]
   exact Nat.card_of_isEmpty
 
-/-- A permutation with exactly one cycle has the cycle type of `finRotate n`. -/
-private theorem cycleType_eq_of_cycleCount_eq_one {n : ℕ} (σ : Equiv.Perm (Fin n))
-    (hσ : cycleQuotientCount σ = 1) : σ.cycleType = (finRotate n).cycleType := by
-  match n, σ, hσ with
-  | 0, σ, hσ =>
-    rw [cycleCount_fin_zero] at hσ
-    exact absurd hσ zero_ne_one
-  | 1, σ, _ =>
-    congr 1
-    exact Subsingleton.elim _ _
-  | m + 2, σ, hσ =>
-    rw [cycleCount_eq_cycleType] at hσ
-    have hsum : σ.cycleType.sum ≤ m + 2 := by
-      simpa only [Fintype.card_fin] using σ.sum_cycleType_le
-    have hcard : Multiset.card σ.cycleType = 1 := by
-      have hne : Multiset.card σ.cycleType ≠ 0 := by
-        intro h0
-        rw [h0, Multiset.card_eq_zero.mp h0, Multiset.sum_zero] at hσ
-        omega
-      omega
-    obtain ⟨r, hr⟩ := Multiset.card_eq_one.mp hcard
-    rw [hr, Multiset.sum_singleton] at hsum hσ
-    rw [Multiset.card_singleton] at hσ
-    rw [hr, cycleType_finRotate, show r = m + 2 by omega]
-
 /-- Conjugating by a permutation carrying `finRotate n` to `σ` shows that every first factor
 `σ` with one cycle has as many second factors as `finRotate n`. -/
 private theorem card_fiber_eq {n : ℕ} (k : ℕ) (σ : Equiv.Perm (Fin n))
@@ -108,7 +73,7 @@ private theorem card_fiber_eq {n : ℕ} (k : ℕ) (σ : Equiv.Perm (Fin n))
     Fintype.card {τ : Equiv.Perm (Fin n) //
       cycleQuotientCount τ = 1 ∧ cycleQuotientCount (finRotate n * τ) = k} := by
   obtain ⟨g, hg⟩ := isConj_iff.mp
-    (Equiv.Perm.isConj_iff_cycleType_eq.mpr (cycleType_eq_of_cycleCount_eq_one σ hσ).symm)
+    (Equiv.Perm.isConj_iff_cycleType_eq.mpr (zagCycleType_eq_finRotate_of_cycleCount_one σ hσ).symm)
   symm
   refine Fintype.card_congr (Equiv.subtypeEquiv (MulAut.conj g).toEquiv fun τ ↦ ?_)
   have hmul : g * finRotate n * g⁻¹ * (g * τ * g⁻¹) = g * (finRotate n * τ) * g⁻¹ := by
@@ -118,10 +83,7 @@ private theorem card_fiber_eq {n : ℕ} (k : ℕ) (σ : Equiv.Perm (Fin n))
 
 private theorem card_cyclic {n : ℕ} (hn : 0 < n) :
     Fintype.card {σ : Equiv.Perm (Fin n) // cycleQuotientCount σ = 1} = (n - 1).factorial := by
-  rw [Fintype.card_congr (Equiv.subtypeEquivRight fun σ ↦ by rw [cycleQuotientCount_eq]),
-    card_perm_cycleCount_eq_stirlingFirst]
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
-  simpa using Nat.stirlingFirst_one_right m
+  simpa only [cycleQuotientCount_eq] using zagCard_fullCycles n hn
 
 /-- The pairs counted by Zagier's formula number `(n - 1)!` times the second factors that go
 with `finRotate n`. -/
@@ -154,25 +116,11 @@ private theorem card_cyclic_finRotate_mul_scaled {n k : ℕ} (hn : 0 < n) (hk : 
   let F := Fintype.card {τ : Equiv.Perm (Fin n) //
     cycleQuotientCount τ = 1 ∧ cycleQuotientCount (finRotate n * τ) = k}
   have hZ := zagier_probability_product_two_cyclic_permutations n k hn hk hkn
-  have hpairs : Fintype.card {p : Equiv.Perm (Fin n) × Equiv.Perm (Fin n) //
-        Multiset.card p.1.cycleType + Fintype.card (Function.fixedPoints p.1) = 1 ∧
-        Multiset.card p.2.cycleType + Fintype.card (Function.fixedPoints p.2) = 1 ∧
-        Multiset.card (p.1 * p.2).cycleType +
-            Fintype.card (Function.fixedPoints (p.1 * p.2)) = k} =
-      (n - 1).factorial * F := by
-    rw [← card_pairs_eq hn k]
-    exact Fintype.card_congr (Equiv.subtypeEquivRight fun p ↦ by
-      simp only [cycleQuotientCount_eq])
-  have hcyc : Fintype.card {σ : Equiv.Perm (Fin n) //
-      Multiset.card σ.cycleType + Fintype.card (Function.fixedPoints σ) = 1} =
-      (n - 1).factorial := by
-    rw [← card_cyclic hn]
-    exact Fintype.card_congr (Equiv.subtypeEquivRight fun σ ↦ by
-      simp only [cycleQuotientCount_eq])
+  simp only [← cycleQuotientCount_eq] at hZ
   have hfact : (n + 1).factorial = (n + 1) * n * (n - 1).factorial := by
     obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
     simp only [Nat.succ_sub_one, Nat.factorial_succ, Nat.succ_eq_add_one, mul_assoc]
-  rw [hpairs, hcyc, hfact] at hZ
+  rw [card_pairs_eq hn k, card_cyclic hn, hfact] at hZ
   have hn' : (n : ℚ) ≠ 0 := by exact_mod_cast hn.ne'
   push_cast at hZ
   field_simp [hn'] at hZ
@@ -202,7 +150,8 @@ private theorem card_cyclic_finRotate_mul (n k : ℕ) :
   swap
   · -- A permutation of `Fin n` has at most `n` cycles, and `H(n, k)` vanishes for `k > n`.
     have hF0 : F = 0 := Fintype.card_eq_zero_iff.mpr
-      ⟨fun τ ↦ by have := cycleCount_le (finRotate n * τ.1); omega⟩
+      ⟨fun τ ↦ hkn (by simpa only [τ.2.2, Fintype.card_fin] using
+        cycleQuotientCount_le_card (finRotate n * τ.1))⟩
     rw [hF0, cyclicProductNumber]
     split_ifs with heven
     · rcases Nat.lt_or_ge (n + 1) k with hlt | hge
@@ -254,7 +203,7 @@ public theorem card_unicellular_hypermonopoles_finRotate (n k : ℕ) :
   rw [← card_cyclic_finRotate_mul n k]
   refine Fintype.card_congr
     (Equiv.subtypeEquiv (Equiv.mulLeft (finRotate n)⁻¹) fun α ↦ ?_)
-  rw [Equiv.coe_mulLeft, mul_inv_cancel_left, ← cycleCount_inv ((finRotate n)⁻¹ * α),
+  rw [Equiv.coe_mulLeft, mul_inv_cancel_left, ← cycleQuotientCount_inv ((finRotate n)⁻¹ * α),
     mul_inv_rev, inv_inv]
 
 open Polynomial

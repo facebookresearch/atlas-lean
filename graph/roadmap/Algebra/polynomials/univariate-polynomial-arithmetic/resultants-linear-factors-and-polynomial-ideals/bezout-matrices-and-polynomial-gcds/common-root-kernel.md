@@ -15,15 +15,22 @@ one block for each distinct root $\alpha$ of the gcd, where $m_\alpha$ is its mu
 - [Every polynomial over a field has a splitting field](../../../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md)
 - [Submodule](../../../../modules/submodule.md)
 - [Linear map](../../../../modules/linear-map.md)
+- The monic greatest common divisor of two nonzero polynomials is the monic common divisor divisible by every common divisor.
+- [Root multiplicity of a polynomial](../../../../zeros-of-polynomials/subspace-polynomials-over-finite-fields/root-multiplicity.md).
+- The ordinary formal derivative sends $t^i$ to $it^{i-1}$ for $i>0$ and constants to zero, extending linearly. Its zeroth iterate is the identity.
+- For a matrix over $K$ and an extension $L/K$, use the same entries mapped into $L$. The kernel over $L$ consists of the columns over $L$ sent to zero by this matrix.
 
 ## Proof depends on
 
 - [Bézout matrix of two polynomials in a chosen basis](definition.md)
 - [Changing polynomial basis gives a congruence of Bézout matrices](change-of-basis.md)
+- [Monomial Bézout kernel from vanishing derivatives](monomial-kernel-from-vanishing-derivatives.md)
+- [Changing basis in a derivative column](changing-basis-in-a-derivative-column.md)
+- A basis change matrix is invertible and stays invertible over a field extension. An invertible linear map takes a span to the span of the transformed vectors.
 
 ## Expansion
 
-The missing proof inputs are the monomial-basis kernel description in §3.1, Theorem 1, and the change-of-basis rule for derivative columns in §3.2, Lemma 1. If $\Phi(t)=(1,t,\ldots,t^{n-1})C$, the needed rule takes the monomial column of order-$j$ derivatives at $\alpha$ to the corresponding column for $\Phi$ by left multiplication by $C^{\mathsf T}$. The statement also needs polynomial gcd, root multiplicity, iterated formal differentiation, and the matrix kernel after extending scalars.
+Check the order of the bases and the derivative normalization against the source. With $M(t)=(1,t,\ldots,t^{n-1})$ and $\Phi(t)=M(t)C$, use $B_M=C B_\Phi C^{\mathsf T}$ to send the monomial kernel onto the required kernel by $C^{\mathsf T}$. Apply this same map to the derivative columns.
 
 ## Related results
 

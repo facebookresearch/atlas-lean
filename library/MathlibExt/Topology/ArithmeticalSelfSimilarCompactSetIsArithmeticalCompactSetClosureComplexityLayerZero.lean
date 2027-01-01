@@ -544,7 +544,7 @@ private lemma ExactCost.unique (h : ExactCost c x) (g : ExactCost d x) : c = d :
 
 private lemma expr_le (a : Expr) : cx a.eval ≤ a.count := by
   rw [cx, dite_eq_left a.eval_pos]
-  exact complexity_le_count _ a rfl
+  exact complexity_le (e := a) rfl
 
 private lemma ExactCost.stable (h : ExactCost c x) (a : Expr) (t : ℕ)
     (ha : (a.count : ℤ) = c + 3 * t) (he : (a.eval : ℝ) = 3 ^ t * x) :

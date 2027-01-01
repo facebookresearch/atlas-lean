@@ -18,6 +18,7 @@ is always $(x,y)$.
 
 - [Primary ideals and their specified radicals](primary-ideal.md)
 - [The least prime containing a primary ideal](least-prime.md)
+- [Primary ideals over a principal prime](primary-ideals-over-a-principal-prime.md)
 - [Finite intersections with a common primary radical](intersection.md)
 - [The colon of an ideal by an element](colon-by-an-element.md)
 - [Colons of a primary ideal](colon-of-primary.md)
@@ -26,6 +27,7 @@ is always $(x,y)$.
 
 - [Irreducible ideals under intersection](irreducible-ideal.md)
 - [Decomposition into irreducible ideals in a Noetherian ring](irreducible-decomposition.md)
+- [Standard polarization of an irreducible monomial decomposition](standard-polarization-of-monomial-components.md)
 - [Irreducible ideals in a Noetherian ring are primary](irreducible-implies-primary.md)
 - [Lasker–Noether theorem: primary decomposition in a Noetherian module](../lasker-noether-theorem.md)
 
@@ -36,6 +38,10 @@ is always $(x,y)$.
 - [Localizing a primary ideal](localizing-a-primary-ideal.md)
 - [Second uniqueness theorem for isolated primary components](second-uniqueness.md)
 
+## Laurent binomial ideals
+
+- [Primary decomposition of Laurent binomial ideals by partial characters](primary-decomposition-of-laurent-binomial-ideals/README.md)
+
 ## Associated primes of the quotient
 
 For a Noetherian ring $A$, the component radicals in a minimal decomposition of $I$ are the
@@ -44,6 +50,7 @@ prime of a module is the annihilator of an element of that module (Stacks, Tag 0
 
 - [Associated primes of modules](../associated-primes-of-modules/README.md)
 - [Minimal primes over the annihilator of a finitely generated module over a Noetherian ring are associated primes](../associated-primes-of-modules/minimal-primes-associated.md)
+- [Odd cycles and embedded primes](odd-cycles-and-embedded-primes/README.md)
 
 ## Sources
 

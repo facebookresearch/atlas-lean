@@ -20,6 +20,8 @@ public import MathlibExt.NumberTheory.GobelNonIntegralityExistsUniqueGobelASeque
 public import MathlibExt.NumberTheory.GobelThreeModFourLocalization
 public import MathlibExt.NumberTheory.GobelNonIntegralityGobelResidueWalkEvenChainOfOneModFour
 public import MathlibExt.NumberTheory.GobelNonIntegralityGobelASequenceNotMultiplicativeAtEvenIndex
+public import MathlibExt.NumberTheory.GobelNonIntegralityGobelSequenceNonintegralCongruenceClassOfOddMultiple
+public import MathlibExt.NumberTheory.GobelEvenLocalization
 
 /-!
 # Non-integrality of `(k, l)`-Göbel sequences (statements)
@@ -36,55 +38,15 @@ sequence `g_{k,l}` is the existing `gobelSequence k l`;
 `x ∈ ℤ_(p)` is `0 ≤ padicValRat p x`, as in `GobelSequenceWanted`. The thresholds `N_{k,l}`
 are not defined; claims about them are stated directly through `gobelSequence`.
 
-Proved targets (`gobelASequence_not_multiplicative_at_even_index`) are re-exported via the
-module header above.
+Proved targets (`gobelASequence_not_multiplicative_at_even_index`,
+`gobelSequence_nonintegral_congruence_class_of_odd_multiple`,
+`gobelSequence_half_pred_unique_even_localization_decomposition`) are re-exported via the module
+header above.
 -/
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-
-/-- **Unique boundary pair for Göbel sequences when $p \equiv 1 \pmod 4$.** Let $g_{k,l}$ denote
-the $(k, l)$-Göbel sequence and let $p \ge 13$ be a prime with $p \equiv 1 \pmod 4$. Then there
-is exactly one pair $(l_L, l_R)$ of even natural numbers with $2 \le l_L < l_R \le p-1$ such
-that, for every even natural number $l < p$, the $p$-adic valuation of $g_{(p-1)/2,\,l}(p)$ is
-nonnegative (the valuation of $0$ is taken to be $0$) if and only if $l < l_L$ or $l_R \le l$.
-
-Thus the even $l < p$ split into the three intervals $l < l_L$, $l_L \le l < l_R$ and
-$l_R \le l$, and $g_{(p-1)/2,\,l}(p)$ lies in $\mathbb{Z}_{(p)}$ exactly on the outer two.
-
-Source: Yuh
-Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-Göbel Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.3.8, Theorem 1(b), unique decomposition. -/
-public theorem_wanted gobelSequence_half_pred_unique_even_localization_decomposition
-    (p : ℕ) (hp : p.Prime) (hmod : p % 4 = 1) (hp13 : 13 ≤ p) :
-    ∃! bounds : ℕ × ℕ,
-      Even bounds.1 ∧ Even bounds.2 ∧ 2 ≤ bounds.1 ∧ bounds.1 < bounds.2 ∧
-      bounds.2 ≤ p - 1 ∧
-      ∀ l, Even l → l < p →
-        (0 ≤ padicValRat p (gobelSequence ((p - 1) / 2) l p) ↔
-          l < bounds.1 ∨ bounds.2 ≤ l)
-
-/-- **A congruence class of non-integral Göbel sequences.** Let $g_{k,l}$ denote the
-$(k, l)$-Göbel sequence, let $p \ge 13$ be a prime with $p \equiv 1 \pmod 4$, and let
-$k = \frac{p-1}{2} q$ for a positive odd natural number $q$. Then there is an even natural number
-$l$ with $2 \le l \le p-3$ such that for every positive natural number $l'$ with
-$l' \equiv l \pmod p$, the $p$-adic valuation of $g_{k,l'}(p)$ is negative, and some
-$g_{k,l'}(n)$ with $1 \le n \le p$ is not an integer.
-
-Every such $k$ is positive and even, as the paper requires.
-
-Source: Yuh Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-Göbel
-Sequences*, Journal of Integer Sequences 29 (2026), Article 26.3.8, Corollary 2. -/
-public theorem_wanted gobelSequence_nonintegral_congruence_class_of_odd_multiple
-    (k p : ℕ) (hp : p.Prime) (hp13 : 13 ≤ p)
-    (hmod : p % 4 = 1)
-    (hmultiple : ∃ q, 0 < q ∧ Odd q ∧ k = ((p - 1) / 2) * q) :
-    ∃ l, Even l ∧ 2 ≤ l ∧ l ≤ p - 3 ∧
-      ∀ l', 0 < l' → l' % p = l % p →
-        padicValRat p (gobelSequence k l' p) < 0 ∧
-        ∃ n, 1 ≤ n ∧ n ≤ p ∧ ¬∃ z : ℤ, gobelSequence k l' n = z
 
 
 /-- **Equality of the left and right boundaries via Legendre symbols.** Let $p$ be a prime with
@@ -108,18 +70,6 @@ public theorem_wanted gobel_boundaries_eq_iff_jacobi_symmetries
           jacobiSym (n : ℤ) p = -jacobiSym (l + 1 - n : ℤ) p) ∧
         (∀ n, 1 ≤ n → n ≤ p - l - 2 →
           jacobiSym (n : ℤ) p = jacobiSym (l + 1 + n : ℤ) p)
-
-/-- **The first non-integral term of $g_{2600725,2}$ is at index $9011$.** Let $g_{k,l}$ denote
-the $(k,l)$-Göbel sequence. The rational number $g_{2600725,2}(9011)$ is not an integer, while
-$g_{2600725,2}(n)$ is an integer for every natural number $n$ with $1 \le n < 9011$. Writing
-$N_k$ for the first index at which $g_{k,2}$ is not an integer, as in the paper, this says
-$N_{2600725} = 9011$.
-
-Source: Yuh Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-Göbel
-Sequences*, Journal of Integer Sequences 29 (2026), Article 26.3.8, Theorem 26. -/
-public theorem_wanted gobelSequence_first_nonintegral_2600725 :
-    (¬∃ z : ℤ, gobelSequence 2600725 2 9011 = z) ∧
-    ∀ n, 1 ≤ n → n < 9011 → ∃ z : ℤ, gobelSequence 2600725 2 n = z
 
 /-- **A non-integral term of $g_{k,2}$ by index $9011$ for $2 \le k \le 10^7$.** Let $g_{k,l}$
 denote the $(k, l)$-Göbel sequence. For every natural number $k$ with $2 \le k \le 10^7$, there

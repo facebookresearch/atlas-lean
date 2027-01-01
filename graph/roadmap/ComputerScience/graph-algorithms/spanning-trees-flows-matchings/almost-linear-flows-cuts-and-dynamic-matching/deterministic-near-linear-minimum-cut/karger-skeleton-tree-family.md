@@ -8,7 +8,8 @@ Sample edges (with weights treated as multiplicities) at a rate making the minim
 
 ## Depends on
 
-- [Cuts that k-respect a spanning tree](cuts-k-respecting-a-spanning-tree.md)
+- [KRespects](krespects.md)
+- [Spanning tree](../../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
 - [Steiner minimum cuts of a terminal set](../isolating-cuts-and-steiner-min-cuts/steiner-minimum-cut.md)
 
 ## Proof depends on

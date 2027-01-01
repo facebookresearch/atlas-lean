@@ -1,6 +1,7 @@
 # Unfoldings and polyhedra
 
 - TOPP 9: [Edge nets of convex polyhedra](edge-nets-of-convex-polyhedra.md)
+- [Tetrahedralizations of a point set using every point](tetrahedralizations-using-every-point.md)
 - TOPP 28: [Connectivity under tetrahedral flips](connectivity-under-tetrahedral-flips/README.md)
 - TOPP 29: [Tetrahedralizations admitting a Hamiltonian traversal](tetrahedralizations-admitting-a-hamiltonian-traversal.md)
 - TOPP 31: [Escape from finite segment mirrors](escape-from-finite-segment-mirrors.md)
@@ -18,9 +19,15 @@
 - TOPP 76: [Silhouette edges in an admissible view of a convex polyhedron](silhouette-edges-of-convex-polyhedra.md)
 - TOPP 76: [Equiprojectivity and compensating edge–face pairs](equiprojectivity-criterion-proof/README.md)
 - TOPP 76: [A cube has six sides in every admissible projection](six-sided-generic-projections-of-a-cube.md)
-- [TOPP 76: Classifying equiprojective polyhedra with a fixed number of sides](fixed-k-equiprojectivity-classification-question.md)
+- [TOPP 76: Generalized zonohedra are equiprojective](generalized-zonohedra-are-equiprojective.md)
 - [TOPP 76: An $n$-gonal prism is $(n+2)$-equiprojective](prism-shadow-side-count.md)
+- [TOPP 76: Classifying equiprojective polyhedra with a fixed number of sides](classifying-k-equiprojective-polyhedra.md)
+- [TOPP 76: Zonotope projections](zonotope-projections/README.md)
 - TOPP 77: [Single-path unfoldings of convex polyhedra](single-path-unfoldings-of-convex-polyhedra.md)
+- [NS-orientation of a spherical map](ns-orientation-of-a-spherical-map.md) — cyclic alternation with one exceptional transition at each odd-degree vertex.
+- [Cofaciality graph of odd-degree vertices](odd-vertex-cofaciality-graph.md) — joins distinct odd-degree vertices that share a facial walk.
+- [Even facial parity of exceptional transitions](even-facial-parity-of-exceptional-transitions.md) — every facial walk has an even number of exceptional corners.
+- [Face two-coloring of Eulerian spherical maps](face-two-coloring-of-eulerian-spherical-maps.md) — even vertex degrees force the two sides of every edge to have different face colors.
 
 - [Compensating edge–face pairs of a convex polyhedron](compensating-edge-face-pairs.md)
 - [Equiprojective convex polyhedra with a given number of sides](k-equiprojective-convex-polyhedra.md)

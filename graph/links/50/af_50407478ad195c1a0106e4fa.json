@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/kleene-hyperarithmetical-sets/mem-o.md"}], "id": "af_50407478ad195c1a0106e4fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KleeneO.Assignment.mem_O"}}]}

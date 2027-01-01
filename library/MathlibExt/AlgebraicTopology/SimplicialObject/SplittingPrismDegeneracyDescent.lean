@@ -116,8 +116,8 @@ Q.σ_i. The target degeneracy uses the unchanged index embedded by castSucc. -/
 theorem prismDegree_degeneracy_castSucc {n : ℕ} (i j : Fin (n + 1)) (hij : i ≤ j) :
     P.σ i ≫ s.prismDegree p j.succ = s.prismDegree p j ≫ Q.σ i.castSucc := by
   have h := s.prismDegree_epi p (SimplexCategory.σ i) j.succ
-  rw [SimplexCategory.PrismMap.sigma_vertex_of_le i j hij,
-    SimplexCategory.PrismMap.map_sigma_of_le i j hij] at h
+  have hσ : (SimplexCategory.σ i).toOrderHom j.succ = j := Fin.predAbove_succ_of_le i j hij
+  rw [hσ, SimplexCategory.PrismMap.map_sigma_of_le i j hij] at h
   exact h
 
 /-- Degeneracy law with a shifted target degeneracy index.
@@ -128,8 +128,8 @@ by castSucc and the target degeneracy index by succ, including j = i. -/
 theorem prismDegree_degeneracy_succ {n : ℕ} (i j : Fin (n + 1)) (hji : j ≤ i) :
     P.σ i ≫ s.prismDegree p j.castSucc = s.prismDegree p j ≫ Q.σ i.succ := by
   have h := s.prismDegree_epi p (SimplexCategory.σ i) j.castSucc
-  rw [SimplexCategory.PrismMap.sigma_vertex_of_ge i j hji,
-    SimplexCategory.PrismMap.map_sigma_of_ge i j hji] at h
+  have hσ : (SimplexCategory.σ i).toOrderHom j.castSucc = j := Fin.predAbove_castSucc_of_le i j hji
+  rw [hσ, SimplexCategory.PrismMap.map_sigma_of_ge i j hji] at h
   exact h
 
 end CategoryTheory.SimplicialObject.Splitting

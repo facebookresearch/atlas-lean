@@ -304,18 +304,6 @@ theorem nodeComplexPower_eq_liftedInjection (nN nE : ℕ) (B : Matrix (Fin nN) (
 
 /-! ## D. Hermitian coefficient matrices and real affine constraints -/
 
-private lemma re_half_add_conj (z : ℂ) : ((1 / 2 : ℂ) * (z + conj z)).re = z.re := by
-  rw [Complex.add_conj]
-  simp
-
-private lemma re_div_two_I_sub_conj (z : ℂ) :
-    ((1 / (2 * Complex.I)) * (z - conj z)).re = z.im := by
-  rw [Complex.sub_conj]
-  have h : (1 / (2 * Complex.I)) * (((2 * z.im : ℝ) : ℂ) * Complex.I) = (z.im : ℂ) := by
-    push_cast
-    field_simp
-  rw [h, Complex.ofReal_re]
-
 private lemma trace_rowSelect_mul (n : ℕ) (Y W : Matrix (Fin n) (Fin n) ℂ) (k : Fin n) :
     Matrix.trace (rowSelect n Y k * W) = ∑ j : Fin n, Y k j * W j k := by
   simp [Matrix.trace, Matrix.mul_apply, rowSelect, ite_mul]
@@ -380,7 +368,8 @@ lemma re_liftedInjection_eq_pairing (n : ℕ) (Y W : Matrix (Fin n) (Fin n) ℂ)
   rw [pairing, activeCoeff, Matrix.smul_mul, Matrix.trace_smul, Matrix.add_mul,
     Matrix.trace_add, trace_rowSelect_mul, trace_conjTranspose_rowSelect_mul,
     sum_row_eq_conj_liftedInjection n Y W hW k, smul_eq_mul]
-  exact (re_half_add_conj _).symm
+  rw [liftedInjection, Complex.add_conj]
+  simp
 
 /-- On Hermitian `W`, the imaginary part of the lifted injection is the reactive
 pairing. -/
@@ -390,7 +379,9 @@ lemma im_liftedInjection_eq_pairing (n : ℕ) (Y W : Matrix (Fin n) (Fin n) ℂ)
   rw [pairing, reactiveCoeff, Matrix.smul_mul, Matrix.trace_smul, Matrix.sub_mul,
     Matrix.trace_sub, trace_rowSelect_mul, trace_conjTranspose_rowSelect_mul,
     sum_row_eq_conj_liftedInjection n Y W hW k, smul_eq_mul]
-  exact (re_div_two_I_sub_conj _).symm
+  rw [liftedInjection, Complex.sub_conj, Complex.ofReal_mul, Complex.ofReal_ofNat,
+    mul_right_comm (2 : ℂ) _ Complex.I, ← mul_assoc, one_div_mul_cancel (by simp),
+    one_mul, Complex.ofReal_re]
 
 /-- The voltage pairing reads the real part `Re (W k k)` of the diagonal entry; for Hermitian `W`
 that entry is real. -/

@@ -22,6 +22,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Data.Set.Card
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Fintype.Perm
+import Mathlib.Logic.Equiv.Fintype
 
 /-!
 # Regular graphs with connected links
@@ -114,9 +115,6 @@ private lemma pos_of_point {m : ℕ} {p : Chamber m} {v : Vertex m}
 private def Fits {m : ℕ} (p : Chamber m) (S : Finset (Vertex m)) :=
   ∀ v ∈ S, point p v.1 = v
 
-private lemma same_other {a b c : Bool} (ha : a ≠ c) (hb : b ≠ c) : a = b := by
-  cases a <;> cases b <;> cases c <;> simp_all
-
 private lemma extend_chamber {m : ℕ} {p : Chamber m} {S : Finset (Vertex m)}
     (hp : Fits p S) {x : Vertex m} (hx : x ∈ link (graph m) S) :
     ∃ q : Chamber m, Fits q (insert x S) := by
@@ -135,11 +133,10 @@ private lemma extend_chamber {m : ℕ} {p : Chamber m} {S : Finset (Vertex m)}
     · by_cases hs : S.Nonempty
       · obtain ⟨u, hu⟩ := hs
         obtain ⟨_, q, hqu, hqx⟩ := hx u hu
+        have opp (w) (hw : w ∈ S) : side i w.1 = !(side i x.1) :=
+          Bool.eq_not_of_ne fun h ↦ ht ⟨w, hw, h⟩
         refine ⟨q i, pos_of_point hqx i, fun v hv ↦ ?_⟩
-        have eqs : side i v.1 = side i u.1 := by
-          have h₁ := fun h ↦ ht ⟨v, hv, h⟩
-          have h₂ := fun h ↦ ht ⟨u, hu, h⟩
-          exact same_other h₁ h₂
+        have eqs := (opp v hv).trans (opp u hu).symm
         rw [eqs, pos_of_point hqu i, ← pos_of_point (hp u hu) i, ← eqs]
         exact pos_of_point (hp v hv) i
       · refine ⟨(x.2 i, false), by simp [pos], fun v hv ↦ (hs ⟨v, hv⟩).elim⟩
@@ -207,16 +204,11 @@ private lemma spare {m : ℕ} {S : Finset (Vertex m)} (hS : S.card ≤ 5) (i : A
   let f (k : Fin 6) : Color := i.symm (b, k)
   have inj : Function.Injective f := fun _ _ h ↦ congrArg Prod.snd (i.symm.injective h)
   have small : (colors S).card ≤ 5 := (Finset.card_image_le (s := S) (f := Prod.fst)).trans hS
-  by_contra! hn
-  have sub : Finset.univ.image f ⊆ colors S := by
-    intro c hc
-    obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hc
-    by_contra h
-    exact hn ⟨f k, h⟩ (by simp [side, f])
-  have hh := Finset.card_le_card sub
-  rw [Finset.card_image_of_injective _ inj] at hh
-  simp at hh
-  omega
+  have lt : (colors S).card < (Finset.univ.image f).card := by
+    simpa [Finset.card_image_of_injective _ inj] using Nat.lt_succ_of_le small
+  obtain ⟨c, hc, hfree⟩ := Finset.exists_mem_notMem_of_card_lt_card lt
+  obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hc
+  exact ⟨⟨f k, hfree⟩, by simp [side, f]⟩
 
 private lemma edge_induction {m : ℕ} (P : Edge m → Prop) (e : Edge m) (he : P e)
     (step : ∀ u v b, pos u b = pos v b → P u → P v) (f : Edge m) : P f := by
@@ -255,10 +247,7 @@ private lemma replace_axis {m : ℕ} {S : Finset (Vertex m)} (hs : S.card ≤ 5)
     let chart (e : Edge m) : Chart S :=
       ⟨Function.update p.val i e, by simp [Fits, hempty]⟩
     have h₁ : chart (p.val i) = p := Subtype.ext (Function.update_eq_self _ _)
-    have h₂ : chart (q.val i) = q := by
-      apply Subtype.ext
-      funext j
-      by_cases hj : j = i <;> simp [chart, hj, hag]
+    have h₂ : chart (q.val i) = q := Subtype.ext (Function.update_eq_iff.mpr ⟨rfl, hag⟩)
     rw [← h₂]
     apply edge_induction (fun e ↦ Joined p (chart e)) (p.val i)
     · rw [h₁]
@@ -324,9 +313,7 @@ private lemma adjusted_fits {m : ℕ} {S : Finset (Vertex m)} {p : Chamber m} (h
   change pos (adjusted p u i) (side i v.1) = pos (p i) (side i v.1)
   by_cases he : side i v.1 = side i u.val.1
   · simp [adjusted, u.property.2 _ (Finset.mem_image_of_mem _ hv) i he]
-  · have h : side i v.1 = !(side i u.val.1) := by
-      exact same_other he (Bool.not_ne_self _)
-    rw [h]
+  · rw [Bool.eq_not_of_ne he]
     cases ht : u.val.2 i <;> simp [adjusted, ht, pos_turn]
 
 private def decode {m : ℕ} {S : Finset (Vertex m)} (p : Chart S) (u : Choices (colors S)) :
@@ -372,24 +359,16 @@ private lemma decode_surjective {m : ℕ} {S : Finset (Vertex m)} (p : Chart S) 
   · obtain ⟨v, hv⟩ := hs
     have ha := agree v hv i
     have hne : side i v.1 ≠ side i c := fun eq ↦ he (eq ▸ ha)
-    have hb : side i v.1 = !(side i c) := same_other hne (Bool.not_ne_self _)
-    rw [hb] at ha
+    rw [Bool.eq_not_of_ne hne] at ha
     rcases edge_cases _ ha with h | h
     · exact (he (h ▸ rfl)).elim
     · simpa [adjusted, u, f, he] using congrArg (fun e ↦ pos e (side i c)) h.symm
 
 private lemma perm_colors (T U : Finset Color) (h : T.card = U.card) :
     ∃ ρ : Axis, ∀ c, c ∈ T ↔ ρ c ∈ U := by
-  classical
-  let a : ↥T ≃ ↥U := Fintype.equivOfCardEq (by simpa using h)
-  let b : {c : Color // c ∉ T} ≃ {c : Color // c ∉ U} :=
-    Fintype.equivOfCardEq (by simp [Fintype.card_subtype_compl, h])
-  let e := ((Equiv.sumCompl (· ∈ T)).symm.trans (Equiv.sumCongr a b)).trans
-    (Equiv.sumCompl (· ∈ U))
-  refine ⟨e, fun c ↦ ?_⟩
-  by_cases hc : c ∈ T
-  · simp [e, Equiv.sumCompl, hc]
-  · simpa [e, Equiv.sumCompl, hc] using (b ⟨c, hc⟩).property
+  let e : {c // c ∈ T} ≃ {c // c ∈ U} := Finset.equivOfCardEq h
+  exact ⟨e.extendSubtype, fun c ↦
+    ⟨e.extendSubtype_mem c, not_imp_not.mp (e.extendSubtype_not_mem c)⟩⟩
 
 private def relabel {T U : Finset Color} (ρ : Axis) (h : ∀ c, c ∈ T ↔ ρ c ∈ U)
     (u : Choices T) : Choices U := by
@@ -398,28 +377,22 @@ private def relabel {T U : Finset Color} (ρ : Axis) (h : ∀ c, c ∈ T ↔ ρ 
   obtain ⟨c, rfl⟩ := ρ.surjective d
   exact u.property.2 c ((h _).mpr hd) (ρ.trans i) he
 
+/-- Suppose a color permutation sends `T` onto `U` and its inverse sends `U` onto `T`.
+Relabeling any choice for `T` by the permutation and then by its inverse restores it. -/
+private lemma relabel_symm {T U : Finset Color} (ρ : Axis) (h : ∀ c, c ∈ T ↔ ρ c ∈ U)
+    (hs : ∀ c, c ∈ U ↔ ρ.symm c ∈ T) (u : Choices T) :
+    relabel ρ.symm hs (relabel ρ h u) = u := by
+  refine Subtype.ext (Prod.ext (ρ.symm_apply_apply _) ?_)
+  funext i
+  change u.val.2 (ρ.trans (ρ.symm.trans i)) = u.val.2 i
+  simp [← Equiv.trans_assoc]
+
 private lemma choices_card {T U : Finset Color} (h : T.card = U.card) :
     Nat.card (Choices T) = Nat.card (Choices U) := by
   obtain ⟨ρ, he⟩ := perm_colors T U h
   have hs (c : Color) : c ∈ U ↔ ρ.symm c ∈ T := by simpa using (he (ρ.symm c)).symm
-  apply Nat.card_congr
-  exact
-    { toFun := relabel ρ he
-      invFun := relabel ρ.symm hs
-      left_inv := fun u ↦ by
-        apply Subtype.ext
-        apply Prod.ext
-        · exact ρ.symm_apply_apply _
-        · funext i
-          change u.val.2 (ρ.trans (ρ.symm.trans i)) = u.val.2 i
-          simp [← Equiv.trans_assoc]
-      right_inv := fun u ↦ by
-        apply Subtype.ext
-        apply Prod.ext
-        · exact ρ.apply_symm_apply _
-        · funext i
-          change u.val.2 (ρ.symm.trans (ρ.trans i)) = u.val.2 i
-          simp [← Equiv.trans_assoc] }
+  exact Nat.card_congr ⟨relabel ρ he, relabel ρ.symm hs,
+    relabel_symm ρ he hs, relabel_symm ρ.symm hs he⟩
 
 private noncomputable def degreeAt (k : ℕ) : ℕ := by
   classical
@@ -475,17 +448,10 @@ private lemma links_comap {α β : Type*} (e : α ≃ β) (G : SimpleGraph β)
   intro S hS hc
   let T := S.map e.toEmbedding
   have hT : G.IsClique (T : Set β) := by
-    intro x hx y hy hxy
-    obtain ⟨a, ha, rfl⟩ := Finset.mem_map.mp hx
-    obtain ⟨b, hb, rfl⟩ := Finset.mem_map.mp hy
-    exact hc ha hb (fun he ↦ hxy (congrArg e he))
-  have he (x : α) : x ∈ link (G.comap e) S ↔ e x ∈ link G T := by
-    constructor
-    · intro hx y hy
-      obtain ⟨a, ha, rfl⟩ := Finset.mem_map.mp hy
-      exact hx a ha
-    · intro hx a ha
-      exact hx _ (Finset.mem_map.mpr ⟨a, ha, rfl⟩)
+    simpa only [Equiv.coe_toEmbedding, SimpleGraph.map_comap_eq e.surjective] using
+      hc.finsetMap (f := e.toEmbedding)
+  have he (x : α) : x ∈ link (G.comap e) S ↔ e x ∈ link G T :=
+    (Finset.forall_mem_map (f := e.toEmbedding) (s := S) (p := fun y _ ↦ G.Adj y (e x))).symm
   let iso : (G.comap e).induce (link (G.comap e) S) ≃g G.induce (link G T) :=
     { toEquiv := e.subtypeEquiv he
       map_rel_iff' := Iff.rfl }

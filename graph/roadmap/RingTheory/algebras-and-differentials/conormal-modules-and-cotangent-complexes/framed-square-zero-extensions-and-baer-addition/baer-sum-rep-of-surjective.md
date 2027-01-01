@@ -1,6 +1,7 @@
 # Baer Sum Rep of surjective
 
-A surjective algebra map out of a binary fiber whose kernel is exactly
-the Baer ideal induces a framed equivalence from the binary representative.
-The two final hypotheses pin the projection and the fixed coefficient
-framing, so the resulting equivalence is an equivalence of extensions.
+An algebra map out of a binary fiber that lifts the fiber projection and
+agrees with the fixed coefficient framing on the fiber kernel induces a framed
+equivalence from the binary representative. Such a map is automatically
+surjective with kernel exactly the Baer ideal, by a five-lemma argument; the
+form that assumes surjectivity and this kernel equation is a special case.

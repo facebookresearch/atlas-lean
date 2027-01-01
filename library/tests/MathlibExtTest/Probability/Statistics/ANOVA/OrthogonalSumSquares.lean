@@ -19,7 +19,7 @@ example (U : Submodule ℝ (EuclideanSpace ℝ (Fin 1))) (y : EuclideanSpace ℝ
     ‖U.starProjection y‖ ^ 2 = ‖U.starProjection y‖ ^ 2 +
       ‖(⊥ : Submodule ℝ (EuclideanSpace ℝ (Fin 1))).starProjection y‖ ^ 2 := by
   simpa only [sup_bot_eq] using
-    sum_sq_orthogonal_subspaces le_rfl (Submodule.isOrtho_bot_right (U := U)) y
+    sum_sq_orthogonal_subspaces (Submodule.isOrtho_bot_right (U := U)) y
 
 -- A model and its orthogonal complement account for the entire response.
 example (U : Submodule ℝ (EuclideanSpace ℝ (Fin 3))) (y : EuclideanSpace ℝ (Fin 3)) :
@@ -28,4 +28,4 @@ example (U : Submodule ℝ (EuclideanSpace ℝ (Fin 3))) (y : EuclideanSpace ℝ
     apply Submodule.starProjection_eq_self_iff.mpr
     rw [Submodule.sup_orthogonal_of_hasOrthogonalProjection]
     exact Submodule.mem_top
-  rw [← sum_sq_orthogonal_subspaces (by decide) U.isOrtho_orthogonal_right y, hy]
+  rw [← sum_sq_orthogonal_subspaces U.isOrtho_orthogonal_right y, hy]

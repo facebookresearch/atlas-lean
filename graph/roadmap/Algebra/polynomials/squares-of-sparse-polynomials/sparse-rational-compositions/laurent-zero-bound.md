@@ -26,10 +26,17 @@ $$
 - [Order at a place](../../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/place/ord.md)
 - [Hajós’s multiplicity bound at a nonzero point](multiplicity-at-a-nonzero-point.md)
 - [Tower law for extension degrees](../../../../LinearAlgebra/bases-and-dimension/tower-law.md)
+- [A minimal relation crossing the small exponent block](a-minimal-relation-crossing-the-small-exponent-block.md): use at most twice the product of the two support sizes, counting signed terms before collecting them.
+- [Contact of sparse quotients on a zero fibre](contact-of-sparse-quotients-on-a-zero-fibre.md): compare the full quotient with its small part when both belong to $k(h)$ and differ.
 
 ## Expansion
 
-For the conjugate $y$ of Lemma 3.2, distinguish minimal vanishing subsums of $P(x)Q(y)-P(y)Q(x)$ mixing terms with two small exponents and other terms from the case of a small-part quotient in $k(h)$. Record the order estimates at zero and at a nonzero root of $p$, and the induction on the number of terms. Include the case $P(0)Q(0)\ne0$ as well as a zero or pole of $f$ at the origin.
+Compare the following reduction with the cited proof. Invert the quotient if
+needed to make its denominator nonzero at zero. For a gap $(T,3T]$, truncate
+both polynomials at $T$. In the absence of a mixed minimal subsum, descend
+the truncated quotient by the conjugate test. If it equals the original,
+induct on the strictly smaller term count. Otherwise compare orders on the
+zero fibre, including when the original value at zero is nonzero.
 
 ## Sources
 

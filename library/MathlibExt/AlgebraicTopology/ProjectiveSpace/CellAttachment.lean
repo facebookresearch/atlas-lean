@@ -16,6 +16,7 @@ public import MathlibExt.Topology.Algebra.Projectivization
 import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Topology.MetricSpace.Sequences
 
 /-!
 # Attaching the top cell of a complex projective space
@@ -91,8 +92,12 @@ is derived here. -/
   ⟨fun w => mk ℂ (liftVector w) (lift_ne w),
     continuous_mk (by unfold liftVector height; fun_prop) _⟩
 
-lemma characteristic_apply (w : D) (h : (w.val, (Real.sqrt (1 - ‖w.val‖ ^ 2) : ℂ)) ≠ 0) :
-    characteristic V w = mk ℂ (w.val, (Real.sqrt (1 - ‖w.val‖ ^ 2) : ℂ)) h := by rfl
+lemma characteristic_apply (w : D) :
+    characteristic V w = mk ℂ (w.val, (Real.sqrt (1 - ‖w.val‖ ^ 2) : ℂ)) (by
+      intro e
+      have h1 : w.val = 0 := congrArg Prod.fst e
+      have h2 := congrArg Prod.snd e
+      simp [h1] at h2) := by rfl
 
 local notation "incS" => ContinuousMap.inclusion (Metric.sphere_subset_closedBall
   (x := (0 : V)) (ε := 1))
@@ -182,28 +187,85 @@ theorem characteristic_eq_iff (a b : D) : characteristic V a = characteristic V 
     · rfl
     · rw [characteristic_boundary, characteristic_boundary, h]
 
-variable (V) [FiniteDimensional ℂ V]
+variable (V)
 
-/-- **The complex projective characteristic map is a quotient map.** For finite-dimensional
-complex normed $V$, the map from the closed unit disk given by
-$w\mapsto[w:\sqrt{1-\lVert w\rVert^2}]$ equips $\mathbb P(V\oplus\mathbb C)$ with its quotient
-topology.
+open Filter in
+/-- **The complex projective characteristic map is a quotient map.** For every complex normed
+space $V$, the map from the closed unit disk given by $w\mapsto[w:\sqrt{1-\lVert w\rVert^2}]$
+equips $\mathbb P(V\oplus\mathbb C)$ with its quotient topology. No finite-dimensionality
+hypothesis is assumed. The Euclidean disk of the cited source is the special case $V=\mathbb C^n$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, Example 0.6, p. 7, for the Euclidean disk. -/
+online edition, Example 0.6, p. 7, for the Euclidean disk ($V=\mathbb C^n$); the normed space
+formulation is derived here. -/
 theorem isQuotientMap_characteristic : IsQuotientMap (characteristic V) := by
-  let := FiniteDimensional.proper_rclike ℂ V
-  have : CompactSpace D := isCompact_iff_compactSpace.mp (isCompact_closedBall _ _)
-  exact .of_surjective_continuous (surjective_characteristic V) (characteristic V).continuous
+  have hnorm (w : D) : ‖(w.val, (Real.sqrt (1 - ‖w.val‖ ^ 2) : ℂ))‖ ≤ 1 := by
+    have hw : ‖w.val‖ ≤ 1 := mem_closedBall_zero_iff.mp w.property
+    refine norm_prod_le_iff.mpr ⟨hw, ?_⟩
+    change ‖((Real.sqrt (1 - ‖w.val‖ ^ 2) : ℝ) : ℂ)‖ ≤ 1
+    rw [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+    exact (Real.sqrt_le_sqrt (by nlinarith [norm_nonneg w.val] : 1 - ‖w.val‖ ^ 2 ≤ 1)).trans_eq
+      Real.sqrt_one
+  -- The characteristic map is closed: argue with sequences of representatives.
+  have hclosed : IsClosedMap (characteristic V) := by
+    intro F hF
+    rw [← (isQuotientMap_mk' (K := ℂ) (V := V × ℂ)).isClosed_preimage]
+    apply IsSeqClosed.isClosed
+    intro x p hx hp
+    simp only [mem_preimage, mem_image] at hx
+    choose w hwF hw using hx
+    have hc : ∀ n, ∃ c : ℂ,
+        c • (x n).1 = ((w n).val, (Real.sqrt (1 - ‖(w n).val‖ ^ 2) : ℂ)) := by
+      intro n
+      have := hw n
+      rw [characteristic_apply, mk'_eq_mk] at this
+      exact (mk_eq_mk_iff' ℂ _ _ _ _).mp this
+    choose c hc using hc
+    have hv : Tendsto (fun n => (x n).1) atTop (𝓝 p.1) :=
+      (continuous_subtype_val.tendsto p).comp hp
+    have hpos : 0 < ‖p.1‖ := norm_pos_iff.mpr p.2
+    have hev : ∀ᶠ n in atTop, ‖p.1‖ / 2 < ‖(x n).1‖ :=
+      hv.norm.eventually (lt_mem_nhds (half_lt_self hpos))
+    have hbd : ∃ᶠ n in atTop, c n ∈ closedBall (0 : ℂ) (2 / ‖p.1‖) := by
+      refine (hev.mono fun n hn => ?_).frequently
+      rw [mem_closedBall_zero_iff, le_div_iff₀ hpos]
+      have h1 : ‖c n‖ * ‖(x n).1‖ ≤ 1 := by
+        rw [← norm_smul, hc n]; exact hnorm (w n)
+      nlinarith [norm_nonneg (c n)]
+    obtain ⟨c₀, -, φ, hφ, hcφ⟩ := tendsto_subseq_of_frequently_bounded isBounded_closedBall hbd
+    have hlift : Tendsto (fun n => ((w (φ n)).val, (Real.sqrt (1 - ‖(w (φ n)).val‖ ^ 2) : ℂ)))
+        atTop (𝓝 (c₀ • p.1)) :=
+      (hcφ.smul (hv.comp hφ.tendsto_atTop)).congr fun n => hc (φ n)
+    have hfst : Tendsto (fun n => (w (φ n)).val) atTop (𝓝 (c₀ • p.1).1) :=
+      (continuous_fst.tendsto _).comp hlift
+    have hsnd : Tendsto (fun n => (Real.sqrt (1 - ‖(w (φ n)).val‖ ^ 2) : ℂ)) atTop
+        (𝓝 (c₀ • p.1).2) := (continuous_snd.tendsto _).comp hlift
+    set y := (c₀ • p.1).1 with hy_def
+    have hy : y ∈ D := isClosed_closedBall.mem_of_tendsto hfst
+      (Eventually.of_forall fun n => (w (φ n)).2)
+    have hwlim : Tendsto (w ∘ φ) atTop (𝓝 (⟨y, hy⟩ : D)) := tendsto_subtype_rng.mpr hfst
+    have hyF : (⟨y, hy⟩ : D) ∈ F := hF.mem_of_tendsto hwlim
+      (Eventually.of_forall fun n => hwF (φ n))
+    have hg : Continuous fun v : V => (Real.sqrt (1 - ‖v‖ ^ 2) : ℂ) := by fun_prop
+    have hsnd' : Tendsto (fun n => (Real.sqrt (1 - ‖(w (φ n)).val‖ ^ 2) : ℂ)) atTop
+        (𝓝 (Real.sqrt (1 - ‖y‖ ^ 2) : ℂ)) := (hg.tendsto y).comp hfst
+    have he : c₀ • p.1 = (y, (Real.sqrt (1 - ‖y‖ ^ 2) : ℂ)) :=
+      Prod.ext rfl (tendsto_nhds_unique hsnd hsnd')
+    refine ⟨⟨y, hy⟩, hyF, ?_⟩
+    rw [characteristic_apply, mk'_eq_mk]
+    exact (mk_eq_mk_iff' ℂ _ _ _ _).mpr ⟨c₀, he⟩
+  exact hclosed.isQuotientMap (characteristic V).continuous (surjective_characteristic V)
 
-/-- **Cell attachment for finite complex projective space.** For a finite-dimensional complex
-normed space $V$, the square with sphere-to-disk inclusion on one side, $w\mapsto[w]$ on the
+/-- **Cell attachment for complex projective space.** For every complex normed space $V$, the
+square with sphere-to-disk inclusion on one side, $w\mapsto[w]$ on the
 boundary, and $[v]\mapsto[v:0]$ on the previous projective space is a topological pushout.
 Its vertex is $\mathbb P(V\oplus\mathbb C)$ and the disk maps by its characteristic map.
-In the Euclidean model $V=\mathbb C^n$ this attaches a single real $2n$-cell.
+No finite dimension is needed. The cited finite case is the Euclidean model
+$V=\mathbb C^n$, where this attaches a single real $2n$-cell.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, Example 0.6, pp. 6–7; §3.2, proof of Theorem 3.19, pp. 220–221, for the
+online edition, Example 0.6, pp. 6–7, for the Euclidean model $V=\mathbb C^n$ (the normed
+space formulation is derived here); §3.2, proof of Theorem 3.19, pp. 220–221, for the
 use of the cellular filtration. -/
 theorem isPushout : IsPushout (TopCat.ofHom (attaching V)) (TopCat.ofHom incS)
     (TopCat.ofHom (hyperplane V)) (TopCat.ofHom (characteristic V)) := by

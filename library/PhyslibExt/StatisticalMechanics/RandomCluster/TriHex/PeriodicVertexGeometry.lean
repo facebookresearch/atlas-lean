@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.PeriodicDualShift
-import Mathlib.Analysis.Normed.Affine.AddTorsor
 
 /-!
 # Plane positions of the triangular and hexagonal lattices
@@ -447,47 +446,6 @@ lemma hexagonalStraightEdge_length_le_two {u v : HexVertex}
 
 /-! ## D. Local finiteness of the edge drawings -/
 
-private lemma segment_endpoints_norm_le_add_two
-    (a b : Complex) (t : unitInterval) (R : Real)
-    (hpoint : ‖Path.segment a b t‖ <= R)
-    (hlength : dist a b <= 2) :
-    ‖a‖ <= R + 2 ∧ ‖b‖ <= R + 2 := by
-  have ht : ‖(t : Real)‖ <= 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg t.2.1]
-    exact t.2.2
-  have hOneSub : ‖(1 : Real) - t‖ <= 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr t.2.2)]
-    linarith [t.2.1]
-  have hleft : dist a (Path.segment a b t) <= 2 := by
-    rw [Path.segment_apply, dist_left_lineMap]
-    calc
-      ‖(t : Real)‖ * dist a b <= 1 * 2 :=
-        mul_le_mul ht hlength (dist_nonneg) (by norm_num)
-      _ = 2 := by norm_num
-  have hright : dist b (Path.segment a b t) <= 2 := by
-    rw [Path.segment_apply, dist_right_lineMap]
-    calc
-      ‖(1 : Real) - t‖ * dist a b <= 1 * 2 :=
-        mul_le_mul hOneSub hlength (dist_nonneg) (by norm_num)
-      _ = 2 := by norm_num
-  constructor
-  · calc
-      ‖a‖ = dist a 0 := by rw [dist_zero_right]
-      _ <= dist a (Path.segment a b t) +
-          dist (Path.segment a b t) 0 := dist_triangle _ _ _
-      _ <= 2 + R := by
-        rw [dist_zero_right]
-        exact add_le_add hleft hpoint
-      _ = R + 2 := by ring
-  · calc
-      ‖b‖ = dist b 0 := by rw [dist_zero_right]
-      _ <= dist b (Path.segment a b t) +
-          dist (Path.segment a b t) 0 := dist_triangle _ _ _
-      _ <= 2 + R := by
-        rw [dist_zero_right]
-        exact add_le_add hright hpoint
-      _ = R + 2 := by ring
-
 /-- Let `f : V → ℂ` place the vertices so that each closed ball `‖f v‖ ≤ R` contains only
 finitely many of them, and let every pair related by `Adj` be at distance at most `2`. Then a
 compact set `K` meets the straight segments `[f x, f y]` of only finitely many pairs `(x, y)` with
@@ -501,10 +459,13 @@ private lemma straightSegment_locallyFinite {V : Type*}
       (Set.range (Path.segment (f xy.1) (f xy.2)) ∩ K).Nonempty}.Finite := by
   obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall (0 : Complex)
   apply ((hbdd (R + 2)).prod (hbdd (R + 2))).subset
-  rintro ⟨x, y⟩ ⟨hxy, q, ⟨t, rfl⟩, hqK⟩
-  have hpoint : ‖Path.segment (f x) (f y) t‖ <= R := by
-    simpa [Metric.mem_closedBall, dist_zero_right] using hR hqK
-  exact segment_endpoints_norm_le_add_two (f x) (f y) t R hpoint (hlen hxy)
+  rintro ⟨x, y⟩ ⟨hxy, q, hq, hqK⟩
+  rw [Path.range_segment] at hq
+  have bound {z : Complex} (hz : dist q z ≤ dist (f x) (f y)) : ‖z‖ ≤ R + 2 := by
+    rw [← dist_zero_left]
+    exact (dist_triangle_left _ _ q).trans (add_le_add (hR hqK) (hz.trans (hlen hxy)))
+  exact ⟨bound (segment_subset_closedBall_left _ _ hq),
+    bound (segment_subset_closedBall_right _ _ hq)⟩
 
 lemma triangularStraightEdgeArc_locallyFinite
     (K : Set Complex) (hK : IsCompact K) :

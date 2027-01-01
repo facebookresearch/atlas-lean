@@ -12,11 +12,10 @@ In this conclusion there is no pair of nonempty open sets $V,W\subseteq\mathbb C
 
 ## Proof depends on
 
+- [A ball of holomorphic agreement touching the boundary](../../analytic-function-spaces/analytic-continuation-and-monodromy/a-ball-of-holomorphic-agreement-touching-the-boundary.md): for a pair $V,W$ as described above, a Euclidean open ball inside $U\cap W$ on which any holomorphic functions on $U$ and on $W$ that agree on $V$ also agree, with a point of $\partial U\cap W$ on the boundary of the ball.
 - [Identity theorem for holomorphic maps](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): in the preceding restriction argument, agreement on the proposed common extension patch propagates to the connected component of $U\cap W$ containing that patch. Restricting an ambient extension to the line would then continue the chosen section function across its boundary point.
-
-## Expansion
-
-Attach the proof posed as an exercise in Exercise 4.5.9: adapt the boundary-contact argument on pp. 149–150 to a line meeting the contact ball, choose section data singular at the contact point, and show that an ambient extension yields the forbidden continuation on that line.
+- [Differentiability of a pointwise reciprocal](differentiability-of-a-pointwise-reciprocal.md): the reciprocal of a complex differentiable function is complex differentiable where the function is nonzero, so in a complex coordinate $\zeta$ on $L$ the function $1/(\zeta-\zeta_0)$ is holomorphic on $U\cap L$ whenever the point with coordinate $\zeta_0$ lies outside $U$.
+- [Continuity at a point of Fréchet differentiability](../../../calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/continuity.md): a holomorphic function on $W$ is continuous at every point of $W$.
 
 ## Related topics
 

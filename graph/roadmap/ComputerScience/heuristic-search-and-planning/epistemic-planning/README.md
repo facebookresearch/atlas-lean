@@ -14,4 +14,11 @@ Planning in dynamic epistemic logic, where states are pointed Kripke models, act
 - [Attention models and attention planning tasks](attention-models-and-attention-planning-tasks.md)
 - [Epistemic planning under b-commutativity](epistemic-planning-under-b-commutativity.md)
 - [Epistemic planning under b-commutativity is undecidable for three or more agents](planning-under-b-commutativity-undecidable.md)
-- [Plan existence with attention actions is undecidable, already for actions with trivial questions](plan-existence-with-attention-actions.md)
+- [Plan existence with attention actions is undecidable, already for actions with trivial questions](attention-plan-existence-is-undecidable.md)
+- [Plan existence for S5 epistemic actions without postconditions is undecidable for two or more agents](del-plan-existence-is-undecidable-without-postconditions.md)
+- [Epistemic states embed in attention states](epistemic-states-embed-in-attention-states.md)
+- [Epistemic actions without postconditions embed in attention actions](epistemic-actions-without-postconditions-embed-in-attention-actions.md)
+- [Finite linear epistemic states](finite-linear-epistemic-state.md) — Encode a blank-padded configuration on an alternating two-agent S5 chain.
+- [Finite linear update simulates a cellular automaton step](finite-linear-update-simulates-cellular-step.md) — A fixed seven-event update applies the local rule and grows the chain at both ends.
+- [The modal word test on a finite linear state](finite-linear-modal-word-test.md) — Read a contiguous word rightward and account for the final parity check.
+- [Pattern reachability for Smith's cellular automaton is undecidable](smith-cellular-automaton-pattern-reachability.md) — One fixed two-symbol pattern has undecidable reachability from finite words on a blank background.

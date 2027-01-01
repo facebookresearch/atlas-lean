@@ -19,7 +19,7 @@ import MathlibExt.Analysis.ODE.DirichletSineEigenfunctions
 /-!
 # Single-mode solution of the Dirichlet heat equation
 
-For positive diffusivity and positive interval length, the first sine mode with exponential
+For any real diffusivity and positive interval length, the first sine mode with exponential
 time decay solves the heat equation with zero endpoint values and its sine profile as initial
 data. The spatial calculation rescales the first Dirichlet sine eigenfunction on $[0,1]$.
 
@@ -37,7 +37,8 @@ namespace MathlibExt.Analysis.PDE
 open MathlibExt.Analysis.ODE.GreensOperator (sineBasisFun)
 open MathlibExt.Analysis.ODE.DirichletSineEigenfunctions
 
-/-- **Single-mode solution of the Dirichlet heat equation.** For diffusivity $\kappa > 0$
+/-- **Single-mode solution of the Dirichlet heat equation.** For any real diffusivity $\kappa$
+(Lebl assumes $\kappa > 0$; the algebraic identity for arbitrary real $\kappa$ is derived here)
 and length $\ell > 0$, let $u(t,x) = e^{-\kappa\pi^2 t/\ell^2}\sin(\pi x/\ell)$.
 The ordinary derivatives of the time and space slices satisfy $u_t = \kappa u_{xx}$ for
 $t \ge 0$ and $x \in [0,\ell]$, including the endpoints, using the formula on all of $\mathbb R^2$.
@@ -45,7 +46,7 @@ For $t \ge 0$ both boundary values $u(t,0)$ and $u(t,\ell)$ vanish, and for $x \
 the initial value is $u(0,x) = \sin(\pi x/\ell)$. Taking $\ell=1$ gives the unit-interval mode.
 This is the $n=1$ separated solution in Jiří Lebl, *Notes on Diffy Qs: Differential Equations
 for Engineers*, version 6.11, §4.6.2. -/
-theorem dirichlet_heat_single_mode (κ ℓ : ℝ) (_hκ : 0 < κ) (hℓ : 0 < ℓ) :
+theorem dirichlet_heat_single_mode (κ ℓ : ℝ) (hℓ : 0 < ℓ) :
     let u := fun t x : ℝ => Real.exp ((-κ * Real.pi ^ 2 / ℓ ^ 2) * t) * Real.sin (Real.pi * x / ℓ)
     (∀ t : ℝ, 0 ≤ t → ∀ x ∈ Set.Icc 0 ℓ, deriv (fun s => u s x) t = κ * iteratedDeriv 2 (u t) x) ∧
       (∀ t : ℝ, 0 ≤ t → u t 0 = 0 ∧ u t ℓ = 0) ∧

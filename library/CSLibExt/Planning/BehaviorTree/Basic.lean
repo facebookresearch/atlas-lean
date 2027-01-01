@@ -123,12 +123,6 @@ theorem switchOn_assoc (s : Status) (a b c : Tree X δ) :
     switchOn s (switchOn s a b) c = switchOn s a (switchOn s b c) := by
   apply Tree.ext <;> funext x <;> by_cases h : a.status x = s <;> simp [switchOn, h]
 
-theorem sequence_assoc (a b c : Tree X δ) :
-    sequence (sequence a b) c = sequence a (sequence b c) := switchOn_assoc ..
-
-theorem fallback_assoc (a b c : Tree X δ) :
-    fallback (fallback a b) c = fallback a (fallback b c) := switchOn_assoc ..
-
 end Tree
 
 end Cslib.Planning.BehaviorTree

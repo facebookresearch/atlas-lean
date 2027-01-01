@@ -13,5 +13,6 @@
 #
 # A line `legacy-refresh <merge> <why>` names the merge of a refresh written before main dropped scripts/wiki-sync.json,
 # which base, make and verify then re-check as such, and count (graph_batch.RETIRED_PATH).
+8fec453fd7eac5d81e1d8019b827d82ba6768ec5 Merged 512e5452, the trailing merge of the batch 136cd364 with main at 159e4c9f, whose re-check cannot pass again: the 2026-12-22 history rewrite removed scripts/taxonomy.json from every commit, so legacy() reads the batch's base 9b9b5b08 as after the cutover and the batch's graph/links/<field>.jsonl changes as no batch's files. The synced line below is newer than where that batch ended.
 synced cd2d43bc86b2430194d083a24070d916d750564f Checked-tree record 1178936218058855 (sync --check clean at XR1' 61b2b31b); Lead B 16:41Z: all 58 declarations added since have pages at M4b, 8db14a16 and main, and sync --check --base 61b2b31b is In step on 414712a7.
 withhold-pr 31246 Its change stays reverted: the C26b carry's 2befb257 reverts it.

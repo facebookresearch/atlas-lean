@@ -30,10 +30,13 @@ over real $v\in W^{1,p}(\mathbb R^n)$ with $v\ge1$ Lebesgue-almost everywhere on
 ## Proof depends on
 
 - [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): use the energy of the admissible test $Mu/\lambda$ as an upper bound on the infimum.
+- [Open superlevel sets of centered maximal averages](../../../real-functions/hardy-littlewood-maximal-function/open-superlevel-sets-of-centered-maximal-averages.md): it applies because functions in $W^{1,p}(\mathbb R^n)$ are locally integrable.
+- [First-order Sobolev bound for the maximal function](../../../../Analysis/harmonic-analysis/real-variable-methods/sobolev-regularity-of-maximal-functions/first-order-sobolev-bound-for-the-maximal-function.md)
 
 ## Expansion
 
-Supply the openness of the strict maximal superlevel set and the Sobolev norm estimate (5.5) from Theorem 5.4 used in Theorem 4.29 (pp. 109, 123).
+
+The openness lemma lets the strict superlevel set serve as its own open neighborhood, so a real-valued representative of $Mu/\lambda$ is admissible there. The linked estimate bounds the full energy of this test function directly.
 
 ## Sources
 

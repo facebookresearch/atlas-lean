@@ -81,22 +81,13 @@ private lemma card_covers_read {G L N : ℕ} (hL : L ≤ G) (j : Fin N) (x : Fin
       L * G ^ (N - 1) := by
   classical
   have he : (Finset.univ.filter fun starts : Fin N → Fin G => Covers G L (starts j) x) =
-      Fintype.piFinset (fun i : Fin N =>
-        if i = j then Finset.univ.filter (fun s => Covers G L s x) else Finset.univ) := by
+      Fintype.piFinset (fun i : Fin N => if i ∈ ({j} : Finset (Fin N)) then
+        Finset.univ.filter (Covers G L · x) else Finset.univ) := by
     ext starts
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fintype.mem_piFinset]
-    constructor
-    · intro h i
-      by_cases hi : i = j
-      · subst hi
-        simpa using h
-      · simp [hi]
-    · intro h
-      simpa using h j
-  rw [he, Fintype.card_piFinset]
-  simp_rw [apply_ite Finset.card, card_covering hL x, Finset.card_univ, Fintype.card_fin]
-  rw [Finset.prod_ite]
-  simp [Finset.filter_eq', Finset.filter_ne']
+    simp only [Finset.mem_filter_univ, Fintype.mem_piFinset, Finset.mem_singleton]
+    exact ⟨fun h i => by split_ifs with hi <;> simp_all, fun h => by simpa using h j⟩
+  rw [he, card_piFinset_ite, card_covering hL x]
+  simp
 
 /- For `L ≤ G`, the depths of a base summed over all `G ^ N` start tuples total
 `N * (L * G ^ (N - 1))`. -/
@@ -161,56 +152,17 @@ private lemma normalizedCount_le_add {G N : ℕ} {E A B : Finset (Fin N → Fin 
 private lemma round_div_eq {k : ℕ} {d e D : ℝ} (he : |e / D - 1| < 1 / (4 * (k + 1)))
     (hd : |d / D - k| < 1 / 4) : round (d / e) = k := by
   have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  have hη : 1 / (4 * ((k : ℝ) + 1)) ≤ 1 / 4 := by
-    gcongr
-    linarith
-  set u := d / D with hu
-  set v := e / D with hv
-  have hv' : 3 / 4 < v := by
-    have := (abs_lt.mp he).1
-    linarith
+  have hη : 1 / (4 * ((k : ℝ) + 1)) * (k + 1) = 1 / 4 := by field_simp
+  have hη0 : 0 < 1 / (4 * ((k : ℝ) + 1)) := by positivity
+  generalize 1 / (4 * ((k : ℝ) + 1)) = η at he hη hη0
+  rw [abs_lt] at he hd
+  have hv : 0 < e / D := by nlinarith
   have hD : D ≠ 0 := by
     rintro rfl
-    simp [hv] at hv'
-    linarith
-  have he0 : e ≠ 0 := by
-    rintro rfl
-    simp [hv] at hv'
-    linarith
-  have hde : d / e = u / v := by
-    rw [hu, hv]
-    field_simp
-  rw [hde, round_eq_iff, Set.mem_Ico, Int.cast_natCast]
-  have hvpos : 0 < v := by linarith
-  have h1 := abs_lt.mp hd
-  have h2 := abs_lt.mp he
-  -- `|u - k v| < 1 / 4 + k / (4 (k + 1)) ≤ (1 / 2) v`
-  have hkv : |u - k * v| < 1 / 2 * v := by
-    have hk1 : (0 : ℝ) < 4 * (k + 1) := by positivity
-    have hbound : |k * (1 - v)| ≤ k * (1 / (4 * (k + 1))) := by
-      rw [abs_mul, abs_of_nonneg hk]
-      gcongr
-      rw [abs_sub_comm]
-      exact (abs_lt.mpr h2).le
-    have htri : |u - k * v| ≤ |u - k| + |k * (1 - v)| := by
-      have : u - k * v = (u - k) + k * (1 - v) := by ring
-      rw [this]
-      exact abs_add_le _ _
-    have hkey : (1 : ℝ) / 4 + k * (1 / (4 * (k + 1))) < 1 / 2 * (1 - 1 / (4 * (k + 1))) := by
-      field_simp
-      nlinarith
-    have hv2 : (1 : ℝ) / 2 * (1 - 1 / (4 * (k + 1))) < 1 / 2 * v := by linarith
-    calc |u - k * v| ≤ |u - k| + |k * (1 - v)| := htri
-      _ < 1 / 4 + k * (1 / (4 * (k + 1))) := by
-        have := abs_lt.mpr h1
-        linarith
-      _ < 1 / 2 * v := hkey.trans hv2
-  have hkv' := abs_lt.mp hkv
-  constructor
-  · rw [le_div_iff₀ hvpos]
-    nlinarith [hkv'.1]
-  · rw [div_lt_iff₀ hvpos]
-    nlinarith [hkv'.2]
+    simp at hv
+  rw [← div_div_div_cancel_right₀ hD d e, round_eq_iff, Set.mem_Ico, Int.cast_natCast,
+    le_div_iff₀ hv, div_lt_iff₀ hv]
+  constructor <;> nlinarith
 
 /- The probabilistic step, for any statistics `d n`, `e n` of the read starts of experiment `n`
 and any constants `D n`: if `e / D → 1` and `d / D - k → 0` in probability, then

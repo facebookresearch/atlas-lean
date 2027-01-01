@@ -38,11 +38,7 @@ private theorem shiftColor_rainbowFree (k : ℕ) (hk : k = 1 ∨ k = 2)
 private theorem shiftColor_dominant (k : ℕ) (hk : k = 1 ∨ k = 2) (s ℓ : ℕ) (hs : 0 < s)
     (hcard : ((Finset.Ico s (s + ℓ)).image shiftColor).card = 2) :
     0 ∈ (Finset.Ico s (s + ℓ)).image shiftColor := by
-  have hcolors : ∀ e : Fin 3, ∃ n : Fin 4, shiftColor ((n : ℕ) + 1) = e := by decide
-  have hexact (e : Fin 3) : ∃ n : ℕ, 0 < n ∧ shiftColor n = e := by
-    obtain ⟨n, hn⟩ := hcolors e
-    exact ⟨n + 1, Nat.succ_pos _, hn⟩
-  have h := color_one_dominant_of_rainbowFree_powDiff 3 k shiftColor hexact
+  have h := color_one_dominant_of_rainbowFree_powDiff 3 k shiftColor
     (shiftColor_rainbowFree k hk) s ℓ hs hcard
   simpa only [show shiftColor 1 = 0 by decide] using h
 

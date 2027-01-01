@@ -66,9 +66,9 @@ theorem rp4_expDecay_of_stretched (a : ℕ → ℝ)
     (hsub : ∀ m n, a (m + n) ≤ a m * a n)
     (hstr : rp4_StretchedExpDecay a) :
     rp4_ExpDecay a := by
-  obtain ⟨α, hα, hbound⟩ := hstr
+  obtain ⟨α, _, hbound⟩ := hstr
   obtain ⟨c, hc, C, hC, hdecay⟩ :=
-    ExpDecay.rxd_exp_decay_of_stretched a hnn hle1 hanti α hα hbound hsub
+    ExpDecay.rxd_exp_decay_of_stretched a hnn hle1 hanti α hbound hsub
   exact ⟨c, hc, C, hC, hdecay⟩
 
 /-- Under `P4`, a submultiplicative sequence has no stretched-exponential decay. -/

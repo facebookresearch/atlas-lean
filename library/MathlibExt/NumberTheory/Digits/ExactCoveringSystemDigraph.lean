@@ -10,10 +10,12 @@ module
 
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.List.Chain
+public import Mathlib.Order.Interval.Set.Defs
 public import Mathlib.Order.RelIso.Basic
 import Mathlib.Algebra.Group.Units.Equiv
 import Mathlib.Algebra.Ring.Int.Defs
 import Mathlib.Data.List.Nodup
+import Mathlib.Data.List.Range
 import Mathlib.Tactic.Ring
 
 /-!
@@ -212,5 +214,33 @@ theorem ecsdAdj_neg_shift_relIso {r : ℕ} (d a : Fin r → ℤ) (k : ℤ) :
   exact h.symm ▸ e.injective.eq_iff
 
 end
+
+public theorem orbit_walk (R : ℤ → ℤ → Prop) (f : ℕ → ℤ)
+    (he : ∀ k, R (f k) (f (k + 1))) (n : ℕ) (hn : 0 < n) :
+    Relation.TransGen R (f 0) (f n) := by
+  have h : ∀ k, Relation.ReflTransGen R (f 0) (f k) := by
+    intro k
+    induction k with
+    | zero => exact .refl
+    | succ k ih => exact ih.tail (he k)
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (ne_of_gt hn)
+  exact Relation.TransGen.tail' (h k) (he k)
+
+public theorem cycle_of_orbit (R : ℤ → ℤ → Prop) (f : ℕ → ℤ) (n : ℕ)
+    (hn : 0 < n) (hp : f n = f 0) (hi : Set.InjOn f (Set.Iio n))
+    (he : ∀ k, R (f k) (f (k + 1))) : IsDigraphCycle R ((List.range n).map f) := by
+  have hinj : ∀ i ∈ List.range n, ∀ j ∈ List.range n, f i = f j → i = j := by
+    intro i hi' j hj' hij
+    exact hi (List.mem_range.mp hi') (List.mem_range.mp hj') hij
+  refine (isDigraphCycle_map_iff R f _ hinj).mpr ⟨by simpa using ne_of_gt hn, List.nodup_range, ?_⟩
+  rw [← List.isChain_map, List.map_append, List.map_take]
+  have hchain : ((List.range (n + 1)).map f).IsChain R := by
+    rw [List.isChain_map, List.isChain_range_succ]
+    intro k _
+    exact he k
+  have htake : ((List.range n).map f).take 1 = [f 0] := by
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (ne_of_gt hn)
+    simp [List.range_succ_eq_map]
+  simpa only [List.range_succ, List.map_append, List.map_singleton, hp, htake] using hchain
 
 end MetaMathlibExt

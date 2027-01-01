@@ -40,6 +40,7 @@ import Mathlib.RingTheory.MvPowerSeries.Inverse
 public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
 import Mathlib.RingTheory.Localization.Basic
 import Mathlib.Algebra.Algebra.Equiv
+import MathlibExt.RingTheory.MvPowerSeries.XPowSpan
 
 /-!
 # Artinian local polynomial quotients as power-series quotients
@@ -64,54 +65,6 @@ open MvPowerSeries
 section LemmaD
 
 variable {K : Type*} [CommRing K] {n : ℕ}
-
-private theorem mem_span_X_pow_of_coeff_eq_zero_aux (N : ℕ) :
-    ∀ (k : ℕ) (f : MvPowerSeries (Fin n) K),
-      (∀ mo : Fin n →₀ ℕ, (∀ i : Fin n, (i : ℕ) < k → mo i ≤ N) → coeff mo f = 0) →
-      f ∈ Ideal.span (Set.range fun i : Fin n => (X i : MvPowerSeries (Fin n) K) ^ (N + 1)) := by
-  intro k
-  induction k with
-  | zero =>
-    intro f hf
-    have : f = 0 := MvPowerSeries.ext fun mo => by
-      rw [hf mo (fun i hi => absurd hi (Nat.not_lt_zero _)), map_zero]
-    rw [this]
-    exact Ideal.zero_mem _
-  | succ k ih =>
-    intro f hf
-    by_cases hk : k < n
-    · set i₀ : Fin n := ⟨k, hk⟩ with hi₀
-      let r : MvPowerSeries (Fin n) K := fun mo => if mo i₀ ≤ N then coeff mo f else 0
-      have hr : ∀ mo, coeff mo r = if mo i₀ ≤ N then coeff mo f else 0 := fun _ => rfl
-      have hdiv : (X i₀ : MvPowerSeries (Fin n) K) ^ (N + 1) ∣ (f - r) := by
-        rw [X_pow_dvd_iff]
-        intro mo hmo
-        rw [map_sub, hr, ite_eq_left (Nat.lt_succ_iff.mp hmo), sub_self]
-      have hrmem : r ∈ Ideal.span (Set.range fun i : Fin n =>
-          (X i : MvPowerSeries (Fin n) K) ^ (N + 1)) := by
-        refine ih r fun mo hmo => ?_
-        rw [hr]
-        split_ifs with h
-        · refine hf mo fun i hi => ?_
-          rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | heq
-          · exact hmo i hlt
-          · have : i = i₀ := Fin.ext heq
-            rw [this]; exact h
-        · rfl
-      have : f = (f - r) + r := by ring
-      rw [this]
-      refine Ideal.add_mem _ ?_ hrmem
-      obtain ⟨q, hq⟩ := hdiv
-      rw [hq]
-      exact Ideal.mul_mem_right _ _ (Ideal.subset_span ⟨i₀, rfl⟩)
-    · refine ih f fun mo hmo => hf mo fun i hi => hmo i ?_
-      have := i.isLt
-      omega
-
-private theorem mem_span_X_pow_of_coeff_eq_zero (N : ℕ) (f : MvPowerSeries (Fin n) K)
-    (hf : ∀ mo : Fin n →₀ ℕ, (∀ i, mo i ≤ N) → coeff mo f = 0) :
-    f ∈ Ideal.span (Set.range fun i : Fin n => (X i : MvPowerSeries (Fin n) K) ^ (N + 1)) :=
-  mem_span_X_pow_of_coeff_eq_zero_aux N n f fun mo hmo => hf mo fun i => hmo i i.isLt
 
 private theorem coeff_mul_eq_zero_of_coeff_eq_zero (N : ℕ) (h g : MvPowerSeries (Fin n) K)
     (hh : ∀ mo : Fin n →₀ ℕ, (∀ i, mo i ≤ N) → coeff mo h = 0)
@@ -304,9 +257,10 @@ public theorem exists_algEquiv_localization_atPrime_mvPowerSeries_quotient_apply
       (∀ mo : Fin m →₀ ℕ, (∀ i, mo i ≤ N) → MvPowerSeries.coeff mo f = 0) →
       f ∈ (Ideal.span (Set.range fun i => (g i : MvPowerSeries (Fin m) K))) := by
     intro f hf
-    have := mem_span_X_pow_of_coeff_eq_zero N f hf
+    have := (MvPowerSeries.mem_span_X_pow_iff Finset.univ (fun _ => N + 1) f).2
+      fun mo hm => hf mo fun i => Nat.le_of_lt_succ (hm i (Finset.mem_univ i))
     refine (Ideal.span_le.2 ?_) this
-    rintro _ ⟨i, rfl⟩
+    rintro _ ⟨i, -, rfl⟩
     exact hXJ i
   have hkerA : ∀ a : MvPolynomial (Fin m) K ⧸ (Ideal.span (Set.range g)), ψ₀ a = 0 →
       ∃ c : 𝔫.primeCompl, (c : MvPolynomial (Fin m) K ⧸ (Ideal.span (Set.range g))) * a = 0 := by

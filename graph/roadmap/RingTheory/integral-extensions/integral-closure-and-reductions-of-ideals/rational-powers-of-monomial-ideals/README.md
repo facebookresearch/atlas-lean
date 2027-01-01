@@ -3,6 +3,10 @@
 A scaled Newton polyhedron describes membership in a rational power of a monomial ideal. To generate the same ideal one need not use all its exponent vectors: a bounded region around the scaled Newton polytope contains every minimal generator.
 
 - [Rational powers from the lattice points of a Newton polyhedron](lattice-points-and-integral-closure.md)
+- [The Newton polyhedron is the Newton polytope plus the nonnegative orthant](newton-polyhedron-from-the-minimal-generators.md)
+- [Strict unit-box control for minimal integral monomials](strict-unit-box-control-for-minimal-integral-monomials.md)
+- [An aggregate defect bound for the integral-closure generator](an-aggregate-defect-bound-for-the-integral-closure-generator.md)
+- [Each minimal generator of a rational power is close to one of an integral closure](generators-of-a-rational-power-and-of-the-integral-closure.md)
 - [A bounded region containing all minimal generators of a rational power](a-bounded-region-for-generators.md)
 
 ## Sources

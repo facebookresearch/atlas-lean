@@ -291,7 +291,9 @@ private lemma ads_intervalIntegrable_x_div_cos :
   exact Real.cos_pos_of_mem_Ioo
     ⟨by linarith [hx.1, Real.pi_pos], by linarith [hx.2, Real.pi_pos]⟩
 
-private lemma ads_logTan_intervalIntegrable (a b : ℝ) :
+/-- The function $x \mapsto \log |\tan x|$ is integrable between any two real endpoints,
+with the value zero at the zeros and poles of the tangent. -/
+lemma intervalIntegrable_log_tan (a b : ℝ) :
     IntervalIntegrable (fun x : ℝ => Real.log (Real.tan x)) volume a b := by
   have hsub := (intervalIntegrable_log_sin (a := a) (b := b)).sub
     (intervalIntegrable_log_cos (a := a) (b := b))
@@ -309,7 +311,7 @@ private lemma ads_logTan_intervalIntegrable (a b : ℝ) :
 
 private lemma ads_logTanHalf_intervalIntegrable :
     IntervalIntegrable adsLogTanHalf volume 0 (Real.pi / 4) := by
-  convert (ads_logTan_intervalIntegrable 0 (Real.pi / 8)).comp_mul_left
+  convert (intervalIntegrable_log_tan 0 (Real.pi / 8)).comp_mul_left
     (c := (1 / 2 : ℝ)) using 1 <;> norm_num <;> ring_nf
   funext x
   rw [adsLogTanHalf]
@@ -317,7 +319,7 @@ private lemma ads_logTanHalf_intervalIntegrable :
 
 private lemma ads_logTanShift_intervalIntegrable :
     IntervalIntegrable adsLogTanShift volume 0 (Real.pi / 4) := by
-  convert ((ads_logTan_intervalIntegrable (Real.pi / 4)
+  convert ((intervalIntegrable_log_tan (Real.pi / 4)
     (3 * Real.pi / 8)).comp_add_right (Real.pi / 4)).comp_mul_left
       (c := (1 / 2 : ℝ)) using 1 <;> norm_num <;> ring_nf
   funext x
@@ -517,8 +519,8 @@ private lemma ads_integral_logTanShift :
       Real.log (Real.tan (Real.pi * (1 / 4) + x * (1 / 2)))
     rw [add_comm]
   have hadd := intervalIntegral.integral_add_adjacent_intervals
-    (ads_logTan_intervalIntegrable 0 (Real.pi / 4))
-    (ads_logTan_intervalIntegrable (Real.pi / 4) (3 * Real.pi / 8))
+    (intervalIntegrable_log_tan 0 (Real.pi / 4))
+    (intervalIntegrable_log_tan (Real.pi / 4) (3 * Real.pi / 8))
   unfold adsLogTanIntegral
   rw [hcomp]
   linarith
@@ -550,8 +552,8 @@ private lemma ads_logTanIntegral_three_pi_div_eight :
       (∫ x in (3 * Real.pi / 8)..(Real.pi / 2), Real.log (Real.tan x)) =
       adsLogTanIntegral (Real.pi / 2) := by
     simpa [adsLogTanIntegral] using intervalIntegral.integral_add_adjacent_intervals
-      (ads_logTan_intervalIntegrable 0 (3 * Real.pi / 8))
-      (ads_logTan_intervalIntegrable (3 * Real.pi / 8) (Real.pi / 2))
+      (intervalIntegrable_log_tan 0 (3 * Real.pi / 8))
+      (intervalIntegrable_log_tan (3 * Real.pi / 8) (Real.pi / 2))
   rw [href, ads_logTanIntegral_pi_div_two] at hadd
   linarith
 
@@ -564,7 +566,8 @@ private lemma ads_integral_eq_logTan_values :
     ads_integral_logTanShift, ads_logTanIntegral_three_pi_div_eight]
   ring
 
-private lemma ads_base_summable :
+/-- The series of reciprocal squares of the positive odd integers is summable. -/
+lemma summable_one_div_odd_sq :
     Summable (fun k : ℕ => (1 : ℝ) / (((2 * k + 1 : ℕ) : ℝ) ^ 2)) := by
   have h := (Real.summable_one_div_nat_pow (p := 2)).mpr (by norm_num)
   exact h.comp_injective (by
@@ -765,11 +768,11 @@ private lemma ads_Sr_summable (r x : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
         (((2 * k + 1 : ℕ) : ℝ) ^ 2)) := by
   apply Summable.of_norm
   exact Summable.of_nonneg_of_le (fun k => norm_nonneg _)
-    (fun k => ads_Sr_norm_le r x hr0 hr1 k) ads_base_summable
+    (fun k => ads_Sr_norm_le r x hr0 hr1 k) summable_one_div_odd_sq
 
 private lemma ads_Sr_continuous (r : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
     Continuous (adsSr r) := by
-  apply continuous_tsum (fun n => ?_) ads_base_summable
+  apply continuous_tsum (fun n => ?_) summable_one_div_odd_sq
     (fun n x => ads_Sr_norm_le r x hr0 hr1 n)
   have hlin : Continuous (fun x : ℝ => 2 * ((2 * n + 1 : ℕ) : ℝ) * x) := by
     fun_prop
@@ -937,7 +940,7 @@ private lemma ads_Rho_eventually_ge :
 
 private lemma ads_Sr_continuous_r (x : ℝ) :
     ContinuousOn (fun r : ℝ => adsSr r x) (Set.Icc 0 1) := by
-  apply continuousOn_tsum (fun n => ?_) ads_base_summable
+  apply continuousOn_tsum (fun n => ?_) summable_one_div_odd_sq
     (fun n r hr => ?_)
   · apply ContinuousOn.div_const
     exact (continuous_pow (2 * n + 1)).continuousOn.mul continuousOn_const
@@ -1136,9 +1139,11 @@ private lemma ads_logSin_bound_intervalIntegrable (a b : ℝ) :
     intervalIntegrable_const
   simpa [Pi.sub_apply, Function.comp_apply] using hconst.sub hsin
 
-private lemma ads_SineSeries_eq_integral {x : ℝ}
-    (hx : x ∈ Set.Icc 0 (Real.pi / 4)) :
-    adsSineSeries x = ∫ t in (0 : ℝ)..x, -Real.log (Real.tan t) := by
+/-- For $0 \le x \le \pi/4$, the sum of $\sin(2(2k+1)x)/(2k+1)^2$ over $k \ge 0$
+equals the integral of $-\log(\tan t)$ from $0$ to $x$, with integrand zero at $0$. -/
+lemma tsum_sin_two_mul_odd_div_sq {x : ℝ} (hx : x ∈ Set.Icc 0 (Real.pi / 4)) :
+    (∑' k : ℕ, Real.sin (2 * ((2 * k + 1 : ℕ) : ℝ) * x) / (((2 * k + 1 : ℕ) : ℝ) ^ 2)) =
+      ∫ t in (0 : ℝ)..x, -Real.log (Real.tan t) := by
   rw [Set.mem_Icc] at hx
   have hSr_lim := ads_Sr_tendsto_SineSeries x
   have hSeqEq : (fun n : ℕ => adsSr (adsRho n) x) =
@@ -1181,7 +1186,8 @@ private lemma ads_SineSeries_eq_integral {x : ℝ}
 private lemma ads_logTanIntegral_eq_neg_sineSeries {x : ℝ}
     (hx : x ∈ Set.Icc 0 (Real.pi / 4)) :
     adsLogTanIntegral x = -adsSineSeries x := by
-  have h := ads_SineSeries_eq_integral hx
+  have h : adsSineSeries x = ∫ t in (0 : ℝ)..x, -Real.log (Real.tan t) :=
+    tsum_sin_two_mul_odd_div_sq hx
   rw [intervalIntegral.integral_neg] at h
   unfold adsLogTanIntegral
   linarith
@@ -1218,14 +1224,6 @@ private lemma ads_logTanIntegral_pi_div_four :
 
 private def adsResidueSum (j : ℕ) : ℝ :=
   ∑' n : ℕ, (1 : ℝ) / (((8 * n + j : ℕ) : ℝ) ^ 2)
-
-private lemma ads_residue_summable (j : ℕ) :
-    Summable (fun n : ℕ => (1 : ℝ) / (((8 * n + j : ℕ) : ℝ) ^ 2)) := by
-  have h := (Real.summable_one_div_nat_pow (p := 2)).mpr (by norm_num)
-  have hinj : Function.Injective (fun n : ℕ => 8 * n + j) := by
-    intro a b hab
-    exact Nat.mul_left_cancel (by norm_num) (Nat.add_right_cancel hab)
-  simpa [Function.comp_def] using h.comp_injective hinj
 
 private lemma ads_sin_residue_one (n : ℕ) :
     Real.sin (((8 * n + 1 : ℕ) : ℝ) * (Real.pi / 4)) = Real.sqrt 2 / 2 := by
@@ -1391,7 +1389,7 @@ private lemma ads_odd_inv_sq_tsum :
     hasSum_zeta_two.tsum_eq
   have hsplit := tsum_even_add_odd
     (f := fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2))
-    ads_even_inv_sq_summable ads_base_summable
+    ads_even_inv_sq_summable summable_one_div_odd_sq
   rw [ads_even_inv_sq_tsum, hzeta] at hsplit
   linarith [sq_pos_of_pos Real.pi_pos]
 
@@ -1430,7 +1428,7 @@ private lemma ads_base_residue_seven :
 private lemma ads_residue_sum_total :
     adsResidueSum 1 + adsResidueSum 3 + adsResidueSum 5 + adsResidueSum 7 =
       Real.pi ^ 2 / 8 := by
-  have h := ads_tsum_mod_four ads_base_summable
+  have h := ads_tsum_mod_four summable_one_div_odd_sq
   rw [ads_odd_inv_sq_tsum, ads_base_residue_one, ads_base_residue_three,
     ads_base_residue_five, ads_base_residue_seven] at h
   linarith

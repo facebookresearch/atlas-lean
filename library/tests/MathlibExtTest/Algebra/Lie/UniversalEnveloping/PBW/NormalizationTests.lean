@@ -328,6 +328,6 @@ example :
       normalize basis [3, 1, 2] + normalizationInsertion basis [3] [] ⁅basis 2, basis 1⁆ := by
   have hfirst :
       List.adjacentInversion ([3, 2, 1] : List (Fin 4)) = some ([], 3, 2, [1]) := by decide
-  exact normalize_adjacent_inversion basis [3] (2 : Fin 4) (1 : Fin 4) [] (by decide)
+  exact normalize_adjacent_inversion basis [3] (2 : Fin 4) (1 : Fin 4) []
 
 end MathlibExtTest.PBWNormalization

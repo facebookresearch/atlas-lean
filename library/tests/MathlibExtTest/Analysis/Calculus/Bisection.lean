@@ -46,7 +46,7 @@ example :
   have ha : (fun x : ℝ => x ^ 2 - 2) 0 ≤ 0 := by norm_num
   have hb : 0 ≤ (fun x : ℝ => x ^ 2 - 2) 2 := by norm_num
   obtain ⟨u, v, hseq, -, -, -⟩ :=
-    MetaMathlibExt.bisection_nested_intervals hab hf ha hb
+    MetaMathlibExt.bisection_nested_intervals (f := fun x : ℝ => x ^ 2 - 2) hab ha hb
   obtain ⟨c, hc, hroot, htend, herr⟩ :=
     MetaMathlibExt.bisection_approximate_root_with_rate hab hf ha hb u v hseq
   refine ⟨u, v, hseq, c, hc, ?_, htend, ?_⟩

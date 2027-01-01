@@ -196,22 +196,6 @@ section StepMod
 
 variable {R : Type u} [CommRing R] {d : ℕ}
 
-private theorem eq_single_of_degree_eq_one {m : Fin d →₀ ℕ} (h1 : m.degree = 1) :
-    ∃ k, m = Finsupp.single k 1 := by
-  have hne : m ≠ 0 := fun h => by rw [h, map_zero] at h1; omega
-  obtain ⟨k, hk⟩ : ∃ k, m k ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    exact hne (Finsupp.ext hcon)
-  have hle : Finsupp.single k 1 ≤ m := by rw [Finsupp.single_le_iff]; omega
-  obtain ⟨e', he'⟩ := exists_add_of_le hle
-  have hdeg : e'.degree = 0 := by
-    have := congrArg Finsupp.degree he'
-    rw [map_add, Finsupp.degree_single] at this
-    omega
-  rw [(Finsupp.degree_eq_zero_iff _).mp hdeg, add_zero] at he'
-  exact ⟨k, he'⟩
-
 private theorem mul_mem_span_pow_succ (p : R) (r : ℕ) {a b : R} (ha : a ∈ Ideal.span {p})
     (hb : b ∈ Ideal.span {p ^ r}) : a * b ∈ Ideal.span {p ^ (r + 1)} := by
   obtain ⟨u, rfl⟩ := Ideal.mem_span_singleton'.mp ha
@@ -261,7 +245,7 @@ private theorem coeff_subst_sub_mem (p : R) (i : Fin d) (φi : MvPowerSeries (Fi
       ite_eq_right (Ne.symm (Finsupp.single_ne_zero.mpr one_ne_zero))]
     exact Ideal.zero_mem _
   rcases Nat.lt_or_ge m.degree 2 with h2 | h2
-  · obtain ⟨k, rfl⟩ := eq_single_of_degree_eq_one (show m.degree = 1 by omega)
+  · obtain ⟨k, rfl⟩ := (Finsupp.sum_eq_one_iff m).mp (show m.degree = 1 by omega)
     rw [Finsupp.prod_single_index (h := fun j e => (H - E) j ^ e) (pow_zero _),
       Finsupp.prod_single_index (h := fun j e => H j ^ e) (pow_zero _), pow_one, pow_one, hlin,
       Pi.sub_apply, map_sub]

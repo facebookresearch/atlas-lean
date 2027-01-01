@@ -148,8 +148,7 @@ lemma variance_twoStageOutput_of_uncorrelated {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Power-level two-stage noise factor `F = F1 + (F2 - 1)/G1` once noise powers add. -/
 lemma noiseFactor_twoStageOutputNoisePower (kB T0 B G1 G2 F1 F2 : ℝ) (hkB : 0 < kB)
-    (hT0 : 0 < T0) (hB : 0 < B) (hG1 : 0 < G1) (hG2 : 0 < G2) (hF1 : 1 ≤ F1)
-    (hF2 : 1 ≤ F2) :
+    (hT0 : 0 < T0) (hB : 0 < B) (hG1 : 0 < G1) (hG2 : 0 < G2) :
     noiseFactor (G1 * G2) (thermalNoisePower kB T0 B)
         (twoStageOutputNoisePower G1 G2 (thermalNoisePower kB T0 B)
           (addedNoisePower G1 F1 (thermalNoisePower kB T0 B))
@@ -172,8 +171,8 @@ power gains `G1, G2 > 0` and noise factors `F1, F2 ≥ 1`, reference input noise
 `F1 + (F2 - 1)/G1`. -/
 lemma noiseFactor_twoStageOutput_of_uncorrelated {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] (kB T0 B G1 G2 F1 F2 : ℝ) (hkB : 0 < kB)
-    (hT0 : 0 < T0) (hB : 0 < B) (hG1 : 0 < G1) (hG2 : 0 < G2) (hF1 : 1 ≤ F1)
-    (hF2 : 1 ≤ F2) (X₀ W₁ W₂ : Ω → ℝ) (hX₀ : MemLp X₀ 2 μ) (hW₁ : MemLp W₁ 2 μ)
+    (hT0 : 0 < T0) (hB : 0 < B) (hG1 : 0 < G1) (hG2 : 0 < G2)
+    (X₀ W₁ W₂ : Ω → ℝ) (hX₀ : MemLp X₀ 2 μ) (hW₁ : MemLp W₁ 2 μ)
     (hW₂ : MemLp W₂ 2 μ) (h₀₁ : cov[X₀, W₁; μ] = 0) (h₀₂ : cov[X₀, W₂; μ] = 0)
     (h₁₂ : cov[W₁, W₂; μ] = 0) (hN₀ : Var[X₀; μ] = thermalNoisePower kB T0 B)
     (hN₁ : Var[W₁; μ] = addedNoisePower G1 F1 (thermalNoisePower kB T0 B))
@@ -185,13 +184,12 @@ lemma noiseFactor_twoStageOutput_of_uncorrelated {Ω : Type*} [MeasurableSpace �
     hW₂ h₀₁ h₀₂ h₁₂
   rw [hV, hN₀, hN₁, hN₂]
   exact noiseFactor_twoStageOutputNoisePower kB T0 B G1 G2 F1 F2 hkB hT0 hB hG1 hG2
-    hF1 hF2
 
 /-- Independence suffices: the two-stage noise factor for pairwise independent noises. -/
 lemma noiseFactor_twoStageOutput_of_indepFun {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] (kB T0 B G1 G2 F1 F2 : ℝ) (hkB : 0 < kB)
-    (hT0 : 0 < T0) (hB : 0 < B) (hG1 : 0 < G1) (hG2 : 0 < G2) (hF1 : 1 ≤ F1)
-    (hF2 : 1 ≤ F2) (X₀ W₁ W₂ : Ω → ℝ) (hX₀ : MemLp X₀ 2 μ) (hW₁ : MemLp W₁ 2 μ)
+    (hT0 : 0 < T0) (hB : 0 < B) (hG1 : 0 < G1) (hG2 : 0 < G2)
+    (X₀ W₁ W₂ : Ω → ℝ) (hX₀ : MemLp X₀ 2 μ) (hW₁ : MemLp W₁ 2 μ)
     (hW₂ : MemLp W₂ 2 μ) (h₀₁ : IndepFun X₀ W₁ μ) (h₀₂ : IndepFun X₀ W₂ μ)
     (h₁₂ : IndepFun W₁ W₂ μ) (hN₀ : Var[X₀; μ] = thermalNoisePower kB T0 B)
     (hN₁ : Var[W₁; μ] = addedNoisePower G1 F1 (thermalNoisePower kB T0 B))
@@ -203,7 +201,7 @@ lemma noiseFactor_twoStageOutput_of_indepFun {Ω : Type*} [MeasurableSpace Ω]
   have h₀₂' : cov[X₀, W₂; μ] = 0 := h₀₂.covariance_eq_zero hX₀ hW₂
   have h₁₂' : cov[W₁, W₂; μ] = 0 := h₁₂.covariance_eq_zero hW₁ hW₂
   exact noiseFactor_twoStageOutput_of_uncorrelated kB T0 B G1 G2 F1 F2 hkB hT0 hB hG1
-    hG2 hF1 hF2 X₀ W₁ W₂ hX₀ hW₁ hW₂ h₀₁' h₀₂' h₁₂' hN₀ hN₁ hN₂
+    hG2 X₀ W₁ W₂ hX₀ hW₁ hW₂ h₀₁' h₀₂' h₁₂' hN₀ hN₁ hN₂
 
 private theorem outputNoisePower_pos {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] (kB T0 B G1 G2 F1 F2 : ℝ) (hkB : 0 < kB)
@@ -236,8 +234,8 @@ private theorem outputNoisePower_pos {Ω : Type*} [MeasurableSpace Ω] {μ : Mea
 (output signal power `G1 G2 S`) equals the two-stage noise factor `F1 + (F2 - 1)/G1`. -/
 lemma snr_ratio_twoStageOutput_of_uncorrelated {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] (kB T0 B G1 G2 F1 F2 S : ℝ) (hkB : 0 < kB)
-    (hT0 : 0 < T0) (hB : 0 < B) (hG1 : 0 < G1) (hG2 : 0 < G2) (hF1 : 1 ≤ F1)
-    (hF2 : 1 ≤ F2) (hS : 0 < S) (X₀ W₁ W₂ : Ω → ℝ) (hX₀ : MemLp X₀ 2 μ)
+    (hT0 : 0 < T0) (hB : 0 < B) (hG1 : 0 < G1) (hG2 : 0 < G2)
+    (hS : 0 < S) (X₀ W₁ W₂ : Ω → ℝ) (hX₀ : MemLp X₀ 2 μ)
     (hW₁ : MemLp W₁ 2 μ) (hW₂ : MemLp W₂ 2 μ) (h₀₁ : cov[X₀, W₁; μ] = 0)
     (h₀₂ : cov[X₀, W₂; μ] = 0) (h₁₂ : cov[W₁, W₂; μ] = 0)
     (hN₀ : Var[X₀; μ] = thermalNoisePower kB T0 B)
@@ -247,7 +245,7 @@ lemma snr_ratio_twoStageOutput_of_uncorrelated {Ω : Type*} [MeasurableSpace Ω]
         snr (G1 * G2 * S) Var[twoStageOutput G1 G2 X₀ W₁ W₂; μ] =
       F1 + (F2 - 1) / G1 := by
   have hF := noiseFactor_twoStageOutput_of_uncorrelated kB T0 B G1 G2 F1 F2 hkB hT0
-    hB hG1 hG2 hF1 hF2 X₀ W₁ W₂ hX₀ hW₁ hW₂ h₀₁ h₀₂ h₁₂ hN₀ hN₁ hN₂
+    hB hG1 hG2 X₀ W₁ W₂ hX₀ hW₁ hW₂ h₀₁ h₀₂ h₁₂ hN₀ hN₁ hN₂
   have hF' : Var[twoStageOutput G1 G2 X₀ W₁ W₂; μ]
       / ((G1 * G2) * thermalNoisePower kB T0 B) = F1 + (F2 - 1) / G1 := hF
   have hN0 : (0 : ℝ) < thermalNoisePower kB T0 B := by
@@ -281,7 +279,7 @@ lemma snr_twoStageOutput_le_of_uncorrelated {Ω : Type*} [MeasurableSpace Ω]
     snr (G1 * G2 * S) Var[twoStageOutput G1 G2 X₀ W₁ W₂; μ] ≤
       snr S (thermalNoisePower kB T0 B) := by
   have hRatio := snr_ratio_twoStageOutput_of_uncorrelated kB T0 B G1 G2 F1 F2 S hkB
-    hT0 hB hG1 hG2 hF1 hF2 hS X₀ W₁ W₂ hX₀ hW₁ hW₂ h₀₁ h₀₂ h₁₂ hN₀ hN₁ hN₂
+    hT0 hB hG1 hG2 hS X₀ W₁ W₂ hX₀ hW₁ hW₂ h₀₁ h₀₂ h₁₂ hN₀ hN₁ hN₂
   have hFge : (1 : ℝ) ≤ F1 + (F2 - 1) / G1 := by
     have hnn : (0 : ℝ) ≤ (F2 - 1) / G1 := div_nonneg (by linarith) (le_of_lt hG1)
     linarith
@@ -303,23 +301,20 @@ lemma snr_twoStageOutput_le_of_uncorrelated {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Validation, unity first-stage gain `G1 = 1`: `F = F1 + F2 - 1`. -/
 lemma noiseFactor_twoStageOutputNoisePower_unity_gain (kB T0 B G2 F1 F2 : ℝ)
-    (hkB : 0 < kB) (hT0 : 0 < T0) (hB : 0 < B) (hG2 : 0 < G2) (hF1 : 1 ≤ F1)
-    (hF2 : 1 ≤ F2) :
+    (hkB : 0 < kB) (hT0 : 0 < T0) (hB : 0 < B) (hG2 : 0 < G2) :
     noiseFactor (1 * G2) (thermalNoisePower kB T0 B)
         (twoStageOutputNoisePower 1 G2 (thermalNoisePower kB T0 B)
           (addedNoisePower 1 F1 (thermalNoisePower kB T0 B))
           (addedNoisePower G2 F2 (thermalNoisePower kB T0 B))) =
       F1 + F2 - 1 := by
-  have h := noiseFactor_twoStageOutputNoisePower kB T0 B 1 G2 F1 F2 hkB hT0 hB one_pos
-    hG2 hF1 hF2
+  have h := noiseFactor_twoStageOutputNoisePower kB T0 B 1 G2 F1 F2 hkB hT0 hB one_pos hG2
   rw [h]
   ring
 
 /-- Validation, large first-stage gain: as `G1 → ∞` the two-stage noise factor tends to the
 first stage's `F1`. -/
 lemma tendsto_noiseFactor_twoStageOutputNoisePower_atTop (kB T0 B G2 F1 F2 : ℝ)
-    (hkB : 0 < kB) (hT0 : 0 < T0) (hB : 0 < B) (hG2 : 0 < G2) (hF1 : 1 ≤ F1)
-    (hF2 : 1 ≤ F2) :
+    (hkB : 0 < kB) (hT0 : 0 < T0) (hB : 0 < B) (hG2 : 0 < G2) :
     Tendsto
       (fun G1 : ℝ =>
         noiseFactor (G1 * G2) (thermalNoisePower kB T0 B)
@@ -334,8 +329,7 @@ lemma tendsto_noiseFactor_twoStageOutputNoisePower_atTop (kB T0 B G2 F1 F2 : ℝ
             (addedNoisePower G1 F1 (thermalNoisePower kB T0 B))
             (addedNoisePower G2 F2 (thermalNoisePower kB T0 B)))) := by
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with G1 hG1
-    exact (noiseFactor_twoStageOutputNoisePower kB T0 B G1 G2 F1 F2 hkB hT0 hB hG1
-      hG2 hF1 hF2).symm
+    exact (noiseFactor_twoStageOutputNoisePower kB T0 B G1 G2 F1 F2 hkB hT0 hB hG1 hG2).symm
   have hLim : Tendsto (fun G1 : ℝ => F1 + (F2 - 1) / G1) atTop (𝓝 F1) := by
     have h0 : Tendsto (fun G1 : ℝ => (F2 - 1) / G1) atTop (𝓝 0) := by
       have heq : (fun G1 : ℝ => (F2 - 1) / G1) = fun G1 : ℝ => (F2 - 1) * G1⁻¹ := by

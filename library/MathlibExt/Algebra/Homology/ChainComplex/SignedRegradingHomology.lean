@@ -24,10 +24,10 @@ d_{C^d}(k,l) = (−1)^l d_C(d−k,d−l). In adjacent degrees this is the sign (
 maps retain their component at d−k.
 
 The corresponding three-term complexes are isomorphic with components ((−1)^k id,id,(−1)^{k+1}
-id), in both directions. In an abelian category this gives cycles and homology isomorphisms
-between degree k of C^d and degree d−k of C. Their cycle-inclusion and quotient squares
-commute, retaining the identity middle coordinate. The comparisons are natural in chain maps
-for every integer d and k.
+id), in both directions. In a preadditive category with homology this gives cycles and
+homology isomorphisms between degree k of C^d and degree d−k of C; abelian categories are a
+special case. Their cycle-inclusion and quotient squares commute, retaining the identity middle
+coordinate. The comparisons are natural in chain maps for every integer d and k.
 
 The native ChainComplex.cochainComplexEquivalence reindexes by n ↦ -n. This signed transport
 also permits an arbitrary translation and applies its prescribed degree signs.
@@ -298,19 +298,21 @@ end Preadditive
 
 section Homology
 
-variable [Abelian A]
+variable [Preadditive A] [CategoryWithHomology A]
 
 /-- The homology isomorphism of signed regrading.
 
-In an abelian category, the signed three-term comparison gives H^k(C^d) ≅ H_{d−k}(C). -/
+In a preadditive category with homology, the signed three-term comparison gives
+H^k(C^d) ≅ H_{d−k}(C). Every abelian category is a special case. -/
 def signedRegradingHomologyIso (C : ChainComplex A ℤ) (d k : ℤ) :
     (signedRegrading C d).homology k ≅ C.homology (d - k) :=
   ShortComplex.homologyMapIso (nativeShortComplexIso C d k)
 
 /-- The cycles isomorphism of signed regrading.
 
-In an abelian category, the signed three-term comparison gives Z^k(C^d) ≅ Z_{d−k}(C), with
-identity on the middle ambient object. -/
+In a preadditive category with homology, the signed three-term comparison gives
+Z^k(C^d) ≅ Z_{d−k}(C), with identity on the middle ambient object. Every abelian category is a
+special case. -/
 def signedRegradingCyclesIso (C : ChainComplex A ℤ) (d k : ℤ) :
     (signedRegrading C d).cycles k ≅ C.cycles (d - k) :=
   ShortComplex.cyclesMapIso (nativeShortComplexIso C d k)

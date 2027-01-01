@@ -27,6 +27,9 @@ public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaGenFun
 public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacityCatalanMaxEndCapacityDistGenFun
 public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacityRestrictedSmoothWordsZeroCapacityCount
 public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacitySmoothWordsCapacityNatDegree
+public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacityRestrictedSmoothWordsCapacityLeadingCoeff
+public import MathlibExt.Combinatorics.Enumerative.CatalanSubleadingCapacity
+public import MathlibExt.Combinatorics.Enumerative.SmoothTerminalSeries
 
 namespace MetaMathlibExt
 
@@ -75,20 +78,6 @@ public theorem card_catalanWords_four_smoothWords_four :
       (restrictedSmoothWords 4).card = 7 := by
   decide
 
-/-- **Subleading coefficient of the capacity distribution of Catalan words.** For every $n \ge 4$,
-let $\mathcal{A}_n$ be the set of Catalan words of length $n$, let $\alpha$ be the degree of its
-capacity distribution $\sum_{w \in \mathcal{A}_n} q^{\operatorname{cap}(w)}$, and let $d_n$ be the
-coefficient of $q^{\alpha - 1}$ in it. Then $d_4 = 13$, $d_5 = 7$, $d_6 = 8$, and for $n \ge 7$,
-$d_n = 2m$ if $n = 3m$, $d_n = m + 1$ if $n = 3m + 1$ and $d_n = m + 2$ if $n = 3m + 2$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Corollary 4 (`integers-2025-A5-cor-4`). -/
-public theorem_wanted catalanWords_capacity_subleading_coeff (n : ℕ) (hn : 4 ≤ n) :
-    (capacityDist (catalanWords n)).coeff ((capacityDist (catalanWords n)).natDegree - 1) =
-      if n = 4 then 13 else if n = 5 then 7 else if n = 6 then 8
-      else if n % 3 = 0 then 2 * (n / 3 : ℕ) else if n % 3 = 1 then (n / 3 : ℕ) + 1
-      else (n / 3 : ℕ) + 2
-
 /-- **Continued fraction for the area series of restricted smooth words.** For $j \ge 1$, let
 $t^*(m, j; q) = \sum_w q^{w_1 + \cdots + w_m}$, the sum over the words $w = w_1 \cdots w_m$ over
 $\{1, \dots, j\}$ with $w_1 = w_m = j$ (there are none for $m = 0$), consecutive letters
@@ -106,27 +95,6 @@ public theorem_wanted restrictedSmoothPlateauAreaDist_genFun (j : ℕ) (hj : 1 �
       PowerSeries.C (X ^ j) * PowerSeries.X *
         PowerSeries.invOfUnit (capacityContinuedFractionDen 1 j) 1
 
-/-- **Generating function of smooth words ending in their largest letter.** For $i \ge 1$, let
-$s(n, i; q)$ be the capacity distribution of the smooth words of length $n$ that end in $i$ and
-have largest letter $i$, and let $t(m, j; q)$ be the area distribution (the area of a word is the
-sum of its letters) of the words of length $m$ over $\{1, \dots, j\}$ that begin and end with $j$
-and whose adjacent letters differ by at most $1$. In the ring of formal power series in $x$ over
-the Laurent polynomials $\mathbb{Z}[q, q^{-1}]$,
-$$
-\sum_{n \ge 0} s(n, i; q)\, x^n = x^i \prod_{j=0}^{i-1}
-\Bigl(1 - x - x \sum_{m \ge 0} q^{(j+1)m}\, t(m, j; 1/q)\, x^m\Bigr)^{-1}.
-$$
-
-The factor for $j = 0$ is $(1 - x)^{-1}$, since $t(m, 0; q) = 0$ for every $m$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 9 (`integers-2025-A5-lem-9`). -/
-public theorem_wanted smoothMaxEndCapacityDist_genFun (i : ℕ) (hi : 1 ≤ i) :
-    PowerSeries.mk (fun n => toLaurent (smoothMaxEndCapacityDist n i)) =
-      PowerSeries.X ^ i * ∏ j ∈ Finset.range i,
-        PowerSeries.invOfUnit (1 - PowerSeries.X - PowerSeries.X * PowerSeries.mk fun m =>
-          T (((j + 1) * m : ℕ) : ℤ) * invert (toLaurent (smoothPlateauAreaDist m j))) 1
-
 /-- **Maximum capacity of restricted smooth words.** Let $m \ge 0$ and $0 \le p \le 7$ with
 $n = 8m + p \ge 1$. The degree of the capacity distribution of the restricted smooth words of
 length $n$, that is, the largest capacity of a restricted smooth word of length $n$, equals
@@ -140,24 +108,6 @@ public theorem_wanted restrictedSmoothWords_capacity_natDegree (m p : ℕ) (hp :
     ((capacityDist (restrictedSmoothWords (8 * m + p))).natDegree : ℤ) =
       8 * (m : ℤ) ^ 2 + (2 * (p : ℤ) - 3) * m +
         if p ≤ 3 then 0 else if p = 4 then 1 else 2 ^ (p - 5)
-
-/-- **Number of restricted smooth words of maximum capacity.** Let $n = 8m + p \ge 1$ with
-natural numbers $m$ and $p \le 7$, and let $c_n$ be the leading coefficient of the capacity
-distribution $\sum_{w} q^{\mathrm{cap}(w)}$ over the restricted smooth words $w$ of length $n$
-(smooth words with no two adjacent letters equal to $1$), that is, the number of restricted
-smooth words of length $n$ with maximum capacity. If $m = 0$, then $c_1, \dots, c_7$ are
-$1, 1, 3, 1, 5, 2, 1$. If $m \ge 1$, then $c_n = m + 1$ for $p \in \{0, 3\}$, $c_n = m + 3$ for
-$p = 5$, $c_n = m + 2$ for $p = 6$ and $c_n = 1$ for $p \in \{1, 2, 4, 7\}$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 9 (`integers-2025-A5-thm-9`). -/
-public theorem_wanted restrictedSmoothWords_capacity_leadingCoeff (m p : ℕ) (hp : p ≤ 7)
-    (hn : 1 ≤ 8 * m + p) :
-    (capacityDist (restrictedSmoothWords (8 * m + p))).leadingCoeff =
-      if m = 0 then ([0, 1, 1, 3, 1, 5, 2, 1].getD p 0 : ℤ)
-      else if p = 0 ∨ p = 3 then (m : ℤ) + 1 else if p = 5 then (m : ℤ) + 3
-      else if p = 6 then (m : ℤ) + 2 else 1
-
 
 end
 

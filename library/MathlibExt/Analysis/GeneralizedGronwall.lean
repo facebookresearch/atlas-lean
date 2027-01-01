@@ -114,7 +114,7 @@ private lemma gronwall_at {t : ℝ} (ht : 0 ≤ t) {ψ α β : ℝ → ℝ}
 
 end Helpers
 
-/-- **Generalized Gronwall inequality.** Let `T ≥ 0` and let `ψ`, `α`, and `β` be
+/-- **Generalized Gronwall inequality.** Let `T` be real and let `ψ`, `α`, and `β` be
 real-valued functions on `[0, T]`, with `β ≥ 0`. If
 `ψ(t) ≤ α(t) + ∫₀ᵗ β(s) ψ(s) ds`, then
 `ψ(t) ≤ α(t) + ∫₀ᵗ α(s) β(s) exp (∫ₛᵗ β(r) dr) ds` for every `t ∈ [0, T]`.
@@ -126,12 +126,15 @@ All integrals are oriented Lebesgue integrals. Finiteness is expressed by
 interval integrability of `β` and `β * ψ` on `0..T` and of the weighted outer
 integrand on `0..t` for every `t ∈ [0, T]`.
 
+No sign condition on `T` is needed: for `T < 0` the interval `[0, T]` is empty and the
+statement is vacuous. The cited lemma assumes `T ≥ 0` and is the special case `0 ≤ T`.
+
 Source: G. Teschl, *Ordinary Differential Equations and Dynamical Systems*,
 AMS Graduate Studies in Mathematics 140, author's preliminary version,
 §2.4, Lemma 2.7, equations (2.34)–(2.36), p. 42; proof on p. 43 and
 Problem 2.11, p. 48 (https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf). -/
 public theorem generalized_gronwall
-    (T : ℝ) (hT : 0 ≤ T) (ψ α β : ℝ → ℝ)
+    (T : ℝ) (ψ α β : ℝ → ℝ)
     (hβ_nonneg : ∀ t ∈ Set.Icc 0 T, 0 ≤ β t)
     (hβ_integrable : IntervalIntegrable β volume 0 T)
     (hβψ_integrable : IntervalIntegrable (fun s => β s * ψ s) volume 0 T)
@@ -148,7 +151,7 @@ public theorem generalized_gronwall
   have hbound (t : ℝ) (ht : t ∈ Icc 0 T) := by
     have hsub : Icc 0 t ⊆ Icc 0 T := Icc_subset_Icc le_rfl ht.2
     have hsub' : uIcc 0 t ⊆ uIcc 0 T := by
-      simpa only [uIcc_of_le ht.1, uIcc_of_le hT] using hsub
+      simpa only [uIcc_of_le ht.1, uIcc_of_le (ht.1.trans ht.2)] using hsub
     exact gronwall_at ht.1 (fun s hs => hβ_nonneg s (hsub hs))
       (hβ_integrable.mono_set hsub') (hβψ_integrable.mono_set hsub')
       (hweighted_integrable t ht) (fun s hs => hψ s (hsub hs))

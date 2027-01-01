@@ -16,9 +16,8 @@ public import CSLibExt.Complexity.NPComplete.FlowShopSchedulingDefs
 /-!
 # TWO-PROCESSOR FLOW-SHOP MEAN FLOW TIME: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.TwoProcessorFlowShopMeanFlowTimeWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+These are the definitions that the proofs of membership in NP and of NP-hardness share.
+
 
 INSTANCE: a set `J` of jobs, each job `j ∈ J` consisting of `m = 2` tasks `t_1[j]`, `t_2[j]`
 (task `t_i[j]` runs on processor `i`), a length `l(t) ∈ ℤ₀⁺` for each such task, and a bound

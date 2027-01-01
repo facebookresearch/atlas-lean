@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/covariance-beta-sq.md"}], "id": "af_74c8634d4cd108f7b2493ffb", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.PermutationMoments.covariance_beta_sq"}}]}

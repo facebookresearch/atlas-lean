@@ -9,6 +9,8 @@ Two words at distance $\delta$ agree on a random coordinate with probability $1 
 ## Depends on
 
 - [Locality-sensitive hashing index with L tables and a stopping rule](lsh-index.md)
+- [Approximate near-neighbour problem](approximate-near-neighbor-problem.md)
+- [Locality-sensitive hash families](../locality-sensitive-hashing/locality-sensitive-hash-families.md)
 
 ## Proof depends on
 

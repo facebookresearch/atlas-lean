@@ -535,35 +535,6 @@ lemma weightedField_covariance_sourcePair (β h : ℝ) (J : Sym2 V -> ℝ)
     rfl hZne hrepS hrepZ hrepO
   simpa [weightedFieldDelta, hcaFieldSource, A, S] using hgcr
 
-omit [Fintype V] in
-private lemma weighted_spin_mul_bond (o x y : V) (hxy : x ≠ y) :
-    (fun s : ConfigSpace V => spin s o * bond s s(x, y)) =
-      spinProd (({o} : Finset V) ∆ {x, y}) := by
-  funext s
-  rw [show spin s o = spinProd ({o} : Finset V) s by simp [spinProd],
-    show bond s s(x, y) = spinProd ({x, y} : Finset V) s by
-      rw [bond_mk, spinProd, Finset.prod_pair hxy], spinProd_mul_self]
-
-omit [Fintype V] in
-private lemma weighted_bond_pair (x y : V) (hxy : x ≠ y) :
-    (fun s : ConfigSpace V => bond s s(x, y)) = spinProd ({x, y} : Finset V) := by
-  funext s
-  rw [bond_mk, spinProd, Finset.prod_pair hxy]
-
-omit [Fintype V] in
-private lemma weighted_spin_mul_spin (o z : V) :
-    (fun s : ConfigSpace V => spin s o * spin s z) =
-      spinProd (({o} : Finset V) ∆ {z}) := by
-  funext s
-  rw [show spin s o = spinProd ({o} : Finset V) s by simp [spinProd],
-    show spin s z = spinProd ({z} : Finset V) s by simp [spinProd], spinProd_mul_self]
-
-omit [Fintype V] [DecidableEq V] in
-private lemma weighted_spin_single (z : V) :
-    (fun s : ConfigSpace V => spin s z) = spinProd ({z} : Finset V) := by
-  funext s
-  simp [spinProd]
-
 lemma weightedBond_covariance_eq_delta (β h : ℝ) (J : Sym2 V -> ℝ)
     (o : V) (e : Sym2 V) (he : e ∈ G.edgeFinset) :
     (currentSum (withGhost G) β (ghostCoupling h β J) ∅) ^ 2 *
@@ -575,10 +546,10 @@ lemma weightedBond_covariance_eq_delta (β h : ℝ) (J : Sym2 V -> ℝ)
   | _ x y =>
       have hadj : G.Adj x y := by simpa using (SimpleGraph.mem_edgeFinset.mp he)
       have hxy := G.ne_of_adj hadj
-      rw [weighted_spin_mul_bond o x y hxy, weighted_bond_pair x y hxy,
-        weighted_spin_single o, mul_comm
-          (weightedExpectation G β J h (spinProd ({o} : Finset V)))]
-      exact weightedBond_covariance_sourcePair G β h J o x y hxy
+      rw [mul_comm (weightedExpectation G β J h (fun s => spin s o))]
+      simpa only [← funext (spinProd_mul_self {o} {x, y}), spinProd_singleton,
+        spinProd_pair x y hxy, bond_mk] using
+        weightedBond_covariance_sourcePair G β h J o x y hxy
 
 lemma weightedField_covariance_eq_delta (β h : ℝ) (J : Sym2 V -> ℝ)
     (o z : V) :
@@ -587,9 +558,9 @@ lemma weightedField_covariance_eq_delta (β h : ℝ) (J : Sym2 V -> ℝ)
           weightedExpectation G β J h (fun s => spin s o) *
             weightedExpectation G β J h (fun s => spin s z)) =
       weightedFieldDelta G β h J o z := by
-  rw [weighted_spin_mul_spin o z, weighted_spin_single o, weighted_spin_single z,
-    mul_comm (weightedExpectation G β J h (spinProd ({o} : Finset V)))]
-  exact weightedField_covariance_sourcePair G β h J o z
+  rw [mul_comm (weightedExpectation G β J h (fun s => spin s o))]
+  simpa only [← funext (spinProd_mul_self {o} {z}), spinProd_singleton] using
+    weightedField_covariance_sourcePair G β h J o z
 
 lemma weighted_deriv_magnetization_eq_currentDelta
     (β h : ℝ) (J : Sym2 V -> ℝ) (o : V) :

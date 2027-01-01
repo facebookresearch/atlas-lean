@@ -21,3 +21,4 @@ degree `d` at `r ≥ 10` very general complex points has total multiplicity stri
 ## Sources
 
 - <https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Nagatas-Conjecture-for-Plane-Curves-September-23-2026>. J. Tevelev, *On OpenAI's proof of the Nagata conjecture*, arXiv:2610.30050 (2026), is another unrefereed preprint.
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 231fff3d), which we have not read; we have not checked the statement against a source.

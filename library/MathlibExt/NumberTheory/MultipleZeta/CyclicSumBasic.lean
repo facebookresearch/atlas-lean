@@ -55,6 +55,11 @@ lemma rotate_eq_get_cons_tail (k : List ℕ) (j : Fin k.length) :
     exact Option.some_inj.mp hhead
   rw [hcons, List.tail_cons, hb]
 
+lemma rotate_tail_append_get (k : List ℕ) (j : Fin k.length) :
+    (k.rotate j.1).tail ++ [k.get j] = k.rotate (j.1 + 1) := by
+  conv_rhs => rw [← List.rotate_rotate, rotate_eq_get_cons_tail k j]
+  rw [List.rotate_cons_succ, List.rotate_zero]
+
 /-- The sum of `f` over the rotations of `k` by `j + 1`, for `j < k.length`, equals its sum
 over the rotations by `j`. -/
 lemma sum_rotate_succ (k : List ℕ) (f : List ℕ → ℝ≥0∞) :
@@ -109,10 +114,43 @@ lemma partial_fraction_real (x c : ℝ) (n : ℕ) (hx : 0 < x) (hc : 0 < c) (hcx
     rw [hS, hT, hA, hB]
     linear_combination (1 / x) * ih
 
+-- Transfer the partial fraction identity to the extended nonnegative reals.
+lemma partial_fraction_cyclic (x c L : ℕ) (hc : 1 ≤ c) (hcx : c < x) (hL : 1 ≤ L) :
+    ((x : ℝ≥0∞) ^ L)⁻¹ * (((x - c : ℕ) : ℝ≥0∞))⁻¹
+      + ∑ i ∈ Finset.Icc 1 (L - 1),
+        ((x : ℝ≥0∞) ^ (L - i + 1))⁻¹ * ((c : ℝ≥0∞) ^ i)⁻¹
+      = (x : ℝ≥0∞)⁻¹ * ((c : ℝ≥0∞) ^ (L - 1))⁻¹ * (((x - c : ℕ) : ℝ≥0∞))⁻¹ := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hL
+  rw [Nat.add_sub_cancel]
+  have hx : (x : ℝ≥0∞) ≠ 0 := by exact_mod_cast (by omega : x ≠ 0)
+  have hc' : (c : ℝ≥0∞) ≠ 0 := by exact_mod_cast (by omega : c ≠ 0)
+  have hsub : ((x - c : ℕ) : ℝ≥0∞)⁻¹ ≠ ⊤ :=
+    ENNReal.inv_ne_top.mpr (by exact_mod_cast (by omega : x - c ≠ 0))
+  have hA := ENNReal.mul_ne_top (ENNReal.inv_ne_top.mpr (ENNReal.pow_ne_zero hx (n + 1))) hsub
+  have hS : ∀ i ∈ Finset.Icc 1 n,
+      ((x : ℝ≥0∞) ^ (n + 1 - i + 1))⁻¹ * ((c : ℝ≥0∞) ^ i)⁻¹ ≠ ⊤ := fun i _ =>
+    ENNReal.mul_ne_top (ENNReal.inv_ne_top.mpr (ENNReal.pow_ne_zero hx _))
+      (ENNReal.inv_ne_top.mpr (ENNReal.pow_ne_zero hc' i))
+  have hB := ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.inv_ne_top.mpr hx)
+    (ENNReal.inv_ne_top.mpr (ENNReal.pow_ne_zero hc' n))) hsub
+  rw [← ENNReal.toReal_eq_toReal_iff' (ENNReal.add_ne_top.mpr ⟨hA, ENNReal.sum_ne_top.mpr hS⟩) hB,
+    ENNReal.toReal_add hA (ENNReal.sum_ne_top.mpr hS), ENNReal.toReal_sum hS]
+  simpa only [ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_pow, ENNReal.toReal_natCast,
+    Nat.cast_sub hcx.le, one_div, mul_inv] using
+    partial_fraction_real x c n (by exact_mod_cast (by omega : 0 < x))
+      (by exact_mod_cast (by omega : 0 < c)) (by exact_mod_cast hcx)
+
 /-- The harmonic tail weight `∑ c ∈ Finset.range y, 1 / (x - c)` in `ℝ≥0∞`, with truncated
 subtraction in `ℕ`. -/
 noncomputable def harmTail (x y : ℕ) : ℝ≥0∞ :=
   ∑ c ∈ Finset.range y, (((x - c : ℕ) : ℝ≥0∞))⁻¹
+
+-- Split a decreasing chain at its head, with `<` for strict values and `≤` for star values.
+lemma chain_cons_iff (r : ℕ → ℕ → Prop) {n : ℕ} (y : ℕ) (n' : Fin n → ℕ) :
+    (∀ a b : Fin (n + 1), a < b →
+      r (Fin.cons (α := fun _ => ℕ) y n' b) (Fin.cons (α := fun _ => ℕ) y n' a)) ↔
+      (∀ a b : Fin n, a < b → r (n' b) (n' a)) ∧ (∀ i, r (n' i) y) := by
+  simp [Fin.forall_fin_succ, and_comm]
 
 /-- All entries of `Fin.cons y n'` are positive if and only if `y` and all entries of `n'`
 are. This is `Fin.le_cons` for the constant tuple `1`, since `0 < t` is `1 ≤ t` for natural
@@ -316,6 +354,37 @@ lemma tsum_inv_mul_inv_sub_eq_inv_mul_sum (c A : ℕ) (hc : 1 ≤ c) (hca : c �
     (∑' m : ℕ, ((A + 1 + m : ℝ))⁻¹ * ((((A + 1 + m - c : ℕ)) : ℝ))⁻¹)
       = (c : ℝ)⁻¹ * ∑ d ∈ Finset.range c, ((((A - d : ℕ)) : ℝ))⁻¹ :=
   HasSum.tsum_eq (N6_hasSum c A hc hca)
+
+-- Both sides have the same positive real projection, so neither can be infinite.
+lemma tsum_inv_mul_inv_sub_eq (c A : ℕ) (hc : 1 ≤ c) (hca : c ≤ A) :
+    (∑' x : ℕ, (if A < x then (x : ℝ≥0∞)⁻¹ * (((x - c : ℕ) : ℝ≥0∞))⁻¹ else 0))
+      = (c : ℝ≥0∞)⁻¹ * harmTail A c := by
+  let s := (c : ℝ)⁻¹ * ∑ d ∈ Finset.range c, ((A - d : ℕ) : ℝ)⁻¹
+  have hpos : ∀ d ∈ Finset.range c, 0 < A - d := fun d hd =>
+    Nat.sub_pos_of_lt (lt_of_lt_of_le (Finset.mem_range.mp hd) hca)
+  have hs : 0 < s := by
+    refine mul_pos (inv_pos.mpr (by exact_mod_cast (by omega : 0 < c))) ?_
+    exact Finset.sum_pos (fun d hd => inv_pos.mpr (by exact_mod_cast hpos d hd))
+      (Finset.nonempty_range_iff.mpr (by omega))
+  have hL : (∑' x : ℕ,
+      if A < x then (x : ℝ≥0∞)⁻¹ * ((x - c : ℕ) : ℝ≥0∞)⁻¹ else 0).toReal = s := by
+    rw [ENNReal.tsum_toReal_eq]
+    · simp only [apply_ite ENNReal.toReal, ENNReal.toReal_zero, ENNReal.toReal_mul,
+        ENNReal.toReal_inv, ENNReal.toReal_natCast]
+      rw [tsum_inv_mul_inv_sub_reindex c A]
+      exact tsum_inv_mul_inv_sub_eq_inv_mul_sum c A hc hca
+    · intro x
+      split_ifs with hx
+      · apply ENNReal.mul_ne_top <;> rw [ENNReal.inv_ne_top] <;> norm_cast <;> omega
+      · exact bot_ne_top
+  have hR : ((c : ℝ≥0∞)⁻¹ * harmTail A c).toReal = s := by
+    rw [ENNReal.toReal_mul, harmTail, ENNReal.toReal_sum]
+    · simp only [s, ENNReal.toReal_inv, ENNReal.toReal_natCast]
+    · intro d hd
+      rw [ENNReal.inv_ne_top]
+      exact_mod_cast (hpos d hd).ne'
+  exact (ENNReal.toReal_eq_toReal_iff' (ENNReal.toReal_ne_zero.mp (hL.trans_ne hs.ne')).2
+    (ENNReal.toReal_ne_zero.mp (hR.trans_ne hs.ne')).2).mp (hL.trans hR.symm)
 
 /-- In `ℝ≥0∞`, for `1 ≤ L` and `1 ≤ c`, `(c ^ (L - 1))⁻¹ * c⁻¹ = (c ^ L)⁻¹`. -/
 lemma inv_pow_pred_mul_inv (L c : ℕ) (hL : 1 ≤ L) (hc : 1 ≤ c) :

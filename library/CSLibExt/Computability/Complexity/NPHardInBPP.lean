@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.Classes
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ZipXor
+import CSLibExt.Computability.Complexity.PolynomialEncoding.RangeFlatMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.BoolClosure
@@ -31,25 +31,18 @@ open PolynomialEncoding.StreamScan MetaMathlibExt.Complexity.KeyTheorems.PHColla
 private theorem polyTrimCoins (p : Polynomial ℕ) (V : List Bool × List Bool → Bool)
     (hV : IsPolyTime V) :
     IsPolyTime fun t : List Bool × List Bool => V (t.1, t.2.take (p.eval t.1.length)) := by
-  let left s := unframeBits (field true false s)
-  let right s := unframeBits (field false true s)
-  have hl : IsPolyTime left := (polyField _ _).comp (polyBlocks _ _ _)
-  have hr : IsPolyTime right := (polyField _ _).comp (polyBlocks _ _ _)
-  have pair {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-      IsPolyTime (fun s => (f s, g s)) :=
-    ((isPolyTime_dup.comp hg.map_fst).comp isPolyTime_swap).comp hf.map_fst
-  -- Zipping the coins with a polynomial-length word of zeros copies just their prefix.
-  have hz := (pair (hl.comp (polySize p)) hr).comp PolynomialEncoding.ZipXor.isPolyTime_zipWith_xor
-  have copy (m : ℕ) (r : List Bool) : List.zipWith xor (List.replicate m false) r = r.take m := by
-    induction m generalizing r with
-    | zero => simp
-    | succ m ih => cases r <;> simp [List.replicate_succ, ih]
-  apply polyFromRaw ((pair hl hz).comp hV)
+  have hl : IsPolyTime fun s => unframeBits (field true false s) :=
+    (polyField _ _).comp (polyBlocks _ _ _)
+  have hr : IsPolyTime fun s => unframeBits (field false true s) :=
+    (polyField _ _).comp (polyBlocks _ _ _)
+  have htake := (polyPair hl hr).comp (PolynomialEncoding.FrameLoop.polyTakePoly p)
+  apply polyFromRaw ((polyPair hl htake).comp hV)
   rintro ⟨x, r⟩
-  change V (left (bitEncode (x, r)), List.zipWith xor
-    (List.replicate (p.eval (left (bitEncode (x, r))).length) false) (right (bitEncode (x, r)))) = _
   have enc : bitEncode (x, r) = delimit (bitEncode x) ++ bitEncode r := rfl
-  simp [enc, left, right, field_delimit, unframeBits_encode, copy]
+  change V (unframeBits (field true false (bitEncode (x, r))),
+    (unframeBits (field false true (bitEncode (x, r)))).take
+      (p.eval (unframeBits (field true false (bitEncode (x, r)))).length)) = _
+  simp [enc, field_delimit, unframeBits_encode]
 
 -- Appending d unused fair bits multiplies every prefix's multiplicity by exactly 2^d.
 private theorem count_prefix (V : List Bool → Bool) (m d : ℕ) :
@@ -70,8 +63,8 @@ private theorem count_prefix (V : List Bool → Bool) (m d : ℕ) :
 reduces a binary language $L$ to a language $K$ decidable in randomized polynomial time with
 error at most $1/3$ on every input, then $L$ has the same error guarantee.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 S. Arora and B. Barak, *Computational
 Complexity: A Modern Approach* (8 January 2007 web draft), §7.9, paragraph following Definition
 7.19, p. 129, <https://theory.cs.princeton.edu/complexity/book.pdf>. The authors note closure of
@@ -103,8 +96,8 @@ polynomial-time many-one reductions and has a bounded-error randomized polynomia
 decider, then every language in NP has such a decider. No membership of the hard language
 in NP is required.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The inclusion of NP in BPP under this
 deterministic many-one hardness hypothesis is proved here; the hard language need not belong to
 NP. -/

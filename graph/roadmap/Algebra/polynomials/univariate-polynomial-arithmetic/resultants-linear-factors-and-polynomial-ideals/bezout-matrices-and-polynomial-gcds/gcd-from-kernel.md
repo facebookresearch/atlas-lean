@@ -19,12 +19,8 @@ When $k=0$, the coefficient list before the final $1$ is empty and $Z$ has one r
 ## Proof depends on
 
 - [Recovering the monic gcd from trailing-column relations](gcd-from-columns.md)
-- [The trailing monomial-basis columns span the stacked Bézout matrix](trailing-columns.md)
-- [Free module](../../../../../LinearAlgebra/bases-and-dimension/free-module.md)
-
-## Expansion
-
-The proof uses a basis of the null space constructed from the column relations, followed by an invertible change of kernel basis; a local statement page about that change is still needed.
+- [The trailing monomial-basis columns span the stacked Bézout matrix](basis-from-the-last-columns.md)
+- [Reversing a change of basis gives a right inverse](change-of-basis-right-inverse.md): apply the identity in both orders to the basis from the column relations and the given basis of the kernel.
 
 ## Related results
 

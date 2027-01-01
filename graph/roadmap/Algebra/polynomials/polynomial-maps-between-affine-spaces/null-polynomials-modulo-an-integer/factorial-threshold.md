@@ -1,10 +1,16 @@
 # Least degree of a monic null polynomial
 
-Fix an integer $n\geq2$ and write $R=\mathbb Z/n\mathbb Z$. Define $s(n)$ to be the least positive integer $k$ such that $n\mid k!$. The least degree of a monic null polynomial in $R[X]$ is $s(n)$. One monic polynomial attaining this degree is
+Let $n\ge 2$ be an integer and let $R=\mathbb Z/n\mathbb Z$. For an integer $z$, write $\overline z$ for its class in $R$. Define the Smarandache function at $n$ by
 
-$$\prod_{i=1}^{s(n)}(X+i).$$
+$$s(n)=\min\{k\in\mathbb Z:k\ge 1\text{ and }n\mid k!\}.$$
 
-Equivalently, $s(n)$ is the least positive $m$ for which $a\mapsto a^m$ on $R$ is represented by a polynomial of degree less than $m$. The minimum in this statement concerns **monic** polynomials.
+This minimum exists because $n\mid n!$. A polynomial in $R[X]$ is null if it evaluates to zero at every element of $R$, and it is monic if its leading coefficient is $1$.
+
+The least degree of a monic null polynomial in $R[X]$ is $s(n)$. A monic null polynomial attaining this degree is
+
+$$Q_n(X)=\prod_{i=1}^{s(n)}(X+\overline i).$$
+
+Equivalently, $s(n)$ is the least positive integer $m$ for which there exists a polynomial $P\in R[X]$ of degree strictly less than $m$ such that $P(a)=a^m$ for every $a\in R$. Here the zero polynomial has degree $-\infty$.
 
 ## Depends on
 
@@ -13,17 +19,22 @@ Equivalently, $s(n)$ is the least positive $m$ for which $a\mapsto a^m$ on $R$ i
 
 ## Proof depends on
 
-- [Polynomial functions and null polynomials on a residue ring](polynomial-functions.md)
-- [Explicit formula for Stirling numbers of the second kind](../../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-numbers-of-the-second-kind/stirling-second-mul-factorial-eq-sum.md)
+- [Rising factorial values are divisible by the length factorial](rising-factorial-divisibility.md)
+- [Alternating evaluations extract a factorial-scaled coefficient](alternating-evaluations-coefficient.md)
 
-## Expansion
+## Proof
 
-The upper bound needs the divisibility of a product of consecutive integers by the factorial of its length. The reverse bound uses the alternating power sum in equation (3) to isolate the leading coefficient.
+The factors of $Q_n$ are monic of degree one, so $Q_n$ is monic of degree $s(n)$. For any $a\in R$, choose its integer representative $x$ with $0\le x<n$. The product $\prod_{i=1}^{s(n)}(x+i)$ is an integer multiple of $s(n)!$, hence of $n$. Its reduction in $R$ is $Q_n(a)=0$.
+
+Conversely, let $Q\in R[X]$ be a monic null polynomial of degree $m$. Since the constant polynomial $1$ is not null, $m\ge 1$. The alternating evaluation sum of order $m$ vanishes because each evaluation of $Q$ vanishes. The sum is also $\overline{m!}$ times the coefficient of $X^m$, which is $1$. Thus $n\mid m!$ and $m\ge s(n)$.
+
+A lower-degree representative $P$ of the power function $a\mapsto a^m$ gives the monic null polynomial $X^m-P$. Conversely, if $Q$ is monic and null of degree $m$, then $X^m-Q$ has degree less than $m$ and represents that power function.
 
 ## Related results
 
-- [Binomial polynomials form an integral basis in one variable](../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-polynomial-basis.md)
+- [Vanishing on consecutive residues annihilates every coefficient after factorial scaling](consecutive-residues.md)
+- [Consecutive-factor products attain the two least degrees for null polynomials](basic-null-polynomials.md)
 
 ## Sources
 
-- E. Specker, N. Hungerbühler and M. Wasem, [*The ring of polyfunctions over ℤ/nℤ*](https://arxiv.org/pdf/2106.11788v2), Comm. Algebra 51 (2023), 116–134; arXiv:2106.11788v2, §1, equations (1)–(2), p. 3; §2.1, Theorem 2, pp. 4–5, including its explicit monic witness.
+- E. Specker, N. Hungerbühler, and M. Wasem, [*The ring of polyfunctions over ℤ/nℤ*](https://arxiv.org/pdf/2106.11788v2), *Communications in Algebra* 51 (2023), 116–134. In arXiv:2106.11788v2, §1, equations (1)–(2), p. 3, gives the two minima and the monic-null reformulation; §2.1, Theorem 2 and its proof, pp. 4–5, gives their equality and the explicit witness.

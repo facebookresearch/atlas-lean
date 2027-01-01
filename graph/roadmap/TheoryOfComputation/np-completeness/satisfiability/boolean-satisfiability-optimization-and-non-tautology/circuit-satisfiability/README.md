@@ -12,6 +12,7 @@
 - [Resolving a circuit input](circuit-ref.md)
 - [Value of a gate](gate-value.md)
 - [Evaluating a circuit](eval-circuit.md)
+- [Polynomial-time maps have circuits generated in polynomial time](polynomial-time-maps-have-circuits-generated-in-polynomial-time.md)
 - [Well-formed circuit-satisfiability instances](well-formed.md)
 - [Satisfiable circuit instances](circuit-sat-feasible.md)
 - [The CIRCUIT SAT decision problem](circuit-sat-dec.md)

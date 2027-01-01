@@ -14,7 +14,10 @@ For a well-mixed haploid population ($S = n!$) the lower bound $n+1$ is attained
 
 ## Depends on
 
-- [Symmetries of a selection process preserve transition probabilities](symmetries-of-a-selection-process-preserve-transition-probabilities.md)
+- [Selection process](../selection-process.md)
+- [The symmetry group of a selection process](../symmetry-group.md)
+- [Transition probabilities of a selection process](../transition.md)
+- [Symmetries of a selection process preserve transition probabilities](transition-probabilities-under-site-symmetries.md)
 
 ## Proof depends on
 

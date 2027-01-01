@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/bayesian-fine-mapping-and-colocalization/local-false-sign-rate.md"}], "id": "af_ef3878f950e3d2218522e4d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Bayesian.localFalseSignRate"}}]}

@@ -186,8 +186,7 @@ issue, arXiv:1401.0300v49 (2026), Problem 16.38 (F. de Giovanni); resolution: M.
 (with Codex gpt-6-astra), Results on problems from the Kourovka Notebook, preprint, version 4 (19
 September 2026), Proposition 3.8 (if G is soluble and A, B ≤ G are periodic, every subgroup
 contained in the set AB is periodic); the Kourovka Notebook (21st issue) marks 16.38 solved (Yes, AI
-solution confirmed by B. Amberg),
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-mathematics.pdf.
+solution confirmed by B. Amberg).
 -/
 public theorem subgroupInPeriodicProductIsPeriodic_holds :
     subgroupInPeriodicProductIsPeriodic := by

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/regular-local-rings/exists-quasi-iso-finite-free.md"}], "id": "af_1529b27c25ebf0c00c22cb09", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "IsRegularLocalRing.exists_quasiIso_finite_free"}}]}

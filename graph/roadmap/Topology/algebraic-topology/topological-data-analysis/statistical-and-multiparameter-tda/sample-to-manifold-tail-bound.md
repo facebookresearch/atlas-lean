@@ -13,10 +13,10 @@ $$\Pr\left\{d_H(S_n,M)>\left(\frac{4\log n}{\rho n}\right)^{1/d}\right\}\le\frac
 
 - [Finite additivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md)
 - [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
-
-## Expansion
-
-Bound the size of a cover at half the target radius by packing at a quarter of it. Control the probability of an empty covering ball using the lower bound for the local mass ratio.
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md): the chance that a sample misses a ball.
+- [Linear lower bound for the exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/add-one-le-exp.md)
+- [Extended Hausdorff distance](../../../metric-spaces/hausdorff-distance-between-sets/extended-distance.md): the two one-sided errors.
+- [The support of a measure on a hereditarily Lindelöf space is conull](../../../../MeasureTheory/measures/regular-measures/support-membership-by-positive-mass-in-every-nei/support-of-a-measure-is-conull.md): the sample lies on $M$ almost surely.
 
 ## Sources
 

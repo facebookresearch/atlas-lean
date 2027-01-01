@@ -87,9 +87,6 @@ private theorem phi_map_mul {𝕜 : Type*} [RCLike 𝕜] (a b : 𝕜) :
 private theorem phi_map_one {𝕜 : Type*} [RCLike 𝕜] : RCLike.map 𝕜 ℂ 1 = 1 := by
   simp [RCLike.map_apply]
 
-private theorem phi_continuous {𝕜 : Type*} [RCLike 𝕜] : Continuous (RCLike.map 𝕜 ℂ) :=
-  LinearMap.continuous_of_finiteDimensional _
-
 private noncomputable def φ {𝕜 : Type*} [RCLike 𝕜] : 𝕜 →+* ℂ where
   toFun := ⇑(RCLike.map 𝕜 ℂ)
   map_one' := phi_map_one
@@ -104,7 +101,7 @@ private theorem matrix_map_exp {𝕜 : Type*} [RCLike 𝕜] {n : Type*} [Fintype
       = NormedSpace.exp (M.map (RCLike.map 𝕜 ℂ)) := by
   have h := NormedSpace.map_exp
     ((φ : 𝕜 →+* ℂ).mapMatrix : Matrix n n 𝕜 →+* Matrix n n ℂ)
-    (by exact continuous_id.matrix_map phi_continuous) M
+    (by exact continuous_id.matrix_map (LinearMap.continuous_of_finiteDimensional _)) M
   rw [RingHom.mapMatrix_apply, RingHom.mapMatrix_apply] at h
   exact h
 

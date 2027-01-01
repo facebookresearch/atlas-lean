@@ -79,7 +79,7 @@ namespace Domains.Biology.Biophysics.ThreeCompartmentEffectSite
 open MathlibExt.Biology.Dynamics.FeedForwardLoop (relaxation hasDerivAt_relaxation)
 open MathlibExt.Biology.Biophysics.Pharmacodynamics (response response_bounds)
 open MathlibExt.Biology.Biophysics.Pharmacodynamics.EffectCompartment
-  (effectConc effectConc_zero eq_effectConc_of_ode effectConc_nonneg)
+  (effectConc effectConc_zero effectConc_nonneg)
 open MathlibExt.Analysis.ODE.Caratheodory (matrixOperator matrixOperator_apply
   exp_matrixOperator_apply)
 open MathlibExt.Biology.Biophysics.CompartmentKinetics (amount amount_eq_of_ne_zero amount_bolus
@@ -165,31 +165,27 @@ The symmetrized rate matrix (below) has the entries `a` (central diagonal), `s�
 `μ` satisfies the three equations `a x₀ + s₂ x₁ + s₃ x₂ = μ x₀`, `s₂ x₀ - k₂ x₁ = μ x₁` and
 `s₃ x₀ - k₃ x₂ = μ x₂`; these lemmas are about such solutions. -/
 
--- Two unit solutions with the same `μ` are never orthogonal: the first two equations give
--- `x₀ = g₀ x₁` and `x₂ = g₂ x₁` for numbers `g₀`, `g₂` that depend only on `μ`.
+-- For `s₂, s₃ ≠ 0`, the first two equations give `x₀ = g₀ x₁` and `x₂ = g₂ x₁` for numbers `g₀`,
+-- `g₂` that depend only on `μ` and the entries `a`, `s₂`, `s₃`, `k₂`.
+private theorem alg_param {a s₂ s₃ k₂ μ x0 x1 x2 : ℝ} (hs₂ : s₂ ≠ 0) (hs₃ : s₃ ≠ 0)
+    (hx0 : a * x0 + s₂ * x1 + s₃ * x2 = μ * x0) (hx1 : s₂ * x0 - k₂ * x1 = μ * x1) :
+    x0 = (μ + k₂) / s₂ * x1 ∧ x2 = ((μ - a) * ((μ + k₂) / s₂) - s₂) / s₃ * x1 := by
+  have ex0 : x0 = (μ + k₂) / s₂ * x1 := by field_simp; linarith
+  refine ⟨ex0, ?_⟩
+  rw [div_mul_eq_mul_div, eq_div_iff hs₃]
+  linear_combination hx0 + (μ - a) * ex0
+
+-- For `s₂, s₃ ≠ 0`, two unit solutions with the same `μ` are never orthogonal: by `alg_param`
+-- they are multiples of one vector.
 private theorem alg_not_orthogonal {a s₂ s₃ k₂ μ x0 x1 x2 y0 y1 y2 : ℝ} (hs₂ : s₂ ≠ 0)
     (hs₃ : s₃ ≠ 0) (hx0 : a * x0 + s₂ * x1 + s₃ * x2 = μ * x0)
     (hx1 : s₂ * x0 - k₂ * x1 = μ * x1) (hy0 : a * y0 + s₂ * y1 + s₃ * y2 = μ * y0)
     (hy1 : s₂ * y0 - k₂ * y1 = μ * y1) (hx : x0 ^ 2 + x1 ^ 2 + x2 ^ 2 = 1)
     (hy : y0 ^ 2 + y1 ^ 2 + y2 ^ 2 = 1) (hxy : x0 * y0 + x1 * y1 + x2 * y2 = 0) : False := by
+  obtain ⟨ex0, ex2⟩ := alg_param hs₂ hs₃ hx0 hx1
+  obtain ⟨ey0, ey2⟩ := alg_param hs₂ hs₃ hy0 hy1
   set g0 := (μ + k₂) / s₂
   set g2 := ((μ - a) * g0 - s₂) / s₃
-  have ex0 : x0 = g0 * x1 := by
-    simp only [g0]; field_simp; linarith
-  have ey0 : y0 = g0 * y1 := by
-    simp only [g0]; field_simp; linarith
-  have ex2 : x2 = g2 * x1 := by
-    rw [ex0] at hx0
-    have h : s₃ * x2 = ((μ - a) * g0 - s₂) * x1 := by linear_combination hx0
-    simp only [g2]
-    rw [div_mul_eq_mul_div, eq_div_iff hs₃]
-    linarith
-  have ey2 : y2 = g2 * y1 := by
-    rw [ey0] at hy0
-    have h : s₃ * y2 = ((μ - a) * g0 - s₂) * y1 := by linear_combination hy0
-    simp only [g2]
-    rw [div_mul_eq_mul_div, eq_div_iff hs₃]
-    linarith
   have hpos : 0 < g0 ^ 2 + 1 + g2 ^ 2 := by positivity
   rw [ex0, ex2] at hx
   rw [ey0, ey2] at hy
@@ -224,49 +220,17 @@ private theorem alg_neg {r₁ r₂ r₃ Q₂ Q₃ CL μ x0 x1 x2 : ℝ} (hr₁ :
   have a3 : 0 ≤ Q₃ * (x0 / r₁ - x2 / r₃) ^ 2 := by positivity
   by_contra hμ'
   have hq0 : q ≤ 0 := by linarith [not_lt.mp hμ']
-  have z0 : x0 / r₁ = 0 := by
-    have : CL * (x0 / r₁) ^ 2 = 0 := by linarith
-    simpa [hCL.ne'] using this
-  have z1 : x0 / r₁ - x1 / r₂ = 0 := by
-    have : Q₂ * (x0 / r₁ - x1 / r₂) ^ 2 = 0 := by linarith
-    simpa [hQ₂.ne'] using this
-  have z2 : x0 / r₁ - x2 / r₃ = 0 := by
-    have : Q₃ * (x0 / r₁ - x2 / r₃) ^ 2 = 0 := by linarith
-    simpa [hQ₃.ne'] using this
+  have eq_zero {c z : ℝ} (hc : 0 < c) (h : c * z ^ 2 ≤ 0) : z = 0 :=
+    pow_eq_zero_iff two_ne_zero |>.1 ((nonpos_of_mul_nonpos_right h hc).antisymm (sq_nonneg z))
+  have z0 : x0 / r₁ = 0 := eq_zero hCL (by linarith)
+  have z1 : x0 / r₁ - x1 / r₂ = 0 := eq_zero hQ₂ (by linarith)
+  have z2 : x0 / r₁ - x2 / r₃ = 0 := eq_zero hQ₃ (by linarith)
   rw [z0, zero_sub, neg_eq_zero] at z1 z2
   have e0 : x0 = 0 := by simpa [hr₁.ne'] using z0
   have e1 : x1 = 0 := by simpa [hr₂.ne'] using z1
   have e2 : x2 = 0 := by simpa [hr₃.ne'] using z2
   rw [e0, e1, e2] at hx
   norm_num at hx
-
--- With distinct peripheral entries `k₂ ≠ k₃`, neither `-k₂` nor `-k₃` is the `μ` of a unit
--- solution.
-private theorem alg_not_pole {a s₂ s₃ k₂ k₃ μ x0 x1 x2 : ℝ} (hs₂ : s₂ ≠ 0) (hs₃ : s₃ ≠ 0)
-    (hk : k₂ ≠ k₃) (hx0 : a * x0 + s₂ * x1 + s₃ * x2 = μ * x0)
-    (hx1 : s₂ * x0 - k₂ * x1 = μ * x1) (hx2 : s₃ * x0 - k₃ * x2 = μ * x2)
-    (hx : x0 ^ 2 + x1 ^ 2 + x2 ^ 2 = 1) (hμ : μ = -k₂ ∨ μ = -k₃) : False := by
-  rcases hμ with rfl | rfl
-  · have e0 : x0 = 0 := by
-      have : s₂ * x0 = 0 := by linarith
-      simpa [hs₂] using this
-    have e2 : x2 = 0 := by
-      have : (k₂ - k₃) * x2 = 0 := by rw [e0] at hx2; linarith
-      simpa [sub_ne_zero.2 hk] using this
-    have e1 : x1 = 0 := by
-      have : s₂ * x1 = 0 := by rw [e0, e2] at hx0; linarith
-      simpa [hs₂] using this
-    rw [e0, e1, e2] at hx; norm_num at hx
-  · have e0 : x0 = 0 := by
-      have : s₃ * x0 = 0 := by linarith
-      simpa [hs₃] using this
-    have e1 : x1 = 0 := by
-      have : (k₃ - k₂) * x1 = 0 := by rw [e0] at hx1; linarith
-      simpa [sub_ne_zero.2 hk.symm] using this
-    have e2 : x2 = 0 := by
-      have : s₃ * x2 = 0 := by rw [e0, e1] at hx0; linarith
-      simpa [hs₃] using this
-    rw [e0, e1, e2] at hx; norm_num at hx
 
 -- Away from `-k₂` and `-k₃`, the `μ` of a unit solution solves the secular equation
 -- `a + s₂² / (μ + k₂) + s₃² / (μ + k₃) = μ`.
@@ -291,10 +255,8 @@ private theorem alg_same_side {a s₂ s₃ k₂ k₃ μ ν : ℝ}
     (hμ : a + s₂ ^ 2 / (μ + k₂) + s₃ ^ 2 / (μ + k₃) = μ)
     (hν : a + s₂ ^ 2 / (ν + k₂) + s₃ ^ 2 / (ν + k₃) = ν)
     (h₂ : 0 < (μ + k₂) * (ν + k₂)) (h₃ : 0 < (μ + k₃) * (ν + k₃)) : μ = ν := by
-  have hμ₂ : μ + k₂ ≠ 0 := fun h => by simp [h] at h₂
-  have hν₂ : ν + k₂ ≠ 0 := fun h => by simp [h] at h₂
-  have hμ₃ : μ + k₃ ≠ 0 := fun h => by simp [h] at h₃
-  have hν₃ : ν + k₃ ≠ 0 := fun h => by simp [h] at h₃
+  obtain ⟨hμ₂, hν₂⟩ := mul_ne_zero_iff.1 h₂.ne'
+  obtain ⟨hμ₃, hν₃⟩ := mul_ne_zero_iff.1 h₃.ne'
   set d := 1 + s₂ ^ 2 / ((μ + k₂) * (ν + k₂)) + s₃ ^ 2 / ((μ + k₃) * (ν + k₃)) with hd
   have key : (μ - ν) * d = 0 := by
     have h : μ - ν =
@@ -320,28 +282,28 @@ private theorem alg_first_eq_zero {s₂ k₂ μ x0 x1 : ℝ} (hs₂ : s₂ ≠ 0
   have : s₂ * x0 = 0 := by linarith
   simpa [hs₂] using this
 
--- With `k₂ ≠ k₃`, the first coordinate of a unit solution is not `0`.
+-- With `k₂ ≠ k₃` and `s₂, s₃ ≠ 0`, the first coordinate of a unit solution is not `0`: otherwise
+-- one of the other two is `0`, as `μ` is not both `-k₂` and `-k₃`, and then so is the third.
 private theorem alg_first_ne_zero {a s₂ s₃ k₂ k₃ μ x0 x1 x2 : ℝ} (hs₂ : s₂ ≠ 0)
     (hs₃ : s₃ ≠ 0) (hk : k₂ ≠ k₃) (hx0 : a * x0 + s₂ * x1 + s₃ * x2 = μ * x0)
     (hx1 : s₂ * x0 - k₂ * x1 = μ * x1) (hx2 : s₃ * x0 - k₃ * x2 = μ * x2)
     (hx : x0 ^ 2 + x1 ^ 2 + x2 ^ 2 = 1) : x0 ≠ 0 := by
   intro h0
-  rw [h0] at hx0 hx1 hx2
-  by_cases hμ : μ = -k₂
-  · have e2 : x2 = 0 := by
-      have : (k₃ - k₂) * x2 = 0 := by rw [hμ] at hx2; linarith
-      simpa [sub_ne_zero.2 hk.symm] using this
-    have e1 : x1 = 0 := by
-      have : s₂ * x1 = 0 := by rw [e2] at hx0; linarith
-      simpa [hs₂] using this
-    rw [h0, e1, e2] at hx; norm_num at hx
-  · have e1 : x1 = 0 := by
-      have : (μ + k₂) * x1 = 0 := by linarith
-      simpa [show μ + k₂ ≠ 0 from fun h => hμ (by linarith)] using this
-    have e2 : x2 = 0 := by
-      have : s₃ * x2 = 0 := by rw [e1] at hx0; linarith
-      simpa [hs₃] using this
-    rw [h0, e1, e2] at hx; norm_num at hx
+  have e : x1 = 0 ∨ x2 = 0 := by
+    by_contra! h
+    have h₂ : μ + k₂ = 0 := (mul_eq_zero.1 (by linear_combination s₂ * h0 - hx1)).resolve_right h.1
+    have h₃ : μ + k₃ = 0 := (mul_eq_zero.1 (by linear_combination s₃ * h0 - hx2)).resolve_right h.2
+    exact hk (by linarith)
+  rcases e with e | e <;> simp [h0, e, hs₂, hs₃] at hx0 <;> simp [h0, e, hx0] at hx
+
+-- With distinct peripheral entries `k₂ ≠ k₃`, and `s₂, s₃ ≠ 0`, neither `-k₂` nor `-k₃` is
+-- the `μ` of a unit solution: its first coordinate would be `0`.
+private theorem alg_not_pole {a s₂ s₃ k₂ k₃ μ x0 x1 x2 : ℝ} (hs₂ : s₂ ≠ 0) (hs₃ : s₃ ≠ 0)
+    (hk : k₂ ≠ k₃) (hx0 : a * x0 + s₂ * x1 + s₃ * x2 = μ * x0)
+    (hx1 : s₂ * x0 - k₂ * x1 = μ * x1) (hx2 : s₃ * x0 - k₃ * x2 = μ * x2)
+    (hx : x0 ^ 2 + x1 ^ 2 + x2 ^ 2 = 1) (hμ : μ = -k₂ ∨ μ = -k₃) : False :=
+  alg_first_ne_zero hs₂ hs₃ hk hx0 hx1 hx2 hx
+    (hμ.elim (alg_first_eq_zero hs₂ hx1) (alg_first_eq_zero hs₃ hx2))
 
 -- Three numbers `a < b < c`, none equal to `P₁ < P₂`, no two of which lie on the same side of
 -- both `P₁` and `P₂`, are separated by them: `a < P₁ < b < P₂ < c`.
@@ -543,14 +505,8 @@ variable {p : Params}
 
 private theorem charpoly_rateMatrix (hV₁ : 0 < p.V₁) (hV₂ : 0 < p.V₂) (hV₃ : 0 < p.V₃) :
     (rateMatrix p).charpoly = ∏ j, (X - C (eigval p j)) := by
-  have hmul := sqrtVol_mul_inv hV₁ hV₂ hV₃
-  have hmul' : sqrtVolInv p * sqrtVol p = 1 := mul_eq_one_comm.1 hmul
-  let u : (Matrix (Fin 3) (Fin 3) ℝ)ˣ := ⟨sqrtVol p, sqrtVolInv p, hmul, hmul'⟩
-  have hinv : ((u : Matrix (Fin 3) (Fin 3) ℝ))⁻¹ = sqrtVolInv p := Matrix.inv_eq_right_inv hmul
-  have h := Matrix.charpoly_units_conj u (symMat p)
-  rw [hinv] at h
-  change (sqrtVol p * symMat p * sqrtVolInv p).charpoly = _ at h
-  rw [rateMatrix_eq_conj hV₁ hV₂ hV₃, h, (symMat_isHermitian p).charpoly_eq]
+  rw [rateMatrix_eq_conj hV₁ hV₂ hV₃, Matrix.charpoly_mul_comm, ← mul_assoc,
+    mul_eq_one_comm.1 (sqrtVol_mul_inv hV₁ hV₂ hV₃), one_mul, (symMat_isHermitian p).charpoly_eq]
   simp
 
 -- The spectral part of the bolus response: the sorted negatives `lam₁ > lam₂ > lam₃ > 0` of the
@@ -598,10 +554,8 @@ private theorem spectral_bolus (hV₁ : 0 < p.V₁) (hV₂ : 0 < p.V₂) (hV₃ 
   have same : ∀ i j, 0 < (eigval p i + k₂) * (eigval p j + k₂) →
       0 < (eigval p i + k₃) * (eigval p j + k₃) → eigval p i = eigval p j := by
     intro i j h₂ h₃
-    have hi₂ : eigval p i + k₂ ≠ 0 := fun h => by simp [h] at h₂
-    have hj₂ : eigval p j + k₂ ≠ 0 := fun h => by simp [h] at h₂
-    have hi₃ : eigval p i + k₃ ≠ 0 := fun h => by simp [h] at h₃
-    have hj₃ : eigval p j + k₃ ≠ 0 := fun h => by simp [h] at h₃
+    obtain ⟨hi₂, hj₂⟩ := mul_ne_zero_iff.1 h₂.ne'
+    obtain ⟨hi₃, hj₃⟩ := mul_ne_zero_iff.1 h₃.ne'
     exact alg_same_side (sec i hi₂ hi₃) (sec j hj₂ hj₃) h₂ h₃
   -- sort the eigenvalues
   set σ := Tuple.sort (eigval p)
@@ -631,17 +585,7 @@ private theorem spectral_bolus (hV₁ : 0 < p.V₁) (hV₂ : 0 < p.V₂) (hV₃ 
     hchar, ?_, ?_⟩
   · ext r
     rw [Matrix.mem_spectrum_iff_isRoot_charpoly, hchar]
-    simp only [IsRoot.def, eval_mul, eval_add, eval_X, eval_C, mul_eq_zero, Set.mem_insert_iff,
-      Set.mem_singleton_iff]
-    constructor
-    · rintro ((h | h) | h)
-      · left; linarith
-      · right; left; linarith
-      · right; right; linarith
-    · rintro (h | h | h)
-      · left; left; linarith
-      · left; right; linarith
-      · right; linarith
+    simp [add_eq_zero_iff_eq_neg, or_assoc]
   have hw : eigvec p (σ 0) 0 ^ 2 + eigvec p (σ 1) 0 ^ 2 + eigvec p (σ 2) 0 ^ 2 = 1 := by
     rw [← hsum (fun j => eigvec p j 0 ^ 2)]; exact sum_eigvec_zero_sq p
   have hexp : ∀ t, NormedSpace.exp (t • rateMatrix p) 0 0 =
@@ -943,32 +887,21 @@ private theorem effectConc_hasDerivWithinAt {ke0 Ce0 : ℝ} {Cp : ℝ → ℝ}
   convert h using 1
   ring
 
--- Every solution of the lag equation within `t ≥ 0` is the effect-site concentration from its
--- initial value, by `eq_effectConc_of_ode` applied to `C_e - C_e(0) e^{-k_e0 t}`.
+-- For `C_p` continuous on `t ≥ 0`, every solution of the lag equation within `t ≥ 0` is the
+-- effect-site concentration from its initial value: the difference `D` of the two solves
+-- `D' = -k_e0 D` from `0`, so it is `0`.
 private theorem eq_effectConc_of_hasDerivWithinAt {ke0 : ℝ} {Cp Ce : ℝ → ℝ}
     (hCp : ContinuousOn Cp (Ici 0))
     (hCe : ∀ t, 0 ≤ t → HasDerivWithinAt Ce (ke0 * (Cp t - Ce t)) (Ici 0) t) {t : ℝ}
     (ht : 0 ≤ t) : Ce t = effectConc ke0 (Ce 0) Cp t := by
-  set D : ℝ → ℝ := fun s ↦ Ce s - Ce 0 * exp (-ke0 * s) with hDdef
-  have hD : ∀ s, 0 < s → HasDerivAt D (ke0 * (Cp s - D s)) s := by
-    intro s hs
-    have h1 := (hCe s hs.le).hasDerivAt (Ici_mem_nhds hs)
-    have h2 : HasDerivAt (fun s ↦ Ce 0 * exp (-ke0 * s)) (Ce 0 * (exp (-ke0 * s) * -ke0)) s := by
-      have := (((hasDerivAt_id s).const_mul (-ke0)).exp).const_mul (Ce 0)
-      simpa using this
-    convert h1.sub h2 using 1
-    simp only [D]
-    ring
-  have hCec : ContinuousOn Ce (Ici 0) := fun s hs ↦ (hCe s hs).continuousWithinAt
-  have hDc : ContinuousOn D (Ici 0) := hCec.sub (Continuous.continuousOn (by fun_prop))
-  have hD0 : D 0 = 0 := by simp [D]
-  have hInt : ∀ T, 0 ≤ T → IntervalIntegrable Cp volume 0 T := fun T hT ↦
-    (hCp.mono (by rw [uIcc_of_le hT]; exact Icc_subset_Ici_self)).intervalIntegrable
-  have h := eq_effectConc_of_ode hInt hDc hD0 Set.countable_empty (fun s hs _ ↦ hD s hs) ht
-  have e : effectConc ke0 (Ce 0) Cp t = Ce 0 * exp (-ke0 * t) + effectConc ke0 0 Cp t := by
-    simp [effectConc, relaxation]
-  simp only [D] at h
-  rw [e]
+  have hD : ∀ s, 0 ≤ s → HasDerivWithinAt (fun r ↦ Ce r - effectConc ke0 (Ce 0) Cp r)
+      (-ke0 * (Ce s - effectConc ke0 (Ce 0) Cp s)) (Ici 0) s := fun s hs ↦
+    ((hCe s hs).sub (effectConc_hasDerivWithinAt hCp hs)).congr_deriv (by ring)
+  have h := MathlibExt.Analysis.ODE.ForwardLinear.forward_duhamel_eqOn
+    ((-ke0) • ContinuousLinearMap.id ℝ ℝ) (b := fun _ ↦ (0 : ℝ)) continuousOn_const 0
+    (by simp [effectConc_zero]) (fun r hr ↦ (hD r hr).continuousWithinAt)
+    (fun r hr ↦ by simpa using (hD r hr).mono (Ici_subset_Ici.2 hr)) ht
+  simp only [map_zero, intervalIntegral.integral_zero, add_zero] at h
   linarith
 
 -- From an empty effect site, the effect-site concentration is the convolution of `C_p` with
@@ -1042,28 +975,17 @@ private theorem tci_unique (hV₁ : p.V₁ ≠ 0) (hV₂ : p.V₂ ≠ 0) (hV₃ 
   have hcc : ContinuousOn c (Ici 0) := fun t ht ↦ (hc t ht).continuousWithinAt
   have hB₁ : ∀ s, 0 ≤ s → B₁ s = p.V₁ * c s := fun s hs ↦ by
     rw [← hB s hs]; field_simp
-  -- the peripheral amounts are determined by the central concentration
+  -- the peripheral amounts are determined by the central concentration: for `V ≠ 0`, each is
+  -- the effect-site concentration with lag rate `Q / V` for the plasma concentration `V c`
   have hper : ∀ (Q V a : ℝ) (B : ℝ → ℝ), V ≠ 0 → B 0 = a →
       (∀ s, 0 ≤ s → HasDerivWithinAt B (Q * (B₁ s / p.V₁ - B s / V)) (Ici 0) s) →
       ∀ s, 0 ≤ s → B s = relaxation (Q / V) (fun r ↦ Q * c r) a s := by
     intro Q V a B hV hB0 hBd s hs
-    have hD : ∀ r, 0 ≤ r →
-        HasDerivWithinAt (fun r ↦ B r - relaxation (Q / V) (fun r ↦ Q * c r) a r)
-          (-(Q / V) * (B r - relaxation (Q / V) (fun r ↦ Q * c r) a r)) (Ici 0) r := by
-      intro r hr
-      convert (hBd r hr).sub
-        (hasDerivWithinAt_relaxation_Ici (α := Q / V) (β := Q) (z₀ := a) hcc hr) using 1
-      rw [hB r hr]
-      field_simp
-      ring
-    have hDc : ContinuousOn (fun r ↦ B r - relaxation (Q / V) (fun r ↦ Q * c r) a r) (Ici 0) :=
-      fun r hr ↦ (hD r hr).continuousWithinAt
-    have := MathlibExt.Analysis.ODE.ForwardLinear.forward_duhamel_eqOn
-      ((-(Q / V)) • ContinuousLinearMap.id ℝ ℝ) (b := fun _ ↦ (0 : ℝ)) continuousOn_const 0
-      (by simp [hB0, relaxation]) hDc
-      (fun r hr ↦ by simpa using (hD r hr).mono (Ici_subset_Ici.2 hr)) hs
-    simp only [map_zero, intervalIntegral.integral_zero, add_zero] at this
-    linarith
+    have hQ : (fun r ↦ Q / V * (V * c r)) = fun r ↦ Q * c r := by
+      funext r; field_simp
+    have h := eq_effectConc_of_hasDerivWithinAt (ke0 := Q / V) (Cp := fun r ↦ V * c r)
+      (hcc.const_smul V) (fun r hr ↦ (hBd r hr).congr_deriv (by rw [hB r hr]; field_simp)) hs
+    simpa only [effectConc, hQ, hB0] using h
   have e₂ := hper p.Q₂ p.V₂ a₂ B₂ hV₂ h₂ (fun s hs ↦ (h s hs).2.1) t ht
   have e₃ := hper p.Q₃ p.V₃ a₃ B₃ hV₃ h₃ (fun s hs ↦ (h s hs).2.2) t ht
   -- the central derivative is `V₁ c'`

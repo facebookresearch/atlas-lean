@@ -188,12 +188,6 @@ private theorem batch_new {n g} {U : Type} (I : Interpretation signature U) (x :
     · have eq : i.castSucc.natAdd g = (i.natAdd g).castSucc := Fin.ext rfl
       rw [eq, batch, Program.eval_gate_castSucc]; exact ih _ i
 
-private theorem wireHeight {n g} (p : Program signature n g) (w : Wire n g) :
-    p.trace depthRule (fun _ => 0) w = p.wireDepths w := by
-  cases w with
-  | input _ => rfl
-  | gate j => exact congrFun (depths_eval p) j
-
 private def extend {n N} (c : Circuit signature n N) (r : Fin N → Row (Fin N)) :
     Circuit signature n N :=
   ⟨batch c.program N (fun v => ⟨(r v).op, c.outputs ∘ (r v).port⟩),

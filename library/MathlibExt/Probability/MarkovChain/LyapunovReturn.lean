@@ -231,7 +231,7 @@ at times $1, \dots, m$.
 Source: derived here, by the first-passage decomposition at the entrance time into $A$, written
 as an induction on $m$. -/
 theorem mul_one_sub_pow_restrict_compl_le_pow_apply (hA : MeasurableSet A) {c : ℝ≥0∞} {m : ℕ}
-    (hc : ∀ j ≤ m, ∀ u ∈ A, c ≤ (κ ^ j) u A) {x : S} (hx : x ∉ A) :
+    (hc : ∀ j ≤ m, ∀ u ∈ A, c ≤ (κ ^ j) u A) (x : S) :
     c * (1 - ((κ.restrict hA.compl) ^ m) x Set.univ) ≤ (κ ^ m) x A := by
   change c * (1 - stay κ hA m x) ≤ _
   induction m generalizing x with
@@ -239,7 +239,7 @@ theorem mul_one_sub_pow_restrict_compl_le_pow_apply (hA : MeasurableSet A) {c : 
   | succ m ih =>
     rw [stay_succ]
     exact step_bound hA (hc m (Nat.le_succ m))
-      (fun y hy => ih (fun j hj => hc j (hj.trans (Nat.le_succ m))) hy) x
+      (fun y _ => ih (fun j hj => hc j (hj.trans (Nat.le_succ m))) y) x
 
 /-- For `y ∈ B` outside `A`, staying outside `A` has probability at most the capped sum. -/
 private lemma stay_le_min_sum (hA : MeasurableSet A) {B : Finset S} (k : ℕ) {y : S}
@@ -323,7 +323,7 @@ theorem ofReal_exp_le_pow_apply (hA : MeasurableSet A) {V : S → ℝ} (hV0 : �
       · have hc : ∀ j ≤ n, ∀ u' ∈ A, ENNReal.ofReal (P n) ≤ (κ ^ j) u' A := fun j hj u' hu' =>
           (ENNReal.ofReal_le_ofReal (hPanti hj)).trans (ih j (Nat.lt_succ_of_le hj) u' hu')
         have hstep := step_bound hA (hc n le_rfl)
-          (fun y hy => mul_one_sub_pow_restrict_compl_le_pow_apply hA hc hy) u
+          (fun y _ => mul_one_sub_pow_restrict_compl_le_pow_apply hA hc y) u
         refine le_trans ?_ hstep
         calc ENNReal.ofReal (P (n + 1))
             = ENNReal.ofReal (P n) * (1 - ENNReal.ofReal ((1 - q) * ρ n)) := by

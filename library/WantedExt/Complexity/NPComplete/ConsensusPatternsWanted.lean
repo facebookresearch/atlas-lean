@@ -20,6 +20,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ConsensusPatternsDefs
+public import CSLibExt.Complexity.NPComplete.ConsensusPatternsSatDecPolyManyOneRedConsensusPatterns
 
 @[expose] public section
 
@@ -59,13 +60,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 checkable in polynomial time. -/
 public theorem_wanted consensusPatterns_mem_NP :
     consensusPatternsDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to CONSENSUS PATTERNS.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Li, Ma and Wang (2002), Theorem 1. -/
-public theorem_wanted satDec_polyManyOneRed_consensusPatterns :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec consensusPatternsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConsensusPatterns

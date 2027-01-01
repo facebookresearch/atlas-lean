@@ -14,53 +14,49 @@ import all CSLibExt.Complexity.NPComplete.TwoProcessorJobShopMeanFlowTimeMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorJobShopMeanFlowTime
 
-open BitstringEncoding JobShopScheduling
+open JobShopScheduling
 
 example : twoProcessorJobShopMeanFlowTimeDec ∈ Cslib.Complexity.NP :=
   twoProcessorJobShopMeanFlowTime_mem_NP
 
--- No jobs need no rows, but there must be two processors and a positive bound.
-example : verify (bitEncode ((2, [], 1) : JobShopSchedulingInstance), []) = true := by decide
-example : verify (bitEncode ((2, [], 0) : JobShopSchedulingInstance), []) = false := by decide
-example : verify (bitEncode ((3, [], 1) : JobShopSchedulingInstance), []) = false := by decide
-example : verify ([true], []) = false := by decide
+-- No jobs need no start times, but there must be two processors and a positive bound.
+example : check ((2, [], 1), []) = true := by decide
+example : check ((2, [], 0), []) = false := by decide
+example : check ((3, [], 1), []) = false := by decide
+
+-- Every job must have a task.
+example : check ((2, [[]], 1), [[]]) = false := by decide
 
 -- One job: a task of length `2` on processor `1`, then a task of length `1` on processor `2`. It
 -- completes at time `3`.
-private def single (K : ℕ) : List Bool :=
-  bitEncode ((2, [[(2, 1), (1, 2)]], K) : JobShopSchedulingInstance)
+private def single (K : ℕ) : JobShopSchedulingInstance := (2, [[(2, 1), (1, 2)]], K)
 
-private def singleRows : List Row := [(0, (0, 3), [(0, (0, 2), 1), (1, (2, 3), 2)])]
-
-example : verify (single 3, bitEncode singleRows) = true := by decide +kernel
+example : check (single 3, [[0, 2]]) = true := by decide
 
 -- A completion time above the bound is rejected.
-example : verify (single 2, bitEncode singleRows) = false := by decide +kernel
+example : check (single 2, [[0, 2]]) = false := by decide
 
 -- The second task may not start before the first one ends.
-example : verify (single 4, bitEncode
-    ([(0, (0, 2), [(0, (0, 2), 1), (1, (1, 2), 2)])] : List Row)) = false := by
-  decide +kernel
+example : check (single 4, [[0, 1]]) = false := by decide
 
 -- Consecutive tasks of a job on the same processor make the instance malformed.
-example : verify (bitEncode ((2, [[(1, 1), (1, 1)]], 4) : JobShopSchedulingInstance),
-    bitEncode ([(0, (0, 2), [(0, (0, 1), 1), (1, (1, 2), 1)])] : List Row)) = false := by
-  decide +kernel
+example : check ((2, [[(1, 1), (1, 1)]], 4), [[0, 1]]) = false := by decide
+
+-- So does a task on a processor other than `1` and `2`.
+example : check ((2, [[(1, 3)]], 1), [[0]]) = false := by decide
 
 -- Two jobs of one task of length `1` on processor `1`: they run one after the other, completing at
 -- times `1` and `2`.
-private def pair : List Bool := bitEncode ((2, [[(1, 1)], [(1, 1)]], 3) : JobShopSchedulingInstance)
+private def pair : JobShopSchedulingInstance := (2, [[(1, 1)], [(1, 1)]], 3)
 
-example : verify (pair, bitEncode
-    ([(0, (0, 1), [(0, (0, 1), 1)]), (1, (1, 3), [(0, (1, 2), 1)])] : List Row)) = true := by
-  decide +kernel
+example : check (pair, [[0], [1]]) = true := by decide
 
--- Overlapping tasks on one processor are rejected, and equal row tags cannot hide the overlap.
-example : verify (pair, bitEncode
-    ([(0, (0, 1), [(0, (0, 1), 1)]), (1, (1, 2), [(0, (0, 1), 1)])] : List Row)) = false := by
-  decide +kernel
-example : verify (pair, bitEncode
-    ([(0, (0, 1), [(0, (0, 1), 1)]), (0, (1, 2), [(0, (0, 1), 1)])] : List Row)) = false := by
-  decide +kernel
+-- Overlapping tasks on one processor are rejected, whether or not they start at the same time.
+example : check (pair, [[0], [0]]) = false := by decide
+example : check ((2, [[(2, 1)], [(2, 1)]], 5), [[0], [1]]) = false := by decide
+
+-- A start time that the certificate leaves out counts as `0`.
+example : check (pair, [[1]]) = true := by decide
+example : check (pair, [[0]]) = false := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorJobShopMeanFlowTime

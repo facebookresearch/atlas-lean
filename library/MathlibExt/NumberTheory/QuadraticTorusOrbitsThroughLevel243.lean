@@ -445,8 +445,6 @@ private lemma part (k : K) (e : E) (x : L e) : labelOf k e x.val<(representative
       cert k e c=true) k e c
     have a:=List.all_eq_true.mp pp g (List.mem_finRange _); simpa [h] using a
   · intro eq; refine ⟨_,v.2.1,?_⟩; rw [←eq]; exact v.2.2.1
-private def good (k : K) (e : E) (i : L e) := let d:=cond k e i; let n:=modulus e
-  (List.range (n/3+1)).all fun j => decide (n∣3*j*norm k (pt e i) ↔ d∣3*j)
 private lemma normRule {d n b : ℕ} (hn : 0 < n) : n ∣ b * d ↔ n / n.gcd d ∣ b := by
   let g:=n.gcd d; have hpos : 0<g := Nat.gcd_pos_of_pos_left _ hn
   have en : g*(n/g)=n := Nat.mul_div_cancel' (Nat.gcd_dvd_left ..)

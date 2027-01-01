@@ -82,6 +82,11 @@ private lemma ph_shift (a : ℝ) (n : ℕ) : ph a (n + 1) = a * ph (a + 1) n := 
   | succ n ih =>
     rw [ph_succ, ih, ph_succ]; push_cast; ring
 
+private lemma ph_one_add_succ (k n : ℕ) :
+    ph (1 + ((k + 1 : ℕ) : ℝ)) n = ph (1 + k) n * (1 + k + n) / (1 + k) := by
+  rw [Nat.cast_add, Nat.cast_one, ← add_assoc, eq_div_iff (by positivity), mul_comm,
+    ← ph_shift, ph_succ]
+
 private lemma ph_pos {a : ℝ} (ha : 0 < a) (n : ℕ) : 0 < ph a n :=
   prod_pos fun i _ => by positivity
 
@@ -117,20 +122,13 @@ private lemma cert (k n : ℕ) : F (k + 1) n - r k * F k n = G k (n + 1) - G k n
     rw [this]
     push_cast at h1
     linear_combination h1 - h2
-  have e2 : ph (1 + ((k + 1 : ℕ) : ℝ)) n * (1 + k) = ph (1 + k) n * (1 + k + n) := by
-    have h := ph_shift (1 + k) n
-    rw [ph_succ] at h
-    have : (1 + ((k + 1 : ℕ) : ℝ)) = 1 + k + 1 := by push_cast; ring
-    rw [this]; linear_combination -h
   have hB := ph_pos ha0 n
   have hQ := ph_pos (show (0 : ℝ) < 1 + k by positivity) n
   have hA := ph_pos (show (0 : ℝ) < 1 / 2 by norm_num) n
   have hB' : ph (1 / 2 + 2 * ((k + 1 : ℕ) : ℝ)) n
       = ph a n * ((a + n) * (a + 1 + n)) / (a * (a + 1)) := by
     rw [eq_div_iff (by positivity)]; exact e1
-  have hQ' : ph (1 + ((k + 1 : ℕ) : ℝ)) n = ph (1 + k) n * (1 + k + n) / (1 + k) := by
-    rw [eq_div_iff (by positivity)]; exact e2
-  simp only [F, G, r, hB', hQ', ph_succ, Nat.factorial_succ, pow_succ]
+  simp only [F, G, r, hB', ph_one_add_succ k n, ph_succ, Nat.factorial_succ, pow_succ]
   rw [← ha]
   have hf : (0 : ℝ) < n ! := by exact_mod_cast n.factorial_pos
   have h8 : ((-8 : ℝ)) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
@@ -146,6 +144,9 @@ private lemma cert (k n : ℕ) : F (k + 1) n - r k * F k n = G k (n + 1) - G k n
 
 private lemma ph_half_le_fact (n : ℕ) : ph (1 / 2) n ≤ n ! := by
   rw [← ph_one]; exact ph_le (by norm_num) (by norm_num) n
+
+private lemma ph_half_le_one_add (k n : ℕ) : ph (1 / 2) n ≤ ph (1 + k) n :=
+  ph_le (by norm_num) (by linarith [k.cast_nonneg (α := ℝ)]) n
 
 private lemma ph_le_two_pow (k n : ℕ) : ph (1 / 2 + 2 * k) n ≤ 2 ^ n * ph (1 + k) n := by
   rw [ph, ph, show (2 : ℝ) ^ n = ∏ _i ∈ range n, (2 : ℝ) by simp, ← prod_mul_distrib]
@@ -177,8 +178,7 @@ private lemma F_bound (k n : ℕ) : |F k n| ≤ (6 * n + 4 * k + 1) * (1 / 4) ^ 
   have hQ := ph_pos (show (0 : ℝ) < 1 + k by positivity) n
   have hf : (0 : ℝ) < n ! := by exact_mod_cast n.factorial_pos
   have h1 := ph_half_le_fact n
-  have h2 := ph_le (show (0 : ℝ) < 1 / 2 by norm_num) (show (1 / 2 : ℝ) ≤ 1 + k by
-    have := k.cast_nonneg (α := ℝ); linarith) n
+  have h2 := ph_half_le_one_add k n
   have h3 := ph_le_two_pow k n
   rw [abs_F, div_le_iff₀ (by positivity)]
   have e : (6 * n + 4 * k + 1) * (1 / 4 : ℝ) ^ n * (n ! * ph (1 + k) n ^ 2 * 8 ^ n)
@@ -195,6 +195,12 @@ private lemma F_bound (k n : ℕ) : |F k n| ≤ (6 * n + 4 * k + 1) * (1 / 4) ^ 
   rw [mul_assoc (6 * (n : ℝ) + 4 * k + 1)]
   exact mul_le_mul_of_nonneg_left key (by positivity)
 
+private lemma tail_coeff_bound (k n : ℕ) :
+    (6 * ((n + 1 : ℕ) : ℝ) + 4 * k + 1) / (2 * (k + 1)) ≤ 3 * (n + 1) + 2 := by
+  rw [div_le_iff₀ (by positivity)]
+  push_cast
+  nlinarith [k.cast_nonneg (α := ℝ), n.cast_nonneg (α := ℝ)]
+
 private lemma F_bound_succ (k n : ℕ) : |F k (n + 1)| ≤ (3 * (n + 1) + 2) * (1 / 4) ^ (n + 1) := by
   have hA := ph_pos (show (0 : ℝ) < 1 / 2 by norm_num) (n + 1)
   have hB := ph_pos (show (0 : ℝ) < 1 / 2 + 2 * k by positivity) (n + 1)
@@ -205,8 +211,7 @@ private lemma F_bound_succ (k n : ℕ) : |F k (n + 1)| ≤ (3 * (n + 1) + 2) * (
   have h3 := ph_le_two_pow k (n + 1)
   rw [abs_F, div_le_iff₀ (by positivity)]
   have hk : (0 : ℝ) < 2 * (k + 1) := by positivity
-  have hc : ((6 * ((n + 1 : ℕ) : ℝ) + 4 * k + 1) / (2 * (k + 1))) ≤ 3 * (n + 1) + 2 := by
-    rw [div_le_iff₀ hk]; push_cast; nlinarith [k.cast_nonneg (α := ℝ), n.cast_nonneg (α := ℝ)]
+  have hc := tail_coeff_bound k n
   have e : (3 * (n + 1) + 2) * (1 / 4 : ℝ) ^ (n + 1)
       * ((n + 1)! * ph (1 + k) (n + 1) ^ 2 * 8 ^ (n + 1))
       = (3 * (n + 1) + 2) * ((n + 1)! * ph (1 + k) (n + 1)
@@ -241,35 +246,29 @@ private noncomputable def S (k : ℕ) : ℝ := ∑' n, F k n
 
 private lemma G_zero (k : ℕ) : G k 0 = 0 := by simp [G]
 
-private lemma G_tendsto (k : ℕ) : Tendsto (G k) atTop (𝓝 0) := by
-  have hb : ∀ n, |G k n| ≤ 4 * r k * (n * (1 / 4 : ℝ) ^ n) := fun n => by
-    have hr : 0 < r k := by unfold r; positivity
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp [G_zero]
-    have hF := F_bound k n
-    have hpos : (0 : ℝ) < 6 * n + 4 * k + 1 := by positivity
-    have : G k n = 4 * r k * n / (6 * n + 4 * k + 1) * F k n := by
-      rw [G, F]; field_simp
-    rw [this, abs_mul, abs_div, abs_of_pos hpos,
-      abs_of_nonneg (by positivity : (0 : ℝ) ≤ 4 * r k * n)]
-    calc 4 * r k * n / (6 * n + 4 * k + 1) * |F k n| ≤ 4 * r k * n / (6 * n + 4 * k + 1) *
-          ((6 * n + 4 * k + 1) * (1 / 4) ^ n) := by gcongr
-      _ = _ := by field_simp
-  have ht : Tendsto (fun n : ℕ => 4 * r k * ((n : ℝ) * (1 / 4 : ℝ) ^ n)) atTop (𝓝 0) := by
-    simpa using (tendsto_self_mul_const_pow_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 4)
-      (by norm_num)).const_mul
-      (4 * r k)
-  exact squeeze_zero_norm (fun n => by rw [Real.norm_eq_abs]; exact hb n) ht
+private lemma tendsto_certificate (k : ℕ) (c : ℝ) {f : ℕ → ℝ} (hf : Summable f) :
+    Tendsto (fun n : ℕ => c * n / (6 * n + 4 * k + 1) * f n) atTop (𝓝 0) := by
+  have h : Tendsto (fun n : ℕ => c * n / (6 * n + 4 * k + 1)) atTop (𝓝 (c / 6)) := by
+    simpa only [zero_add, add_comm (4 * (k : ℝ) + 1), ← add_assoc] using
+      tendsto_add_mul_div_add_mul_atTop_nhds (0 : ℝ) (4 * k + 1) c (by norm_num : (6 : ℝ) ≠ 0)
+  simpa only [mul_zero] using h.mul hf.tendsto_atTop_zero
 
-private theorem S_succ (k : ℕ) : S (k + 1) = r k * S k := by
-  have hs := ((summable_F (k + 1)).hasSum.sub ((summable_F k).hasSum.mul_left (r k)))
-  have h1 := hs.tendsto_sum_nat
-  have h2 : (fun N => ∑ n ∈ range N, (F (k + 1) n - r k * F k n)) = G k := by
-    funext N
-    rw [Finset.sum_congr rfl fun n _ => cert k n, Finset.sum_range_sub, G_zero, sub_zero]
-  rw [h2] at h1
-  have := tendsto_nhds_unique h1 (G_tendsto k)
-  rw [S, S]; linarith
+private lemma G_tendsto (k : ℕ) : Tendsto (G k) atTop (𝓝 0) := by
+  refine (tendsto_certificate k (4 * r k) (summable_F k)).congr fun n => ?_
+  rw [G, F]; field_simp
+
+private lemma tsum_eq_mul_prod_of_cert {f g : ℕ → ℕ → ℝ} {a : ℕ → ℝ}
+    (hf : ∀ k, Summable (f k))
+    (hcert : ∀ k n, f (k + 1) n - a k * f k n = g k (n + 1) - g k n)
+    (hzero : ∀ k, g k 0 = 0) (hg : ∀ k, Tendsto (g k) atTop (𝓝 0)) (k : ℕ) :
+    (∑' n, f k n) = (∑' n, f 0 n) * ∏ i ∈ range k, a i := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have hs := ((hf (k + 1)).hasSum.sub ((hf k).hasSum.mul_left (a k))).tendsto_sum_nat
+    simp only [hcert, sum_range_sub, hzero, sub_zero] at hs
+    rw [sub_eq_zero.mp (tendsto_nhds_unique hs (hg k)), ih, prod_range_succ]
+    ring
 
 /-- the partial products `∏_{i<k} r_i`. -/
 private noncomputable def Pr (k : ℕ) : ℝ := ∏ i ∈ range k, r i
@@ -278,10 +277,8 @@ private lemma r_pos (k : ℕ) : 0 < r k := by unfold r; positivity
 
 private lemma Pr_pos (k : ℕ) : 0 < Pr k := prod_pos fun i _ => r_pos i
 
-private theorem S_eq (k : ℕ) : S k = S 0 * Pr k := by
-  induction k with
-  | zero => simp [Pr]
-  | succ k ih => rw [S_succ, ih]; simp only [Pr, prod_range_succ]; ring
+private theorem S_eq (k : ℕ) : S k = S 0 * Pr k :=
+  tsum_eq_mul_prod_of_cert summable_F cert G_zero G_tendsto k
 
 /-! ### `S(k) ~ 4k+1` -/
 
@@ -296,28 +293,39 @@ private lemma summable_C : Summable
   simp only [Function.comp, Nat.cast_add, Nat.cast_one]
   gcongr <;> norm_num
 
-private lemma tail_bound (k : ℕ) : |S k - (4 * k + 1)| ≤ C := by
-  rw [S, (summable_F k).tsum_eq_zero_add, F_zero, add_sub_cancel_left]
-  have hs := (summable_F k).comp_injective (add_left_injective 1)
-  calc |∑' n, F k (n + 1)| ≤ ∑' n, |F k (n + 1)| := by
+private lemma tail_bound {f : ℕ → ℕ → ℝ} (hf : ∀ k, Summable (f k))
+    (hzero : ∀ k, f k 0 = 4 * k + 1)
+    (hbound : ∀ k n, |f k (n + 1)| ≤ (3 * (n + 1) + 2) * (1 / 4) ^ (n + 1)) (k : ℕ) :
+    |(∑' n, f k n) - (4 * k + 1)| ≤ C := by
+  rw [(hf k).tsum_eq_zero_add, hzero, add_sub_cancel_left]
+  have hs := (hf k).comp_injective (add_left_injective 1)
+  calc |∑' n, f k (n + 1)| ≤ ∑' n, |f k (n + 1)| := by
         simpa [Real.norm_eq_abs] using norm_tsum_le_tsum_norm hs.norm
-    _ ≤ C := Summable.tsum_le_tsum (fun n => F_bound_succ k n) hs.abs summable_C
+    _ ≤ C := Summable.tsum_le_tsum (hbound k) hs.abs summable_C
 
-private lemma S_ratio : Tendsto (fun k : ℕ => S k / (4 * k + 1)) atTop (𝓝 1) := by
-  have hd : Tendsto (fun k : ℕ => (4 * (k : ℝ) + 1)) atTop atTop :=
+private lemma initial_sum_eq {s p : ℕ → ℝ} {B L : ℝ} (hs : ∀ k, s k = s 0 * p k)
+    (hp : ∀ k, 0 < p k) (htail : ∀ k, |s k - (4 * k + 1)| ≤ B)
+    (hlim : Tendsto (fun k : ℕ => (4 * k + 1) / p k) atTop (𝓝 L)) : s 0 = L := by
+  have hd : Tendsto (fun k : ℕ => 4 * (k : ℝ) + 1) atTop atTop :=
     tendsto_atTop_add_const_right _ _ (tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num))
-  have h0 : Tendsto (fun k : ℕ => (S k - (4 * k + 1)) / (4 * k + 1)) atTop (𝓝 0) := by
-    have hC : Tendsto (fun k : ℕ => C / (4 * (k : ℝ) + 1)) atTop (𝓝 0) :=
-      tendsto_const_nhds.div_atTop hd
-    refine squeeze_zero_norm (fun k => ?_) hC
-    rw [Real.norm_eq_abs, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 4 * k + 1)]
-    exact div_le_div_of_nonneg_right (tail_bound k) (by positivity)
-  have := h0.const_add 1
-  rw [add_zero] at this
-  refine this.congr fun k => ?_
-  field_simp; ring
+  have h0 : Tendsto (fun k : ℕ => (s k - (4 * k + 1)) / (4 * k + 1)) atTop (𝓝 0) :=
+    tendsto_bdd_div_atTop_nhds_zero (b := -B) (B := B)
+      (.of_forall fun k => (abs_le.mp (htail k)).1) (.of_forall fun k => (abs_le.mp (htail k)).2) hd
+  -- The product of (4k + 1) / p k and s k / (4k + 1) is constant, equal to s 0.
+  have h := hlim.mul (h0.const_add 1)
+  rw [add_zero, mul_one] at h
+  refine tendsto_nhds_unique tendsto_const_nhds (h.congr fun k => ?_)
+  rw [hs k]
+  have := hp k
+  field_simp
+  ring
 
 /-! ### the Wallis limit -/
+
+private lemma tendsto_wallis_factor :
+    Tendsto (fun k : ℕ => (4 * (k : ℝ) + 1) / (2 * k + 1)) atTop (𝓝 2) := by
+  simpa only [add_comm (1 : ℝ), show (4 : ℝ) / 2 = 2 by norm_num] using
+    tendsto_add_mul_div_add_mul_atTop_nhds 1 1 4 (by norm_num : (2 : ℝ) ≠ 0)
 
 open Real.Wallis in
 private lemma wallis_identity (k : ℕ) :
@@ -348,16 +356,8 @@ private lemma ratio_tendsto : Tendsto (fun k : ℕ => (4 * k + 1) / Pr k) atTop 
   have hW := tendsto_W_nhds_pi_div_two
   have hW2 : Tendsto (fun k : ℕ => W (2 * k)) atTop (𝓝 (π / 2)) :=
     hW.comp (tendsto_id.const_mul_atTop' (by norm_num))
-  have hq : Tendsto (fun k : ℕ => (4 * (k : ℝ) + 1) / (2 * k + 1)) atTop (𝓝 2) := by
-    have : Tendsto (fun k : ℕ => 2 - 1 / ((2 * (k : ℝ)) + 1)) atTop (𝓝 (2 - 0)) := by
-      refine tendsto_const_nhds.sub ?_
-      exact tendsto_const_nhds.div_atTop (tendsto_atTop_add_const_right _ _
-        (tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num)))
-    rw [sub_zero] at this
-    refine this.congr fun k => ?_
-    field_simp; ring
   have hsq : Tendsto (fun k : ℕ => ((4 * k + 1) / Pr k) ^ 2) atTop (𝓝 (2 / (π / 2 * (π / 2)))) := by
-    have := (hq.div (hW2.mul hW) (by positivity))
+    have := (tendsto_wallis_factor.div (hW2.mul hW) (by positivity))
     refine this.congr fun k => ?_
     have h := wallis_identity k
     have hpos : 0 < (2 * (k : ℝ) + 1) * W (2 * k) * W k := by
@@ -377,16 +377,8 @@ private lemma ratio_tendsto : Tendsto (fun k : ℕ => (4 * k + 1) / Pr k) atTop 
 
 /-! ### the series -/
 
-private theorem S_zero : S 0 = 2 * √2 / π := by
-  have h := (ratio_tendsto.mul S_ratio)
-  rw [mul_one] at h
-  have hc : (fun k : ℕ => (4 * (k : ℝ) + 1) / Pr k * (S k / (4 * k + 1))) = fun _ => S 0 := by
-    funext k
-    rw [S_eq k]
-    have := Pr_pos k
-    field_simp
-  rw [hc] at h
-  exact tendsto_nhds_unique tendsto_const_nhds h
+private theorem S_zero : S 0 = 2 * √2 / π :=
+  initial_sum_eq S_eq Pr_pos (tail_bound summable_F F_zero F_bound_succ) ratio_tendsto
 
 /-- **Ramanujan-type series for `1/π`**: `Σ (−1)ⁿ (6n+1) ((1/2)_n)³/(n!³ 8ⁿ) = 2√2/π`. -/
 private theorem alternating_half_parameter_hasSum :
@@ -420,16 +412,9 @@ private noncomputable def G (k n : ℕ) : ℝ :=
   8 * r k * n * ph (1 / 2) n ^ 3 / (n ! * ph (1 + k) n ^ 2 * 4 ^ n)
 
 private lemma cert (k n : ℕ) : F (k + 1) n - r k * F k n = G k (n + 1) - G k n := by
-  have e2 : ph (1 + ((k + 1 : ℕ) : ℝ)) n * (1 + k) = ph (1 + k) n * (1 + k + n) := by
-    have h := ph_shift (1 + k) n
-    rw [ph_succ] at h
-    have : (1 + ((k + 1 : ℕ) : ℝ)) = 1 + k + 1 := by push_cast; ring
-    rw [this]; linear_combination -h
   have hQ := ph_pos (show (0 : ℝ) < 1 + k by positivity) n
   have hA := ph_pos (show (0 : ℝ) < 1 / 2 by norm_num) n
-  have hQ' : ph (1 + ((k + 1 : ℕ) : ℝ)) n = ph (1 + k) n * (1 + k + n) / (1 + k) := by
-    rw [eq_div_iff (by positivity)]; exact e2
-  simp only [F, G, r, hQ', ph_succ, Nat.factorial_succ, pow_succ]
+  simp only [F, G, r, ph_one_add_succ k n, ph_succ, Nat.factorial_succ, pow_succ]
   have hf : (0 : ℝ) < n ! := by exact_mod_cast n.factorial_pos
   have hk1 : (0 : ℝ) < 1 + k + n := by positivity
   have hk2 : (0 : ℝ) < 2 * k + 1 := by positivity
@@ -448,8 +433,7 @@ private lemma F_le (k n : ℕ) (c : ℝ) (hc : ph (1 / 2) n ≤ c * ph (1 + k) n
   have hQ := ph_pos (show (0 : ℝ) < 1 + k by positivity) n
   have hf : (0 : ℝ) < n ! := by exact_mod_cast n.factorial_pos
   have h1 := ph_half_le_fact n
-  have h2 := ph_le (show (0 : ℝ) < 1 / 2 by norm_num) (show (1 / 2 : ℝ) ≤ 1 + k by
-    have := k.cast_nonneg (α := ℝ); linarith) n
+  have h2 := ph_half_le_one_add k n
   rw [F, div_le_iff₀ (by positivity)]
   have e : (6 * n + 4 * k + 1) * c * (1 / 4 : ℝ) ^ n * (n ! * ph (1 + k) n ^ 2 * 4 ^ n)
       = (6 * n + 4 * k + 1) * (n ! * ph (1 + k) n * (c * ph (1 + k) n)) := by
@@ -463,19 +447,16 @@ private lemma F_le (k n : ℕ) (c : ℝ) (hc : ph (1 / 2) n ≤ c * ph (1 + k) n
 
 private lemma F_bound (k n : ℕ) : |F k n| ≤ (6 * n + 4 * k + 1) * (1 / 4) ^ n := by
   rw [abs_F]
-  have := F_le k n 1 (by rw [one_mul]; exact ph_le (by norm_num) (by
-    have := k.cast_nonneg (α := ℝ); linarith) n)
-  simpa using this
+  simpa using F_le k n 1 (by rw [one_mul]; exact ph_half_le_one_add k n)
 
 private lemma F_bound_succ (k n : ℕ) : |F k (n + 1)| ≤ (3 * (n + 1) + 2) * (1 / 4) ^ (n + 1) := by
   rw [abs_F]
-  have hk : (0 : ℝ) < 2 * (k + 1) := by positivity
   have h := F_le k (n + 1) (1 / (2 * (k + 1))) (by
     rw [one_div_mul_eq_div]; exact ph_half_le_shift k n)
   refine h.trans ?_
   gcongr
-  rw [mul_one_div, div_le_iff₀ hk]; push_cast
-  nlinarith [k.cast_nonneg (α := ℝ), n.cast_nonneg (α := ℝ)]
+  rw [mul_one_div]
+  exact tail_coeff_bound k n
 
 private lemma summable_F (k : ℕ) : Summable (F k) :=
   Summable.of_norm_bounded (summable_bound (4 * k + 1)) fun n => by
@@ -488,66 +469,17 @@ private lemma G_zero (k : ℕ) : G k 0 = 0 := by simp [G]
 private lemma r_pos (k : ℕ) : 0 < r k := by unfold r; positivity
 
 private lemma G_tendsto (k : ℕ) : Tendsto (G k) atTop (𝓝 0) := by
-  have hb : ∀ n, |G k n| ≤ 8 * r k * (n * (1 / 4 : ℝ) ^ n) := fun n => by
-    have hr := r_pos k
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp [G_zero]
-    have hF := F_bound k n
-    have hpos : (0 : ℝ) < 6 * n + 4 * k + 1 := by positivity
-    have : G k n = 8 * r k * n / (6 * n + 4 * k + 1) * F k n := by
-      rw [G, F]; field_simp
-    rw [this, abs_mul, abs_div, abs_of_pos hpos,
-      abs_of_nonneg (by positivity : (0 : ℝ) ≤ 8 * r k * n)]
-    calc 8 * r k * n / (6 * n + 4 * k + 1) * |F k n| ≤ 8 * r k * n / (6 * n + 4 * k + 1) *
-          ((6 * n + 4 * k + 1) * (1 / 4) ^ n) := by gcongr
-      _ = _ := by field_simp
-  have ht : Tendsto (fun n : ℕ => 8 * r k * ((n : ℝ) * (1 / 4 : ℝ) ^ n)) atTop (𝓝 0) := by
-    simpa using (tendsto_self_mul_const_pow_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 4)
-      (by norm_num)).const_mul
-      (8 * r k)
-  exact squeeze_zero_norm (fun n => by rw [Real.norm_eq_abs]; exact hb n) ht
-
-private theorem S_succ (k : ℕ) : S (k + 1) = r k * S k := by
-  have hs := ((summable_F (k + 1)).hasSum.sub ((summable_F k).hasSum.mul_left (r k)))
-  have h1 := hs.tendsto_sum_nat
-  have h2 : (fun N => ∑ n ∈ range N, (F (k + 1) n - r k * F k n)) = G k := by
-    funext N
-    rw [Finset.sum_congr rfl fun n _ => cert k n, Finset.sum_range_sub, G_zero, sub_zero]
-  rw [h2] at h1
-  have := tendsto_nhds_unique h1 (G_tendsto k)
-  rw [S, S]; linarith
+  refine (tendsto_certificate k (8 * r k) (summable_F k)).congr fun n => ?_
+  rw [G, F]; field_simp
 
 private noncomputable def Pr (k : ℕ) : ℝ := ∏ i ∈ range k, r i
 
 private lemma Pr_pos (k : ℕ) : 0 < Pr k := prod_pos fun i _ => r_pos i
 
-private theorem S_eq (k : ℕ) : S k = S 0 * Pr k := by
-  induction k with
-  | zero => simp [Pr]
-  | succ k ih => rw [S_succ, ih]; simp only [Pr, prod_range_succ]; ring
+private theorem S_eq (k : ℕ) : S k = S 0 * Pr k :=
+  tsum_eq_mul_prod_of_cert summable_F cert G_zero G_tendsto k
 
 private lemma F_zero (k : ℕ) : F k 0 = 4 * k + 1 := by simp [F, ph_zero]
-
-private lemma tail_bound (k : ℕ) : |S k - (4 * k + 1)| ≤ C := by
-  rw [S, (summable_F k).tsum_eq_zero_add, F_zero, add_sub_cancel_left]
-  have hs := (summable_F k).comp_injective (add_left_injective 1)
-  calc |∑' n, F k (n + 1)| ≤ ∑' n, |F k (n + 1)| := by
-        simpa [Real.norm_eq_abs] using norm_tsum_le_tsum_norm hs.norm
-    _ ≤ C := Summable.tsum_le_tsum (fun n => F_bound_succ k n) hs.abs summable_C
-
-private lemma S_ratio : Tendsto (fun k : ℕ => S k / (4 * k + 1)) atTop (𝓝 1) := by
-  have hd : Tendsto (fun k : ℕ => (4 * (k : ℝ) + 1)) atTop atTop :=
-    tendsto_atTop_add_const_right _ _ (tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num))
-  have h0 : Tendsto (fun k : ℕ => (S k - (4 * k + 1)) / (4 * k + 1)) atTop (𝓝 0) := by
-    have hC : Tendsto (fun k : ℕ => C / (4 * (k : ℝ) + 1)) atTop (𝓝 0) :=
-      tendsto_const_nhds.div_atTop hd
-    refine squeeze_zero_norm (fun k => ?_) hC
-    rw [Real.norm_eq_abs, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 4 * k + 1)]
-    exact div_le_div_of_nonneg_right (tail_bound k) (by positivity)
-  have := h0.const_add 1
-  rw [add_zero] at this
-  refine this.congr fun k => ?_
-  field_simp; ring
 
 open Real.Wallis in
 private lemma Pr_eq (k : ℕ) : Pr k = (2 * k + 1) * W k := by
@@ -561,15 +493,7 @@ private lemma Pr_eq (k : ℕ) : Pr k = (2 * k + 1) * W k := by
 
 open Real.Wallis in
 private lemma ratio_tendsto : Tendsto (fun k : ℕ => (4 * k + 1) / Pr k) atTop (𝓝 (4 / π)) := by
-  have hq : Tendsto (fun k : ℕ => (4 * (k : ℝ) + 1) / (2 * k + 1)) atTop (𝓝 2) := by
-    have : Tendsto (fun k : ℕ => 2 - 1 / ((2 * (k : ℝ)) + 1)) atTop (𝓝 (2 - 0)) := by
-      refine tendsto_const_nhds.sub ?_
-      exact tendsto_const_nhds.div_atTop (tendsto_atTop_add_const_right _ _
-        (tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num)))
-    rw [sub_zero] at this
-    refine this.congr fun k => ?_
-    field_simp; ring
-  have := hq.div tendsto_W_nhds_pi_div_two (by positivity)
+  have := tendsto_wallis_factor.div tendsto_W_nhds_pi_div_two (by positivity)
   rw [show (2 : ℝ) / (π / 2) = 4 / π by field_simp; ring] at this
   refine this.congr fun k => ?_
   change (4 * (k : ℝ) + 1) / (2 * k + 1) / W k = _
@@ -577,16 +501,8 @@ private lemma ratio_tendsto : Tendsto (fun k : ℕ => (4 * k + 1) / Pr k) atTop 
   have := W_pos k
   field_simp
 
-private theorem S_zero : S 0 = 4 / π := by
-  have h := (ratio_tendsto.mul S_ratio)
-  rw [mul_one] at h
-  have hc : (fun k : ℕ => (4 * (k : ℝ) + 1) / Pr k * (S k / (4 * k + 1))) = fun _ => S 0 := by
-    funext k
-    rw [S_eq k]
-    have := Pr_pos k
-    field_simp
-  rw [hc] at h
-  exact tendsto_nhds_unique tendsto_const_nhds h
+private theorem S_zero : S 0 = 4 / π :=
+  initial_sum_eq S_eq Pr_pos (tail_bound summable_F F_zero F_bound_succ) ratio_tendsto
 
 end Four
 

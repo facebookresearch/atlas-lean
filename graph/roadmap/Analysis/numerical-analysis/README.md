@@ -15,6 +15,13 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Engineering and science applications of scientific computing](engineering-science-applications.md)
 - [Stochastic simulation, inverse problems and uncertainty quantification: a curriculum](stochastic-inverse-curriculum.md)
 - [Discretization error budgets for a bar and lumped cooling](discretization-error-budgets-for-a-bar-and-lumpe/README.md)
+- [Type-2 computable real functions](type-two-computable-real-functions.md)
+- [Correctness of the finite-net test for bounded delta-SMT](bounded-delta-smt-finite-net-test.md)
+- [Uniformly bounded existential SMT classes](uniformly-bounded-existential-smt-classes.md)
+- [Well-defined equality pruning on bounded boxes](well-defined-equality-pruning.md)
+- [Floating-point intervals](floating-point-intervals.md)
+- [Floating-point interval hull](floating-point-interval-hull.md)
+- [Floating-point interval extension](floating-point-interval-extension.md)
 
 ## Related topics
 

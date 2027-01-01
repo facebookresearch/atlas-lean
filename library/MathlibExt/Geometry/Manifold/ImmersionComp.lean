@@ -83,12 +83,13 @@ private lemma immersionCompCoordChange_source [J.Boundaryless]
     J.range_eq_univ, Set.preimage_comp]
 
 omit [ChartedSpace G N] in
-private lemma immersionCompCoordChange_target [J.Boundaryless]
+/-- Let `J` be a boundaryless model with corners, and let `e` and `e'` be open partial
+homeomorphisms from `N` to the model space `G`. The inverse of the `J`-extended coordinate change
+from `e` to `e'` is the coordinate change from `e'` to `e`. -/
+private lemma immersionCompCoordChange_symm [J.Boundaryless]
     (e e' : OpenPartialHomeomorph N G) :
-    (immersionCompCoordChange (J := J) e e').target = (J.extendCoordChange e e').target := by
-  ext z
-  simp [immersionCompCoordChange, ModelWithCorners.toHomeomorph_symm_apply,
-    J.range_eq_univ, Set.preimage_comp]
+    (immersionCompCoordChange (J := J) e e').symm = immersionCompCoordChange (J := J) e' e :=
+  rfl
 
 private lemma immersionCompCoordChange_contDiffOn [J.Boundaryless]
     (e e' : OpenPartialHomeomorph N G)
@@ -100,29 +101,12 @@ private lemma immersionCompCoordChange_contDiffOn [J.Boundaryless]
   exact (J.contDiffOn_extendCoordChange he he').congr fun z _ ↦
     immersionCompCoordChange_apply e e' z
 
-omit [ChartedSpace G N] in
-private lemma immersionCompCoordChange_symm_apply [J.Boundaryless]
-    (e e' : OpenPartialHomeomorph N G) (z : E'') :
-    (immersionCompCoordChange (J := J) e e').symm z =
-      (J.extendCoordChange e e').symm z := by
-  simp [immersionCompCoordChange, ModelWithCorners.extendCoordChange, Function.comp_def]
-
-private lemma immersionCompCoordChange_symm_contDiffOn [J.Boundaryless]
-    (e e' : OpenPartialHomeomorph N G)
-    (he : e ∈ IsManifold.maximalAtlas J n N)
-    (he' : e' ∈ IsManifold.maximalAtlas J n N) :
-    ContDiffOn 𝕜 n (immersionCompCoordChange (J := J) e e').symm
-      (immersionCompCoordChange (J := J) e e').target := by
-  rw [immersionCompCoordChange_target]
-  exact (J.contDiffOn_extendCoordChange_symm he he').congr fun z _ ↦
-    immersionCompCoordChange_symm_apply e e' z
-
 private def immersionCompTargetChange {F : Type*}
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [J.Boundaryless]
     (e₂ : (E'' × F) ≃L[𝕜] E''') (e e' : OpenPartialHomeomorph N G) :
     OpenPartialHomeomorph E''' E''' :=
   e₂.toHomeomorph.symm.transOpenPartialHomeomorph <|
-    ((immersionCompCoordChange (J := J) e e').symm.prod
+    ((immersionCompCoordChange (J := J) e' e).prod
       (OpenPartialHomeomorph.refl F)).transHomeomorph e₂.toHomeomorph
 
 omit [ChartedSpace G N] in
@@ -130,15 +114,7 @@ private lemma immersionCompTargetChange_source {F : Type*}
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [J.Boundaryless]
     (e₂ : (E'' × F) ≃L[𝕜] E''') (e e' : OpenPartialHomeomorph N G) :
     (immersionCompTargetChange (J := J) e₂ e e').source =
-      e₂.symm ⁻¹' ((immersionCompCoordChange (J := J) e e').target ×ˢ Set.univ) := by
-  simp [immersionCompTargetChange]
-
-omit [ChartedSpace G N] in
-private lemma immersionCompTargetChange_target {F : Type*}
-    [NormedAddCommGroup F] [NormedSpace 𝕜 F] [J.Boundaryless]
-    (e₂ : (E'' × F) ≃L[𝕜] E''') (e e' : OpenPartialHomeomorph N G) :
-    (immersionCompTargetChange (J := J) e₂ e e').target =
-      e₂.symm ⁻¹' ((immersionCompCoordChange (J := J) e e').source ×ˢ Set.univ) := by
+      e₂.symm ⁻¹' ((immersionCompCoordChange (J := J) e' e).source ×ˢ Set.univ) := by
   simp [immersionCompTargetChange]
 
 omit [ChartedSpace G N] in
@@ -146,15 +122,7 @@ private lemma immersionCompTargetChange_apply {F : Type*}
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [J.Boundaryless]
     (e₂ : (E'' × F) ≃L[𝕜] E''') (e e' : OpenPartialHomeomorph N G) (z : E''') :
     immersionCompTargetChange (J := J) e₂ e e' z =
-      e₂ ((immersionCompCoordChange (J := J) e e').symm (e₂.symm z).1, (e₂.symm z).2) := by
-  simp [immersionCompTargetChange]
-
-omit [ChartedSpace G N] in
-private lemma immersionCompTargetChange_symm_apply {F : Type*}
-    [NormedAddCommGroup F] [NormedSpace 𝕜 F] [J.Boundaryless]
-    (e₂ : (E'' × F) ≃L[𝕜] E''') (e e' : OpenPartialHomeomorph N G) (z : E''') :
-    (immersionCompTargetChange (J := J) e₂ e e').symm z =
-      e₂ (immersionCompCoordChange (J := J) e e' (e₂.symm z).1, (e₂.symm z).2) := by
+      e₂ (immersionCompCoordChange (J := J) e' e (e₂.symm z).1, (e₂.symm z).2) := by
   simp [immersionCompTargetChange]
 
 /-- If `φ : E'' → E''` is `C^n` on `s` and `e₂ : E'' × F ≃L[𝕜] E'''` is a continuous linear
@@ -178,20 +146,8 @@ private lemma immersionCompTargetChange_contDiffOn {F : Type*}
       (immersionCompTargetChange (J := J) e₂ e e').source := by
   rw [immersionCompTargetChange_source]
   exact (contDiffOn_conj_prodMap_id e₂
-    (immersionCompCoordChange_symm_contDiffOn e e' he he')).congr fun z _ ↦
+    (immersionCompCoordChange_contDiffOn e' e he' he)).congr fun z _ ↦
       immersionCompTargetChange_apply e₂ e e' z
-
-private lemma immersionCompTargetChange_symm_contDiffOn {F : Type*}
-    [NormedAddCommGroup F] [NormedSpace 𝕜 F] [J.Boundaryless]
-    (e₂ : (E'' × F) ≃L[𝕜] E''') (e e' : OpenPartialHomeomorph N G)
-    (he : e ∈ IsManifold.maximalAtlas J n N)
-    (he' : e' ∈ IsManifold.maximalAtlas J n N) :
-    ContDiffOn 𝕜 n (immersionCompTargetChange (J := J) e₂ e e').symm
-      (immersionCompTargetChange (J := J) e₂ e e').target := by
-  rw [immersionCompTargetChange_target]
-  exact (contDiffOn_conj_prodMap_id e₂
-    (immersionCompCoordChange_contDiffOn e e' he he')).congr fun z _ ↦
-      immersionCompTargetChange_symm_apply e₂ e e' z
 
 private def immersionCompModelTargetChange {F : Type*}
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [J.Boundaryless] [J'.Boundaryless]
@@ -206,16 +162,17 @@ private lemma immersionCompModelTargetChange_mem_contDiffGroupoid {F : Type*}
     (he : e ∈ IsManifold.maximalAtlas J n N)
     (he' : e' ∈ IsManifold.maximalAtlas J n N) :
     immersionCompModelTargetChange (J := J) (J' := J') e₂ e e' ∈ contDiffGroupoid n J' := by
-  rw [contDiffGroupoid, mem_groupoid_of_pregroupoid]
-  constructor
-  · change ContDiffOn 𝕜 n _ _
-    convert immersionCompTargetChange_contDiffOn e₂ e e' he he' using 1 <;>
+  have h {a b : OpenPartialHomeomorph N G} (ha : a ∈ IsManifold.maximalAtlas J n N)
+      (hb : b ∈ IsManifold.maximalAtlas J n N) :
+      (contDiffPregroupoid n J').property
+        (immersionCompModelTargetChange (J := J) (J' := J') e₂ a b)
+        (immersionCompModelTargetChange (J := J) (J' := J') e₂ a b).source := by
+    change ContDiffOn 𝕜 n _ _
+    convert immersionCompTargetChange_contDiffOn e₂ a b ha hb using 1 <;>
       ext z <;> simp [immersionCompModelTargetChange, Function.comp_def,
         ModelWithCorners.toHomeomorph_apply, J'.range_eq_univ]
-  · change ContDiffOn 𝕜 n _ _
-    convert immersionCompTargetChange_symm_contDiffOn e₂ e e' he he' using 1 <;>
-      ext z <;> simp [immersionCompModelTargetChange, Function.comp_def,
-        ModelWithCorners.toHomeomorph_apply, J'.range_eq_univ]
+  -- The inverse of the change is, by definition, the change with `e` and `e'` swapped.
+  exact mem_groupoid_of_pregroupoid.mpr ⟨h he he', h he' he⟩
 
 private lemma immersionComp_trans_mem_maximalAtlas
     {e : OpenPartialHomeomorph N' G'} {p : OpenPartialHomeomorph G' G'}
@@ -299,7 +256,7 @@ private lemma immersionComp_adapted_writtenInCharts {F : Type*}
     rfl
   simp only [Function.comp_apply]
   rw [immersionCompCodChart_extend_apply, apply_eq_of_eqOn_extend_target hg.writtenInCharts hp,
-    ← hθ, immersionCompTargetChange_apply]
+    ← hθ, immersionCompTargetChange_apply, ← immersionCompCoordChange_symm]
   simp [hzθ]
 
 omit [ChartedSpace G N] in
@@ -328,8 +285,7 @@ private lemma immersionComp_mem_codChart_source {F : Type*}
   rw [apply_eq_of_eqOn_extend_target hg.writtenInCharts hy', immersionCompTargetChange_source]
   simp only [Function.comp_apply, Set.mem_preimage, ContinuousLinearEquiv.symm_apply_apply,
     Set.mem_prod, Set.mem_univ, and_true]
-  rw [immersionCompCoordChange_target, ← PartialEquiv.symm_source,
-    ModelWithCorners.extendCoordChange_symm, ← OpenPartialHomeomorph.extend_image_source_inter]
+  rw [immersionCompCoordChange_source, ← OpenPartialHomeomorph.extend_image_source_inter]
   exact ⟨y, ⟨hy', hy⟩, rfl⟩
 
 set_option maxHeartbeats 800000 in

@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Algebra.Category.ModuleCat.Abelian
+import MathlibExt.Algebra.Homology.PartialTotalSuccessorContraction
+import MathlibExt.Algebra.Homology.PartialTotalSignedRowHomology
 import MathlibExt.Algebra.Homology.PartialTotalZero
 
 /-!
@@ -249,5 +251,120 @@ example (n : ℕ) : square.partialTotalSuccRetractionF 1 n ≫
   change square.partialTotalRowQuotientF 2 n = 0 at hz
   rw [hz, zero_comp, add_zero] at h
   exact h
+
+/-!
+# A contraction of the signed successor quotient
+
+The square's last row is the two-term identity complex. Its contraction sends
+the lower generator to the upper generator. Moving this contraction into total
+degrees 1 and 2 multiplies the raw component by -1. Reading in the original
+row coordinates restores the positive value. The induced homotopy equivalence
+has the nonzero partial-total inclusion as its forward map.
+-/
+
+private def rowContractionComponent : ∀ i j : ℕ, row.X i ⟶ row.X j
+  | 0, 1 => 𝟙 Q
+  | _, _ => 0
+
+private def rowContraction : Homotopy (𝟙 row) 0 where
+  hom := rowContractionComponent
+  zero i j hij := by
+    rcases i with (_ | i) <;> rcases j with (_ | _ | j) <;> try rfl
+    exact (hij (by decide)).elim
+  comm n := by
+    rcases n with (_ | _ | n)
+    · rw [Homotopy.dNext_zero_chainComplex rowContractionComponent,
+        Homotopy.prevD_chainComplex rowContractionComponent 0]
+      change (𝟙 Q) = 0 + (𝟙 Q ≫ row.d 1 0) + 0
+      simp only [Category.id_comp, zero_add, add_zero]
+      change vertical 0 = ChainComplex.of.d cells vertical 1 0
+      exact (ChainComplex.of_d cells vertical 0).symm
+    · rw [Homotopy.dNext_succ_chainComplex rowContractionComponent 0,
+        Homotopy.prevD_chainComplex rowContractionComponent 1]
+      change (𝟙 Q) = (row.d 1 0 ≫ 𝟙 Q) +
+        ((0 : Q ⟶ row.X 2) ≫ row.d 2 1) + 0
+      simp only [Category.comp_id, zero_comp, add_zero]
+      change vertical 0 = ChainComplex.of.d cells vertical 1 0
+      exact (ChainComplex.of_d cells vertical 0).symm
+    · exact (show IsZero (row.X (n + 2)) from isZero_zero _).eq_of_src _ _
+
+private abbrev signedDisk : square.signedRow 1 ≅ row := square.signedRowIso 1
+
+private abbrev shiftedContraction :=
+  square.totalRowContractionOfIso 1 signedDisk rowContraction
+
+private def shiftedComponent : Q ⟶ Q :=
+  (square.totalRowXIso 1 0 1 rfl).inv ≫ shiftedContraction.hom 1 2 ≫
+    (square.totalRowXIso 1 1 2 rfl).hom
+
+private lemma signedDisk_inv_zero : signedDisk.inv.f 0 = 𝟙 Q := by
+  change (square.signedRowIso 1).inv.f 0 = 𝟙 ((square.X 1).X 0)
+  rw [square.signedRowIso_inv_f]
+  simp only [pow_zero, inv_one, one_smul]
+  rfl
+
+private lemma signedDisk_hom_one : signedDisk.hom.f 1 = -(𝟙 Q) := by
+  change (square.signedRowIso 1).hom.f 1 = -(𝟙 ((square.X 1).X 1))
+  rw [square.signedRowIso_hom_f]
+  simp only [ComplexShape.ε_down_ℕ, pow_one]
+  rw [Units.neg_smul, one_smul]
+
+private lemma shiftedComponent_normalized :
+    shiftedComponent ≫ (-(𝟙 Q)) = 𝟙 Q := by
+  have hc := square.totalRowContractionOfIso_hom_signedRow 1
+    signedDisk rowContraction 0 1
+  let x : Q ⟶ (square.totalRow 1).X 1 := (square.totalRowXIso 1 0 1 rfl).inv
+  let y : (square.totalRow 1).X 2 ⟶ Q := (square.totalRowXIso 1 1 2 rfl).hom
+  let d : (square.totalRow 1).X 1 ⟶ (square.totalRow 1).X 2 := shiftedContraction.hom 1 2
+  let sourceSign : Q ⟶ Q := signedDisk.inv.f 0
+  let targetSign : Q ⟶ Q := signedDisk.hom.f 1
+  have hSourceSign : sourceSign = 𝟙 Q := signedDisk_inv_zero
+  have hTargetSign : targetSign = -(𝟙 Q) := signedDisk_hom_one
+  have h : sourceSign ≫ x ≫ d ≫ y ≫ targetSign = 𝟙 Q := hc
+  have hSource : sourceSign ≫ x ≫ d ≫ y ≫ targetSign =
+      𝟙 Q ≫ x ≫ d ≫ y ≫ targetSign :=
+    congrArg (fun f : Q ⟶ Q => f ≫ x ≫ d ≫ y ≫ targetSign) hSourceSign
+  have hTarget : 𝟙 Q ≫ x ≫ d ≫ y ≫ targetSign =
+      𝟙 Q ≫ x ≫ d ≫ y ≫ (-(𝟙 Q)) :=
+    congrArg (fun f : Q ⟶ Q => 𝟙 Q ≫ x ≫ d ≫ y ≫ f) hTargetSign
+  have hId : 𝟙 Q ≫ x ≫ d ≫ y ≫ (-(𝟙 Q)) =
+      x ≫ d ≫ y ≫ (-(𝟙 Q)) :=
+    Category.id_comp (x ≫ d ≫ y ≫ (-(𝟙 Q)))
+  have hAssoc : (x ≫ d ≫ y) ≫ (-(𝟙 Q)) = x ≫ d ≫ y ≫ (-(𝟙 Q)) :=
+    (Category.assoc x (d ≫ y) (-(𝟙 Q))).trans
+      (congrArg (fun f : (square.totalRow 1).X 1 ⟶ Q => x ≫ f)
+        (Category.assoc d y (-(𝟙 Q))))
+  change (x ≫ d ≫ y) ≫ (-(𝟙 Q)) = 𝟙 Q
+  exact Eq.trans hAssoc (Eq.trans hId.symm (Eq.trans hTarget.symm (Eq.trans hSource.symm h)))
+
+private lemma shiftedComponent_sign : shiftedComponent = -(𝟙 Q) := by
+  have hc := shiftedComponent_normalized
+  rw [Preadditive.comp_neg, Category.comp_id] at hc
+  simpa only [neg_neg] using congrArg (fun f : Q ⟶ Q => -f) hc
+
+private lemma shiftedComponent_value : shiftedComponent.hom (7 : ℚ) = (-7 : ℚ) := by
+  simpa using congrArg (fun f : Q ⟶ Q => f.hom (7 : ℚ)) shiftedComponent_sign
+
+example : shiftedComponent.hom (7 : ℚ) = (-7 : ℚ) := shiftedComponent_value
+
+example : shiftedComponent.hom (7 : ℚ) ≠ (7 : ℚ) := by
+  rw [shiftedComponent_value]
+  norm_num
+
+example : (shiftedComponent ≫ (-(𝟙 Q))).hom (7 : ℚ) = (7 : ℚ) := by
+  simpa using congrArg (fun f : Q ⟶ Q => f.hom (7 : ℚ)) shiftedComponent_normalized
+
+example : shiftedContraction.hom 0 1 = 0 :=
+  (square.totalRow_isZero_X 1 0 (by decide)).eq_of_src _ _
+
+private abbrev successorEquivalence :=
+  square.partialTotalSuccHomotopyEquivOfRowContraction 0 shiftedContraction
+
+example : successorEquivalence.hom = step.f :=
+  square.partialTotalSuccHomotopyEquivOfRowContraction_hom 0 shiftedContraction
+
+example : successorEquivalence.hom.f 1 ≠ 0 := by
+  rw [square.partialTotalSuccHomotopyEquivOfRowContraction_hom]
+  exact inclusion_f_ne_zero
 
 end PartialTotalFocusedClients

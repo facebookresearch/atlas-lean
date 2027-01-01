@@ -22,14 +22,6 @@ where the errors $e_i$ have zero mean and a symmetric positive-definite covarian
 
     Along this family, $\theta\mapsto s(c(\theta))$ is nondecreasing and $\theta\mapsto\sigma^2(c(\theta))$ is nonincreasing. The curve $\{(s(c(\theta)),\sigma^2(c(\theta))):\theta\in[0,\pi/2]\}$ is the entire Pareto frontier of the attainable set $\{(s(c),\sigma^2(c)):u^{\mathsf T}c=1\}$. It is convex, and no admissible $c$ has both a smaller spread and a smaller variance than a point on it.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - G. Backus and F. Gilbert, The resolving power of gross Earth data, *Geophysical Journal of the Royal Astronomical Society* 16 (1968), pp. 169–205, [DOI:10.1111/j.1365-246x.1968.tb00216.x](https://doi.org/10.1111/j.1365-246x.1968.tb00216.x), credited for items 1 and 2, as presented in R. L. Parker, *Geophysical Inverse Theory*, Princeton University Press (1994), [DOI:10.1515/9780691206837](https://doi.org/10.1515/9780691206837), §§2.04–2.05, pp. 65–79, and §4.02, pp. 201–213 (not read; unverified).

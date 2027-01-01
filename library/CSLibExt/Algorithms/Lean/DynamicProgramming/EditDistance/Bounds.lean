@@ -83,63 +83,6 @@ theorem editDistance_append_le (x₁ x₂ y₁ y₂ : List α) :
     ((editDistance_script_applies x₁ y₁).append (editDistance_script_applies x₂ y₂))
   rwa [EditScript.cost_append, editDistance_script_cost, editDistance_script_cost] at h
 
-omit [LawfulBEq α] in
-private theorem transforms_nil {source target : List α}
-    (h : EditScript.Transforms ([] : EditScript α) source target) :
-    source = [] ∧ target = [] := by
-  cases source with
-  | nil =>
-    simp only [EditScript.Transforms, EditScript.apply?, Option.some.injEq] at h
-    exact ⟨rfl, h.symm⟩
-  | cons a source => simp [EditScript.Transforms, EditScript.apply?] at h
-
-private theorem transforms_keep {a : α} {script : EditScript α} {source target : List α}
-    (h : EditScript.Transforms (.keep a :: script) source target) :
-    ∃ x y, source = a :: x ∧ target = a :: y ∧ script.Transforms x y := by
-  cases source with
-  | nil => simp [EditScript.Transforms, EditScript.apply?] at h
-  | cons b x =>
-    simp only [EditScript.Transforms, EditScript.apply?] at h
-    split at h
-    · rename_i hab
-      obtain ⟨y, hy, rfl⟩ := Option.map_eq_some_iff.1 h
-      exact ⟨x, y, by rw [eq_of_beq hab], rfl, hy⟩
-    · simp at h
-
-private theorem transforms_delete {a : α} {script : EditScript α} {source target : List α}
-    (h : EditScript.Transforms (.delete a :: script) source target) :
-    ∃ x, source = a :: x ∧ script.Transforms x target := by
-  cases source with
-  | nil => simp [EditScript.Transforms, EditScript.apply?] at h
-  | cons b x =>
-    simp only [EditScript.Transforms, EditScript.apply?] at h
-    split at h
-    · rename_i hab
-      exact ⟨x, by rw [eq_of_beq hab], h⟩
-    · simp at h
-
-omit [LawfulBEq α] in
-private theorem transforms_insert {a : α} {script : EditScript α} {source target : List α}
-    (h : EditScript.Transforms (.insert a :: script) source target) :
-    ∃ y, target = a :: y ∧ script.Transforms source y := by
-  simp only [EditScript.Transforms, EditScript.apply?] at h
-  obtain ⟨y, hy, rfl⟩ := Option.map_eq_some_iff.1 h
-  exact ⟨y, rfl, hy⟩
-
-private theorem transforms_substitute {a b : α} {script : EditScript α}
-    {source target : List α}
-    (h : EditScript.Transforms (.substitute a b :: script) source target) :
-    ∃ x y, source = a :: x ∧ target = b :: y ∧ script.Transforms x y := by
-  cases source with
-  | nil => simp [EditScript.Transforms, EditScript.apply?] at h
-  | cons c x =>
-    simp only [EditScript.Transforms, EditScript.apply?] at h
-    split at h
-    · rename_i hac
-      obtain ⟨y, hy, rfl⟩ := Option.map_eq_some_iff.1 h
-      exact ⟨x, y, by rw [eq_of_beq hac], rfl, hy⟩
-    · simp at h
-
 private theorem editDistance_cons_cons_le (a b : α) (x y : List α) :
     (editDistance (a :: x) (b :: y)).ret.distance ≤
       (editDistance [a] [b]).ret.distance + (editDistance x y).ret.distance := by
@@ -150,93 +93,37 @@ private theorem editDistance_singleton_le (a b : α) :
   le_of_le_of_eq (editDistance_minimal [a] [b] [.substitute a b]
     (by simp [EditScript.Transforms, EditScript.apply?])) rfl
 
-private theorem editDistance_cons_left_le (a : α) (x : List α) :
-    (editDistance (a :: x) x).ret.distance ≤ 1 := by
-  simpa only [List.singleton_append, List.nil_append, editDistance_nil_right, editDistance_self,
-    List.length_singleton, Nat.add_zero] using editDistance_append_le [a] x [] x
+private theorem editDistance_cons_left_le (a : α) (x y : List α) :
+    (editDistance (a :: x) y).ret.distance ≤ (editDistance x y).ret.distance + 1 := by
+  simpa only [List.singleton_append, List.nil_append, editDistance_nil_right,
+    List.length_singleton, Nat.add_comm] using editDistance_append_le [a] x [] y
 
-private theorem editDistance_cons_right_le (a : α) (x : List α) :
-    (editDistance x (a :: x)).ret.distance ≤ 1 := by
-  rw [editDistance_comm]
-  exact editDistance_cons_left_le a x
+private theorem editDistance_cons_right_le (a : α) (x y : List α) :
+    (editDistance x (a :: y)).ret.distance ≤ (editDistance x y).ret.distance + 1 := by
+  rw [editDistance_comm, editDistance_comm x]
+  exact editDistance_cons_left_le a y x
 
-private theorem editDistance_dropLast_le_cost (script : EditScript α) :
-    ∀ {source target : List α}, script.Transforms source target →
-      (editDistance source.dropLast target.dropLast).ret.distance ≤ script.cost := by
-  induction script with
-  | nil =>
-    intro source target h
-    obtain ⟨rfl, rfl⟩ := transforms_nil h
-    simp [editDistance_self]
-  | cons step script ih =>
-    intro source target h
-    cases step with
-    | keep a =>
-      obtain ⟨x, y, rfl, rfl, hxy⟩ := transforms_keep h
-      have hmin := editDistance_minimal x y script hxy
-      have hih := ih hxy
-      simp only [EditScript.cost, EditStep.cost, Nat.zero_add]
-      rcases x with _ | ⟨c, x⟩ <;> rcases y with _ | ⟨e, y⟩
-      · simp [editDistance_self]
-      · simp only [editDistance_nil_left, List.length_cons] at hmin
-        simp only [List.dropLast_singleton, List.dropLast_cons_cons, editDistance_nil_left,
-          List.length_cons, List.length_dropLast]
-        omega
-      · simp only [editDistance_nil_right, List.length_cons] at hmin
-        simp only [List.dropLast_singleton, List.dropLast_cons_cons, editDistance_nil_right,
-          List.length_cons, List.length_dropLast]
-        omega
-      · simp only [List.dropLast_cons_cons]
-        have h₁ := editDistance_cons_cons_le a a (c :: x).dropLast (e :: y).dropLast
-        rw [editDistance_self, Nat.zero_add] at h₁
-        exact h₁.trans hih
-    | delete a =>
-      obtain ⟨x, rfl, hxy⟩ := transforms_delete h
-      have hmin := editDistance_minimal x target script hxy
-      have hih := ih hxy
-      simp only [EditScript.cost, EditStep.cost]
-      rcases x with _ | ⟨c, x⟩
-      · simp only [editDistance_nil_left] at hmin
-        simp only [List.dropLast_singleton, editDistance_nil_left, List.length_dropLast]
-        omega
-      · simp only [List.dropLast_cons_cons]
-        have h₁ := editDistance_triangle (a :: (c :: x).dropLast) (c :: x).dropLast
-          target.dropLast
-        have h₂ := editDistance_cons_left_le a (c :: x).dropLast
-        omega
-    | insert a =>
-      obtain ⟨y, rfl, hxy⟩ := transforms_insert h
-      have hmin := editDistance_minimal source y script hxy
-      have hih := ih hxy
-      simp only [EditScript.cost, EditStep.cost]
-      rcases y with _ | ⟨e, y⟩
-      · simp only [editDistance_nil_right] at hmin
-        simp only [List.dropLast_singleton, editDistance_nil_right, List.length_dropLast]
-        omega
-      · simp only [List.dropLast_cons_cons]
-        have h₁ := editDistance_triangle source.dropLast (e :: y).dropLast
-          (a :: (e :: y).dropLast)
-        have h₂ := editDistance_cons_right_le a (e :: y).dropLast
-        omega
-    | substitute a b =>
-      obtain ⟨x, y, rfl, rfl, hxy⟩ := transforms_substitute h
-      have hmin := editDistance_minimal x y script hxy
-      have hih := ih hxy
-      simp only [EditScript.cost, EditStep.cost]
-      rcases x with _ | ⟨c, x⟩ <;> rcases y with _ | ⟨e, y⟩
-      · simp [editDistance_self]
-      · simp only [editDistance_nil_left, List.length_cons] at hmin
-        simp only [List.dropLast_singleton, List.dropLast_cons_cons, editDistance_nil_left,
-          List.length_cons, List.length_dropLast]
-        omega
-      · simp only [editDistance_nil_right, List.length_cons] at hmin
-        simp only [List.dropLast_singleton, List.dropLast_cons_cons, editDistance_nil_right,
-          List.length_cons, List.length_dropLast]
-        omega
-      · simp only [List.dropLast_cons_cons]
-        have h₁ := editDistance_cons_cons_le a b (c :: x).dropLast (e :: y).dropLast
-        have h₂ := editDistance_singleton_le a b
-        omega
+private theorem editDistance_dropLast_le_cost {script : EditScript α} {source target : List α}
+    (h : script.Transforms source target) :
+    (editDistance source.dropLast target.dropLast).ret.distance ≤ script.cost := by
+  unfold EditScript.Transforms at h
+  fun_induction EditScript.apply? script source generalizing target with
+  | case6 _ _ _ x =>
+    have hmin := editDistance_minimal _ _ _ h
+    rcases x with _ | ⟨c, x⟩ <;>
+      grind [editDistance_nil_left, editDistance_cons_left_le, EditScript.cost, EditStep.cost]
+  | case9 =>
+    obtain ⟨y, hy, rfl⟩ := Option.map_eq_some_iff.1 h
+    have hmin := editDistance_minimal _ _ _ hy
+    rcases y with _ | ⟨c, y⟩ <;>
+      grind [editDistance_nil_right, editDistance_cons_right_le, EditScript.cost, EditStep.cost]
+  | case3 _ _ _ x | case10 _ _ _ _ x =>
+    obtain ⟨y, hy, rfl⟩ := Option.map_eq_some_iff.1 h
+    have hmin := editDistance_minimal _ _ _ hy
+    rcases x with _ | ⟨c, x⟩ <;> rcases y with _ | ⟨e, y⟩ <;>
+      grind [editDistance_self, editDistance_nil_left, editDistance_nil_right,
+        editDistance_cons_cons_le, editDistance_singleton_le, EditScript.cost, EditStep.cost]
+  | _ => grind [editDistance_self]
 
 /-- **Deleting the last elements does not increase the edit distance.** For lists `x` and `y`
 over a type whose Boolean equality test agrees with equality, the distance from `x.dropLast` to
@@ -246,7 +133,7 @@ Source: S. Ganguly, E. Mossel and M. Z. Rácz, "Sequence assembly from corrupted
 arXiv:1601.07086 (2016), Section 4.3, inequality (3). -/
 theorem editDistance_dropLast_le (x y : List α) :
     (editDistance x.dropLast y.dropLast).ret.distance ≤ (editDistance x y).ret.distance := by
-  have h := editDistance_dropLast_le_cost _ (editDistance_script_applies x y)
+  have h := editDistance_dropLast_le_cost (editDistance_script_applies x y)
   rwa [editDistance_script_cost] at h
 
 /-- **Prefixes of one length are at most as far apart.** For lists `x` and `y` of equal length

@@ -15,13 +15,6 @@ subobjects of $Y$ are its open and closed subschemes, which gives 1. For 2, $Y \
 étale, hence open, closed and with finite fibres, so over the connected $X$ every connected
 component of $Y$ maps onto $X$ and meets a given fibre, which bounds their number.
 
-## Depends on
-
-- [Monomorphisms of finite étale coverings](monomorphisms-of-finite-etale-coverings.md), for the
-  monomorphisms of $\mathrm{F\acute{E}t}_X$
-- [Finite coproducts of finite étale coverings](finite-coproducts-of-finite-etale-coverings.md),
-  for the coproduct of the components
-
 ## Sources
 
 - The Stacks Project, <https://stacks.math.columbia.edu>, at commit

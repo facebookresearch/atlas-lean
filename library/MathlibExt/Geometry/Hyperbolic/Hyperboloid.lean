@@ -159,14 +159,10 @@ theorem lorentzForm_eq_neg_one_iff (x y : Hyperboloid n) :
     lorentzForm (x : Minkowski n) y = -1 ↔ x = y := by
   constructor
   · intro h
-    have ho : lorentzForm (x : Minkowski n) ((x : Minkowski n) - (y : Minkowski n)) = 0 := by
-      rw [map_sub, lorentzForm_self_eq_neg_one, h, sub_self]
-    have hs : lorentzForm ((x : Minkowski n) - (y : Minkowski n))
-        ((x : Minkowski n) - (y : Minkowski n)) = 0 := by
-      simp only [map_sub, LinearMap.sub_apply, lorentzForm_self_eq_neg_one, h,
-        lorentzForm_comm (y : Minkowski n) x]
-      ring
-    exact ext (sub_eq_zero.mp ((isFutureTimelike x).1.eq_zero_of_orthogonal ho hs))
+    obtain ⟨t, ht⟩ := ((isFutureTimelike x).lorentzForm_eq_iff (isFutureTimelike y)).mp
+      (by simpa only [timeNorm_eq_one, mul_one] using h)
+    rw [ht, LinearMap.BilinForm.smul_right, lorentzForm_self_eq_neg_one, mul_neg_one, neg_inj] at h
+    exact ext (by rw [ht, h, one_smul])
   · rintro rfl
     exact lorentzForm_self_eq_neg_one x
 
@@ -185,15 +181,6 @@ private theorem lorentzForm_tangentComponent (y x : Hyperboloid n) :
     lorentzForm_comm (y : Minkowski n) x]
   ring
 
-private theorem lorentzForm_tangentComponent_self (y x : Hyperboloid n) :
-    lorentzForm (tangentComponent y x) (tangentComponent y x) = Real.sinh (dist x y) ^ 2 := by
-  have hc := cosh_dist x y
-  have hs := Real.cosh_sq_sub_sinh_sq (dist x y)
-  simp only [tangentComponent, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
-    smul_eq_mul, lorentzForm_self_eq_neg_one, lorentzForm_comm (y : Minkowski n) x]
-  rw [hc] at hs
-  nlinarith
-
 private theorem lorentzForm_tangentComponent_tangentComponent (y x z : Hyperboloid n) :
     lorentzForm (tangentComponent y x) (tangentComponent y z) =
       lorentzForm (x : Minkowski n) z +
@@ -201,6 +188,12 @@ private theorem lorentzForm_tangentComponent_tangentComponent (y x z : Hyperbolo
   simp only [tangentComponent, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
     smul_eq_mul, lorentzForm_self_eq_neg_one, lorentzForm_comm (z : Minkowski n) y]
   ring
+
+private theorem lorentzForm_tangentComponent_self (y x : Hyperboloid n) :
+    lorentzForm (tangentComponent y x) (tangentComponent y x) = Real.sinh (dist x y) ^ 2 := by
+  rw [lorentzForm_tangentComponent_tangentComponent, lorentzForm_self_eq_neg_one,
+    lorentzForm_comm (y : Minkowski n) x, Real.sinh_sq, cosh_dist, neg_sq, sq, sub_eq_add_neg,
+    add_comm]
 
 protected theorem dist_triangle (x y z : Hyperboloid n) : dist x z ≤ dist x y + dist y z := by
   have hc := (isFutureTimelike y).1.abs_lorentzForm_le_of_orthogonal
@@ -229,35 +222,17 @@ private local instance subspaceTopology : TopologicalSpace (Hyperboloid n) :=
 private theorem norm_le_of_orthogonal (x : Hyperboloid n) {v : Minkowski n}
     (ho : lorentzForm (x : Minkowski n) v = 0) :
     ‖v‖ ≤ (x : Minkowski n).1 * √(lorentzForm v v) := by
-  have hx : ‖(x : Minkowski n).2‖ ^ 2 = (x : Minkowski n).1 ^ 2 - 1 := by
-    have h := lorentzForm_self_eq_neg_one x
-    rw [MathlibExt.Hyperbolic.lorentzForm_self] at h
-    linarith
-  have horth : inner ℝ (x : Minkowski n).2 v.2 = (x : Minkowski n).1 * v.1 := by
-    rw [lorentzForm_apply, sub_eq_zero] at ho
-    exact ho
-  have hc : ((x : Minkowski n).1 * v.1) ^ 2 ≤ ‖(x : Minkowski n).2‖ ^ 2 * ‖v.2‖ ^ 2 := by
-    rw [← horth]
-    calc (inner ℝ (x : Minkowski n).2 v.2) ^ 2 = |inner ℝ (x : Minkowski n).2 v.2| ^ 2 :=
-          (sq_abs _).symm
-      _ ≤ (‖(x : Minkowski n).2‖ * ‖v.2‖) ^ 2 :=
-          pow_le_pow_left₀ (abs_nonneg _) (abs_real_inner_le_norm _ _) 2
-      _ = ‖(x : Minkowski n).2‖ ^ 2 * ‖v.2‖ ^ 2 := by ring
-  rw [hx] at hc
   have hq := (isFutureTimelike x).1.lorentzForm_self_nonneg_of_orthogonal ho
-  have hv := MathlibExt.Hyperbolic.lorentzForm_self v
-  have hs := Real.sq_sqrt hq
-  have hn : 0 ≤ (x : Minkowski n).1 * √(lorentzForm v v) :=
-    mul_nonneg (fst_pos x).le (Real.sqrt_nonneg _)
-  have hsq : ((x : Minkowski n).1 * √(lorentzForm v v)) ^ 2 =
-      (x : Minkowski n).1 ^ 2 * lorentzForm v v := by
-    rw [mul_pow, hs]
-  have hone := one_le_fst x
-  have htime : |v.1| ≤ (x : Minkowski n).1 * √(lorentzForm v v) := by
-    nlinarith [sq_abs v.1, sq_nonneg ‖v.2‖]
-  have hspace : ‖v.2‖ ≤ (x : Minkowski n).1 * √(lorentzForm v v) := by
-    nlinarith [norm_nonneg v.2]
-  simpa only [Prod.norm_def, Real.norm_eq_abs] using max_le htime hspace
+  rw [lorentzForm_self] at hq ⊢
+  have ht := abs_le_of_sq_le_sq (sub_nonneg.mp hq) (norm_nonneg v.2)
+  rw [Prod.norm_def, Real.norm_eq_abs, max_eq_right ht]
+  apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (fst_pos x).le (Real.sqrt_nonneg _))).mp
+  rw [mul_pow, Real.sq_sqrt hq]
+  rw [lorentzForm_apply, sub_eq_zero] at ho
+  have hc := pow_le_pow_left₀ (abs_nonneg _) (abs_real_inner_le_norm (x : Minkowski n).2 v.2) 2
+  rw [sq_abs, ho, mul_pow, mul_pow] at hc
+  rw [fst_eq, Real.sq_sqrt (by positivity)] at hc ⊢
+  linarith only [hc]
 
 private theorem norm_sub_le (x y : Hyperboloid n) :
     ‖(y : Minkowski n) - x‖ ≤ (x : Minkowski n).1 * Real.sinh (dist y x) +
@@ -334,9 +309,7 @@ instance instMetricSpace (n : ℕ) : MetricSpace (Hyperboloid n) :=
 
 theorem sinh_dist_sq (x y : Hyperboloid n) :
     Real.sinh (dist x y) ^ 2 = lorentzForm (x : Minkowski n) y ^ 2 - 1 := by
-  have h := Real.cosh_sq_sub_sinh_sq (dist x y)
-  rw [cosh_dist] at h
-  nlinarith
+  rw [Real.sinh_sq, cosh_dist, neg_sq]
 
 /-- The inclusion of the hyperboloid into `ℝ × ℝⁿ` is a topological embedding. -/
 theorem isEmbedding_coe : Topology.IsEmbedding ((↑) : Hyperboloid n → Minkowski n) :=
@@ -388,37 +361,19 @@ theorem cosh_dist_origin (x : Hyperboloid n) :
 the space coordinates of `x`. -/
 theorem sinh_dist_origin (x : Hyperboloid n) :
     Real.sinh (dist (origin n) x) = ‖(x : Minkowski n).2‖ := by
-  have hsq := sinh_dist_sq (origin n) x
-  have hs := lorentzForm_self_eq_neg_one x
-  rw [MathlibExt.Hyperbolic.lorentzForm_self] at hs
-  rw [coe_origin] at hsq
-  simp only [lorentzForm_apply, inner_zero_left, one_mul, zero_sub, neg_sq] at hsq
-  have hnn : 0 ≤ Real.sinh (dist (origin n) x) := Real.sinh_nonneg_iff.mpr dist_nonneg
-  have h : Real.sinh (dist (origin n) x) ^ 2 = ‖(x : Minkowski n).2‖ ^ 2 := by linarith
-  exact (sq_eq_sq₀ hnn (norm_nonneg _)).mp h
+  apply (sq_eq_sq₀ (Real.sinh_nonneg_iff.mpr dist_nonneg) (norm_nonneg _)).mp
+  rw [Real.sinh_sq, cosh_dist_origin, fst_eq, Real.sq_sqrt (by positivity), add_comm,
+    add_sub_cancel_right]
 
 /-- Closed balls of the hyperboloid are compact. -/
 theorem isCompact_closedBall (c : Hyperboloid n) (r : ℝ) : IsCompact (Metric.closedBall c r) := by
-  let e := spaceHomeomorph n
-  let K : Set (EuclideanSpace ℝ (Fin n)) := e.symm ⁻¹' Metric.closedBall c r
-  have hclosed : IsClosed K := Metric.isClosed_closedBall.preimage e.symm.continuous
-  have hsub : K ⊆ Metric.closedBall 0 (Real.cosh (dist (origin n) c + |r|)) := by
-    intro u hu
-    change dist (ofSpace u) c ≤ r at hu
-    rw [mem_closedBall_zero_iff]
-    have hd : dist (origin n) (ofSpace u) ≤ dist (origin n) c + |r| := by
-      linarith [dist_triangle (origin n) c (ofSpace u), dist_comm c (ofSpace u), le_abs_self r]
-    have hcosh : Real.cosh (dist (origin n) (ofSpace u)) ≤
-        Real.cosh (dist (origin n) c + |r|) := by
-      rw [Real.cosh_le_cosh, abs_of_nonneg dist_nonneg,
-        abs_of_nonneg (add_nonneg dist_nonneg (abs_nonneg r))]
-      exact hd
-    rw [cosh_dist_origin] at hcosh
-    exact (norm_snd_le_fst (ofSpace u)).trans hcosh
-  have hK : IsCompact K := (ProperSpace.isCompact_closedBall _ _).of_isClosed_subset hclosed hsub
-  have he : e.symm '' K = Metric.closedBall c r := e.symm.image_preimage _
-  rw [← he]
-  exact hK.image e.symm.continuous
+  have hK := (spaceHomeomorph n).isCompact_preimage.mpr
+    (ProperSpace.isCompact_closedBall 0 (Real.sinh (dist (origin n) c + r)))
+  refine hK.of_isClosed_subset Metric.isClosed_closedBall fun x hx => ?_
+  rw [Set.mem_preimage, mem_closedBall_zero_iff]
+  change ‖(x : Minkowski n).2‖ ≤ _
+  rw [← sinh_dist_origin, Real.sinh_le_sinh]
+  exact (dist_triangle_right (origin n) x c).trans (add_le_add le_rfl (Metric.mem_closedBall.mp hx))
 
 /-- The hyperboloid is a proper metric space. -/
 instance instProperSpace (n : ℕ) : ProperSpace (Hyperboloid n) :=
@@ -504,6 +459,15 @@ theorem lorentzForm_unitTangent_self {y x : Hyperboloid n} (hxy : x ≠ y) :
   simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, lorentzForm_tangentComponent_self]
   field_simp
 
+/-- For any hyperboloid points `y` and `x`, scaling the unit tangent at `y` towards `x` by
+`sinh (dist x y)` recovers the tangent component of `x` at `y`, even when `x = y`. -/
+private theorem sinh_smul_unitTangent (y x : Hyperboloid n) :
+    Real.sinh (dist x y) • unitTangent y x = tangentComponent y x := by
+  by_cases h : x = y
+  · subst x
+    simp [tangentComponent]
+  rw [unitTangent_eq, smul_inv_smul₀ (Real.sinh_pos_iff.mpr (dist_pos.mpr h)).ne']
+
 /-- The Lorentz product of two unit tangents at `y`, scaled by the hyperbolic sines of the
 distances, is `lorentzForm x z + lorentzForm x y * lorentzForm y z`. -/
 theorem sinh_mul_sinh_mul_lorentzForm_unitTangent (y x z : Hyperboloid n) :
@@ -511,21 +475,9 @@ theorem sinh_mul_sinh_mul_lorentzForm_unitTangent (y x z : Hyperboloid n) :
         lorentzForm (unitTangent y x) (unitTangent y z) =
       lorentzForm (x : Minkowski n) z +
         lorentzForm (x : Minkowski n) y * lorentzForm (y : Minkowski n) z := by
-  rw [← lorentzForm_tangentComponent_tangentComponent, unitTangent_eq, unitTangent_eq]
-  simp only [map_smul, LinearMap.smul_apply, smul_eq_mul]
-  by_cases hx : x = y
-  · subst hx
-    have h0 : tangentComponent x x = 0 := by
-      rw [tangentComponent, lorentzForm_self_eq_neg_one, neg_one_smul, add_neg_cancel]
-    rw [h0, map_zero, LinearMap.zero_apply, mul_zero, mul_zero, mul_zero]
-  by_cases hz : z = y
-  · subst hz
-    have h0 : tangentComponent z z = 0 := by
-      rw [tangentComponent, lorentzForm_self_eq_neg_one, neg_one_smul, add_neg_cancel]
-    rw [h0, map_zero, mul_zero, mul_zero, mul_zero]
-  have hsx := (Real.sinh_pos_iff.mpr (dist_pos.mpr hx)).ne'
-  have hsz := (Real.sinh_pos_iff.mpr (dist_pos.mpr hz)).ne'
-  field_simp
+  rw [← lorentzForm_tangentComponent_tangentComponent, ← sinh_smul_unitTangent,
+    ← sinh_smul_unitTangent, LinearMap.BilinForm.smul_left, LinearMap.BilinForm.smul_right,
+    mul_assoc]
 
 /-- Unit tangents at a point have Lorentz product in `[-1, 1]`. -/
 theorem abs_lorentzForm_unitTangent_le (y x z : Hyperboloid n) :
@@ -542,13 +494,8 @@ theorem abs_lorentzForm_unitTangent_le (y x z : Hyperboloid n) :
 /-- The point `x` is `cosh (dist y x) • y + sinh (dist y x) • unitTangent y x`. -/
 theorem cosh_smul_add_sinh_smul_unitTangent (y x : Hyperboloid n) :
     Real.cosh (dist y x) • (y : Minkowski n) + Real.sinh (dist y x) • unitTangent y x = x := by
-  by_cases hxy : x = y
-  · subst hxy
-    simp
-  have hs := (Real.sinh_pos_iff.mpr (dist_pos.mpr (Ne.symm hxy))).ne'
-  rw [unitTangent, smul_smul, mul_inv_cancel₀ hs, one_smul, lorentzForm_comm (x : Minkowski n) y,
-    ← neg_neg (lorentzForm (y : Minkowski n) x), ← cosh_dist, neg_smul]
-  abel
+  rw [Hyperboloid.dist_comm, sinh_smul_unitTangent, tangentComponent, cosh_dist, neg_smul,
+    add_comm (x : Minkowski n), neg_add_cancel_left]
 
 /-- **The geodesic line towards a point.** For distinct points `x, y`, the geodesic line from `y`
 with initial vector `unitTangent y x` reaches `x` at time `dist y x`. -/

@@ -99,7 +99,9 @@ private theorem exists_greedy_tail (a : ℕ) :
 there is a finite strictly increasing list of denominators, each at least $2$, with sum of
 reciprocals equal to $a/b$ in $\mathbb Q$. The input need not be in lowest terms.
 
-Source: [*Short Egyptian fractions*, existence conjunct](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ShortEgyptianFractions.lean#L7-L24). -/
+Source: [*Short Egyptian fractions*, existence conjunct](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ShortEgyptianFractions.lean#L7-L24).
+
+Sources: The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source. -/
 public theorem exists_expansion_of_proper_rational (a b : ℕ) (ha : 1 ≤ a) (hab : a < b) :
     ∃ ns : List ℕ, ns.Pairwise (· < ·) ∧ (∀ n ∈ ns, 2 ≤ n) ∧
       (ns.map fun n => (1 : ℚ) / n).sum = (a : ℚ) / b := by

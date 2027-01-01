@@ -85,7 +85,7 @@ example : fixtureOutput 2 = 5 - 3 * Real.exp (-1) ∧
   have hend := heldOutput_endpoint_recurrence 2 5 0 2 (by norm_num) (by norm_num)
     fixtureOutput (fixtureOutput_continuousOn 0 2)
     (fun s _ => fixtureOutput_differentiableAt s) (fun s _ => fixtureOutput_ode s)
-  have herr := settlingError_eq 2 5 0 2 (by norm_num) (by norm_num)
+  have herr := settlingError_eq 2 5 0 2 (by norm_num)
     fixtureOutput (fixtureOutput_continuousOn 0 2)
     (fun s _ => fixtureOutput_differentiableAt s) (fun s _ => fixtureOutput_ode s)
     2 ⟨by norm_num, le_rfl⟩
@@ -106,7 +106,7 @@ example : |fixtureOutput 2 - dacLevel 2 (fun _ => 1) 2| = 3 * Real.exp (-1) := b
   have hlevel : dacLevel 2 (fun _ => 1) 2 = 5 := by
     simp only [dacLevel]
     norm_num
-  have h := codeHeld_settlingError_eq 2 2 (by norm_num) (fun _ => 1) 2 0 2 (by norm_num)
+  have h := codeHeld_settlingError_eq 2 2 (by norm_num) (fun _ => 1) 2 0 2
     fixtureOutput (fixtureOutput_continuousOn 0 2)
     (fun s _ => fixtureOutput_differentiableAt s)
     (fun s _ => by rw [hlevel]; exact fixtureOutput_ode s)

@@ -18,6 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -26,6 +27,7 @@ import all MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
 import all MathlibExt.Combinatorics.Enumerative.Partition.LevelFiveEulerDissection
 import all MathlibExt.Combinatorics.Enumerative.Partition.MercaSignedTriangularSum
 import all MathlibExt.Combinatorics.Enumerative.Partition.MercaTwiceSquareSum
+import all MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 import all MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruence
 import all MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 
@@ -48,7 +50,7 @@ namespace MetaMathlibExt
 namespace FrobeniusPartitionsFourRepetitionsComplete
 
 open Analysis.SpecialFunctions.JacobiTripleProduct
-open one_div_f1_pow_four_eight_twelve_two_dissection
+open ReciprocalEulerDissection QSeriesTransfer
 open one_div_f1_cube_f5_two_dissection
 
 /-! ### Laurent series constant-term extraction on the unit circle -/
@@ -57,44 +59,12 @@ private lemma sum_root_of_unity_zpow (K : ℕ) (hK : 0 < K) (m : ℤ) :
     (∑ j ∈ Finset.range K,
         (Complex.exp (2 * Real.pi * Complex.I / (K : ℂ))) ^ (m * (j : ℤ))) =
       if (K : ℤ) ∣ m then (K : ℂ) else 0 := by
-  set ω : ℂ := Complex.exp (2 * Real.pi * Complex.I / (K : ℂ))
-  have hωK : ω ^ K = 1 := by
-    dsimp [ω]
-    rw [← Complex.exp_nat_mul]
-    have hK' : (K : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hK)
-    rw [mul_div_cancel₀ _ hK']
-    exact Complex.exp_two_pi_mul_I
-  have hterm : ∀ j : ℕ, ω ^ (m * (j : ℤ)) = (ω ^ m) ^ j := fun j => by
-    rw [zpow_mul, zpow_natCast]
-  simp_rw [hterm]
+  have hω := Complex.isPrimitiveRoot_exp K hK.ne'
+  simp_rw [zpow_mul, zpow_natCast]
   split_ifs with hd
-  · obtain ⟨t, rfl⟩ := hd
-    have h1 : ω ^ ((K : ℤ) * t) = 1 := by
-      rw [zpow_mul, zpow_natCast, hωK, one_zpow]
-    simp [h1]
-  · have hne : ω ^ m ≠ 1 := by
-      intro h1
-      dsimp [ω] at h1
-      rw [← Complex.exp_int_mul, Complex.exp_eq_one_iff] at h1
-      obtain ⟨t, ht⟩ := h1
-      have hK' : (K : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hK)
-      have hpi : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := by
-        simp [Real.pi_ne_zero, Complex.I_ne_zero]
-      have hEq : (m : ℂ) = (t : ℂ) * (K : ℂ) := by
-        have hmul := congrArg (· * (K : ℂ)) ht
-        have h' : (m : ℂ) * (2 * Real.pi * Complex.I) =
-            (t : ℂ) * (K : ℂ) * (2 * Real.pi * Complex.I) := by
-          have hdiv : (m : ℂ) * (2 * Real.pi * Complex.I / (K : ℂ)) * (K : ℂ) =
-              (m : ℂ) * (2 * Real.pi * Complex.I) := by
-            field_simp [hK']
-          linear_combination hmul - hdiv
-        exact mul_right_cancel₀ hpi h'
-      have hInt : m = t * (K : ℤ) := by exact_mod_cast hEq
-      exact hd ⟨t, by linarith⟩
-    rw [geom_sum_eq hne]
-    have hpow : (ω ^ m) ^ K = 1 := by
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hωK, one_zpow]
-    simp [hpow]
+  · simp [(hω.zpow_eq_one_iff_dvd m).mpr hd]
+  · rw [geom_sum_eq (mt (hω.zpow_eq_one_iff_dvd m).mp hd), ← zpow_natCast, ← zpow_mul,
+      mul_comm m, zpow_mul, hω.zpow_eq_one, one_zpow, sub_self, zero_div]
 
 private lemma laurent_coeff_zero_eq {a b : ℤ → ℂ}
     (ha : Summable (fun m => ‖a m‖)) (hb : Summable (fun m => ‖b m‖))
@@ -133,13 +103,7 @@ private lemma laurent_coeff_zero_eq {a b : ℤ → ℂ}
   set ω : ℂ := Complex.exp (2 * Real.pi * Complex.I / (K : ℂ))
   have hωnorm : ∀ j : ℕ, ‖ω ^ (j : ℤ)‖ = 1 := by
     intro j
-    rw [norm_zpow]
-    have h1 : ‖ω‖ = 1 := by
-      dsimp [ω]
-      rw [show 2 * Real.pi * Complex.I / (K : ℂ) = ((2 * Real.pi / (K : ℝ) : ℝ) : ℂ) * Complex.I
-        by push_cast; ring]
-      exact Complex.norm_exp_ofReal_mul_I _
-    simp [h1]
+    rw [norm_zpow, (Complex.isPrimitiveRoot_exp K hK.ne').norm'_eq_one hK.ne', one_zpow]
   have hsum0 : (∑ j ∈ Finset.range K, ∑' m : ℤ, c m * (ω ^ (j : ℤ)) ^ m) = 0 := by
     apply Finset.sum_eq_zero
     intro j _
@@ -250,48 +214,26 @@ private lemma laurent_coeff_eq {a b : ℤ → ℂ} (k : ℤ)
 
 private noncomputable def zeta5 : ℂ := Complex.exp (2 * Real.pi * Complex.I / 5)
 
-private lemma zeta5_pow_five : zeta5 ^ 5 = 1 := by
-  dsimp [zeta5]
-  rw [← Complex.exp_nat_mul]
-  have h5 : ((5 : ℕ) : ℂ) * (2 * Real.pi * Complex.I / 5) = 2 * Real.pi * Complex.I := by
-    push_cast; ring
-  rw [h5]
-  exact Complex.exp_two_pi_mul_I
-
-private lemma zeta5_ne_one : zeta5 ≠ 1 := by
-  intro h
-  dsimp [zeta5] at h
-  rw [Complex.exp_eq_one_iff] at h
-  obtain ⟨k, hk⟩ := h
-  have hpi : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := by
-    simp [Real.pi_ne_zero, Complex.I_ne_zero]
-  have h1 : (1 : ℂ) = 5 * (k : ℂ) := by
-    have hmul := congrArg (· * 5) hk
-    have h' : (1 : ℂ) * (2 * Real.pi * Complex.I) =
-        (5 * (k : ℂ)) * (2 * Real.pi * Complex.I) := by
-      have hdiv : (2 * Real.pi * Complex.I / 5 : ℂ) * 5 = 2 * Real.pi * Complex.I := by ring
-      linear_combination hmul - hdiv
-    exact mul_right_cancel₀ hpi h'
-  have hInt : (1 : ℤ) = 5 * k := by exact_mod_cast h1
-  omega
+private lemma zeta5_primitive : IsPrimitiveRoot zeta5 5 := by
+  simpa only [zeta5, Nat.cast_ofNat] using Complex.isPrimitiveRoot_exp 5 (by decide)
 
 private lemma zeta5_ne_zero : zeta5 ≠ 0 := Complex.exp_ne_zero _
 
-private lemma norm_zeta5 : ‖zeta5‖ = 1 := by
-  dsimp [zeta5]
-  rw [show 2 * Real.pi * Complex.I / 5 = ((2 * Real.pi / 5 : ℝ) : ℂ) * Complex.I by
-    push_cast; ring]
-  exact Complex.norm_exp_ofReal_mul_I _
+private lemma norm_zeta5 : ‖zeta5‖ = 1 := zeta5_primitive.norm'_eq_one (by decide)
+
+private lemma inv_zeta5 : zeta5⁻¹ = zeta5 ^ 4 :=
+  inv_eq_of_mul_eq_one_right (by rw [← pow_succ', zeta5_primitive.pow_eq_one])
+
+private lemma inv_zeta5_cube : (zeta5 ^ 3)⁻¹ = zeta5 ^ 2 :=
+  inv_eq_of_mul_eq_one_right (by rw [← pow_add, zeta5_primitive.pow_eq_one])
 
 private lemma zeta5_sum_eq_zero : 1 + zeta5 + zeta5 ^ 2 + zeta5 ^ 3 + zeta5 ^ 4 = 0 := by
-  have h : (zeta5 - 1) * (1 + zeta5 + zeta5 ^ 2 + zeta5 ^ 3 + zeta5 ^ 4) = zeta5 ^ 5 - 1 := by ring
-  rw [zeta5_pow_five, sub_self] at h
-  exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr zeta5_ne_one)
+  simpa [Finset.sum_range_succ] using zeta5_primitive.geom_sum_eq_zero (by decide)
 
 private lemma prod_one_sub_zeta5_mul (x : ℂ) :
     (1 - zeta5 * x) * (1 - zeta5 ^ 2 * x) * (1 - zeta5 ^ 3 * x) * (1 - zeta5 ^ 4 * x) =
       1 + x + x ^ 2 + x ^ 3 + x ^ 4 := by
-  have h5 : zeta5 ^ 5 = 1 := zeta5_pow_five
+  have h5 : zeta5 ^ 5 = 1 := zeta5_primitive.pow_eq_one
   have h6 : zeta5 ^ 6 = zeta5 := by rw [pow_succ, h5, one_mul]
   have h7 : zeta5 ^ 7 = zeta5 ^ 2 := by rw [pow_succ, h6, sq]
   have h8 : zeta5 ^ 8 = zeta5 ^ 3 := by rw [pow_succ, h7]; ring
@@ -317,10 +259,6 @@ private lemma one_add_pow_five_eq (x : ℂ) :
       (1 + zeta5 ^ 3 * x) * (1 + zeta5 ^ 4 * x)) = 1 + x ^ 5 := by
   rw [prod_one_add_zeta5_mul]
   ring
-
-private lemma zeta5_zpow_mod_five (k : ℤ) : zeta5 ^ k = zeta5 ^ (k % 5) := by
-  conv_lhs => rw [← Int.mul_ediv_add_emod k 5, zpow_add₀ zeta5_ne_zero, zpow_mul,
-    show (zeta5 ^ (5 : ℤ)) = 1 from by exact_mod_cast zeta5_pow_five, one_zpow, one_mul]
 
 /-! ### Generating function of `φ₄(n)` via Jacobi triple product -/
 
@@ -673,16 +611,10 @@ private lemma frobFactor_eq_prod_zeta5 (z q : ℂ) (i : ℕ) :
         (1 - (zeta5 ^ 3 * z)⁻¹ * q ^ i) * (1 - (zeta5 ^ 4 * z)⁻¹ * q ^ i) := by
     rw [Fin.sum_univ_five]
     have h := prod_one_sub_zeta5_mul (z⁻¹ * q ^ i)
-    have hinv1 : zeta5⁻¹ = zeta5 ^ 4 :=
-      inv_eq_of_mul_eq_one_right (by rw [← pow_succ', zeta5_pow_five])
-    have hinv2 : (zeta5 ^ 2)⁻¹ = zeta5 ^ 3 :=
-      inv_eq_of_mul_eq_one_right (by rw [← pow_add, zeta5_pow_five])
-    have hinv3 : (zeta5 ^ 3)⁻¹ = zeta5 ^ 2 :=
-      inv_eq_of_mul_eq_one_right (by rw [← pow_add, zeta5_pow_five])
-    have hinv4 : (zeta5 ^ 4)⁻¹ = zeta5 :=
-      inv_eq_of_mul_eq_one_right (by rw [← pow_succ, zeta5_pow_five])
-    simp only [mul_inv, hinv1, hinv2, hinv3, hinv4, Fin.isValue, Fin.val_zero, Fin.val_one,
-      Fin.val_two, pow_zero, pow_one]
+    have hinv2 := (inv_eq_iff_eq_inv.mp inv_zeta5_cube).symm
+    have hinv4 := (inv_eq_iff_eq_inv.mp inv_zeta5).symm
+    simp only [mul_inv, inv_zeta5, hinv2, inv_zeta5_cube, hinv4, Fin.isValue, Fin.val_zero,
+      Fin.val_one, Fin.val_two, pow_zero, pow_one]
     have h3 : ((3 : Fin 5) : ℕ) = 3 := rfl
     have h4 : ((4 : Fin 5) : ℕ) = 4 := rfl
     rw [h3, h4]
@@ -1408,14 +1340,10 @@ private lemma prod_one_add_zeta5_odd {q : ℂ} (hq : ‖q‖ < 1) :
     have hgeo := (summable_geometric_of_lt_one (norm_nonneg (q ^ 2)) (norm_sq_lt hq)).mul_right ‖q‖
     refine hgeo.congr fun n => ?_
     simp [norm_zeta5, pow_add, pow_mul, norm_pow]
-  have hinv3 : (zeta5 ^ 3)⁻¹ = zeta5 ^ 2 :=
-    inv_eq_of_mul_eq_one_right (by rw [← pow_add, zeta5_pow_five])
-  have hinv1 : zeta5⁻¹ = zeta5 ^ 4 :=
-    inv_eq_of_mul_eq_one_right (by rw [← pow_succ', zeta5_pow_five])
   have hB := jacobi_hasSum (pow_ne_zero 3 zeta5_ne_zero) hq (hm 3).hasProd
-    (by simpa only [hinv3] using (hm 2).hasProd)
+    (by simpa only [inv_zeta5_cube] using (hm 2).hasProd)
   have hC := jacobi_hasSum zeta5_ne_zero hq (by simpa only [pow_one] using (hm 1).hasProd)
-    (by simpa only [hinv1] using (hm 4).hasProd)
+    (by simpa only [inv_zeta5] using (hm 4).hasProd)
   rw [hB.tsum_eq, hC.tsum_eq]
   have hprod4 : HasProd
       (fun n : ℕ => (1 + zeta5 * q ^ (2 * n + 1)) * (1 + zeta5 ^ 2 * q ^ (2 * n + 1)) *
@@ -1504,10 +1432,6 @@ private lemma prod_one_add_zeta5_even {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 
       rfl
     rw [← tendsto_nhds_unique ht1 ht2]
     exact hmul0.hasProd
-  have hinv3 : (zeta5 ^ 3)⁻¹ = zeta5 ^ 2 :=
-    inv_eq_of_mul_eq_one_right (by rw [← pow_add, zeta5_pow_five])
-  have hinv1 : zeta5⁻¹ = zeta5 ^ 4 :=
-    inv_eq_of_mul_eq_one_right (by rw [← pow_succ', zeta5_pow_five])
   have hB_raw := jacobi_hasSum (mul_ne_zero (pow_ne_zero 3 zeta5_ne_zero) hq0) hq
     ((hm 3).hasProd.congr_fun fun n => by
       have : zeta5 ^ 3 * q * q ^ (2 * n + 1) = zeta5 ^ 3 * q ^ (2 * n + 2) := by
@@ -1515,7 +1439,7 @@ private lemma prod_one_add_zeta5_even {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 
       rw [this])
     ((hshift 2).congr_fun fun n => by
       have : (zeta5 ^ 3 * q)⁻¹ * q ^ (2 * n + 1) = zeta5 ^ 2 * q ^ (2 * n) := by
-        rw [mul_inv, hinv3, pow_succ]
+        rw [mul_inv, inv_zeta5_cube, pow_succ]
         field_simp [hq0]
         ring
       rw [this])
@@ -1526,7 +1450,7 @@ private lemma prod_one_add_zeta5_even {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 
       rw [this])
     ((hshift 4).congr_fun fun n => by
       have : (zeta5 * q)⁻¹ * q ^ (2 * n + 1) = zeta5 ^ 4 * q ^ (2 * n) := by
-        rw [mul_inv, hinv1, pow_succ]
+        rw [mul_inv, inv_zeta5, pow_succ]
         field_simp [hq0]
         ring
       rw [this])
@@ -1546,7 +1470,7 @@ private lemma prod_one_add_zeta5_even {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 
     congr 2; ring
   rw [hB, hC]
   have hpref : zeta5 ^ 2 * (1 + zeta5 ^ 2) * (1 + zeta5 ^ 4) = -1 := by
-    have h5 := zeta5_pow_five
+    have h5 := zeta5_primitive.pow_eq_one
     have h6 : zeta5 ^ 6 = zeta5 := by rw [pow_succ, h5, one_mul]
     have h8 : zeta5 ^ 8 = zeta5 ^ 3 := by
       rw [show (8 : ℕ) = 5 + 3 by decide, pow_add, h5, one_mul]
@@ -1695,12 +1619,6 @@ private lemma level_five_mix :
   apply mul_right_cancel₀ (E_ne h 5)
   linear_combination 4 * E q 10 * hdual - 5 * E q 1 * hlev
 
-private lemma qEulerProduct_ne_zero (k : ℕ) (hk : k ≠ 0) : qEulerProduct k ≠ 0 := by
-  intro h
-  have hc := congrArg constantCoeff h
-  rw [constantCoeff_qEulerProduct (Nat.pos_of_ne_zero hk), map_zero] at hc
-  norm_num at hc
-
 private lemma expand_mul_extract {R : Type*} [CommRing R] (p : ℕ) (hp : p ≠ 0) (r : ℕ)
     (hr : r < p) (A F : R⟦X⟧) (n : ℕ) :
     (expand p hp A * F).coeff (p * n + r) =
@@ -1761,11 +1679,6 @@ private lemma expand_two_mul_even_odd (A B C F : ℤ⟦X⟧)
       coeff_succ_X_mul, coeff_expand_mul] at h1
     exact h1
 
-private lemma expand_two_qEulerProduct (k : ℕ) (hk : k ≠ 0) :
-    expand 2 two_ne_zero (qEulerProduct k) = qEulerProduct (2 * k) := by
-  rw [qEulerProduct_eq_expand k hk, qEulerProduct_eq_expand (2 * k) (mul_ne_zero two_ne_zero hk),
-    ← expand_mul]
-
 private lemma frob_two_dissection_aux :
     qEulerProduct 1 ^ 12 * qEulerProduct 4 ^ 4 * qEulerProduct 5 * qEulerProduct 10 ^ 2 *
         PowerSeries.mk (fun n => (frobeniusPartitionRepCount 4 (2 * n) : ℤ)) =
@@ -1798,16 +1711,12 @@ private lemma frob_two_dissection_aux :
   have hcomb : expand 2 two_ne_zero A * phi4Series =
       expand 2 two_ne_zero B + X * expand 2 two_ne_zero C := by
     -- Cancel f_1^4 * f_5 on both sides!
-    have hne : qEulerProduct 1 ^ 4 * qEulerProduct 5 ≠ 0 :=
-      mul_ne_zero (pow_ne_zero 4 (qEulerProduct_ne_zero 1 one_ne_zero))
-        (qEulerProduct_ne_zero 5 (by decide))
-    apply mul_left_cancel₀ hne
+    have hu : IsUnit (qEulerProduct 1 ^ 4 * qEulerProduct 5) := by
+      simp (disch := decide) [isUnit_iff_constantCoeff, constantCoeff_qEulerProduct]
+    apply hu.mul_left_cancel
     dsimp [A, B, C]
-    simp only [map_add, map_sub, map_mul, map_pow, map_ofNat, expand_X,
-      expand_two_qEulerProduct 1 one_ne_zero, expand_two_qEulerProduct 2 two_ne_zero,
-      expand_two_qEulerProduct 4 (by decide), expand_two_qEulerProduct 5 (by decide),
-      expand_two_qEulerProduct 10 (by decide), expand_two_qEulerProduct 20 (by decide)]
-    norm_num only [Nat.reduceMul]
+    simp (disch := decide) only [map_add, map_sub, map_mul, map_pow, map_ofNat, expand_X,
+      expand_qEulerProduct, Nat.reduceMul]
     linear_combination
       qEulerProduct 2 ^ 24 * qEulerProduct 8 ^ 6 * qEulerProduct 10 ^ 3 * qEulerProduct 20 * hg +
       qEulerProduct 1 * qEulerProduct 2 ^ 14 * qEulerProduct 4 ^ 8 * qEulerProduct 8 ^ 4 *
@@ -1817,25 +1726,16 @@ private lemma frob_two_dissection_aux :
   obtain ⟨hE, hO⟩ := expand_two_mul_even_odd A B C phi4Series hcomb
   simp only [phi4Series, coeff_mk] at hE hO
   constructor
-  · have hne : qEulerProduct 1 ^ 14 * qEulerProduct 2 ^ 2 * qEulerProduct 4 ^ 4 *
-        qEulerProduct 5 ^ 3 ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (mul_ne_zero
-        (pow_ne_zero 14 (qEulerProduct_ne_zero 1 one_ne_zero))
-        (pow_ne_zero 2 (qEulerProduct_ne_zero 2 two_ne_zero)))
-        (pow_ne_zero 4 (qEulerProduct_ne_zero 4 (by decide))))
-        (pow_ne_zero 3 (qEulerProduct_ne_zero 5 (by decide)))
-    apply mul_left_cancel₀ hne
+  · have hu : IsUnit (qEulerProduct 1 ^ 14 * qEulerProduct 2 ^ 2 * qEulerProduct 4 ^ 4 *
+        qEulerProduct 5 ^ 3) := by
+      simp (disch := decide) [isUnit_iff_constantCoeff, constantCoeff_qEulerProduct]
+    apply hu.mul_left_cancel
     dsimp [A, B] at hE
     linear_combination hE
-  · have hne : qEulerProduct 1 ^ 20 * qEulerProduct 2 ^ 2 * qEulerProduct 4 ^ 6 *
-        qEulerProduct 5 ^ 2 * qEulerProduct 10 ^ 2 ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-        (pow_ne_zero 20 (qEulerProduct_ne_zero 1 one_ne_zero))
-        (pow_ne_zero 2 (qEulerProduct_ne_zero 2 two_ne_zero)))
-        (pow_ne_zero 6 (qEulerProduct_ne_zero 4 (by decide))))
-        (pow_ne_zero 2 (qEulerProduct_ne_zero 5 (by decide))))
-        (pow_ne_zero 2 (qEulerProduct_ne_zero 10 (by decide)))
-    apply mul_left_cancel₀ hne
+  · have hu : IsUnit (qEulerProduct 1 ^ 20 * qEulerProduct 2 ^ 2 * qEulerProduct 4 ^ 6 *
+        qEulerProduct 5 ^ 2 * qEulerProduct 10 ^ 2) := by
+      simp (disch := decide) [isUnit_iff_constantCoeff, constantCoeff_qEulerProduct]
+    apply hu.mul_left_cancel
     dsimp [A, C] at hO
     have hmix := level_five_mix
     linear_combination hO -
@@ -1853,38 +1753,24 @@ private noncomputable def eulerModFive (k : ℕ) : (ZMod 5)⟦X⟧ :=
   reduceModFive (qEulerProduct k)
 
 private lemma eulerModFive_ne (k : ℕ) (hk : k ≠ 0) : eulerModFive k ≠ 0 := by
-  intro h
-  have hh := congrArg constantCoeff h
-  rw [← coeff_zero_eq_constantCoeff, eulerModFive, reduceModFive, coeff_map,
-    coeff_zero_eq_constantCoeff, constantCoeff_qEulerProduct (Nat.pos_of_ne_zero hk)] at hh
-  simp only [Int.coe_castRingHom, Int.cast_one] at hh
-  exact one_ne_zero hh
+  have hu : IsUnit (qEulerProduct k) := by
+    rw [isUnit_iff_constantCoeff, constantCoeff_qEulerProduct (Nat.pos_of_ne_zero hk)]
+    exact isUnit_one
+  exact (hu.map reduceModFive).ne_zero
 
-private lemma reduceModFive_expand (p : ℕ) (hp : p ≠ 0) (F : ℤ⟦X⟧) :
-    reduceModFive (expand p hp F) = expand p hp (reduceModFive F) := by
-  ext n
-  rw [reduceModFive, coeff_map, coeff_expand, coeff_expand]
-  split_ifs <;> simp
-
-private lemma expand_five_eq_pow (f : (ZMod 5)⟦X⟧) : expand 5 (by decide) f = f ^ 5 := by
-  simpa only [ZMod.card] using FiniteField.PowerSeries.expand_card f
+private lemma expand_eulerModFive (p k : ℕ) (hp : p ≠ 0) (hk : k ≠ 0) :
+    expand p hp (eulerModFive k) = eulerModFive (p * k) := by
+  rw [eulerModFive, reduceModFive, ← map_expand, expand_qEulerProduct p k hp hk]
+  rfl
 
 private lemma eulerModFive_five_mul (k : ℕ) (hk : k ≠ 0) :
     eulerModFive (5 * k) = eulerModFive k ^ 5 := by
-  rw [← expand_five_eq_pow, eulerModFive, eulerModFive, ← reduceModFive_expand,
-    qEulerProduct_eq_expand k hk,
-    qEulerProduct_eq_expand (5 * k) (mul_ne_zero (by decide) hk), ← expand_mul]
-
-private lemma eulerModFive_five_mul_expand (k : ℕ) (hk : k ≠ 0) :
-    eulerModFive (5 * k) = expand 5 (by decide) (eulerModFive k) := by
-  rw [eulerModFive_five_mul k hk, expand_five_eq_pow]
-
-private lemma qEulerProduct_one_eq : qEulerProduct 1 = PowerSeries.pentagonalSeries ℤ := by
-  rw [qEulerProduct_eq_expand 1 one_ne_zero, expand_one]; rfl
+  rw [← expand_eulerModFive 5 k (by decide) hk]
+  simpa only [ZMod.card] using FiniteField.PowerSeries.expand_card (eulerModFive k)
 
 private lemma coeff_eulerModFive_one_eq_zero_of_mod_five {n : ℕ}
     (hn : n % 5 = 3 ∨ n % 5 = 4) : (eulerModFive 1).coeff n = 0 := by
-  rw [eulerModFive, qEulerProduct_one_eq, reduceModFive, coeff_map]
+  rw [eulerModFive, qEulerProduct_one, reduceModFive, coeff_map]
   have hnot : n ∉ Set.range pentagonal := by
     rintro ⟨k, hk⟩
     have h2 := two_mul_natCast_pentagonal k
@@ -1899,7 +1785,7 @@ private lemma coeff_eulerModFive_one_eq_zero_of_mod_five {n : ℕ}
 private lemma coeff_eulerModFive_one_cube_eq_zero_of_mod_five {n : ℕ}
     (hn : n % 5 = 2 ∨ n % 5 = 3 ∨ n % 5 = 4) : (eulerModFive 1 ^ 3).coeff n = 0 := by
   have hcube : eulerModFive 1 ^ 3 = reduceModFive jacobiCubeSeries := by
-    rw [← pentagonalSeries_pow_three, ← qEulerProduct_one_eq, map_pow]; rfl
+    rw [← pentagonalSeries_pow_three, ← qEulerProduct_one, map_pow]; rfl
   rw [hcube, reduceModFive, coeff_map]
   by_cases htri : ∃ t : ℕ, (t + 1).choose 2 = n
   · obtain ⟨t, ht⟩ := htri
@@ -1940,10 +1826,7 @@ private lemma coeff_eulerModFive_one_cube_eq_zero_of_mod_five {n : ℕ}
 
 private lemma coeff_eulerModFive_four_eq_zero_of_mod_five {n : ℕ}
     (hn : n % 5 = 1 ∨ n % 5 = 2) : (eulerModFive 4).coeff n = 0 := by
-  have heq : eulerModFive 4 = expand 4 (by decide) (eulerModFive 1) := by
-    rw [eulerModFive, eulerModFive, ← reduceModFive_expand,
-      qEulerProduct_eq_expand 4 (by decide), qEulerProduct_one_eq]
-  rw [heq, coeff_expand]
+  rw [← expand_eulerModFive 4 1 (by decide) one_ne_zero, coeff_expand]
   split_ifs with hd
   · apply coeff_eulerModFive_one_eq_zero_of_mod_five
     have h4 : 4 * (n / 4) = n := Nat.mul_div_cancel' hd
@@ -1952,12 +1835,7 @@ private lemma coeff_eulerModFive_four_eq_zero_of_mod_five {n : ℕ}
 
 private lemma coeff_eulerModFive_four_cube_eq_zero_of_mod_five {n : ℕ}
     (hn : n % 5 = 1 ∨ n % 5 = 2 ∨ n % 5 = 3) : (eulerModFive 4 ^ 3).coeff n = 0 := by
-  have heq : eulerModFive 4 ^ 3 = expand 4 (by decide) (eulerModFive 1 ^ 3) := by
-    rw [map_pow]
-    congr 1
-    rw [eulerModFive, eulerModFive, ← reduceModFive_expand,
-      qEulerProduct_eq_expand 4 (by decide), qEulerProduct_one_eq]
-  rw [heq, coeff_expand]
+  rw [← expand_eulerModFive 4 1 (by decide) one_ne_zero, ← map_pow, coeff_expand]
   split_ifs with hd
   · apply coeff_eulerModFive_one_cube_eq_zero_of_mod_five
     have h4 : 4 * (n / 4) = n := Nat.mul_div_cancel' hd
@@ -2025,15 +1903,13 @@ private lemma frob_ten_mul_add_six_mod_five_aux (n : ℕ) :
           PowerSeries.mk (fun j => evenS.coeff (5 * j + 3))).coeff k := by
       have hA : eulerModFive 5 ^ 3 * eulerModFive 20 =
           expand 5 (by decide) (eulerModFive 1 ^ 3 * eulerModFive 4) := by
-        rw [map_mul, map_pow, ← eulerModFive_five_mul_expand 1 one_ne_zero,
-          ← eulerModFive_five_mul_expand 4 (by decide)]
+        simp (disch := decide) only [map_mul, map_pow, expand_eulerModFive, Nat.reduceMul]
       rw [hA, expand_mul_extract 5 (by decide) 3 (by decide)]
     have hR1 : (eulerModFive 5 ^ 2 * eulerModFive 10 *
         (eulerModFive 1 * eulerModFive 4 ^ 3)).coeff (5 * k + 3) = 0 := by
       have hB : eulerModFive 5 ^ 2 * eulerModFive 10 =
           expand 5 (by decide) (eulerModFive 1 ^ 2 * eulerModFive 2) := by
-        rw [map_mul, map_pow, ← eulerModFive_five_mul_expand 1 one_ne_zero,
-          ← eulerModFive_five_mul_expand 2 two_ne_zero]
+        simp (disch := decide) only [map_mul, map_pow, expand_eulerModFive, Nat.reduceMul]
       rw [hB, expand_mul_extract 5 (by decide) 3 (by decide)]
       have hz : PowerSeries.mk (fun j => (eulerModFive 1 * eulerModFive 4 ^ 3).coeff (5 * j + 3)) =
           0 := by
@@ -2051,8 +1927,7 @@ private lemma frob_ten_mul_add_six_mod_five_aux (n : ℕ) :
         (X * eulerModFive 1 ^ 3 * eulerModFive 4)).coeff (5 * k + 3) = 0 := by
       have hC : eulerModFive 10 * eulerModFive 20 ^ 2 =
           expand 5 (by decide) (eulerModFive 2 * eulerModFive 4 ^ 2) := by
-        rw [map_mul, map_pow, ← eulerModFive_five_mul_expand 2 two_ne_zero,
-          ← eulerModFive_five_mul_expand 4 (by decide)]
+        simp (disch := decide) only [map_mul, map_pow, expand_eulerModFive, Nat.reduceMul]
       rw [hC, expand_mul_extract 5 (by decide) 3 (by decide)]
       have hz : PowerSeries.mk (fun j =>
           (X * eulerModFive 1 ^ 3 * eulerModFive 4).coeff (5 * j + 3)) = 0 := by
@@ -2307,8 +2182,8 @@ private lemma coeff_psi_mul_f4_cube_box (n : ℕ) :
           else 0 := by
   let M : ℤ := 5 * (n : ℤ) + 2
   have h4c : eulerModFive 4 ^ 3 = expand 4 (by decide) (reduceModFive jacobiCubeSeries) := by
-    rw [eulerModFive, ← map_pow, ← reduceModFive_expand,
-      qEulerProduct_eq_expand 4 (by decide), ← map_pow, pentagonalSeries_pow_three]
+    rw [← expand_eulerModFive 4 1 (by decide) one_ne_zero, ← map_pow, eulerModFive,
+      ← map_pow, qEulerProduct_one, pentagonalSeries_pow_three]
   rw [h4c, coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j =>
       (reduceModFive triangularThetaSeries).coeff i *
@@ -2388,7 +2263,7 @@ private lemma coeff_f1_cube_mul_twiceSq_box (n : ℕ) :
           else 0 := by
   let M : ℤ := 5 * (n : ℤ) + 2
   have h1c : eulerModFive 1 ^ 3 = reduceModFive jacobiCubeSeries := by
-    rw [eulerModFive, ← map_pow, qEulerProduct_one_eq, pentagonalSeries_pow_three]
+    rw [eulerModFive, ← map_pow, qEulerProduct_one, pentagonalSeries_pow_three]
   rw [h1c, coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j =>
       (reduceModFive jacobiCubeSeries).coeff i * (reduceModFive signedTwiceSquare).coeff j)]
@@ -2820,9 +2695,6 @@ private lemma summable_qCoeff_term {q : ℂ} (hq : ‖q‖ < 1) (m : ℤ) :
   rw [← Int.toNat_of_nonneg hnn, zpow_natCast]
   exact pow_le_pow_of_le_one hqnn hq.le hle
 
-private lemma neg_one_zpow_add_two (k : ℤ) : (-1 : ℂ) ^ (k + 2) = (-1 : ℂ) ^ k := by
-  rw [zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0)]
-  norm_num
 
 private lemma neg_one_zpow_neg (k : ℤ) : (-1 : ℂ) ^ (-k) = (-1 : ℂ) ^ k := by
   rw [zpow_neg, inv_eq_iff_eq_inv]
@@ -3067,7 +2939,7 @@ private lemma E2_mul_theta_sq_eq_E1_sq {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ <
 private lemma jacobi_cube_tsum_eq_E1_cube {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) :
     (∑' a : ℕ, (-1 : ℂ) ^ a * (2 * (a : ℂ) + 1) * q ^ (a * (a + 1) / 2)) = E q 1 ^ 3 := by
   have hrep : Represents jacobiCubeSeries (fun q => E q 1 ^ 3) := by
-    rw [← pentagonalSeries_pow_three, ← qEulerProduct_one_eq]
+    rw [← pentagonalSeries_pow_three, ← qEulerProduct_one]
     exact (represents_euler 1 one_ne_zero).pow 3
   have him : 0 < (Complex.log q / (2 * Real.pi * Complex.I)).im := by
     have hlog : Real.log ‖q‖ < 0 := Real.log_neg (norm_pos_iff.mpr hq0) hq
@@ -3561,7 +3433,7 @@ private lemma frob_ten_mul_add_one_mod_five_aux (n : ℕ) :
   have hpsi_mod : reduceModFive triangularThetaSeries * eulerModFive 1 = eulerModFive 2 ^ 2 := by
     have h := congrArg reduceModFive triangularThetaSeries_mul_pentagonal
     simp only [map_mul, map_pow] at h
-    rw [← qEulerProduct_eq_expand 2 two_ne_zero, ← qEulerProduct_one_eq] at h
+    rw [← qEulerProduct_eq_expand 2 two_ne_zero, ← qEulerProduct_one] at h
     exact h
   have h2sq_mod : reduceModFive signedTwiceSquare * eulerModFive 4 = eulerModFive 2 ^ 2 := by
     have h := congrArg reduceModFive signedTwiceSquare_mul_euler_four
@@ -3604,19 +3476,13 @@ private lemma frob_ten_mul_add_one_mod_five_aux (n : ℕ) :
   have hextract : eulerModFive 1 ^ 3 * eulerModFive 4 * oddS5 =
       eulerModFive 2 ^ 3 * (eulerModFive 1 ^ 3 * reduceModFive signedTwiceSquare) := by
     ext m
-    have hA : eulerModFive 5 ^ 3 * eulerModFive 20 =
-        expand 5 (by decide) (eulerModFive 1 ^ 3 * eulerModFive 4) := by
-      rw [map_mul, map_pow, ← eulerModFive_five_mul_expand 1 one_ne_zero,
-        ← eulerModFive_five_mul_expand 4 (by decide)]
-    have hB : eulerModFive 10 ^ 3 = expand 5 (by decide) (eulerModFive 2 ^ 3) := by
-      rw [map_pow, ← eulerModFive_five_mul_expand 2 two_ne_zero]
     have hcoeff := congrArg (PowerSeries.coeff (5 * m)) hstep1
-    rw [hA, hB] at hcoeff
     have hL := expand_mul_extract 5 (by decide) 0 (by decide)
       (eulerModFive 1 ^ 3 * eulerModFive 4) oddS m
     have hR := expand_mul_extract 5 (by decide) 0 (by decide)
       (eulerModFive 2 ^ 3) (reduceModFive triangularThetaSeries * eulerModFive 4 ^ 3) m
-    simp only [add_zero] at hL hR
+    simp (disch := decide) only [add_zero, map_mul, map_pow, expand_eulerModFive,
+      Nat.reduceMul] at hL hR
     rw [hL, hR] at hcoeff
     have hR2 : PowerSeries.mk (fun k =>
         (reduceModFive triangularThetaSeries * eulerModFive 4 ^ 3).coeff (5 * k)) =
@@ -3639,16 +3505,10 @@ private lemma frob_ten_mul_add_one_mod_five_aux (n : ℕ) :
   -- Compare with quintuple_product_spec expanded by 2 and reduced mod 5
   have hquint_mod : eulerModFive 2 ^ 5 =
       eulerModFive 4 ^ 2 * expand 2 (by decide) (reduceModFive quintupleSeries) := by
-    have h1 := congrArg (expand 2 (by decide)) quintuple_product_spec
-    have h2 := congrArg reduceModFive h1
-    simp only [map_mul, map_pow] at h2
-    have he1 : reduceModFive (expand 2 (by decide) (qEulerProduct 1)) = eulerModFive 2 := by
-      rw [qEulerProduct_one_eq, ← qEulerProduct_eq_expand 2 two_ne_zero]; rfl
-    have he2 : reduceModFive (expand 2 (by decide) (qEulerProduct 2)) = eulerModFive 4 := by
-      rw [qEulerProduct_eq_expand 2 two_ne_zero, ← expand_mul,
-        ← qEulerProduct_eq_expand 4 (by decide)]; rfl
-    rw [he1, he2, reduceModFive_expand] at h2
-    exact h2
+    have h := congrArg (expand 2 (by decide)) quintuple_product_spec
+    simp (disch := decide) only [map_mul, map_pow, expand_qEulerProduct, Nat.reduceMul] at h
+    simpa only [eulerModFive, reduceModFive, map_mul, map_pow, map_expand] using
+      congrArg reduceModFive h
   have hoddS5 : oddS5 = expand 2 (by decide) (reduceModFive quintupleSeries) := by
     apply mul_left_cancel₀ (pow_ne_zero 2 (eulerModFive_ne 4 (by decide)))
     rw [hstep2, hquint_mod]

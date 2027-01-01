@@ -261,28 +261,10 @@ theorem mutilateSet_congr [Nonempty α] {n : ℕ} (b : BayesNet α n) (W : Finse
 /-- d-separation depends only on the parent sets of a network. -/
 theorem dSeparated_congr_pa {β : Type*} {m : ℕ} (b : BayesNet α m) (b' : BayesNet β m)
     (h : b.pa = b'.pa) {A B C : Set (Fin m)} : b.DSeparated A B C ↔ b'.DSeparated A B C := by
-  have hpa : ∀ j, b.pa j = b'.pa j := fun j => congrArg (fun pa => pa j) h
-  have hEdge : b.Edge = b'.Edge := by
-    funext i j
-    unfold Edge
-    rw [hpa j]
-  have hDesc : b.IsDescendant = b'.IsDescendant := by
-    unfold IsDescendant
-    rw [hEdge]
-  have hAdj : b.Adj = b'.Adj := by
-    unfold Adj
-    rw [hEdge]
-  have hIsPath : b.IsPath = b'.IsPath := by
-    unfold IsPath
-    rw [hAdj]
-  have hBlocked : b.BlockedAt = b'.BlockedAt := by
-    unfold BlockedAt
-    rw [hEdge, hDesc]
-  have hPathBlocked : b.PathBlocked = b'.PathBlocked := by
-    unfold PathBlocked
-    rw [hBlocked]
-  unfold DSeparated
-  rw [hIsPath, hPathBlocked]
+  obtain ⟨pa, cpt⟩ := b
+  obtain ⟨pa', cpt'⟩ := b'
+  obtain rfl : pa = pa' := h
+  rfl
 
 /-- If no node of `Z` is a descendant of a node of `X`, then `∅` d-separates `Z` from `X` in
 `G_{\bar X}` (the graph of `b.mutilateSet X w`): on a path from `z ∈ Z` to `k ∈ X` no arrow enters
@@ -292,129 +274,42 @@ theorem dSeparated_mutilateSet_of_not_isDescendant [Nonempty α] {n : ℕ} (b : 
     {X Z : Finset (Fin n)} (w : Fin n → α) (h : ∀ k ∈ X, ∀ z ∈ Z, ¬b.IsDescendant k z) :
     (b.mutilateSet X w).DSeparated (Z : Set (Fin n)) (X : Set (Fin n))
       ((∅ : Finset (Fin n)) : Set (Fin n)) := by
-  unfold DSeparated
-  intro x hx y hy p hp
-  unfold IsPath at hp
-  obtain ⟨hNodup, hChain, hHead, hLast⟩ := hp
-  have hBlockedEmpty : ∀ u m v : Fin n,
-      (b.mutilateSet X w).BlockedAt ((∅ : Finset (Fin n)) : Set (Fin n)) u m v ↔
-      (b.mutilateSet X w).Edge u m ∧ (b.mutilateSet X w).Edge v m := by
-    intro u m v
-    unfold BlockedAt
-    simp
-  unfold PathBlocked
-  by_contra hNotBlocked
-  push_neg at hNotBlocked
-  have hNoCollider : ∀ (i : Nat) (hi : i + 2 < p.length),
-      ¬ ((b.mutilateSet X w).Edge p[i] p[i + 1] ∧
-        (b.mutilateSet X w).Edge p[i + 2] p[i + 1]) := by
-    intro i hi
-    have hb := hNotBlocked i hi
-    rw [hBlockedEmpty] at hb
-    exact hb
-  have hEdgeOrig : ∀ {i j : Fin n}, (b.mutilateSet X w).Edge i j → b.Edge i j := by
-    intro i j hij
-    unfold Edge at hij ⊢
-    obtain ⟨hlt, hmem⟩ := hij
-    refine ⟨hlt, ?_⟩
-    unfold mutilateSet at hmem
-    by_cases hj : j ∈ X
-    · simp [hj] at hmem
-    · simp [hj] at hmem
-      exact hmem
-  have hNoIncoming : ∀ {i j : Fin n}, j ∈ X → ¬ (b.mutilateSet X w).Edge i j := by
-    intro i j hj hij
-    unfold Edge at hij
-    obtain ⟨hlt, hmem⟩ := hij
-    unfold mutilateSet at hmem
-    simp [hj] at hmem
-  have hDescOrig : ∀ {i j : Fin n},
-      (b.mutilateSet X w).IsDescendant i j → b.IsDescendant i j := by
-    intro i j hij
-    unfold IsDescendant at hij ⊢
-    induction hij with
-    | refl => exact Relation.ReflTransGen.refl
-    | tail _ hEdge ih => exact Relation.ReflTransGen.tail ih (hEdgeOrig hEdge)
-  have hyFin : y ∈ X := Finset.mem_coe.mp hy
-  have hxFin : x ∈ Z := Finset.mem_coe.mp hx
-  have hHeadOpt : p[0]? = some x := by
-    rw [← List.head?_eq_getElem?, hHead]
-  have hLastOpt : p[p.length - 1]? = some y := by
-    rw [← List.getLast?_eq_getElem?, hLast]
-  obtain ⟨h0Lt, h0Eq⟩ := List.getElem?_eq_some_iff.mp hHeadOpt
-  obtain ⟨hLastLt, hLastEq⟩ := List.getElem?_eq_some_iff.mp hLastOpt
-  have hAdj : ∀ (j : Nat) (hj : j + 1 < p.length),
-      (b.mutilateSet X w).Adj p[j] p[j + 1] :=
-    fun j hj => List.IsChain.getElem hChain j hj
-  have hEdgeBack : ∀ (k : Nat) (hk : k + 1 < p.length),
-      (b.mutilateSet X w).Edge p[p.length - 1 - k] p[p.length - 2 - k] := by
-    intro k
-    induction k with
-    | zero =>
-      intro hk
-      have hj : p.length - 2 + 1 < p.length := by omega
-      have hAdjLast := hAdj (p.length - 2) hj
-      have heq1 : p.length - 2 + 1 = p.length - 1 := by omega
-      simp only [heq1] at hAdjLast
-      unfold Adj at hAdjLast
-      cases hAdjLast with
-      | inl hFwd =>
-        exfalso
-        simp only [hLastEq] at hFwd
-        exact hNoIncoming hyFin hFwd
-      | inr hBack =>
-        simpa using hBack
-    | succ k ih =>
-      intro hk
-      have hk' : k + 1 < p.length := by omega
-      have ihEdge := ih hk'
-      have hj2 : p.length - 3 - k + 1 < p.length := by omega
-      have hAdj2 := hAdj (p.length - 3 - k) hj2
-      have heq2 : p.length - 3 - k + 1 = p.length - 2 - k := by omega
-      simp only [heq2] at hAdj2
-      unfold Adj at hAdj2
-      cases hAdj2 with
-      | inl hFwd2 =>
-        exfalso
-        have hi : p.length - 3 - k + 2 < p.length := by omega
-        have hNC := hNoCollider (p.length - 3 - k) hi
-        have heq3 : p.length - 3 - k + 1 = p.length - 2 - k := by omega
-        have heq4 : p.length - 3 - k + 2 = p.length - 1 - k := by omega
-        simp only [heq3, heq4] at hNC
-        exact hNC ⟨hFwd2, ihEdge⟩
-      | inr hBack2 =>
-        have heq5 : p.length - 1 - (k + 1) = p.length - 2 - k := by omega
-        have heq6 : p.length - 2 - (k + 1) = p.length - 3 - k := by omega
-        simp only [heq5, heq6]
-        exact hBack2
-  have hReach : ∀ (k : Nat) (hk : k < p.length),
-      (b.mutilateSet X w).IsDescendant y p[p.length - 1 - k] := by
-    intro k
-    induction k with
-    | zero =>
-      intro hk
-      have heq : p.length - 1 - 0 = p.length - 1 := by omega
-      simp only [heq]
-      simp only [hLastEq]
-      unfold IsDescendant
-      exact Relation.ReflTransGen.refl
-    | succ k ih =>
-      intro hk
-      have hk' : k < p.length := by omega
-      have ihDesc := ih hk'
-      have hkEdge : k + 1 < p.length := hk
-      have hE := hEdgeBack k hkEdge
-      have heq7 : p.length - 2 - k = p.length - 1 - (k + 1) := by omega
-      simp only [heq7] at hE
-      unfold IsDescendant at ihDesc ⊢
-      exact Relation.ReflTransGen.tail ihDesc hE
-  have hkFinal : p.length - 1 < p.length := by omega
-  have hDescMut := hReach (p.length - 1) hkFinal
-  have heqFinal : p.length - 1 - (p.length - 1) = 0 := by omega
-  simp only [heqFinal] at hDescMut
-  simp only [h0Eq] at hDescMut
-  have hDescOrigFinal : b.IsDescendant y x := hDescOrig hDescMut
-  exact (h y hyFin x hxFin) hDescOrigFinal
+  -- Work on one fixed graph for all intervention values.
+  obtain ⟨a⟩ := ‹Nonempty α›
+  let G := b.mutilateSet X fun _ => a
+  refine (G.dSeparated_congr_pa (b.mutilateSet X w) rfl).mp ?_
+  have edge : ∀ {i j}, G.Edge i j → b.Edge i j ∧ j ∉ X :=
+    fun {_ _} => (b.edge_mutilateSet_iff X (fun _ => a)).mp
+  -- Starting at the endpoint in X, each edge of an unblocked path must point away from it.
+  have walkBack : ∀ y ∈ X, ∀ (l : List (Fin n)) (x : Fin n), (x :: l).IsChain G.Adj →
+      (x :: l).getLast? = some y → ¬G.PathBlocked ∅ (x :: l) →
+        b.IsDescendant y x ∧ ∀ x' ∈ l.head?, G.Edge x' x := by
+    intro y hy l
+    induction l with
+    | nil =>
+      intro x _ hl _
+      obtain rfl : x = y := by simpa using hl
+      exact ⟨.refl, by simp⟩
+    | cons x' l ih =>
+      intro x hc hl hnb
+      obtain ⟨hadj, hc'⟩ := List.isChain_cons_cons.1 hc
+      obtain ⟨hd, hx'⟩ := ih x' hc' (by simpa using hl) fun ⟨i, hi, hb⟩ =>
+        hnb ⟨i + 1, Nat.succ_lt_succ hi, hb⟩
+      -- An arrow into x' would enter X at the endpoint or form a collider inside the path.
+      have he : G.Edge x' x := hadj.resolve_left fun hf => by
+        cases l with
+        | nil =>
+          obtain rfl : x' = y := by simpa using hl
+          exact (edge hf).2 hy
+        | cons x'' l => exact hnb ⟨0, by simp, Or.inl ⟨hf, hx' x'' rfl, by simp⟩⟩
+      exact ⟨hd.tail (edge he).1, by simpa using he⟩
+  rintro x hx y hy p ⟨-, hc, hh, hl⟩
+  cases p with
+  | nil => simp at hh
+  | cons x' l =>
+    obtain rfl : x' = x := by simpa using hh
+    by_contra hnb
+    exact h y hy x' hx (walkBack y hy l x' hc hl (by simpa using hnb)).1
 
 end BayesNet
 
@@ -511,26 +406,13 @@ private theorem tp_aux_selNet_factor_succ [DecidableEq α] (M : DomainPair α D)
       if j ∈ D.sel ∧ v 0 = c then
         (M.cpt' j (M.target.paVal j (Fin.tail v))).weights (v j.succ)
       else (M.cpt j (M.source.paVal j (Fin.tail v))).weights (v j.succ) := by
-  have h0 : ∀ (p : 0 < (j.succ).val) (q : (⟨0, p⟩ : Fin (j.succ).val) ∈ D.augPa j.succ),
-      ((M.selNet a c).paVal j.succ v) ⟨⟨0, p⟩, q⟩ = v 0 := by
-    intro p q
-    simp only [BayesNet.paVal]
-    congr 1
-  have hfunS : (fun i : D.pa j => ((M.selNet a c).paVal j.succ v) ⟨Fin.succ i.1, D.succ_mem_augPa j i⟩)
-      = M.source.paVal j (Fin.tail v) := by
-    funext i
-    simp only [BayesNet.paVal, Fin.tail]
-    congr 1
-  have hfunT : (fun i : D.pa j => ((M.selNet a c).paVal j.succ v) ⟨Fin.succ i.1, D.succ_mem_augPa j i⟩)
-      = M.target.paVal j (Fin.tail v) := hfunS
-  simp only [DomainPair.selNet] at h0 hfunS hfunT ⊢
-  rw [Fin.cases_succ]
+  simp only [DomainPair.selNet, Fin.cases_succ]
   by_cases hj : j ∈ D.sel
-  · rw [dite_eq_left hj, h0]
-    by_cases h0c : v 0 = c
-    · rw [ite_eq_left h0c, ite_eq_left ⟨hj, h0c⟩, hfunT]
-    · rw [ite_eq_right h0c, ite_eq_right (fun h => h0c h.2), hfunS]
-  · rw [dite_eq_right hj, ite_eq_right (fun h => hj h.1), hfunS]
+  · simp only [hj, dite_true, true_and]
+    rw [apply_ite (fun d : Convexity.StdSimplex ℝ α => d.weights (v j.succ))]
+    rfl
+  · rw [dite_eq_right hj, ite_eq_right (fun h => hj h.1)]
+    rfl
 
 /-- **The selection network under an intervention**: with the arrows into `X` removed, the joint
 of the selection network at `(g, u)` is the prior weight of `g` times the target joint under
@@ -544,37 +426,19 @@ theorem selNet_mutilateSet_joint_cons [DecidableEq α] [Nonempty α] (M : Domain
           else (M.source.mutilateSet X v).joint u) := by
   have hmem : ∀ j : Fin n, j.succ ∈ X.map (Fin.succEmb n) ↔ j ∈ X :=
     fun _ => Finset.mem_map' (Fin.succEmb n)
-  have h0mem : (0 : Fin (n + 1)) ∉ X.map (Fin.succEmb n) := by simp
-  have htc : M.target.cpt = M.cpt' := rfl
-  have hsc : M.source.cpt = M.cpt := rfl
-  have hpa : ∀ (j : Fin n) (y : Fin n → α), M.source.paVal j y = M.target.paVal j y :=
-    fun j y => rfl
-  rw [BayesNet.joint_mutilateSet, Fin.prod_univ_succ, ite_eq_right h0mem,
+  rw [BayesNet.joint_mutilateSet, Fin.prod_univ_succ, ite_eq_right (by simp),
     tp_aux_selNet_factor_zero, Fin.cons_zero]
   congr 1
-  by_cases hgc : g = c
-  · rw [ite_eq_left hgc, BayesNet.joint_mutilateSet, htc]
-    apply Finset.prod_congr rfl
-    intro j _
-    by_cases hjX : j ∈ X
-    · rw [ite_eq_left ((hmem j).mpr hjX), ite_eq_left hjX]
-      simp only [Fin.cons_succ]
-    · rw [ite_eq_right (fun h => hjX ((hmem j).mp h)), ite_eq_right hjX,
-        tp_aux_selNet_factor_succ]
-      simp only [Fin.cons_zero, Fin.tail_cons, Fin.cons_succ]
-      by_cases hjS : j ∈ D.sel
-      · rw [ite_eq_left ⟨hjS, hgc⟩]
-      · rw [ite_eq_right (fun h => hjS h.1), hpa, M.cpt'_eq j hjS]
-  · rw [ite_eq_right hgc, BayesNet.joint_mutilateSet, hsc]
-    apply Finset.prod_congr rfl
-    intro j _
-    by_cases hjX : j ∈ X
-    · rw [ite_eq_left ((hmem j).mpr hjX), ite_eq_left hjX]
-      simp only [Fin.cons_succ]
-    · rw [ite_eq_right (fun h => hjX ((hmem j).mp h)), ite_eq_right hjX,
-        tp_aux_selNet_factor_succ]
-      simp only [Fin.cons_zero, Fin.tail_cons, Fin.cons_succ]
-      rw [ite_eq_right (fun h => hgc h.2)]
+  split_ifs with hgc <;> rw [BayesNet.joint_mutilateSet] <;>
+    refine Finset.prod_congr rfl fun j _ => ?_ <;> rw [tp_aux_selNet_factor_succ] <;>
+    simp only [hmem, Fin.cons_zero, Fin.tail_cons, Fin.cons_succ, hgc, and_true, and_false,
+      ite_false]
+  · by_cases hjS : j ∈ D.sel
+    · rw [ite_eq_left hjS]
+      rfl
+    · rw [ite_eq_right hjS, ← M.cpt'_eq j hjS]
+      rfl
+  · rfl
 
 /-- **Marginals of the selection network under an intervention**: the marginal over `S` and the
 shifted nodes of `U` at `(g, u)` is the prior weight of `g` times the marginal over `U` of the
@@ -588,56 +452,14 @@ theorem selNet_mutilateSet_marginal_cons [Fintype α] [DecidableEq α] [Nonempty
       (selPrior a c).weights g *
         (if g = c then marginal (M.target.mutilateSet X v).joint ↑U u
           else marginal (M.source.mutilateSet X v).joint ↑U u) := by
-  have hmemU : ∀ j : Fin n, j.succ ∈ U.map (Fin.succEmb n) ↔ j ∈ U :=
-    fun _ => Finset.mem_map' (Fin.succEmb n)
-  have himg : Finset.filter
-        (fun y : Fin (n + 1) → α => ∀ i ∈ insert 0 (U.map (Fin.succEmb n)),
-          y i = (Fin.cons (α := fun _ => α) g u) i)
-        Finset.univ
-        = (Finset.filter (fun z : Fin n → α => ∀ j ∈ U, z j = u j) Finset.univ).image
-          (Fin.cons (α := fun _ => α) g) := by
-    ext y
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
-    constructor
-    · intro hy
-      refine ⟨Fin.tail y, ?_, ?_⟩
-      · intro j hjU
-        have hyj := hy j.succ (Finset.mem_insert_of_mem ((hmemU j).mpr hjU))
-        rw [Fin.cons_succ] at hyj
-        exact hyj
-      · have hy0 : y 0 = g := by
-          have h0mem : (0 : Fin (n + 1)) ∈ insert 0 (U.map (Fin.succEmb n)) :=
-            Finset.mem_insert_self 0 _
-          have hy0 := hy 0 h0mem
-          rw [Fin.cons_zero] at hy0
-          exact hy0
-        rw [← hy0]
-        exact Fin.cons_self_tail y
-    · rintro ⟨z, hz, rfl⟩
-      intro i hi
-      rw [Finset.mem_insert] at hi
-      rcases hi with rfl | hi
-      · simp only [Fin.cons_zero]
-      · rw [Finset.mem_map] at hi
-        obtain ⟨a, haU, h⟩ := hi
-        rw [Fin.coe_succEmb] at h
-        subst h
-        simp only [Fin.cons_succ]
-        exact hz a haU
-  have hinj : Set.InjOn ((Fin.cons (α := fun _ => α) g : (Fin n → α) → (Fin (n + 1) → α)))
-      ↑(Finset.filter (fun z : Fin n → α => ∀ j ∈ U, z j = u j) Finset.univ) := by
-    intro x _ y _ h
-    have h2 := congrArg Fin.tail h
-    simp only [Fin.tail_cons] at h2
-    exact h2
-  rw [marginal_coe]
-  by_cases hgc : g = c
-  · rw [ite_eq_left hgc, marginal_coe, himg, Finset.sum_image hinj]
-    simp only [selNet_mutilateSet_joint_cons, ite_eq_left hgc]
-    rw [← Finset.mul_sum]
-  · rw [ite_eq_right hgc, marginal_coe, himg, Finset.sum_image hinj]
-    simp only [selNet_mutilateSet_joint_cons, ite_eq_right hgc]
-    rw [← Finset.mul_sum]
+  have hmem : ∀ (g' : α) (z : Fin n → α), (∀ i ∈ insert 0 (U.map (Fin.succEmb n)),
+      (Fin.cons g' z : Fin (n + 1) → α) i = (Fin.cons g u : Fin (n + 1) → α) i) ↔
+        g' = g ∧ ∀ j ∈ U, z j = u j := by simp
+  rw [marginal_coe, Finset.sum_filter, ← (Fin.consEquiv fun _ => α).sum_comp,
+    Fintype.sum_prod_type]
+  simp only [Fin.consEquiv_apply, hmem, selNet_mutilateSet_joint_cons, ite_and]
+  rw [Finset.sum_eq_single g (fun g' _ h => by simp [h]) (by simp)]
+  by_cases hgc : g = c <;> simp [hgc, marginal_coe, Finset.sum_filter, Finset.mul_sum]
 
 end DomainPair
 
@@ -651,45 +473,14 @@ theorem marginal_eq_sum_updateFinset [Fintype α] {n : ℕ} (P : (Fin n → α) 
     marginal P ↑Y x = ∑ z : Z → α, marginal P ↑(Y ∪ Z) (updateFinset x Z z) := by
   classical
   simp only [marginal_coe]
-  have hfill_eq : ∀ (z : Z → α) (i : Fin n) (h : i ∈ Z), updateFinset x Z z i = z ⟨i, h⟩ := by
-    intro z i h
-    exact dite_eq_left h
-  have hfill_ne : ∀ (z : Z → α) (i : Fin n) (h : i ∉ Z), updateFinset x Z z i = x i := by
-    intro z i h
-    exact dite_eq_right h
-  have hfib : ∀ z : Z → α,
-      (univ.filter (fun x' : Fin n → α => ∀ i ∈ Y, x' i = x i)).filter
-        (fun x' => (fun j : Z => x' j) = z) =
-        univ.filter (fun x' : Fin n → α => ∀ i ∈ Y ∪ Z, x' i = updateFinset x Z z i) := by
-    intro z
-    ext x'
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨hag, hgz⟩ i hi
-      rw [Finset.mem_union] at hi
-      rcases hi with hiY | hiZ
-      · rw [hfill_ne z i (fun hz => Finset.disjoint_left.mp hYZ hiY hz)]
-        exact hag i hiY
-      · rw [hfill_eq z i hiZ]
-        exact congrFun hgz ⟨i, hiZ⟩
-    · intro hag
-      refine ⟨fun i hiY => ?_, ?_⟩
-      · have h := hag i (Finset.mem_union_left Z hiY)
-        rw [hfill_ne z i (fun hz => Finset.disjoint_left.mp hYZ hiY hz)] at h
-        exact h
-      · apply funext
-        rintro ⟨i, hiZ⟩
-        have h := hag i (Finset.mem_union_right Y hiZ)
-        rw [hfill_eq z i hiZ] at h
-        exact h
-  have hmaps : ∀ x' ∈ univ.filter (fun x' : Fin n → α => ∀ i ∈ Y, x' i = x i),
-      (fun j : Z => x' j) ∈ (univ : Finset (Z → α)) :=
-    fun x' _ => Finset.mem_univ _
-  rw [← Finset.sum_fiberwise_of_maps_to
-    (s := univ.filter (fun x' : Fin n → α => ∀ i ∈ Y, x' i = x i))
-    (t := (univ : Finset (Z → α))) (g := fun x' j => x' j) hmaps P]
-  refine Finset.sum_congr rfl (fun z _ => ?_)
-  rw [hfib z]
+  rw [← Finset.sum_fiberwise _ fun (x' : Fin n → α) (j : Z) => x' j]
+  refine Finset.sum_congr rfl fun z _ => Finset.sum_congr ?_ fun _ _ => rfl
+  ext x'
+  have hY : ∀ i ∈ Y, updateFinset x Z z i = x i := fun i hi =>
+    dite_eq_right (Finset.disjoint_left.1 hYZ hi)
+  have hZ : ((fun j : Z => x' j) = z) ↔ ∀ i ∈ Z, x' i = updateFinset x Z z i := by
+    simp +contextual [funext_iff, updateFinset]
+  simp +contextual [hZ, hY, or_imp, forall_and]
 
 namespace BayesNet
 
@@ -702,43 +493,15 @@ theorem marginal_mutilateSet_of_preTreatment [Fintype α] [Nonempty α] {n : ℕ
     (h : ∀ k ∈ X, ∀ z ∈ Z, ¬b.IsDescendant k z) :
     marginal (b.mutilateSet X x).joint ↑Z x = marginal b.joint ↑Z x := by
   classical
-  have hmarg_empty : ∀ (c : BayesNet α n),
-      marginal c.joint ↑(∅ : Finset (Fin n)) x = 1 := by
-    intro c
+  have h1 : ∀ c : BayesNet α n, marginal c.joint ↑(∅ : Finset (Fin n)) x = 1 := fun c => by
     rw [marginal_coe]
-    have hfil : (univ.filter
-        (fun x' : Fin n → α => ∀ i ∈ (∅ : Finset (Fin n)), x' i = x i)) = univ := by
-      ext x'
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
-      intro i hi
-      exact (Finset.notMem_empty i hi).elim
-    rw [hfil]
-    exact c.sum_joint
-  have hZWdef : ∀ z : Fin n, z ∈ X ↔
-      z ∈ X ∧ ∀ w ∈ (∅ : Finset (Fin n)), ¬(b.mutilateSet ∅ x).IsDescendant z w := by
-    intro z
-    constructor
-    · intro hzx
-      exact ⟨hzx, fun w hmem _ => (Finset.notMem_empty w hmem).elim⟩
-    · intro hzx
-      exact hzx.1
-  have hdsep := b.dSeparated_mutilateSet_of_not_isDescendant x h
-  have hd : ((b.mutilateSet (∅ ∪ X) x).DSeparated (Z : Set (Fin n)) (X : Set (Fin n))
-      ((∅ ∪ ∅ : Finset (Fin n)) : Set (Fin n))) := by
-    simpa only [Finset.empty_union] using hdsep
-  have hwz : marginal (b.mutilateSet (∅ ∪ X) x).joint
-      ((∅ : Finset (Fin n)) : Set (Fin n)) x ≠ 0 := by
-    simp only [Finset.empty_union, hmarg_empty]
-    norm_num
-  have hw : marginal (b.mutilateSet ∅ x).joint ((∅ : Finset (Fin n)) : Set (Fin n)) x ≠ 0 := by
-    rw [hmarg_empty]
-    norm_num
+    simpa using c.sum_joint
   have h3 := b.doCalculus_rule3 (X := ∅) (Y := Z) (Z := X) (W := ∅) x
-    (by simp) (by simp) (by simp) hXZ.symm (by simp) (by simp) X hZWdef hd hwz hw
-  simp only [Finset.empty_union, Finset.union_empty] at h3
-  rw [b.joint_mutilateSet_empty x] at h3
-  simp only [hmarg_empty, div_one] at h3
-  exact h3
+    (by simp) (by simp) (by simp) hXZ.symm (by simp) (by simp) X (by simp)
+    (by simpa only [Finset.empty_union] using b.dSeparated_mutilateSet_of_not_isDescendant x h)
+    (by rw [h1]; exact one_ne_zero) (by rw [h1]; exact one_ne_zero)
+  simpa only [Finset.empty_union, Finset.union_empty, b.joint_mutilateSet_empty x, h1, div_one]
+    using h3
 
 end BayesNet
 
@@ -746,141 +509,10 @@ namespace DomainPair
 
 variable {n : ℕ} {D : SelectionDiagram n}
 
-private theorem tp_aux_selNet_marginal_insert_c [Fintype α] [DecidableEq α] [Nonempty α]
-    (M : DomainPair α D) (a c : α) (hac : a ≠ c) (X Z : Finset (Fin n)) (v : Fin n → α) :
-    marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons c v)).joint
-        ↑(insert 0 (Z.map (Fin.succEmb n))) (Fin.cons c v) =
-      1 / 2 * marginal (M.target.mutilateSet X v).joint ↑Z v := by
-  rw [M.selNet_mutilateSet_marginal_cons a c X Z c c v v, ite_eq_left rfl,
-    selPrior_weights_right hac]
-
-private theorem tp_aux_selNet_marginal_insert_a [Fintype α] [DecidableEq α] [Nonempty α]
-    (M : DomainPair α D) (a c : α) (hac : a ≠ c) (X Z : Finset (Fin n)) (v : Fin n → α) :
-    marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons a v)).joint
-        ↑(insert 0 (Z.map (Fin.succEmb n))) (Fin.cons a v) =
-      1 / 2 * marginal (M.source.mutilateSet X v).joint ↑Z v := by
-  rw [M.selNet_mutilateSet_marginal_cons a c X Z a a v v, ite_eq_right hac,
-    selPrior_weights_left hac]
-
-private theorem tp_aux_selNet_marginal_map_ne_zero [Fintype α] [DecidableEq α] [Nonempty α]
-    (M : DomainPair α D) (a c : α) (hac : a ≠ c) (X Z : Finset (Fin n)) (v : Fin n → α)
-    {g : α} (hg : g = a ∨ g = c)
-    (hT : marginal (M.target.mutilateSet X v).joint ↑Z v ≠ 0)
-    (hS : marginal (M.source.mutilateSet X v).joint ↑Z v ≠ 0) :
-    marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons g v)).joint
-      ↑(Z.map (Fin.succEmb n)) (Fin.cons g v) ≠ 0 := by
-  have hle : marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons g v)).joint
-      ↑(insert 0 (Z.map (Fin.succEmb n))) (Fin.cons g v) ≤
-      marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons g v)).joint
-        ↑(Z.map (Fin.succEmb n)) (Fin.cons g v) :=
-    marginal_le_of_subset (fun x => Chain.joint_nonneg _ _ x)
-      (fun _ hx => Finset.mem_insert_of_mem hx) _
-  rcases hg with hga | hgc
-  · rw [hga] at hle ⊢
-    rw [tp_aux_selNet_marginal_insert_a M a c hac X Z v] at hle
-    have hSpos : 0 < marginal (M.source.mutilateSet X v).joint ↑Z v :=
-      lt_of_le_of_ne (marginal_nonneg (fun x => Chain.joint_nonneg _ _ x) _ _) (Ne.symm hS)
-    have hpos : 0 < 1 / 2 * marginal (M.source.mutilateSet X v).joint ↑Z v :=
-      mul_pos (by norm_num) hSpos
-    exact ne_of_gt (lt_of_lt_of_le hpos hle)
-  · rw [hgc] at hle ⊢
-    rw [tp_aux_selNet_marginal_insert_c M a c hac X Z v] at hle
-    have hTpos : 0 < marginal (M.target.mutilateSet X v).joint ↑Z v :=
-      lt_of_le_of_ne (marginal_nonneg (fun x => Chain.joint_nonneg _ _ x) _ _) (Ne.symm hT)
-    have hpos : 0 < 1 / 2 * marginal (M.target.mutilateSet X v).joint ↑Z v :=
-      mul_pos (by norm_num) hTpos
-    exact ne_of_gt (lt_of_lt_of_le hpos hle)
-
-private theorem tp_aux_selNet_marginal_union_zero_ne_zero [Fintype α] [DecidableEq α]
-    [Nonempty α] (M : DomainPair α D) (a c : α) (hac : a ≠ c) (X Z : Finset (Fin n))
-    (v : Fin n → α) {g : α} (hg : g = a ∨ g = c)
-    (hT : marginal (M.target.mutilateSet X v).joint ↑Z v ≠ 0)
-    (hS : marginal (M.source.mutilateSet X v).joint ↑Z v ≠ 0) :
-    marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons g v)).joint
-      ↑({0} ∪ Z.map (Fin.succEmb n)) (Fin.cons g v) ≠ 0 := by
-  have hden : ({0} ∪ Z.map (Fin.succEmb n)) = insert 0 (Z.map (Fin.succEmb n)) := by
-    rw [Finset.insert_eq]
-  rw [hden]
-  rcases hg with hga | hgc
-  · rw [hga, tp_aux_selNet_marginal_insert_a M a c hac X Z v]
-    exact mul_ne_zero (by norm_num) hS
-  · rw [hgc, tp_aux_selNet_marginal_insert_c M a c hac X Z v]
-    exact mul_ne_zero (by norm_num) hT
-
 /-- A domain pair over a type with at most one value has equal target and source. -/
 private theorem tp_aux_target_eq_source_of_subsingleton [Subsingleton α] (M : DomainPair α D) :
-    M.target = M.source := by
-  classical
-  have hsubS : Subsingleton (Convexity.StdSimplex ℝ α) := by
-    refine ⟨fun w1 w2 => ?_⟩
-    by_cases hempty : IsEmpty α
-    · exfalso
-      have hw0 : w1.weights = 0 := Finsupp.ext fun a => hempty.elim a
-      have hsum0 : w1.weights.sum (fun x r => r) = 0 := by
-        simp [hw0, Finsupp.sum, Finsupp.support_zero]
-      rw [w1.total] at hsum0
-      norm_num at hsum0
-    · rw [not_isEmpty_iff] at hempty
-      obtain ⟨a₀⟩ := hempty
-      have key : ∀ (w : Convexity.StdSimplex ℝ α) (a : α), w.weights a = 1 := by
-        intro w a
-        have hsub1 : w.weights.support ⊆ {a₀} := by
-          intro s hs
-          simp only [Finset.mem_singleton]
-          exact Subsingleton.elim _ _
-        rcases Finset.subset_singleton_iff.mp hsub1 with h0 | h1
-        · exfalso
-          have hsum0 : w.weights.sum (fun x r => r) = 0 := by
-            simp [Finsupp.sum, h0]
-          rw [w.total] at hsum0
-          norm_num at hsum0
-        · have hsum1 : w.weights.sum (fun x r => r) = w.weights a₀ := by
-            simp [Finsupp.sum, h1]
-          rw [w.total] at hsum1
-          have haa : w.weights a = w.weights a₀ := congrArg _ (Subsingleton.elim _ _)
-          rw [haa]
-          exact hsum1.symm
-      have hw : w1.weights = w2.weights := Finsupp.ext fun a => by rw [key w1 a, key w2 a]
-      exact Convexity.StdSimplex.ext hw
-  cases M with
-  | mk cpt cpt' eq =>
-    show BayesNet.mk D.pa cpt' = BayesNet.mk D.pa cpt
-    congr 1
-    funext k u
-    exact @Subsingleton.elim _ hsubS _ _
-
-/-- The left side of rule 1 in the selection network at `S = g`, for `g ∈ {a, c}`: the target
-conditional when `g = c`, the source conditional otherwise. -/
-private theorem tp_aux_selNet_rule1_lhs [Fintype α] [DecidableEq α] [Nonempty α]
-    (M : DomainPair α D) (a c : α) (X Y Z : Finset (Fin n)) {g : α} (hg : g = a ∨ g = c)
-    (v : Fin n → α) :
-    marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons g v)).joint
-          ↑(Y.map (Fin.succEmb n) ∪ {0} ∪ Z.map (Fin.succEmb n)) (Fin.cons g v) /
-        marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons g v)).joint
-          ↑({0} ∪ Z.map (Fin.succEmb n)) (Fin.cons g v) =
-      if g = c then
-        marginal (M.target.mutilateSet X v).joint ↑(Y ∪ Z) v /
-          marginal (M.target.mutilateSet X v).joint ↑Z v
-      else
-        marginal (M.source.mutilateSet X v).joint ↑(Y ∪ Z) v /
-          marginal (M.source.mutilateSet X v).joint ↑Z v := by
-  have hnum : (Y.map (Fin.succEmb n) ∪ {0} ∪ Z.map (Fin.succEmb n)) =
-      insert 0 ((Y ∪ Z).map (Fin.succEmb n)) := by
-    rw [Finset.map_union, Finset.insert_eq]
-    ac_rfl
-  have hden : ({0} ∪ Z.map (Fin.succEmb n)) = insert 0 (Z.map (Fin.succEmb n)) := by
-    rw [Finset.insert_eq]
-  rw [hnum, hden,
-    M.selNet_mutilateSet_marginal_cons a c X (Y ∪ Z) g g v v,
-    M.selNet_mutilateSet_marginal_cons a c X Z g g v v]
-  have hw : (selPrior a c).weights g ≠ 0 := by
-    rcases hg with hga | hgc
-    · rw [hga]
-      exact ne_of_gt (selPrior_weights_left_pos a c)
-    · rw [hgc]
-      exact ne_of_gt (selPrior_weights_right_pos a c)
-  rw [mul_div_mul_left _ _ hw]
-  by_cases hgc : g = c <;> simp [hgc]
+    M.target = M.source :=
+  congrArg (BayesNet.mk D.pa) (Subsingleton.elim M.cpt' M.cpt)
 
 /-- A marginal of the intervened selection network over shifted nodes does not depend on the
 value of `S` in the intervention and query assignment. (Adapted from the private lemma
@@ -930,15 +562,27 @@ private theorem tp_aux_selNet_rule1_at [Fintype α] [DecidableEq α] [Nonempty �
       else
         marginal (M.source.mutilateSet X v).joint ↑(Y ∪ Z) v /
           marginal (M.source.mutilateSet X v).joint ↑Z v := by
-  have hd := M.selNet_dSeparated_of_sAdmissible a c (Fin.cons g v) hadm
-  have hzw := tp_aux_selNet_marginal_union_zero_ne_zero M a c hac X Z v hg hT hS
-  have hw := tp_aux_selNet_marginal_map_ne_zero M a c hac X Z v hg hT hS
-  have r1 := (M.selNet a c).doCalculus_rule1
-    (X := X.map (Fin.succEmb n)) (Y := Y.map (Fin.succEmb n)) (Z := {0})
-    (W := Z.map (Fin.succEmb n)) (Fin.cons g v)
+  have hw : (selPrior a c).weights g ≠ 0 := by
+    rcases hg with rfl | rfl <;> simp [selPrior_weights_left hac, selPrior_weights_right hac]
+  have hzw : marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons g v)).joint
+      ↑({0} ∪ Z.map (Fin.succEmb n)) (Fin.cons g v) ≠ 0 := by
+    rw [← Finset.insert_eq, selNet_mutilateSet_marginal_cons]
+    exact mul_ne_zero hw (by split_ifs <;> assumption)
+  refine ((M.selNet a c).doCalculus_rule1 (Fin.cons g v)
     ((Finset.disjoint_map _).mpr hXY) (by simp) ((Finset.disjoint_map _).mpr hXZ) (by simp)
-    ((Finset.disjoint_map _).mpr hYZ) (by simp) hd hzw hw
-  rw [← r1, tp_aux_selNet_rule1_lhs M a c X Y Z hg v]
+    ((Finset.disjoint_map _).mpr hYZ) (by simp)
+    (M.selNet_dSeparated_of_sAdmissible a c (Fin.cons g v) hadm) hzw ?_).symm.trans ?_
+  · intro h0
+    apply hzw
+    exact le_antisymm (h0 ▸ marginal_le_of_subset (fun x => Chain.joint_nonneg _ _ x)
+      Finset.subset_union_right _) (marginal_nonneg (fun x => Chain.joint_nonneg _ _ x) _ _)
+  · have hnum : Y.map (Fin.succEmb n) ∪ {0} ∪ Z.map (Fin.succEmb n) =
+        insert 0 ((Y ∪ Z).map (Fin.succEmb n)) := by
+      rw [Finset.map_union, Finset.insert_eq]
+      ac_rfl
+    rw [hnum, ← Finset.insert_eq, selNet_mutilateSet_marginal_cons,
+      selNet_mutilateSet_marginal_cons, mul_div_mul_left _ _ hw]
+    split_ifs <;> rfl
 
 /-- **z-specific transportability** (Pearl–Bareinboim 2014, Theorem 2): if `Z` is S-admissible
 for the effect of `X` on `Y`, then `P*(y | do(x), z) = P(y | do(x), z)` wherever both
@@ -954,35 +598,15 @@ theorem condEffect_eq_of_sAdmissible [Fintype α] [Nonempty α] (M : DomainPair 
       marginal (M.source.mutilateSet X v).joint ↑(Y ∪ Z) v /
         marginal (M.source.mutilateSet X v).joint ↑Z v := by
   classical
-  by_cases hsub : Subsingleton α
-  · have hts : M.target = M.source := tp_aux_target_eq_source_of_subsingleton M
-    rw [hts]
-  · obtain ⟨a, c, hac⟩ : ∃ a c : α, a ≠ c := by
-      by_contra hcon
-      apply hsub
-      refine ⟨fun a' c' => ?_⟩
-      by_contra hne
-      exact hcon ⟨a', c', hne⟩
-    have r1c := tp_aux_selNet_rule1_at M a c hac v (Or.inr rfl : c = a ∨ c = c)
-      hXY hXZ hYZ hadm hT hS
-    rw [ite_eq_left rfl] at r1c
-    have r1a := tp_aux_selNet_rule1_at M a c hac v (Or.inl rfl : a = a ∨ a = c)
-      hXY hXZ hYZ hadm hT hS
-    rw [ite_eq_right hac] at r1a
-    have hN : marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons c v)).joint
-          ↑(Y.map (Fin.succEmb n) ∪ Z.map (Fin.succEmb n)) (Fin.cons c v) =
-        marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons a v)).joint
-          ↑(Y.map (Fin.succEmb n) ∪ Z.map (Fin.succEmb n)) (Fin.cons a v) := by
-      rw [show Y.map (Fin.succEmb n) ∪ Z.map (Fin.succEmb n) = (Y ∪ Z).map (Fin.succEmb n)
-        from by rw [Finset.map_union]]
-      exact tp_aux_selNet_rule1_rhs_eq M a c X (Y ∪ Z) c a v
-    have hD : marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons c v)).joint
-          ↑(Z.map (Fin.succEmb n)) (Fin.cons c v) =
-        marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons a v)).joint
-          ↑(Z.map (Fin.succEmb n)) (Fin.cons a v) :=
-      tp_aux_selNet_rule1_rhs_eq M a c X Z c a v
-    rw [hN, hD] at r1c
-    rw [← r1c, r1a]
+  rcases subsingleton_or_nontrivial α with hα | hα
+  · rw [tp_aux_target_eq_source_of_subsingleton M]
+  obtain ⟨a, c, hac⟩ := exists_pair_ne α
+  have hc := tp_aux_selNet_rule1_at M a c hac v (Or.inr rfl) hXY hXZ hYZ hadm hT hS
+  have ha := tp_aux_selNet_rule1_at M a c hac v (Or.inl rfl) hXY hXZ hYZ hadm hT hS
+  rw [ite_eq_left rfl] at hc
+  rw [ite_eq_right hac] at ha
+  rw [← hc, ← ha, ← Finset.map_union, tp_aux_selNet_rule1_rhs_eq M a c X (Y ∪ Z) c a v,
+    tp_aux_selNet_rule1_rhs_eq M a c X Z c a v]
 
 /-- **The transport formula** (Pearl–Bareinboim 2014, Corollary 1 with eq. (3.1); AAAI 2011,
 Corollary 1 with eqs. (1) and (6)): let `D` be a selection diagram, `M` a pair of domains inducing
@@ -1004,63 +628,20 @@ theorem transport_formula [Fintype α] [Nonempty α] (M : DomainPair α D)
           marginal M.target.joint ↑Z (updateFinset x Z z) := by
   classical
   rw [marginal_eq_sum_updateFinset _ hYZ x]
-  refine Finset.sum_congr rfl (fun z _ => ?_)
-  have hfillX : ∀ i ∈ X, updateFinset x Z z i = x i := by
-    intro i hi
-    have hni : i ∉ Z := fun hz => Finset.disjoint_left.mp hXZ hi hz
-    unfold updateFinset
-    exact dite_eq_right hni
-  have hTm : M.target.mutilateSet X x = M.target.mutilateSet X (updateFinset x Z z) :=
-    BayesNet.mutilateSet_congr _ _ (fun j hj => (hfillX j hj).symm)
-  have hSm : M.source.mutilateSet X x = M.source.mutilateSet X (updateFinset x Z z) :=
-    BayesNet.mutilateSet_congr _ _ (fun j hj => (hfillX j hj).symm)
-  have preT : ∀ k ∈ X, ∀ z' ∈ Z, ¬M.target.IsDescendant k z' := by
-    intro k hk z' hz'
-    rw [M.isDescendant_target]
-    exact hpre k hk z' hz'
-  have preS : ∀ k ∈ X, ∀ z' ∈ Z, ¬M.source.IsDescendant k z' := by
-    intro k hk z' hz'
-    rw [M.isDescendant_source]
-    exact hpre k hk z' hz'
-  rw [hTm, hSm]
-  by_cases hTf :
-      marginal (M.target.mutilateSet X (updateFinset x Z z)).joint ↑Z (updateFinset x Z z) = 0
-  · have hT0 : marginal M.target.joint ↑Z (updateFinset x Z z) = 0 := by
-      have e := M.target.marginal_mutilateSet_of_preTreatment (updateFinset x Z z) hXZ preT
-      rw [← e]
-      exact hTf
-    have hnum0 : marginal (M.target.mutilateSet X (updateFinset x Z z)).joint ↑(Y ∪ Z)
-        (updateFinset x Z z) = 0 := by
-      have hle : marginal (M.target.mutilateSet X (updateFinset x Z z)).joint ↑(Y ∪ Z)
-          (updateFinset x Z z) ≤
-          marginal (M.target.mutilateSet X (updateFinset x Z z)).joint ↑Z (updateFinset x Z z) :=
-        marginal_le_of_subset (fun t => Chain.joint_nonneg _ _ t)
-          Finset.subset_union_right _
-      rw [hTf] at hle
-      have hnn : 0 ≤ marginal (M.target.mutilateSet X (updateFinset x Z z)).joint ↑(Y ∪ Z)
-          (updateFinset x Z z) :=
-        marginal_nonneg (fun t => Chain.joint_nonneg _ _ t) _ _
-      exact le_antisymm hle hnn
-    rw [hnum0, hT0, mul_zero]
-  · have hSf : marginal (M.source.mutilateSet X (updateFinset x Z z)).joint ↑Z
-        (updateFinset x Z z) ≠ 0 := by
-      have eT := M.target.marginal_mutilateSet_of_preTreatment (updateFinset x Z z) hXZ preT
-      have eS := M.source.marginal_mutilateSet_of_preTreatment (updateFinset x Z z) hXZ preS
-      have hTpl : marginal M.target.joint ↑Z (updateFinset x Z z) ≠ 0 := by
-        rw [← eT]
-        exact hTf
-      have hSpl : marginal M.source.joint ↑Z (updateFinset x Z z) ≠ 0 := hov z hTpl
-      rw [eS]
-      exact hSpl
-    have hce := M.condEffect_eq_of_sAdmissible (updateFinset x Z z) hXY hXZ hYZ hadm hTf hSf
-    have hdecomp : marginal (M.target.mutilateSet X (updateFinset x Z z)).joint ↑(Y ∪ Z)
-          (updateFinset x Z z) =
-        marginal (M.target.mutilateSet X (updateFinset x Z z)).joint ↑(Y ∪ Z) (updateFinset x Z z) /
-          marginal (M.target.mutilateSet X (updateFinset x Z z)).joint ↑Z (updateFinset x Z z) *
-          marginal (M.target.mutilateSet X (updateFinset x Z z)).joint ↑Z (updateFinset x Z z) :=
-      (div_mul_cancel₀ _ hTf).symm
-    rw [hdecomp, hce,
-      M.target.marginal_mutilateSet_of_preTreatment (updateFinset x Z z) hXZ preT]
+  refine Finset.sum_congr rfl fun z _ => ?_
+  have hX : ∀ j ∈ X, x j = updateFinset x Z z j := fun j hj =>
+    (show updateFinset x Z z j = x j from dite_eq_right (Finset.disjoint_left.1 hXZ hj)).symm
+  rw [M.target.mutilateSet_congr X hX, M.source.mutilateSet_congr X hX]
+  specialize hov z
+  generalize updateFinset x Z z = x' at hov ⊢
+  have eT := M.target.marginal_mutilateSet_of_preTreatment x' hXZ hpre
+  rw [← eT, ← M.source.marginal_mutilateSet_of_preTreatment x' hXZ hpre] at hov
+  rw [← eT]
+  by_cases hT : marginal (M.target.mutilateSet X x').joint ↑Z x' = 0
+  · rw [hT, mul_zero]
+    exact le_antisymm (hT ▸ marginal_le_of_subset (fun t => Chain.joint_nonneg _ _ t)
+      Finset.subset_union_right _) (marginal_nonneg (fun t => Chain.joint_nonneg _ _ t) _ _)
+  · rw [← M.condEffect_eq_of_sAdmissible x' hXY hXZ hYZ hadm hT (hov hT), div_mul_cancel₀ _ hT]
 
 end DomainPair
 

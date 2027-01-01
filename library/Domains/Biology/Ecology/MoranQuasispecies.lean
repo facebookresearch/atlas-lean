@@ -63,7 +63,7 @@ def IsEigenSolution (N : ℕ) (f : Fin N → ℝ) (Q : Fin N → Fin N → ℝ)
 /-- The Moran replacement move `z - eᵢ + eⱼ`: one `i` individual dies and is replaced by
 a `j` individual. Natural subtraction is totalized at `z i = 0`. -/
 def moranMove (N : ℕ) (z : Fin N → ℕ) (i j : Fin N) : Fin N → ℕ :=
-  Function.update (Function.update z i (z i - 1)) j (z j + 1)
+  z - Pi.single i 1 + Pi.single j 1
 
 /-- The one-step Moran transition probability `p(z, z - eᵢ + eⱼ) =
 (zᵢ / m) · (1 / (λ m)) ∑ₖ fₖ Qₖⱼ zₖ` for `i ≠ j`: a uniformly chosen `i` individual dies
@@ -183,15 +183,16 @@ private lemma abs_eigenField_le {f : Fin N → ℝ} {Q : Fin N → Fin N → ℝ
 
 /-! ### Combinatorics of Moran moves -/
 
-private lemma moranMove_apply (z : Fin N → ℕ) (i j l : Fin N) :
+private lemma moranMove_apply {z : Fin N → ℕ} {i j : Fin N} (hij : i ≠ j) (l : Fin N) :
     moranMove N z i j l = if l = j then z j + 1 else if l = i then z i - 1 else z l := by
-  simp only [moranMove, Function.update_apply]
+  simp only [moranMove, Pi.add_apply, Pi.sub_apply, Pi.single_apply]
+  split_ifs <;> simp_all
 
-private lemma moranMove_ne {z : Fin N → ℕ} {i j : Fin N} :
+private lemma moranMove_ne {z : Fin N → ℕ} {i j : Fin N} (hij : i ≠ j) :
     moranMove N z i j ≠ z := by
   intro h
   have := congrFun h j
-  rw [moranMove_apply] at this
+  rw [moranMove_apply hij] at this
   simp at this
 
 private lemma one_le_of_moranMove_sum {z : Fin N → ℕ} {i j : Fin N} (hij : i ≠ j)
@@ -200,7 +201,7 @@ private lemma one_le_of_moranMove_sum {z : Fin N → ℕ} {i j : Fin N} (hij : i
   have hz0 : z i = 0 := by omega
   have hle : ∀ l ∈ Finset.univ, z l ≤ moranMove N z i j l := by
     intro l _
-    rw [moranMove_apply]
+    rw [moranMove_apply hij]
     by_cases h1 : l = j
     · simp [h1]
     · by_cases h2 : l = i
@@ -208,15 +209,15 @@ private lemma one_le_of_moranMove_sum {z : Fin N → ℕ} {i j : Fin N} (hij : i
         simp [h1, hz0]
       · simp [h1, h2]
   have hlt : ∃ l ∈ Finset.univ, z l < moranMove N z i j l :=
-    ⟨j, Finset.mem_univ j, by rw [moranMove_apply]; simp⟩
+    ⟨j, Finset.mem_univ j, by rw [moranMove_apply hij]; simp⟩
   have := Finset.sum_lt_sum hle hlt
   omega
 
-private lemma moranMove_inj {z : Fin N → ℕ} {i j i' j' : Fin N} (hij : i ≠ j)
+private lemma moranMove_inj {z : Fin N → ℕ} {i j i' j' : Fin N} (hij : i ≠ j) (hij' : i' ≠ j')
     (hzi : 1 ≤ z i) (h : moranMove N z i j = moranMove N z i' j') : i = i' ∧ j = j' := by
   have hj := congrFun h j
   have hi := congrFun h i
-  rw [moranMove_apply, moranMove_apply] at hj hi
+  rw [moranMove_apply hij, moranMove_apply hij'] at hj hi
   by_cases hjj : j = j'
   · subst hjj
     by_cases hii : i = i'
@@ -235,7 +236,7 @@ private lemma cast_moranMove {z : Fin N → ℕ} {i j : Fin N} (hij : i ≠ j) (
     (l : Fin N) :
     (moranMove N z i j l : ℝ) =
       z l + ((if l = j then 1 else 0) - (if l = i then 1 else 0)) := by
-  rw [moranMove_apply]
+  rw [moranMove_apply hij]
   by_cases h1 : l = j
   · subst h1
     have : l ≠ i := fun h => hij h.symm
@@ -324,7 +325,7 @@ private lemma setIntegral_pastEvent_next {f : Fin N → ℝ} {Q : Fin N → Fin 
       split_ifs with hij
       · rfl
       · exact Set.indicator_of_notMem
-          (fun (h : Z (n + 1) ω = moranMove N z i j) => moranMove_ne (h.symm.trans hstay)) _
+          (fun (h : Z (n + 1) ω = moranMove N z i j) => moranMove_ne hij (h.symm.trans hstay)) _
     · have hzi0 : 1 ≤ z i0 := one_le_of_moranMove_sum hij0 (by rw [← hmove]; exact hsum)
       have hterm : ∀ i j, (if i = j then (0 : ℝ) else
           {ω | Z (n + 1) ω = moranMove N z i j}.indicator
@@ -338,7 +339,7 @@ private lemma setIntegral_pastEvent_next {f : Fin N → ℝ} {Q : Fin N → Fin 
         · by_cases hmem : ω ∈ {ω | Z (n + 1) ω = moranMove N z i j}
           · have h' : Z (n + 1) ω = moranMove N z i j := hmem
             have hzi : 1 ≤ z i := one_le_of_moranMove_sum hij (by rw [← h']; exact hsum)
-            obtain ⟨rfl, rfl⟩ := moranMove_inj hij hzi (h'.symm.trans hmove)
+            obtain ⟨rfl, rfl⟩ := moranMove_inj hij hij0 hzi (h'.symm.trans hmove)
             simp [h', hij]
           · have hne : ¬ (i = i0 ∧ j = j0) := by
               rintro ⟨rfl, rfl⟩
@@ -546,9 +547,9 @@ private lemma abs_incrV_le_of_step {f : Fin N → ℝ} {Q : Fin N → Fin N → 
     (l : Fin N) : |incrV N f Q m lam a b l| ≤ 2 / m := by
   have hD : |(b l : ℝ) - a l| ≤ 1 := by
     have hn : b l ≤ a l + 1 ∧ a l ≤ b l + 1 := by
-      rcases hstep with rfl | ⟨i, j, _, rfl⟩
+      rcases hstep with rfl | ⟨i, j, hij, rfl⟩
       · omega
-      · rw [moranMove_apply]
+      · rw [moranMove_apply hij]
         split_ifs with h1 h2 <;> subst_vars <;> omega
     rw [abs_le]
     constructor

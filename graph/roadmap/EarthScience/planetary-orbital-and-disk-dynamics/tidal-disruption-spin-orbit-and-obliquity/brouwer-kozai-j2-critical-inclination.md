@@ -1,6 +1,6 @@
 # Brouwer–Kozai J2 nodal regression and critical-inclination theorem
 
-The oblateness of a planet makes a satellite orbit's node regress and its pericenter precess at rates fixed by the inclination, and the pericenter is stationary exactly at the critical inclination $\arccos(1/\sqrt{5})$.
+For $J_2\ne0$, the first-order secular drift of a satellite's argument of pericenter vanishes at exactly two inclinations, one prograde and one retrograde.
 
 Let a satellite move in the axisymmetric potential
 
@@ -8,32 +8,23 @@ $$
 U(r,\phi)=-\frac{GM}{r}\left[1-J_2\left(\frac{R}{r}\right)^2P_2(\sin\phi)\right],\qquad P_2(x)=\frac{3x^2-1}{2},
 $$
 
-where $\phi$ is latitude, $R$ the equatorial radius and $J_2$ the oblateness coefficient. Let $a,e,i,\Omega,\omega,\mathcal{M}$ be the osculating elements relative to the equator, $n=\sqrt{GM/a^3}$ and $p=a(1-e^2)$. To first order in $J_2$, the orbit-averaged secular rates are
+where $r$ is the distance from the planet's center, $\phi$ the latitude, $GM>0$ the gravitational parameter, $R>0$ the equatorial radius and $J_2$ a real oblateness coefficient. Take osculating elements relative to the equator: semi-major axis $a>0$, eccentricity $0<e<1$, inclination $0<i<\pi$, longitude of the ascending node $\Omega$, argument of pericenter $\omega$ and mean anomaly $\mathcal{M}$. Set $n=\sqrt{GM/a^3}$ and $p=a(1-e^2)$.
+
+Let $\overline{\mathcal R}(a,e,i,\omega)$ be the average of the disturbing function $\mathcal R=-U-GM/r$ over one orbit, taken uniformly in mean anomaly, with $\sin\phi=\sin i\sin(\omega+f)$ at true anomaly $f$. For every $\omega\in\mathbb R$ we have $\partial_\omega\overline{\mathcal R}=0$. To first order in $J_2$, Lagrange's planetary equations applied to this average give the secular rates
 
 $$
-\dot{a}=\dot{e}=\dot{i}=0,\qquad\dot\Omega=-\frac{3}{2}nJ_2\left(\frac{R}{p}\right)^2\cos i,\qquad\dot\omega=\frac{3}{4}nJ_2\left(\frac{R}{p}\right)^2(5\cos^2i-1),
+\dot\Omega=-\frac{3}{2}nJ_2\left(\frac{R}{p}\right)^2\cos i,\qquad\dot\omega=\frac{3}{4}nJ_2\left(\frac{R}{p}\right)^2(5\cos^2i-1),
 $$
 
 $$
 \dot{\mathcal{M}}=n+\frac{3}{4}nJ_2\left(\frac{R}{p}\right)^2\sqrt{1-e^2}\,(3\cos^2i-1).
 $$
 
-Consequently, for $J_2>0$ the node regresses for prograde orbits and advances for retrograde orbits, and the pericenter is secularly stationary if and only if $\cos^2i=1/5$, that is
+For $J_2>0$ the node regresses for prograde orbits ($\cos i>0$) and advances for retrograde orbits ($\cos i<0$). For $J_2\ne0$ the argument of pericenter is secularly stationary if and only if $\cos^2i=1/5$, that is
 
 $$
-i=i_c=\arccos\frac{1}{\sqrt{5}}\approx63.43^\circ\qquad\text{or}\qquad i=180^\circ-i_c\approx116.57^\circ.
+i=i_c=\arccos\frac{1}{\sqrt{5}}\qquad\text{or}\qquad i=\pi-i_c.
 $$
-
-At these inclinations the factor $1-5\cos^2i$ appears as a small divisor in the second-order theory, which is therefore singular there.
-
-## Depends on
-
-- [J2 acceleration](../../../Physics/classical-mechanics/gravitation-and-orbits/lipschitz-bounds-for-the-inverse-square-field/j2-accel.md)
-- [Vis-viva equation](../../../Physics/classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/vis-viva.md)
-
-## Proof depends on
-
-- [J2 acceleration](../../../Physics/classical-mechanics/gravitation-and-orbits/lipschitz-bounds-for-the-inverse-square-field/j2-accel.md)
 
 ## Sources
 

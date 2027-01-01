@@ -47,7 +47,7 @@ example : let U : Set (Fin 2 → ℝ) := ball 0 1
     ∃ F, ContDiffOn ℝ 2 F (U ∪ V) ∧ EqOn (fderiv ℝ F) (fderiv ℝ f) U ∧
         EqOn (fderiv ℝ F) (fderiv ℝ g) V := by
   apply exists_twice_differentiable_potential isOpen_ball isOpen_univ
-  · rw [inter_univ]; exact (convex_ball _ _).isPathConnected ⟨0, mem_ball_self zero_lt_one⟩
+  · rw [inter_univ]; exact (convex_ball _ _).isPreconnected
   · fun_prop
   · fun_prop
   · exact fun _ _ => (fderiv_add_const (𝕜 := ℝ) (f := fun x : Fin 2 → ℝ => x 1) (7 : ℝ)).symm

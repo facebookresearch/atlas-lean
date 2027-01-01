@@ -23,7 +23,7 @@ Lemma 2.9 perturbs to positive curvature.
 The second is the uniform asymptotics of distortion functions, which Yuan quotes from Bouche and
 from Tian without proof (Yuan, §2.4.1 and Theorem 2.11, p. 21): let $X$ be a compact complex
 manifold, possibly disconnected but with all connected components of the same dimension, with a
-probability measure $d\mu$, and let the distortion function of a hermitian line bundle
+smooth positive probability volume form $d\mu$, and let the distortion function of a hermitian line bundle
 $\bar{\mathcal{F}}$ be $b(\bar{\mathcal{F}})(z) = |s_1(z)|^2 + \dots + |s_r(z)|^2$ for an
 orthonormal basis $s_1, \dots, s_r$ of $\Gamma(\mathcal{F})$ for the $L^2$ norm of $d\mu$. If
 $\bar{\mathcal{L}}$ has positive curvature and $d\mu$ is the measure induced by $\bar{\mathcal{L}}$,
@@ -33,21 +33,14 @@ $N \to \infty$.
 
 ## Expansion
 
-A good expansion has pages, each from a source that proves its statement, for the two results
-above: Moriwaki's small-section Bertini theorem (Moriwaki, "Arithmetic Bogomolov–Gieseker's
-inequality", Theorem 5.3) with its use in Yuan §2.3.3; and the uniform asymptotics of distortion
-functions in the form Yuan quotes as his Theorem 2.11, with the twist $\bar{\mathcal{E}}$ and the
-remainder $O(1/N)$, on which the
-[distortion bound for a twisted difference](small-sections-along-a-divisor-proof/distortion-bound-for-a-twisted-difference-of-positive-line-bundles.md)
-and the
-[effective distortion estimate](small-sections-along-a-divisor-proof/effective-distortion-estimate-for-a-difference-of-positive-line-bundles.md)
-rest. The other estimates of Yuan's proof and of Moriwaki's §1 have pages under
-[the steps](small-sections-along-a-divisor-proof/README.md), except Yuan's Proposition 2.13, which
-is a case of [Gromov's inequality](../gromov-inequality.md).
+
+The [normalized curvature volume form](normalized-curvature-volume-form.md) specifies the probability measure in Yuan's asymptotic, and the [distortion function](distortion-function-of-a-hermitian-line-bundle.md) gives the basis-independent definition with respect to that measure. Two theorem pages remain: Moriwaki's small-section Bertini theorem, with its proof in Theorem 5.3 of *Arithmetic Bogomolov–Gieseker's inequality* and its application in Yuan §2.3.3; and the uniform distortion asymptotic for a fixed twist $\bar{\mathcal E}$ with relative error $O(1/N)$, quoted in Yuan's Theorem 2.11. Moriwaki's *Continuity of volumes on arithmetic varieties*, §1.2, quotes the untwisted asymptotic rather than proving the fixed-twist result. The [remaining estimates](small-sections-along-a-divisor-proof/README.md) include the [distortion bound for a twisted difference](small-sections-along-a-divisor-proof/distortion-bound-for-a-twisted-difference-of-positive-line-bundles.md) and the [effective distortion estimate](small-sections-along-a-divisor-proof/effective-distortion-estimate-for-a-difference-of-positive-line-bundles.md); Yuan's Proposition 2.13 is a case of [Gromov's inequality](../gromov-inequality.md).
 
 ## Depends on
 
 - [Positivity of hermitian line bundles](../positivity-of-hermitian-line-bundles.md)
+- [Normalized curvature volume form](normalized-curvature-volume-form.md)
+- [Distortion function of a hermitian line bundle](distortion-function-of-a-hermitian-line-bundle.md)
 
 ## Proof depends on
 
@@ -56,7 +49,7 @@ is a case of [Gromov's inequality](../gromov-inequality.md).
   components, in Yuan's Lemmas 2.15–2.16
 - [Arithmetic ampleness theorem](../arithmetic-ampleness-theorem.md), for Zhang's Corollary 4.8, the bases
   of small sections in the proof of Moriwaki's Theorem 5.3
-- [Extension of small sections and bases of small sections](../extension-of-small-sections.md), for the
+- [Bases of strictly small sections with a fixed twist](../bases-of-strictly-small-sections.md), for the
   steps of Zhang's proof of these bases
 - [Sup and $L^2$ arithmetic Euler characteristics agree to lower order](small-sections-along-a-divisor-proof/sup-and-l2-euler-characteristics-agree-to-lower-order.md)
 - [Distortion bound for a twisted difference of positive line bundles](small-sections-along-a-divisor-proof/distortion-bound-for-a-twisted-difference-of-positive-line-bundles.md)

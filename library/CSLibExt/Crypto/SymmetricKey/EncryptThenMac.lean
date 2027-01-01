@@ -132,6 +132,26 @@ theorem exists_cont_runTape {cont : α → ℕ → Prop} (h : (a : P.A) → Rnd 
     obtain ⟨j, hj, h'⟩ := exists_cont_runTape h ω.tail (hc (h a (ω.headD default)))
     exact ⟨j, by omega, h'⟩
 
+private theorem evalPMF_twoPhase {M C : Type*} (ρ : PMF Rnd)
+    (h : Option C → (a : P.A) → Rnd → P.B a) (enc : M → Rnd → C) (b : Bool)
+    {q : ℕ} {c : P.FreeM ((M × M) × (C → P.FreeM Bool))}
+    (hc : IsQueryBoundedWith (fun out j => ∀ ct, IsQueryBounded j (out.2 ct)) q c) :
+    ((evalPMF (fun a => ρ.map (h none a)) c).bind fun out =>
+      (ρ.map (enc (pick out.1 b))).bind fun ct =>
+        evalPMF (fun a => ρ.map (h (some ct) a)) (out.2 ct)) =
+      (iid ρ q).bind fun ω₁ => ρ.bind fun x =>
+        let out := runTape (h none) c ω₁
+        let ct := enc (pick out.1 b) x
+        (iid ρ q).map (runTape (h (some ct)) (out.2 ct)) := by
+  rw [← map_runTape_iid ρ (h none) 0 (hc.mono fun _ _ _ => trivial), PMF.bind_map]
+  congr 1
+  funext ω₁
+  obtain ⟨j, hj, hcont⟩ := exists_cont_runTape (h none) ω₁ hc
+  rw [Function.comp_apply, PMF.bind_map]
+  congr 1
+  funext x
+  exact (map_runTape_iid ρ _ 0 ((hcont _).mono hj)).symm
+
 /-- `runTape` that also records the transcript of `(query, answer)` pairs (single oracle). -/
 def runTapeLog {X Y : Type*} (h : X → Rnd → Y) :
     OracleComp X Y α → List Rnd → α × List (X × Y)
@@ -223,10 +243,6 @@ theorem fairCoin_bind_apply (f : Bool → PMF Bool) :
   simp only [fairCoin, Cslib.Probability.PMF.uniformOfFintype_apply, Fintype.card_bool,
     Nat.cast_ofNat]
   rw [← mul_add, ENNReal.div_eq_inv_mul]
-
-/-- `winProb` is monotone. -/
-theorem winProb_mono {G H : PMF Bool} (h : G true ≤ H true) : winProb G ≤ winProb H :=
-  ENNReal.toReal_mono (PMF.apply_ne_top _ _) h
 
 end Compare
 
@@ -440,11 +456,7 @@ theorem run_ctxtSim (encR : K₁ → M → Rnd → C) (tagF : K₂ → C → T) 
   | .liftBind m k', ω => by
     obtain ⟨h1, h2, h3⟩ := run_ctxtSim encR tagF k (k' (encAns encR tagF k m (ω.headD default)))
       ω.tail
-    refine ⟨h1, congrArg (_ :: ·) h2, ?_⟩
-    intro e he
-    rcases List.mem_cons.mp he with rfl | he
-    · rfl
-    · exact h3 e he
+    exact ⟨h1, congrArg (_ :: ·) h2, List.forall_mem_cons.mpr ⟨rfl, h3⟩⟩
 
 /-- **Encrypt-then-MAC has ciphertext integrity** (Katz and Lindell, Section 4.5): for every
 ciphertext forger making at most `q` encryption queries, its advantage is at most the
@@ -455,7 +467,7 @@ theorem ctxtAdvantage_le (gen₁ : PMF K₁) (ρ : PMF Rnd) (encR : K₁ → M �
     (A : CtxtForger M (C × T) R) (hA : A.QueryBounded q) :
     ctxtAdvantage (scheme (coinScheme gen₁ ρ encR dec₁) (detMac gen₂ tagF)) A ≤
       macAdvantage (detMac gen₂ tagF) (ctxtReduction gen₁ ρ encR q A) := by
-  refine winProb_mono ?_
+  refine ENNReal.toReal_mono (PMF.apply_ne_top _ _) ?_
   simp only [ctxtGame, macGame, ctxtReduction, enc_scheme, scheme_gen, coinScheme_gen,
     detMac_gen, detMac_tag, PMF.bind_bind, PMF.bind_map, Function.comp_def, evalLog_pure_comp,
     PMF.pure_map]
@@ -579,6 +591,12 @@ theorem simRun_bad_some {α : Type w} (k : K₁ × K₂) (ch : Option (C × T)) 
     simp only [simRun, Option.some_or]
     exact simRun_bad_some k ch j (k' (simDec ch tbl ct)) _ _ ω.tail
 
+private theorem simRun_bad_now {α : Type w} (k : K₁ × K₂) {ch : Option (C × T)} {ct : C × T}
+    {tbl : List ((C × T) × M)} (k' : Option M → (CCASig M (C × T)).FreeM α) (n : ℕ) (ω : List Rnd)
+    (hb : ch ≠ some ct ∧ ct.2 = tagF k.2 ct.1 ∧ lookupCt ct tbl = none) :
+    (simRun encR tagF k ch (.liftBind (.inr ct) k') (tbl, n, none) ω).2.2.2 = some n := by
+  simp only [simRun, ite_eq_left hb, Option.none_or, simRun_bad_some]
+
 /-- The table invariant: every entry carries a valid tag and decrypts to its message. -/
 def TblInv (k : K₁ × K₂) (tbl : List ((C × T) × M)) : Prop :=
   ∀ e ∈ tbl, e.1.2 = tagF k.2 e.1.1 ∧ dec₁ k.1 e.1.1 = some e.2
@@ -593,17 +611,11 @@ theorem runTape_eq_simRun (hdec : ∀ k₁ m r, dec₁ k₁ (encR k₁ m r) = so
         TblInv dec₁ tagF k (simRun encR tagF k ch c (tbl, n, none) ω).2.1
   | .pure _, _, _, _, hinv, _ => ⟨rfl, hinv⟩
   | .liftBind (.inl m) k', tbl, n, ω, hinv, hbad => by
-    refine runTape_eq_simRun hdec k ch (k' _) _ (n + 1) ω.tail ?_ hbad
-    intro e he
-    rcases List.mem_cons.mp he with rfl | he
-    · exact ⟨rfl, hdec _ _ _⟩
-    · exact hinv e he
+    exact runTape_eq_simRun hdec k ch (k' _) _ (n + 1) ω.tail
+      (List.forall_mem_cons.mpr ⟨⟨rfl, hdec _ _ _⟩, hinv⟩) hbad
   | .liftBind (.inr ct) k', tbl, n, ω, hinv, hbad => by
     by_cases hb : ch ≠ some ct ∧ ct.2 = tagF k.2 ct.1 ∧ lookupCt ct tbl = none
-    · have := simRun_bad_some encR tagF k ch n (k' (simDec ch tbl ct)) tbl (n + 1) ω.tail
-      simp only [simRun, hb, Option.none_or] at hbad
-      simp only [ne_eq, hb, not_false_eq_true, and_self, ite_true] at hbad
-      rw [this] at hbad
+    · rw [simRun_bad_now encR tagF k k' n ω hb] at hbad
       cases hbad
     · have hans : realAns encR dec₁ tagF k ch (.inr ct) (ω.headD default) = simDec ch tbl ct := by
         simp only [realAns, simDec]
@@ -620,31 +632,32 @@ theorem runTape_eq_simRun (hdec : ∀ k₁ m r, dec₁ k₁ (encR k₁ m r) = so
       rw [hans]
       exact runTape_eq_simRun hdec k ch _ tbl (n + 1) ω.tail hinv hbad
 
+private theorem simRun_mono {α : Type w} (k : K₁ × K₂) (ch : Option (C × T))
+    (c : (CCASig M (C × T)).FreeM α) (s : SimState M C T) (ω : List Rnd) :
+    s.2.1 ≤ (simRun encR tagF k ch c s ω).2.2.1 ∧ s.1 ⊆ (simRun encR tagF k ch c s ω).2.1 := by
+  induction c, s, ω using simRun.induct encR tagF k ch with
+  | case1 => exact ⟨le_rfl, List.Subset.refl _⟩
+  | case2 _ _ _ _ ih =>
+    exact ⟨(Nat.le_succ _).trans ih.1, fun _ he => ih.2 (List.mem_cons_of_mem _ he)⟩
+  | case3 _ _ _ _ ih => exact ⟨(Nat.le_succ _).trans ih.1, ih.2⟩
+
 /-- The query counter only grows. -/
 theorem le_simRun_count {α : Type w} (k : K₁ × K₂) (ch : Option (C × T)) :
     ∀ (c : (CCASig M (C × T)).FreeM α) (s : SimState M C T) (ω : List Rnd),
       s.2.1 ≤ (simRun encR tagF k ch c s ω).2.2.1
-  | .pure _, _, _ => le_rfl
-  | .liftBind (.inl m) k', s, ω =>
-    (Nat.le_succ _).trans (le_simRun_count k ch (k' (encAns encR tagF k m (ω.headD default)))
-      ((encAns encR tagF k m (ω.headD default), m) :: s.1, s.2.1 + 1, s.2.2) ω.tail)
-  | .liftBind (.inr ct) k', s, ω =>
-    (Nat.le_succ _).trans (le_simRun_count k ch (k' (simDec ch s.1 ct)) (s.1, s.2.1 + 1,
-      s.2.2.or (if ch ≠ some ct ∧ ct.2 = tagF k.2 ct.1 ∧ lookupCt ct s.1 = none
-        then some s.2.1 else none)) ω.tail)
+  | c, s, ω => (simRun_mono encR tagF k ch c s ω).1
+
+private theorem lt_simRun_count_decrypt {α : Type w} (k : K₁ × K₂) (ch : Option (C × T))
+    (ct : C × T) (k' : Option M → (CCASig M (C × T)).FreeM α) (s : SimState M C T) (ω : List Rnd) :
+    s.2.1 < (simRun encR tagF k ch (.liftBind (.inr ct) k') s ω).2.2.1 := by
+  simp only [simRun]
+  exact le_simRun_count encR tagF k ch _ (s.1, s.2.1 + 1, _) ω.tail
 
 /-- The table only grows. -/
 theorem subset_simRun_tbl {α : Type w} (k : K₁ × K₂) (ch : Option (C × T)) :
     ∀ (c : (CCASig M (C × T)).FreeM α) (s : SimState M C T) (ω : List Rnd),
       ∀ e ∈ s.1, e ∈ (simRun encR tagF k ch c s ω).2.1
-  | .pure _, _, _, _, he => he
-  | .liftBind (.inl m) k', _, ω, e, he =>
-    subset_simRun_tbl k ch (k' (encAns encR tagF k m (ω.headD default))) _ ω.tail e
-      (List.mem_cons_of_mem _ he)
-  | .liftBind (.inr ct) k', s, ω, e, he =>
-    subset_simRun_tbl k ch (k' (simDec ch s.1 ct)) (s.1, s.2.1 + 1,
-      s.2.2.or (if ch ≠ some ct ∧ ct.2 = tagF k.2 ct.1 ∧ lookupCt ct s.1 = none
-        then some s.2.1 else none)) ω.tail e he
+  | c, s, ω, _, he => (simRun_mono encR tagF k ch c s ω).2 he
 
 /-- A query bound bounds the query counter, and the budget left at the output. -/
 theorem simRun_count {α : Type w} (k : K₁ × K₂) (ch : Option (C × T)) {cont : α → ℕ → Prop} :
@@ -652,17 +665,15 @@ theorem simRun_count {α : Type w} (k : K₁ × K₂) (ch : Option (C × T)) {co
       IsQueryBoundedWith cont N c →
       ∃ j, (simRun encR tagF k ch c s ω).2.2.1 + j ≤ s.2.1 + N ∧
         cont (simRun encR tagF k ch c s ω).1 j
-  | N, .pure _, _, _, hc => ⟨N, le_rfl, hc⟩
-  | 0, .liftBind _ _, _, _, hc => hc.elim
-  | N + 1, .liftBind (.inl m) k', s, ω, hc => by
-    obtain ⟨j, hj, h⟩ := simRun_count k ch (c := k' (encAns encR tagF k m (ω.headD default)))
-      ((encAns encR tagF k m (ω.headD default), m) :: s.1, s.2.1 + 1, s.2.2) ω.tail (hc _)
-    exact ⟨j, by simp only [simRun] at hj ⊢; omega, h⟩
-  | N + 1, .liftBind (.inr ct) k', s, ω, hc => by
-    obtain ⟨j, hj, h⟩ := simRun_count k ch (c := k' (simDec ch s.1 ct)) (s.1, s.2.1 + 1,
-      s.2.2.or (if ch ≠ some ct ∧ ct.2 = tagF k.2 ct.1 ∧ lookupCt ct s.1 = none
-        then some s.2.1 else none)) ω.tail (hc _)
-    exact ⟨j, by simp only [simRun] at hj ⊢; omega, h⟩
+  | N, c, s, ω => by
+    induction c, s, ω using simRun.induct encR tagF k ch generalizing N with
+    | case1 => exact fun hc => ⟨N, le_rfl, hc⟩
+    | case2 _ _ _ _ ih | case3 _ _ _ _ ih =>
+      cases N with
+      | zero => exact fun hc => hc.elim
+      | succ N =>
+        rw [Nat.add_succ _ N, ← Nat.succ_add]
+        exact fun hc => ih N (hc _)
 
 /-- The first bad index lies between the counter at the start and at the end. -/
 theorem simRun_bad_lt {α : Type w} (k : K₁ × K₂) (ch : Option (C × T)) :
@@ -675,13 +686,9 @@ theorem simRun_bad_lt {α : Type w} (k : K₁ × K₂) (ch : Option (C × T)) :
     exact ⟨by omega, this.2⟩
   | .liftBind (.inr ct) k', tbl, n, ω, i, h => by
     by_cases hb : ch ≠ some ct ∧ ct.2 = tagF k.2 ct.1 ∧ lookupCt ct tbl = none
-    · have hs := simRun_bad_some encR tagF k ch n (k' (simDec ch tbl ct)) tbl (n + 1) ω.tail
-      have hc := le_simRun_count encR tagF k ch (k' (simDec ch tbl ct)) (tbl, n + 1, some n) ω.tail
-      simp only [simRun, hb, Option.none_or] at h ⊢
-      simp only [ne_eq, hb, not_false_eq_true, and_self, ite_true] at h ⊢
-      rw [hs] at h
+    · rw [simRun_bad_now encR tagF k k' n ω hb] at h
       cases h
-      exact ⟨le_rfl, by simpa using hc⟩
+      exact ⟨le_rfl, lt_simRun_count_decrypt encR tagF k ch ct k' (tbl, n, none) ω⟩
     · simp only [simRun, hb, ite_false, Option.or_none] at h ⊢
       have := simRun_bad_lt k ch (k' (simDec ch tbl ct)) tbl (n + 1) ω.tail i h
       exact ⟨by omega, this.2⟩
@@ -720,17 +727,10 @@ theorem fsim_of_lt {α : Type w} (j : ℕ) (k : K₁ × K₂) (ch : Option (C ×
       (k' (encAns encR tagF k m (ω.headD default)))
       ((encAns encR tagF k m (ω.headD default), m) :: s.1, s.2.1 + 1, s.2.2) ω.tail hj
     refine ⟨h1, encR k.1 m (ω.headD default) :: Q, congrArg (_ :: ·) h2, ?_⟩
-    intro v hv
-    rcases List.mem_cons.mp hv with rfl | hv
-    · exact ⟨_, subset_simRun_tbl encR tagF k ch _ _ ω.tail _ List.mem_cons_self, rfl⟩
-    · exact h3 v hv
+    refine List.forall_mem_cons.mpr ⟨?_, h3⟩
+    exact ⟨_, subset_simRun_tbl encR tagF k ch _ _ ω.tail _ List.mem_cons_self, rfl⟩
   | .liftBind (.inr ct) k', s, ω, hj => by
-    have hc := le_simRun_count encR tagF k ch (k' (simDec ch s.1 ct)) (s.1, s.2.1 + 1,
-      s.2.2.or (if ch ≠ some ct ∧ ct.2 = tagF k.2 ct.1 ∧ lookupCt ct s.1 = none
-        then some s.2.1 else none)) ω.tail
-    have hn : s.2.1 ≠ j := by
-      simp only [simRun] at hj hc
-      omega
+    have hn := (lt_of_lt_of_le (lt_simRun_count_decrypt encR tagF k ch ct k' s ω) hj).ne
     simp only [fsim, hn, ite_false]
     exact fsim_of_lt j k ch fin (k' (simDec ch s.1 ct)) _ ω.tail hj
 
@@ -750,21 +750,12 @@ theorem fsim_of_bad {α : Type w} (j : ℕ) (k : K₁ × K₂) (ch : Option (C �
     obtain ⟨h1, h2, h3, h4⟩ := fsim_of_bad j k ch hch fin
       (k' (encAns encR tagF k m (ω.headD default)))
       ((encAns encR tagF k m (ω.headD default), m) :: tbl) (n + 1) ω.tail
-      (fun e he => by
-        rcases List.mem_cons.mp he with rfl | he
-        · rfl
-        · exact hinv e he) h
-    refine ⟨h1, ?_, fun e he => h3 e (List.mem_cons_of_mem _ he), h4⟩
-    intro hmem
-    rcases List.mem_cons.mp hmem with heq | hmem
-    · exact h3 _ List.mem_cons_self heq.symm
-    · exact h2 hmem
+      (List.forall_mem_cons.mpr ⟨rfl, hinv⟩) h
+    obtain ⟨hne, htbl⟩ := List.forall_mem_cons.mp h3
+    exact ⟨h1, List.not_mem_cons_of_ne_of_not_mem (Ne.symm hne) h2, htbl, h4⟩
   | .liftBind (.inr ct) k', tbl, n, ω, hinv, h => by
     by_cases hb : ch ≠ some ct ∧ ct.2 = tagF k.2 ct.1 ∧ lookupCt ct tbl = none
-    · have hs := simRun_bad_some encR tagF k ch n (k' (simDec ch tbl ct)) tbl (n + 1) ω.tail
-      simp only [simRun, Option.none_or] at h
-      simp only [ne_eq, hb, not_false_eq_true, and_self, ite_true] at h
-      rw [hs] at h
+    · rw [simRun_bad_now encR tagF k k' n ω hb] at h
       cases h
       obtain ⟨hch', hv, hl⟩ := hb
       simp only [fsim, ite_true, run, queries]
@@ -824,14 +815,10 @@ theorem runTape_simB [Inhabited M] (k : K₁ × K₂) (ch : Option (C × T)) {α
     ∀ (c : (CCASig M (C × T)).FreeM α) (s : SimState M C T) (ω : List Rnd),
       runTape (encR k.1) (simB tagF k.2 ch fin c s.1) ω =
         fin (simRun encR tagF k ch c s ω).1 (simRun encR tagF k ch c s ω).2.1
-  | .pure _, _, _ => rfl
-  | .liftBind (.inl m) k', s, ω =>
-    runTape_simB k ch fin (k' (encAns encR tagF k m (ω.headD default)))
-      ((encAns encR tagF k m (ω.headD default), m) :: s.1, s.2.1 + 1, s.2.2) ω.tail
-  | .liftBind (.inr ct) k', s, ω =>
-    runTape_simB k ch fin (k' (simDec ch s.1 ct)) (s.1, s.2.1 + 1,
-      s.2.2.or (if ch ≠ some ct ∧ ct.2 = tagF k.2 ct.1 ∧ lookupCt ct s.1 = none
-        then some s.2.1 else none)) ω.tail
+  | c, s, ω => by
+    induction c, s, ω using simRun.induct encR tagF k ch with
+    | case1 => rfl
+    | case2 _ _ _ _ ih | case3 _ _ _ _ ih => exact ih
 
 /-- The reduction makes as many queries as the CCA adversary. -/
 theorem isQueryBoundedWith_simB [Inhabited M] (k₂ : K₂) (ch : Option (C × T)) {α : Type w}
@@ -940,23 +927,7 @@ theorem ccaExp_eq (gen₁ : PMF K₁) (ρ : PMF Rnd) (gen₂ : PMF K₂) {q : �
   funext k
   congr 1
   funext r
-  have h1 := map_runTape_iid ρ (realAns encR dec₁ tagF k none) 0
-    ((hA r).mono fun _ _ _ => trivial)
-  rw [Nat.add_zero] at h1
-  rw [← h1, PMF.bind_map]
-  congr 1
-  funext ω₁
-  rw [Function.comp_apply, PMF.bind_map]
-  congr 1
-  funext x
-  obtain ⟨j, hj, hcont⟩ := exists_cont_runTape (realAns encR dec₁ tagF k none) ω₁ (hA r)
-  have h2 := map_runTape_iid ρ (realAns encR dec₁ tagF k (some (encAns encR tagF k
-    (pick (runTape (realAns encR dec₁ tagF k none) (A.run r) ω₁).1 b) x))) 0
-    ((hcont (encAns encR tagF k
-      (pick (runTape (realAns encR dec₁ tagF k none) (A.run r) ω₁).1 b) x)).mono hj)
-  rw [Nat.add_zero] at h2
-  rw [Function.comp_apply, ← h2]
-  rfl
+  exact evalPMF_twoPhase ρ (realAns encR dec₁ tagF k) (encAns encR tagF k) b (hA r)
 
 /-- The CPA experiment against the reduction, written on random tapes: it is the simulated
 experiment. -/
@@ -972,25 +943,13 @@ theorem cpaExp_eq (gen₁ : PMF K₁) (ρ : PMF Rnd) (gen₂ : PMF K₂) {q : �
   funext k₂
   congr 1
   funext r
-  have hB := cpaReduction_queryBounded tagF gen₂ hA (k₂, r)
-  have h1 := map_runTape_iid ρ (encR k₁) 0 (hB.mono fun _ _ _ => trivial)
-  rw [Nat.add_zero] at h1
-  change (evalPMF (P := OracleSig M C) (fun m => ρ.map (encR k₁ m)) _).bind _ = _
-  rw [← h1, PMF.bind_map]
+  refine (evalPMF_twoPhase ρ (fun _ => encR k₁) (encR k₁) b
+    (cpaReduction_queryBounded tagF gen₂ hA (k₂, r))).trans ?_
   congr 1
   funext ω₁
-  obtain ⟨j, hj, hcont⟩ := exists_cont_runTape (encR k₁) ω₁ hB
-  rw [Function.comp_apply]
-  change (ρ.map (encR k₁ _)).bind _ = _
-  rw [PMF.bind_map]
   congr 1
   funext x
-  have h2 := map_runTape_iid ρ (encR k₁) 0 ((hcont (encR k₁ (pick
-    (runTape (encR k₁) ((cpaReduction tagF gen₂ A).run (k₂, r)) ω₁).1 b) x)).mono hj)
-  rw [Nat.add_zero] at h2
-  rw [Function.comp_apply]
-  change evalPMF (P := OracleSig M C) (fun m => ρ.map (encR k₁ m)) _ = _
-  rw [← h2]
+  dsimp only
   congr 1
   funext ω₂
   have e1 := runTape_simB encR tagF (k₁, k₂) none (fun out tbl => (out.1, fun c =>
@@ -1103,10 +1062,7 @@ theorem exists_winsAt_of_bad (hdec : ∀ k₁ m r, dec₁ k₁ (encR k₁ m r) =
     refine ⟨fun hmem => ?_, ?_⟩
     · obtain ⟨e, he, heq⟩ := hQ _ hmem
       exact h3 e he heq
-    · intro hmem
-      rcases List.mem_cons.mp hmem with heq | hmem
-      · exact h4 _ rfl heq.symm
-      · exact hf hmem
+    · exact List.not_mem_cons_of_ne_of_not_mem (Ne.symm (h4 _ rfl)) hf
 
 omit [Inhabited M] in
 /-- The forger's success probability averages the two challenge bits. -/

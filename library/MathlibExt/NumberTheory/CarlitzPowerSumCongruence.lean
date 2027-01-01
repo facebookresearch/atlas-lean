@@ -110,14 +110,17 @@ private lemma local_full (p n a : ℕ) (hp : p.Prime) (hn : 0 < n) (h : Odd p �
       ring
     rw [he']; exact H.trans H'
 
-/-- **Power sums on prime-power blocks.** Let $p$ be an odd prime, $n,q\ge1$, and $a\ge0$.
+/-- **Power sums on prime-power blocks.** Let $p$ be an odd prime, $n \ge 1$, and $a, q \ge 0$.
 The sum of $j^n$ over $0\le j<p^{a+1}q$ is congruent modulo $p^{a+1}$ to $-p^a q$ if
 $p-1$ divides $n$, and to zero otherwise. The same assertion holds for $p=2$ when $n$ is even.
 
-Source: J. Sondow and E. Tsukerman, [*The p-adic order of power sums, the Erdős–Moser equation, and Bernoulli numbers*](https://arxiv.org/abs/1401.0322v1),
-Corollary 2, p. 4, for odd primes; the even-exponent case at 2 is derived here. -/
+Source: J. Sondow and E. Tsukerman,
+[*The p-adic order of power sums, the Erdős–Moser equation, and Bernoulli
+numbers*](https://arxiv.org/abs/1401.0322v1),
+Corollary 2, p. 4, for odd primes and $q \ge 1$; the even-exponent case at $2$ and the case
+$q = 0$ are derived here. -/
 public theorem prime_power_block_power_sum (p n a q : ℕ) (hp : p.Prime) (hn : 0 < n)
-    (h : Odd p ∨ Even n) (_hq : 0 < q) :
+    (h : Odd p ∨ Even n) :
     (∑ j ∈ range (p^(a+1)*q), (j : ℤ)^n) ≡
       (if p-1 ∣ n then -(p:ℤ)^a*q else 0) [ZMOD (p^(a+1):ℕ)] := by
   have H := (repeat_block (p^(a+1)) q n).trans ((local_full p n a hp hn h).mul_left q)
@@ -141,12 +144,11 @@ public theorem carlitz_von_staudt_power_sum (M n : ℕ) (hM : 0 < M) (hn : 0 < n
   · simp
   rw [← Int.natCast_dvd,← Int.modEq_iff_dvd]
   obtain ⟨b,hb⟩ := hd
-  have hb₀ : 0 < b := Nat.pos_of_mul_pos_left (hb ▸ hM)
   have hpp : p ∣ M := hb ▸ dvd_mul_of_dvd_left (dvd_pow_self p (by omega)) b
   have hpm := Nat.mem_primeFactors.mpr ⟨hp,hpp,hM.ne'⟩
   have hmul : M/p = p^a*b := by
     rw [hb,pow_succ',mul_assoc,Nat.mul_div_cancel_left _ hp.pos]
-  have hloc := prime_power_block_power_sum p n a b hp hn (Or.inr he) hb₀
+  have hloc := prime_power_block_power_sum p n a b hp hn (Or.inr he)
   rw [← hb] at hloc
   have hterm (q : ℕ) (hq : q ∈ T) : ((M/q:ℕ):ℤ) ≡
       (if q=p then ((M/p:ℕ):ℤ) else 0) [ZMOD (p^(a+1):ℕ)] := by

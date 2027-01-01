@@ -23,6 +23,9 @@ import Mathlib.Algebra.Category.Grp.Injective
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.LinearAlgebra.Isomorphisms
 import Mathlib.RingTheory.Ideal.AssociatedPrime.Basic
+import Mathlib.RingTheory.LocalProperties.IntegrallyClosed
+import MathlibExt.RingTheory.IntegrallyClosed.AssociatedPrimes
+import MathlibExt.RingTheory.Localization.AtPrime.DiscreteValuationRing
 
 /-!
 # Discrepancy independence of the adjoint Cartier representation
@@ -44,7 +47,7 @@ their original scope.
 namespace WantedExt.AlgebraicGeometry.LogPairDiscrepancyWanted
 
 open MathlibExt.AlgebraicGeometry.LogPairs
-open CategoryTheory _root_.AlgebraicGeometry TopologicalSpace IsLocalRing
+open CategoryTheory _root_.AlgebraicGeometry TopologicalSpace
 open scoped BigOperators
 
 universe u
@@ -85,56 +88,6 @@ private theorem ord_fieldIso_localUnit (k : Type u) [Field k] (n : ℕ) (P : Log
   exact M.variety.X.left.ord_algebraMap_eq_zero_of_isUnit
     (ha.map (M.map.left.stalkMap p.val).hom)
 
-private theorem maximalIdeal_principal (R K : Type*) [CommRing R] [IsDomain R]
-    [IsNoetherianRing R] [IsLocalRing R] [IsIntegrallyClosed R]
-    [Field K] [Algebra R K] [IsFractionRing R K]
-    (x : K) (hx : ¬∃ a : R, algebraMap R K a = x)
-    (h : ∀ a ∈ maximalIdeal R, ∃ b : R, x * algebraMap R K a = algebraMap R K b) :
-    (maximalIdeal R).IsPrincipal := by
-  classical
-  let M := Submodule.map (Algebra.linearMap R K) (maximalIdeal R)
-  have hMfg : M.FG := (IsNoetherian.noetherian (maximalIdeal R)).map _
-  have hMne : M ≠ ⊥ := by
-    by_contra hzero
-    have hm : maximalIdeal R = ⊥ := by
-      apply Submodule.map_injective_of_injective (f := Algebra.linearMap R K)
-        (IsFractionRing.injective R K)
-      simpa only [M, Submodule.map_bot] using hzero
-    have hfield : IsField R := isField_iff_maximalIdeal_eq.mpr hm
-    exact hx (((IsFractionRing.surjective_iff_isField (R := R) (K := K)).mpr hfield) x)
-  by_cases hs : ∀ y ∈ M, x * y ∈ M
-  · have hi : IsIntegral R x := isIntegral_of_smul_mem_submodule M hMne hMfg x hs
-    exact (hx (IsIntegrallyClosed.algebraMap_eq_of_integral hi)).elim
-  obtain ⟨y, hy⟩ := not_forall.mp hs
-  obtain ⟨hyM, hxy⟩ := not_imp.mp hy
-  obtain ⟨a, ha, rfl⟩ := hyM
-  obtain ⟨b, hb⟩ := h a ha
-  have hbunit : IsUnit b := by
-    by_contra hbu
-    apply hxy
-    change x * algebraMap R K a ∈ M
-    rw [hb]
-    exact ⟨b, (mem_nonunits_iff.mp hbu), rfl⟩
-  obtain ⟨u, hu⟩ := hbunit
-  have heq : maximalIdeal R = Ideal.span {a} := by
-    apply le_antisymm
-    · intro r hr
-      obtain ⟨s, hs⟩ := h r hr
-      refine Ideal.mem_span_singleton.mpr ⟨s * ↑u⁻¹, ?_⟩
-      have hcancel : x * algebraMap R K r * algebraMap R K a =
-          x * algebraMap R K a * algebraMap R K r := by ring
-      rw [hb, hs] at hcancel
-      have hsr : s * a = b * r := IsFractionRing.injective R K (by
-        simpa only [map_mul] using hcancel)
-      calc
-        r = (↑u * r) * ↑u⁻¹ := by
-          rw [mul_comm (↑u : R) r, mul_assoc]
-          simp
-        _ = (s * a) * ↑u⁻¹ := by rw [hu, hsr]
-        _ = a * (s * ↑u⁻¹) := by ring
-    · exact Ideal.span_le.mpr (Set.singleton_subset_iff.mpr ha)
-  exact ⟨a, heq⟩
-
 private theorem not_mem_localization (R S K : Type*) [CommRing R] [CommRing S]
     [Field K] [Algebra R S] [Algebra R K] [Algebra S K] [IsScalarTower R S K]
     (P : Ideal R) [P.IsPrime] [IsLocalization.AtPrime S P] (x : K)
@@ -147,63 +100,6 @@ private theorem not_mem_localization (R S K : Type*) [CommRing R] [CommRing S]
     ← IsScalarTower.algebraMap_apply R S K] at heq
   exact s.property (h s ⟨r, heq⟩)
 
-private theorem denominator_principal (R S K : Type*) [CommRing R]
-    [CommRing S] [IsDomain S] [IsNoetherianRing S] [IsLocalRing S] [IsIntegrallyClosed S]
-    [Field K] [Algebra R S] [Algebra R K] [Algebra S K] [IsScalarTower R S K]
-    [IsFractionRing R K] [IsFractionRing S K] (P : Ideal R) [P.IsPrime] [IsLocalization.AtPrime S P]
-    (x : K) (h : ∀ r : R, r ∈ P ↔
-      ∃ a : R, x * algebraMap R K r = algebraMap R K a) :
-    (maximalIdeal S).IsPrincipal := by
-  have hx := not_mem_localization R S K P x (fun r => (h r).mpr)
-  apply maximalIdeal_principal S K x hx
-  intro a ha
-  obtain ⟨r, s, hs⟩ := IsLocalization.exists_mk'_eq P.primeCompl a
-  have hr : r ∈ P := by
-    have hnu : ¬IsUnit a := mem_nonunits_iff.mp ha
-    rw [← hs, IsLocalization.AtPrime.isUnit_mk'_iff] at hnu
-    exact not_not.mp hnu
-  obtain ⟨b, hb⟩ := (h r).mp hr
-  refine ⟨IsLocalization.mk' S b s, ?_⟩
-  have hsne : algebraMap R K s ≠ 0 :=
-    (IsFractionRing.to_map_eq_zero_iff (R := R) (K := K)).not.mpr
-      (fun hz => s.property (hz.symm ▸ P.zero_mem))
-  apply mul_right_cancel₀ hsne
-  have haeq := congrArg (algebraMap S K) (IsLocalization.mk'_spec S r s)
-  have hbeq := congrArg (algebraMap S K) (IsLocalization.mk'_spec S b s)
-  simp only [map_mul, ← IsScalarTower.algebraMap_apply R S K, hs] at haeq hbeq
-  calc
-    (x * algebraMap S K a) * algebraMap R K s =
-        x * (algebraMap S K a * algebraMap R K s) := mul_assoc _ _ _
-    _ = algebraMap R K b := by rw [haeq, hb]
-    _ = algebraMap S K (IsLocalization.mk' S b s) * algebraMap R K s := hbeq.symm
-
-private theorem exists_denominator_prime (R K : Type*) [CommRing R]
-    [IsNoetherianRing R] [Field K] [Algebra R K]
-    (f : K) (hf : ¬∃ a : R, algebraMap R K a = f) :
-    ∃ P : Ideal R, P.IsPrime ∧ ∃ z : K,
-      (∀ r : R, r ∈ P ↔ ∃ a : R, z * algebraMap R K r = algebraMap R K a) ∧
-      (∀ r : R, (∃ a : R, f * algebraMap R K r = algebraMap R K a) → r ∈ P) := by
-  let N := LinearMap.range (Algebra.linearMap R K)
-  have hq : N.mkQ f ≠ 0 := by
-    intro he
-    exact hf ((Submodule.Quotient.mk_eq_zero N).mp he)
-  obtain ⟨P, hP, hle⟩ := exists_le_isAssociatedPrime_of_isNoetherianRing R (N.mkQ f) hq
-  obtain ⟨hp, w, hw⟩ := isAssociatedPrime_iff.mp hP
-  obtain ⟨z, rfl⟩ := N.mkQ_surjective w
-  refine ⟨P, hp, z, ?_, ?_⟩
-  · intro r
-    rw [hw, Submodule.mem_colon_singleton, Submodule.mem_bot, ← N.mkQ.map_smul,
-      Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    change (∃ a, algebraMap R K a = r • z) ↔ _
-    simp only [Algebra.smul_def, mul_comm (algebraMap R K r) z, eq_comm]
-  · intro r ⟨a, ha⟩
-    apply hle
-    rw [Submodule.mem_colon_singleton, Submodule.mem_bot, ← N.mkQ.map_smul,
-      Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    refine ⟨a, ?_⟩
-    change algebraMap R K a = r • f
-    simpa only [Algebra.smul_def, mul_comm] using ha.symm
-
 private theorem affine_lift (k : Type u) [Field k] (n : ℕ) (V : NormalVariety k n)
     (U : V.X.left.Opens) (hU : IsAffineOpen U) [Nonempty U]
     (f : FunctionField V)
@@ -213,34 +109,46 @@ private theorem affine_lift (k : Type u) [Field k] (n : ℕ) (V : NormalVariety 
     IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   have : IsFractionRing Γ(V.X.left, U) (FunctionField V) :=
     functionField_isFractionRing_of_isAffineOpen V.X.left U hU
+  -- `Γ(V.X.left, U)` is integrally closed because the stalks are; adapted from
+  -- `MathlibExt/AlgebraicGeometry/KummerNormalizationLift.lean`.
+  let y (P : Ideal Γ(V.X.left, U)) [hP : P.IsPrime] : U := hU.isoSpec.inv ⟨P, hP⟩
+  let (x : U) : Algebra Γ(V.X.left, U) (LocalRing V x.val) :=
+    V.X.left.presheaf.algebra_section_stalk x
+  have hloc (P : Ideal Γ(V.X.left, U)) [hP : P.IsPrime] :
+      IsLocalization.AtPrime (LocalRing V (y P).val) P :=
+    hU.isLocalization_stalk' ⟨P, hP⟩ (y P).property
+  have : IsIntegrallyClosed Γ(V.X.left, U) :=
+    .of_isLocalization_maximal (Rₚ := fun P _ => LocalRing V (y P).val)
+      fun P _ => V.normal (y P).val
   by_contra hf
-  obtain ⟨P, hp, z, hz, hPf⟩ := exists_denominator_prime Γ(V.X.left, U) (FunctionField V) f hf
-  have : P.IsPrime := hp
-  let t : Spec Γ(V.X.left, U) := ⟨P, hp⟩
-  let y : U := hU.isoSpec.inv t
-  have hy : hU.primeIdealOf y = t := by
-    change hU.isoSpec.hom (hU.isoSpec.inv t) = t
-    rw [← Scheme.Hom.comp_apply, Iso.inv_hom_id]
-    rfl
-  let S := LocalRing V y.val
-  let : Algebra Γ(V.X.left, U) S := V.X.left.presheaf.algebra_section_stalk y
-  have : IsLocalization.AtPrime S P := by
-    convert hU.isLocalization_stalk y using 1
-    rw [hy]
+  obtain ⟨b, a, ha, rfl⟩ := IsFractionRing.div_surjective (A := Γ(V.X.left, U)) f
+  have haK : algebraMap Γ(V.X.left, U) (FunctionField V) a ≠ 0 :=
+    IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors ha
+  have hb : Ideal.Quotient.mk (Ideal.span {a}) b ≠ 0 := by
+    rw [Ne, Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton']
+    rintro ⟨c, rfl⟩
+    exact hf ⟨c, by rw [map_mul, mul_div_cancel_right₀ _ haK]; rfl⟩
+  obtain ⟨P, hP, hle⟩ := exists_le_isAssociatedPrime_of_isNoetherianRing Γ(V.X.left, U) _ hb
+  have : P.IsPrime := hP.isPrime
+  have : IsDiscreteValuationRing (Localization.AtPrime P) :=
+    Localization.AtPrime.isDiscreteValuationRing_of_height_eq_one P
+      (IsIntegrallyClosed.height_eq_one_of_mem_associatedPrimes (nonZeroDivisors.ne_zero ha) hP)
+  let S := LocalRing V (y P).val
+  have : IsDiscreteValuationRing S := IsDiscreteValuationRing.RingEquivClass.isDiscreteValuationRing
+    (IsLocalization.algEquiv P.primeCompl (Localization.AtPrime P) S)
   have : IsScalarTower Γ(V.X.left, U) S (FunctionField V) :=
-    functionField_isScalarTower V.X.left U y
-  have : IsIntegrallyClosed S := V.normal y.val
-  have hzS := not_mem_localization Γ(V.X.left, U) S (FunctionField V) P z
-    (fun r => (hz r).mpr)
-  have hnot : ¬IsField S := fun H =>
-    hzS ((IsFractionRing.surjective_iff_isField (R := S) (K := FunctionField V)).mpr H z)
-  have hprincipal := denominator_principal Γ(V.X.left, U) S (FunctionField V) P z hz
-  have : IsDiscreteValuationRing S := ((IsDiscreteValuationRing.TFAE S hnot).out 5 1).mp hprincipal
-  have hcodim : Order.coheight y.val = 1 := Scheme.coheight_eq_one_of_isDiscreteValuationRing
-  have hq := h ⟨y.val, hcodim⟩ y.property
-  have hflocal : ∃ a : S, algebraMap S (FunctionField V) a = f :=
-    (Scheme.exists_algebraMap_eq_iff_ord_nonneg f).mpr (by rw [hq])
-  exact (not_mem_localization Γ(V.X.left, U) S (FunctionField V) P f hPf) hflocal
+    functionField_isScalarTower V.X.left U (y P)
+  have hcodim : Order.coheight (y P).val = 1 := Scheme.coheight_eq_one_of_isDiscreteValuationRing
+  have hq := h ⟨(y P).val, hcodim⟩ (y P).property
+  refine not_mem_localization Γ(V.X.left, U) S (FunctionField V) P _ ?_
+    ((Scheme.exists_algebraMap_eq_iff_ord_nonneg _).mpr (by rw [hq]))
+  rintro r ⟨c, hc⟩
+  apply hle
+  rw [div_mul_eq_mul_div, div_eq_iff haK, ← map_mul, ← map_mul] at hc
+  rw [Submodule.mem_colon_singleton, Submodule.mem_bot, Algebra.smul_def,
+    Ideal.Quotient.algebraMap_eq, ← map_mul, Ideal.Quotient.eq_zero_iff_mem,
+    Ideal.mem_span_singleton']
+  exact ⟨c, by rw [mul_comm r, IsFractionRing.injective _ (FunctionField V) hc]⟩
 
 private theorem affine_unit (k : Type u) [Field k] (n : ℕ) (V : NormalVariety k n)
     (U : V.X.left.Opens) (hU : IsAffineOpen U) [Nonempty U]
@@ -256,7 +164,7 @@ private theorem affine_unit (k : Type u) [Field k] (n : ℕ) (V : NormalVariety 
     rw [map_mul, map_one, ha, hb, mul_inv_cancel₀ hf])
   exact ⟨a, isUnit_iff_exists_inv.mpr ⟨b, hab⟩, ha⟩
 
-private theorem local_unit_of_ord_eq_zero (k : Type u) [Field k] (n : ℕ)
+theorem local_unit_of_ord_eq_zero (k : Type u) [Field k] (n : ℕ)
     (V : NormalVariety k n) (U : V.X.left.Opens) (x : V.X.left) (hx : x ∈ U)
     (f : FunctionField V) (hf : f ≠ 0)
     (h : ∀ q : PrimePoint V, q.val ∈ U → V.X.left.ord f q.val = 0) :
@@ -308,7 +216,7 @@ private theorem integer_relations (k : Type u) [Field k] (n : ℕ) (P : LogPair 
   simpa [M.variety.X.left.ord_zpow, pulledCartierCoefficient,
     Finsupp.linearCombination_apply, Finsupp.sum_fintype, c, x] using hzero
 
-private theorem real_relations (k : Type u) [Field k] (n : ℕ) (V : NormalVariety k n)
+theorem real_relations (k : Type u) [Field k] (n : ℕ) (V : NormalVariety k n)
     (ι : Type) [Fintype ι] (a : ι → IntegerWeil V) (b : ι → ℤ)
     (h : ∀ z : ι →₀ ℤ, Finsupp.linearCombination ℤ a z = 0 →
       Finsupp.linearCombination ℤ b z = 0)

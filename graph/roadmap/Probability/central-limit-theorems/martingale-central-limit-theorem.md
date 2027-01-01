@@ -6,9 +6,17 @@ $$\frac1n\sum_{k=1}^n\mathbb E\bigl[\xi_k^2\bigm|\mathcal F_{k-1}\bigr]\longrigh
 
 Then $M_n/\sqrt n\to\mathcal N(0,\sigma^2)$ in distribution, where $\mathcal N(0,0)$ is the point mass at $0$.
 
-## Expansion
+## Depends on
 
-A proof page must check the conditional Lindeberg condition, which is automatic since $\lvert\xi_k\rvert/\sqrt n\le c/\sqrt n$; prove convergence of the characteristic functions $\mathbb E\exp(iuM_n/\sqrt n)\to e^{-\sigma^2u^2/2}$, for instance by comparing $\exp(iuM_n/\sqrt n)$ with the product $\prod_{k\le n}\mathbb E[\exp(iu\xi_k/\sqrt n)\mid\mathcal F_{k-1}]$ after stopping when the conditional variance sum exceeds $(\sigma^2+1)n$; and treat $\sigma^2=0$, where $M_n/\sqrt n\to0$ in $L^2$.
+- [Probability measure](../foundations/probability-measures/is-probability-measure.md)
+- [Martingales indexed by a preordered set](../martingales/martingales-submartingales-and-supermartingales/martingale-indexed-by-a-preorder.md)
+- [Predictable quadratic variation](../martingales/doob-s-maximal-inequalities/predictable-quadratic-variation.md)
+- [Gaussian distribution on the real line](../distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/gaussian-distribution-on-the-real-line.md)
+
+## Proof depends on
+
+- [Martingale CLT under the conditional-variance normalization](martingale-clt-under-the-conditional-variance-no/tendsto-in-distribution-martingale-cond.md)
+- [Expectation of the predictable quadratic variation](../martingales/doob-s-maximal-inequalities/integral-predictable-quadratic-variation.md)
 
 ## Sources
 

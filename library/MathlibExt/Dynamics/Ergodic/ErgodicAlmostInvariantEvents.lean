@@ -30,7 +30,7 @@ invariant set, whose symmetric difference with its preimage is empty.
 ## References
 
 * [K. Dajani and S. Dirksin, *A Simple Introduction to Ergodic Theory* (Definition 1.6.1 and
-  Theorem 1.6.1, (i) and (ii), p. 20) (not read; unverified)][dajani2008ergodic]
+  Theorem 1.6.1, (i) and (ii), p. 20)][dajani2008ergodic]
 -/
 
 @[expose] public section
@@ -57,7 +57,7 @@ that `StatMech.ErgodicStructure.ergodic_iff_invariantsTrivial` gives; the conver
 an invariant set.
 
 Source: [K. Dajani and S. Dirksin, *A Simple Introduction to Ergodic Theory* (Definition 1.6.1
-and Theorem 1.6.1, (i) and (ii), p. 20) (not read; unverified)][dajani2008ergodic]. -/
+and Theorem 1.6.1, (i) and (ii), p. 20)][dajani2008ergodic]. -/
 theorem invariantsTrivial_iff_forall_measure_symmDiff_preimage_eq_zero [IsProbabilityMeasure μ]
     (hT : MeasurePreserving T μ μ) :
     InvariantsTrivial T μ ↔

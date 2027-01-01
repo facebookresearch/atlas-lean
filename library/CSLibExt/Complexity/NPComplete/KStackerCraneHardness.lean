@@ -385,44 +385,6 @@ private theorem feasible_iff (as : List ℕ) :
 
 /-! ### Polynomial time -/
 
--- One more than the sum of a list of naturals is at most two to the power of the length of the
--- list's encoding.
-private theorem sum_succ_le (l : List ℕ) : l.sum + 1 ≤ 2 ^ (bitEncode l).length := by
-  induction l with
-  | nil => exact Nat.one_le_two_pow
-  | cons a l ih =>
-    rw [PolyRaw.encode_cons, List.length_append, length_delimit, PolyRaw.encode_nat,
-      BinaryNatEncoding.length_encodeNat, List.sum_cons, pow_add, pow_succ]
-    have ha : a + 1 ≤ 2 ^ (2 * a.size) :=
-      (Nat.lt_size_self a).trans_le (Nat.pow_le_pow_right two_pos (by omega))
-    have e : (a + 1) * (l.sum + 1) = a * l.sum + a + l.sum + 1 := by ring
-    calc a + l.sum + 1 ≤ (a + 1) * (l.sum + 1) := by omega
-      _ ≤ 2 ^ (2 * a.size) * 2 ^ (bitEncode l).length := Nat.mul_le_mul ha ih
-      _ ≤ 2 ^ (2 * a.size) * 2 * 2 ^ (bitEncode l).length :=
-        Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ two_pos)
-
-private theorem polySum : PolyRaw fun l : List ℕ => l.sum := by
-  have foldl_add_eq (c : ℕ) (l : List ℕ) : l.foldl (fun c a => c + a) c = c + l.sum := by
-    rw [List.sum_eq_foldl, ← List.foldl_assoc (op := fun x y : ℕ => x + y), Nat.add_zero]
-  have h := PolyRaw.foldl (f := fun p : ℕ × ℕ => p.1 + p.2)
-    (PolyRaw.natAdd PolyRaw.fst PolyRaw.snd) Polynomial.X fun c l => by
-      change (bitEncode (l.foldl (fun c a => c + a) c)).length ≤ _
-      rw [foldl_add_eq]
-      have hlt : c + l.sum < 2 ^ (c.size + (bitEncode l).length) := by
-        have h1 := Nat.lt_size_self c
-        have h2 := sum_succ_le l
-        rw [pow_add]
-        have e : (c + 1) * (l.sum + 1) = c * l.sum + c + l.sum + 1 := by ring
-        calc c + l.sum < (c + 1) * (l.sum + 1) := by omega
-          _ ≤ _ := Nat.mul_le_mul h1 h2
-      have hs := Nat.size_le.mpr hlt
-      simp only [PolyRaw.encode_nat, BinaryNatEncoding.length_encodeNat, PolyRaw.encode_pair,
-        List.length_append, length_delimit, Polynomial.eval_X]
-      omega
-  exact (PolyRaw.comp (PolyRaw.pair (PolyRaw.const 0) PolyRaw.id) h).congr fun l => by
-    change l.foldl (fun c a => c + a) 0 = l.sum
-    rw [foldl_add_eq, zero_add]
-
 private theorem polyHalf : PolyRaw half := by
   have hd : PolyRaw fun S : ℕ => S / 2 := PolyRaw.natDiv PolyRaw.id (PolyRaw.const 2)
   have heven : PolyRaw fun S : ℕ => decide (S = 2 * (S / 2)) :=
@@ -452,7 +414,7 @@ private theorem polyToCrane : PolyRaw toCrane := by
       (PolyRaw.singleton (PolyRaw.pair hm2 (PolyRaw.pair (PolyRaw.const 0) (PolyRaw.const 0)))))
   have hE : PolyRaw fun as : List ℕ => edges as.length :=
     (PolyRaw.append hbyp hback).congr fun as => rfl
-  have hB := PolyRaw.comp polySum polyHalf
+  have hB := PolyRaw.comp PolyRaw.listSumNat polyHalf
   exact (PolyRaw.pair (PolyRaw.pair (PolyRaw.natAdd hm (PolyRaw.const 3))
     (PolyRaw.pair hA (PolyRaw.pair hE hB))) (PolyRaw.pair (PolyRaw.const 0)
       (PolyRaw.const 2))).congr fun as => rfl

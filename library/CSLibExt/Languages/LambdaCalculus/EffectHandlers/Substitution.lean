@@ -168,15 +168,11 @@ private theorem singleSub_typed {Γ : List (VTy Op)} {v : Val Op} {A : VTy Op}
 private theorem doubleSub_typed {Γ : List (VTy Op)} {x k : Val Op} {A K : VTy Op}
     (hx : HasVTy sig Γ x A) (hk : HasVTy sig Γ k K) :
     ∀ i T, (K :: A :: Γ)[i]? = some T → HasVTy sig Γ (doubleSub x k i) T := by
-  intro i T h
-  match i, h with
-  | 0, h =>
-    cases h
+  rintro (_ | i) T h
+  · cases h
     exact hk
-  | 1, h =>
-    cases h
-    exact hx
-  | i + 2, h => exact .var h
+  · have ht := singleSub_typed hx i T h
+    cases i <;> exact ht
 
 mutual
 
@@ -304,40 +300,11 @@ theorem structuralTyping :
     TypeSafety.StructuralTyping (HasT sig) bindT instT (fun Γ Γ' => ∃ Θ, Γ' = Θ ++ Γ) wkT := by
   refine ⟨?_, ?_⟩
   · intro Γ x A B e v he hv
-    cases A with
-    | inl A =>
-      cases v with
-      | inl v =>
-        cases e with
-        | inl w =>
-          cases B with
-          | inl B => exact HasVTy.inst he hv
-          | inr B => cases he
-        | inr c =>
-          cases B with
-          | inl B => cases he
-          | inr B => exact HasCTy.inst he hv
-      | inr c => cases hv
-    | inr C =>
-      cases v with
-      | inl v => cases hv
-      | inr c => cases e <;> exact he
+    cases A <;> cases v <;> cases e <;> cases B <;>
+      first | exact he | exact HasVTy.inst he hv | exact HasCTy.inst he hv | cases hv
   · rintro Γ Γ' t A ⟨Θ, rfl⟩ ht
-    have hlen : (Θ ++ Γ).length - Γ.length = Θ.length := by simp
-    cases t with
-    | inl v =>
-      cases A with
-      | inl A =>
-        change HasVTy sig (Θ ++ Γ) (v.ren (· + ((Θ ++ Γ).length - Γ.length))) A
-        rw [hlen]
-        exact HasVTy.weaken Θ ht
-      | inr A => cases ht
-    | inr c =>
-      cases A with
-      | inl A => cases ht
-      | inr A =>
-        change HasCTy sig (Θ ++ Γ) (c.ren (· + ((Θ ++ Γ).length - Γ.length))) A
-        rw [hlen]
-        exact HasCTy.weaken Θ ht
+    cases t <;> cases A <;> simp only [wkT, HasT, List.length_append, Nat.add_sub_cancel] at *
+    · exact HasVTy.weaken Θ ht
+    · exact HasCTy.weaken Θ ht
 
 end Cslib.Languages.LambdaCalculus.EffectHandlers

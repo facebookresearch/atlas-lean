@@ -59,12 +59,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted fourColorabilityP7Free_mem_NP :
     fourColorabilityP7FreeDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to 4-COLORABILITY OF P7-FREE GRAPHS.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Huang (2016). -/
-public theorem_wanted satDec_polyManyOneRed_fourColorabilityP7Free :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec fourColorabilityP7FreeDec
-
 end MetaMathlibExt.Complexity.NPComplete.FourColorabilityP7Free

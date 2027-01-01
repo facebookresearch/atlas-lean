@@ -53,9 +53,9 @@ Here the `μ_i` are measures `μ i` on `ℝ` restricted to `Ioi 0`, `J(x)` is
 `mellinInv σ (fun s => ((s - a) ^ m)⁻¹) x`, and the indices other than `j` are `j.succAbove i`
 for `i : Fin n`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.3, the proof of Lemme 3 (p. 316): "Grâce au
-théorème de Fubini on se ramène alors au cas où `r` est égal à `1`". -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.3, the proof of
+Lemme 3, p. 316)][oesterle1985nombres], where, by Fubini's theorem, one reduces to the case
+`r = 1`. -/
 theorem mellinInv_prod_transform_eq_integral_one_measure {n m : ℕ} (hm : 2 ≤ m) {a σ : ℝ}
     (ha : a < σ) (μ : Fin (n + 1) → Measure ℝ)
     (hμ : ∀ i, IntegrableOn (fun t : ℝ => t ^ (-σ)) (Ioi 0) (μ i)) (j : Fin (n + 1)) {x : ℝ}

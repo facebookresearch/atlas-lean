@@ -67,8 +67,8 @@ All processes are deterministic functions of one noise `ω : Noise` with law `no
   `χ ψ` is `(1 - p) δ₀ + p Exp(p)`, with mass `1 - p` at `0`;
   `isProbabilityMeasure_wildLimitLaw`: for `p > 0` the law of `W` is a probability measure.
 
-The almost-sure limits themselves are stated in
-`WantedExt.Biology.CancerGenomics.TwoTypeBirthDeathWanted`.
+The almost-sure limits are proved in
+`Domains.Biology.CancerGenomics.TwoTypePopulationLimits`.
 
 ## Conventions
 

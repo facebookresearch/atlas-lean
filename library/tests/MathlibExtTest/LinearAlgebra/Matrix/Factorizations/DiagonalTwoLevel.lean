@@ -98,6 +98,11 @@ private lemma fourPhasePowerCount :
   obtain ⟨t, rfl⟩ := List.mem_ofFn.mp hM
   exact (hf t).1
 
+-- The author's form of the theorem counts the same two factors as `2 ^ (n - 1)` with `n = 2`.
+private lemma fourPhaseCount :
+    (List.ofFn fun t : Fin 2 => diagonalPairFactor phases t.val).length = 2 ^ (2 - 1) :=
+  (diagonal_unitary_factorization 2 phases phases_norm).2.2.2.2.2 2 (by decide) rfl
+
 -- Dimension six is even but not a qubit dimension. The first and last slots are disjoint.
 private lemma sixPairsDisjoint : Disjoint ({0, 1} : Finset (Fin 6)) {4, 5} :=
   diagonalPairFactor_disjoint (s := (0 : Fin 3)) (t := 2) (by decide)

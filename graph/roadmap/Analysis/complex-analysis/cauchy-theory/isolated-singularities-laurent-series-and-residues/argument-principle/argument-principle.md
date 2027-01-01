@@ -1,6 +1,6 @@
 # Argument principle for a simple closed curve
 
-Let $f : \mathbb{C} \to \mathbb{C}$ be meromorphic on an open set $\Omega$, and let $\gamma$ be a simple closed piecewise $C^1$ curve in $\Omega$ whose inside lies in $\Omega$, which winds once around every point of its inside (positive orientation), and at every point of which $f$ has meromorphic order $0$. Then only finitely many points of the inside of $\gamma$ have nonzero order, and
+Let $f : \mathbb{C} \to \mathbb{C}$ be meromorphic on an open set $\Omega$, and let $\gamma$ be a closed piecewise $C^1$ curve in $\Omega$ (simplicity is not needed once unit winding inside is assumed) whose inside lies in $\Omega$, which winds once around every point of its inside (positive orientation), and at every point of which $f$ has meromorphic order $0$. Then only finitely many points of the inside of $\gamma$ have nonzero order, and
 
 $$\frac{1}{2\pi i}\int_\gamma \frac{f'(z)}{f(z)}\,dz = N - P,$$
 

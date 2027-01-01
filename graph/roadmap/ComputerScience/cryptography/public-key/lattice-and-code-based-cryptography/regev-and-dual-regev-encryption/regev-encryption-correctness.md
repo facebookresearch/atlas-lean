@@ -8,7 +8,7 @@ The residual identity follows from $A (1, -t)^{\mathsf T} = e$. The selected noi
 
 ## Depends on
 
-- [Regev's public-key encryption from learning with errors](../../hardness-assumptions/regev-s-public-key-encryption-from-learning.md)
+- [Regev's LWE public-key cryptosystem](../../hardness-assumptions/regev-lwe-cryptosystem.md)
 
 ## Proof depends on
 

@@ -26,18 +26,12 @@ algorithm.
 
 ## Proof depends on
 
-- [The emptiness problem for probabilistic automata is undecidable](../part-01/emptiness-problem-for-probabilistic-automata.md)
+- [Acceptance of every word with probability at least one half is undecidable for uniform resolvers](uniform-resolvers-with-probability-one-half-are-undecidable.md), in its equivalent form: emptiness, whether some finite word is accepted with probability greater than $\tfrac12$, is undecidable for probabilistic automata with transition probabilities $0$, $\tfrac12$ and $1$ (used without proof in Fijalkow, 2017, proof of Theorem 7, citing A. Paz, *Introduction to Probabilistic Automata*, 1971, and H. Gimbert and Y. Oualhadj, *Probabilistic automata on finite words: decidable and undecidable problems*, 2010).
+- [Emptiness reduces to the two-tier value-1 problem for probabilistic automata](emptiness-reduces-to-two-tier-value-1-for-probabilistic-automata.md)
 
 ## Expansion
 
-The proof reuses the reduction of Gimbert and Oualhadj from emptiness to the value-1 problem with a refined analysis. From an
-automaton $\mathcal{A}$ with transition probabilities $0$, $\frac{1}{2}$ or $1$, it builds an automaton $\mathcal{B}$ over the
-alphabet of $\mathcal{A}$ extended with two letters, with two copies of the states of $\mathcal{A}$ and three further states, such
-that some word $w$ has $P_{\mathcal{A}}(w) > \frac{1}{2}$ if and only if some two-tier sequence $(u v^n)^{2^n}$ has acceptance
-probability in $\mathcal{B}$ tending to $1$. Emptiness, whether some word is accepted with probability above $\frac{1}{2}$, is
-undecidable (Paz), and the reduction needs it for automata with transition probabilities $0$, $\frac12$ and $1$, which the proof
-of Gimbert and Oualhadj gives (as the source notes before the construction). A good expansion adds and links a page for that
-restricted emptiness result.
+- Prove that every probabilistic automaton can be replaced by one whose initial state has no incoming transitions and which accepts every word with the same probability (stated without proof in Fijalkow, 2017, proof of Theorem 7): add a fresh initial state that is accepting exactly when the old one is and copies the old one's outgoing transitions, so that every transition still leads to an old state; this is computable and keeps the transition probabilities in $\{0, \tfrac12, 1\}$.
 
 ## Sources
 

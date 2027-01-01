@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.Complexity.QMA.Definitions
 public import CSLibExt.Computability.Complexity.QMA.KFoldThreshold
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.Order.Floor.Semiring
@@ -192,8 +193,13 @@ private theorem isPolyTime_repeated (m a : Polynomial ℕ) {gates : List Bool �
     simp only [Polynomial.eval_add, Polynomial.eval_X]
     omega
 
--- The repetition count is raw polynomial-time in the input.
-private theorem polyRaw_count (p q : Polynomial ℕ) (hq_pos : ∀ n, 0 < q.eval n) :
+/-- **The number of copies is polynomial-time.** For polynomials $p$ and $q$ with natural-number
+coefficients and $q(n) > 0$ for every $n$, the map sending a bit string $x$ to the number
+$\lceil 2 \ln 2 \cdot q(|x|)^2 (p(|x|) + 1) \rceil$ of parallel verifier copies, written in
+binary, is raw polynomial-time.
+
+Source: derived here. -/
+theorem polyRaw_parallelRepetitionCount (p q : Polynomial ℕ) (hq_pos : ∀ n, 0 < q.eval n) :
     PolyRaw (fun x : List Bool => parallelRepetitionCount p q x.length) := by
   let Mp : Polynomial ℕ := Polynomial.C 2 * q ^ 2 * (p + 1)
   have hMp : ∀ n, Mp.eval n = 2 * q.eval n ^ 2 * (p.eval n + 1) := by intro n; simp [Mp]
@@ -349,7 +355,7 @@ public theorem qma_error_reduction_by_parallel_repetition
     omega
   have hKpoly : PolyRaw (fun x : List Bool => Kp.eval x.length) :=
     PolyRaw.polyEval Kp PolyRaw.length
-  have hcount := polyRaw_count p q hq_pos
+  have hcount := polyRaw_parallelRepetitionCount p q hq_pos
   refine ⟨?_, ?_, fun n => ⟨hkpos n, hkle n⟩, ?_, ?_, hTiff, ?_, ?_, ?_, ?_, ?_⟩
   · -- The repeated circuit is generated in polynomial time.
     exact isPolyTime_repeated m a hg_time hcount

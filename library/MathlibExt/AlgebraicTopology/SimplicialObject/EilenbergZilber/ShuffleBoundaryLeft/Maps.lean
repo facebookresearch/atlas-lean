@@ -82,178 +82,67 @@ theorem rightPositions_leftBoundaryShuffle (t : Shuffle p q)
       subst k
       exact (mem_rightPositions_iff_not_mem_leftPositions t y).mp hyRight hkLeft
 
+private theorem card_filter_map_leftInsertedPosition (t : Shuffle p q)
+    (a : Fin (p + 2)) (k : Fin (p + q + 1)) (s : Finset (Fin (p + q))) :
+    ((Finset.map leftBoundaryFinEquiv.toEmbedding
+        (Finset.map (leftInsertedPosition t a).succAboveEmb s)).filter fun x =>
+      x.val < ((leftBoundaryIndex t a).succAbove (Fin.cast (by omega) k)).val).card =
+      (s.filter fun x => x.val < k.val).card := by
+  rw [Finset.filter_map, Finset.card_map, Finset.filter_map, Finset.card_map]
+  apply congrArg Finset.card
+  apply Finset.filter_congr
+  intro x _
+  change ((leftInsertedPosition t a).succAbove x).val <
+      ((leftBoundaryIndex t a).succAbove (Fin.cast (by omega) k)).val ↔ x.val < k.val
+  cases a using Fin.cases with
+  | zero => simp
+  | succ a' =>
+      cases a' using Fin.lastCases with
+      | last => simp
+      | cast a =>
+          rw [leftInsertedPosition_interior, leftBoundaryIndex_interior]
+          apply succAbove_val_lt_succAbove_iff_of_val_eq
+          rfl
+
+private theorem leftInsertedPosition_lt_succAbove_iff (t : Shuffle p q)
+    (a : Fin (p + 2)) (k : Fin (p + q + 1)) :
+    (leftInsertedPosition t a).val <
+        ((leftBoundaryIndex t a).succAbove (Fin.cast (by omega) k)).val ↔
+      a ≤ (t.leftHom.toOrderHom k).castSucc := by
+  cases a using Fin.cases with
+  | zero => simp
+  | succ a' =>
+      cases a' using Fin.lastCases with
+      | last =>
+          simp only [Fin.succ_last, leftInsertedPosition_last, leftBoundaryIndex_last,
+            Fin.succAbove_last, Fin.le_iff_val_le_val, Fin.val_last, Fin.val_castSucc, Fin.val_cast]
+          omega
+      | cast a =>
+          rw [leftInsertedPosition_interior, leftBoundaryIndex_interior]
+          refine (val_lt_succAbove_iff_of_val_eq _ _ ?_ _).trans ?_
+          · rfl
+          · exact (leftIndex_lt_leftHom_iff t a k).symm
+
 theorem leftHom_leftBoundaryShuffle_succAbove
     (t : Shuffle p q) (a : Fin (p + 2)) (k : Fin (p + q + 1)) :
     (leftBoundaryShuffle t a).leftHom.toOrderHom
         ((leftBoundaryIndex t a).succAbove (Fin.cast (by omega) k)) =
       a.succAbove (t.leftHom.toOrderHom k) := by
   apply Fin.ext
-  rw [leftHom_val_eq_card_filter_leftPositions]
-  cases a using Fin.cases with
-  | zero =>
-      rw [leftBoundaryShuffle, leftPositions_ofLeftPositions,
-        leftInsertedPositions, Set.powersetCard.val_map]
-      unfold Set.powersetCard.insertSuccAbove
-      rw [Set.powersetCard.val_ofCard]
-      simp only [leftBoundaryIndex_zero, Fin.zero_succAbove, Fin.val_succ,
-        Fin.val_cast, Order.lt_add_one_iff, leftInsertedPosition_zero,
-        Finset.map_insert, Function.Embedding.coeFn_mk, finCongr_apply,
-        Fin.cast_zero]
-      rw [Finset.filter_insert]
-      simp only [Fin.val_zero, Nat.zero_le, ite_true]
-      rw [Finset.card_insert_of_notMem]
-      · congr 1
-        rw [leftHom_val_eq_card_filter_leftPositions]
-        rw [Finset.filter_map, Finset.card_map]
-        rw [Finset.filter_map, Finset.card_map]
-        apply congrArg Finset.card
-        apply Finset.filter_congr
-        intro x hx
-        change (Fin.succAbove 0 x).val ≤ k.val ↔ x.val < k.val
-        rw [Fin.succAbove_zero]
-        simp only [Fin.val_succ]
-        omega
-      · simp
-  | succ a' =>
-      cases a' using Fin.lastCases with
-      | last =>
-          rw [leftBoundaryShuffle, leftPositions_ofLeftPositions,
-            leftInsertedPositions, Set.powersetCard.val_map]
-          unfold Set.powersetCard.insertSuccAbove
-          rw [Set.powersetCard.val_ofCard]
-          simp only [Fin.succ_last, Nat.succ_eq_add_one,
-            leftBoundaryIndex_last, Fin.succAbove_last, Fin.val_castSucc,
-            Fin.val_cast, leftInsertedPosition_last, Finset.map_insert,
-            Function.Embedding.coeFn_mk, finCongr_apply]
-          rw [Finset.filter_insert]
-          split_ifs with hlast
-          · have hk := k.isLt
-            simp only [Fin.val_cast, Fin.val_last] at hlast
-            omega
-          · rw [Finset.filter_map, Finset.card_map]
-            rw [Finset.filter_map, Finset.card_map]
-            rw [leftHom_val_eq_card_filter_leftPositions]
-            apply congrArg Finset.card
-            apply Finset.filter_congr
-            intro x hx
-            change (Fin.succAbove (Fin.last (p + q)) x).val < k.val ↔
-              x.val < k.val
-            rw [Fin.succAbove_last]
-            simp only [Fin.val_castSucc]
-      | cast a =>
-          rw [leftBoundaryShuffle, leftPositions_ofLeftPositions,
-            leftInsertedPositions, Set.powersetCard.val_map]
-          unfold Set.powersetCard.insertSuccAbove
-          rw [Set.powersetCard.val_ofCard]
-          simp only [leftBoundaryIndex_interior, Fin.castSucc_succ,
-            Fin.cast_succ_eq, leftInsertedPosition_interior,
-            Finset.map_insert, Function.Embedding.coeFn_mk, finCongr_apply]
-          rw [Finset.filter_insert]
-          split_ifs with hIns
-          · rw [Finset.card_insert_of_notMem]
-            · have hrle :=
-                (val_lt_succAbove_iff_of_val_eq
-                  (Fin.cast (by omega) (t.perm (Fin.castAdd q a)).succ :
-                    Fin ((p + 1) + q))
-                  ((Fin.cast (by omega)
-                    (t.perm (Fin.castAdd q a)).castSucc).succ :
-                      Fin ((p + 1) + q + 1))
-                  (by rfl) (Fin.cast (by omega) k : Fin ((p + 1) + q))).mp hIns
-              have hposlt : (t.perm (Fin.castAdd q a)).val < k.val := by
-                simp only [Fin.val_cast, Fin.val_succ] at hrle
-                omega
-              have haLt : a.val < (t.leftHom.toOrderHom k).val :=
-                (leftIndex_lt_leftHom_iff t a k).mpr hposlt
-              have hle : a.castSucc.succ ≤ (t.leftHom.toOrderHom k).castSucc := by
-                apply Fin.le_iff_val_le_val.mpr
-                simp only [Fin.val_succ, Fin.val_castSucc]
-                omega
-              rw [Fin.succAbove_of_le_castSucc _ _ hle]
-              simp only [Fin.val_succ]
-              congr 1
-              rw [Finset.filter_map, Finset.card_map]
-              rw [Finset.filter_map, Finset.card_map]
-              rw [leftHom_val_eq_card_filter_leftPositions]
-              apply congrArg Finset.card
-              apply Finset.filter_congr
-              intro x hx
-              change
-                ((t.perm (Fin.castAdd q a)).succ.succAbove x).val <
-                    ((Fin.cast (by omega)
-                      (t.perm (Fin.castAdd q a)).succ.castSucc).succAbove
-                        (Fin.cast (by omega) k)).val ↔
-                  x.val < k.val
-              have hcomparison :=
-                succAbove_val_lt_succAbove_iff_of_val_eq
-                  (t.perm (Fin.castAdd q a)).succ
-                  ((Fin.cast (by omega)
-                    (t.perm (Fin.castAdd q a)).castSucc).succ :
-                      Fin ((p + 1) + q + 1))
-                  (by rfl) x (Fin.cast (by omega) k : Fin ((p + 1) + q))
-              change
-                ((t.perm (Fin.castAdd q a)).succ.succAbove x).val <
-                    ((Fin.cast (by omega)
-                      (t.perm (Fin.castAdd q a)).castSucc).succ.succAbove
-                        (Fin.cast (by omega) k)).val ↔
-                  x.val < k.val at hcomparison
-              exact hcomparison
-            · simp
-          · have hself :=
-              val_lt_succAbove_iff_of_val_eq
-                (Fin.cast (by omega) (t.perm (Fin.castAdd q a)).succ :
-                  Fin ((p + 1) + q))
-                ((Fin.cast (by omega)
-                  (t.perm (Fin.castAdd q a)).castSucc).succ :
-                    Fin ((p + 1) + q + 1))
-                (by rfl) (Fin.cast (by omega) k : Fin ((p + 1) + q))
-            have hrnotle :
-                ¬ (Fin.cast (by omega) (t.perm (Fin.castAdd q a)).succ :
-                    Fin ((p + 1) + q)).val ≤
-                  (Fin.cast (by omega) k : Fin ((p + 1) + q)).val := by
-              intro hle
-              exact hIns (hself.mpr hle)
-            have hklt : k.val < (t.perm (Fin.castAdd q a)).succ.val := by
-              simp only [Fin.val_cast] at hrnotle
-              omega
-            have hposNot : ¬ (t.perm (Fin.castAdd q a)).val < k.val := by
-              simp only [Fin.val_succ] at hklt
-              omega
-            have haNot :
-                ¬ a.val < (t.leftHom.toOrderHom k).val := by
-              intro ha
-              exact hposNot ((leftIndex_lt_leftHom_iff t a k).mp ha)
-            have hlt :
-                (t.leftHom.toOrderHom k).castSucc < a.castSucc.succ := by
-              change (t.leftHom.toOrderHom k).val < a.val + 1
-              omega
-            rw [Fin.succAbove_of_castSucc_lt _ _ hlt]
-            simp only [Fin.val_castSucc]
-            rw [Finset.filter_map, Finset.card_map]
-            rw [Finset.filter_map, Finset.card_map]
-            rw [leftHom_val_eq_card_filter_leftPositions]
-            apply congrArg Finset.card
-            apply Finset.filter_congr
-            intro x hx
-            change
-              ((t.perm (Fin.castAdd q a)).succ.succAbove x).val <
-                  ((Fin.cast (by omega)
-                    (t.perm (Fin.castAdd q a)).castSucc).succ.succAbove
-                      (Fin.cast (by omega) k)).val ↔
-                x.val < k.val
-            have hcomparison :=
-              succAbove_val_lt_succAbove_iff_of_val_eq
-                (t.perm (Fin.castAdd q a)).succ
-                ((Fin.cast (by omega)
-                  (t.perm (Fin.castAdd q a)).castSucc).succ :
-                    Fin ((p + 1) + q + 1))
-                (by rfl) x (Fin.cast (by omega) k : Fin ((p + 1) + q))
-            change
-              ((t.perm (Fin.castAdd q a)).succ.succAbove x).val <
-                  ((Fin.cast (by omega)
-                    (t.perm (Fin.castAdd q a)).castSucc).succ.succAbove
-                      (Fin.cast (by omega) k)).val ↔
-                x.val < k.val at hcomparison
-            exact hcomparison
+  rw [leftHom_val_eq_card_filter_leftPositions, leftBoundaryShuffle, leftPositions_ofLeftPositions,
+    leftInsertedPositions, Set.powersetCard.val_map]
+  unfold Set.powersetCard.insertSuccAbove
+  rw [Set.powersetCard.val_ofCard, Finset.map_insert, Finset.filter_insert]
+  have hcard := card_filter_map_leftInsertedPosition t a k t.leftPositions.val
+  have hiff := leftInsertedPosition_lt_succAbove_iff t a k
+  split_ifs with hIns
+  · rw [Finset.card_insert_of_notMem, Fin.succAbove_of_le_castSucc _ _ (hiff.mp hIns),
+      Fin.val_succ, leftHom_val_eq_card_filter_leftPositions]
+    · exact congrArg Nat.succ hcard
+    · simp
+  · rw [Fin.succAbove_of_castSucc_lt _ _ (lt_of_not_ge (hiff.not.mp hIns)),
+      Fin.val_castSucc, leftHom_val_eq_card_filter_leftPositions]
+    exact hcard
 
 theorem rightHom_leftBoundaryShuffle_succAbove
     (t : Shuffle p q) (a : Fin (p + 2)) (k : Fin (p + q + 1)) :
@@ -264,49 +153,6 @@ theorem rightHom_leftBoundaryShuffle_succAbove
   rw [rightHom_val_eq_card_filter_rightPositions,
     rightHom_val_eq_card_filter_rightPositions,
     rightPositions_leftBoundaryShuffle]
-  rw [Finset.filter_map, Finset.card_map]
-  rw [Finset.filter_map, Finset.card_map]
-  apply congrArg Finset.card
-  apply Finset.filter_congr
-  intro x hx
-  cases a using Fin.cases with
-  | zero =>
-      change (Fin.succAbove 0 x).val <
-          (Fin.succAbove 0 (Fin.cast (by omega) k)).val ↔ x.val < k.val
-      rw [Fin.succAbove_zero, Fin.succAbove_zero]
-      simp only [Fin.val_succ, Fin.val_cast]
-      omega
-  | succ a' =>
-      cases a' using Fin.lastCases with
-      | last =>
-          simp only [Fin.succ_last, leftInsertedPosition_last,
-            leftBoundaryIndex_last]
-          change (Fin.succAbove (Fin.last (p + q)) x).val <
-              (Fin.succAbove (Fin.last ((p + 1) + q))
-                (Fin.cast (by omega) k)).val ↔ x.val < k.val
-          rw [Fin.succAbove_last, Fin.succAbove_last]
-          simp only [Fin.val_castSucc, Fin.val_cast]
-      | cast a =>
-          simp only [leftInsertedPosition_interior, leftBoundaryIndex_interior]
-          change
-            ((t.perm (Fin.castAdd q a)).succ.succAbove x).val <
-                ((Fin.cast (by omega)
-                  (t.perm (Fin.castAdd q a)).castSucc).succ.succAbove
-                    (Fin.cast (by omega) k)).val ↔
-              x.val < k.val
-          have hcomparison :=
-            succAbove_val_lt_succAbove_iff_of_val_eq
-              (t.perm (Fin.castAdd q a)).succ
-              ((Fin.cast (by omega)
-                (t.perm (Fin.castAdd q a)).castSucc).succ :
-                  Fin ((p + 1) + q + 1))
-              (by rfl) x (Fin.cast (by omega) k : Fin ((p + 1) + q))
-          change
-            ((t.perm (Fin.castAdd q a)).succ.succAbove x).val <
-                ((Fin.cast (by omega)
-                  (t.perm (Fin.castAdd q a)).castSucc).succ.succAbove
-                    (Fin.cast (by omega) k)).val ↔
-              x.val < k.val at hcomparison
-          exact hcomparison
+  exact card_filter_map_leftInsertedPosition t a k t.rightPositions.val
 
 end AlgebraicTopology.EilenbergZilber.Shuffle

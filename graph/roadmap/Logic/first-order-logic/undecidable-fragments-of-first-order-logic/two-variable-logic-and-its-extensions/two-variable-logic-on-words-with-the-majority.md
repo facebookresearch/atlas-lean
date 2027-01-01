@@ -25,6 +25,9 @@ This sharpens Lange's undecidability result for full first-order logic with majo
 - [LTL with past-majority or most-frequent-letter operators is undecidable](../../../temporal-logic/extensions-of-ltl-with-counting-and-data/ltl-with-past-majority-or-most-frequent-letter.md)
 - [A two-variable majority sentence defines shadowy words](shadowy-words-definable-with-majority.md)
 - [The translation preserves satisfiability on shadowy words](shadowy-model-translation-correctness.md)
+- [The past-half identity $\mathbf H\varphi \equiv \mathbf M\varphi \land \mathbf M\neg\varphi$](../../../temporal-logic/extensions-of-ltl-with-counting-and-data/ltl-with-percentage-operators.md)
+- [The guarded translation from past-majority LTL to two-variable majority logic](past-majority-to-two-variable-translation.md)
+- [Decidability under mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

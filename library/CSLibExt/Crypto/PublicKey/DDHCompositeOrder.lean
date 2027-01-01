@@ -227,6 +227,7 @@ $(X, Y, W) \in G^3$ exactly when
 $[W^{q/\ell} = 1]$ equals $[X^{q/\ell} = 1 \text{ or } Y^{q/\ell} = 1]$. Then $D$ accepts in the
 real DDH experiment with probability $1$, in the random DDH experiment with probability
 $1 - (1 - 1/\ell)(3/\ell - 2/\ell^2)$, and its DDH advantage satisfies
+
 $$\mathrm{Adv}(D) = \left(1 - \frac1\ell\right)\left(\frac3\ell - \frac2{\ell^2}\right)
 \ge \frac1\ell - \frac1{\ell^2} \ge \frac1{2\ell}.$$
 

@@ -6,8 +6,8 @@ For every integer $m \ge 0$, there are deterministic plays and binary losses on 
 
 ## Related results
 
-- [The ratio of swap to external regret is unbounded](../../../../GameTheory/not-yet-classified/part-02/regret-swap-internal/exists-external-regret-pos-lt-swap-regre.md) (with strictly positive external regret)
-- [No bound on swap regret in terms of external regret](../../../../GameTheory/not-yet-classified/part-02/regret-swap-internal/not-exists-swap-regret-le-external-regre.md)
+- [The ratio of swap to external regret is unbounded](exists-external-regret-pos-lt-swap-regre.md) (with strictly positive external regret)
+- [No bound on swap regret in terms of external regret](not-exists-swap-regret-le-external-regre.md)
 - [External regret is at most swap regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret-le-swap-regret.md)
 
 ## Sources

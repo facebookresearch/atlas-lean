@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/intron-cluster-splicing-quantification/intron-clusters-and-their-excision-proportions/intron-clusters-as-finite-sets.md"}], "id": "af_38908ee18d66f99ea099477a", "object": [{"location": {"declaration": "Cslib.Bioinformatics.IntronClusters.clusterIntrons"}}]}

@@ -19,17 +19,25 @@ Here $S^4$ is composition four times. In the iterated coproduct notation $\sum h
 
 ## Depends on
 
-- The scalars form a [Field](../../../rings-and-fields/field.md). The underlying structures are `HopfAlgebra k H` and the linear dual `Module.Dual k H`. Only the convolution algebra structure on the full dual is used: $(\varphi*\psi)(h)=\sum\varphi(h_1)\psi(h_2)$ with unit $\varepsilon$.
-- `IsGroupLikeElem k g` gives the coproduct and counit equations for $g$; its inverse in $H$ is $S(g)$. In contrast, [Convolution inverse of an algebra homomorphism via the antipode](../antipode-properties-and-a-bialgebra-convolution/exists-comp-antipode-conv-mul-eq-one.md) gives the inverse of the character $\alpha$. Calling $\alpha$ distinguished grouplike does not require a coproduct on all of $H^*$.
+- [Field](../../../rings-and-fields/field.md)
+- [Linear map](../../../modules/linear-map.md)
+- [The co-Frobenius condition in terms of integrals in the dual](integrals-in-the-linear-dual.md)
+- [The distinguished grouplike from a normalized integral value](normalized-integrals-and-the-distinguished-grouplike.md)
+- [Generalized Nakayama automorphism for a left integral](generalized-nakayama-automorphism.md)
+- [The distinguished character of a co-Frobenius Hopf algebra](distinguished-character.md)
+- The winding actions (1.2) and convolution on $H^*$, with $(\varphi*\psi)(h)=\sum\varphi(h_1)\psi(h_2)$ and unit $\varepsilon$.
 
 ## Proof depends on
 
-- Lemma 2.5 uses the one-dimensional space of left integrals and the bijections in (1.7) to identify $\chi(h)=\sum S^{-2}(h_1)\alpha(h_2)$, where $S^{-1}$ denotes the inverse of the bijective antipode (pp. 2–3, 5).
-- For $H^{\mathrm{cop}}$ the coproduct is reversed and the antipode is $S^{-1}$, in accord with [Comultiplication of the antipode](../comultiplication-of-the-antipode/comul-antipode.md); computing its Nakayama automorphism from the left integral $u\mapsto\lambda(g^{-1}u)$ and again by Lemma 2.5 gives $g\chi(h)g^{-1}=\sum\alpha(h_1)S^2(h_2)$, from which the formula follows (p. 6).
+- [The Nakayama automorphism in terms of the inverse antipode](nakayama-automorphism-via-inverse-antipode.md)
+- [Comultiplication of the antipode](../comultiplication-of-the-antipode/comul-antipode.md), for reversal of the coproduct.
+- [Convolution inverse of an algebra homomorphism via the antipode](../antipode-properties-and-a-bialgebra-convolution/exists-comp-antipode-conv-mul-eq-one.md), for cancellation of the distinguished character.
+- For the reversed coproduct use the antipode $S^{-1}$ and the integral $u\mapsto\lambda(g^{-1}u)$ from (1.8)–(1.9), p. 3, in the comparison of Nakayama automorphisms on p. 6.
+- The square of the antipode fixes grouplike elements.
 
 ## Expansion
 
-Formalize the left-integral identities defining $g$ and $\chi$, then state the fourth-iterate identity with the two actions expanded in the iterated coproduct.
+Verify the left-integral equation for the reversed coproduct directly using (1.8). Compute the associated automorphism by translation and by Lemma 2.5 for the reversed coproduct. Compare the two characters, then use the antipode square and convolution cancellation to obtain the stated order of the winding actions.
 
 ## Related results
 
@@ -38,4 +46,6 @@ Formalize the left-integral identities defining $g$ and $\chi$, then state the f
 
 ## Sources
 
-- Margaret Beattie, Daniel Bulacu and Blas Torrecillas, *Radford’s $S^4$ formula for co-Frobenius Hopf algebras*, *Journal of Algebra* **307** (2007), no. 1, 330–342. DOI `10.1016/j.jalgebra.2006.06.004`; Zbl 1115.16016. Locators for [arXiv:math/0511535v2](https://arxiv.org/abs/math/0511535v2): finite-dimensional attribution and aim pp. 1–2; winding actions (1.2) p. 2; co-Frobenius condition and (1.7)–(1.9) p. 3; Definitions 2.1 and 2.3 pp. 4–5; Lemma 2.5 p. 5; Theorem 2.8, identified as the main result, and its proof p. 6.
+- Margaret Beattie, Daniel Bulacu and Blas Torrecillas, [*Radford’s $S^4$ formula for co-Frobenius Hopf algebras*](https://arxiv.org/pdf/math/0511535v2), arXiv:math/0511535v2 (2 June 2006), finite-dimensional attribution, pp. 1–2 and Theorem 1.2, p. 4; actions (1.2)–(1.3), p. 2; co-Frobenius condition and (1.7)–(1.9), p. 3; Definitions 2.1 and 2.3, pp. 4–5; Lemma 2.5, p. 5; Theorem 2.8 and proof, p. 6.
+- The [arXiv listing](https://arxiv.org/abs/math/0511535) states that the paper was accepted for publication in the *Journal of Algebra* (v2 dated 2 June 2006; listing read 19 December 2026). Journal edition: [*Journal of Algebra* **307** (2007), no. 1, 330–342](https://doi.org/10.1016/j.jalgebra.2006.06.004), Zbl 1115.16016 (not read; unverified).
+- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`IsGroupLikeElem.antipode_antipode`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/HopfAlgebra/GroupLike.lean#L54-L56 "IsGroupLikeElem.antipode_antipode").

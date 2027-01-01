@@ -251,9 +251,6 @@ theorem plFactor_nonneg (j : Fin k) : 0 ≤ D.plFactor j := by
 theorem plFactor_le_one (j : Fin k) : D.plFactor j ≤ 1 := by
   rw [plFactor]; linarith [D.hazardEst_nonneg j]
 
-theorem plSurvival_nonneg (t : ℝ) : 0 ≤ D.plSurvival t :=
-  prod_nonneg fun j _ => D.plFactor_nonneg j
-
 theorem plSurvival_le_one (t : ℝ) : D.plSurvival t ≤ 1 :=
   prod_le_one₀ (fun j _ => D.plFactor_nonneg j) fun j _ => D.plFactor_le_one j
 

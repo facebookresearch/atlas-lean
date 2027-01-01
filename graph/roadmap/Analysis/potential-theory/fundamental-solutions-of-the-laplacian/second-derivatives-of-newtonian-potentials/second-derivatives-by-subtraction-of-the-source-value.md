@@ -51,13 +51,18 @@ Here the derivatives of $G$ are taken in its argument; the volume integral conve
 
 ## Proof depends on
 
+
 - [Interchange of limits and derivatives at interior points](../../../real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md): along coordinate lines in the cutoff argument.
 - [The logarithm of the norm is harmonic on the punctured plane](../harmonic-on-nhd-log-norm-euclidean-space.md)
 - [The Newtonian kernel is harmonic away from the origin](../harmonic-on-nhd-one-div-norm-pow-sub-two.md)
+- [First derivatives of a Newtonian volume potential](newtonian-first-derivative.md)
+- [Boundary term for a cutoff Newtonian derivative](cutoff-derivative-boundary-identity.md)
+- [Dini bound for the local error in a cutoff derivative](dini-bound-for-cutoff-error.md)
+- [Unit Newtonian flux through a centered sphere](newtonian-flux-through-centered-sphere.md)
 
 ## Expansion
 
-Attach Hulshof’s first-derivative formula (Theorem 3.1) and the cutoff, integration-by-parts, Dini integral estimate and normal-flux calculation in the proof of Theorem 3.4 (pp. 18–20).
+For $n\ge3$, attach the separate uniform approximation estimate for the cutoff first derivatives, with error bounded by $2\varepsilon\|f\|_{L^\infty(\Omega)}$ in the proof of Theorem 3.4, pp. 18–19. For the planar logarithmic kernel, attach the first-derivative formula, the uniform cutoff approximation estimate, the cutoff integration-by-parts identity, the Dini bound for the cutoff error, and the normal flux through a centered circle. Hulshof leaves the planar proof of Theorem 3.1 as an exercise and gives the proof of Theorem 3.4 for $n\ge3$.
 
 ## Sources
 

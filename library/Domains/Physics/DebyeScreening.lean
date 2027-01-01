@@ -229,6 +229,23 @@ public theorem debye_screening {n₀ qₑ T k ε σ : ℝ}
   have hchar : charResistance (D ^ 2) 1 = D := by
     unfold charResistance
     rw [mul_one, Real.sqrt_sq hD.le]
+  have hSteady {φ φ' : ℝ → ℝ} (h : Sol φ φ') :
+      IsSteadyState (D ^ 2) 1 (Ici 0) φ (fun x => -φ' x) :=
+    ⟨fun x hx => by simpa using h.2.1 x hx, fun x hx => (h.2.2 x hx).fun_neg⟩
+  -- Differentiation preserves the profile family, so apply the same rule twice.
+  have hProfile (A B : ℝ) : Sol (profile A B) (profile (-(A / D)) (B / D)) := by
+    have hd (a b x : ℝ) : HasDerivAt (profile a b) (profile (-(a / D)) (b / D) x) x := by
+      have hg := hasDerivAt_diffusePotential b (-D) x
+      unfold diffusePotential at hg
+      simp only [neg_div_neg_eq] at hg
+      rw [div_neg_eq_neg_div, neg_neg] at hg
+      exact (hasDerivAt_diffusePotential a D x).add hg
+    refine ⟨((contDiff_const_mul_exp_neg_div A D).add
+      (contDiff_const_mul_exp_div B D)).contDiffOn, fun x _ => (hd A B x).hasDerivWithinAt, ?_⟩
+    intro x _
+    apply (hd (-(A / D)) (B / D) x).hasDerivWithinAt.congr_deriv
+    dsimp [profile]
+    ring
   refine ⟨⟨hD, hDsq⟩, hrhs, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- Cubic remainder of the nonlinear right-hand side.
     have hqₑ0 : qₑ ≠ 0 := ne_of_gt hqₑ
@@ -278,9 +295,7 @@ public theorem debye_screening {n₀ qₑ T k ε σ : ℝ}
     intro φ
     constructor
     · rintro ⟨φ', hSol⟩
-      obtain ⟨-, h₁, h₂⟩ := hSol
-      have hSS : IsSteadyState (D ^ 2) 1 (Ici 0) φ (fun x => -φ' x) :=
-        ⟨fun x hx => by simpa using h₁ x hx, fun x hx => (h₂ x hx).fun_neg⟩
+      have hSS := hSteady hSol
       refine ⟨(φ 0 - D * φ' 0) / 2, (φ 0 + D * φ' 0) / 2, ?_⟩
       intro x hx
       have hx0 : 0 ≤ x := hx
@@ -292,174 +307,34 @@ public theorem debye_screening {n₀ qₑ T k ε σ : ℝ}
         (φ 0 + D * φ' 0) / 2 * Real.exp (x / D)
       linear_combination hVx
     · rintro ⟨A, B, hEq⟩
-      have hC : ContDiffOn ℝ 2 (profile A B) (Ici 0) := by
-        have hA : ContDiffOn ℝ 2 (fun t : ℝ => A * Real.exp (-t / D)) (Ici 0) :=
-          (contDiff_const_mul_exp_neg_div A D).contDiffOn
-        have hB : ContDiffOn ℝ 2 (fun t : ℝ => B * Real.exp (t / D)) (Ici 0) :=
-          (contDiff_const_mul_exp_div B D).contDiffOn
-        have h := hA.add hB
-        change ContDiffOn ℝ 2
-          (fun x => A * Real.exp (-x / D) + B * Real.exp (x / D)) (Ici 0)
-        exact h
-      have h1 : ∀ x ≥ 0, HasDerivWithinAt (profile A B)
-          ((fun x => -(A / D) * Real.exp (-x / D) + B / D * Real.exp (x / D)) x)
-          (Ici 0) x := by
-        intro x hx
-        have hA : HasDerivAt (fun t => A * Real.exp (-t / D))
-            (A * (-Real.exp (-x / D) / D)) x :=
-          (hasDerivAt_diffusePotential A D x).congr_deriv (by ring)
-        have hB : HasDerivAt (fun t => B * Real.exp (t / D))
-            (B * (Real.exp (x / D) / D)) x := by
-          have h := hasDerivAt_diffusePotential B (-D) x
-          have hfun : (fun t => B * Real.exp (t / D)) = diffusePotential B (-D) := by
-            funext t
-            rw [diffusePotential, neg_div_neg_eq]
-          rw [hfun]
-          exact h.congr_deriv (by rw [neg_div_neg_eq]; ring)
-        have h := hA.add hB
-        have hder : A * (-Real.exp (-x / D) / D) + B * (Real.exp (x / D) / D)
-            = -(A / D) * Real.exp (-x / D) + B / D * Real.exp (x / D) := by ring
-        change HasDerivWithinAt
-          (fun t => A * Real.exp (-t / D) + B * Real.exp (t / D))
-          (-(A / D) * Real.exp (-x / D) + B / D * Real.exp (x / D)) (Ici 0) x
-        exact (h.congr_deriv hder).hasDerivWithinAt
-      have h2 : ∀ x ≥ 0, HasDerivWithinAt
-          (fun x => -(A / D) * Real.exp (-x / D) + B / D * Real.exp (x / D))
-          ((profile A B) x / D ^ 2) (Ici 0) x := by
-        intro x hx
-        have hA : HasDerivAt (fun t => (-(A / D)) * Real.exp (-t / D))
-            ((-(A / D)) * (-Real.exp (-x / D) / D)) x :=
-          (hasDerivAt_diffusePotential (-(A / D)) D x).congr_deriv (by ring)
-        have hB : HasDerivAt (fun t => (B / D) * Real.exp (t / D))
-            ((B / D) * (Real.exp (x / D) / D)) x := by
-          have h := hasDerivAt_diffusePotential (B / D) (-D) x
-          have hfun : (fun t => (B / D) * Real.exp (t / D)) =
-              diffusePotential (B / D) (-D) := by
-            funext t
-            rw [diffusePotential, neg_div_neg_eq]
-          rw [hfun]
-          exact h.congr_deriv (by rw [neg_div_neg_eq]; ring)
-        have h := hA.add hB
-        have hder : (-(A / D)) * (-Real.exp (-x / D) / D) +
-              (B / D) * (Real.exp (x / D) / D)
-            = (A * Real.exp (-x / D) + B * Real.exp (x / D)) / D ^ 2 := by
-          field_simp
-        change HasDerivWithinAt
-          (fun t => -(A / D) * Real.exp (-t / D) + B / D * Real.exp (t / D))
-          ((A * Real.exp (-x / D) + B * Real.exp (x / D)) / D ^ 2) (Ici 0) x
-        exact (h.congr_deriv hder).hasDerivWithinAt
-      refine ⟨fun x => -(A / D) * Real.exp (-x / D) + B / D * Real.exp (x / D),
-        hC.congr hEq, ?_, ?_⟩
-      · intro x hx
-        have hxmem : x ∈ Ici (0 : ℝ) := hx
-        exact (h1 x hx).congr_of_eventuallyEq_of_mem
-          hEq.eventuallyEq_nhdsWithin hxmem
-      · intro x hx
-        have hxmem : x ∈ Ici (0 : ℝ) := hx
-        have hval : (profile A B) x / D ^ 2 = φ x / D ^ 2 := by rw [hEq hxmem]
-        exact (h2 x hx).congr_deriv hval
+      obtain ⟨hC, h₁, h₂⟩ := hProfile A B
+      refine ⟨profile (-(A / D)) (B / D), hC.congr hEq,
+        fun x hx => (h₁ x hx).congr_of_mem hEq hx, ?_⟩
+      intro x hx
+      rw [hEq (mem_Ici.mpr hx)]
+      exact h₂ x hx
   · -- A profile is bounded exactly when the growing coefficient vanishes.
     intro A B
     constructor
     · intro hBd
-      by_contra hBne
-      obtain ⟨M, hM⟩ := hBd
-      have hBpos : 0 < |B| := abs_pos.mpr hBne
-      have hBabs0 : |B| ≠ 0 := ne_of_gt hBpos
-      set L : ℝ := (|M| + |A| + 1) / |B| + 1 with hLdef
-      have hL1 : 1 < L := by
-        rw [hLdef]
-        have hpos : 0 < (|M| + |A| + 1) / |B| :=
-          div_pos (by positivity) hBpos
-        linarith
-      have hL0 : 0 < L := by linarith
-      set x : ℝ := D * Real.log L with hxdef
-      have hx0 : 0 ≤ x := by
-        rw [hxdef]
-        exact mul_nonneg hD.le (Real.log_pos hL1).le
-      have hexp : Real.exp (x / D) = L := by
-        rw [hxdef]
-        have h : D * Real.log L / D = Real.log L := by field_simp
-        rw [h, Real.exp_log hL0]
-      have hMbound := hM x hx0
-      have htri : |B * Real.exp (x / D)| - |A * Real.exp (-x / D)| ≤
-          |profile A B x| := by
-        have h := abs_sub_abs_le_abs_sub (B * Real.exp (x / D))
-          (-(A * Real.exp (-x / D)))
-        rw [abs_neg] at h
-        have heq : B * Real.exp (x / D) - -(A * Real.exp (-x / D))
-            = profile A B x := by
-          change _ = A * Real.exp (-x / D) + B * Real.exp (x / D)
-          ring
-        rw [heq] at h
-        exact h
-      have hBterm : |B * Real.exp (x / D)| = |B| * L := by
-        rw [abs_mul, abs_of_pos (Real.exp_pos _), hexp]
-      have hAterm : |A * Real.exp (-x / D)| ≤ |A| := by
-        rw [abs_mul, abs_of_pos (Real.exp_pos _)]
-        have he : Real.exp (-x / D) ≤ 1 := Real.exp_le_one_iff.mpr
-          (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hx0) hD.le)
-        calc |A| * Real.exp (-x / D) ≤ |A| * 1 :=
-              mul_le_mul_of_nonneg_left he (abs_nonneg A)
-          _ = |A| := mul_one _
-      have hBL : |B| * L = |M| + |A| + 1 + |B| := by
-        rw [hLdef]
-        field_simp
-      have hfin : |B| * L ≤ M + |A| := by linarith [htri, hMbound, hBterm, hAterm]
-      rw [hBL] at hfin
-      have habsM := le_abs_self M
-      have hBnn := abs_nonneg B
-      linarith
-    · intro hB0
-      subst hB0
+      -- The bounded cable's input relation at zero gives A + B = A - B.
+      have h0 := ((hSteady (hProfile A B)).eq_exp_of_bounded hrm one_pos hBd).1
+      simp only [hchar, profile, neg_zero, zero_div, Real.exp_zero, mul_one,
+        mul_neg, mul_add, mul_div_cancel₀ _ hD0] at h0
+      linarith only [h0]
+    · rintro rfl
       refine ⟨|A|, fun x hx => ?_⟩
-      have hEq : profile A 0 x = diffusePotential A D x := by
-        change A * Real.exp (-x / D) + 0 * Real.exp (x / D) = diffusePotential A D x
-        rw [diffusePotential]
-        ring
-      rw [hEq]
-      exact abs_diffusePotential_le A hD hx
+      simpa only [profile, zero_mul, add_zero, diffusePotential] using
+        abs_diffusePotential_le A hD hx
   · -- The screened potential solves the boundary value problem.
-    have hε0 : ε ≠ 0 := ne_of_gt hε
-    refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩
-    · have hC : ContDiffOn ℝ 2 (fun t : ℝ => σ * D / ε * Real.exp (-t / D))
-          (Ici 0) :=
-          (contDiff_const_mul_exp_neg_div (σ * D / ε) D).contDiffOn
-      exact hC
-    · intro x hx
-      have hA : HasDerivAt (fun t => (σ * D / ε) * Real.exp (-t / D))
-          ((σ * D / ε) * (-Real.exp (-x / D) / D)) x :=
-        (hasDerivAt_diffusePotential (σ * D / ε) D x).congr_deriv (by ring)
-      have hder : (σ * D / ε) * (-Real.exp (-x / D) / D) = -field x := by
-        change (σ * D / ε) * (-Real.exp (-x / D) / D) =
-          -(σ / ε * Real.exp (-x / D))
-        field_simp
-      exact (hA.congr_deriv hder).hasDerivWithinAt
-    · intro x hx
-      have hA : HasDerivAt (fun t => (σ / ε) * Real.exp (-t / D))
-          ((σ / ε) * (-Real.exp (-x / D) / D)) x :=
-        (hasDerivAt_diffusePotential (σ / ε) D x).congr_deriv (by ring)
-      have hneg := hA.neg
-      have hder : -((σ / ε) * (-Real.exp (-x / D) / D)) =
-          potential x / D ^ 2 := by
-        change -((σ / ε) * (-Real.exp (-x / D) / D)) =
-          (σ * D / ε * Real.exp (-x / D)) / D ^ 2
-        field_simp
-      exact (hneg.congr_deriv hder).hasDerivWithinAt
-    · refine ⟨|σ * D / ε|, fun x hx => ?_⟩
-      have hEq : potential x = diffusePotential (σ * D / ε) D x := by
-        change σ * D / ε * Real.exp (-x / D) = diffusePotential (σ * D / ε) D x
-        rw [diffusePotential]
-      rw [hEq]
-      exact abs_diffusePotential_le _ hD hx
-    · change -(-(σ / ε * Real.exp (-0 / D))) = σ / ε
-      simp only [neg_neg, neg_zero, zero_div, Real.exp_zero, mul_one]
+    refine ⟨?_, ⟨|σ * D / ε|, fun x hx => abs_diffusePotential_le _ hD hx⟩, ?_⟩
+    · have hscale : σ * D / ε / D = σ / ε := by field_simp
+      simpa only [profile, zero_div, zero_mul, add_zero, hscale, neg_mul, potential, field] using
+        hProfile (σ * D / ε) 0
+    · simp [field]
   · -- Uniqueness: every bounded solution with the boundary field is the profile.
-    intro φ φ' hBVP
-    obtain ⟨⟨-, h₁, h₂⟩, hBd, hbc⟩ := hBVP
-    have hSS : IsSteadyState (D ^ 2) 1 (Ici 0) φ (fun x => -φ' x) :=
-      ⟨fun x hx => by simpa using h₁ x hx, fun x hx => (h₂ x hx).fun_neg⟩
-    have hExp := hSS.eq_exp_of_bounded hrm one_pos hBd
+    rintro φ φ' ⟨hSol, hBd, hbc⟩
+    have hExp := (hSteady hSol).eq_exp_of_bounded hrm one_pos hBd
     rw [hchar, hlength] at hExp
     obtain ⟨hV0, hVI⟩ := hExp
     have hφ0 : φ 0 = D * (σ / ε) := by

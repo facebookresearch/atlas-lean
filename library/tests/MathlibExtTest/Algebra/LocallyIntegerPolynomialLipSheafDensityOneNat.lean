@@ -96,8 +96,8 @@ example :
       Tendsto (fun x : ℕ ↦ ((W ∩ Set.Icc 1 (x : ℤ)).ncard : ℝ) / x) atTop (𝓝 1) ∧
       W.domRestrict f ∈ lipSubring W := by
   dsimp only
-  apply (lip_sheaf_densityOne_nat positiveNonsquares (fun _ h ↦ h.1)
-    positiveNonsquares_densityOne (fun z ↦ (z + 1) ^ 2)).mpr
+  apply (lip_sheaf_densityOne_nat positiveNonsquares positiveNonsquares_densityOne
+    (fun z ↦ (z + 1) ^ 2)).mpr
   apply mem_lipSubring_iff.mpr
   intro S
   exact ⟨(Polynomial.X + 1) ^ 2, by simp [Set.domRestrict]⟩
@@ -110,8 +110,8 @@ example :
   dsimp only
   let f := fun z : ℤ ↦ if z = 5 then (1 : ℤ) else 0
   intro hlocal
-  have hf := (lip_sheaf_densityOne_nat positiveNonsquares (fun _ h ↦ h.1)
-    positiveNonsquares_densityOne f).mp hlocal
+  have hf := (lip_sheaf_densityOne_nat positiveNonsquares positiveNonsquares_densityOne f).mp
+    hlocal
   have haU : (3 : ℤ) ∈ positiveNonsquares := by
     refine ⟨by norm_num, ?_⟩
     rintro ⟨n, hn⟩

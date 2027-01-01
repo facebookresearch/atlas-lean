@@ -4,13 +4,27 @@ This node is still to be broken down. Let $K$ be a $p$-adic field in the sense o
 
 See also: [Log Series](../../../fontaine-s-map-and-de-rham-period-rings/log-series.md) and [`log(1 + y)`](../../../fontaine-s-map-and-de-rham-period-rings/log-one-add.md).
 
+For finite extensions of $\mathbb{Q}_p$, see [The p-adic exponential on a neighbourhood of zero](../../../../../../p-adic-numbers/p-adic-exponential.md).
+
 ## Depends on
 
-None among the pages.
+- [Fontaine's ring R and its valuation](../ring-r-and-b-dr/the-ring-r.md), for the fields $K$, $\bar K$, $C$ and $\bar k$ and the normalization of $v$.
+- [Principal units of a local ring](../../../../../../../RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/principal-units.md), for the level-one subgroup $1 + \mathfrak{m}_C$ of $\mathcal{O}_C^\times$.
+- [Roots of unity](../../../../../../../GroupTheory/semigroups-and-monoids/powers-torsion-and-roots-of-unity/roots-of-unity-in-commutative-monoids/the-subgroup-cut-out-by-a-power-equation.md), for $\mu_{p^m}$ in $\bar K$ and $C$.
+- [The residue section in Fontaine's ring](../ring-r-and-b-dr/residue-section-in-fontaines-ring.md), for the Teichmüller representatives in $W(\bar k) \subset \mathcal{O}_C$.
 
 ## Proof depends on
 
-None among the pages.
+- [The logarithm series $\ln(1 + T)$](../../../../../../zeta-l-functions/multiple-zeta-values/q-analogues-of-multiple-zeta-values/part-05/log-one-add-series.md), for the formal series over $\mathbb{Q}$ in the truncated logarithm identity.
+- [Legendre's formula](../../../../../../distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-07/legendre-sum9.md), for the valuations of the factorials in the exponential series.
+- [Power series identities over complete non-archimedean fields](../../../../../../p-adic-numbers/power-series-identities-over-complete-nonarchimedean-fields.md), for convergence, substitution and the inverse identities for $\log$ and $\exp$ on the open balls of radius $p^{-1/(p-1)}$ about $1$ and $0$, respectively.
+- [Density and completeness in an ultrametric field](../../../../../../../Analysis/normed-groups-and-fields/algebraic-closure-from-a-dense-algebraically-clo/density-and-completeness-in-an-ultrametric-field.md), for algebraic closedness of $C$.
+- [Existence of roots of arbitrary positive order](../../../../../../../FieldTheory/extensions-and-closure/algebraic-closures/every-element-of-an-algebraically-closed-field-h/existence-of-roots-of-arbitrary-positive-order.md), for $p^m$-th roots in $C$.
+- [First principal units as a kernel](../../../../../../../RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/principal-units-one-eq-ker-map-residue.md), for reduction of units modulo $\mathfrak{m}_C$.
+- [Injectivity of Frobenius iterates](../../../../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/reduced-rings.md), for uniqueness of $p^m$-th roots in $\bar k$.
+- [Roots of unity of power order in an algebraic closure](../../../../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extensions-over-separably-closed-field/roots-of-unity-in-separably-closed-fields/algebraic-closure-power-orders.md), for primitive $p^m$-th roots of unity in $\bar K$.
+- [The multiplicative Teichmüller lift](../../../../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/witt-vectors/teichm-ller-lifts-and-expansions/multiplicative-lift.md), for multiplicativity of $a \mapsto [a]$.
+- [Divisible abelian groups are injective](../../../../../../../Algebra/categories-of-algebraic-structures/groups-and-monoids/divisible-abelian-groups-are-injective/statement.md), for extension of homomorphisms from $p^{\mathbb{Z}}\mathcal{O}_C^\times$ to $C^\times$ with values in $(C,+)$.
 
 ## Expansion
 

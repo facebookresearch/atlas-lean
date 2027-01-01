@@ -7,8 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-The single-coordinate descent proof is adapted from Formal-Math's
-`MathlibExtTest/Algebra/Category/ModuleCat/FinsuppCofanTests.lean`.
+The single-coordinate descent proof is adapted from an earlier development.
 Author: @toskua
 -/
 

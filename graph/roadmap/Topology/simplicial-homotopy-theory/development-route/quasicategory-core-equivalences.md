@@ -8,12 +8,22 @@ For a quasicategory C, define its maximal Kan core as the simplicial subset whos
 - [Quasicategory](../quasi-category.md)
 - [Kan complex](../kan-complex.md)
 - [Simplicial set](../simplicial-set.md)
+- [Equivalence edge](../../not-yet-classified/quasicategorical-models/is-equivalence-edge.md)
+- [Core of a simplicial set](../../not-yet-classified/quasicategorical-models/core.md)
+
+## Proof depends on
+
+- [Maps on cores induced by simplicial maps](../../not-yet-classified/quasicategorical-models/core-map.md), for functoriality
+- [Maps from a Kan complex land in the core](../quasicategorical-models/maps-from-a-kan-complex-land-in-the-core.md), for maximality
+- [The core of a quasicategory is a Kan complex](../quasicategorical-models/quasicategory-core-kan.md)
 
 ## Expansion
 
-1. Equivalence edges, the full core and its maximality/functoriality.
-2. Kan/core and equivalence-lifting theorems with all conditions.
-3. Inner/outer horns and pointwise categorical equivalence.
+Equivalence edges, the core, its functoriality, its maximality and its Kan property have their own pages, linked above. What is left:
+
+1. The equivalence-lifting theorem for inner fibrations, with all conditions.
+2. The relative outer-horn criterion for equivalences.
+3. The pointwise criterion for equivalences between functors of quasicategories.
 
 ## References
 

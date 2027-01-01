@@ -6,15 +6,20 @@ Let $f\colon (X, A) \to (Y, B)$ be a map of pairs of topological spaces, that is
 
 The chain map $f_\sharp\colon C_*(X) \to C_*(Y)$ induced on singular chains carries $C_*(A)$ into $C_*(B)$. It therefore gives a map from the short exact sequence of chain complexes $0 \to C_*(A) \to C_*(X) \to C_*(X, A) \to 0$ to the corresponding sequence for $(Y, B)$. The squares involving maps induced by inclusions and quotients commute already at the chain level. The square with $\partial$ commutes by naturality of the connecting homomorphism for a map of short exact sequences of chain complexes. The rows are the long exact sequences of the pairs.
 
-## Expansion
-
-A good expansion of this node links each result it uses: Map of pairs of topological spaces $f\colon (X, A) \to (Y, B)$: a continuous map $f\colon X \to Y$ with $f(A) \subseteq B$; Naturality of the long exact homology sequence: a morphism of short exact sequences of chain complexes of $R$-modules induces a commutative ladder between their long exact homology sequences, commuting with the connecting homomorphisms.
-
 ## Depends on
 
+- [Maps of pairs of topological spaces](map-of-pairs.md)
 - [Long exact sequence of a pair in singular homology](homology-long-exact-sequence-pair.md)
 - [Singular chain complex functor](../singular-chain-complex-functor.md)
 - [Relative singular homology of a pair of spaces](relative-homology.md)
+- [Singular homology functor](../singular-homology-functor.md)
+- [Maps induced on relative singular homology](relative-homology-induced-homomorphism.md)
+
+## Proof depends on
+
+- [The functorial sequence of singular chains of a pair](../../../not-yet-classified/relative-homology/singular-pair-cokernel-sequence-functor.md)
+- [Naturality of the six-term segments of the long exact homology sequence](../../../../CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-and-functoriality/functorial-exact-six-term-homology-sequences/exact-sequence-functor.md)
+- [Naturality of the connecting homomorphism](../../../../CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-and-functoriality/functorial-exact-six-term-homology-sequences/nat-trans.md)
 
 ## Sources
 

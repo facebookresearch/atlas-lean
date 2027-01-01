@@ -9,17 +9,14 @@ Let $(A,\mathfrak m)$ be a commutative local ring with identity, $k=A/\mathfrak 
 - [Trivial square-zero extension and residue-field idealization](construction.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Sum, intersection and product of two ideals](../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
 
 ## Proof depends on
 
-- [Trivial square-zero extension and residue-field idealization](construction.md)
+- [The content ideal of a polynomial under a ring homomorphism](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/content-ideal-under-a-ring-homomorphism.md), for the first projection
 - [The maximal ideal in the residue-field idealization](maximal-ideal.md)
-- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Expansion
-
-The missing proof inputs are descent of Gaussianity along the first projection, Gaussianity of a polynomial with unit content, and the product-content calculation when both polynomials have all first coordinates in the maximal ideal and that ideal annihilates the vector space.
+- [Gaussianity and locally principal content](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/locally-principal.md), for unit content
+- [Product coefficients lie in the product of the content ideals](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/product-containment.md)
 
 ## Sources
 

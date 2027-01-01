@@ -9,4 +9,4 @@ constant input bits are supplied. The hypothesis does not require circuits on ze
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The common fourteen-gate bound for complete fixed-arity families is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The common fourteen-gate bound for complete fixed-arity families is proved here.

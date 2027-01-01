@@ -129,7 +129,8 @@ problem without additional set-theoretic assumptions."
 Source: <https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/A-counterexample-to-Naimarks-problem-in-ZFC-September-24-2026>.
 R. Tanaka, *A separably representable counterexample to Naimark's problem in ZFC*, arXiv:2609.26930
 (2026), is another unrefereed preprint.
--/
+
+Sources: The only source given for this statement is OpenAI's published material (the openai/math repository at revision 231fff3d), which we have not read; we have not checked the statement against a source. -/
 theorem_wanted statement_refuted : ¬ statement
 
 end MathlibExt.Analysis.NaimarkProblemForNonseparableCAlgebrasWanted

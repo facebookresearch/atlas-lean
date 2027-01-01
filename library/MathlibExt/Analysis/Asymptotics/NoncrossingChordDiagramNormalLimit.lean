@@ -84,23 +84,26 @@ private def convolution (k : ℕ) (T : ℕ → ℕ → ℕ) (n ℓ : ℕ) : ℕ 
       if (∑ i, (m i : ℕ)) = n ∧ (∑ i, (s i : ℕ)) = ℓ then ∏ i, T (m i) (s i)
       else 0
 
-private lemma le_convolution (k : ℕ) (hk : 2 ≤ k) (T : ℕ → ℕ → ℕ)
-    (h0 : T 0 0 = 1) (n ℓ : ℕ) : T n ℓ ≤ convolution k T n ℓ := by
+private lemma le_convolution (k : ℕ) (hk : 1 ≤ k) (T : ℕ → ℕ → ℕ)
+    (h0 : 0 < T 0 0) (n ℓ : ℕ) : T n ℓ ≤ convolution k T n ℓ := by
   let i₀ : Fin k := ⟨0, by omega⟩
   let m : Fin k → Fin (n + 1) := fun i => if i = i₀ then ⟨n, by omega⟩ else 0
   let s : Fin k → Fin (ℓ + 1) := fun i => if i = i₀ then ⟨ℓ, by omega⟩ else 0
   have hm : (∑ i, (m i : ℕ)) = n := by simp [m, apply_ite Fin.val]
   have hs : (∑ i, (s i : ℕ)) = ℓ := by simp [s, apply_ite Fin.val]
-  have hprod : (∏ i, T (m i) (s i)) = T n ℓ := by
-    rw [Finset.prod_eq_single i₀]
-    · simp [m, s]
-    · intro i _ hi
-      simp [m, s, hi, h0]
-    · simp
+  have hprod : T n ℓ ≤ ∏ i, T (m i) (s i) := by
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i₀)]
+    have hrest : ∀ i ∈ Finset.univ.erase i₀, T (m i) (s i) = T 0 0 := by
+      intro i hi
+      have hi' := Finset.ne_of_mem_erase hi
+      simp [m, s, hi']
+    have hi0 : T (m i₀) (s i₀) = T n ℓ := by simp [m, s]
+    rw [hi0, Finset.prod_congr rfl hrest, Finset.prod_const]
+    exact Nat.le_mul_of_pos_right _ (pow_pos h0 _)
   unfold convolution
   calc
-    T n ℓ = (if (∑ i, (m i : ℕ)) = n ∧ (∑ i, (s i : ℕ)) = ℓ then
-        ∏ i, T (m i) (s i) else 0) := by simp [hm, hs, hprod]
+    T n ℓ ≤ (if (∑ i, (m i : ℕ)) = n ∧ (∑ i, (s i : ℕ)) = ℓ then
+        ∏ i, T (m i) (s i) else 0) := by simpa [hm, hs] using hprod
     _ ≤ ∑ a : Fin k → Fin (ℓ + 1),
         if (∑ i, (m i : ℕ)) = n ∧ (∑ i, (a i : ℕ)) = ℓ then
           ∏ i, T (m i) (a i) else 0 :=
@@ -116,7 +119,7 @@ private lemma le_convolution (k : ℕ) (hk : 2 ≤ k) (T : ℕ → ℕ → ℕ)
 
 private lemma counts_support (k : ℕ) (T : ℕ → ℕ → ℕ)
     (h0 : ∀ ℓ, 0 < ℓ → T 0 ℓ = 0)
-    (hrec : ∀ n ℓ, T (n + 1) ℓ =
+    (hrec : ∀ n ℓ, T (n + 1) ℓ ≤
       convolution k T n ℓ - T n ℓ + if ℓ = 0 then 0 else T n (ℓ - 1)) :
     ∀ n ℓ, n < ℓ → T n ℓ = 0 := by
   intro n
@@ -143,14 +146,15 @@ private lemma counts_support (k : ℕ) (T : ℕ → ℕ → ℕ)
           apply Finset.prod_eq_zero (Finset.mem_univ i)
           exact ih (m i) (m i).isLt (s i) hi
         · rfl
-      rw [hrec, hconv, ite_eq_right (by omega), ih n (by omega) (ℓ - 1) (by omega)]
-      simp
+      have h := hrec n ℓ
+      rw [hconv, ite_eq_right (by omega), ih n (by omega) (ℓ - 1) (by omega)] at h
+      simpa using h
 
 private noncomputable def row (T : ℕ → ℕ → ℕ) (n : ℕ) : Polynomial ℂ :=
   ∑ ℓ ∈ Finset.range (n + 1), Polynomial.monomial ℓ (T n ℓ : ℂ)
 
-private lemma row_coeff (T : ℕ → ℕ → ℕ)
-    (hsupp : ∀ n ℓ, n < ℓ → T n ℓ = 0) (n ℓ : ℕ) :
+private lemma row_coeff (T : ℕ → ℕ → ℕ) (n : ℕ)
+    (hsupp : ∀ ℓ, n < ℓ → T n ℓ = 0) (ℓ : ℕ) :
     (row T n).coeff ℓ = (T n ℓ : ℂ) := by
   classical
   unfold row
@@ -161,18 +165,18 @@ private lemma row_coeff (T : ℕ → ℕ → ℕ)
     · intro i _ hi
       simp [Polynomial.coeff_monomial, hi]
     · simp [h]
-  · rw [hsupp _ _ (Nat.lt_of_not_ge h), Nat.cast_zero]
+  · rw [hsupp _ (Nat.lt_of_not_ge h), Nat.cast_zero]
     apply Finset.sum_eq_zero
     intro i hi
     have hne : i ≠ ℓ := fun heq => h (by simpa [heq, Nat.lt_succ_iff] using hi)
     simp [Polynomial.coeff_monomial, hne]
 
-private noncomputable def shape {R : Type*} [CommRing R] (k : ℕ) (y : R) :
+private noncomputable def shape {R : Type*} [Ring R] (k : ℕ) (y : R) :
     Polynomial R :=
   (1 + Polynomial.X) ^ k + Polynomial.C (y - 1) * (1 + Polynomial.X)
 
 -- Young's generating function equation, followed by coefficient extraction.
-private lemma row_coefficient (k : ℕ) (hk : 2 ≤ k) (T : ℕ → ℕ → ℕ)
+private lemma row_coefficient (k : ℕ) (hk : 1 ≤ k) (T : ℕ → ℕ → ℕ)
     (h00 : T 0 0 = 1) (h0 : ∀ ℓ, 0 < ℓ → T 0 ℓ = 0)
     (hrec : ∀ n ℓ, T (n + 1) ℓ =
       convolution k T n ℓ - T n ℓ + if ℓ = 0 then 0 else T n (ℓ - 1))
@@ -181,7 +185,7 @@ private lemma row_coefficient (k : ℕ) (hk : 2 ≤ k) (T : ℕ → ℕ → ℕ)
   classical
   let F : PowerSeries (Polynomial ℂ) := PowerSeries.mk (row T)
   let yₛ : Polynomial ℂ := Polynomial.X
-  let hsupp := counts_support k T h0 hrec
+  let hsupp := counts_support k T h0 (fun n ℓ => (hrec n ℓ).le)
   have hF0 : coeff 0 F = 1 := by simp [F, row, h00]
   have hrec' : F = 1 + X * (F ^ k + C (yₛ - 1) * F) := by
     ext n : 1
@@ -202,7 +206,7 @@ private lemma row_coefficient (k : ℕ) (hk : 2 ≤ k) (T : ℕ → ℕ → ℕ)
         change coeff ℓ (coeHom (∏ i, row T (m i))) = _
         rw [map_prod, coeff_truncated_prod]
         simp only [coeHom, Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coeff_coe,
-          row_coeff T hsupp]
+          row_coeff T _ (hsupp _)]
       have hsum : (∑ m : Fin k → Fin (n + 1), if (∑ i, (m i : ℕ)) = n then
           ∏ i, row T (m i) else 0).coeff ℓ = (convolution k T n ℓ : ℂ) := by
         rw [Polynomial.finsetSum_coeff]
@@ -211,9 +215,9 @@ private lemma row_coefficient (k : ℕ) (hk : 2 ≤ k) (T : ℕ → ℕ → ℕ)
         intro m _
         by_cases h : (∑ i, (m i : ℕ)) = n <;> simp [h, hprod]
       rw [Polynomial.coeff_add, hsum, sub_mul, Polynomial.coeff_sub, one_mul,
-        row_coeff T hsupp, row_coeff T hsupp, hrec]
-      rw [Nat.cast_add, Nat.cast_sub (le_convolution k hk T h00 n ℓ)]
-      cases ℓ <;> simp [yₛ, row_coeff T hsupp, Polynomial.coeff_X_mul] <;> ring
+        row_coeff T _ (hsupp _), row_coeff T _ (hsupp _), hrec]
+      rw [Nat.cast_add, Nat.cast_sub (le_convolution k hk T (by omega) n ℓ)]
+      cases ℓ <;> simp [yₛ, row_coeff T _ (hsupp _), Polynomial.coeff_X_mul] <;> ring
   let A := F - 1
   let φ : PowerSeries (Polynomial ℂ) := (shape k yₛ : PowerSeries (Polynomial ℂ))
   have hA0 : constantCoeff A = 0 := by simp [A, ← coeff_zero_eq_constantCoeff, hF0]
@@ -255,10 +259,14 @@ private lemma hasDerivAt_exp_linear (b : ℂ) (x : ℝ) :
   have hd := ((hasDerivAt_id (x : ℂ)).const_mul b).cexp.comp_ofReal
   simpa using hd
 
-private lemma kernel_pow_tendsto (k : ℕ) (hk : 2 ≤ k) (p q a : ℝ)
+private lemma kernel_pow_tendsto (k : ℕ) (p q a : ℝ)
     (hpq : q + p = 1) (hkp : (k : ℝ) * p = 1) (t x : ℝ) :
     Tendsto (fun n : ℕ => kernel k p q a (scale n * t) (scale n * x) ^ n) atTop
       (𝓝 (Complex.exp (((a - (1 + q) * a ^ 2) * t ^ 2 / 2 - q * x ^ 2 / 2 : ℝ) : ℂ))) := by
+  have hk1 : 1 ≤ k := by
+    rcases Nat.eq_zero_or_pos k with rfl | h
+    · simp at hkp
+    · exact h
   let w : ℂ := (a * t : ℝ) + Complex.I * x
   let b : ℂ := (a * t : ℝ) + w
   let G : ℝ → ℂ := fun y => factor p q (w * y)
@@ -313,7 +321,7 @@ private lemma kernel_pow_tendsto (k : ℕ) (hk : 2 ≤ k) (p q a : ℝ)
     calc _ = _ := ((hasDerivAt_exp_linear (-b) 0).mul (((dH 0).const_mul (-b)).add dJ)).deriv
       _ = _ := by
         simp only [Pi.add_apply, ofReal_zero, mul_zero, exp_zero, one_mul, hH0, hJ0]
-        rw [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one]
+        rw [Nat.cast_sub hk1, Nat.cast_one]
         have hq' : (q : ℂ) = 1 - p := eq_sub_of_add_eq hpq'
         push_cast
         rw [hq']
@@ -350,9 +358,14 @@ private lemma kernel_pow_tendsto (k : ℕ) (hk : 2 ≤ k) (p q a : ℝ)
     rw [scale, inv_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
     simp [one_div]
 
-private lemma factor_norm_le (q b θ : ℝ) (hq : 0 < q) (hb : 0 < b) (hθ : |θ| ≤ Real.pi) :
+private lemma factor_norm_le (q b θ : ℝ) (hq : 0 ≤ q) (hb : 0 ≤ b) (hθ : |θ| ≤ Real.pi) :
     ‖(q : ℂ) + b * Complex.exp (I * θ)‖ ≤
       (q + b) * Real.exp (-(2 * q * b / ((q + b) ^ 2 * Real.pi ^ 2)) * θ ^ 2) := by
+  rcases (add_nonneg hq hb).eq_or_lt with hqb | hqb
+  · have hq0 : q = 0 := by linarith
+    have hb0 : b = 0 := by linarith
+    subst hq0 hb0
+    simp
   have hn : ‖(q : ℂ) + b * Complex.exp (I * θ)‖ ^ 2 =
       (q + b) ^ 2 - 2 * q * b * (1 - Real.cos θ) := by
     rw [Complex.sq_norm, Complex.normSq_add]
@@ -363,16 +376,16 @@ private lemma factor_norm_le (q b θ : ℝ) (hq : 0 < q) (hb : 0 < b) (hθ : |θ
       simp
     simp [Complex.normSq_mul, hne, Complex.mul_re, he, Complex.normSq_ofReal]
     ring
-  rw [← sq_le_sq₀ (norm_nonneg _) (by positivity)]
+  rw [← sq_le_sq₀ (norm_nonneg _) (mul_nonneg hqb.le (Real.exp_pos _).le)]
   rw [hn, mul_pow, ← Real.exp_nat_mul]
   have h := Real.cos_le_one_sub_mul_cos_sq hθ
-  have hc : 0 < (q + b) ^ 2 * Real.pi ^ 2 := by positivity
+  have hc : 0 < (q + b) ^ 2 * Real.pi ^ 2 := mul_pos (pow_pos hqb 2) (pow_pos Real.pi_pos 2)
   calc
     _ ≤ (q + b) ^ 2 * (1 + 2 * (-(2 * q * b / ((q + b) ^ 2 * Real.pi ^ 2)) * θ ^ 2)) := by
       have he : (q + b) ^ 2 *
           (1 + 2 * (-(2 * q * b / ((q + b) ^ 2 * Real.pi ^ 2)) * θ ^ 2)) =
           (q + b) ^ 2 - 2 * q * b * (2 / Real.pi ^ 2 * θ ^ 2) := by
-        field_simp [hc.ne', (by positivity : 0 < q + b).ne', Real.pi_ne_zero]
+        field_simp [hc.ne', hqb.ne', Real.pi_ne_zero]
         ring
       rw [he]
       apply sub_le_sub_left
@@ -383,9 +396,10 @@ private lemma factor_norm_le (q b θ : ℝ) (hq : 0 < q) (hb : 0 < b) (hθ : |θ
       simpa only [Nat.cast_ofNat, add_comm] using
         Real.add_one_le_exp (2 * (-(2 * q * b / ((q + b) ^ 2 * Real.pi ^ 2)) * θ ^ 2))
 
-private lemma norm_pow_sub_le (q b : ℝ) (hq : 0 ≤ q) (hb : 0 ≤ b) (z : ℂ)
+private lemma norm_pow_sub_le (q b : ℝ) (hq : 0 ≤ q) (z : ℂ)
     (hz : ‖z - q‖ ≤ b) (m : ℕ) :
     ‖z ^ m - (q : ℂ) ^ m‖ ≤ (q + b) ^ m - q ^ m := by
+  have hb : 0 ≤ b := (norm_nonneg _).trans hz
   have hz' : ‖z‖ ≤ q + b := calc
     ‖z‖ = ‖z - q + q‖ := by rw [sub_add_cancel]
     _ ≤ ‖z - q‖ + ‖(q : ℂ)‖ := norm_add_le _ _
@@ -407,7 +421,7 @@ private noncomputable def damping (p q a s : ℝ) : ℝ :=
   let b := p * Real.exp (a * s)
   2 * q * b / ((q + b) ^ 2 * Real.pi ^ 2)
 
-private lemma kernel_norm_le (k : ℕ) (hk : 1 ≤ k) (p q : ℝ) (hp : 0 < p) (hq : 0 < q)
+private lemma kernel_norm_le (k : ℕ) (hk : 1 ≤ k) (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q)
     (s θ : ℝ) (hθ : |θ| ≤ Real.pi) :
     let a := q ^ (k - 1)
     ‖kernel k p q a s θ‖ ≤ ‖kernel k p q a s 0‖ *
@@ -417,14 +431,14 @@ private lemma kernel_norm_le (k : ℕ) (hk : 1 ≤ k) (p q : ℝ) (hp : 0 < p) (
   let b := p * Real.exp (a * s)
   let w : ℂ := ((a * s : ℝ) : ℂ) + I * θ
   let z := factor p q w
-  have ha : 0 < a := by dsimp [a]; positivity
-  have hb : 0 < b := by dsimp [b]; positivity
+  have ha : 0 ≤ a := by dsimp [a]; positivity
+  have hb : 0 ≤ b := by dsimp [b]; positivity
   have hz : z = q + b * Complex.exp (I * θ) := by
     dsimp [z, factor, w, b]
     rw [Complex.exp_add]
     push_cast
     rw [mul_assoc]
-  have hz' : ‖z - q‖ = b := by rw [hz, add_sub_cancel_left, norm_mul, norm_exp]; simp [hb.le]
+  have hz' : ‖z - q‖ = b := by rw [hz, add_sub_cancel_left, norm_mul, norm_exp]; simp [hb]
   have hbound := factor_norm_le q b θ hq hb hθ
   rw [← hz] at hbound
   have hcenter : ‖Complex.exp (-(((a * s : ℝ) : ℂ) + w))‖ =
@@ -440,9 +454,9 @@ private lemma kernel_norm_le (k : ℕ) (hk : 1 ≤ k) (p q : ℝ) (hp : 0 < p) (
     calc
       _ ≤ ‖z ^ (k - 1) - (q : ℂ) ^ (k - 1)‖ + ‖(a : ℂ) * Complex.exp s‖ := norm_add_le _ _
       _ ≤ ((q + b) ^ (k - 1) - q ^ (k - 1)) + a * Real.exp s := by
-        rw [norm_mul, norm_real, Real.norm_of_nonneg ha.le, norm_exp, ofReal_re]
+        rw [norm_mul, norm_real, Real.norm_of_nonneg ha, norm_exp, ofReal_re]
         gcongr
-        exact norm_pow_sub_le q b hq.le hb.le z hz'.le (k - 1)
+        exact norm_pow_sub_le q b hq z hz'.le (k - 1)
       _ = _ := by dsimp [a]; ring
   have hpoz : 0 ≤ (q + b) ^ (k - 1) + a * (Real.exp s - 1) := le_trans (norm_nonneg _) htriangle
   have hfact (v : ℂ) : v ^ k + a * (Complex.exp s - 1) * v =
@@ -477,11 +491,13 @@ private noncomputable def angularIntegral (k : ℕ) (p q a : ℝ) (n : ℕ) (s :
 private lemma scale_sq (n : ℕ) : scale n ^ 2 = (n : ℝ)⁻¹ := by
   rw [scale, inv_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
 
-private lemma angularIntegral_scale_change (k : ℕ) (p q a : ℝ) (n : ℕ) (hn : 0 < n)
+private lemma angularIntegral_scale_change (k : ℕ) (p q a : ℝ) (n : ℕ)
     (s : ℝ) :
     (∫ x : ℝ in Set.Ioc (-Real.pi * Real.sqrt n) (Real.pi * Real.sqrt n),
       kernel k p q a s (scale n * x) ^ n * Complex.exp (I * ((scale n * x : ℝ) : ℂ))) =
       (Real.sqrt n : ℂ) * angularIntegral k p q a n s := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
   have hs : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hn)
   have hs' : 0 < scale n := inv_pos.2 hs
   let G : ℝ → ℂ := fun θ => kernel k p q a s θ ^ n * Complex.exp (I * θ)
@@ -513,104 +529,6 @@ private lemma gaussian_integral (v q t : ℝ) :
       push_cast
       ring
     _ = _ := by rw [integral_complex_ofReal, integral_const_mul, integral_gaussian]
-
-private lemma angularIntegral_tendsto (k : ℕ) (hk : 2 ≤ k) (p q : ℝ)
-    (hp : 0 < p) (hq : 0 < q) (hpq : q + p = 1) (hkp : (k : ℝ) * p = 1) (t : ℝ) :
-    let a := q ^ (k - 1)
-    let v := a - (1 + q) * a ^ 2
-    Tendsto (fun n : ℕ => (Real.sqrt n : ℂ) * angularIntegral k p q a n (scale n * t)) atTop
-      (𝓝 ((Real.exp (v * t ^ 2 / 2) * Real.sqrt (Real.pi / (q / 2)) : ℝ) : ℂ)) := by
-  dsimp only
-  let a := q ^ (k - 1)
-  let v := a - (1 + q) * a ^ 2
-  let c := damping p q a 0 / 2
-  let B := Real.exp (v * t ^ 2 / 2) + 1
-  -- After scaling the integration variable, extend the integrand by zero on ℝ.
-  let S (n : ℕ) := Set.Ioc (-Real.pi * Real.sqrt n) (Real.pi * Real.sqrt n)
-  let E (n : ℕ) (x : ℝ) := kernel k p q a (scale n * t) (scale n * x) ^ n *
-    Complex.exp (I * ((scale n * x : ℝ) : ℂ))
-  have hc : 0 < c := by
-    dsimp only [c, damping]
-    positivity
-  have hd : Tendsto (fun n => damping p q a (scale n * t)) atTop (𝓝 (damping p q a 0)) := by
-    have hcont : ContinuousAt (damping p q a) 0 := by
-      unfold damping
-      fun_prop (disch := positivity)
-    exact hcont.tendsto.comp (by simpa using scale_tendsto.mul_const t)
-  have hboundC : ∀ᶠ n in atTop, c ≤ damping p q a (scale n * t) := by
-    refine hd.eventually (le_mem_nhds (show c < damping p q a 0 from ?_))
-    dsimp [c] at hc ⊢
-    linarith
-  have hboundB : ∀ᶠ n in atTop, ‖kernel k p q a (scale n * t) 0 ^ n‖ ≤ B := by
-    have h := (kernel_pow_tendsto k hk p q a hpq hkp t 0).norm
-    simp only [mul_zero, zero_pow (by decide : 2 ≠ 0), zero_div, sub_zero, norm_exp, ofReal_re] at h
-    exact h.eventually (ge_mem_nhds (by dsimp [B, v]; linarith))
-  have hb : ∀ᶠ n in atTop, ∀ᵐ x : ℝ, ‖(S n).indicator (E n) x‖ ≤ B * Real.exp (-c * x ^ 2) := by
-    filter_upwards [hboundB, hboundC, eventually_gt_atTop (0 : ℕ)] with n hB hC hn
-    refine Eventually.of_forall fun x => ?_
-    by_cases hx : x ∈ S n
-    · rw [Set.indicator_of_mem hx]
-      have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
-      have hs : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.2 hn'
-      have hθ : |scale n * x| ≤ Real.pi := by
-        have hx' : -Real.pi * Real.sqrt n < x ∧ x ≤ Real.pi * Real.sqrt n := hx
-        rw [abs_le, scale, inv_mul_eq_div, le_div_iff₀ hs, div_le_iff₀ hs]
-        exact ⟨hx'.1.le, hx'.2⟩
-      have hkn := kernel_norm_le k (by omega) p q hp hq (scale n * t) (scale n * x) hθ
-      have hExp : Real.exp (-(damping p q a (scale n * t)) * (scale n * x) ^ 2) ≤
-          Real.exp (-c * (scale n * x) ^ 2) := by
-        rw [Real.exp_le_exp]
-        exact mul_le_mul_of_nonneg_right (neg_le_neg hC) (sq_nonneg _)
-      have hnscale : (n : ℝ) * scale n ^ 2 = 1 := by rw [scale_sq, mul_inv_cancel₀ hn'.ne']
-      have hpow : Real.exp (-c * (scale n * x) ^ 2) ^ n = Real.exp (-c * x ^ 2) := by
-        rw [← Real.exp_nat_mul]
-        congr 1
-        calc (n : ℝ) * (-c * (scale n * x) ^ 2) =
-            ((n : ℝ) * scale n ^ 2) * (-c * x ^ 2) := by ring
-          _ = _ := by rw [hnscale, one_mul]
-      have hcomp : ‖kernel k p q a (scale n * t) (scale n * x)‖ ≤
-          ‖kernel k p q a (scale n * t) 0‖ * Real.exp (-c * (scale n * x) ^ 2) :=
-        hkn.trans (mul_le_mul_of_nonneg_left hExp (norm_nonneg _))
-      dsimp [E]
-      simp only [norm_mul, norm_exp, mul_re, I_re, I_im, ofReal_im, zero_mul, mul_zero,
-        sub_self, Real.exp_zero, mul_one, norm_pow]
-      refine (pow_le_pow_left₀ (norm_nonneg _) hcomp _).trans ?_
-      rw [mul_pow, hpow, ← norm_pow]
-      exact mul_le_mul_of_nonneg_right hB (Real.exp_pos _).le
-    · rw [Set.indicator_of_notMem hx, norm_zero]
-      dsimp [B]
-      positivity
-  have hlim : ∀ x : ℝ, Tendsto (fun n => (S n).indicator (E n) x) atTop
-      (𝓝 (Complex.exp (((v * t ^ 2 / 2 - q * x ^ 2 / 2 : ℝ) : ℂ)))) := by
-    intro x
-    have hs : Tendsto (fun n : ℕ => Real.pi * Real.sqrt n) atTop atTop :=
-      (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop Real.pi_pos
-    have hx : ∀ᶠ n in atTop, x ∈ S n := by
-      filter_upwards [hs.eventually (eventually_gt_atTop |x|)] with n hn
-      exact ⟨by linarith [neg_abs_le x], (le_abs_self x).trans hn.le⟩
-    have hphase : Tendsto (fun n => Complex.exp (I * ((scale n * x : ℝ) : ℂ))) atTop (𝓝 1) := by
-      simpa [Function.comp_def] using (Complex.continuous_exp.tendsto _).comp
-        (tendsto_const_nhds.mul (Complex.continuous_ofReal.tendsto _ |>.comp
-          (scale_tendsto.mul_const x)))
-    have h := (kernel_pow_tendsto k hk p q a hpq hkp t x).mul hphase
-    rw [mul_one] at h
-    refine h.congr' ?_
-    filter_upwards [hx] with n hn
-    rw [Set.indicator_of_mem hn]
-  have hm : ∀ᶠ n in atTop, AEStronglyMeasurable ((S n).indicator (E n)) volume := by
-    refine Eventually.of_forall fun n =>
-      (Measurable.indicator ?_ measurableSet_Ioc).aestronglyMeasurable
-    apply Continuous.measurable
-    unfold E kernel factor
-    fun_prop
-  have h := MeasureTheory.tendsto_integral_filter_of_dominated_convergence
-    (fun x => B * Real.exp (-c * x ^ 2)) hm hb
-    ((integrable_exp_neg_mul_sq hc).const_mul B) (Eventually.of_forall hlim)
-  rw [gaussian_integral] at h
-  refine h.congr' ?_
-  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
-  exact (integral_indicator measurableSet_Ioc).trans
-    (angularIntegral_scale_change k p q a n hn (scale n * t))
 
 private lemma integral_polynomial (P : Polynomial ℂ) (r : ℂ) (d : ℕ) :
     (∫ θ : ℝ in -Real.pi..Real.pi,
@@ -653,7 +571,32 @@ private lemma integral_polynomial (P : Polynomial ℂ) (r : ℂ) (d : ℕ) :
       rw [hshift, neg_mul, integral_exp_mul_I_eq_sin]
       simp [mul_comm Real.pi, Real.sin_int_mul_pi, Polynomial.coeff_monomial, h]
 
-private lemma angularIntegral_eq (k : ℕ) (hk : 1 ≤ k) (p q : ℝ) (hq : 0 < q)
+private lemma kernel_q_zero (k : ℕ) (hk : 1 ≤ k) (p s θ : ℝ) :
+    kernel k p 0 ((0 : ℝ) ^ (k - 1)) s θ =
+      ((p * Real.exp (-((0 : ℝ) ^ (k - 1) * s)) * (p ^ (k - 1) + (0 : ℝ) ^ (k - 1) *
+        (Real.exp s - 1)) : ℝ) : ℂ) * Complex.exp (I * θ) ^ (k - 1) := by
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+  simp only [Nat.add_sub_cancel]
+  rcases j with _ | j
+  · simp only [pow_zero, one_mul, mul_one, kernel, factor]
+    push_cast
+    rw [show -(((s : ℂ)) + ((s : ℂ) + I * θ)) = -(s : ℂ) + -((s : ℂ) + I * θ) by ring,
+      Complex.exp_add]
+    have h1 : Complex.exp (-((s : ℂ) + I * θ)) * Complex.exp ((s : ℂ) + I * θ) = 1 := by
+      rw [← Complex.exp_add]; simp
+    have h2 : Complex.exp (-(s : ℂ)) * Complex.exp (s : ℂ) = 1 := by
+      rw [← Complex.exp_add]; simp
+    linear_combination (↑p * Complex.exp (s : ℂ)) * h1 * Complex.exp (-(s:ℂ)) +
+      0 * h2
+  · simp only [kernel, factor, zero_pow (Nat.succ_ne_zero j), zero_mul, add_zero,
+      Complex.ofReal_zero, zero_add, Real.exp_zero, neg_zero]
+    push_cast
+    rw [mul_pow, ← Complex.exp_nat_mul, ← Complex.exp_nat_mul, mul_left_comm, ← Complex.exp_add]
+    rw [show -(I * (θ : ℂ)) + ((j + 1 + 1 : ℕ) : ℂ) * (I * θ) = ((j + 1 : ℕ) : ℂ) * (I * θ) by
+      push_cast; ring]
+    ring
+
+private lemma angularIntegral_eq (k : ℕ) (hk : 1 ≤ k) (p q : ℝ)
     (n : ℕ) (hn : 0 < n) (s : ℝ) :
     let a := q ^ (k - 1)
     angularIntegral k p q a n s =
@@ -661,11 +604,28 @@ private lemma angularIntegral_eq (k : ℕ) (hk : 1 ≤ k) (p q : ℝ) (hq : 0 < 
         (Complex.exp ((-(a * s * ((n : ℝ) + 1)) : ℝ) : ℂ) *
           ((shape k (Complex.exp s)) ^ n).coeff (n - 1)) := by
   dsimp only
+  rcases eq_or_ne q 0 with rfl | hq
+  · have hR : (((0 : ℝ) : ℂ) ^ k) ^ n = 0 := by
+      simp [zero_pow (by omega : k ≠ 0), zero_pow (by omega : n ≠ 0)]
+    rw [hR, mul_zero, zero_mul, zero_mul]
+    let c : ℂ := ((p * Real.exp (-((0 : ℝ) ^ (k - 1) * s)) * (p ^ (k - 1) + (0 : ℝ) ^ (k - 1) *
+        (Real.exp s - 1)) : ℝ) : ℂ)
+    have hpt (θ : ℝ) : kernel k p 0 ((0 : ℝ) ^ (k - 1)) s θ ^ n * Complex.exp (I * θ) =
+        (Polynomial.C (c ^ n) * Polynomial.X ^ (n * (k - 1) + 1)).eval (1 * Complex.exp (I * θ)) *
+          Complex.exp (-(I * θ * ((0 : ℕ) : ℂ))) := by
+      rw [kernel_q_zero k hk]
+      simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X,
+        one_mul, Nat.cast_zero, mul_zero, neg_zero, Complex.exp_zero, mul_one]
+      rw [mul_pow, ← pow_mul, pow_succ]
+      ring
+    unfold angularIntegral
+    rw [intervalIntegral.integral_congr (fun θ _ => hpt θ), integral_polynomial]
+    simp [Polynomial.coeff_X_pow]
   let a := q ^ (k - 1)
   let r := p / q
   let ρ := r * Real.exp (a * s)
   let P := shape k (Complex.exp s) ^ n
-  have hq' : (q : ℂ) ≠ 0 := by exact_mod_cast hq.ne'
+  have hq' : (q : ℂ) ≠ 0 := by exact_mod_cast hq
   have hpower : (q : ℂ) ^ k = (a : ℂ) * q := by
     rw [show k = (k - 1) + 1 by omega, pow_succ]
     simp [a]
@@ -727,16 +687,151 @@ private lemma angularIntegral_eq (k : ℕ) (hk : 1 ≤ k) (p q : ℝ) (hq : 0 < 
   linear_combination ((2 * Real.pi : ℂ) * ((q : ℂ) ^ k) ^ n *
     (r : ℂ) ^ (n - 1) * P.coeff (n - 1)) * he
 
+private lemma two_le_of_pos_of_sum (k : ℕ) (p q : ℝ) (hq : 0 < q) (hpq : q + p = 1)
+    (hkp : (k : ℝ) * p = 1) : 2 ≤ k ∧ 0 < p := by
+  have hk : 2 ≤ k := by
+    rcases Nat.lt_or_ge k 2 with h | h
+    · interval_cases k
+      · simp at hkp
+      · simp at hkp; linarith
+    · exact h
+  refine ⟨hk, ?_⟩
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+  by_contra h
+  push Not at h
+  nlinarith
+
+private lemma angularIntegral_tendsto (k : ℕ) (p q : ℝ)
+    (hpq : q + p = 1) (hkp : (k : ℝ) * p = 1) (t : ℝ) :
+    let a := q ^ (k - 1)
+    let v := a - (1 + q) * a ^ 2
+    Tendsto (fun n : ℕ => (Real.sqrt n : ℂ) * angularIntegral k p q a n (scale n * t)) atTop
+      (𝓝 ((Real.exp (v * t ^ 2 / 2) * Real.sqrt (Real.pi / (q / 2)) : ℝ) : ℂ)) := by
+  rcases Nat.lt_or_ge k 2 with hk2 | hk2
+  · have hk1 : k = 1 := by
+      rcases Nat.lt_or_ge k 1 with h | h
+      · interval_cases k
+        simp at hkp
+      · omega
+    subst hk1
+    have hp1 : p = 1 := by simpa using hkp
+    subst hp1
+    have hq0 : q = 0 := by linarith
+    subst hq0
+    dsimp only
+    simp only [zero_div, div_zero, Real.sqrt_zero, mul_zero, Complex.ofReal_zero]
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+    have h := angularIntegral_eq 1 le_rfl 1 0 n hn (scale n * t)
+    dsimp only at h
+    rw [h]
+    simp [zero_pow (by omega : n ≠ 0)]
+  have hq : 0 < q := by
+    have : (2 : ℝ) ≤ k := by exact_mod_cast hk2
+    nlinarith
+  obtain ⟨hk, hp⟩ := two_le_of_pos_of_sum k p q hq hpq hkp
+  dsimp only
+  let a := q ^ (k - 1)
+  let v := a - (1 + q) * a ^ 2
+  let c := damping p q a 0 / 2
+  let B := Real.exp (v * t ^ 2 / 2) + 1
+  -- After scaling the integration variable, extend the integrand by zero on ℝ.
+  let S (n : ℕ) := Set.Ioc (-Real.pi * Real.sqrt n) (Real.pi * Real.sqrt n)
+  let E (n : ℕ) (x : ℝ) := kernel k p q a (scale n * t) (scale n * x) ^ n *
+    Complex.exp (I * ((scale n * x : ℝ) : ℂ))
+  have hc : 0 < c := by
+    dsimp only [c, damping]
+    positivity
+  have hd : Tendsto (fun n => damping p q a (scale n * t)) atTop (𝓝 (damping p q a 0)) := by
+    have hcont : ContinuousAt (damping p q a) 0 := by
+      unfold damping
+      fun_prop (disch := positivity)
+    exact hcont.tendsto.comp (by simpa using scale_tendsto.mul_const t)
+  have hboundC : ∀ᶠ n in atTop, c ≤ damping p q a (scale n * t) := by
+    refine hd.eventually (le_mem_nhds (show c < damping p q a 0 from ?_))
+    dsimp [c] at hc ⊢
+    linarith
+  have hboundB : ∀ᶠ n in atTop, ‖kernel k p q a (scale n * t) 0 ^ n‖ ≤ B := by
+    have h := (kernel_pow_tendsto k p q a hpq hkp t 0).norm
+    simp only [mul_zero, zero_pow (by decide : 2 ≠ 0), zero_div, sub_zero, norm_exp, ofReal_re] at h
+    exact h.eventually (ge_mem_nhds (by dsimp [B, v]; linarith))
+  have hb : ∀ᶠ n in atTop, ∀ᵐ x : ℝ, ‖(S n).indicator (E n) x‖ ≤ B * Real.exp (-c * x ^ 2) := by
+    filter_upwards [hboundB, hboundC, eventually_gt_atTop (0 : ℕ)] with n hB hC hn
+    refine Eventually.of_forall fun x => ?_
+    by_cases hx : x ∈ S n
+    · rw [Set.indicator_of_mem hx]
+      have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
+      have hs : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.2 hn'
+      have hθ : |scale n * x| ≤ Real.pi := by
+        have hx' : -Real.pi * Real.sqrt n < x ∧ x ≤ Real.pi * Real.sqrt n := hx
+        rw [abs_le, scale, inv_mul_eq_div, le_div_iff₀ hs, div_le_iff₀ hs]
+        exact ⟨hx'.1.le, hx'.2⟩
+      have hkn := kernel_norm_le k (by omega) p q hp.le hq.le (scale n * t) (scale n * x) hθ
+      have hExp : Real.exp (-(damping p q a (scale n * t)) * (scale n * x) ^ 2) ≤
+          Real.exp (-c * (scale n * x) ^ 2) := by
+        rw [Real.exp_le_exp]
+        exact mul_le_mul_of_nonneg_right (neg_le_neg hC) (sq_nonneg _)
+      have hnscale : (n : ℝ) * scale n ^ 2 = 1 := by rw [scale_sq, mul_inv_cancel₀ hn'.ne']
+      have hpow : Real.exp (-c * (scale n * x) ^ 2) ^ n = Real.exp (-c * x ^ 2) := by
+        rw [← Real.exp_nat_mul]
+        congr 1
+        calc (n : ℝ) * (-c * (scale n * x) ^ 2) =
+            ((n : ℝ) * scale n ^ 2) * (-c * x ^ 2) := by ring
+          _ = _ := by rw [hnscale, one_mul]
+      have hcomp : ‖kernel k p q a (scale n * t) (scale n * x)‖ ≤
+          ‖kernel k p q a (scale n * t) 0‖ * Real.exp (-c * (scale n * x) ^ 2) :=
+        hkn.trans (mul_le_mul_of_nonneg_left hExp (norm_nonneg _))
+      dsimp [E]
+      simp only [norm_mul, norm_exp, mul_re, I_re, I_im, ofReal_im, zero_mul, mul_zero,
+        sub_self, Real.exp_zero, mul_one, norm_pow]
+      refine (pow_le_pow_left₀ (norm_nonneg _) hcomp _).trans ?_
+      rw [mul_pow, hpow, ← norm_pow]
+      exact mul_le_mul_of_nonneg_right hB (Real.exp_pos _).le
+    · rw [Set.indicator_of_notMem hx, norm_zero]
+      dsimp [B]
+      positivity
+  have hlim : ∀ x : ℝ, Tendsto (fun n => (S n).indicator (E n) x) atTop
+      (𝓝 (Complex.exp (((v * t ^ 2 / 2 - q * x ^ 2 / 2 : ℝ) : ℂ)))) := by
+    intro x
+    have hs : Tendsto (fun n : ℕ => Real.pi * Real.sqrt n) atTop atTop :=
+      (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop Real.pi_pos
+    have hx : ∀ᶠ n in atTop, x ∈ S n := by
+      filter_upwards [hs.eventually (eventually_gt_atTop |x|)] with n hn
+      exact ⟨by linarith [neg_abs_le x], (le_abs_self x).trans hn.le⟩
+    have hphase : Tendsto (fun n => Complex.exp (I * ((scale n * x : ℝ) : ℂ))) atTop (𝓝 1) := by
+      simpa [Function.comp_def] using (Complex.continuous_exp.tendsto _).comp
+        (tendsto_const_nhds.mul (Complex.continuous_ofReal.tendsto _ |>.comp
+          (scale_tendsto.mul_const x)))
+    have h := (kernel_pow_tendsto k p q a hpq hkp t x).mul hphase
+    rw [mul_one] at h
+    refine h.congr' ?_
+    filter_upwards [hx] with n hn
+    rw [Set.indicator_of_mem hn]
+  have hm : ∀ᶠ n in atTop, AEStronglyMeasurable ((S n).indicator (E n)) volume := by
+    refine Eventually.of_forall fun n =>
+      (Measurable.indicator ?_ measurableSet_Ioc).aestronglyMeasurable
+    apply Continuous.measurable
+    unfold E kernel factor
+    fun_prop
+  have h := MeasureTheory.tendsto_integral_filter_of_dominated_convergence
+    (fun x => B * Real.exp (-c * x ^ 2)) hm hb
+    ((integrable_exp_neg_mul_sq hc).const_mul B) (Eventually.of_forall hlim)
+  rw [gaussian_integral] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+  exact (integral_indicator measurableSet_Ioc).trans
+    (angularIntegral_scale_change k p q a n (scale n * t))
+
 private lemma row_eval (T : ℕ → ℕ → ℕ) (n : ℕ) (y : ℂ) :
     (row T n).eval y = ∑ ℓ ∈ Finset.range (n + 1), (T n ℓ : ℂ) * y ^ ℓ := by
   classical
   simp [row, Polynomial.eval_finsetSum]
 
-private lemma shortChord_mgf_tendsto (k : ℕ) (hk : 2 ≤ k) (T : ℕ → ℕ → ℕ)
+private lemma shortChord_mgf_tendsto (k : ℕ) (T : ℕ → ℕ → ℕ)
     (h00 : T 0 0 = 1) (h0 : ∀ ℓ, 0 < ℓ → T 0 ℓ = 0)
     (hrec : ∀ n ℓ, T (n + 1) ℓ =
       convolution k T n ℓ - T n ℓ + if ℓ = 0 then 0 else T n (ℓ - 1))
-    (p q : ℝ) (hp : 0 < p) (hq : 0 < q) (hpq : q + p = 1) (hkp : (k : ℝ) * p = 1)
+    (p q : ℝ) (hpq : q + p = 1) (hkp : (k : ℝ) * p = 1)
     (u : ℝ) :
     let a := q ^ (k - 1)
     let v := a - (1 + q) * a ^ 2
@@ -746,6 +841,60 @@ private lemma shortChord_mgf_tendsto (k : ℕ) (hk : 2 ≤ k) (T : ℕ → ℕ �
         ∑ ℓ ∈ Finset.range (n + 1), (T n ℓ : ℝ)) atTop
       (𝓝 (Real.exp (v * u ^ 2 / 2))) := by
   dsimp only
+  rcases Nat.lt_or_ge k 2 with hk2 | hk2
+  · have hk1 : k = 1 := by
+      rcases Nat.lt_or_ge k 1 with h | h
+      · interval_cases k
+        simp at hkp
+      · omega
+    subst hk1
+    have hp1 : p = 1 := by simpa using hkp
+    subst hp1
+    have hq0 : q = 0 := by linarith
+    subst hq0
+    -- For `k = 1`, every row is `y ^ n`.
+    have hrow (n : ℕ) (hn : 0 < n) (y : ℝ) :
+        ∑ ℓ ∈ Finset.range (n + 1), (T n ℓ : ℝ) * y ^ ℓ = y ^ n := by
+      have h := row_coefficient 1 le_rfl T h00 h0 hrec (y : ℂ) n hn
+      have hs : (shape 1 (y : ℂ)) ^ n =
+          Polynomial.C ((y : ℂ) ^ n) * (Polynomial.X + 1) ^ n := by
+        rw [Polynomial.C_pow, ← mul_pow]
+        congr 1
+        simp only [shape, pow_one, Polynomial.C_sub, Polynomial.C_1]
+        ring
+      rw [hs, Polynomial.coeff_C_mul, Polynomial.coeff_X_add_one_pow, row_eval] at h
+      have hc : ((n.choose (n - 1) : ℕ) : ℂ) = n := by
+        rw [Nat.choose_symm (by omega : 1 ≤ n), Nat.choose_one_right]
+      rw [hc] at h
+      have hn' : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
+      have h2 : ∑ ℓ ∈ Finset.range (n + 1), (T n ℓ : ℂ) * (y : ℂ) ^ ℓ = (y : ℂ) ^ n := by
+        apply mul_left_cancel₀ hn'
+        rw [h]
+        ring
+      exact_mod_cast h2
+    have hv : ((0 : ℝ) ^ (1 - 1) - (1 + 0) * ((0 : ℝ) ^ (1 - 1)) ^ 2) * u ^ 2 / 2 = 0 := by
+      norm_num
+    rw [hv, Real.exp_zero]
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+    have h1 := hrow n hn 1
+    have h2 := hrow n hn (Real.exp (scale n * u))
+    simp only [one_pow, mul_one] at h1
+    have hterm (ℓ : ℕ) : (T n ℓ : ℝ) * Real.exp (scale n * u * ((ℓ : ℝ) - (0 : ℝ) ^ (1 - 1) * n)) =
+        Real.exp (-(scale n * u * n)) * ((T n ℓ : ℝ) * Real.exp (scale n * u) ^ ℓ) := by
+      rw [← Real.exp_nat_mul, mul_left_comm, ← Real.exp_add]
+      congr 2
+      norm_num
+      ring
+    rw [Finset.sum_congr rfl (fun ℓ _ => hterm ℓ), ← Finset.mul_sum, h2, h1,
+      ← Real.exp_nat_mul, ← Real.exp_add]
+    norm_num
+    ring_nf
+    simp
+  have hq : 0 < q := by
+    have : (2 : ℝ) ≤ k := by exact_mod_cast hk2
+    nlinarith
+  obtain ⟨hk, hp⟩ := two_le_of_pos_of_sum k p q hq hpq hkp
   let a := q ^ (k - 1)
   let v := a - (1 + q) * a ^ 2
   let J (n : ℕ) (s : ℝ) := (Real.sqrt n : ℂ) * angularIntegral k p q a n s
@@ -756,9 +905,9 @@ private lemma shortChord_mgf_tendsto (k : ℕ) (hk : 2 ≤ k) (T : ℕ → ℕ �
   have hg' : (g : ℂ) ≠ 0 := by exact_mod_cast hg.ne'
   have hJ : Tendsto (fun n : ℕ => J n (scale n * u)) atTop
       (𝓝 ((Real.exp (v * u ^ 2 / 2) * g : ℝ) : ℂ)) :=
-    angularIntegral_tendsto k hk p q hp hq hpq hkp u
+    angularIntegral_tendsto k p q hpq hkp u
   have hJ0 : Tendsto (fun n : ℕ => J n 0) atTop (𝓝 (g : ℂ)) := by
-    simpa [J, g] using angularIntegral_tendsto k hk p q hp hq hpq hkp 0
+    simpa [J, g] using angularIntegral_tendsto k p q hpq hkp 0
   have hExp : Tendsto (fun n : ℕ => Complex.exp (((a * (scale n * u) : ℝ) : ℂ))) atTop (𝓝 1) := by
     have ht : Tendsto (fun n => a * (scale n * u)) atTop (𝓝 0) := by
       simpa using (scale_tendsto.mul_const u).const_mul a
@@ -772,10 +921,10 @@ private lemma shortChord_mgf_tendsto (k : ℕ) (hk : 2 ≤ k) (T : ℕ → ℕ �
   have hJrow (n : ℕ) (hn : 0 < n) (s : ℝ) :
       J n s = C n *
         (Complex.exp ((-(a * s * ((n : ℝ) + 1)) : ℝ) : ℂ) * (row T n).eval (Complex.exp s)) := by
-    have h := angularIntegral_eq k (by omega) p q hq n hn s
+    have h := angularIntegral_eq k (by omega) p q n hn s
     dsimp only at h
     dsimp [J, C]
-    rw [h, ← row_coefficient k hk T h00 h0 hrec _ n hn]
+    rw [h, ← row_coefficient k (by omega) T h00 h0 hrec _ n hn]
     ring
   have hEq : ∀ᶠ n in atTop,
       Complex.exp (((a * (scale n * u) : ℝ) : ℂ)) * J n (scale n * u) / J n 0 =
@@ -858,12 +1007,16 @@ private lemma variance_pos (k : ℕ) (hk : 2 ≤ k) :
   have := mul_pos ha (sub_pos.mpr hv)
   nlinarith
 
-private lemma variance_eq (k : ℕ) (hk : 2 ≤ k) :
+private lemma variance_eq (k : ℕ) :
     let q : ℝ := ((k - 1 : ℕ) : ℝ) / k
     let a := q ^ (k - 1)
     q ^ (2 * k) * (k : ℝ) / (((k - 1 : ℕ) : ℝ) ^ 2) *
       (1 - 2 * (k : ℝ) + ((k - 1 : ℕ) : ℝ) * ((k : ℝ) / ((k - 1 : ℕ) : ℝ)) ^ k) =
       a - (1 + q) * a ^ 2 := by
+  by_cases hk : 2 ≤ k
+  swap
+  · push Not at hk
+    interval_cases k <;> norm_num
   dsimp only
   let j : ℝ := ((k - 1 : ℕ) : ℝ)
   let q : ℝ := j / k
@@ -937,18 +1090,17 @@ public theorem noncrossingLinearKChordDiagram_shortChords_asymptoticallyNormal
         (nhds (Real.exp (t ^ 2 / 2))) := by
   dsimp only
   intro t
-  rw [variance_eq k hk]
+  rw [variance_eq k]
   obtain ⟨h00, h0, hrec⟩ := hT
   let p : ℝ := 1 / k
   let q : ℝ := ((k - 1 : ℕ) : ℝ) / k
   let a : ℝ := q ^ (k - 1)
   let v : ℝ := a - (1 + q) * a ^ 2
-  obtain ⟨-, hkR, -, hq, -, hpq⟩ := pred_div_bounds_and_sum k hk
-  have hp : 0 < p := by dsimp [p]; positivity
+  obtain ⟨-, hkR, -, -, -, hpq⟩ := pred_div_bounds_and_sum k hk
   have hkp : (k : ℝ) * p = 1 := by
     exact mul_one_div_cancel hkR.ne'
   have hv : 0 < v := variance_pos k hk
-  have h := shortChord_mgf_tendsto k hk T h00 h0 hrec p q hp hq hpq hkp (t / Real.sqrt v)
+  have h := shortChord_mgf_tendsto k T h00 h0 hrec p q hpq hkp (t / Real.sqrt v)
   change Tendsto _ atTop (𝓝 (Real.exp (v * (t / Real.sqrt v) ^ 2 / 2))) at h
   have hexp : v * (t / Real.sqrt v) ^ 2 / 2 = t ^ 2 / 2 := by
     rw [div_pow, Real.sq_sqrt hv.le]

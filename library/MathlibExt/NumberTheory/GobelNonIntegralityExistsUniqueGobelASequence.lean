@@ -366,7 +366,7 @@ public theorem existsUnique_gobelASequence
   obtain ⟨hs_le, hcong, hcop⟩ :=
     existsUnique_gobelASequence.s_facts p l hp hmod hl
   obtain ⟨b0, hb0, huniq⟩ :=
-    existsUnique_gobelBSequence l (((p - 1) / 2) % (l + 1)) hleven hs_le hcop
+    existsUnique_gobelBSequence l (((p - 1) / 2) % (l + 1)) hleven hcop
   obtain ⟨a0, ha0, ha0b⟩ := existsUnique_gobelASequence.exists_a_of_b p l
     (((p - 1) / 2) % (l + 1)) hp hmod hl hcong b0 hb0
   refine ⟨a0, ha0, fun a ha => ?_⟩

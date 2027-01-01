@@ -304,14 +304,6 @@ private lemma dixon_norm_Lterm_le (u : ℂ) (hu : ‖u‖ ≤ 1) (j : ℕ) :
 private lemma dixon_summable_Lterm (u : ℂ) (hu : ‖u‖ ≤ 1) : Summable (dixonL u) :=
   Summable.of_norm_bounded dixon_aux_summable_inv_sq_shift (dixon_norm_Lterm_le u hu)
 
-private lemma dixon_one_sub_mem_slitPlane (x theta : ℝ)
-    (hhalf : (1 : ℝ) / 2 ≤ 1 - x * Real.cos theta) :
-    (1 : ℂ) - (x : ℂ) * Complex.exp (Complex.I * theta) ∈ Complex.slitPlane := by
-  rw [Complex.mem_slitPlane_iff]
-  left
-  rw [dixon_re_one_sub_z]
-  linarith
-
 private lemma dixon_log_one_sub_z_re (x theta : ℝ)
     (hAx : 0 < 1 - 2 * x * Real.cos theta + x ^ 2) :
     (Complex.log (1 - (x : ℂ) * Complex.exp (Complex.I * theta))).re

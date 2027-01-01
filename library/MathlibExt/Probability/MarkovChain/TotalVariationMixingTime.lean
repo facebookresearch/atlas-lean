@@ -171,11 +171,6 @@ theorem distToStationarity_le_iff {P : Matrix S S ℝ} {π : S → ℝ} {t : ℕ
     distToStationarity P π t ≤ ε ↔ ∀ x, tvDist ((P ^ t) x) π ≤ ε :=
   ⟨fun h x => (tvDist_le_distToStationarity P π t x).trans h, fun h => Real.iSup_le h hε⟩
 
--- On a nonempty state space the maximum is attained.
-theorem exists_tvDist_eq_distToStationarity [Nonempty S] (P : Matrix S S ℝ) (π : S → ℝ)
-    (t : ℕ) : ∃ x, tvDist ((P ^ t) x) π = distToStationarity P π t :=
-  exists_eq_ciSup_of_finite
-
 /-- **Distance to stationarity of a stochastic matrix as a maximum over events.** Let $S$ be a
 finite set, $P$ a stochastic $S \times S$ matrix (nonnegative real entries, each row summing to
 $1$) and $\pi : S \to \mathbb{R}$ with $\sum_{y \in S} \pi(y) = 1$. Then for every

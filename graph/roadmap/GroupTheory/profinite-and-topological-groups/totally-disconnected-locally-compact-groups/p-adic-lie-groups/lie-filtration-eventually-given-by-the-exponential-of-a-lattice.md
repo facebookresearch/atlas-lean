@@ -6,23 +6,34 @@ $$G(n)/G(n+r) \xrightarrow{\ \log\ } p^n\mathcal{L}/p^{n+r}\mathcal{L} \xrightar
 
 ## Depends on
 
-
 - [Lie filtration of a p-adic Lie group](lie-filtration-of-a-p-adic-lie-group.md), for $(G(n))$
 - [Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md), for $p$-adic Lie groups
-- [Full lattice in a p-adic vector space](full-p-adic-lattice.md)
+- [The Lie algebra as the tangent space at the identity](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-algebra-of-a-lie-group/tangent-space-at-the-identity.md), for $\operatorname{Lie}(G)=T_1G$
+- [Lie algebra structure on the tangent space at the identity](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-algebra-of-a-lie-group/lie-algebra-structure-at-the-identity.md), for the bracket over $\mathbb Q_p$
+- [Full lattice in a p-adic vector space](full-p-adic-lattice.md), for the underlying module of an order
 
 ## Proof depends on
 
-
-- the $p$-adic Lie theory listed under Expansion
+- The local exponential and logarithm and the filtration results listed under Expansion
 - [Rescaling quotients of a p-adic lattice](rescaling-p-adic-lattice-quotients.md)
 - [Coordinates on a quotient of a p-adic lattice](p-adic-lattice-quotient-coordinates.md)
+- [Ideal of a Lie algebra](../../../../Algebra/nonassociative-algebras/lie-algebra-ideal.md), over $\mathbb Q_p$ and $\mathbb Z_p$ in the facts around Lemma 1.94
+- [Quotient of a Lie algebra by an ideal](../../../../Algebra/nonassociative-algebras/finite-dimensional-lie-algebras/solvable-and-nilpotent-lie-algebras/quotient-lie-algebra.md), for $\mathcal L/I$ around Lemma 1.94
 
 ## Expansion
 
-1. The [full-lattice definition](full-p-adic-lattice.md) specifies the underlying module of an order. The remaining prerequisites are the Lie algebra of a $p$-adic Lie group, its exponential near $0$ and inverse logarithm near $1$, their relation to the corresponding power series (extending [The p-adic exponential on a neighbourhood of zero](../../../../NumberTheory/p-adic-numbers/p-adic-exponential.md)), and the conditions on an order $\mathcal L$ under which the exponential is defined on all of $\mathcal L$.
-2. [Rescaling](rescaling-p-adic-lattice-quotients.md) and [reduction in lattice coordinates](p-adic-lattice-quotient-coordinates.md) give the two additive identifications in (1.65). The remaining steps are the reduction after shifting the filtration to $G=\exp\mathcal L$ and $G(n)=\exp(p^n\mathcal L)$ with $[\mathcal L,\mathcal L]\subseteq p^3\mathcal L$, the index $(G:G(n))=p^{nd}$, and the proof that the logarithm induces a group isomorphism from $G(n)/G(n+r)$ to $p^n\mathcal L/p^{n+r}\mathcal L$ for integers $n\ge 1$ and $1\le r\le n+1$.
-3. The remaining facts used around Lemma 1.94 are that a subspace of $\operatorname{Lie}(G)$ stable under the adjoint action of $G$ is a Lie ideal; that for an ideal $I$ of $\mathcal L$ with $\mathcal L/I$ torsion free, $N=\exp I$ is a closed normal subgroup and $G/N$ is a $p$-adic Lie group with filtration given by $\exp(p^n(\mathcal L/I))$; and that a group with this exponential-lattice description is trivial if its dimension is $0$.
+The local theory covers the exponential near $0$, its inverse logarithm near $1$, their power series (extending [the scalar case](../../../../NumberTheory/p-adic-numbers/p-adic-exponential.md)) and conditions for the exponential to be defined on an entire order.
+
+In the proof of Proposition 1.91 the filtration admits a shift with $G=\exp\mathcal L$, $G(n)=\exp(p^n\mathcal L)$ and $[\mathcal L,\mathcal L]\subseteq p^3\mathcal L$. For this shifted filtration:
+
+1. For every integer $n\ge 1$, $(G:G(n))=p^{nd}$.
+2. For integers $n\ge 1$ and $1\le r\le n+1$, the logarithm induces the group isomorphism $G(n)/G(n+r)\to p^n\mathcal L/p^{n+r}\mathcal L$ in (1.65).
+
+The facts around Lemma 1.94 are:
+
+1. Every $\mathbb Q_p$-subspace of $\operatorname{Lie}(G)$ stable under the adjoint action of $G$ is a Lie ideal.
+2. For a Lie ideal $I$ of the order $\mathcal L$ above with $\mathcal L/I$ torsion free over $\mathbb Z_p$, $N=\exp I$ is a closed normal subgroup of $G$, and $G/N$ is a $p$-adic Lie group with filtration $\exp(p^n(\mathcal L/I))$.
+3. A group with this exponential-lattice description is trivial if its dimension is $0$.
 
 ## Sources
 

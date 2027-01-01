@@ -28,7 +28,7 @@ and $\|G(t)-G(t')\|_{\varepsilon,\boldsymbol\beta(t),\boldsymbol\mu(t)}\to0$ as 
 
 ## Depends on
 
-- [Hard-sphere N-particle flow and s-particle marginals](hard-sphere-dynamics-and-marginals.md): hard-sphere phase spaces $\mathcal D_s^\varepsilon$
+- [Hard-sphere phase space, collision law and pathological trajectories](recollision-geometry-and-pseudotrajectories/hard-sphere-phase-space-and-collision-dynamics.md): hard-sphere phase spaces $\mathcal D_s^\varepsilon$
 
 ## Sources
 

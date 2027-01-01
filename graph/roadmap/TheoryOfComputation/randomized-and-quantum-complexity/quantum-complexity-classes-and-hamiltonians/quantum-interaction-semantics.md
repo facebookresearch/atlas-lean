@@ -10,11 +10,12 @@ dimensions), of the probability of acceptance. A classical-message protocol embe
 completely dephasing channel to the message register before and after each use, so that the prover's messages are
 effectively computational-basis states.
 
-## Expansion
+## Depends on
 
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: Quantum channels (CPTP maps).
+- [Quantum channel](../../../QuantumInformation/quantum-operations/quantum-channel.md)
+- [Density matrices, pure states and reduced states](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
+- [Positive-operator-valued measurements and the Born rule](../../../QuantumInformation/quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md)
+- [Classical-quantum states](../../../QuantumInformation/quantum-shannon-theory/classical-quantum-information/classical-quantum-state.md)
 
 ## Sources
 

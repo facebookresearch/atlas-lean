@@ -194,11 +194,11 @@ theorem filtLength_eq (c : AdmissibleChain p Φ) : filtLength c = c.n :=
 
 namespace AdmissibleChain
 
-/-- **Order of a group with an admissible chain.** The ambient group of an admissible chain for a
-prime `p` has cardinality `p` raised to the length of the chain. Each step multiplies
-the cardinality by `p`, since the successive quotient has cardinality
-`p`. -/
-public theorem natCard_eq_pow_filtLength {q : ℕ} (_hq : q.Prime)
+/-- **Order of a group with an admissible chain.** The ambient group of an admissible chain for any
+natural number `q` (no primality hypothesis needed) has cardinality `q` raised to the length of the
+chain. Each step multiplies the cardinality by `q`, since the successive quotient has cardinality
+`q`. -/
+public theorem natCard_eq_pow_filtLength {q : ℕ}
     {Φ : OpenAction M} (c : AdmissibleChain q Φ) :
     Nat.card M = q ^ filtLength c := by
   have h : ∀ i : Fin (c.n + 1), Nat.card (c.step i) = q ^ (i : ℕ) := by

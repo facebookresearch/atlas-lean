@@ -16,7 +16,7 @@ import Mathlib.GroupTheory.Index
 import Mathlib.GroupTheory.IsPerfect
 import Mathlib.GroupTheory.NoncommCoprod
 import Mathlib.GroupTheory.QuotientGroup.Basic
-import Mathlib.GroupTheory.RegularWreathProduct
+import MathlibExt.GroupTheory.RegularWreathProduct.Map
 import Mathlib.Order.Minimal
 import Mathlib.Order.RelSeries
 
@@ -42,13 +42,6 @@ Gaschütz's `𝔐ℌ = {G | G^ℌ ∈ 𝔐}` with `G^ℌ` the `ℌ`-residual; su
 Non-trivial factors are proper subformations containing a nontrivial group: since `𝔉_T` is closed
 under normal subgroups and extensions, `𝔉_T = 𝔉_T ℌ = 𝔐 𝔉_T` for all subformations `𝔐, ℌ`, so with
 `𝔐 = 𝔉_T` or `ℌ = 𝔉_T` allowed the statement would be false.
-
-## Proof
-
-For a proper subformation `H`, every group in `𝔉_T` occurs as a quotient of the `H`-residual of
-some group in `𝔉_T`. The proof lifts a residual quotient through a wreath product and inducts on
-group order using a minimal normal subgroup. Thus a formation containing all these residuals
-contains all of `𝔉_T`.
 -/
 
 @[expose] public section
@@ -329,8 +322,8 @@ private theorem residual_quotient (hX : IsFormation X) (G : Type) [Group G] [Fin
     X.mem (G ⧸ residual X G) := by
   let S (N : Subgroup G) := ∃ _ : N.Normal, X.mem (G ⧸ N)
   have htop : S ⊤ := by
-    have := QuotientGroup.subsingleton_quotient_top (G := G)
-    let : Unique (G ⧸ (⊤ : Subgroup G)) := uniqueOfSubsingleton 1
+    have hsub := QuotientGroup.subsingleton_quotient_top (G := G)
+    let uniqueQuot : Unique (G ⧸ (⊤ : Subgroup G)) := uniqueOfSubsingleton 1
     exact ⟨inferInstance, X.iso Unit _ MulEquiv.ofUnique hX.1⟩
   obtain ⟨N, ⟨hN, hn⟩, hmin⟩ := exists_minimal_of_wellFoundedLT S ⟨⊤, htop⟩
   have eq : N = residual X G := by
@@ -402,7 +395,7 @@ private theorem realized_prod [IsSimpleGroup T] (hn : ∃ a b : T, a * b ≠ b *
     hb' ▸ Subgroup.mem_map_of_mem _ x.property
   let q : U →* C' := ((MonoidHom.snd B C).comp U.subtype).codRestrict C' fun x ↦
     hc' ▸ Subgroup.mem_map_of_mem _ x.property
-  have := factors_perfect hn (factors_normal hb B')
+  have hPerfect := factors_perfect hn (factors_normal hb B')
   -- Commutators of elements of U with (b', 1) put [B', B'] × 1 inside U. Since B' is
   -- perfect, this gives all of B' × 1.
   have hleft : B' ≤ U.comap (MonoidHom.inl B C) := by
@@ -455,11 +448,6 @@ private def inducedMap (q : B →* Q) (s : Q → B) (hs : RightInverse s q) (u :
     funext x
     exact (congrArg u (changeRep_mul q s hs a b x)).trans (u.map_mul _ _)
 
-private def wreathMap (v : A →* D) : A ≀ᵣ Q →* D ≀ᵣ Q where
-  toFun w := ⟨v ∘ w.left, w.right⟩
-  map_one' := RegularWreathProduct.ext (funext fun _ ↦ map_one v) rfl
-  map_mul' _ _ := RegularWreathProduct.ext (funext fun _ ↦ map_mul v _ _) rfl
-
 /-- Pull an epimorphism back along the induced map. Evaluation on the kernel of the
 quotient map lifts the original epimorphism from that kernel. -/
 private theorem induced_cover [Finite B] [Finite Q] [Finite A]
@@ -476,11 +464,12 @@ private theorem induced_cover [Finite B] [Finite Q] [Finite A]
   let L := inducedMap q s hs u
   let W := A ≀ᵣ Q
   -- A point of the pullback is a lift in the wreath product together with its image in B.
-  let C := ((wreathMap v).comp (MonoidHom.fst W B)).eqLocus (L.comp (MonoidHom.snd W B))
+  let C := ((RegularWreathProduct.wreathMap Q v).comp (MonoidHom.fst W B)).eqLocus
+    (L.comp (MonoidHom.snd W B))
   let p := (MonoidHom.snd W B).comp C.subtype
   have mem (w : W) (b : B) : (w, b) ∈ C ↔
       (∀ x, v (w.left x) = u (changeRep q s hs b x)) ∧ w.right = q b := by
-    change wreathMap v w = L b ↔ _
+    change RegularWreathProduct.wreathMap Q v w = L b ↔ _
     rw [RegularWreathProduct.ext_iff, funext_iff]
     rfl
   have hp : Surjective p := by
@@ -586,7 +575,7 @@ private theorem realized_simple [IsSimpleGroup T] (hX : IsFormation X) (hprop : 
     have h := residual_quotient hX B
     exact hx (X.iso _ _ ((QuotientGroup.quotientMulEquivOfEq he).trans
       QuotientGroup.quotientBot) h)
-  have := (Subgroup.nontrivial_iff_ne_bot _).mpr hR
+  have hNontrivial := (Subgroup.nontrivial_iff_ne_bot _).mpr hR
   exact ⟨B, inferInstance, inferInstance, hb, factors_epi_simple (factors_normal hb _)⟩
 
 private theorem all_realized [IsSimpleGroup T] {G : Type} [Group G] [Finite G]

@@ -71,13 +71,18 @@ of continuous real linear functionals $x^*$ on $E$, the ε-subgradients of $f$ a
 $f(x)$ is $-\infty$ or $+\infty$, the set is empty. The definition requires neither convexity of
 $f$ nor $\varepsilon > 0$.
 
-Source: introduced here, for the ε-subdifferential of A. Hantoute, M. A. López and
-C. Zălinescu, "Subdifferential calculus rules in convex analysis: a unifying approach via
-pointwise supremum functions", SIAM J. Optim. 19(2) (2008), 863–882, Section 2, p. 868 (the
-version posted in the University of Alicante's repository), which is stated there for convex
-functions with values in the extended reals on a separated locally convex space, at points $x$
-where $f(x)$ is real, and for $\varepsilon \ge 0$, the set being empty where $f(x)$ is not real.
-Here $E$ is a normed space, $f$ need not be convex, and $\varepsilon$ is any real number. -/
+Sources:
+- For the inequality defining ε-subgradients (also called approximate subgradients here) and the
+  empty set at infinite values, see [A. Hantoute, M. A. López and C. Zălinescu, *Subdifferential
+  calculus rules in convex analysis: a unifying approach via pointwise supremum functions*,
+  SIAM J. Optim. 19(2) (2008) (University of Alicante copy, Section 2,
+  pp. 866, 868) (not read; unverified)][hantoute2008subdifferential].
+  There the space is real, locally convex and Hausdorff, $f$ is convex and $\varepsilon \ge 0$.
+  Here $E$ is normed, $f$ need not be convex and $\varepsilon$ is any real number.
+- For the ε-subdifferential, see also [A. Brøndsted and R. T. Rockafellar, *On the
+  subdifferentiability of convex functions*, Proc. Amer. Math. Soc. 16(4) (1965)
+  (Section 3, definition (3.1) and the following remarks, p. 608)
+  (not read; unverified)][brondsted1965subdifferentiability]. -/
 def epsilonSubdifferential (f : E → EReal) (x : E) (ε : ℝ) : Set (E →L[ℝ] ℝ) :=
   {g | f x ≠ ⊥ ∧ f x ≠ ⊤ ∧ ∀ y, f x - ε + (g (y - x) : EReal) ≤ f y}
 
@@ -110,9 +115,8 @@ private theorem le_of_forall_pos_coe_sub_le {a : ℝ} {t : EReal}
   | top => exact le_top
 
 /-- **Weak*-closedness, convexity and monotonicity of the ε-subdifferential, and its
-intersection.** Let $E$ be a real normed space, let $f : E \to [-\infty, +\infty]$ be a convex
-function with values in the extended reals, meaning that its epigraph
-$\{(z, t) \in E \times \mathbb R : f(z) \le t\}$ is convex, and let $x \in E$. For a real number
+intersection.** Let $E$ be a real normed space, let $f : E \to [-\infty, +\infty]$ be any
+function with values in the extended reals, and let $x \in E$. For a real number
 $\varepsilon$, let $\partial_\varepsilon f(x)$ be the ε-subdifferential of $f$ at $x$: when $f(x)$
 is finite, the set of continuous real linear functionals $x^*$ on $E$ with
 $f(z) \ge f(x) - \varepsilon + x^*(z - x)$ for all $z \in E$, and the empty set otherwise. Let
@@ -138,8 +142,7 @@ $\varepsilon \ge 0$: the set $\partial_\varepsilon f(x)$ is weak*-closed and con
 $\partial f(x)$ is the intersection of the sets $\partial_\varepsilon f(x)$ over
 $\varepsilon > 0$. Part 2, the proofs, and the statements for every real $\varepsilon$ and without
 convexity are derived here. -/
-theorem isClosed_convex_monotone_iInter_epsilonSubdifferential (f : E → EReal) (x : E)
-    (_hf : Convex ℝ {p : E × ℝ | f p.1 ≤ (p.2 : EReal)}) :
+theorem isClosed_convex_monotone_iInter_epsilonSubdifferential (f : E → EReal) (x : E) :
     (∀ ε : ℝ, IsClosed (StrongDual.toWeakDual '' epsilonSubdifferential f x ε) ∧
       Convex ℝ (epsilonSubdifferential f x ε)) ∧
     Monotone (epsilonSubdifferential f x) ∧

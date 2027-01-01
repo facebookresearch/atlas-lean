@@ -88,10 +88,6 @@ theorem PowerValid.leaf_positive
       · exact ihLeft hvalid.2.2.1 length hleft
       · exact ihRight hvalid.2.2.2.1 length hright
 
-private theorem ofNat64_toNat_of_lt {x : Nat} (hx : x < 2 ^ 64) :
-    (BitVec.ofNat 64 x).toNat = x := by
-  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hx]
-
 /-- The exact power at an internal node is below the logarithmic inverse-size
 bound for every positive leaf in that node's span. -/
 theorem PowerValid.nodePower_lt_logb
@@ -107,83 +103,44 @@ theorem PowerValid.nodePower_lt_logb
     ⟨hbase, hwithin, _hleft, _hright, hinput, hpower, _⟩
   have hspan : left.totalLength + right.totalLength ≤ listLength.toNat := by
     omega
-  have hleft64 : left.totalLength < 2 ^ 64 :=
-    lt_of_le_of_lt (le_trans (Nat.le_add_right _ _) hspan) listLength.isLt
-  have hright64 : right.totalLength < 2 ^ 64 :=
-    lt_of_le_of_lt (le_trans (Nat.le_add_left _ _) hspan) listLength.isLt
-  have hleftExact : (BitVec.ofNat 64 left.totalLength).toNat =
-      left.totalLength := ofNat64_toNat_of_lt hleft64
-  have hrightExact : (BitVec.ofNat 64 right.totalLength).toNat =
-      right.totalLength := ofNat64_toNat_of_lt hright64
+  have lengthExact {length : Nat} (h : length ≤ left.totalLength + right.totalLength) :
+      (BitVec.ofNat 64 length).toNat = length := by
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt ((h.trans hspan).trans_lt listLength.isLt)]
   rw [hpower]
-  apply powerloop_lt_logb_component_add_two
-    (BitVec.ofNat 64 (base - listBase))
-    (BitVec.ofNat 64 left.totalLength)
-    (BitVec.ofNat 64 right.totalLength)
-    listLength leafLength hinput hleaf
-  simpa only [hleftExact, hrightExact] using hleafSpan
+  apply powerloop_lt_logb_component_add_two _ _ _ _ _ hinput hleaf
+  rwa [lengthExact (Nat.le_add_right _ _), lengthExact (Nat.le_add_left _ _)]
 
-/-- At a valid internal node whose label is at least `depth`, a positive leaf
-length `leafLength` bounded by the node's span satisfies the per-leaf depth bound
-at depth `depth`. -/
-private theorem PowerValid.depth_le_logb_of_leaf
-    {listBase base : Nat} {listLength : PySSize}
-    {power : Nat} {left right : MergeTree} {depth : Nat}
-    (hvalid : PowerValid listBase listLength base (.merge power left right))
-    (hdepth : depth ≤ power)
-    {leafLength : Nat} (hleaf : 0 < leafLength)
-    (hleafSpan : leafLength ≤ left.totalLength + right.totalLength) :
-    ((depth : Nat) : Real) ≤
-      Real.logb 2 ((listLength.toNat : Real) / (leafLength : Real)) + 2 := by
-  have hlog := hvalid.nodePower_lt_logb hleaf hleafSpan
-  exact le_trans (by exact_mod_cast hdepth) hlog.le
-
-/-- A valid internal tree whose root is at ambient depth `depth` satisfies the
-Munro--Wild per-leaf depth bound, provided the root label is at least
-`depth + 1`.  Strictly increasing child labels preserve that premise down the
-tree. -/
-private theorem PowerValid.internal_leaf_depth_bound
+/-- The per-leaf bound holds in a valid subtree if its root depth is below
+any root power and satisfies the logarithmic bound for its positive span. -/
+private theorem PowerValid.leaf_depth_bound_of_root
     {listBase base : Nat} {listLength : PySSize}
     {tree : MergeTree} {depth : Nat}
     (hvalid : PowerValid listBase listLength base tree)
-    (hinternal : tree.rootPower ≠ none)
-    (hdepth : ∀ power, tree.rootPower = some power → depth + 1 ≤ power) :
+    (hdepth : ∀ power, tree.rootPower = some power → depth < power)
+    (hspan : 0 < tree.totalLength →
+      (depth : Real) ≤ Real.logb 2 ((listLength.toNat : Real) / tree.totalLength) + 2) :
     ∀ leaf ∈ tree.leavesWithDepth depth,
       (leaf.2 : Real) ≤
         Real.logb 2
           ((listLength.toNat : Real) / (leaf.1 : Real)) + 2 := by
   induction tree generalizing base depth with
-  | leaf length => simp [rootPower] at hinternal
+  | leaf length =>
+      rw [leavesWithDepth, List.forall_mem_singleton]
+      exact hspan hvalid.2.2
   | merge power left right ihLeft ihRight =>
-      have ⟨_, _, hleftValid, hrightValid, _, _, hleftHeap, hrightHeap⟩ :=
-        hvalid
-      have hrootDepth : depth + 1 ≤ power :=
-        hdepth power (by simp [rootPower])
-      intro leaf hleaf
-      simp only [leavesWithDepth, List.mem_append] at hleaf
-      rcases hleaf with hleaf | hleaf
-      · cases left with
-        | leaf length =>
-            simp only [leavesWithDepth, List.mem_singleton] at hleaf
-            subst leaf
-            exact hvalid.depth_le_logb_of_leaf hrootDepth hleftValid.2.2
-              (show length ≤ length + right.totalLength by omega)
-        | merge childPower childLeft childRight =>
-            exact ihLeft (depth := depth + 1) hleftValid (by simp [rootPower])
-              (fun childPower hchildPower =>
-                hrootDepth.trans_lt (hleftHeap childPower hchildPower))
-              leaf hleaf
-      · cases right with
-        | leaf length =>
-            simp only [leavesWithDepth, List.mem_singleton] at hleaf
-            subst leaf
-            exact hvalid.depth_le_logb_of_leaf hrootDepth hrightValid.2.2
-              (show length ≤ left.totalLength + length by omega)
-        | merge childPower childLeft childRight =>
-            exact ihRight (depth := depth + 1) hrightValid (by simp [rootPower])
-              (fun childPower hchildPower =>
-                hrootDepth.trans_lt (hrightHeap childPower hchildPower))
-              leaf hleaf
+      have ⟨_, _, hleftValid, hrightValid, _, _, hleftHeap, hrightHeap⟩ := hvalid
+      have hrootDepth : depth + 1 ≤ power := hdepth power rfl
+      have childDepth {child : MergeTree}
+          (heap : ∀ p, child.rootPower = some p → power < p) :
+          ∀ p, child.rootPower = some p → depth + 1 < p :=
+        fun p hp => hrootDepth.trans_lt (heap p hp)
+      have childBound {length : Nat} (hle : length ≤ left.totalLength + right.totalLength)
+          (hpos : 0 < length) :
+          ((depth + 1 : Nat) : Real) ≤ Real.logb 2 ((listLength.toNat : Real) / length) + 2 :=
+        (Nat.cast_le.mpr hrootDepth).trans (hvalid.nodePower_lt_logb hpos hle).le
+      rw [leavesWithDepth, List.forall_mem_append]
+      exact ⟨ihLeft hleftValid (childDepth hleftHeap) (childBound (Nat.le_add_right _ _)),
+        ihRight hrightValid (childDepth hrightHeap) (childBound (Nat.le_add_left _ _))⟩
 
 /-- Every leaf of a complete valid PowerSort tree satisfies the exact
 per-leaf depth estimate used in the entropy summation.  The singleton case is
@@ -196,31 +153,17 @@ theorem PowerValid.leaf_depth_bound
       (leaf.2 : Real) ≤
         Real.logb 2
           ((listLength.toNat : Real) / (leaf.1 : Real)) + 2 := by
-  cases tree with
-  | leaf length =>
-      intro leaf hleaf
-      simp only [leavesWithDepth, List.mem_singleton] at hleaf
-      subst leaf
-      simp only [totalLength] at htotal
-      have hlength : 0 < length := hvalid.2.2
-      have hratio : ((listLength.toNat : Real) / (length : Real)) = 1 := by
-        rw [← htotal]
-        field_simp
-      simp [hratio]
-  | merge power left right =>
-      have hrootPower : 1 ≤ power := by
-        have hrange := powerRange
-          (BitVec.ofNat 64 (listBase - listBase))
-          (BitVec.ofNat 64 left.totalLength)
-          (BitVec.ofNat 64 right.totalLength)
-          listLength hvalid.2.2.2.2.1
-        simpa only [hvalid.2.2.2.2.2.1] using hrange.1
-      apply PowerValid.internal_leaf_depth_bound hvalid
-      · simp [rootPower]
-      · intro candidatePower hroot
-        simp only [rootPower, Option.some.injEq] at hroot
-        subst candidatePower
-        exact hrootPower
+  apply hvalid.leaf_depth_bound_of_root
+  · cases tree with
+    | leaf => simp [rootPower]
+    | merge power left right =>
+        obtain ⟨_, _, _, _, hinput, hpower, _⟩ := hvalid
+        simp only [rootPower, Option.some.injEq, forall_eq', hpower]
+        exact (powerRange _ _ _ _ hinput).1
+  · rw [htotal]
+    intro hpos
+    have hne : (listLength.toNat : Real) ≠ 0 := Nat.cast_ne_zero.mpr hpos.ne'
+    simp [div_self hne]
 
 end MergeTree
 

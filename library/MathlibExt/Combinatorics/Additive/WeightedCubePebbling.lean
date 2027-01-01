@@ -15,6 +15,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Pi
 import Mathlib.Algebra.Order.Sub.Prod
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Finsupp.Weight
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
@@ -193,30 +194,9 @@ private lemma HasGoodPayloads.add {Good : V → Multiset ι → Prop} {t : V} {n
 
 private lemma exists_le_sum_eq (f : V → ℕ) {n : ℕ} (hn : n ≤ ∑ v, f v) :
     ∃ e : V → ℕ, e ≤ f ∧ ∑ v, e v = n := by
-  classical
-  suffices H : ∀ s : Finset V, ∀ n ≤ ∑ v ∈ s, f v,
-      ∃ e : V → ℕ, e ≤ f ∧ (∀ v ∉ s, e v = 0) ∧ ∑ v ∈ s, e v = n by
-    obtain ⟨e, h1, -, h3⟩ := H Finset.univ n hn
-    exact ⟨e, h1, h3⟩
-  intro s
-  induction s using Finset.induction_on with
-  | empty =>
-    intro n hn
-    exact ⟨0, fun v => Nat.zero_le _, fun _ _ => rfl, by rw [Finset.sum_empty] at hn ⊢; omega⟩
-  | insert a s ha ih =>
-    intro n hn
-    rw [Finset.sum_insert ha] at hn
-    obtain ⟨e, he, hout, hsum⟩ := ih (n - min n (f a)) (by omega)
-    refine ⟨Function.update e a (min n (f a)), fun v => ?_, fun v hv => ?_, ?_⟩
-    · by_cases hv : v = a
-      · subst hv; simp
-      · simpa [hv] using he v
-    · have hva : v ≠ a := fun h => hv (h ▸ Finset.mem_insert_self _ _)
-      simp [hva, hout v (fun h => hv (Finset.mem_insert_of_mem h))]
-    · rw [Finset.sum_insert ha, Function.update_self,
-        Finset.sum_congr rfl fun v hv => by rw [Function.update_of_ne (ne_of_mem_of_not_mem hv ha)],
-        hsum]
-      omega
+  obtain ⟨g, hg, hs⟩ := Finsupp.exists_le_degree_eq (Finsupp.equivFunOnFinite.symm f) n
+    (by simpa [Finsupp.degree_eq_sum] using hn)
+  exact ⟨g, hg, by rwa [Finsupp.degree_eq_sum] at hs⟩
 
 /-- A sub-configuration of any size up to the size of `C`. -/
 private lemma exists_le_size_eq (C : Cfg V ι) {n : ℕ} (hn : n ≤ size C) :

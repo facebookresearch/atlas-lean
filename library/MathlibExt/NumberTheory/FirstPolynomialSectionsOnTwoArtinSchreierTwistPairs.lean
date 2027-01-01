@@ -12,83 +12,13 @@ public import Mathlib.Combinatorics.Colex
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic
+import MathlibExt.NumberTheory.PackedBinaryPolynomial
 
 /-!
 # Bounded polynomial sections of two pairs of elliptic curves
 -/
 namespace PolynomialTwistSections
-open Finset Polynomial
-private abbrev K :=
-  ZMod 2
-
-private abbrev Pol :=
-  Polynomial K
-
-private noncomputable def poly (n : ℕ) : Pol :=
-  ∑ j ∈ n.bitIndices.toFinset, X ^ j
-
-private def bit (n j : ℕ) : K :=
-  if n.testBit j then 1 else 0
-
-private lemma cf (n j : ℕ) : (poly n).coeff j = bit n j := by
-  unfold poly bit
-  rw [finsetSum_coeff]; simp only [coeff_X_pow]; simp [Finset.sum_ite_eq]
-
-private lemma xorPoly (u v : ℕ) : poly (u ^^^ v) = poly u + poly v := by
-  ext j
-  rw [coeff_add, cf, cf, cf]; unfold bit; rw [Nat.testBit_xor]
-  cases u.testBit j <;> cases v.testBit j <;> decide
-
-private lemma shiftPoly (u j : ℕ) : poly (u <<< j) = poly u * X ^ j := by
-  ext k
-  rw [cf, coeff_mul_X_pow', cf]; unfold bit; rw [Nat.testBit_shiftLeft]
-  by_cases h : j ≤ k <;> simp [h]
-
-private lemma powPoly (j : ℕ) : poly (2 ^ j) = X ^ j := by
-  ext k; rw [cf, coeff_X_pow]
-  simp [bit, Nat.testBit_two_pow, eq_comm]
-
-private lemma zeroPoly : poly 0 = 0 := by simp [poly]
-
-private lemma rangePack (x : Pol) (n : ℕ) (h : x.natDegree < n) :
-    ∃ j : Fin (2 ^ n), poly j.val = x := by
-  let m : ℕ := ∑ i ∈ x.support, 2 ^ i
-  have bound : m < 2 ^ n := by
-    have inc : x.support ⊆ range n := fun i hi =>
-      mem_range.mpr (lt_of_le_of_lt (le_natDegree_of_mem_supp i hi) h)
-    have t :=
-      Finset.sum_le_sum_of_subset_of_nonneg inc (f := fun i => 2 ^ i)
-        (fun _ _ _ => Nat.zero_le _)
-    have all (t : ℕ) : (∑ j ∈ range t, 2 ^ j) + 1 = 2 ^ t := by
-      induction t with
-      | zero => simp
-      | succ k ih => rw [sum_range_succ, pow_succ]; omega
-    have eq := all n
-    unfold m; omega
-  refine ⟨⟨m, bound⟩, ?_⟩; change poly m = x; ext j; rw [cf]
-  have eq : m.testBit j = true ↔ j ∈ x.support := by
-    rw [← Nat.mem_bitIndices, ← List.mem_toFinset]
-    change j ∈ (∑ i ∈ x.support, 2 ^ i).bitIndices.toFinset ↔ _
-    rw [Finset.toFinset_bitIndices_sum_two_pow]
-  unfold bit; by_cases e : j ∈ x.support
-  · rw [ite_eq_left (eq.2 e)]
-    exact ((by decide +kernel : ∀ z : K, z ≠ 0 → z = 1) _ (mem_support_iff.mp e)).symm
-  · rw [ite_eq_right (fun h => e (eq.1 h))]; exact (notMem_support_iff.mp e).symm
-
-private def pm (a b : ℕ) : ℕ :=
-  b.bitIndices.foldr (fun j z => (a <<< j) ^^^ z) 0
-
-private lemma timesPoly (a b : ℕ) : poly (pm a b) = poly a * poly b := by
-  have eq (l : List ℕ) :
-    poly (l.foldr (fun j z => (a <<< j) ^^^ z) 0) =
-      poly a * (l.map (fun j => (X : Pol) ^ j)).sum := by
-    induction l with
-    | nil => simp [zeroPoly]
-    | cons j l ih =>
-      simp only [List.foldr_cons, xorPoly, shiftPoly, ih, List.map_cons, List.sum_cons,
-        mul_add]
-  rw [pm, eq]; unfold poly; congr 1
-  exact (List.sum_toFinset (fun j => (X : Pol) ^ j) Nat.bitIndices_nodup).symm
+open Finset Polynomial PackedBinaryPolynomial
 
 private def rhs (i : Fin 4) (x : ℕ) : ℕ :=
   let x2 := pm x x
@@ -117,12 +47,11 @@ private lemma coeffB (i : Fin 4) (x : ℕ) :
       (poly x) ^ 3 + (if i.val < 2 then X ^ 2 * poly x else 0) +
         (if i = 1 then X ^ 3 * (poly x) ^ 2
         else if i = 3 then X ^ 3 * (X + 1) ^ 2 * ((poly x) ^ 2 + 1) else 0) := by
-  have one : poly 1 = 1 := by simpa using powPoly 0
   have v : poly 40 = X ^ 5 + X ^ 3 := by
     change poly (2 ^ 5 ^^^ 2 ^ 3) = _
     rw [xorPoly, powPoly, powPoly]
   unfold rhs; rw [xorPoly, xorPoly, timesPoly, timesPoly]
-  fin_cases i <;> norm_num [xorPoly, shiftPoly, timesPoly, zeroPoly, v, one] <;>
+  fin_cases i <;> norm_num [xorPoly, shiftPoly, timesPoly, zeroPoly, v, p1] <;>
     try rw [sqadd]
   all_goals ring
 
@@ -130,7 +59,7 @@ private def functional (mask : ℕ) (f : Pol) : K :=
   (mask.bitIndices.map (fun j => f.coeff j)).sum
 
 private def pair (mask n : ℕ) : K :=
-  (mask.bitIndices.map (bit n)).sum
+  (mask.bitIndices.map fun j => if n.testBit j then (1 : K) else 0).sum
 
 private lemma pair_eq (mask n : ℕ) : functional mask (poly n) = pair mask n := by
   simp only [functional, pair, cf]
@@ -2222,12 +2151,6 @@ private lemma restrict (i : Fin 4) (x y : Pol) (hx : x.natDegree < 11)
   change y ^ 2 + (X * poly w.val + (if i.val ≥ 2 then X else 0)) * y = _ at h
   rw [← h, ← coeffA]; exact kernel _ _ y hy van
 
-private lemma polyInj : Function.Injective poly := by
-  intro a b h
-  apply Nat.eq_of_testBit_eq; intro j; have e := congrArg (fun f : Pol => f.coeff j) h
-  change (poly a).coeff j = (poly b).coeff j at e; rw [cf, cf] at e; unfold bit at e
-  cases ha : a.testBit j <;> cases hb : b.testBit j <;> simp_all
-
 private def answers (i : Fin 4) : List (ℕ × ℕ) :=
   (![[(0, 0), (2, 0), (2, 4)], [(0, 0), (10, 12), (10, 24)],
         [(0, 0), (0, 2), (1, 1), (2, 2), (2, 4)], [(1, 1), (50, 134), (50, 224)]] :
@@ -2261,14 +2184,6 @@ private lemma pairRoot {u y z c : Pol} (e : y ^ 2 + u * y = c) (h : z ^ 2 + u * 
 
 private def smallSet (i : Fin 4) (h : ℕ) : Finset (ℕ × ℕ) :=
   (answers i).toFinset.filter (fun z => z.1 < 2 ^ (2 * h + 1) ∧ z.2 < 2 ^ (3 * h + 1))
-
-private lemma bounded {x : ℕ} {n : ℕ} (hn : 0 < n) : (poly x).natDegree < n ↔ x < 2 ^ n := by
-  constructor
-  · intro h; obtain ⟨w, e⟩ := rangePack _ n h; exact polyInj e ▸ w.isLt
-  · intro h; apply lt_of_le_of_lt (b := n - 1) _ (by omega)
-    apply natDegree_le_iff_coeff_eq_zero.mpr; intro j hj; rw [cf]
-    have lt : x < 2 ^ j := lt_of_lt_of_le h (Nat.pow_le_pow_right (by decide) (by omega))
-    have e : x.testBit j = false := Nat.testBit_lt_two_pow lt; rw [bit, e]; rfl
 
 private noncomputable def image (i : Fin 4) (h : ℕ) : Finset (Pol × Pol) :=
   (smallSet i h).image (fun z => (poly z.1, poly z.2))
@@ -2326,12 +2241,6 @@ private lemma size (i : Fin 4) (n : Fin 5) :
                 n.val 0)
       i n
 
-private lemma p0 : poly 0 = (0 : Pol) := by exact zeroPoly
-
-private lemma p1 : poly 1 = (1 : Pol) := by
-  change poly (2 ^ 0) = _; simp only [powPoly]
-  ring
-
 private lemma p2 : poly 2 = (X : Pol) := by
   change poly (2 ^ 1) = _; simp only [powPoly]
   ring
@@ -2368,7 +2277,7 @@ private lemma named (i : Fin 4) :
               (X ^ 5 + X ^ 4 + X, X ^ 7 + X ^ 6 + X ^ 5)]] :
           Fin 4 → List (Pol × Pol))
         i :=
-  by fin_cases i <;> simp [answers, p0, p1, p2, p4, p10, p12, p24, p50, p134, p224]
+  by fin_cases i <;> simp [answers, zeroPoly, p1, p2, p4, p10, p12, p24, p50, p134, p224]
 
 /-- **First polynomial sections of two twist pairs in characteristic two.** Over $\mathbf
 F_2[t]$, bound $\deg x\le2h$ and $\deg y\le3h$ for $1\le h\le5$, allowing the zero

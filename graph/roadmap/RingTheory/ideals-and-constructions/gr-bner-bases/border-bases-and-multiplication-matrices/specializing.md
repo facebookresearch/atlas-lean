@@ -15,7 +15,8 @@ Let $K$ be a field, $P=K[x_1,\ldots,x_n]$ with $n\geq1$, and $O=\{t_1,\ldots,t_\
 
 - [The coordinate ring of the border basis scheme](border-basis-coordinate-ring.md), for specialization of the coefficient ring.
 - [A free basis over the ring of border coefficients](universal-family.md)
-- [The quotient monomial basis determines the border relations](unique-and-generating.md)
+- [A fixed quotient basis determines a unique border basis](unique-border-basis.md)
+- [A border basis generates its ideal](border-basis-generates.md)
 - [To Matrix compₛₗ](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/to-matrix-comp.md)
 
 ## Expansion

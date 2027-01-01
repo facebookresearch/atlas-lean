@@ -5,5 +5,4 @@ plane, described by an ordered pair of complex numbers $z$ and $w$, its first an
 which are opposite corners of the rectangle.
 
 Degenerate rectangles, in which $z$ and $w$ have the same real part or the same imaginary part, are
-allowed. The corners and their order determine the orientation of the boundary integral over the
-rectangle, and the boundary integral over a degenerate rectangle is zero.
+allowed; the boundary integral over a degenerate rectangle is zero.

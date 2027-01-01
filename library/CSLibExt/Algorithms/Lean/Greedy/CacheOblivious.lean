@@ -170,6 +170,91 @@ theorem CacheAlgorithm.trace_oblivious_indirect_store (C : Config) (input : List
       some [⟨[a, (input.length :: input).getD a 0], by simp⟩] := by
   simp [trace, program, traceFrom, ramInit, instructionWords, ramDestIndex, ramStep]
 
+private def setWord (s : RAMState) (x v : ℕ) : RAMState :=
+  { s with regs := Function.update s.regs x v }
+
+private theorem step_setWord (p : List RAMInstr) (s : RAMState) (x v : ℕ) (i : RAMInstr)
+    (hi : p[s.pc]? = some i) (hx : x ∉ (instructionWords s i).words) :
+    instructionWords (setWord s x v) i = instructionWords s i ∧
+      ramStep p (setWord s x v) = setWord (ramStep p s) x v := by
+  have he : p[(setWord s x v).pc]? = some i := hi
+  rw [ramStep, he, ramStep, hi]
+  have hop (a : RAMAddr) (ha : x ∉ (operandWords s a).words) :
+      operandWords (setWord s x v) a = operandWords s a ∧
+      ramResolve (setWord s x v) a = ramResolve s a := by
+    cases a <;> simp [operandWords] at ha <;>
+      simp [operandWords, ramResolve, setWord, Ne.symm, *]
+  cases i with
+  | load a | add a | sub a =>
+    obtain ⟨hw, hv⟩ := hop a hx
+    simp only [instructionWords, hw, hv, true_and]; rfl
+  | store d =>
+    cases d with
+    | dir a =>
+      simp [instructionWords] at hx
+      simp [instructionWords, ramDestIndex, setWord, Function.update_comm hx]
+    | ind a =>
+      simp [instructionWords, ramDestIndex] at hx
+      simp [instructionWords, ramDestIndex, setWord, Ne.symm hx.1, Function.update_comm hx.2]
+  | jump | jz | halt => exact ⟨rfl, rfl⟩
+
+private theorem traceFrom_setWord (p : List RAMInstr) (fuel : ℕ) (s : RAMState) (x v : ℕ)
+    (steps : List RAMStepAccesses) (h : traceFrom p fuel s = some steps)
+    (hx : x ∉ steps.flatMap RAMStepAccesses.words) :
+    traceFrom p fuel (setWord s x v) = some steps ∧
+      ramExecN p fuel (setWord s x v) = setWord (ramExecN p fuel s) x v := by
+  induction fuel generalizing s steps with
+  | zero => exact ⟨h, rfl⟩
+  | succ fuel ih =>
+    rw [traceFrom] at h ⊢
+    have he : (setWord s x v).pc = s.pc := rfl
+    rw [he]
+    cases hi : p[s.pc]? with
+    | none =>
+      have hp := List.getElem?_eq_none_iff.mp hi
+      have hp' : p.length ≤ (setWord s x v).pc := hp
+      refine ⟨by simpa [hi] using h, ?_⟩
+      rw [ramExecN_eq_of_halted (t₁ := 0) (s := s) hp (Nat.zero_le _),
+        ramExecN_eq_of_halted (t₁ := 0) (s := setWord s x v) hp' (Nat.zero_le _)]
+      rfl
+    | some i =>
+      rw [hi] at h
+      obtain ⟨tail, ht, rfl⟩ := Option.map_eq_some_iff.mp h
+      simp only [List.flatMap_cons, List.mem_append, not_or] at hx
+      obtain ⟨hw, hs⟩ := step_setWord p s x v i hi hx.1
+      obtain ⟨ht', hr⟩ := ih _ _ ht hx.2
+      simp only [ramExecN, Function.iterate_succ_apply, hs, hw, ht']
+      exact ⟨rfl, hr⟩
+
+/-- If a fixed RAM program has a completed trace for `input` with the given cache and budget
+and does not access payload address `u + 1`, changing entry `u` to any value preserves that
+trace and the final contents of every other word. An out-of-range edit does nothing. -/
+theorem CacheAlgorithm.trace_set_of_not_mem (p : List RAMInstr) (C : Config) (input : List ℕ)
+    (fuel u v : ℕ) (steps : List RAMStepAccesses)
+    (h : (oblivious p).trace C input fuel = some steps)
+    (hu : u + 1 ∉ steps.flatMap RAMStepAccesses.words) :
+    (oblivious p).trace C (input.set u v) fuel = some steps ∧
+      ∀ y, y ≠ u + 1 → (ramExecN p fuel (ramInit (input.length :: input.set u v))).regs y =
+        (ramExecN p fuel (ramInit (input.length :: input))).regs y := by
+  by_cases hlt : u < input.length
+  · have he : ramInit (input.length :: input.set u v) =
+        setWord (ramInit (input.length :: input)) (u + 1) v := by
+      simp only [ramInit, setWord, RAMState.mk.injEq, true_and]
+      funext y
+      cases y with
+      | zero => simp
+      | succ y =>
+        by_cases he : u = y
+        · subst y; simp [List.getD_eq_getElem?_getD, List.getElem?_set_self hlt]
+        · rw [Function.update_of_ne (show y + 1 ≠ u + 1 by omega)]
+          simp [List.getD_eq_getElem?_getD, List.getElem?_set_ne he]
+    obtain ⟨ht, hr⟩ := traceFrom_setWord p fuel (ramInit (input.length :: input)) _ v steps h hu
+    unfold trace
+    rw [List.length_set, he, hr]
+    exact ⟨ht, fun y hy => Function.update_of_ne hy ..⟩
+  · rw [List.set_eq_of_length_le (by omega : input.length ≤ u)]
+    exact ⟨h, fun _ _ => rfl⟩
+
 /-- **Work and cache complexity of a completed execution.** Given a cache configuration and
 an execution trace grouped by unit-cost RAM step, the first component is the number of steps
 and the second is `Config.cacheMisses` on their concatenated word addresses in execution order.
@@ -180,6 +265,60 @@ same trace can have different miss counts on different configurations.
 Source: Frigo, Leiserson, Prokop, and Ramachandran, *Cache-Oblivious Algorithms*, §1, p. 4:2. -/
 def Config.executionCosts (C : Config) (steps : List RAMStepAccesses) : ℕ × ℕ :=
   (steps.length, C.cacheMisses (steps.flatMap RAMStepAccesses.words))
+
+theorem Config.executionCosts_snd (C : Config) (steps : List RAMStepAccesses) :
+    (C.executionCosts steps).2 = C.cacheMisses (steps.flatMap RAMStepAccesses.words) := by
+  simp [executionCosts]
+
+/-- Straight-line RAM code for a sequence of source and destination addresses. Each pair
+loads the source directly and stores the accumulator directly at the destination. -/
+@[expose] def copyProgram (ops : List (ℕ × ℕ)) : List RAMInstr :=
+  ops.flatMap fun p => [.load (.dir p.1), .store (.dir p.2)]
+
+private theorem run_copies (ops : List (ℕ × ℕ)) (pre : List RAMInstr) (s : RAMState)
+    (hs : s.pc = pre.length) :
+    ∃ steps, traceFrom (pre ++ copyProgram ops) (2 * ops.length) s = some steps ∧
+      steps.flatMap RAMStepAccesses.words = ops.flatMap (fun p => [p.1, p.2]) ∧
+      (ramExecN (pre ++ copyProgram ops) (2 * ops.length) s).regs =
+        ops.foldl (fun f p => Function.update f p.2 (f p.1)) s.regs := by
+  induction ops generalizing pre s with
+  | nil => exact ⟨[], by simp [traceFrom, copyProgram, hs], rfl, rfl⟩
+  | cons p ops ih =>
+    let ins : List RAMInstr := [.load (.dir p.1), .store (.dir p.2)]
+    let prog := pre ++ copyProgram (p :: ops)
+    have h₁ : prog[s.pc]? = some (.load (.dir p.1)) := by simp [prog, hs, copyProgram]
+    have h₂ : prog[(ramStep prog s).pc]? = some (.store (.dir p.2)) := by
+      rw [ramStep, h₁]; simp [prog, hs, copyProgram]
+    let s' := ramStep prog (ramStep prog s)
+    have hpc : s'.pc = (pre ++ ins).length := by
+      unfold s'; rw [ramStep, h₂, ramStep, h₁]; simp [ins, hs]
+    have hregs : s'.regs = Function.update s.regs p.2 (s.regs p.1) := by
+      unfold s'; rw [ramStep, h₂]; simp [ramStep, h₁, ramDestIndex, ramResolve]
+    obtain ⟨steps, ht, hw, hr⟩ := ih (pre ++ ins) s' hpc
+    have he : pre ++ ins ++ copyProgram ops = prog := by simp [prog, ins, copyProgram]
+    rw [he] at ht hr
+    refine ⟨⟨[p.1], by simp⟩ :: ⟨[p.2], by simp⟩ :: steps, ?_, by simp [hw], ?_⟩
+    · rw [List.length_cons, Nat.mul_succ, traceFrom, h₁]
+      change List.cons _ <$> traceFrom prog (2 * ops.length + 1) (ramStep prog s) = _
+      rw [traceFrom, h₂]
+      change List.cons _ <$> (List.cons _ <$> traceFrom prog (2 * ops.length) s') = _
+      rw [ht]; rfl
+    · rw [List.length_cons, Nat.mul_succ, ramExecN, Function.iterate_succ_apply,
+        Function.iterate_succ_apply]
+      rw [hregs] at hr
+      exact hr
+
+/-- On any input and cache the fixed program for a list of direct copies completes within
+a budget of two steps per copy. It incurs the ideal-cache cost of the interleaved sources and
+destinations. Its final registers apply the copies in order to the length-prefixed input. -/
+theorem CacheAlgorithm.trace_oblivious_copies (ops : List (ℕ × ℕ)) (C : Config) (input : List ℕ) :
+    ∃ steps, (oblivious (copyProgram ops)).trace C input (2 * ops.length) = some steps ∧
+      (C.executionCosts steps).2 = C.cacheMisses (ops.flatMap fun p => [p.1, p.2]) ∧
+      (ramExecN (copyProgram ops) (2 * ops.length) (ramInit (input.length :: input))).regs =
+        ops.foldl (fun f p => Function.update f p.2 (f p.1))
+          (ramInit (input.length :: input)).regs := by
+  obtain ⟨steps, ht, hw, hr⟩ := run_copies ops [] (ramInit (input.length :: input)) rfl
+  exact ⟨steps, ht, congrArg C.cacheMisses hw, hr⟩
 
 /-- **Costs with two word accesses.** For any completed trace with exactly two accesses, the
 first access always misses. The second is a hit if and only if the words belong to the same

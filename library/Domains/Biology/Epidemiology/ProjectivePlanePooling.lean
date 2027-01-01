@@ -394,13 +394,31 @@ section PPoL
 
 variable {m : ℕ}
 
--- The samples of a projective-plane pooling matrix: the shifts `ℓ` whose translate `ℓ +ᵥ D`
--- misses the point `0`.
+/-- **Samples of a projective-plane pooling matrix.** For a set $D$ of points of
+$\mathbb{Z}/(m^2 + m + 1)\mathbb{Z}$, the samples are the shifts $\ell$ whose translate $\ell + D$
+does not contain the point $0$: the lines $\ell + D$ that miss $0$.
+
+Source: as defined on the repository page `ppol-matrix.md` in the folder
+`projective-plane-pooling-matrices/` of
+`graph/roadmap/Biology/epidemiology/epidemic-inference-and-testing/nested-pool-group-testing/`,
+which credits [Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of
+pooling matrices for pooled testing of COVID-19*][lin2021constructions] (Section IV-B: the PPoL
+algorithm (Algorithm 3), which takes for `S` the first `d₁` lines through `0` in its numbering)
+(not read; unverified). -/
 def ppolSamples (D : Finset (ZMod (m ^ 2 + m + 1))) : Finset (ZMod (m ^ 2 + m + 1)) :=
   univ.filter fun ℓ => (0 : ZMod (m ^ 2 + m + 1)) ∉ ℓ +ᵥ D
 
--- The pools of a projective-plane pooling matrix: the points other than `0` on the translates
--- `s +ᵥ D`, `s ∈ S`.
+/-- **Pools of a projective-plane pooling matrix.** For a set $D$ of points of
+$\mathbb{Z}/(m^2 + m + 1)\mathbb{Z}$ and a set $S$ of shifts, the pools are the points $B \ne 0$
+that lie on some translate $s + D$ with $s \in S$.
+
+Source: as defined on the repository page `ppol-matrix.md` in the folder
+`projective-plane-pooling-matrices/` of
+`graph/roadmap/Biology/epidemiology/epidemic-inference-and-testing/nested-pool-group-testing/`,
+which credits [Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of
+pooling matrices for pooled testing of COVID-19*][lin2021constructions] (Section IV-B: the PPoL
+algorithm (Algorithm 3), which takes for `S` the first `d₁` lines through `0` in its numbering)
+(not read; unverified). -/
 def ppolPools (D S : Finset (ZMod (m ^ 2 + m + 1))) : Finset (ZMod (m ^ 2 + m + 1)) :=
   S.biUnion fun s => (s +ᵥ D).erase 0
 

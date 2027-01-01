@@ -10,6 +10,9 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Automata.Transducers.InfinitaryRational
 public import CSLibExt.Computability.Decidability.Basic
+public import CSLibExt.TheoryOfComputation.InfinitaryRationalTm2DecidableFunctionalContinuous
+public import CSLibExt.TheoryOfComputation.InfinitaryRationalTm2DecidableFunctional
+public import CSLibExt.TheoryOfComputation.InfinitaryRationalComputableProjections
 
 /-!
 # Effective questions about infinitary rational relations
@@ -28,35 +31,13 @@ infinite Post correspondence problem in a regular ω-language”, *Int. J. Found
 <https://arxiv.org/abs/1107.5886v1>. These are statements, not implementations of the
 algorithms. The analytical-hierarchy results for other decision problems are distinct from
 these questions; in particular continuity everywhere is not existence of a continuity point.
+
+Proved targets (`tm2Decidable_functional_continuous`) are re-exported via the module
+header above.
 -/
 
 public section
 
 namespace Cslib.Automata.BuchiTransducer
-
-/-- The domain and image of the accepted relation are regular ω-languages, effectively:
-a single computable transformation constructs two finite Büchi automata for them. -/
-public theorem_wanted computable_projections :
-    ∃ project : BuchiTransducer ℕ ℕ → BuchiTable ℕ × BuchiTable ℕ, Computable project ∧
-      ∀ t, (∀ x, ωAcceptor.Accepts (project t).1.toBuchi x ↔ x ∈ t.domain) ∧
-        (∀ y, ωAcceptor.Accepts (project t).2.toBuchi y ↔ y ∈ t.image)
-
-/-- Gire's functionality theorem: a machine decides from a finite table whether the transducer
-is functional, that is, whether no input has two distinct outputs.
-
-Source: F. Gire, "Two decidability problems for infinite words", *Information Processing
-Letters* 22(3) (1986), 135–140; restated as Theorem 4.3 in Finkel (2012). -/
-public theorem_wanted tm2Decidable_functional :
-    Decidability.TM2Decidable (fun t : BuchiTransducer ℕ ℕ => t.Functional)
-
-/-- Prieur's global continuity theorem: a machine decides from a finite table whether the
-transducer is functional and its function is continuous on its domain.
-
-Source: C. Prieur, "How to decide continuity of rational functions on infinite words",
-*Theoretical Computer Science* 250(1–2) (2001), 71–82, erratum 276(1–2) (2002), 445–447;
-restated as Theorem 4.4 in Finkel (2012). -/
-public theorem_wanted tm2Decidable_functional_continuous :
-    Decidability.TM2Decidable (fun t : BuchiTransducer ℕ ℕ =>
-      ∃ h : t.Functional, Continuous (t.value h))
 
 end Cslib.Automata.BuchiTransducer

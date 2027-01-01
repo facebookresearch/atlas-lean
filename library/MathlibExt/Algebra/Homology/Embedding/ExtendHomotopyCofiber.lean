@@ -207,6 +207,18 @@ noncomputable def extendComponentIso (i' : ι') :
       (isZero_X (HomologicalComplex.extendMap φ e) i' hG hF)
       ((homotopyCofiber φ).isZero_extend_X e i' hmem')
 
+/-- Let φ be a map of c-complexes in a preadditive category with a zero object and binary
+biproducts. For an incoming-closed, relation-reflecting embedding e : c → c' with both shape
+relations decidable, the component comparison at e(i) is the image comparison for i. -/
+private lemma extendComponentIso_at_image (i : ι) :
+    extendComponentIso φ e (e.f i) = extendComponentIsoImage φ e i := by
+  have h : ∃ k, e.f k = e.f i := ⟨i, rfl⟩
+  have hp : (⟨h.choose, h.choose_spec⟩ : {k // e.f k = e.f i}) = ⟨i, rfl⟩ :=
+    Subtype.ext (e.injective_f h.choose_spec)
+  unfold extendComponentIso
+  rw [dite_eq_left h, hp]
+  simp [extendComponentIsoPreimage]
+
 /--
 Let C be preadditive with a zero object and binary biproducts. Let φ:F→G be a morphism of
 c-complexes and e:c→c' an incoming-closed, relation-reflecting embedding. Write e_* for
@@ -226,16 +238,7 @@ lemma extendComponentIso_of_rel (i j : ι) (hij : c.Rel i j) :
         (XIsoBiprod φ i j hij).symm ≪≫
         ((homotopyCofiber φ).extendXIso e rfl).symm := by
   obtain rfl := c.next_eq' hij
-  unfold extendComponentIso
-  rw [dite_eq_left ⟨i, rfl⟩]
-  let h : ∃ k, e.f k = e.f i := ⟨i, rfl⟩
-  let p : {k // e.f k = e.f i} := ⟨h.choose, h.choose_spec⟩
-  change extendComponentIsoPreimage φ e p = _
-  have hp : p = ⟨i, rfl⟩ := by
-    apply Subtype.ext
-    exact e.injective_f p.property
-  rw [hp]
-  simp [extendComponentIsoPreimage, extendComponentIsoImage, hij]
+  simp [extendComponentIso_at_image, extendComponentIsoImage, hij]
 
 /--
 Let C be preadditive with a zero object and binary biproducts. Let φ:F→G be a morphism of
@@ -258,16 +261,7 @@ lemma extendComponentIso_of_boundary (i : ι)
         G.extendXIso e rfl ≪≫
         (XIso φ i hi).symm ≪≫
         ((homotopyCofiber φ).extendXIso e rfl).symm := by
-  unfold extendComponentIso
-  rw [dite_eq_left ⟨i, rfl⟩]
-  let h : ∃ k, e.f k = e.f i := ⟨i, rfl⟩
-  let p : {k // e.f k = e.f i} := ⟨h.choose, h.choose_spec⟩
-  change extendComponentIsoPreimage φ e p = _
-  have hp : p = ⟨i, rfl⟩ := by
-    apply Subtype.ext
-    exact e.injective_f p.property
-  rw [hp]
-  simp [extendComponentIsoPreimage, extendComponentIsoImage, hi, hi']
+  simp [extendComponentIso_at_image, extendComponentIsoImage, hi, hi']
 
 /--
 Let C be preadditive with a zero object and binary biproducts. Let φ:F→G be a morphism of
@@ -285,16 +279,7 @@ lemma extendComponentIso_of_no_rel (i : ι)
         G.extendXIso e rfl ≪≫
         (XIso φ i hi).symm ≪≫
         ((homotopyCofiber φ).extendXIso e rfl).symm := by
-  unfold extendComponentIso
-  rw [dite_eq_left ⟨i, rfl⟩]
-  let h : ∃ k, e.f k = e.f i := ⟨i, rfl⟩
-  let p : {k // e.f k = e.f i} := ⟨h.choose, h.choose_spec⟩
-  change extendComponentIsoPreimage φ e p = _
-  have hp : p = ⟨i, rfl⟩ := by
-    apply Subtype.ext
-    exact e.injective_f p.property
-  rw [hp]
-  simp [extendComponentIsoPreimage, extendComponentIsoImage, hi, hi']
+  simp [extendComponentIso_at_image, extendComponentIsoImage, hi, hi']
 
 /--
 Let C be preadditive with a zero object and binary biproducts. Let φ:F→G be a morphism of
@@ -411,82 +396,26 @@ private lemma extendComparison_f_eq (i' : ι') :
     (extendComparison φ e hc).f i' = (extendComponentIso φ e i').hom := by
   by_cases hmem : ∃ i, e.f i = i'
   · obtain ⟨i, rfl⟩ := hmem
+    have hInr : inrX (HomologicalComplex.extendMap φ e) (e.f i) ≫
+          (extendComparison φ e hc).f (e.f i) =
+        inrX (HomologicalComplex.extendMap φ e) (e.f i) ≫
+          (extendComponentIso φ e (e.f i)).hom := by
+      rw [extendComparison, inrX_desc_f, HomologicalComplex.extendMap_f (inr φ) e rfl,
+        inr_f, inrX_extendComponentIso_hom]
     by_cases hi : c.Rel i (c.next i)
     · apply ext_from_X (HomologicalComplex.extendMap φ e)
         (e.f (c.next i)) (e.f i) (e.rel hi)
-      · calc
-          _ = (extendInrCompHomotopy φ e hc).hom
-              (e.f (c.next i)) (e.f i) :=
-            inlX_desc_f _ _ (extendInrCompHomotopy φ e hc)
-              _ _ (e.rel hi)
-          _ = (F.extendXIso e rfl).hom ≫
-                inlX φ (c.next i) i hi ≫
-                ((homotopyCofiber φ).extendXIso e rfl).inv :=
-            extendInrCompHomotopy_hom φ e hc (c.next i) i hi
-          _ = _ := by
-            rw [extendComponentIso_of_rel φ e i (c.next i) hi]
-            dsimp only [Iso.trans_hom]
-            rw [inlX_XIsoBiprod_hom_assoc]
-            rw [biprod.mapIso_hom, biprod.inl_map_assoc]
-            simp only [Iso.symm_hom]
-            rw [← inl_XIsoBiprod_inv φ (c.next i) i hi]
-            simp only [Category.assoc]
-      · calc
-          _ = (HomologicalComplex.extendMap (inr φ) e).f (e.f i) :=
-            inrX_desc_f _ _ (extendInrCompHomotopy φ e hc) _
-          _ = (G.extendXIso e rfl).hom ≫
-                (inr φ).f i ≫
-                ((homotopyCofiber φ).extendXIso e rfl).inv :=
-            HomologicalComplex.extendMap_f _ e rfl
-          _ = _ := by
-            rw [extendComponentIso_of_rel φ e i (c.next i) hi]
-            dsimp only [Iso.trans_hom]
-            rw [inrX_XIsoBiprod_hom_assoc]
-            rw [biprod.mapIso_hom, biprod.inr_map_assoc]
-            simp only [Iso.symm_hom]
-            rw [inr_f]
-            rw [← inr_XIsoBiprod_inv φ (c.next i) i hi]
-            simp only [Category.assoc]
+      · rw [extendComparison, inlX_desc_f, extendInrCompHomotopy_hom φ e hc _ _ hi,
+          inlX_extendComponentIso_hom φ e _ _ hi]
+      · exact hInr
     · by_cases hi' : c'.Rel (e.f i) (c'.next (e.f i))
       · apply ext_from_X (HomologicalComplex.extendMap φ e)
           (c'.next (e.f i)) (e.f i) hi'
         · exact (F.isZero_extend_X e _
             (not_mem_next_of_not_rel_next e i hi hi')).eq_of_src _ _
-        · calc
-            _ = (HomologicalComplex.extendMap (inr φ) e).f (e.f i) :=
-              inrX_desc_f _ _ (extendInrCompHomotopy φ e hc) _
-            _ = (G.extendXIso e rfl).hom ≫
-                  (inr φ).f i ≫
-                  ((homotopyCofiber φ).extendXIso e rfl).inv :=
-              HomologicalComplex.extendMap_f _ e rfl
-            _ = _ := by
-              rw [extendComponentIso_of_boundary φ e i hi hi']
-              dsimp only [Iso.trans_hom]
-              rw [inrX_XIsoBiprod_hom_assoc]
-              simp only [Iso.symm_hom, isoZeroBiprod,
-                biprod.inr_snd_assoc]
-              rw [inr_f]
-              simp only [inrX, dite_eq_right hi]
-      · apply ext_from_X' (HomologicalComplex.extendMap φ e) (e.f i) hi'
-        calc
-          _ = (HomologicalComplex.extendMap (inr φ) e).f (e.f i) :=
-            inrX_desc_f _ _ (extendInrCompHomotopy φ e hc) _
-          _ = (G.extendXIso e rfl).hom ≫
-                (inr φ).f i ≫
-                ((homotopyCofiber φ).extendXIso e rfl).inv :=
-            HomologicalComplex.extendMap_f _ e rfl
-          _ = _ := by
-            rw [extendComponentIso_of_no_rel φ e i hi hi']
-            dsimp only [Iso.trans_hom, Iso.symm_hom]
-            rw [inr_f]
-            simp [inrX, hi, hi']
-  · have hG : IsZero ((G.extend e).X i') :=
-      G.isZero_extend_X e i' (by simpa using hmem)
-    have hF : ∀ j', c'.Rel i' j' → IsZero ((F.extend e).X j') := by
-      intro j' hij
-      exact F.isZero_extend_X e j'
-        (not_mem_of_rel_of_not_mem_source e hij (by simpa using hmem))
-    exact (isZero_X (HomologicalComplex.extendMap φ e) i' hG hF).eq_of_src _ _
+        · exact hInr
+      · exact ext_from_X' (HomologicalComplex.extendMap φ e) (e.f i) hi' hInr
+  · exact ((homotopyCofiber φ).isZero_extend_X e i' (by simpa using hmem)).eq_of_tgt _ _
 
 /--
 Let C be preadditive with a zero object and binary biproducts. Let φ:F→G be a morphism of
@@ -679,27 +608,7 @@ theorem extendIso_naturality
             (Arrow.homMk' a.left a.right (w := a.w))) e := by
   let a' : Arrow.mk φ.hom ⟶ Arrow.mk ψ.hom :=
     Arrow.homMk' a.left a.right (w := a.w)
-  let ae :
-      Arrow.mk (HomologicalComplex.extendMap φ.hom e) ⟶
-        Arrow.mk (HomologicalComplex.extendMap ψ.hom e) :=
-    Arrow.homMk'
-      (HomologicalComplex.extendMap a.left e)
-      (HomologicalComplex.extendMap a.right e)
-      (w := by
-        rw [← HomologicalComplex.extendMap_comp,
-          ← HomologicalComplex.extendMap_comp]
-        exact congrArg (fun k ↦ HomologicalComplex.extendMap k e) a.w)
-  change mapArrowHom
-      (HomologicalComplex.extendMap φ.hom e)
-      (HomologicalComplex.extendMap ψ.hom e) hc' ae ≫
-      (extendIso ψ.hom e).hom =
-    (extendIso φ.hom e).hom ≫
-      HomologicalComplex.extendMap
-        (mapArrowHom φ.hom ψ.hom hc a') e
-  rw [extendIso_hom_eq_extendComparison
-      (φ := ψ.hom) (e := e) (hc := hc),
-    extendIso_hom_eq_extendComparison
-      (φ := φ.hom) (e := e) (hc := hc)]
+  rw [extendIso_hom_eq_extendComparison ψ.hom e hc, extendIso_hom_eq_extendComparison φ.hom e hc]
   apply mapArrowHom_desc_naturality_of_rel
   · have h := inr_mapArrowHom hc a'
     have h' := congrArg (fun k ↦ HomologicalComplex.extendMap k e) h
@@ -803,66 +712,17 @@ theorem extendIso_hom_descShortComplex
     (extendIso S.f e).hom ≫
         HomologicalComplex.extendMap (descShortComplex S) e =
       descShortComplex (S.map (e.extendFunctor C)) := by
-  let hMap : _root_.Homotopy
-      (HomologicalComplex.extendMap S.f e ≫
-        HomologicalComplex.extendMap S.g e) 0 :=
-    _root_.Homotopy.ofEq (by
-      rw [← HomologicalComplex.extendMap_comp, S.zero]
-      exact HomologicalComplex.extendMap_zero _ _ e)
-  let hOrig : _root_.Homotopy (S.f ≫ S.g) 0 :=
-    _root_.Homotopy.ofEq S.zero
-  change (extendIso S.f e).hom ≫
-      HomologicalComplex.extendMap (desc S.f S.g hOrig) e =
-    desc (HomologicalComplex.extendMap S.f e)
-      (HomologicalComplex.extendMap S.g e) hMap
-  have hInr :
-      inr (HomologicalComplex.extendMap S.f e) ≫
-          ((extendIso S.f e).hom ≫
-            HomologicalComplex.extendMap (desc S.f S.g hOrig) e) =
-        inr (HomologicalComplex.extendMap S.f e) ≫
-          desc (HomologicalComplex.extendMap S.f e)
-            (HomologicalComplex.extendMap S.g e) hMap := by
-    rw [← Category.assoc]
-    rw [inr_extendIso_hom]
-    rw [← HomologicalComplex.extendMap_comp]
-    simp only [inr_desc]
   ext i'
-  simp only [HomologicalComplex.comp_f]
   by_cases hmem : ∃ i, e.f i = i'
   · obtain ⟨i, rfl⟩ := hmem
-    by_cases hi : c.Rel i (c.next i)
-    · apply ext_from_X (HomologicalComplex.extendMap S.f e)
-        (e.f (c.next i)) (e.f i) (e.rel hi)
-      · rw [inlX_extendIso_hom_f_assoc S.f e (c.next i) i hi]
-        rw [HomologicalComplex.extendMap_f (desc S.f S.g hOrig) e rfl]
-        simp only [Iso.inv_hom_id_assoc]
-        rw [inlX_desc_f_assoc
-          (φ := S.f) (α := S.g) (hα := hOrig)
-          (c.next i) i hi]
-        rw [inlX_desc_f
-          (φ := HomologicalComplex.extendMap S.f e)
-          (α := HomologicalComplex.extendMap S.g e)
-          (hα := hMap) (e.f (c.next i)) (e.f i) (e.rel hi)]
-        simp [hMap, hOrig]
-      · simpa only [HomologicalComplex.comp_f, inr_f] using
-          congrArg (fun k ↦ k.f (e.f i)) hInr
-    · by_cases hi' : c'.Rel (e.f i) (c'.next (e.f i))
-      · apply ext_from_X (HomologicalComplex.extendMap S.f e)
-          (c'.next (e.f i)) (e.f i) hi'
-        · exact (S.X₁.isZero_extend_X e _
-            (not_mem_next_of_not_rel_next e i hi hi')).eq_of_src _ _
-        · simpa only [HomologicalComplex.comp_f, inr_f] using
-            congrArg (fun k ↦ k.f (e.f i)) hInr
-      · apply ext_from_X' (HomologicalComplex.extendMap S.f e) (e.f i) hi'
-        simpa only [HomologicalComplex.comp_f, inr_f] using
-          congrArg (fun k ↦ k.f (e.f i)) hInr
-  · have hG : IsZero ((S.X₂.extend e).X i') :=
-      S.X₂.isZero_extend_X e i' (by simpa using hmem)
-    have hF : ∀ j', c'.Rel i' j' → IsZero ((S.X₁.extend e).X j') := by
-      intro j' hij
-      exact S.X₁.isZero_extend_X e j'
-        (not_mem_of_rel_of_not_mem_source e hij (by simpa using hmem))
-    exact (isZero_X (HomologicalComplex.extendMap S.f e) i' hG hF).eq_of_src _ _
+    rw [HomologicalComplex.comp_f, descShortComplex_f]
+    change (extendComponentIso S.f e (e.f i)).hom ≫
+        (HomologicalComplex.extendMap (descShortComplex S) e).f (e.f i) =
+      sndX (HomologicalComplex.extendMap S.f e) (e.f i) ≫
+        (HomologicalComplex.extendMap S.g e).f (e.f i)
+    rw [HomologicalComplex.extendMap_f _ e rfl, HomologicalComplex.extendMap_f _ e rfl,
+      descShortComplex_f, Category.assoc, extendComponentIso_hom_extendXIso_sndX_assoc]
+  · exact (S.X₃.isZero_extend_X e i' (by simpa using hmem)).eq_of_tgt _ _
 
 /--
 Let C be preadditive with zero object and binary biproducts, let e:c→c' be incoming-closed and

@@ -1,10 +1,12 @@
 # Degree of a finite rational fiber, including its part at infinity
 
 Let $p,q$ be
-coprime complex polynomials with $q\ne0$, and fix $w\in\mathbb C$ with $p\ne wq$. The roots
+coprime complex polynomials, and fix $w\in\mathbb C$ with $p\ne wq$. The roots
 of $p-wq$ are exactly the finite points where $q(z)\ne0$ and $p(z)/q(z)=w$. Their number,
 counted with multiplicity, plus the positive part of the order at $u=0$ of
 $p(1/u)/q(1/u)-w$, equals $\max(\deg p,\deg q)$, taking the natural degree of zero to be zero.
+The case of a rational function, $q\ne0$, is the special case of interest; if $q=0$,
+coprimality makes $p$ a nonzero constant and both sides are zero.
 
 ## Sources
 

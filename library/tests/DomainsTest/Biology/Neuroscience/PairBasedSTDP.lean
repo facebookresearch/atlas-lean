@@ -64,7 +64,7 @@ private theorem concrete :
         ((([(0, 1), (2, 1), (0, 3), (2, 3)] : List (ℝ × ℝ)).takeWhile
           (fun pair => decide (applicationTime pair ≤ t)))).length) :=
   pair_based_stdp_learning_window 2 1 3 2 5 (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) [0, 2] [1, 3] [(0, 1), (2, 1), (0, 3), (2, 3)]
+    [0, 2] [1, 3] [(0, 1), (2, 1), (0, 3), (2, 3)]
     hPairs hChron 1 (by norm_num [Set.mem_Icc])
 
 -- A causal pre-before-post pair is potentiated by the positive window branch.

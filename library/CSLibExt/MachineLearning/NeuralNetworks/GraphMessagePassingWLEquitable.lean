@@ -11,6 +11,7 @@ module
 public import CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassingWL
 public import CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassingWLStabilization
 import MathlibExt.Data.Multiset.MapFiberwise
+import Mathlib.Combinatorics.SimpleGraph.Sum
 
 /-!
 # Equitable-coloring and isomorphism characterization of 1-WL
@@ -372,125 +373,29 @@ theorem wlColors_forall_eq_iff_exists_isCommonEquitableColoring {C : Type u}
   constructor
   · intro hall
     classical
-    let adj : (V ⊕ W) → (V ⊕ W) → Prop := fun x y =>
-      match x, y with
-      | Sum.inl v, Sum.inl v' => G.Adj v v'
-      | Sum.inr w, Sum.inr w' => H.Adj w w'
-      | _, _ => False
-    have hsymm : Std.Symm adj := ⟨by
-      intro a b h
-      cases a with
-      | inl v =>
-        cases b with
-        | inl v' => exact G.symm.symm v v' h
-        | inr w => exact False.elim h
-      | inr w =>
-        cases b with
-        | inl v => exact False.elim h
-        | inr w' => exact H.symm.symm w w' h⟩
-    have hloopless : Std.Irrefl adj := ⟨by
-      intro a
-      cases a with
-      | inl v => exact G.loopless.irrefl v
-      | inr w => exact H.loopless.irrefl w⟩
-    let U : SimpleGraph (V ⊕ W) :=
-      { Adj := adj, symm := hsymm, loopless := hloopless }
+    -- Keep the sum abstract so its neighbor finsets use the same instance as `wlColor`.
+    generalize hU : G ⊕g H = U
     let initU : V ⊕ W → C := Sum.elim initialG initialH
-    have hleft : ∀ v : V, U.neighborFinset (Sum.inl v) =
-        (G.neighborFinset v).map ⟨Sum.inl, Sum.inl_injective⟩ := by
-      intro v
-      ext x
-      rw [SimpleGraph.mem_neighborFinset, Finset.mem_map]
-      cases x with
-      | inl v' =>
-        constructor
-        · intro h
-          refine ⟨v', ?_, rfl⟩
-          rw [SimpleGraph.mem_neighborFinset]
-          exact h
-        · rintro ⟨a, ha, hcon⟩
-          have hcon' : Sum.inl a = Sum.inl v' := hcon
-          have hav : a = v' := Sum.inl_injective hcon'
-          rw [SimpleGraph.mem_neighborFinset] at ha
-          rw [← hav]
-          exact ha
-      | inr w' =>
-        constructor
-        · intro h
-          have hF : False := h
-          exact hF.elim
-        · rintro ⟨a, _, hcon⟩
-          have hcon' : Sum.inl a = Sum.inr w' := hcon
-          simp at hcon'
-    have hright : ∀ w : W, U.neighborFinset (Sum.inr w) =
-        (H.neighborFinset w).map ⟨Sum.inr, Sum.inr_injective⟩ := by
-      intro w
-      ext x
-      rw [SimpleGraph.mem_neighborFinset, Finset.mem_map]
-      cases x with
-      | inl v' =>
-        constructor
-        · intro h
-          have hF : False := h
-          exact hF.elim
-        · rintro ⟨a, _, hcon⟩
-          have hcon' : Sum.inr a = Sum.inl v' := hcon
-          simp at hcon'
-      | inr w' =>
-        constructor
-        · intro h
-          refine ⟨w', ?_, rfl⟩
-          rw [SimpleGraph.mem_neighborFinset]
-          exact h
-        · rintro ⟨a, ha, hcon⟩
-          have hcon' : Sum.inr a = Sum.inr w' := hcon
-          have haw : a = w' := Sum.inr_injective hcon'
-          rw [SimpleGraph.mem_neighborFinset] at ha
-          rw [← haw]
-          exact ha
-    have hresG : ∀ (j : ℕ) (v : V),
-        wlColor U initU j (Sum.inl v) = wlColor G initialG j v :=
-      wlColor_map_of_neighborFinset_map G U initialG initU
-        ⟨Sum.inl, Sum.inl_injective⟩ (fun _ => rfl) hleft
-    have hresH : ∀ (j : ℕ) (w : W),
-        wlColor U initU j (Sum.inr w) = wlColor H initialH j w :=
-      wlColor_map_of_neighborFinset_map H U initialH initU
-        ⟨Sum.inr, Sum.inr_injective⟩ (fun _ => rfl) hright
-    refine ⟨WLColor C (Fintype.card (V ⊕ W) - 1),
-      fun v => wlColor U initU (Fintype.card (V ⊕ W) - 1) (Sum.inl v),
-      fun w => wlColor U initU (Fintype.card (V ⊕ W) - 1) (Sum.inr w),
-      ?_, ?_, ?_⟩
-    · have eG : Finset.univ.val.map
-          (fun v => wlColor U initU (Fintype.card (V ⊕ W) - 1) (Sum.inl v)) =
-          wlColors G initialG (Fintype.card (V ⊕ W) - 1) := by
-        simp only [wlColors]
-        apply Multiset.map_congr rfl
-        intro x _
-        exact hresG _ x
-      have eH : Finset.univ.val.map
-          (fun w => wlColor U initU (Fintype.card (V ⊕ W) - 1) (Sum.inr w)) =
-          wlColors H initialH (Fintype.card (V ⊕ W) - 1) := by
-        simp only [wlColors]
-        apply Multiset.map_congr rfl
-        intro x _
-        exact hresH _ x
-      rw [eG, eH]
-      exact hall _
+    have hleft (v : V) : U.neighborFinset (.inl v) = (G.neighborFinset v).map .inl := by
+      apply Finset.coe_injective
+      simpa [← hU] using SimpleGraph.neighborSet_sum_inl (G := G) (H := H) v
+    have hright (w : W) : U.neighborFinset (.inr w) = (H.neighborFinset w).map .inr := by
+      apply Finset.coe_injective
+      simpa [← hU] using SimpleGraph.neighborSet_sum_inr (G := G) (H := H) w
+    -- Restrict the stable coloring of the disjoint sum to each summand.
+    let k := Fintype.card (V ⊕ W) - 1
+    let c := wlColor U initU k
+    refine ⟨WLColor C k, c ∘ Sum.inl, c ∘ Sum.inr, ?_, ?_, ?_⟩
+    · have hG := wlColor_map_of_neighborFinset_map G U initialG initU .inl (fun _ => rfl) hleft k
+      have hH := wlColor_map_of_neighborFinset_map H U initialH initU .inr (fun _ => rfl) hright k
+      exact (Multiset.map_congr rfl fun v _ => hG v).trans
+        ((hall k).trans (Multiset.map_congr rfl fun w _ => (hH w).symm))
     · intro v w hvw
-      have hvw' : wlColor U initU (Fintype.card (V ⊕ W) - 1) (Sum.inl v) =
-          wlColor U initU (Fintype.card (V ⊕ W) - 1) (Sum.inr w) := hvw
-      have h0 := wlColor_eq_of_le U U initU initU (Nat.zero_le _)
-        (v := Sum.inl v) (w := Sum.inr w) hvw'
-      exact h0
+      exact wlColor_eq_of_le U U initU initU (Nat.zero_le k) (v := .inl v) (w := .inr w) hvw
     · intro v w hvw
-      have hvw' : wlColor U initU (Fintype.card (V ⊕ W) - 1) (Sum.inl v) =
-          wlColor U initU (Fintype.card (V ⊕ W) - 1) (Sum.inr w) := hvw
-      have heqU := isEquitableColoring_wlColor_of_le U initU
-        (le_rfl : Fintype.card (V ⊕ W) - 1 ≤ Fintype.card (V ⊕ W) - 1)
-      have hunb := heqU _ _ hvw'
-      simp only [neighborFeatures, hleft, hright, Finset.map_val,
-        Multiset.map_map] at hunb ⊢
-      exact hunb
+      have h := isEquitableColoring_wlColor_of_le U initU le_rfl (.inl v) (.inr w) hvw
+      simp only [neighborFeatures, hleft, hright, Finset.map_val, Multiset.map_map] at h
+      exact h
   · rintro ⟨α, cG, cH, h⟩ k
     exact wlColors_eq_of_isCommonEquitableColoring G H initialG initialH cG cH
       h k

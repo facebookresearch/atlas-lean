@@ -16,9 +16,9 @@ public import CSLibExt.Complexity.NPComplete.SpiralGalaxiesDefs
 # RECTANGULAR SPIRAL GALAXIES: definitions
 
 The definitions that the statements of
-`WantedExt.Complexity.NPComplete.RectangularSpiralGalaxiesWanted` use, moved here unchanged so that
+`CSLibExt.Complexity.NPComplete.RectangularSpiralGalaxiesHardness` use, moved here unchanged so that
 their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.RectangularSpiralGalaxiesWanted` states the problem and the
+`CSLibExt.Complexity.NPComplete.RectangularSpiralGalaxiesHardness` states the problem and the
 encoding conventions that these definitions follow.
 
 Source:

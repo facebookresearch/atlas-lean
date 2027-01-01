@@ -8,19 +8,15 @@ The inverse permutation in this formula specifies the reindexing convention. The
 
 ## Depends on
 
-- [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
+- [Maps out of the splitting algebra classify complete ordered factorizations](splitting-algebra-maps-and-ordered-roots.md)
 - [The universal roots give a complete factorization](universal-factorization.md)
 - [Symmetric group: the group of permutations of a set](../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
 
 ## Proof depends on
 
-- [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
+- [Maps out of the splitting algebra classify complete ordered factorizations](splitting-algebra-maps-and-ordered-roots.md)
 - [The universal roots give a complete factorization](universal-factorization.md)
 - [Symmetric group: the group of permutations of a set](../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
-
-## Expansion
-
-Reordering the factors gives another factorization of the same polynomial; the inverse reordering and uniqueness give the inverse algebra map.
 
 ## Sources
 

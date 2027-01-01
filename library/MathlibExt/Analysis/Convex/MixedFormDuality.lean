@@ -165,24 +165,28 @@ theorem mixed_weak_duality {x : C → ℝ} {y : R → ℝ} (hx : x ∈ mixedPrim
   simpa only [expand_dot, collapse_parts hx.1, collapse_parts hy.1] using h
 
 /-- **Strong LP duality in mixed form.** Let $A$ be a real matrix with finitely many rows and
-columns, with real vectors $b$ and $c$ indexed by its rows and columns. If both mixed feasible
-sets are nonempty, the primal maximum and dual minimum are attained and equal: there are
-feasible optimizers $x,y$ with $c^\top x=b^\top y$. Equality rows and free primal variables
-are allowed independently.
+columns, with real vectors $b$ and $c$ indexed by its rows and columns. If the mixed primal
+feasible set is nonempty and the primal objective $c^\top x$ is bounded above on it, the primal
+maximum and dual minimum are attained and equal: there are feasible optimizers $x,y$ with
+$c^\top x=b^\top y$. Equality rows and free primal variables are allowed independently.
+In particular the dual feasible set is then nonempty. The case where both mixed feasible sets are
+nonempty is a special case, since by weak duality any dual feasible $y$ bounds the primal
+objective by $b^\top y$.
 
 Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
-lecture notes of 8 September 2016, §7.5, Theorem 7.5(b), pp. 190–191, (7.18)–(7.21). -/
+lecture notes of 8 September 2016, §7.5, Theorem 7.5(b), pp. 190–191, (7.18)–(7.21), which is
+the special case where both feasible sets are nonempty. -/
 theorem mixed_strong_duality (hP : (mixedPrimal I J A b).Nonempty)
-    (hD : (mixedDual I J A c).Nonempty) :
+    (hB : BddAbove (dotProduct c '' mixedPrimal I J A b)) :
     ∃ x ∈ mixedPrimal I J A b, ∃ y ∈ mixedDual I J A c, c ⬝ᵥ x = b ⬝ᵥ y ∧
       IsMaxOn (dotProduct c) (mixedPrimal I J A b) x ∧
       IsMinOn (dotProduct b) (mixedDual I J A c) y := by
   obtain ⟨x₀, hx₀⟩ := hP
-  obtain ⟨y₀, hy₀⟩ := hD
+  obtain ⟨B, hBd⟩ := hB
   have hbdd (w : C ⊕ C → ℝ) (hw : ∀ j, 0 ≤ w j) (h : splitA I J A *ᵥ w ≤ expand I b) :
-      expand J c ⬝ᵥ w ≤ b ⬝ᵥ y₀ := by
+      expand J c ⬝ᵥ w ≤ B := by
     rw [expand_dot]
-    exact mixed_weak_duality (primal_decode hw h) hy₀
+    exact hBd ⟨_, primal_decode hw h, rfl⟩
   obtain ⟨w, v, hw, hAw, hv, hAtv, he⟩ := strong_linear_programming_duality_of_fintype
     (splitA I J A) (expand I b) (expand J c) ⟨parts x₀, parts_nonneg x₀, primal_encode hx₀⟩
     ⟨_, hbdd⟩

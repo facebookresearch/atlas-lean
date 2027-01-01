@@ -29,6 +29,9 @@ Together these identities yield DT_x=T_xD and D²=0.
 On a single exterior generator the boundary is
 D(ι(x)⊗m)=−1⊗[x,m].
 
+The insertion operator c_x and its identities need only an R-module
+L and an R-module M; the Lie-algebra setting is a special case.
+
 The scalar, Lie-carrier and coefficient universes are independent;
 M is any compatible left Lie module.
 -/
@@ -44,6 +47,57 @@ universe u v w
 namespace ChevalleyEilenberg
 
 variable (R : Type u) [CommRing R]
+
+section Insertion
+
+variable (L : Type v) [AddCommGroup L] [Module R L]
+variable (M : Type w) [AddCommGroup M] [Module R M]
+
+local notation "E" => ExteriorAlgebra R L
+local notation "P" => E ⊗[R] M
+
+/-- Let R be commutative and let L and M be R-modules.
+Put E=ExteriorAlgebra_R(L) and P=E⊗_R M.
+Insertion is the R-linear operator c_x:P→P, x∈L,
+with c_x(a⊗m)=ι(x)a⊗m.
+No Lie structure on L is used; an R-Lie algebra L is a special case. -/
+def coefficientInsertion : L →ₗ[R] Module.End R P :=
+  (LinearMap.rTensorHom M).comp
+    ((Algebra.lmul R E).toLinearMap.comp (ExteriorAlgebra.ι R))
+
+/-- Let R be commutative and let L and M be R-modules.
+Put E=ExteriorAlgebra_R(L) and P=E⊗_R M.
+The insertion operator has pure-tensor value
+c_x(a⊗m)=ι(x)a⊗m, leaving the coefficient unchanged.
+No Lie structure on L is used; an R-Lie algebra L is a special case. -/
+@[simp]
+theorem coefficientInsertion_tmul (x : L) (a : E) (m : M) :
+    coefficientInsertion R L M x (a ⊗ₜ[R] m) =
+      (ExteriorAlgebra.ι R x * a) ⊗ₜ[R] m :=
+  rfl
+
+/-- Let R be commutative and let L and M be R-modules.
+Put E=ExteriorAlgebra_R(L) and P=E⊗_R M.
+For every x∈L, insertion twice gives c_x²=0,
+since ι(x)²=0 in E.
+No Lie structure on L is used; an R-Lie algebra L is a special case. -/
+theorem coefficientInsertion_comp_self (x : L) :
+    (coefficientInsertion R L M x).comp (coefficientInsertion R L M x) = 0 := by
+  apply TensorProduct.ext'
+  intro a m
+  change (ExteriorAlgebra.ι R x * (ExteriorAlgebra.ι R x * a)) ⊗ₜ[R] m = 0
+  rw [← mul_assoc, ExteriorAlgebra.ι_sq_zero, zero_mul, TensorProduct.zero_tmul]
+
+/-- Let R be commutative and let L and M be R-modules.
+Put E=ExteriorAlgebra_R(L) and P=E⊗_R M.
+For every p∈P, inserting x twice gives c_x(c_x(p))=0.
+No Lie structure on L is used; an R-Lie algebra L is a special case. -/
+theorem coefficientInsertion_squared (x : L) (p : P) :
+    coefficientInsertion R L M x (coefficientInsertion R L M x p) = 0 :=
+  LinearMap.congr_fun (coefficientInsertion_comp_self R L M x) p
+
+end Insertion
+
 variable (L : Type v) [LieRing L] [LieAlgebra R L]
 variable (M : Type w) [AddCommGroup M] [Module R M]
   [LieRingModule L M] [LieModule R L M]
@@ -102,45 +156,6 @@ theorem coefficientDiagonalAction_one_tmul (x : L) (m : M) :
     coefficientDiagonalAction R L M x ((1 : E) ⊗ₜ[R] m) =
       (1 : E) ⊗ₜ[R] ⁅x, m⁆ := by
   simpa only [map_one] using coefficientDiagonalAction_algebraMap_tmul R L M x 1 m
-
-/-- Let R be commutative, L an R-Lie algebra and M an R-module.
-Put E=ExteriorAlgebra_R(L) and P=E⊗_R M.
-Insertion is the R-linear operator c_x:P→P, x∈L,
-with c_x(a⊗m)=ι(x)a⊗m. -/
-def coefficientInsertion : L →ₗ[R] Module.End R P :=
-  (LinearMap.rTensorHom M).comp
-    ((Algebra.lmul R E).toLinearMap.comp (ExteriorAlgebra.ι R))
-
-omit [LieRingModule L M] [LieModule R L M] in
-/-- Let R be commutative, L an R-Lie algebra and M an R-module.
-Put E=ExteriorAlgebra_R(L) and P=E⊗_R M.
-The insertion operator has pure-tensor value
-c_x(a⊗m)=ι(x)a⊗m, leaving the coefficient unchanged. -/
-@[simp]
-theorem coefficientInsertion_tmul (x : L) (a : E) (m : M) :
-    coefficientInsertion R L M x (a ⊗ₜ[R] m) =
-      (ExteriorAlgebra.ι R x * a) ⊗ₜ[R] m :=
-  rfl
-
-omit [LieRingModule L M] [LieModule R L M] in
-/-- Let R be commutative, L an R-Lie algebra and M an R-module.
-Put E=ExteriorAlgebra_R(L) and P=E⊗_R M.
-For every x∈L, insertion twice gives c_x²=0,
-since ι(x)²=0 in E. -/
-theorem coefficientInsertion_comp_self (x : L) :
-    (coefficientInsertion R L M x).comp (coefficientInsertion R L M x) = 0 := by
-  apply TensorProduct.ext'
-  intro a m
-  change (ExteriorAlgebra.ι R x * (ExteriorAlgebra.ι R x * a)) ⊗ₜ[R] m = 0
-  rw [← mul_assoc, ExteriorAlgebra.ι_sq_zero, zero_mul, TensorProduct.zero_tmul]
-
-omit [LieRingModule L M] [LieModule R L M] in
-/-- Let R be commutative, L an R-Lie algebra and M an R-module.
-Put E=ExteriorAlgebra_R(L) and P=E⊗_R M.
-For every p∈P, inserting x twice gives c_x(c_x(p))=0. -/
-theorem coefficientInsertion_squared (x : L) (p : P) :
-    coefficientInsertion R L M x (coefficientInsertion R L M x p) = 0 :=
-  LinearMap.congr_fun (coefficientInsertion_comp_self R L M x) p
 
 /-- Let R be commutative, L an R-Lie algebra and M a left
 L-module whose Lie action is compatible with its R-module structure.

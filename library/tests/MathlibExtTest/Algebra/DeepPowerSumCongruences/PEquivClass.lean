@@ -48,7 +48,7 @@ example (σ : Type*) [Fintype σ] :
   simpa using pEquivClassSum_eq_neg_one_pow_smul σ (p := 3) (by decide)
     (⟨{2, 1}, by simp, by simp⟩ : Nat.Partition 3)
 
--- The prime must be odd. For `p = 2` and `λ = (2)` the class contains `(2)` and `(1, 1)`, whose
+-- `p` must be odd. For `p = 2` and `λ = (2)` the class contains `(2)` and `(1, 1)`, whose
 -- signs differ: in one variable, evaluating at `x = 1` turns the difference of the two sides into
 -- a sum of nonnegative terms, the term of `(1, 1)` being `1`.
 example : ¬ ∀ {n : ℕ} (l : n.Partition), pEquivClassSum Unit 2 l.parts =

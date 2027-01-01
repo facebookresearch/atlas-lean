@@ -1,9 +1,8 @@
 # Strong Lucas pseudoprimes via the $2$-adic valuation of ranks
 
-Let $P, Q$ be integers
-such that the Lucas pair $(P, Q)$ is nondegenerate, let $D = P^2 - 4Q$, and let $\rho(m)$ be the
+Let $P, Q$ be integers with $D = P^2 - 4Q \ne 0$, and let $\rho(m)$ be the
 rank of appearance of $m$ in the Lucas sequence $U(P, Q)$. Let $N$ be a Lucas pseudoprime with
-parameters $P, Q$ such that $\gcd(N, PQD) = 1$. Then $\rho(p^k) = \rho(p)$ for every prime $p$
+parameters $P, Q$ (which already entails $\gcd(N, QD) = 1$; Somer and Křížek assume $(P, Q)$ is nondegenerate and $\gcd(N, PQD) = 1$, and the statement without nondegeneracy or $\gcd(N, P) = 1$ is derived here). Then $\rho(p^k) = \rho(p)$ for every prime $p$
 dividing $N$, where $p^k$ is the exact power of $p$ dividing $N$; and $N$ is a strong Lucas
 pseudoprime with parameters $P, Q$ if and only if the $2$-adic valuations $\nu_2(\rho(p))$ are
 equal for all primes $p$ dividing $N$.

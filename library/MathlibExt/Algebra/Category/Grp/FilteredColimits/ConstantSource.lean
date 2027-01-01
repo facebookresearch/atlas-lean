@@ -57,16 +57,17 @@ theorem zeroTo_zero : zeroTo 0 = 𝟙 (0 : ℕ) := Subsingleton.elim _ _
 theorem zeroTo_comp (i j : ℕ) (f : i ⟶ j) : zeroTo i ≫ f = zeroTo j :=
   Subsingleton.elim _ _
 
-/-- Proved original successor Isos make EVERY actual original zero-to-stage map an Iso. -/
-theorem map_zeroTo_isIso (D : ℕ ⥤ GrpCat.{v})
-    (h : ∀ n, IsIso (D.map (homOfLE (Nat.le_succ n)))) (n : ℕ) : IsIso (D.map (zeroTo n)) := by
+/-- Proved original successor Isos below stage `n` make the actual original zero-to-`n` map an
+Iso. In particular, successor Isos at every stage make EVERY zero-to-stage map an Iso. -/
+theorem map_zeroTo_isIso (D : ℕ ⥤ GrpCat.{v}) (n : ℕ)
+    (h : ∀ k < n, IsIso (D.map (homOfLE (Nat.le_succ k)))) : IsIso (D.map (zeroTo n)) := by
   induction n with
   | zero =>
     rw [zeroTo_zero, D.map_id]
     infer_instance
   | succ n hn =>
-    let _ : IsIso (D.map (zeroTo n)) := hn
-    let _ : IsIso (D.map (homOfLE (Nat.le_succ n))) := h n
+    let _ : IsIso (D.map (zeroTo n)) := hn (fun k hk => h k (Nat.lt_succ_of_lt hk))
+    let _ : IsIso (D.map (homOfLE (Nat.le_succ n))) := h n (Nat.lt_succ_self n)
     have hm : D.map (zeroTo (n + 1)) =
         D.map (zeroTo n) ≫ D.map (homOfLE (Nat.le_succ n)) :=
       (D.congr_map (zeroTo_comp n (n + 1) (homOfLE (Nat.le_succ n)))).symm.trans

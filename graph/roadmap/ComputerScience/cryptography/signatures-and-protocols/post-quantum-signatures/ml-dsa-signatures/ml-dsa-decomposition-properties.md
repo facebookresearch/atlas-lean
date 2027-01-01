@@ -8,7 +8,8 @@ Reconstruction is immediate from the definition (the boundary case shifts by $q 
 
 ## Depends on
 
-- [Power2Round, Decompose, HighBits and LowBits](ml-dsa-decompositions.md)
+- [ML-DSA Power2Round](../power2-round.md)
+- [ML-DSA Decompose, HighBits and LowBits](../decompose.md)
 
 ## Sources
 

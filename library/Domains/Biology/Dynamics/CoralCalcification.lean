@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Local well-posedness of the discretized `p`-adic coral-calcification model
 
-For prime `p`, `α > 0`, positive `d`, `η`, `σ` and `β < 0`, the discretized diffusion
+For prime `p`, `α > 0`, and any real `d`, `η`, `σ`, `β`, the discretized diffusion
 matrix `L ^ α` of `-D̄ ^ α` on the `p ^ m` balls has positive off-diagonal entries and
 zero row sums, and the system `u̇ = L ^ α u + F`, `v̇ = d * L ^ α v + G`, `ẇ = H`
 admits, for any initial data at any time `t₀`, a local `C ^ 1` solution on some
@@ -214,7 +214,7 @@ private theorem packed_eq_of_mem_Ioo (p m : ℕ) (α d η β σ t₀ δ : ℝ) (
   exact heqOn ⟨by linarith [neg_abs_le (tstar - t₀)], by linarith [le_abs_self (tstar - t₀)]⟩
 
 /-- **Local well-posedness of the discretized `p`-adic coral-calcification model.**
-For prime `p`, `α > 0`, positive `d`, `η`, `σ` and `β < 0`, the matrix `L ^ α` of
+For prime `p`, `α > 0`, and any real `d`, `η`, `σ`, `β`, the matrix `L ^ α` of
 `-D̄ ^ α` on the `p ^ m` balls has positive off-diagonal entries and zero row sums,
 and the system `u̇ = L ^ α u + F`, `v̇ = d * L ^ α v + G`, `ẇ = H` admits, for any
 initial data at any time `t₀`, a local `C ^ 1` solution on some `(t₀ - δ, t₀ + δ)`
@@ -224,6 +224,9 @@ with the same initial data agree at every time in `(t₀ - δ, t₀ + δ)`. Here
 appendix writes the discretized system (41)–(42) without the factor `d` and, in
 matrix form, with the opposite sign.
 
+Fuquen-Tibatá, Cortés-Poza and Pérez-Buendía assume positive `d`, `η`, `σ` and `β < 0`; the
+general statement for arbitrary real `d`, `η`, `σ`, `β` is derived here.
+
 Sources: Angela Fuquen-Tibatá, Yuriria Cortés-Poza, J. Rogelio Pérez-Buendía,
 "A p-adic reaction-diffusion model of branching coral growth and calcification
 dynamics", Journal of Mathematical Biology 92 (2026), 27,
@@ -232,7 +235,7 @@ https://doi.org/10.1007/s00285-025-02340-8; arXiv:2512.00755, Section 2
 nondimensionalization), Section 4 (discretization), appendix proposition on local
 well-posedness, https://doi.org/10.48550/arXiv.2512.00755. -/
 public theorem existsUnique_solution (p m : ℕ) (α d η β σ : ℝ)
-    (hp : p.Prime) (hα : 0 < α) (hd : 0 < d) (hη : 0 < η) (hσ : 0 < σ) (hβ : β < 0)
+    (hp : p.Prime) (hα : 0 < α)
     (t₀ : ℝ) (u₀ v₀ w₀ : Fin (p ^ m) → ℝ) :
     (∀ i j, i ≠ j → 0 < diffMatrix p m α i j) ∧
     (∀ i, ∑ j, diffMatrix p m α i j = 0) ∧
@@ -247,10 +250,6 @@ public theorem existsUnique_solution (p m : ℕ) (α d η β σ : ℝ)
         Set.EqOn z'.2.2 z.2.2 (Set.Ioo (t₀ - δ) (t₀ + δ))
     := by
   have : Fact p.Prime := Fact.mk hp
-  have _ := hd
-  have _ := hη
-  have _ := hσ
-  have _ := hβ
   refine ⟨?_, ?_, ?_⟩
   · intro i j hij
     have hp1 : (1 : ℝ) < (p : ℝ) := by exact_mod_cast hp.one_lt

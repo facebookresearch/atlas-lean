@@ -1,19 +1,12 @@
 # The cubic resolvent from the three pairings of four roots
 
-Let $f\in F[X]$ be a monic separable quartic and let $r_1,r_2,r_3,r_4$ be its roots in a splitting field over $F$. For each partition $P=\{\{i,j\},\{k,l\}\}$ of the four indices into two pairs, set $t_P=r_i r_j+r_k r_l$. The **cubic resolvent** in the pairing convention is the polynomial
+Let $F$ be a field, let $f\in F[X]$ be a monic separable quartic, and let $r_1,r_2,r_3,r_4$ enumerate its four roots in a splitting field $K$ over $F$, with $f(X)=\prod_{a=1}^4(X-r_a)$ in $K[X]$. For each partition $P=\{\{i,j\},\{k,l\}\}$ of the four indices into two pairs, set $t_P=r_i r_j+r_k r_l$. The **cubic resolvent** in the pairing convention is the polynomial $R_f\in F[Y]$ defined, after extending coefficients to $K$, by
 
 $$
 R_f(Y)=\prod_P (Y-t_P),
 $$
 
 where the product runs over the three such partitions.
-
-## Depends on
-
-- [Field](../../../../../Algebra/rings-and-fields/field.md)
-- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Every polynomial over a field has a splitting field](../../../../extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md)
-- [Separable extension](../../../../extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extension.md)
 
 ## Sources
 

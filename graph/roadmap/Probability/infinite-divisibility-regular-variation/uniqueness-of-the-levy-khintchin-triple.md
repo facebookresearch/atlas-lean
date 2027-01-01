@@ -1,14 +1,22 @@
 # Uniqueness of the Lévy–Khintchin triple
 
-Let $\mu$ be an infinitely divisible probability measure on $\mathbb R$. If $(\gamma, \sigma, \nu)$ and $(\gamma', \sigma', \nu')$ both represent its characteristic function as in the [Lévy–Khintchin representation](levy-khintchin.md), with the truncation $\mathbf 1_{\{|x| \le 1\}}$, then $\gamma = \gamma'$, $\sigma = \sigma'$ and $\nu = \nu'$.
+Let $\mu$ be any Borel measure on $\mathbb R$. Write
+$\widehat\mu(t)=\int_{\mathbb R}e^{itx}\,d\mu(x)$, with the integral taken as zero if the
+integrand is not integrable.
 
-## Depends on
+Suppose that $(\gamma,\sigma,\nu)$ and $(\gamma',\sigma',\nu')$ both represent $\widehat\mu$
+in the [Lévy–Khintchin formula](levy-khintchin.md). That is, for each of the two triples
+$(b,s,\rho)$, $b\in\mathbb R$, $s\in[0,\infty)$ and $\rho$ is a Borel
+measure on $\mathbb R$ with $\rho(\{0\})=0$ and $\int_{\mathbb R}\min(1,x^2)\,d\rho(x)<\infty$,
+and for every $t\in\mathbb R$,
 
-- [Lévy–Khintchin representation on the real line](levy-khintchin.md): the representation and its triples.
+$$
+\widehat\mu(t)=\exp\left(ibt-\frac{s^2t^2}{2}
++\int_{\mathbb R}\left(e^{itx}-1-itx\,\mathbf 1_{\{|x|\le 1\}}\right)\,d\rho(x)\right).
+$$
 
-## Proof depends on
-
-- [Multivariate Lévy–Khintchine representation and uniqueness of the generating triplet](levy-processes-and-functional-limits/levy-khintchine-uniqueness-and-multivariate.md): uniqueness of the generating triplet on $\mathbb R^d$.
+Then $\gamma=\gamma'$, $\sigma=\sigma'$ and $\nu=\nu'$. In particular, an infinitely divisible
+probability measure on $\mathbb R$ has at most one such triple for this choice of truncation.
 
 ## Sources
 

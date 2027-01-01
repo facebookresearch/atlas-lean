@@ -382,9 +382,6 @@ def rebalanceWithCost (tree : Tree) : Tree × Cost :=
       else
         (tree, {})
 
-private def rebalance (tree : Tree) : Tree :=
-  (rebalanceWithCost tree).1
-
 /-- **Keyed insertion with cost.** Inserting an entry $x$ into a tree returns a new tree together
 with an operation cost; keys (low endpoint, then identifier) are compared lexicographically. Into
 the empty tree, $x$ is inserted as a single node, at a cost of one node visit and one cache write.
@@ -1095,95 +1092,44 @@ theorem mem_insertKeyWithCost (newEntry e : Entry) {tree : Tree}
             · exact Or.inr (Or.inr (ih.mpr (Or.inr ⟨he, hne⟩)))
 
 
-theorem removeMinWithCost_spec {tree : Tree} {minimum : Entry}
+/-- **Removing the minimum preserves the other entries.** If removing the leftmost entry of a tree
+$T$ returns an entry $m$, a tree $T'$ and a cost, then the list consisting of $m$ followed by the
+in-order entries of $T'$ is a permutation of the in-order entries of $T$. -/
+theorem removeMinWithCost_entries_perm {tree : Tree} {minimum : Entry}
     {rest : Tree} {cost : Cost}
-    (h : tree.removeMinWithCost = some (minimum, rest, cost))
-    (huniq : (tree.entries.map Entry.key).Nodup) :
-    minimum ∈ tree.entries ∧
-      ∀ e, e ∈ rest.entries ↔ e ∈ tree.entries ∧ e ≠ minimum := by
+    (h : tree.removeMinWithCost = some (minimum, rest, cost)) :
+    (minimum :: rest.entries).Perm tree.entries := by
   induction tree generalizing rest cost with
   | empty => simp [removeMinWithCost] at h
-  | node _ _ _ left entry right leftIH rightIH =>
+  | node _ _ _ left entry right leftIH _ =>
       cases left with
       | empty =>
           simp only [removeMinWithCost] at h
           obtain ⟨rfl, rfl, -⟩ := h
-          have hnotmem : minimum.key ∉ right.entries.map Entry.key := by
-            have := huniq
-            simp only [entries, List.map_append, List.map_cons] at this
-            exact (List.nodup_cons.mp this).1
-          refine ⟨by simp [entries], fun e => ?_⟩
-          constructor
-          · intro he
-            exact ⟨by simp [entries, he], by
-              intro hcon
-              subst hcon
-              exact hnotmem (List.mem_map (f := Entry.key).mpr ⟨e, he, rfl⟩)⟩
-          · intro he
-            rcases he with ⟨he, hne⟩
-            simp only [entries, List.mem_append, List.mem_cons] at he
-            rcases he with he | he | he
-            · simp at he
-            · subst he; exact absurd rfl hne
-            · exact he
+          simp [entries]
       | node _ _ _ ll le lr =>
           simp only [removeMinWithCost] at h
           split at h
           · simp at h
           · rename_i minimum' newLeft childCost hev
             obtain ⟨rfl, rfl, -⟩ := h
-            simp only [entries, List.map_append, List.map_cons] at huniq
-            rw [List.nodup_append] at huniq
-            have ih := leftIH hev (by simpa [entries] using huniq.1)
             rw [entries_rebalanceWithCost, entries_mkNode]
-            have hminleft : minimum.key ∈
-                List.map Entry.key ll.entries ++ le.key ::
-                  List.map Entry.key lr.entries := by
-              simpa [entries, List.map_append, List.map_cons] using
-                (List.mem_map (f := Entry.key).mpr ⟨minimum, ih.1, rfl⟩)
-            have hdisjLR : ∀ a ∈ List.map Entry.key ll.entries ++
-                  le.key :: List.map Entry.key lr.entries,
-                ∀ b ∈ (entry :: right.entries).map Entry.key, a ≠ b := huniq.2.2
-            refine ⟨?_, fun e => ?_⟩
-            · have h := ih.1
-              simp only [entries, List.mem_append, List.mem_cons] at h ⊢
-              rcases h with h | h | h
-              · exact Or.inl (Or.inl h)
-              · exact Or.inl (Or.inr (Or.inl h))
-              · exact Or.inl (Or.inr (Or.inr h))
-            · constructor
-              · intro he
-                simp only [List.mem_append, List.mem_cons] at he
-                rcases he with he | he | he
-                · rcases (ih.2 e).mp he with ⟨hmem, hne⟩
-                  refine ⟨?_, hne⟩
-                  have h := hmem
-                  simp only [entries, List.mem_append, List.mem_cons] at h ⊢
-                  rcases h with h | h | h
-                  · exact Or.inl (Or.inl h)
-                  · exact Or.inl (Or.inr (Or.inl h))
-                  · exact Or.inl (Or.inr (Or.inr h))
-                · exact ⟨by simp [entries, he], fun hcon =>
-                    (hdisjLR minimum.key hminleft entry.key
-                      (List.mem_map (f := Entry.key).mpr
-                        ⟨entry, (by simp : entry ∈ entry :: right.entries), rfl⟩))
-                      (by rw [← hcon, ← he])⟩
-                · exact ⟨by simp [entries, he], fun hcon =>
-                    (hdisjLR minimum.key hminleft minimum.key
-                      (List.mem_map (f := Entry.key).mpr
-                        ⟨e, List.mem_cons_of_mem entry he, congrArg Entry.key hcon⟩)) rfl⟩
-              · intro he
-                rcases he with ⟨hmem, hne⟩
-                simp only [entries, List.mem_append, List.mem_cons] at hmem
-                simp only [List.mem_append, List.mem_cons]
-                rcases hmem with (he | rfl | he) | he | he
-                · exact Or.inl ((ih.2 e).mpr ⟨List.mem_append_left _ he, hne⟩)
-                · exact Or.inl ((ih.2 e).mpr
-                    ⟨List.mem_append_right _ (List.mem_cons_self), hne⟩)
-                · exact Or.inl ((ih.2 e).mpr
-                    ⟨List.mem_append_right _ (List.mem_cons_of_mem _ he), hne⟩)
-                · exact Or.inr (Or.inl he)
-                · exact Or.inr (Or.inr he)
+            have ih := leftIH hev
+            simp only [entries] at ih ⊢
+            exact List.Perm.append_right _ ih
+
+theorem removeMinWithCost_spec {tree : Tree} {minimum : Entry}
+    {rest : Tree} {cost : Cost}
+    (h : tree.removeMinWithCost = some (minimum, rest, cost))
+    (huniq : (tree.entries.map Entry.key).Nodup) :
+    minimum ∈ tree.entries ∧
+      ∀ e, e ∈ rest.entries ↔ e ∈ tree.entries ∧ e ≠ minimum := by
+  have hperm := removeMinWithCost_entries_perm h
+  have hnot := (List.nodup_cons.mp
+    (hperm.nodup_iff.mpr (huniq.of_map _ fun _ _ => mt (congrArg _)))).1
+  refine ⟨hperm.mem_iff.mp List.mem_cons_self, fun e => ?_⟩
+  rw [← hperm.mem_iff, List.mem_cons]
+  exact ⟨fun he => ⟨Or.inr he, fun h => hnot (h ▸ he)⟩, fun he => he.1.resolve_left he.2⟩
 
 theorem removeMinWithCost_isSome {tree : Tree} (h : tree.entries ≠ []) :
     tree.removeMinWithCost.isSome := by
@@ -1388,59 +1334,14 @@ theorem mem_insertKeyWithCost_of_mem (newEntry e : Entry) (tree : Tree)
 theorem removeMinWithCost_min_mem {tree : Tree} {minimum : Entry}
     {rest : Tree} {cost : Cost}
     (h : tree.removeMinWithCost = some (minimum, rest, cost)) :
-    minimum ∈ tree.entries := by
-  induction tree generalizing rest cost with
-  | empty => simp [removeMinWithCost] at h
-  | node _ _ _ left entry right leftIH rightIH =>
-      cases left with
-      | empty =>
-          simp only [removeMinWithCost] at h
-          obtain ⟨rfl, -, -⟩ := h
-          simp [entries]
-      | node _ _ _ ll le lr =>
-          simp only [removeMinWithCost] at h
-          split at h
-          · simp at h
-          · rename_i minimum' newLeft childCost hev
-            obtain ⟨rfl, -, -⟩ := h
-            have ih := leftIH hev
-            simp only [entries, List.mem_append, List.mem_cons]
-            simp only [entries, List.mem_append, List.mem_cons] at ih
-            rcases ih with ih | ih | ih
-            · exact Or.inl (Or.inl ih)
-            · exact Or.inl (Or.inr (Or.inl ih))
-            · exact Or.inl (Or.inr (Or.inr ih))
+    minimum ∈ tree.entries :=
+  (removeMinWithCost_entries_perm h).mem_iff.mp List.mem_cons_self
 
 theorem mem_removeMinWithCost_of_mem {tree : Tree} {minimum : Entry}
     {rest : Tree} {cost : Cost}
     (h : tree.removeMinWithCost = some (minimum, rest, cost)) (e : Entry)
-    (he : e ∈ rest.entries) : e ∈ tree.entries := by
-  induction tree generalizing rest cost with
-  | empty => simp [removeMinWithCost] at h
-  | node _ _ _ left entry right leftIH rightIH =>
-      cases left with
-      | empty =>
-          simp only [removeMinWithCost] at h
-          obtain ⟨-, rfl, -⟩ := h
-          simp [entries, he]
-      | node _ _ _ ll le lr =>
-          simp only [removeMinWithCost] at h
-          split at h
-          · simp at h
-          · rename_i minimum' newLeft childCost hev
-            obtain ⟨-, rfl, -⟩ := h
-            rw [entries_rebalanceWithCost, entries_mkNode] at he
-            simp only [List.mem_append, List.mem_cons] at he
-            rcases he with he | he | he
-            · have ih := leftIH hev he
-              simp only [entries, List.mem_append, List.mem_cons]
-              simp only [entries, List.mem_append, List.mem_cons] at ih
-              rcases ih with ih | ih | ih
-              · exact Or.inl (Or.inl ih)
-              · exact Or.inl (Or.inr (Or.inl ih))
-              · exact Or.inl (Or.inr (Or.inr ih))
-            · simp [entries, he]
-            · simp [entries, he]
+    (he : e ∈ rest.entries) : e ∈ tree.entries :=
+  (removeMinWithCost_entries_perm h).mem_iff.mp (List.mem_cons_of_mem _ he)
 
 theorem mem_eraseKeyWithCost_of_mem (key : Int × Nat) (e : Entry) (tree : Tree)
     (he : e ∈ (tree.eraseKeyWithCost key).1.entries) : e ∈ tree.entries := by
@@ -1590,32 +1491,6 @@ theorem mem_eraseKeyWithCost (key : Int × Nat) (e : Entry) {tree : Tree}
             · by_cases hsucc : e = successor
               · subst hsucc; exact Or.inr (Or.inl rfl)
               · exact Or.inr (Or.inr ((hspec.2 e).mpr ⟨he, hsucc⟩))
-
-/-- **Removing the minimum preserves the other entries.** If removing the leftmost entry of a tree
-$T$ returns an entry $m$, a tree $T'$ and a cost, then the list consisting of $m$ followed by the
-in-order entries of $T'$ is a permutation of the in-order entries of $T$. -/
-theorem removeMinWithCost_entries_perm {tree : Tree} {minimum : Entry}
-    {rest : Tree} {cost : Cost}
-    (h : tree.removeMinWithCost = some (minimum, rest, cost)) :
-    (minimum :: rest.entries).Perm tree.entries := by
-  induction tree generalizing rest cost with
-  | empty => simp [removeMinWithCost] at h
-  | node _ _ _ left entry right leftIH _ =>
-      cases left with
-      | empty =>
-          simp only [removeMinWithCost] at h
-          obtain ⟨rfl, rfl, -⟩ := h
-          simp [entries]
-      | node _ _ _ ll le lr =>
-          simp only [removeMinWithCost] at h
-          split at h
-          · simp at h
-          · rename_i minimum' newLeft childCost hev
-            obtain ⟨rfl, rfl, -⟩ := h
-            rw [entries_rebalanceWithCost, entries_mkNode]
-            have ih := leftIH hev
-            simp only [entries] at ih ⊢
-            exact List.Perm.append_right _ ih
 
 /-- **Entries after keyed insertion.** Let $t$ be a tree whose entries are strictly ordered by key,
 and let $x$ be an entry. The in-order list of entries of the tree obtained by inserting $x$ into $t$

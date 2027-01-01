@@ -8,14 +8,6 @@ $$
 S_X(E=(t_1,\ldots,t_n))=\bigcap_{i=1}^n S_X(E_i=t_i).
 $$
 
-## Depends on
-
-- [Group](../../../group-basics/group.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. König, M. Lohrey and G. Zetzsche, "Knapsack and subset sum problems in nilpotent, polycyclic, and co-context-free groups", in Algebra and Computer Science, Contemporary Mathematics 677, American Mathematical Society (2016), 129–144, doi:10.1090/conm/677/13625; arXiv:1507.05145v1, Section 6.1, Lemma 6.1, p. 10.

@@ -173,19 +173,6 @@ theorem fcb_outside_conn_of_covers {a : Site 2} (Vc : (hypercubicLattice 2).Walk
   have hconn : (offSupport Vc).Reachable s t := ((hubOut s hs).symm).trans (hubOut t ht)
   exact offSupport_reachable_to_offSupportWalk Vc hconn hsoff
 
-theorem fcb_offComplComponentCount_eq_two_of_covers {a : Site 2}
-    (Vc : (hypercubicLattice 2).Walk a a)
-    (hoffIn : ∀ s ∈ jec_leftRegion Vc, s ∉ Vc.support)
-    (hoffOut : ∀ s ∉ jec_leftRegion Vc, s ∉ Vc.support)
-    {x y : Site 2} (hxin : x ∈ jec_leftRegion Vc) (hyout : y ∉ jec_leftRegion Vc)
-    {sIn sOut : Site 2}
-    (hcovIn : jec_leftRegion Vc ⊆ offSupportComponent Vc sIn)
-    (hcovOut : (jec_leftRegion Vc)ᶜ ⊆ offSupportComponent Vc sOut) :
-    Nat.card (fcb_offComplGraph Vc).ConnectedComponent = 2 :=
-  fcb_two_components_of_sides Vc hxin (hoffIn x hxin) hyout (hoffOut y hyout)
-    (fcb_inside_conn_of_covers Vc hoffIn hcovIn)
-    (fcb_outside_conn_of_covers Vc hcovOut)
-
 /-- Both sides of `Vc` contain sites off `Vc`, and any two sites off `Vc` on the same side are
 joined by a lattice path avoiding `Vc`. -/
 def fcb_OffComplJordanRegion {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a) : Prop :=

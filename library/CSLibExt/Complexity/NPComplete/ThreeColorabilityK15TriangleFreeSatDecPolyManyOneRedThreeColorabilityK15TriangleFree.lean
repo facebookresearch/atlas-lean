@@ -12,11 +12,10 @@ public import CSLibExt.Computability.CookLevin
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import MathlibExt.Computability.TuringMachine.Iteration
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Range
 
 /-!
 # SAT reduces to 3-colorability of triangle-free graphs without an induced five-leaf star
@@ -42,7 +41,7 @@ open BitstringEncoding ComplexityTheory
 open Cslib.Complexity.Karp
 open Cslib.Complexity.PolynomialEncoding FrameMap FrameLoop StreamScan
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-  (Bits polyConst polyLengthLe polySize polyDecode polyEncode)
+  (Bits polyConst polySize polyDecode polyEncode)
 
 /-! ### The cell -/
 
@@ -357,105 +356,6 @@ private theorem feasible {A : ℕ → ℕ → Bool} {n m : ℕ} {es : List (ℕ 
         exact fun eq => hne (add_right_cancel eq)
       · simp at h
 
-/-! ### A polynomial-time loop for concatenating variable-length outputs
-
-The state stores the remaining unary counter `w`, input `x`, padding and accumulated output.
-If `q` bounds the length of the loop body on a packed counter and input of length `m`, then
-`m * q(m)` padding bits release enough space to prepend one output as the counter decreases.
-The length guard also handles arbitrary states, as required by `IsPolyTime.iterate`.
--/
-
-private def state (q : Polynomial ℕ) (x w acc : Bits) : Bits :=
-  let m := (delimit w ++ x).length
-  delimit w ++ (delimit x ++ (delimit (zeros (m * q.eval m)) ++ acc))
-
-private def advance (q : Polynomial ℕ) (f : Bits → ℕ → Bits) (s : Bits) : Bits :=
-  let x := firstFrame (afterFrame s)
-  let t := (firstFrame s).tail
-  state q x t (f x t.length ++ afterFrame (afterFrame (afterFrame s)))
-
-private def step (q : Polynomial ℕ) (f : Bits → ℕ → Bits) (s : Bits) : Bits :=
-  if (firstFrame s).isEmpty then s else
-    if decide ((advance q f s).length ≤ s.length) then advance q f s else s
-
-private theorem polyState (q : Polynomial ℕ) {x w acc : Bits → Bits}
-    (hx : IsPolyTime x) (hw : IsPolyTime w) (ha : IsPolyTime acc) :
-    IsPolyTime (fun s => state q (x s) (w s) (acc s)) := by
-  have hp := (polyPack hw hx).comp (polySize (Polynomial.X * q))
-  simp only [Function.comp_def, Polynomial.eval_mul, Polynomial.eval_X] at hp
-  exact polyPack hw (polyPack hx (polyPack hp ha))
-
-private theorem polyStep (q : Polynomial ℕ) {f : Bits → ℕ → Bits}
-    (hf : IsPolyTime fun s => f (afterFrame s) (firstFrame s).length) :
-    IsPolyTime (step q f) := by
-  have hi : IsPolyTime (fun x : Bits => x) := polyDecode polyEncode
-  have ht := polyFirstFrame.comp polyTail
-  have hx := polyAfterFrame.comp polyFirstFrame
-  have h := (polyPack ht hx).comp hf
-  simp only [Function.comp_def, firstFrame_delimit, afterFrame_delimit] at h
-  have ha : IsPolyTime (advance q f) := polyState q hx ht
-    (polyAppend h ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame))
-  exact polyIte (polyFirstFrame.comp polyIsEmpty) hi
-    (polyIte ((polyPair hi ha).comp polyLengthLe) ha hi)
-
-private theorem runRange {q : Polynomial ℕ} {f : Bits → ℕ → Bits}
-    (hb : ∀ s, (f (afterFrame s) (firstFrame s).length).length ≤ q.eval s.length)
-    (x w acc : Bits) (k : ℕ) (hk : w.length ≤ k) :
-    (step q f)^[k] (state q x w acc) =
-      state q x [] ((List.range w.length).flatMap (f x) ++ acc) := by
-  induction w generalizing k acc with
-  | nil =>
-    simp only [List.length_nil, List.range_zero, List.flatMap_nil, List.nil_append]
-    exact Function.iterate_fixed (by simp [step, state]) k
-  | cons b w ih =>
-    cases k with
-    | zero => simp at hk
-    | succ k =>
-      let m := (delimit w ++ x).length
-      have h := hb (delimit w ++ x)
-      simp only [afterFrame_delimit, firstFrame_delimit] at h
-      have hpad : m * q.eval m + (f x w.length).length ≤ (m + 2) * q.eval (m + 2) := by
-        apply le_trans _ (Nat.mul_le_mul_left (m + 2)
-          (TM2Composition.eval_mono q (Nat.le_add_right m 2)))
-        rw [Nat.add_mul, Nat.two_mul]
-        change (f x w.length).length ≤ q.eval m at h
-        omega
-      have hm : (delimit (b :: w) ++ x).length = m + 2 := by
-        simp only [m, List.length_append, length_delimit, List.length_cons]; omega
-      have hle : (state q x w (f x w.length ++ acc)).length ≤ (state q x (b :: w) acc).length := by
-        unfold state
-        dsimp only
-        rw [hm]
-        change (delimit w ++ (delimit x ++ (delimit (zeros (m * q.eval m)) ++
-          (f x w.length ++ acc)))).length ≤ _
-        simp only [List.length_append, length_delimit, zeros, List.length_replicate,
-          List.length_cons]
-        omega
-      have hs : step q f (state q x (b :: w) acc) = state q x w (f x w.length ++ acc) := by
-        have he : advance q f (state q x (b :: w) acc) = state q x w (f x w.length ++ acc) := by
-          simp [advance, state]
-        have hem : (firstFrame (state q x (b :: w) acc)).isEmpty = false := by simp [state]
-        simp only [step, hem, Bool.false_eq_true, ↓reduceIte, he, decide_eq_true_eq, hle]
-      rw [Function.iterate_succ_apply, hs, ih _ _ (by simpa using hk)]
-      simp [List.range_succ]
-
-private theorem polyRange {n : Bits → Bits} {f : Bits → ℕ → Bits} (hn : IsPolyTime n)
-    (hf : IsPolyTime fun s => f (afterFrame s) (firstFrame s).length) :
-    IsPolyTime fun x => (List.range (n x).length).flatMap (f x) := by
-  obtain ⟨q, hq⟩ := hf.length_bound
-  have h := IsPolyTime.iterate (polyStep q hf) 0 (fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    simp only [step, decide_eq_true_eq]
-    split_ifs <;> omega)
-  have hi : IsPolyTime (fun x : Bits => x) := polyDecode polyEncode
-  have hr := ((polyState q hi hn (polyConst [])).comp h).comp
-    ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame)
-  convert hr using 1
-  funext x
-  simp only [Function.comp_apply]
-  rw [runRange hq _ _ _ _ (by simp [length_bitEncode_bits, state]; omega)]
-  simp [state]
-
 /-! ### Testing edges in the unary source encoding -/
 
 -- Skip the vertex count, then turn each pair of unary fields into one framed pair of words.
@@ -518,33 +418,21 @@ private theorem test_graph (n : ℕ) (es : List (ℕ × ℕ)) (u v : ℕ) :
     · exact fun he => ⟨_, ⟨(i, j), he, rfl⟩, rfl, rfl⟩
   simp only [test, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, h]
 
-private theorem polyZeros {x : Bits → Bits} (hx : IsPolyTime x) :
-    IsPolyTime fun s => zeros (x s).length := by
-  simpa only [zeros, Function.comp_def, Polynomial.eval_X] using hx.comp (polySize Polynomial.X)
-
-private theorem polyEqLen {x y : Bits → Bits} (hx : IsPolyTime x) (hy : IsPolyTime y) :
-    IsPolyTime fun s => decide ((x s).length = (y s).length) := by
-  convert IsPolyTime.combine Bool.and ((polyPair hy hx).comp polyLengthLe)
-    ((polyPair hx hy).comp polyLengthLe) using 1
-  funext s
-  apply Bool.eq_iff_iff.mpr
-  simp [le_antisymm_iff]
-
 private theorem polyHit {x u v : Bits → Bits} (hx : IsPolyTime x) (hu : IsPolyTime u)
     (hv : IsPolyTime v) : IsPolyTime fun s => hit (x s) (u s).length (v s).length := by
-  apply polyAnyF (P := samePair) _ (polyPack (polyZeros hu) (polyZeros hv))
+  apply polyAnyF (P := samePair) _ (polyPack (PolyCount.length hu) (PolyCount.length hv))
     (hx.comp (polyScan parse (fun _ => []) none))
   exact IsPolyTime.combine Bool.and
-    (polyEqLen (polyFirstFrame.comp polyFirstFrame) (polyAfterFrame.comp polyFirstFrame))
-    (polyEqLen (polyFirstFrame.comp polyAfterFrame) (polyAfterFrame.comp polyAfterFrame))
+    (PolyCount.eq (.length (polyFirstFrame.comp polyFirstFrame))
+      (.length (polyAfterFrame.comp polyFirstFrame)))
+    (PolyCount.eq (.length (polyFirstFrame.comp polyAfterFrame))
+      (.length (polyAfterFrame.comp polyAfterFrame)))
 
 private theorem polyTest {x u v : Bits → Bits} (hx : IsPolyTime x) (hu : IsPolyTime u)
     (hv : IsPolyTime v) : IsPolyTime fun s => test (x s) (u s).length (v s).length := by
   have hlt : IsPolyTime fun s => decide ((u s).length < (v s).length) := by
-    convert polyNotB ((polyPair hu hv).comp polyLengthLe) using 1
-    funext s
-    apply Bool.eq_iff_iff.mpr
-    simp
+    simpa only [← decide_not, Nat.not_le] using
+      polyNotB (PolyCount.le (.length hv) (.length hu))
   exact IsPolyTime.combine Bool.and hlt
     (IsPolyTime.combine Bool.or (polyHit hx hu hv) (polyHit hx hv hu))
 
@@ -554,11 +442,9 @@ private def emit (e : Vertex × Vertex) := delimit (delimit (label e.1) ++ label
 
 private theorem polyLabel {u v : Bits → Bits} (hu : IsPolyTime u) (hv : IsPolyTime v)
     (p : Pin) (d : ℕ) :
-    IsPolyTime fun s => label ((u s).length, (v s).length + d, p) := by
-  have h : IsPolyTime fun s => zeros ((v s).length + d) := by
-    simpa only [zeros, List.replicate_append_replicate] using
-      polyAppend (polyZeros hv) (polyConst (zeros d))
-  exact polyPack (polyZeros hu) (polyPack h (polyConst (zeros p.val ++ [true])))
+    IsPolyTime fun s => label ((u s).length, (v s).length + d, p) :=
+  polyPack (PolyCount.length hu) (polyPack (PolyCount.add (.length hv) (.const d))
+    (polyConst (zeros p.val ++ [true])))
 
 private theorem polyCell {x u v : Bits → Bits} (hx : IsPolyTime x) (hu : IsPolyTime u)
     (hv : IsPolyTime v) : IsPolyTime fun s =>
@@ -582,8 +468,10 @@ private theorem polyEdges : IsPolyTime fun x : Bits =>
     bitEncode ((net (test x) x.length).map (Prod.map code code)) := by
   let body (x : Bits) (i j : ℕ) := (cell (test x) i j).flatMap emit
   have hi : IsPolyTime (fun x : Bits => x) := polyDecode polyEncode
-  have h := polyRange (f := fun x i => (List.range x.length).flatMap (body x i)) hi
-    (polyRange (f := fun s => body (afterFrame s) (firstFrame s).length) polyAfterFrame
+  have h := polyFlatMapRange (f := fun x i => (List.range x.length).flatMap (body x i))
+    (.length hi)
+    (polyFlatMapRange (f := fun s => body (afterFrame s) (firstFrame s).length)
+      (.length polyAfterFrame)
       (polyCell (polyAfterFrame.comp polyAfterFrame) (polyAfterFrame.comp polyFirstFrame)
         polyFirstFrame))
   convert h using 1

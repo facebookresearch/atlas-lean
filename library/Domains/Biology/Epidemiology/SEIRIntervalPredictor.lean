@@ -404,7 +404,7 @@ The source's proof bounds the infection force of the lower susceptible predictor
 not state it, but it holds for the bounds the source builds, nominal values `± δ %` with the same
 `δ` for `p` and `r`, since its nominal contact numbers satisfy `p t ≤ r t`. For arbitrary bounds
 the conclusion can fail without it. With it, the ordering `p t ≤ r t` of the contact numbers
-themselves is not needed, so `_hpr` is unused. The rate `μ` gets interval bounds like the other
+themselves is not needed and is omitted. The rate `μ` gets interval bounds like the other
 rates, which the source's (7) omits but its predictor (9) uses.
 
 Source: D. Efimov and R. Ushirobira, *On an interval prediction of COVID-19 development based on
@@ -418,7 +418,7 @@ theorem predictor_encloses {N κ : ℝ} {τp τr : ℕ} {ρ : ℕ → Rates} {ρ
     (hρ : ∀ t, ρLo ≤ ρ t ∧ ρ t ≤ ρHi) (hρLo : 0 ≤ ρLo.b ∧ 0 ≤ ρLo.σ ∧ 0 ≤ ρLo.γ ∧ 0 ≤ ρLo.μ)
     (hp : ∀ t, pLo t ≤ p t ∧ p t ≤ pHi t) (hr : ∀ t, rLo t ≤ r t ∧ r t ≤ rHi t)
     (hpLo : ∀ t, 0 ≤ pLo t) (hrLo : ∀ t, 0 ≤ rLo t)
-    (_hpr : ∀ t, p t ≤ r t) (hprHi : ∀ t, pHi t ≤ rHi t)
+    (hprHi : ∀ t, pHi t ≤ rHi t)
     (hinit : State.const 0 ≤ lo₀ ∧ lo₀ ≤ x 0 ∧ x 0 ≤ hi₀ ∧ hi₀ ≤ State.const N)
     (hb : ∀ t, 2 * ρHi.b * rHi t ≤ 1) (hσ : ρHi.σ ≤ 1 / (1 + κ)) (hγμ : ρHi.γ + ρHi.μ ≤ 1) :
     ∀ t, (predictor N κ τp τr ρLo ρHi pLo pHi rLo rHi lo₀ hi₀ t).1 ≤ x t ∧

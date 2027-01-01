@@ -178,6 +178,13 @@ theorem inputPolys_ok {F : Type*} [Field F] {Party : Type*} [Fintype Party]
       ((inputPolys params x tapeIn k).natDegree ≤ params.threshold) :=
   sharingPolynomial_tailPolynomial_eval_zero_and_natDegree_le params.threshold (x k) (tapeIn k)
 
+/-- Evaluating a recombination of polynomials gives the same weighted sum of their values. -/
+private theorem eval_recombination {F : Type*} [instF : Semiring F]
+    {Party : Type*} [instParty : Fintype Party]
+    (lam : Party → F) (p : Party → Polynomial F) (z : F) :
+    (∑ i, Polynomial.C (lam i) * p i).eval z = ∑ i, lam i * (p i).eval z := by
+  simp only [Polynomial.eval_finsetSum, Polynomial.eval_C_mul]
+
 /-- The new gate polynomial shares the gate's true value with degree at most
     the threshold, whenever the wire polynomials do. -/
 theorem newGatePoly_ok {F : Type*} [Field F] {Party : Type*} [Fintype Party]
@@ -195,14 +202,11 @@ theorem newGatePoly_ok {F : Type*} [Field F] {Party : Type*} [Fintype Party]
     ((newGatePoly params lam op wires WP tape).eval 0 =
       Line.eval ⟨op, wires⟩ arithInterp x P) ∧
     ((newGatePoly params lam op wires WP tape).natDegree ≤ params.threshold) := by
-  cases op
+  cases op <;> rw [newGatePoly]
   · refine ⟨?_, ?_⟩
-    · show ((WP (wires 0) + WP (wires 1)).eval 0) =
-          Line.eval ⟨ArithOp.add, wires⟩ arithInterp x P
-      rw [Polynomial.eval_add, (hWP (wires 0)).1, (hWP (wires 1)).1]
+    · rw [Polynomial.eval_add, (hWP (wires 0)).1, (hWP (wires 1)).1]
       simp [Line.eval, arithInterp]
-    · show ((WP (wires 0) + WP (wires 1)).natDegree) ≤ params.threshold
-      refine (Polynomial.natDegree_add_le _ _).trans ?_
+    · refine (Polynomial.natDegree_add_le _ _).trans ?_
       rw [max_le_iff]
       exact ⟨(hWP (wires 0)).2, (hWP (wires 1)).2⟩
   · have hD : ((WP (wires 0) * WP (wires 1))).natDegree ≤ 2 * params.threshold :=
@@ -212,23 +216,12 @@ theorem newGatePoly_ok {F : Type*} [Field F] {Party : Type*} [Fintype Party]
       sharingPolynomial_tailPolynomial_eval_zero_and_natDegree_le params.threshold
         ((WP (wires 0) * WP (wires 1)).eval (params.point i)) (tape i)
     refine ⟨?_, ?_⟩
-    · show (∑ i ∈ Finset.univ,
-            Polynomial.C (lam i) *
-              sharingPolynomial ((WP (wires 0) * WP (wires 1)).eval (params.point i))
-                (tailPolynomial params.threshold (tape i))).eval 0 =
-          Line.eval ⟨ArithOp.mul, wires⟩ arithInterp x P
-      rw [Polynomial.eval_finsetSum]
-      simp only [Polynomial.eval_C_mul]
+    · rw [eval_recombination]
       simp only [fun i => (hshare i).1]
       rw [hrec]
       rw [Polynomial.eval_mul, (hWP (wires 0)).1, (hWP (wires 1)).1]
       simp [Line.eval, arithInterp]
-    · show (∑ i ∈ Finset.univ,
-            Polynomial.C (lam i) *
-              sharingPolynomial ((WP (wires 0) * WP (wires 1)).eval (params.point i))
-                (tailPolynomial params.threshold (tape i))).natDegree ≤
-          params.threshold
-      refine Polynomial.natDegree_sum_le_of_forall_le _ _ (fun i _ => ?_)
+    · refine Polynomial.natDegree_sum_le_of_forall_le _ _ (fun i _ => ?_)
       exact (Polynomial.natDegree_C_mul_le _ _).trans (hshare i).2
 
 /-- Two wire valuations built with `Wire.elim` are related by `R` at every wire
@@ -243,6 +236,13 @@ private theorem wire_elim_rel {inputCount gateCount : Nat} {α β : Sort*}
   cases w with
   | input k => exact hin k
   | gate g => exact hgate g
+
+/-- Appending related values to pointwise related gate valuations preserves the relation. -/
+private theorem lastCases_rel {n : Nat} {α β : Sort*} (R : α → β → Prop)
+    {a : Fin n → α} {b : Fin n → β} {x : α} {y : β}
+    (prior : ∀ i, R (a i) (b i)) (last : R x y) (i : Fin (n + 1)) :
+    R (Fin.lastCases x a i) (Fin.lastCases y b i) := by
+  cases i using Fin.lastCases <;> simp [prior, last]
 
 /-- Every gate polynomial shares the gate's true value with degree at most the
     threshold. -/
@@ -265,23 +265,11 @@ theorem gatePolys_ok {F : Type*} [Field F] {Party : Type*} [Fintype Party]
   induction prog with
   | empty => intro tapeMul g; exact Fin.elim0 g
   | gate p line ih =>
-      intro tapeMul g
-      refine Fin.lastCases ?_ (fun g' => ?_) g
-      · have hred : (gatePolys params lam (p.gate line) inPolys tapeMul) (Fin.last _) =
-            newGatePoly params lam line.op line.wires
-              (Wire.elim inPolys
-                (gatePolys params lam p inPolys (fun g => tapeMul g.castSucc)))
-              (tapeMul (Fin.last _)) := by simp [gatePolys]
-        rw [hred, Program.eval_gate_last]
-        exact newGatePoly_ok params lam hlam line.op line.wires x _ _
-          (wire_elim_rel
-            (fun (q : Polynomial F) v => q.eval 0 = v ∧ q.natDegree ≤ params.threshold)
-            hin (ih (fun g => tapeMul g.castSucc))) _
-      · have hred : ∀ g', (gatePolys params lam (p.gate line) inPolys tapeMul) g'.castSucc =
-            (gatePolys params lam p inPolys (fun g => tapeMul g.castSucc)) g' :=
-          fun g' => by simp [gatePolys]
-        rw [hred _, Program.eval_gate_castSucc]
-        exact ih _ _
+      intro tapeMul
+      let R (q : Polynomial F) (v : F) := q.eval 0 = v ∧ q.natDegree ≤ params.threshold
+      have prior := ih (fun g => tapeMul g.castSucc)
+      refine lastCases_rel R prior ?_
+      exact newGatePoly_ok params lam hlam line.op line.wires x _ _ (wire_elim_rel R hin prior) _
 
 /-- Every wire polynomial, input or gate, shares the wire's trace value with
     degree at most the threshold. -/
@@ -377,24 +365,10 @@ theorem newGateShare_bridge {F : Type*} [Field F] {Party : Type*} [Fintype Party
     (tape : Party → Fin params.threshold → F) (j : Party) :
     newGateShare params lam op wires WS tape j =
       (newGatePoly params lam op wires WP tape).eval (params.point j) := by
-  cases op
-  · show WS (wires 0) j + WS (wires 1) j =
-        ((WP (wires 0) + WP (wires 1)).eval (params.point j))
-    rw [Polynomial.eval_add, hW, hW]
-  · have hsec : ∀ i, ((WP (wires 0) * WP (wires 1)).eval (params.point i)) =
-        WS (wires 0) i * WS (wires 1) i := by
-      intro i
-      rw [Polynomial.eval_mul, ← hW, ← hW]
-    show (∑ i ∈ Finset.univ, lam i *
-          Cslib.Crypto.Protocols.SecretSharing.Shamir.share params (tape i)
-            (WS (wires 0) i * WS (wires 1) i) j) =
-        ((∑ i ∈ Finset.univ,
-            Polynomial.C (lam i) *
-              sharingPolynomial ((WP (wires 0) * WP (wires 1)).eval (params.point i))
-                (tailPolynomial params.threshold (tape i))).eval (params.point j))
-    rw [Polynomial.eval_finsetSum]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    simp only [Polynomial.eval_C_mul, hsec i]
+  cases op <;> rw [newGateShare, newGatePoly]
+  · simp only [Polynomial.eval_add, hW]
+  · rw [eval_recombination]
+    simp only [Polynomial.eval_mul, hW]
     rfl
 
 /-- Every gate's shares agree with its witness-polynomial evaluations. -/
@@ -413,31 +387,11 @@ theorem gateShares_bridge {F : Type*} [Field F] {Party : Type*} [Fintype Party]
   induction prog with
   | empty => intro tapeMul g; exact Fin.elim0 g
   | gate p line ih =>
-      intro tapeMul g j
-      refine Fin.lastCases ?_ (fun g' => ?_) g
-      · have hredS : (gateShares params lam (p.gate line) inShares tapeMul) (Fin.last _) =
-            newGateShare params lam line.op line.wires
-              (Wire.elim inShares
-                (gateShares params lam p inShares (fun g => tapeMul g.castSucc)))
-              (tapeMul (Fin.last _)) := by simp [gateShares]
-        have hredP : (gatePolys params lam (p.gate line) inPolys tapeMul) (Fin.last _) =
-            newGatePoly params lam line.op line.wires
-              (Wire.elim inPolys
-                (gatePolys params lam p inPolys (fun g => tapeMul g.castSucc)))
-              (tapeMul (Fin.last _)) := by simp [gatePolys]
-        rw [hredS, hredP]
-        exact newGateShare_bridge params lam line.op line.wires _ _
-          (wire_elim_rel
-            (fun (s : Party → F) (q : Polynomial F) => ∀ j, s j = q.eval (params.point j))
-            hin (ih (fun g => tapeMul g.castSucc))) _ j
-      · have hredS : ∀ g', (gateShares params lam (p.gate line) inShares tapeMul) g'.castSucc =
-            (gateShares params lam p inShares (fun g => tapeMul g.castSucc)) g' :=
-          fun g' => by simp [gateShares]
-        have hredP : ∀ g', (gatePolys params lam (p.gate line) inPolys tapeMul) g'.castSucc =
-            (gatePolys params lam p inPolys (fun g => tapeMul g.castSucc)) g' :=
-          fun g' => by simp [gatePolys]
-        rw [hredS _, hredP _]
-        exact ih _ _ _
+      intro tapeMul
+      let R (s : Party → F) (q : Polynomial F) := ∀ j, s j = q.eval (params.point j)
+      have prior := ih (fun g => tapeMul g.castSucc)
+      refine lastCases_rel R prior ?_
+      exact newGateShare_bridge params lam line.op line.wires _ _ (wire_elim_rel R hin prior) _
 
 /-- Every wire's share function agrees with its witness-polynomial evaluations. -/
 theorem execShare_bridge {F : Type*} [Field F] {Party : Type*} [Fintype Party]

@@ -8,7 +8,7 @@ Suppose $U\subseteq\mathbb C$ is open and connected and $f:U\to\mathbb C$ is hol
 - [Topological space](../../../../../Topology/topological-spaces/topological-space.md): open sets.
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md): connectedness of the region.
 - [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md): the modulus is the usual norm on $\mathbb C$.
-- [Weak and strong relative extrema on a plane region](relative-extrema-on-a-plane-region.md)
+- [Strong relative extrema on a plane region](strong-relative-extrema-on-a-witnessing-disc.md)
 
 ## Proof depends on
 

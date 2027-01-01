@@ -126,28 +126,14 @@ lemma PeriodicGraph.iUnion_connectedWithinSet_inter_orbitBox
     (⋃ n : Nat, P.connectedWithinSet
       (A ∩ (P.orbitBox n : Set V)) x y) =
         P.connectedWithinSet A x y := by
-  classical
   apply Set.Subset.antisymm
   · intro omega homega
     obtain ⟨n, hn⟩ := Set.mem_iUnion.1 homega
     exact P.connectedWithinSet_mono_region inter_subset_left x y hn
   · rintro omega ⟨l, hchain, hlast, hregion⟩
-    choose index hindex using fun v : V => P.exists_mem_orbitBox v
-    let support : Finset V := (x :: l).toFinset
-    let N : Nat := ∑ v ∈ support, index v
-    have hsupport (v : V) (hv : v ∈ x :: l) :
-        v ∈ (P.orbitBox N : Set V) := by
-      have hvSupport : v ∈ support := by
-        simpa [support] using hv
-      have hle : index v ≤ N := by
-        dsimp only [N]
-        exact Finset.single_le_sum
-          (fun z _hz => Nat.zero_le (index z)) hvSupport
-      exact P.orbitBox_mono hle (hindex v)
-    apply Set.mem_iUnion.2
-    refine ⟨N, l, hchain, hlast, ?_⟩
-    intro v hv
-    exact ⟨hregion v hv, hsupport v hv⟩
+    obtain ⟨N, hN⟩ := P.finite_subset_orbitBox (x :: l).toFinset
+    refine Set.mem_iUnion.2 ⟨N, l, hchain, hlast, fun v hv => ⟨hregion v hv, ?_⟩⟩
+    exact hN v (by simpa using hv)
 
 omit [Countable V] in
 lemma PeriodicGraph.iUnion_setConnectionWithin_inter_orbitBox
@@ -218,62 +204,14 @@ lemma PeriodicGraph.clusterWithinSet_infinite_iff_orbitBox_escape
       ∀ n : Nat, ∃ y : V,
         y ∉ (P.orbitBox n : Set V) ∧
           omega ∈ P.connectedWithinSet A x y := by
-  classical
   constructor
   · intro hinfinite n
-    by_contra hnot
-    push Not at hnot
-    apply hinfinite
-    exact (P.orbitBox n).finite_toSet.subset fun y hy =>
-      Classical.byContradiction fun hyBox =>
-        hnot y hyBox (by simpa [PeriodicGraph.clusterWithinSet] using hy)
+    obtain ⟨y, hyConnect, hyOutside⟩ := hinfinite.exists_notMem_finset (P.orbitBox n)
+    exact ⟨y, hyOutside, hyConnect⟩
   · intro hescape hfinite
-    choose index hindex using fun y : V => P.exists_mem_orbitBox y
-    let N : Nat := ∑ y ∈ hfinite.toFinset, index y
-    have hsubset : P.clusterWithinSet omega A x ⊆
-        (P.orbitBox N : Set V) := by
-      intro y hy
-      have hyFinset : y ∈ hfinite.toFinset := by
-        simpa using hy
-      have hle : index y ≤ N := by
-        dsimp only [N]
-        exact Finset.single_le_sum
-          (fun z _hz => Nat.zero_le (index z)) hyFinset
-      exact P.orbitBox_mono hle (hindex y)
+    obtain ⟨N, hN⟩ := P.finite_subset_orbitBox hfinite.toFinset
     obtain ⟨y, hyOutside, hyConnect⟩ := hescape N
-    exact hyOutside (hsubset (by
-      simpa [PeriodicGraph.clusterWithinSet] using hyConnect))
-
-/-- The event that a restricted cluster is infinite is measurable. -/
-lemma PeriodicGraph.measurableSet_clusterWithinSet_infinite
-    (P : PeriodicGraph V) (A : Set V) (x : V) :
-    MeasurableSet {omega : ConfigSpace (Sym2 V) |
-      (P.clusterWithinSet omega A x).Infinite} := by
-  have heq : {omega : ConfigSpace (Sym2 V) |
-      (P.clusterWithinSet omega A x).Infinite} =
-      ⋂ n : Nat, ⋃ y : V, ⋃ (_hy : y ∉ (P.orbitBox n : Set V)),
-        P.connectedWithinSet A x y := by
-    ext omega
-    rw [Set.mem_ofPred_eq]
-    constructor
-    · intro hinfinite
-      rw [P.clusterWithinSet_infinite_iff_orbitBox_escape] at hinfinite
-      rw [Set.mem_iInter]
-      intro n
-      obtain ⟨y, hyOutside, hyConnect⟩ := hinfinite n
-      exact Set.mem_iUnion.2 ⟨y,
-        Set.mem_iUnion.2 ⟨hyOutside, hyConnect⟩⟩
-    · intro hmember
-      rw [P.clusterWithinSet_infinite_iff_orbitBox_escape]
-      intro n
-      have hn := Set.mem_iInter.1 hmember n
-      obtain ⟨y, hy⟩ := Set.mem_iUnion.1 hn
-      obtain ⟨hyOutside, hyConnect⟩ := Set.mem_iUnion.1 hy
-      exact ⟨y, hyOutside, hyConnect⟩
-  rw [heq]
-  exact MeasurableSet.iInter fun n => MeasurableSet.iUnion fun y =>
-    MeasurableSet.iUnion fun _hy =>
-      P.connectedWithinSet_measurableSet A x y
+    exact hyOutside (hN y (hfinite.mem_toFinset.2 hyConnect))
 
 /-- The event that the cluster of `x` inside `A` contains a vertex outside the orbit box of
 radius `n`. -/
@@ -292,16 +230,9 @@ lemma PeriodicGraph.clusterWithinSetEscape_measurableSet
 omit [Countable V] in
 lemma PeriodicGraph.clusterWithinSetEscape_antitone
     (P : PeriodicGraph V) (A : Set V) (x : V) :
-    Antitone (P.clusterWithinSetEscape A x) := by
-  intro n N hnN omega homega
-  obtain ⟨y, hyOutside, hyConnect⟩ := by
-    simpa only [PeriodicGraph.clusterWithinSetEscape,
-      Set.mem_iUnion] using homega
-  have hyOutsideSmall : y ∉ (P.orbitBox n : Set V) := by
-    intro hySmall
-    exact hyOutside (P.orbitBox_mono hnN hySmall)
-  simp only [PeriodicGraph.clusterWithinSetEscape, Set.mem_iUnion]
-  exact ⟨y, hyOutsideSmall, hyConnect⟩
+    Antitone (P.clusterWithinSetEscape A x) :=
+  fun _ _ hnN => Set.iUnion_mono fun _ => Set.iUnion_mono' fun hy =>
+    ⟨fun hyn => hy (P.orbitBox_mono hnN hyn), subset_rfl⟩
 
 omit [Countable V] in
 /-- The escape events decrease to the event that the restricted cluster is infinite. -/
@@ -311,18 +242,15 @@ lemma PeriodicGraph.iInter_clusterWithinSetEscape
       {omega : ConfigSpace (Sym2 V) |
         (P.clusterWithinSet omega A x).Infinite} := by
   ext omega
-  rw [Set.mem_iInter, Set.mem_ofPred_eq,
-    P.clusterWithinSet_infinite_iff_orbitBox_escape]
-  constructor
-  · intro h n
-    obtain ⟨y, hyOutside, hyConnect⟩ := by
-      simpa only [PeriodicGraph.clusterWithinSetEscape,
-        Set.mem_iUnion] using h n
-    exact ⟨y, hyOutside, hyConnect⟩
-  · intro h n
-    obtain ⟨y, hyOutside, hyConnect⟩ := h n
-    simp only [PeriodicGraph.clusterWithinSetEscape, Set.mem_iUnion]
-    exact ⟨y, hyOutside, hyConnect⟩
+  simp [PeriodicGraph.clusterWithinSetEscape, P.clusterWithinSet_infinite_iff_orbitBox_escape]
+
+/-- The event that a restricted cluster is infinite is measurable. -/
+lemma PeriodicGraph.measurableSet_clusterWithinSet_infinite
+    (P : PeriodicGraph V) (A : Set V) (x : V) :
+    MeasurableSet {omega : ConfigSpace (Sym2 V) |
+      (P.clusterWithinSet omega A x).Infinite} := by
+  rw [← P.iInter_clusterWithinSetEscape A x]
+  exact MeasurableSet.iInter (P.clusterWithinSetEscape_measurableSet A x)
 
 lemma PeriodicGraph.clusterWithinSetEscape_measureReal_tendsto
     (P : PeriodicGraph V)
@@ -331,15 +259,9 @@ lemma PeriodicGraph.clusterWithinSetEscape_measureReal_tendsto
     Tendsto (fun n => mu.real (P.clusterWithinSetEscape A x n))
       atTop (nhds (mu.real {omega : ConfigSpace (Sym2 V) |
         (P.clusterWithinSet omega A x).Infinite})) := by
-  have hmeasure : Tendsto
-      (fun n : Nat => mu (P.clusterWithinSetEscape A x n)) atTop
-      (nhds (mu (⋂ n : Nat, P.clusterWithinSetEscape A x n))) :=
-    tendsto_measure_iInter_atTop
-      (fun n => (P.clusterWithinSetEscape_measurableSet A x n).nullMeasurableSet)
-      (P.clusterWithinSetEscape_antitone A x)
-      ⟨0, measure_ne_top mu _⟩
-  rw [P.iInter_clusterWithinSetEscape A x] at hmeasure
-  exact (ENNReal.tendsto_toReal (measure_ne_top mu _)).comp hmeasure
+  rw [← P.iInter_clusterWithinSetEscape A x]
+  exact ih_tendsto_measureReal_iInter mu _ (P.clusterWithinSetEscape_antitone A x)
+    (P.clusterWithinSetEscape_measurableSet A x)
 
 /-! ## C. Infinite clusters within a region -/
 
@@ -359,38 +281,6 @@ lemma PeriodicGraph.hasInfiniteClusterWithin_mono
   refine ⟨x, hAB hxA, hinfinite.mono ?_⟩
   intro y hy
   exact P.connectedWithinSet_mono_region hAB x y hy
-
-omit [Countable V] in
-lemma PeriodicGraph.hasInfiniteClusterWithin_configTranslate
-    (P : PeriodicGraph V) (z : Site 2)
-    (omega : ConfigSpace (Sym2 V)) (A : Set V) :
-    P.HasInfiniteClusterWithin (P.configTranslate z omega)
-        (P.shift z '' A) ↔
-      P.HasInfiniteClusterWithin omega A := by
-  constructor
-  · rintro ⟨_, ⟨x, hx, rfl⟩, hinfinite⟩
-    refine ⟨x, hx, ?_⟩
-    rw [← P.clusterWithinSet_configTranslate z omega A x] at hinfinite
-    exact hinfinite.of_image (P.shift z)
-  · rintro ⟨x, hx, hinfinite⟩
-    refine ⟨P.shift z x, ⟨x, hx, rfl⟩, ?_⟩
-    rw [← P.clusterWithinSet_configTranslate z omega A x]
-    exact hinfinite.image (P.shift z).injective.injOn
-
-lemma PeriodicGraph.measurableSet_hasInfiniteClusterWithin
-    (P : PeriodicGraph V) (A : Set V) :
-    MeasurableSet {omega : ConfigSpace (Sym2 V) |
-      P.HasInfiniteClusterWithin omega A} := by
-  have heq : {omega : ConfigSpace (Sym2 V) |
-      P.HasInfiniteClusterWithin omega A} =
-      ⋃ x : V, ⋃ (_hx : x ∈ A),
-        {omega : ConfigSpace (Sym2 V) |
-          (P.clusterWithinSet omega A x).Infinite} := by
-    ext omega
-    simp [PeriodicGraph.HasInfiniteClusterWithin]
-  rw [heq]
-  exact MeasurableSet.iUnion fun x => MeasurableSet.iUnion fun _hx =>
-    P.measurableSet_clusterWithinSet_infinite A x
 
 /-- Some vertex of `S` has an infinite open cluster inside `A`. -/
 def PeriodicGraph.setHitsInfiniteWithin
@@ -428,25 +318,31 @@ lemma PeriodicGraph.setHitsInfiniteWithin_measurableSet
   exact MeasurableSet.iUnion fun x => MeasurableSet.iUnion fun _hx =>
     P.measurableSet_clusterWithinSet_infinite A x
 
+omit [Countable V] in
+lemma PeriodicGraph.hasInfiniteClusterWithin_configTranslate
+    (P : PeriodicGraph V) (z : Site 2)
+    (omega : ConfigSpace (Sym2 V)) (A : Set V) :
+    P.HasInfiniteClusterWithin (P.configTranslate z omega)
+        (P.shift z '' A) ↔
+      P.HasInfiniteClusterWithin omega A :=
+  P.setHitsInfiniteWithin_configTranslate z omega A A
+
+lemma PeriodicGraph.measurableSet_hasInfiniteClusterWithin
+    (P : PeriodicGraph V) (A : Set V) :
+    MeasurableSet {omega : ConfigSpace (Sym2 V) |
+      P.HasInfiniteClusterWithin omega A} :=
+  P.setHitsInfiniteWithin_measurableSet A A
+
 lemma PeriodicGraph.setHitsInfiniteWithin_translate_measureReal_eq
     (P : PeriodicGraph V)
     (mu : Measure (ConfigSpace (Sym2 V)))
     (hTI : P.IsTranslationInvariant mu) (z : Site 2) (A S : Set V) :
     mu.real (P.setHitsInfiniteWithin (P.shift z '' A) (P.shift z '' S)) =
       mu.real (P.setHitsInfiniteWithin A S) := by
-  have hpre : P.configTranslate z ⁻¹'
-      P.setHitsInfiniteWithin (P.shift z '' A) (P.shift z '' S) =
-        P.setHitsInfiniteWithin A S := by
-    ext omega
-    exact P.setHitsInfiniteWithin_configTranslate z omega A S
-  calc
-    mu.real (P.setHitsInfiniteWithin (P.shift z '' A) (P.shift z '' S)) =
-        mu.real (P.configTranslate z ⁻¹'
-          P.setHitsInfiniteWithin (P.shift z '' A) (P.shift z '' S)) := by
-      exact congrArg ENNReal.toReal ((hTI z).measure_preimage
-        (P.setHitsInfiniteWithin_measurableSet
-          (P.shift z '' A) (P.shift z '' S)).nullMeasurableSet).symm
-    _ = mu.real (P.setHitsInfiniteWithin A S) := by rw [hpre]
+  rw [← (hTI z).measureReal_preimage
+    (P.setHitsInfiniteWithin_measurableSet _ _).nullMeasurableSet]
+  exact congrArg mu.real (Set.ext fun omega =>
+    P.setHitsInfiniteWithin_configTranslate z omega A S)
 
 /-! ## D. The half-plane infinite-cluster event -/
 
@@ -577,18 +473,11 @@ lemma PeriodicPlaneEmbedding.rightHalfPlaneHasInfiniteClusterAtInfinity_translat
   rw [Set.mem_preimage,
     E.mem_rightHalfPlaneHasInfiniteClusterAtInfinity_iff,
     E.mem_rightHalfPlaneHasInfiniteClusterAtInfinity_iff]
-  constructor
-  · intro h r
-    have hz := h (r + (z 0 : Real))
-    have hpre := E.rightHalfPlaneHasInfiniteCluster_translate_preimage z r
-    exact (Set.ext_iff.1 hpre omega).1 hz
-  · intro h r
-    have hz := h (r - (z 0 : Real))
-    have hpre := E.rightHalfPlaneHasInfiniteCluster_translate_preimage
-      z (r - (z 0 : Real))
-    have hr : r - (z 0 : Real) + z 0 = r := by ring
-    rw [hr] at hpre
-    exact (Set.ext_iff.1 hpre omega).2 hz
+  constructor <;> intro h r
+  · rw [← E.rightHalfPlaneHasInfiniteCluster_translate_preimage z r]
+    exact h _
+  · have hr := h (r - (z 0 : Real))
+    rwa [← E.rightHalfPlaneHasInfiniteCluster_translate_preimage z, sub_add_cancel] at hr
 
 lemma PeriodicPlaneEmbedding.rightHalfPlaneHasInfiniteClusterAtInfinity_measure_eq
     (E : PeriodicPlaneEmbedding P)
@@ -596,32 +485,15 @@ lemma PeriodicPlaneEmbedding.rightHalfPlaneHasInfiniteClusterAtInfinity_measure_
     (hTI : P.IsTranslationInvariant mu) (r : Real) :
     mu E.rightHalfPlaneHasInfiniteClusterAtInfinity =
       mu (E.rightHalfPlaneHasInfiniteCluster r) := by
-  let A : Nat → Set (ConfigSpace (Sym2 V)) := fun n =>
-    E.rightHalfPlaneHasInfiniteCluster (n : Real)
-  have hraw := tendsto_measure_iInter_atTop (μ := mu) (s := A)
+  have hraw := tendsto_measure_iInter_atTop (μ := mu)
+    (s := fun n : Nat => E.rightHalfPlaneHasInfiniteCluster (n : Real))
     (fun n => (E.rightHalfPlaneHasInfiniteCluster_measurableSet n).nullMeasurableSet)
     (fun _ _ h => E.rightHalfPlaneHasInfiniteCluster_antitone
       (by exact_mod_cast h))
     ⟨0, measure_ne_top mu _⟩
-  have hinter : (⋂ n : Nat, A n) =
-      E.rightHalfPlaneHasInfiniteClusterAtInfinity := rfl
-  rw [hinter] at hraw
-  have hmeasure : Tendsto
-      (fun n : Nat => mu (E.rightHalfPlaneHasInfiniteCluster n)) atTop
-      (nhds (mu E.rightHalfPlaneHasInfiniteClusterAtInfinity)) := by
-    exact hraw
-  have hconstant : Tendsto
-      (fun n : Nat => mu (E.rightHalfPlaneHasInfiniteCluster n)) atTop
-      (nhds (mu (E.rightHalfPlaneHasInfiniteCluster r))) := by
-    have hfun : (fun n : Nat =>
-        mu (E.rightHalfPlaneHasInfiniteCluster n)) =
-        fun _n : Nat => mu (E.rightHalfPlaneHasInfiniteCluster r) := by
-      funext n
-      exact E.rightHalfPlaneHasInfiniteCluster_measure_eq_boundary
-        mu hTI n r
-    rw [hfun]
-    exact tendsto_const_nhds
-  exact tendsto_nhds_unique hmeasure hconstant
+  simp only [Function.comp_def,
+    fun n : Nat => E.rightHalfPlaneHasInfiniteCluster_measure_eq_boundary mu hTI n r] at hraw
+  exact tendsto_nhds_unique hraw tendsto_const_nhds
 
 /-- Zero–one law: under an ergodic measure, the right half-plane contains an infinite cluster
 with probability zero or one. -/
@@ -680,16 +552,9 @@ lemma PeriodicPlaneEmbedding.rightHalfPlane_vertexEscape_measureReal_tendsto_zer
       atTop (nhds 0) := by
   have hsubset : {omega : ConfigSpace (Sym2 V) |
       (P.clusterWithinSet omega (E.rightHalfPlaneVertices r) x).Infinite} ⊆
-        E.rightHalfPlaneHasInfiniteCluster r := by
-    intro omega hinfinite
-    exact ⟨x, hx, hinfinite⟩
-  have hzero : mu.real {omega : ConfigSpace (Sym2 V) |
-      (P.clusterWithinSet omega (E.rightHalfPlaneVertices r) x).Infinite} =
-        0 := by
-    rw [Measure.real, measure_mono_null hsubset hnoInfinite]
-    rfl
-  simpa [hzero] using P.clusterWithinSetEscape_measureReal_tendsto
-    mu (E.rightHalfPlaneVertices r) x
+        E.rightHalfPlaneHasInfiniteCluster r := fun _ hinfinite => ⟨x, hx, hinfinite⟩
+  have hzero := (measureReal_eq_zero_iff (by finiteness)).2 (measure_mono_null hsubset hnoInfinite)
+  exact hzero ▸ P.clusterWithinSetEscape_measureReal_tendsto mu (E.rightHalfPlaneVertices r) x
 
 /-! ## E. Escape from finite sets -/
 
@@ -711,61 +576,16 @@ lemma PeriodicGraph.iInter_finiteSetEscapeWithin
     (P : PeriodicGraph V) (A : Set V) (L : Finset V) :
     (⋂ n : Nat, P.finiteSetEscapeWithin A L n) =
       P.setHitsInfiniteWithin A (L : Set V) := by
-  classical
-  ext omega
-  constructor
-  · intro hescape
-    by_contra hnot
-    have hfinite (x : V) (hx : x ∈ L) :
-        ¬(P.clusterWithinSet omega A x).Infinite := by
-      intro hinfinite
-      apply hnot
-      exact ⟨x, by simpa using hx, hinfinite⟩
-    have hexists (x : V) (hx : x ∈ L) : ∃ n : Nat,
-        omega ∉ P.clusterWithinSetEscape A x n := by
-      by_contra hall
-      push Not at hall
-      apply hfinite x hx
-      rw [P.clusterWithinSet_infinite_iff_orbitBox_escape]
-      intro n
-      have hn := hall n
-      obtain ⟨y, hyOutside, hyConnect⟩ := by
-        simpa only [PeriodicGraph.clusterWithinSetEscape,
-          Set.mem_iUnion] using hn
-      exact ⟨y, hyOutside, hyConnect⟩
-    let cutoff : V → Nat := fun x =>
-      if hx : x ∈ L then (hexists x hx).choose else 0
-    have hcutoff (x : V) (hx : x ∈ L) :
-        omega ∉ P.clusterWithinSetEscape A x (cutoff x) := by
-      simpa [cutoff, hx] using (hexists x hx).choose_spec
-    let N : Nat := ∑ x ∈ L, cutoff x
-    have hN := Set.mem_iInter.1 hescape N
-    simp only [PeriodicGraph.finiteSetEscapeWithin, Set.mem_iUnion] at hN
-    obtain ⟨x, hx, hxEscape⟩ := hN
-    have hle : cutoff x ≤ N := by
-      dsimp only [N]
-      exact Finset.single_le_sum
-        (fun y _hy => Nat.zero_le (cutoff y)) hx
-    exact hcutoff x hx
-      (P.clusterWithinSetEscape_antitone A x hle hxEscape)
-  · rintro ⟨x, hxL, hinfinite⟩
-    rw [Set.mem_iInter]
-    intro n
-    simp only [PeriodicGraph.finiteSetEscapeWithin, Set.mem_iUnion]
-    refine ⟨x, by simpa using hxL, ?_⟩
-    rw [P.clusterWithinSet_infinite_iff_orbitBox_escape] at hinfinite
-    obtain ⟨y, hyOutside, hyConnect⟩ := hinfinite n
-    simp only [PeriodicGraph.clusterWithinSetEscape, Set.mem_iUnion]
-    exact ⟨y, hyOutside, hyConnect⟩
+  have h := Set.iInter_iUnion_of_antitone (s := fun x : L => P.clusterWithinSetEscape A x)
+    fun x => P.clusterWithinSetEscape_antitone A x
+  simp only [P.iInter_clusterWithinSetEscape, Set.iUnion_subtype] at h
+  exact h.trans (by ext; simp [PeriodicGraph.setHitsInfiniteWithin])
 
 omit [Countable V] in
 lemma PeriodicGraph.finiteSetEscapeWithin_antitone
     (P : PeriodicGraph V) (A : Set V) (L : Finset V) :
-    Antitone (P.finiteSetEscapeWithin A L) := by
-  intro n N hnN omega homega
-  simp only [PeriodicGraph.finiteSetEscapeWithin, Set.mem_iUnion] at homega ⊢
-  obtain ⟨x, hx, hxEscape⟩ := homega
-  exact ⟨x, hx, P.clusterWithinSetEscape_antitone A x hnN hxEscape⟩
+    Antitone (P.finiteSetEscapeWithin A L) :=
+  fun _ _ hnN => Set.iUnion₂_mono fun x _ => P.clusterWithinSetEscape_antitone A x hnN
 
 lemma PeriodicGraph.finiteSetEscapeWithin_measureReal_tendsto
     (P : PeriodicGraph V)
@@ -773,15 +593,9 @@ lemma PeriodicGraph.finiteSetEscapeWithin_measureReal_tendsto
     (A : Set V) (L : Finset V) :
     Tendsto (fun n => mu.real (P.finiteSetEscapeWithin A L n))
       atTop (nhds (mu.real (P.setHitsInfiniteWithin A (L : Set V)))) := by
-  have hmeasure : Tendsto
-      (fun n : Nat => mu (P.finiteSetEscapeWithin A L n)) atTop
-      (nhds (mu (⋂ n : Nat, P.finiteSetEscapeWithin A L n))) :=
-    tendsto_measure_iInter_atTop
-      (fun n => (P.finiteSetEscapeWithin_measurableSet A L n).nullMeasurableSet)
-      (P.finiteSetEscapeWithin_antitone A L)
-      ⟨0, measure_ne_top mu _⟩
-  rw [P.iInter_finiteSetEscapeWithin A L] at hmeasure
-  exact (ENNReal.tendsto_toReal (measure_ne_top mu _)).comp hmeasure
+  rw [← P.iInter_finiteSetEscapeWithin A L]
+  exact ih_tendsto_measureReal_iInter mu _ (P.finiteSetEscapeWithin_antitone A L)
+    (P.finiteSetEscapeWithin_measurableSet A L)
 
 /-- If `H_r` almost surely has no infinite cluster, escape of a fixed finite set in `H_r` from
 large boxes has probability tending to zero. -/
@@ -794,22 +608,10 @@ lemma PeriodicPlaneEmbedding.rightHalfPlane_finiteSetEscape_measureReal_tendsto_
     Tendsto (fun n => mu.real
       (P.finiteSetEscapeWithin (E.rightHalfPlaneVertices r) L n))
       atTop (nhds 0) := by
-  have hsingle (x : V) (hx : x ∈ L) : Tendsto (fun n => mu.real
-      (P.clusterWithinSetEscape (E.rightHalfPlaneVertices r) x n))
-      atTop (nhds 0) :=
-    E.rightHalfPlane_vertexEscape_measureReal_tendsto_zero
-      mu r x (hL (by simpa using hx)) hnoInfinite
-  have hsum : Tendsto (fun n => ∑ x ∈ L, mu.real
-      (P.clusterWithinSetEscape (E.rightHalfPlaneVertices r) x n))
-      atTop (nhds 0) := by
-    simpa using tendsto_finsetSum L (fun x hx => hsingle x hx)
-  apply squeeze_zero
-  · exact fun _ => measureReal_nonneg
-  · intro n
-    exact measureReal_biUnion_finset_le L
-      (fun x => P.clusterWithinSetEscape
-        (E.rightHalfPlaneVertices r) x n)
-  · exact hsum
+  have hsubset : P.setHitsInfiniteWithin (E.rightHalfPlaneVertices r) (L : Set V) ⊆
+      E.rightHalfPlaneHasInfiniteCluster r := fun _ ⟨x, hx, hinfinite⟩ => ⟨x, hL hx, hinfinite⟩
+  have hzero := (measureReal_eq_zero_iff (by finiteness)).2 (measure_mono_null hsubset hnoInfinite)
+  exact hzero ▸ P.finiteSetEscapeWithin_measureReal_tendsto mu (E.rightHalfPlaneVertices r) L
 
 omit [Countable V] in
 lemma PeriodicPlaneEmbedding.rectSideConnectionEvent_subset_finiteSetEscapeWithin

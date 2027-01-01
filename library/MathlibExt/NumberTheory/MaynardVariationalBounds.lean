@@ -8,10 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Analysis.Convex.OpenCornerSimplex
+public import MathlibExt.Analysis.SquaredEuclideanNorm
 public import MathlibExt.NumberTheory.GPYMaynardSieveReduction
+import MathlibExt.MeasureTheory.Measure.PiWithDensity
 import MathlibExt.Probability.Distributions.Dirichlet
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Order.Fin.Tuple
@@ -61,13 +63,17 @@ the supremum `M_k` is not Mathlib's junk value `0`.
 @[expose] public section
 
 open MathlibExt.NumberTheory.GPYMaynard MeasureTheory Set Filter Topology ProbabilityTheory
+open MathlibExt.Analysis.Convex (openCornerSimplex)
 open scoped ENNReal
 
 namespace WantedExt.NumberTheory.MaynardVariationalBounds
 
+/-- The profile `∏ xᵢ^(-2/5) (1 - ∑ xᵢ)^s` on the open simplex, extended by zero. -/
+private noncomputable def powFn {N : ℕ} (s : ℝ) : (Fin N → ℝ) → ℝ :=
+  (openCornerSimplex N).indicator fun x => (∏ i, x i ^ (-(2 / 5 : ℝ))) * (1 - ∑ i, x i) ^ s
+
 /-- The unbounded test function `∏ xᵢ^(-2/5) (1 - ∑ xᵢ)` on the open simplex. -/
-private noncomputable def testFn {N : ℕ} (x : Fin N → ℝ) : ℝ :=
-  if (∀ i, 0 < x i) ∧ ∑ i, x i < 1 then (∏ i, x i ^ (-(2 / 5 : ℝ))) * (1 - ∑ i, x i) else 0
+private noncomputable abbrev testFn {N : ℕ} : (Fin N → ℝ) → ℝ := powFn 1
 
 /-- Dirichlet parameters `(1/5, …, 1/5, a)`. -/
 private noncomputable def dirParam (N : ℕ) (a : ℝ) : Fin (N + 1) → ℝ :=
@@ -78,21 +84,6 @@ private theorem dirParam_pos (N : ℕ) {a : ℝ} (ha : 0 < a) (i : Fin (N + 1)) 
   refine Fin.lastCases ?_ (fun j => ?_) i
   · simpa [dirParam] using ha
   · simp [dirParam]
-
-private theorem ofReal_testFn_sq {N : ℕ} (x : Fin N → ℝ) :
-    ENNReal.ofReal (testFn x ^ 2) = dirichletDensity (dirParam N 3) x := by
-  unfold testFn dirichletDensity dirParam
-  split_ifs with h
-  · congr 1
-    simp only [Fin.snoc_castSucc, Fin.snoc_last]
-    rw [mul_pow, ← Finset.prod_pow]
-    congr 1
-    · refine Finset.prod_congr rfl fun i _ => ?_
-      rw [← Real.rpow_natCast, ← Real.rpow_mul (h.1 i).le]
-      norm_num
-    · rw [← Real.rpow_natCast]
-      norm_num
-  · simp
 
 private theorem multiBeta_dirParam (N : ℕ) (a : ℝ) :
     multiBeta (dirParam N a) =
@@ -110,155 +101,134 @@ private theorem mem_Icc_of_simplex {N : ℕ} {x : Fin N → ℝ}
   simp only [Pi.one_apply]
   linarith [h.2]
 
-private theorem testFn_nonneg {N : ℕ} (x : Fin N → ℝ) : 0 ≤ testFn x := by
-  unfold testFn
-  split_ifs with h
-  · exact mul_nonneg (Finset.prod_nonneg fun i _ => Real.rpow_nonneg (h.1 i).le _)
-      (by linarith [h.2])
-  · exact le_rfl
+private theorem powFn_nonneg {N : ℕ} (s : ℝ) (x : Fin N → ℝ) : 0 ≤ powFn s x :=
+  indicator_nonneg (fun _ (h : _ ∈ openCornerSimplex N) => mul_nonneg
+    (Finset.prod_nonneg fun i _ => Real.rpow_nonneg (h.1 i).le _)
+    (Real.rpow_nonneg (sub_nonneg.mpr h.2.le) _)) x
 
-private theorem measurable_testFn (N : ℕ) : Measurable (testFn (N := N)) := by
-  refine Measurable.ite (measurableSet_cornerSimplex N) ?_ measurable_const
-  fun_prop
+private theorem measurable_powFn (N : ℕ) (s : ℝ) : Measurable (powFn (N := N) s) :=
+  Measurable.indicator (by fun_prop) (measurableSet_cornerSimplex N)
 
-end WantedExt.NumberTheory.MaynardVariationalBounds
+/-- For positive parameters `α`, the Dirichlet density is integrable with integral
+`multiBeta α`. -/
+private theorem integrable_and_integral_dirichletDensity {n : ℕ} {α : Fin (n + 1) → ℝ}
+    (hα : ∀ i, 0 < α i) :
+    Integrable (fun x => (dirichletDensity α x).toReal) ∧
+      ∫ x, (dirichletDensity α x).toReal = multiBeta α := by
+  have hmass := lintegral_dirichletDensity hα
+  have hm : AEMeasurable (dirichletDensity α) volume := (measurable_dirichletDensity α).aemeasurable
+  have hfin : ∫⁻ x, dirichletDensity α x ≠ ∞ := hmass ▸ ENNReal.ofReal_ne_top
+  refine ⟨integrable_toReal_of_lintegral_ne_top hm hfin, ?_⟩
+  rw [integral_toReal hm (ae_lt_top' hm hfin), hmass,
+    ENNReal.toReal_ofReal (multiBeta_pos hα n.succ_ne_zero).le]
 
-namespace MathlibExt.NumberTheory.MaynardVariationalBounds
+/-- If `0 < a` and `a = 2 s + 1`, then `powFn s ^ 2` is the Dirichlet density with parameters
+`(1/5, …, 1/5, a)`: it is integrable on `ℝᴺ`, and its integral over the cube `[0, 1]ᴺ` is
+`multiBeta (dirParam N a)`. -/
+private theorem integrable_and_setIntegral_powFn_sq (N : ℕ) {s a : ℝ} (ha : 0 < a)
+    (has : a = 2 * s + 1) :
+    Integrable (fun x : Fin N → ℝ => powFn s x ^ 2) ∧
+      ∫ x in Icc (0 : Fin N → ℝ) 1, powFn s x ^ 2 = multiBeta (dirParam N a) := by
+  have h1 (x : Fin N → ℝ) : powFn s x ^ 2 = (dirichletDensity (dirParam N a) x).toReal := by
+    by_cases h : (∀ i, 0 < x i) ∧ ∑ i, x i < 1
+    · have hs : 0 ≤ 1 - ∑ i, x i := sub_nonneg.mpr h.2.le
+      rw [powFn, indicator_of_mem (show x ∈ openCornerSimplex N from h), dirichletDensity,
+        ite_eq_left h, ENNReal.toReal_ofReal (mul_nonneg (Finset.prod_nonneg fun i _ =>
+          Real.rpow_nonneg (h.1 i).le _) (Real.rpow_nonneg hs _)), mul_pow, ← Finset.prod_pow,
+        ← Real.rpow_mul_natCast hs]
+      simp only [dirParam, Fin.snoc_castSucc, Fin.snoc_last, has]
+      congr 1
+      · refine Finset.prod_congr rfl fun i _ => ?_
+        rw [← Real.rpow_mul_natCast (h.1 i).le]
+        norm_num
+      · congr 1
+        push_cast
+        ring
+    · simp [powFn, indicator_of_notMem (show x ∉ openCornerSimplex N from h), dirichletDensity, h]
+  have h2 := integrable_and_integral_dirichletDensity (dirParam_pos N ha)
+  simp_rw [← h1] at h2
+  refine ⟨h2.1, (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => ?_).trans h2.2⟩
+  rw [powFn, indicator_of_notMem fun h => hx (mem_Icc_of_simplex h), zero_pow two_ne_zero]
 
-open WantedExt.NumberTheory.MaynardVariationalBounds
-
-/-- If `ENNReal.ofReal (f x ^ 2)` is the Dirichlet density with parameters `(1/5, …, 1/5, a)`
-for every `x`, where `0 < a`, then `f ^ 2` is integrable on `ℝᴺ` and its integral over the cube
-`[0, 1]ᴺ` is `multiBeta (dirParam N a)`. -/
-private theorem integrable_sq_and_setIntegral_sq_eq_multiBeta {N : ℕ} {a : ℝ} (ha : 0 < a)
-    {f : (Fin N → ℝ) → ℝ}
-    (hf : ∀ x, ENNReal.ofReal (f x ^ 2) = dirichletDensity (dirParam N a) x) :
-    Integrable (fun x => f x ^ 2) ∧
-      ∫ x in Icc (0 : Fin N → ℝ) 1, f x ^ 2 = multiBeta (dirParam N a) := by
-  have h1 : ∀ x, f x ^ 2 = (dirichletDensity (dirParam N a) x).toReal :=
-    fun x => by rw [← hf, ENNReal.toReal_ofReal (sq_nonneg _)]
-  have hlin := lintegral_dirichletDensity (dirParam_pos N ha)
-  simp_rw [h1]
-  refine ⟨integrable_toReal_of_lintegral_ne_top (measurable_dirichletDensity _).aemeasurable
-    (by rw [hlin]; exact ENNReal.ofReal_ne_top), ?_⟩
-  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => ?_]
-  · rw [integral_toReal (measurable_dirichletDensity _).aemeasurable
-      (ae_of_all _ fun x => by rw [← hf]; exact ENNReal.ofReal_lt_top), hlin,
-      ENNReal.toReal_ofReal (multiBeta_pos (dirParam_pos N ha) N.succ_ne_zero).le]
-  · unfold dirichletDensity
-    rw [ite_eq_right fun h => hx (mem_Icc_of_simplex h)]
-    simp
-
-end MathlibExt.NumberTheory.MaynardVariationalBounds
-
-namespace WantedExt.NumberTheory.MaynardVariationalBounds
-
-open MathlibExt.NumberTheory.MaynardVariationalBounds
-
-private theorem integral_testFn_sq (N : ℕ) :
-    ∫ x in Icc (0 : Fin N → ℝ) 1, testFn x ^ 2 = multiBeta (dirParam N 3) :=
-  (integrable_sq_and_setIntegral_sq_eq_multiBeta (by norm_num) ofReal_testFn_sq).2
 
 /-- The profile of the inner integral: `∏ yⱼ^(-2/5) (1 - ∑ yⱼ)^(8/5)` on the open simplex. -/
-private noncomputable def psi {n : ℕ} (y : Fin n → ℝ) : ℝ :=
-  if (∀ j, 0 < y j) ∧ ∑ j, y j < 1 then
-    (∏ j, y j ^ (-(2 / 5 : ℝ))) * (1 - ∑ j, y j) ^ (8 / 5 : ℝ) else 0
+private noncomputable abbrev psi {n : ℕ} : (Fin n → ℝ) → ℝ := powFn (8 / 5)
 
-private theorem testFn_insertNth {n : ℕ} (m : Fin (n + 1)) (t : ℝ) (y : Fin n → ℝ) :
-    testFn (Fin.insertNth m t y) =
-      if (0 < t ∧ ∀ j, 0 < y j) ∧ t + ∑ j, y j < 1 then
-        t ^ (-(2 / 5 : ℝ)) * (∏ j, y j ^ (-(2 / 5 : ℝ))) * (1 - (t + ∑ j, y j)) else 0 := by
-  unfold testFn
-  simp only [Fin.forall_iff_succAbove m, Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove,
-    Fin.sum_univ_succAbove _ m, Fin.prod_univ_succAbove _ m]
+private theorem insertNth_mem_openCornerSimplex {n : ℕ} (m : Fin (n + 1)) (t : ℝ) (y : Fin n → ℝ) :
+    Fin.insertNth m t y ∈ openCornerSimplex (n + 1) ↔
+      t ∈ Ioo 0 (1 - ∑ j, y j) ∧ y ∈ openCornerSimplex n := by
+  simp only [openCornerSimplex, mem_ofPred_eq, Fin.forall_iff_succAbove m,
+    Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove, Fin.sum_univ_succAbove _ m, mem_Ioo]
+  constructor
+  · rintro ⟨⟨ht, hy⟩, hsum⟩
+    exact ⟨⟨ht, by linarith⟩, hy, by linarith⟩
+  · rintro ⟨⟨ht, hsum⟩, hy, _⟩
+    exact ⟨⟨ht, hy⟩, by linarith⟩
 
-private theorem rpow_three_fifths {t : ℝ} (ht : 0 ≤ t) :
-    t ^ (3 / 5 : ℝ) = t ^ (-(2 / 5 : ℝ)) * t := by
-  rw [← Real.rpow_add_one' ht (by norm_num)]
-  norm_num
+/-- A profile supported on the open simplex vanishes on the line in the direction `m` through a
+point `y` outside the open simplex of the other coordinates. -/
+private theorem indicator_insertNth_of_notMem {n : ℕ} (m : Fin (n + 1))
+    (G : (Fin (n + 1) → ℝ) → ℝ) {y : Fin n → ℝ} (hy : y ∉ openCornerSimplex n) (t : ℝ) :
+    (openCornerSimplex (n + 1)).indicator G (Fin.insertNth m t y) = 0 :=
+  indicator_of_notMem (fun h => hy ((insertNth_mem_openCornerSimplex m t y).mp h).2) _
 
-private theorem testFn_insertNth_of_not {n : ℕ} (m : Fin (n + 1)) (y : Fin n → ℝ)
-    (hy : ¬((∀ j, 0 < y j) ∧ ∑ j, y j < 1)) (t : ℝ) : testFn (Fin.insertNth m t y) = 0 := by
-  rw [testFn_insertNth, ite_eq_right]
-  rintro ⟨⟨ht, hpos⟩, hsum⟩
-  exact hy ⟨hpos, by linarith⟩
+/-- **Line integrals of a profile supported on the open simplex.** Let `y` lie in the open simplex,
+with slack `w = 1 - ∑ yⱼ`. If `G (insertNth m t y) = P t` for `0 < t < w` and `P` is integrable on
+`[0, w]`, then the extension by zero of `G` is integrable on `[0, 1]` along the line through `y`,
+with integral `∫₀ʷ P`. -/
+private theorem intervalIntegral_indicator_insertNth {n : ℕ} (m : Fin (n + 1))
+    {G : (Fin (n + 1) → ℝ) → ℝ} {y : Fin n → ℝ} (hy : y ∈ openCornerSimplex n) {P : ℝ → ℝ}
+    (hP : IntervalIntegrable P volume 0 (1 - ∑ j, y j))
+    (hG : ∀ t ∈ Ioo 0 (1 - ∑ j, y j), G (Fin.insertNth m t y) = P t) :
+    IntervalIntegrable (fun t => (openCornerSimplex (n + 1)).indicator G (Fin.insertNth m t y))
+        volume 0 1 ∧
+      ∫ t in (0 : ℝ)..1, (openCornerSimplex (n + 1)).indicator G (Fin.insertNth m t y) =
+        ∫ t in (0 : ℝ)..(1 - ∑ j, y j), P t := by
+  have hw₀ : 0 ≤ 1 - ∑ j, y j := sub_nonneg.mpr hy.2.le
+  have hw₁ : 1 - ∑ j, y j ≤ 1 := sub_le_self _ (Finset.sum_nonneg fun j _ => (hy.1 j).le)
+  have he : (fun t => (openCornerSimplex (n + 1)).indicator G (Fin.insertNth m t y)) =
+      (Ioo 0 (1 - ∑ j, y j)).indicator P := by
+    funext t
+    by_cases ht : t ∈ Ioo 0 (1 - ∑ j, y j)
+    · rw [indicator_of_mem ((insertNth_mem_openCornerSimplex m t y).mpr ⟨ht, hy⟩),
+        indicator_of_mem ht, hG t ht]
+    · rw [indicator_of_notMem fun h => ht ((insertNth_mem_openCornerSimplex m t y).mp h).1,
+        indicator_of_notMem ht]
+  rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hw₀] at hP
+  rw [he, intervalIntegral.integral_of_le zero_le_one, intervalIntegral.integral_of_le hw₀,
+    setIntegral_indicator measurableSet_Ioo,
+    inter_eq_right.mpr (Ioo_subset_Ioc_self.trans (Ioc_subset_Ioc_right hw₁)),
+    integral_Ioc_eq_integral_Ioo]
+  exact ⟨((integrable_indicator_iff measurableSet_Ioo).mpr hP).intervalIntegrable, rfl⟩
 
 /-- The line integral of the test function: for `y` in the open simplex,
 `∫₀¹ testFn (insertNth m t y) dt = (25/24) ∏ yⱼ^(-2/5) (1 - ∑ yⱼ)^(8/5)`. -/
 private theorem integral_testFn_insertNth {n : ℕ} (m : Fin (n + 1)) (y : Fin n → ℝ) :
     IntervalIntegrable (fun t => testFn (Fin.insertNth m t y)) volume 0 1 ∧
       ∫ t in (0 : ℝ)..1, testFn (Fin.insertNth m t y) = 25 / 24 * psi y := by
-  by_cases hy : (∀ j, 0 < y j) ∧ ∑ j, y j < 1
+  by_cases hy : y ∈ openCornerSimplex n
   · set c := ∏ j, y j ^ (-(2 / 5 : ℝ)) with hc
-    set w := 1 - ∑ j, y j with hw
-    have hw0 : 0 < w := by rw [hw]; linarith [hy.2]
-    have hsum0 : 0 ≤ ∑ j, y j := Finset.sum_nonneg fun j _ => (hy.1 j).le
-    have hw1 : w ≤ 1 := by rw [hw]; linarith
-    have key : ∀ t, testFn (Fin.insertNth m t y) =
-        if 0 < t ∧ t < w then c * (t ^ (-(2 / 5 : ℝ)) * (w - t)) else 0 := by
-      intro t
-      rw [testFn_insertNth]
-      by_cases ht : 0 < t ∧ t < w
-      · rw [ite_eq_left ⟨⟨ht.1, hy.1⟩, by rw [hw] at ht; linarith [ht.2]⟩, ite_eq_left ht, hw]
+    have hw : 0 < 1 - ∑ j, y j := sub_pos.mpr hy.2
+    have hi {r : ℝ} (hr : -1 < r) : IntervalIntegrable (fun t : ℝ => t ^ r) volume 0
+      (1 - ∑ j, y j) := intervalIntegral.intervalIntegrable_rpow' hr
+    have hi₁ := (hi (r := -(2 / 5)) (by norm_num)).const_mul (1 - ∑ j, y j)
+    have hi₂ := hi (r := 3 / 5) (by norm_num)
+    obtain ⟨h₁, h₂⟩ := intervalIntegral_indicator_insertNth m
+      (G := fun x => (∏ i, x i ^ (-(2 / 5 : ℝ))) * (1 - ∑ i, x i) ^ (1 : ℝ)) hy
+      ((hi₁.sub hi₂).const_mul c) fun t ht => by
+        rw [show (3 / 5 : ℝ) = -(2 / 5) + 1 by norm_num, Real.rpow_add_one ht.1.ne', Real.rpow_one]
+        simp only [Fin.sum_univ_succAbove _ m, Fin.prod_univ_succAbove _ m,
+          Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove, ← hc]
         ring
-      · rw [ite_eq_right ht, ite_eq_right]
-        rintro ⟨⟨h1, _⟩, h2⟩
-        exact ht ⟨h1, by rw [hw]; linarith⟩
-    set g : ℝ → ℝ := fun t => c * w * t ^ (-(2 / 5 : ℝ)) - c * t ^ (3 / 5 : ℝ) with hg
-    have hEq1 : EqOn (fun t => testFn (Fin.insertNth m t y)) g (uIcc 0 w) := by
-      intro t ht
-      rw [uIcc_of_le hw0.le] at ht
-      simp only [key, hg]
-      split_ifs with h
-      · rw [rpow_three_fifths ht.1]
-        ring
-      · rcases eq_or_lt_of_le ht.1 with h0 | h0
-        · subst h0
-          rw [Real.zero_rpow (by norm_num), Real.zero_rpow (by norm_num)]
-          ring
-        · have hwt : t = w := le_antisymm ht.2 (not_lt.mp fun h' => h ⟨h0, h'⟩)
-          subst hwt
-          rw [rpow_three_fifths ht.1]
-          ring
-    have hEq2 : EqOn (fun t => testFn (Fin.insertNth m t y)) (fun _ => 0) (uIcc w 1) := by
-      intro t ht
-      rw [uIcc_of_le hw1] at ht
-      simp only [key]
-      rw [ite_eq_right]
-      rintro ⟨_, h⟩
-      linarith [ht.1]
-    have hgi : IntervalIntegrable g volume 0 w :=
-      ((intervalIntegral.intervalIntegrable_rpow' (by norm_num)).const_mul (c * w)).sub
-        ((intervalIntegral.intervalIntegrable_rpow' (by norm_num)).const_mul c)
-    have hi1 : IntervalIntegrable (fun t => testFn (Fin.insertNth m t y)) volume 0 w :=
-      (intervalIntegrable_congr (hEq1.mono uIoc_subset_uIcc)).mpr hgi
-    have hi2 : IntervalIntegrable (fun t => testFn (Fin.insertNth m t y)) volume w 1 :=
-      (intervalIntegrable_congr (hEq2.mono uIoc_subset_uIcc)).mpr intervalIntegrable_const
-    refine ⟨hi1.trans hi2, ?_⟩
-    rw [← intervalIntegral.integral_add_adjacent_intervals hi1 hi2,
-      intervalIntegral.integral_congr hEq1, intervalIntegral.integral_congr hEq2,
-      intervalIntegral.integral_zero, add_zero, hg,
-      intervalIntegral.integral_sub
-        ((intervalIntegral.intervalIntegrable_rpow' (by norm_num)).const_mul (c * w))
-        ((intervalIntegral.intervalIntegrable_rpow' (by norm_num)).const_mul c),
-      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-      integral_rpow (Or.inl (by norm_num)), integral_rpow (Or.inl (by norm_num))]
-    have hpsi : psi y = c * w ^ (8 / 5 : ℝ) := by
-      unfold psi
-      rw [ite_eq_left hy]
-    rw [hpsi, Real.zero_rpow (by norm_num), Real.zero_rpow (by norm_num)]
-    have e1 : w ^ (-(2 / 5 : ℝ) + 1) = w ^ (3 / 5 : ℝ) := by norm_num
-    have e2 : w ^ ((3 / 5 : ℝ) + 1) = w ^ (3 / 5 : ℝ) * w := Real.rpow_add_one' hw0.le (by norm_num)
-    have e3 : w ^ (8 / 5 : ℝ) = w ^ (3 / 5 : ℝ) * w := by
-      rw [← e2]
-      norm_num
-    rw [e1, e2, e3]
+    refine ⟨h₁, h₂.trans ?_⟩
+    rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_sub hi₁ hi₂,
+      intervalIntegral.integral_const_mul, integral_rpow (Or.inl (by norm_num)),
+      integral_rpow (Or.inl (by norm_num)), psi, powFn, indicator_of_mem hy, ← hc,
+      Real.zero_rpow (by norm_num), Real.zero_rpow (by norm_num),
+      show (8 / 5 : ℝ) = 3 / 5 + 1 by norm_num, show (-(2 / 5) + 1 : ℝ) = 3 / 5 by norm_num,
+      Real.rpow_add_one hw.ne']
     ring
-  · have h0 : ∀ t, testFn (Fin.insertNth m t y) = 0 := testFn_insertNth_of_not m y hy
-    simp_rw [h0]
-    refine ⟨intervalIntegrable_const, ?_⟩
-    unfold psi
-    rw [ite_eq_right hy]
+  · simp only [testFn, psi, powFn, indicator_insertNth_of_notMem m _ hy, indicator_of_notMem hy]
     simp
 
 /-! ### The unit cube as a product of probability spaces -/
@@ -329,14 +299,9 @@ private theorem integral_lineIntegral {n : ℕ} (m : Fin (n + 1)) {G : (Fin (n +
 /-- For `f` bounded and measurable, `(∫₀¹ f)² ≤ ∫₀¹ f²`. -/
 private theorem sq_integral_le {f : ℝ → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ t, |f t| ≤ C) :
     (∫ t, f t ∂μ₁) ^ 2 ≤ ∫ t, f t ^ 2 ∂μ₁ := by
-  have hfi : Integrable f μ₁ := Integrable.of_bound hf.aestronglyMeasurable C
-    (ae_of_all _ fun t => by simpa [Real.norm_eq_abs] using hC t)
-  have hgi : Integrable ((fun x : ℝ => x ^ 2) ∘ f) μ₁ := Integrable.of_bound
-    (hf.pow_const 2).aestronglyMeasurable (C ^ 2) (ae_of_all _ fun t => by
-      simp only [Function.comp, Real.norm_eq_abs, abs_pow]
-      exact pow_le_pow_left₀ (abs_nonneg _) (hC t) 2)
-  exact (even_two.convexOn_pow : ConvexOn ℝ univ fun x : ℝ => x ^ 2).map_integral_le
-    (continuous_pow 2).continuousOn isClosed_univ (ae_of_all _ fun _ => mem_univ _) hfi hgi
+  have h := variance_nonneg f μ₁
+  rw [variance_eq_sub (.of_bound hf.aestronglyMeasurable C (ae_of_all _ hC))] at h
+  exact sub_nonneg.mp h
 
 private theorem intervalIntegral_eq_μ₁ (f : ℝ → ℝ) :
     ∫ t in (0 : ℝ)..1, f t = ∫ t, f t ∂μ₁ := by
@@ -390,35 +355,17 @@ private theorem bddAbove_maynardRatio (n : ℕ) :
   rintro _ ⟨F, hF, rfl⟩
   exact maynardRatio_le hF
 
+/-- Let `k = n + 1`. If a bounded measurable profile `F` vanishes off the simplex,
+`J_k^{(m)}(F) > 0` for every `m`, and `r I_k(F) < ∑ₘ J_k^{(m)}(F)`, then `r < M_k`. -/
+private theorem lt_maynardM_of_mul_lt_sum {n : ℕ} {F : (Fin (n + 1) → ℝ) → ℝ} (hF : Measurable F)
+    {C : ℝ} (hC : ∀ x, |F x| ≤ C) (hsup : ∀ x ∉ maynardSimplex (n + 1), F x = 0)
+    (hJ : ∀ m, 0 < maynardJ (n + 1) m F) {r : ℝ}
+    (hr : r * maynardI (n + 1) F < ∑ m, maynardJ (n + 1) m F) : r < maynardM (n + 1) := by
+  have hI := (hJ 0).trans_le (maynardJ_le_maynardI 0 hF hC)
+  exact ((lt_div_iff₀ hI).mpr hr).trans_le (le_csSup (bddAbove_maynardRatio n)
+    ⟨F, ⟨hF, ⟨C, hC⟩, hsup, hI.ne', fun m => (hJ m).ne'⟩, rfl⟩)
 /-! ### `J_k^{(m)}` of the test function -/
 
-private theorem ofReal_psi_sq {n : ℕ} (y : Fin n → ℝ) :
-    ENNReal.ofReal (psi y ^ 2) = dirichletDensity (dirParam n (21 / 5)) y := by
-  unfold psi dirichletDensity dirParam
-  split_ifs with h
-  · congr 1
-    simp only [Fin.snoc_castSucc, Fin.snoc_last]
-    rw [mul_pow, ← Finset.prod_pow]
-    congr 1
-    · refine Finset.prod_congr rfl fun i _ => ?_
-      rw [← Real.rpow_natCast, ← Real.rpow_mul (h.1 i).le]
-      norm_num
-    · rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith [h.2])]
-      norm_num
-  · simp
-
-private theorem integrable_psi_sq (n : ℕ) :
-    Integrable (fun y : Fin n → ℝ => psi y ^ 2) :=
-  (integrable_sq_and_setIntegral_sq_eq_multiBeta (by norm_num) ofReal_psi_sq).1
-
-private theorem integral_psi_sq (n : ℕ) :
-    ∫ y, psi y ^ 2 ∂(Measure.pi fun _ : Fin n => μ₁) = multiBeta (dirParam n (21 / 5)) := by
-  rw [← restrict_Icc_eq_pi]
-  exact (integrable_sq_and_setIntegral_sq_eq_multiBeta (by norm_num) ofReal_psi_sq).2
-
-private theorem measurable_psi (n : ℕ) : Measurable (psi (n := n)) := by
-  refine Measurable.ite (measurableSet_cornerSimplex n) ?_ measurable_const
-  fun_prop
 
 private theorem lineIntegral_testFn {n : ℕ} (m : Fin (n + 1)) (x : Fin (n + 1) → ℝ) :
     ∫ t, testFn (Function.update x m t) ∂μ₁ = 25 / 24 * psi (Fin.removeNth m x) := by
@@ -430,9 +377,10 @@ private theorem maynardJ_testFn {n : ℕ} (m : Fin (n + 1)) :
   rw [maynardJ_eq]
   simp_rw [lineIntegral_testFn]
   refine (integral_comp_removeNth m (K := fun y => (25 / 24 * psi y) ^ 2)
-    (((measurable_psi n).const_mul _).pow_const 2).aestronglyMeasurable).trans ?_
+    (((measurable_powFn n _).const_mul _).pow_const 2).aestronglyMeasurable).trans ?_
   simp_rw [mul_pow]
-  rw [integral_const_mul, integral_psi_sq]
+  rw [integral_const_mul, ← restrict_Icc_eq_pi,
+    (integrable_and_setIntegral_powFn_sq n (a := 21 / 5) (by norm_num) (by norm_num)).2]
   norm_num
 
 /-! ### Truncations of the test function -/
@@ -441,10 +389,10 @@ private theorem maynardJ_testFn {n : ℕ} (m : Fin (n + 1)) :
 private noncomputable def truncFn {N : ℕ} (M : ℕ) (x : Fin N → ℝ) : ℝ := min (testFn x) M
 
 private theorem measurable_truncFn (N M : ℕ) : Measurable (truncFn (N := N) M) :=
-  (measurable_testFn N).min measurable_const
+  (measurable_powFn N 1).min measurable_const
 
 private theorem truncFn_nonneg {N : ℕ} (M : ℕ) (x : Fin N → ℝ) : 0 ≤ truncFn M x :=
-  le_min (testFn_nonneg x) (Nat.cast_nonneg M)
+  le_min (powFn_nonneg 1 x) (Nat.cast_nonneg M)
 
 private theorem truncFn_le {N : ℕ} (M : ℕ) (x : Fin N → ℝ) : truncFn M x ≤ testFn x :=
   min_le_left _ _
@@ -455,12 +403,8 @@ private theorem abs_truncFn_le {N : ℕ} (M : ℕ) (x : Fin N → ℝ) : |truncF
 
 private theorem truncFn_eq_zero {N : ℕ} (M : ℕ) {x : Fin N → ℝ} (hx : x ∉ maynardSimplex N) :
     truncFn M x = 0 := by
-  have h : testFn x = 0 := by
-    unfold testFn
-    rw [ite_eq_right]
-    intro h
-    exact hx ⟨fun i => (h.1 i).le, h.2.le⟩
-  simp [truncFn, h]
+  have h : x ∉ openCornerSimplex N := fun h => hx ⟨fun i => (h.1 i).le, h.2.le⟩
+  simp [truncFn, powFn, indicator_of_notMem h]
 
 private theorem tendsto_truncFn {N : ℕ} (x : Fin N → ℝ) :
     Tendsto (fun M : ℕ => truncFn M x) atTop (𝓝 (testFn x)) := by
@@ -468,19 +412,12 @@ private theorem tendsto_truncFn {N : ℕ} (x : Fin N → ℝ) :
   filter_upwards [eventually_ge_atTop ⌈testFn x⌉₊] with M hM
   exact min_eq_left ((Nat.le_ceil _).trans (by exact_mod_cast hM))
 
-private theorem integrable_testFn_sq (N : ℕ) : Integrable (fun x : Fin N → ℝ => testFn x ^ 2) :=
-  (integrable_sq_and_setIntegral_sq_eq_multiBeta (by norm_num) ofReal_testFn_sq).1
-
 private theorem maynardI_truncFn_le (N M : ℕ) : maynardI N (truncFn M) ≤ maynardI N testFn := by
   unfold maynardI
   refine integral_mono_of_nonneg (ae_of_all _ fun x => sq_nonneg _)
-    (integrable_testFn_sq N).integrableOn (ae_of_all _ fun x => ?_)
+    (integrable_and_setIntegral_powFn_sq N three_pos (by norm_num)).1.integrableOn
+    (ae_of_all _ fun x => ?_)
   exact pow_le_pow_left₀ (truncFn_nonneg M x) (truncFn_le M x) 2
-
-private theorem integrable_psi_sq_pi (n : ℕ) :
-    Integrable (fun y : Fin n → ℝ => psi y ^ 2) (Measure.pi fun _ => μ₁) := by
-  rw [← restrict_Icc_eq_pi n]
-  exact (integrable_psi_sq n).integrableOn
 
 private theorem integrable_lineTestFn {n : ℕ} (m : Fin (n + 1)) (x : Fin (n + 1) → ℝ) :
     Integrable (fun t => testFn (Function.update x m t)) μ₁ := by
@@ -501,9 +438,10 @@ private theorem tendsto_maynardJ_truncFn {n : ℕ} (m : Fin (n + 1)) :
   · simp_rw [lineIntegral_testFn]
     refine ((measurePreserving_removeNth m).integrable_comp
       (g := fun y => (25 / 24 * psi y) ^ 2)
-      (((measurable_psi n).const_mul _).pow_const 2).aestronglyMeasurable).mpr ?_
-    simp_rw [mul_pow]
-    exact (integrable_psi_sq_pi n).const_mul _
+      (((measurable_powFn n _).const_mul _).pow_const 2).aestronglyMeasurable).mpr ?_
+    simp_rw [mul_pow, ← restrict_Icc_eq_pi]
+    exact (integrable_and_setIntegral_powFn_sq n (a := 21 / 5) (by norm_num)
+      (by norm_num)).1.integrableOn.const_mul _
   · refine ae_of_all _ fun x => ?_
     have h0 : 0 ≤ ∫ t, truncFn M (Function.update x m t) ∂μ₁ :=
       integral_nonneg fun t => truncFn_nonneg M _
@@ -559,7 +497,8 @@ between primes*, arXiv:1311.4600v3, Proposition 4.3(2)). -/
 theorem four_lt_maynardM_105 : 4 < maynardM 105 := by
   set Ival := multiBeta (dirParam 105 3) with hIval
   set Jval := 625 / 576 * multiBeta (dirParam 104 (21 / 5)) with hJval
-  have hI : maynardI 105 testFn = Ival := integral_testFn_sq 105
+  have hI : maynardI 105 testFn = Ival :=
+    (integrable_and_setIntegral_powFn_sq 105 three_pos (by norm_num)).2
   have hJlim : ∀ m : Fin 105,
       Tendsto (fun M : ℕ => maynardJ 105 m (truncFn M)) atTop (𝓝 Jval) := fun m => by
     have h := tendsto_maynardJ_truncFn (n := 104) m
@@ -573,27 +512,20 @@ theorem four_lt_maynardM_105 : 4 < maynardM 105 := by
   obtain ⟨M, hM1, hM2⟩ := ((hsum.eventually (lt_mem_nhds key_inequality)).and
     (eventually_all.2 fun m => (hJlim m).eventually (lt_mem_nhds hJpos))).exists
   have hIM : maynardI 105 (truncFn M) ≤ Ival := hI ▸ maynardI_truncFn_le 105 M
-  have hIpos : 0 < maynardI 105 (truncFn M) := lt_of_lt_of_le (hM2 0)
-    (maynardJ_le_maynardI (n := 104) 0 (measurable_truncFn _ M) (abs_truncFn_le M))
-  have hprof : IsMaynardProfile 105 (truncFn M) :=
-    ⟨measurable_truncFn _ M, ⟨M, abs_truncFn_le M⟩, fun x hx => truncFn_eq_zero M hx,
-      hIpos.ne', fun m => (hM2 m).ne'⟩
-  have hratio : 4 < maynardRatio 105 (truncFn M) := by
-    unfold maynardRatio
-    rw [lt_div_iff₀ hIpos]
-    linarith
-  exact lt_of_lt_of_le hratio (le_csSup (bddAbove_maynardRatio 104) ⟨truncFn M, hprof, rfl⟩)
+  exact lt_maynardM_of_mul_lt_sum (n := 104) (measurable_truncFn _ M) (abs_truncFn_le M)
+    (fun x hx => truncFn_eq_zero M hx) hM2 (by linarith)
 
 
 /-- The open simplex used in the Dirichlet integral. -/
-private def openSimplex (n : ℕ) : Set (Fin n → ℝ) :=
-  {x | (∀ i, 0 < x i) ∧ ∑ i, x i < 1}
+abbrev openSimplex (n : ℕ) : Set (Fin n → ℝ) :=
+  MathlibExt.Analysis.Convex.openCornerSimplex n
 
 /-- The simplex slack `1 - ∑ xᵢ`. -/
-private noncomputable def slack {n : ℕ} (x : Fin n → ℝ) : ℝ := 1 - ∑ i, x i
+noncomputable def slack {n : ℕ} (x : Fin n → ℝ) : ℝ := 1 - ∑ i, x i
 
 /-- The second power sum `∑ xᵢ²`. -/
-private noncomputable def sumSq {n : ℕ} (x : Fin n → ℝ) : ℝ := ∑ i, x i ^ 2
+noncomputable abbrev sumSq {n : ℕ} (x : Fin n → ℝ) : ℝ :=
+  MathlibExt.Probability.Statistics.HighDimensional.sqL2norm x
 
 /-- A monomial in the coordinates and the slack, extended by zero off the open simplex. -/
 private noncomputable def simplexMonomial {n : ℕ} (a : Fin n → ℕ) (b : ℕ) : (Fin n → ℝ) → ℝ :=
@@ -621,34 +553,21 @@ private theorem simplexMonomial_integral {n : ℕ} (a : Fin n → ℕ) (b : ℕ)
     · have hx' : ¬((∀ i, 0 < x i) ∧ ∑ i, x i < 1) := hx
       rw [simplexMonomial, indicator_of_notMem hx, dirichletDensity, ite_eq_right hx',
         ENNReal.toReal_zero]
-  have hmass := lintegral_dirichletDensity hα
-  have hmeas : AEMeasurable (dirichletDensity α) volume :=
-    (measurable_dirichletDensity α).aemeasurable
-  have hfin : ∀ᵐ x ∂volume, dirichletDensity α x < ∞ := by
-    refine ae_of_all _ fun x => ?_
-    unfold dirichletDensity
-    split_ifs <;> simp
   have hsum : ∑ i, α i = (((∑ i, a i) + b + n : ℕ) : ℝ) + 1 := by
     rw [Fin.sum_univ_castSucc]
     simp only [α, Fin.snoc_castSucc, Fin.snoc_last, Finset.sum_add_distrib, Finset.sum_const,
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, Nat.cast_add, Nat.cast_sum]
     ring
-  rw [show simplexMonomial a b = fun x => (dirichletDensity α x).toReal from funext hrepr]
-  refine ⟨integrable_toReal_of_lintegral_ne_top hmeas (by rw [hmass]; exact ENNReal.ofReal_ne_top),
-    ?_⟩
-  rw [integral_toReal hmeas hfin, hmass,
-    ENNReal.toReal_ofReal (multiBeta_pos hα (Nat.succ_ne_zero n)).le,
-    multiBeta, hsum, Fin.prod_univ_castSucc]
+  have h := integrable_and_integral_dirichletDensity hα
+  simp_rw [← hrepr] at h
+  refine ⟨h.1, h.2.trans ?_⟩
+  rw [multiBeta, hsum, Fin.prod_univ_castSucc]
   simp only [α, Fin.snoc_castSucc, Fin.snoc_last, Real.Gamma_nat_eq_factorial]
 
 
 /-- Moment integrands for powers of the slack and second power sum. -/
 private noncomputable def simplexMoment {n : ℕ} (b p : ℕ) : (Fin n → ℝ) → ℝ :=
   (openSimplex n).indicator fun x => slack x ^ b * sumSq x ^ p
-
-private theorem sum_single_exponent {n : ℕ} (i : Fin n) (e : ℕ) :
-    ∑ j, Pi.single i e j = e := by
-  simp [Pi.single_apply, Finset.sum_ite_eq']
 
 private theorem prod_single_pow {n : ℕ} (x : Fin n → ℝ) (i : Fin n) (e : ℕ) :
     ∏ j, x j ^ Pi.single i e j = x i ^ e := by
@@ -696,14 +615,15 @@ private theorem simplexMoment_integral (n b p : ℕ) (hp : p ≤ 2) :
       funext x
       by_cases hx : x ∈ openSimplex n
       · simp only [simplexMoment, simplexMonomial, indicator_of_mem hx, pow_one, a,
-          prod_single_pow, sumSq, Finset.mul_sum]
+          prod_single_pow, sumSq, MathlibExt.Probability.Statistics.HighDimensional.sqL2norm,
+          Finset.mul_sum]
         exact Finset.sum_congr rfl fun i _ => mul_comm _ _
       · simp [simplexMoment, simplexMonomial, indicator_of_notMem hx]
     rw [he]
     have hi (i : Fin n) := (simplexMonomial_integral (a i) b).1
     refine ⟨integrable_finsetSum _ (fun i _ => hi i), ?_⟩
     rw [integral_finsetSum _ fun i _ => hi i]
-    simp_rw [(simplexMonomial_integral _ b).2, a, sum_single_exponent, prod_single_factorial]
+    simp_rw [(simplexMonomial_integral _ b).2, a, Fintype.sum_pi_single', prod_single_factorial]
     have hn : 2 + b + n = n + b + 2 := by omega
     simp only [hn, show (2 : ℕ).factorial = 2 by decide, momentCoeff, Nat.cast_mul,
       Nat.cast_ofNat, mul_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -712,7 +632,8 @@ private theorem simplexMoment_integral (n b p : ℕ) (hp : p ≤ 2) :
     have he : simplexMoment (n := n) b 2 = fun x => ∑ i, ∑ j, simplexMonomial (a i j) b x := by
       funext x
       by_cases hx : x ∈ openSimplex n
-      · simp only [simplexMoment, simplexMonomial, indicator_of_mem hx, sumSq, pow_two,
+      · simp only [simplexMoment, simplexMonomial, indicator_of_mem hx, sumSq,
+          MathlibExt.Probability.Statistics.HighDimensional.sqL2norm, pow_two,
           Finset.sum_mul, Finset.mul_sum]
         refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
         rw [show (∏ k, x k ^ a i j k) = x i ^ 2 * x j ^ 2 by
@@ -784,11 +705,11 @@ private theorem integral_sq_slackPolynomial (n : ℕ) {m : ℕ} (terms : Fin m �
     simp only [f, integral_const_mul, (hmoment i j).2, momentValue]
 
 /-- Maynard's polynomial (8.16) in the slack `w = 1 - P₁` and second power sum `q = P₂`. -/
-private noncomputable def fivePolynomial (w q : ℝ) : ℝ :=
+noncomputable def fivePolynomial (w q : ℝ) : ℝ :=
   w * q + (7 / 10) * w ^ 2 + q / 14 - (3 / 14) * w
 
 /-- Maynard's polynomial extended by zero off the open simplex. -/
-private noncomputable def fiveProfile {n : ℕ} : (Fin n → ℝ) → ℝ :=
+noncomputable def fiveProfile {n : ℕ} : (Fin n → ℝ) → ℝ :=
   (openSimplex n).indicator fun x => fivePolynomial (slack x) (sumSq x)
 
 /-- The polynomial obtained by integrating one coordinate of Maynard's polynomial. -/
@@ -816,47 +737,21 @@ private theorem integral_fivePolynomial (w q : ℝ) :
     fiveMarginalPolynomial]
   ring
 
-private theorem openSimplex_insertNth {n : ℕ} (m : Fin (n + 1)) (t : ℝ) (y : Fin n → ℝ) :
-    Fin.insertNth m t y ∈ openSimplex (n + 1) ↔ t ∈ Ioo 0 (slack y) ∧ y ∈ openSimplex n := by
-  simp only [openSimplex, mem_ofPred_eq, Fin.forall_iff_succAbove m, Fin.insertNth_apply_same,
-    Fin.insertNth_apply_succAbove, Fin.sum_univ_succAbove _ m, slack, mem_Ioo]
-  constructor
-  · rintro ⟨⟨ht, hy⟩, hsum⟩
-    exact ⟨⟨ht, by linarith⟩, hy, by linarith⟩
-  · rintro ⟨⟨ht, hsum⟩, hy, _⟩
-    exact ⟨⟨ht, hy⟩, by linarith⟩
-
 private theorem integral_fiveProfile_insertNth {n : ℕ} (m : Fin (n + 1)) (y : Fin n → ℝ) :
     (∫ t in (0 : ℝ)..1, fiveProfile (Fin.insertNth m t y)) = fiveMarginal y := by
   by_cases hy : y ∈ openSimplex n
-  · have hy' : (∀ i, 0 < y i) ∧ ∑ i, y i < 1 := hy
-    have hw₀ : 0 ≤ slack y := sub_nonneg.mpr hy'.2.le
-    have hw₁ : slack y ≤ 1 := sub_le_self _ (Finset.sum_nonneg fun i _ => (hy'.1 i).le)
-    let P (t : ℝ) := fivePolynomial (slack y - t) (sumSq y + t ^ 2)
-    have he (t : ℝ) : fiveProfile (Fin.insertNth m t y) = (Ioo 0 (slack y)).indicator P t := by
-      by_cases ht : t ∈ Ioo 0 (slack y)
-      · rw [fiveProfile, indicator_of_mem ((openSimplex_insertNth m t y).mpr ⟨ht, hy⟩),
-          indicator_of_mem ht]
-        simp only [P, slack, sumSq, Fin.sum_univ_succAbove _ m, Fin.insertNth_apply_same,
-          Fin.insertNth_apply_succAbove]
-        congr 1 <;> ring
-      · rw [fiveProfile, indicator_of_notMem (fun h => ht ((openSimplex_insertNth m t y).mp h).1),
-          indicator_of_notMem ht]
-    have hs : Function.support (fun t => fiveProfile (Fin.insertNth m t y)) ⊆ Ioc (0 : ℝ) 1 := by
-      intro t ht
-      by_contra ht'
-      apply ht
-      change fiveProfile (Fin.insertNth m t y) = 0
-      rw [he, indicator_of_notMem]
-      exact fun h => ht' ⟨h.1, h.2.le.trans hw₁⟩
-    rw [intervalIntegral.integral_eq_integral_of_support_subset hs]
-    simp_rw [he]
-    rw [integral_indicator measurableSet_Ioo, ← integral_Ioc_eq_integral_Ioo,
-      ← intervalIntegral.integral_of_le hw₀, fiveMarginal, indicator_of_mem hy]
-    exact integral_fivePolynomial (slack y) (sumSq y)
-  · have he (t : ℝ) : fiveProfile (Fin.insertNth m t y) = 0 := by
-      rw [fiveProfile, indicator_of_notMem (fun h => hy ((openSimplex_insertNth m t y).mp h).2)]
-    simp [he, fiveMarginal, indicator_of_notMem hy]
+  · let P (t : ℝ) := fivePolynomial (slack y - t) (sumSq y + t ^ 2)
+    have hP : Continuous P := by
+      unfold P fivePolynomial
+      fun_prop
+    refine (intervalIntegral_indicator_insertNth m hy (hP.intervalIntegrable _ _)
+      fun t _ => ?_).2.trans ?_
+    · simp only [P, slack, sumSq, MathlibExt.Probability.Statistics.HighDimensional.sqL2norm,
+        Fin.sum_univ_succAbove _ m, Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove]
+      congr 1 <;> ring
+    · rw [fiveMarginal, indicator_of_mem hy]
+      exact integral_fivePolynomial (slack y) (sumSq y)
+  · simp [fiveProfile, indicator_insertNth_of_notMem m _ hy, fiveMarginal, indicator_of_notMem hy]
 
 private theorem setIntegral_openSimplex_sq {n : ℕ} (P : (Fin n → ℝ) → ℝ) :
     ∫ x in Icc (0 : Fin n → ℝ) 1, ((openSimplex n).indicator P x) ^ 2 =
@@ -864,7 +759,8 @@ private theorem setIntegral_openSimplex_sq {n : ℕ} (P : (Fin n → ℝ) → �
   refine setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => ?_
   rw [indicator_of_notMem (fun h => hx (mem_Icc_of_simplex h)), zero_pow (by decide)]
 
-private theorem maynardI_fiveProfile : maynardI 5 fiveProfile = 29509 / 1222452000 := by
+/-- Maynard's functional `I₅` of `fiveProfile` is `29509 / 1222452000`. -/
+theorem maynardI_fiveProfile : maynardI 5 fiveProfile = 29509 / 1222452000 := by
   let terms : Fin 4 → ℝ × ℕ × Fin 2 := ![(1, 1, 1), (7 / 10, 2, 0), (1 / 14, 0, 1), (-3 / 14, 1, 0)]
   have hp (w q : ℝ) : fivePolynomial w q = slackPolynomial terms w q := by
     norm_num [fivePolynomial, slackPolynomial, terms, Fin.sum_univ_succ]
@@ -875,7 +771,8 @@ private theorem maynardI_fiveProfile : maynardI 5 fiveProfile = 29509 / 12224520
   rw [integral_sq_slackPolynomial]
   norm_num [terms, Fin.sum_univ_succ, momentValue, momentCoeff, Nat.factorial]
 
-private theorem maynardJ_fiveProfile (m : Fin 5) :
+/-- For every `m`, Maynard's functional `J₅^{(m)}` of `fiveProfile` is `40493 / 4191264000`. -/
+theorem maynardJ_fiveProfile (m : Fin 5) :
     maynardJ 5 m fiveProfile = 40493 / 4191264000 := by
   have hline (x : Fin 5 → ℝ) :
       ∫ t, fiveProfile (Function.update x m t) ∂μ₁ = fiveMarginal (Fin.removeNth m x) := by
@@ -886,6 +783,7 @@ private theorem maynardJ_fiveProfile (m : Fin 5) :
   have hm : Measurable (fiveMarginal (n := 4)) := by
     refine Measurable.indicator ?_ (measurableSet_cornerSimplex _)
     unfold fiveMarginalPolynomial slack sumSq
+      MathlibExt.Probability.Statistics.HighDimensional.sqL2norm
     fun_prop
   rw [integral_comp_removeNth m (K := fun y => fiveMarginal y ^ 2)
     (hm.pow_const 2).aestronglyMeasurable, ← restrict_Icc_eq_pi, fiveMarginal,
@@ -902,6 +800,7 @@ private theorem maynardJ_fiveProfile (m : Fin 5) :
 private theorem isMaynardProfile_fiveProfile : IsMaynardProfile 5 fiveProfile := by
   have hc : Continuous (fun x : Fin 5 → ℝ => fivePolynomial (slack x) (sumSq x)) := by
     unfold fivePolynomial slack sumSq
+      MathlibExt.Probability.Statistics.HighDimensional.sqL2norm
     fun_prop
   refine ⟨hc.measurable.indicator (measurableSet_cornerSimplex _), ?_, ?_, ?_, ?_⟩
   · have hcompact : IsCompact (Icc (0 : Fin 5 → ℝ) 1) := isCompact_Icc
@@ -936,47 +835,6 @@ theorem two_lt_maynardM_five : 2 < maynardM 5 := by
   rw [hratio] at hM
   exact lt_of_lt_of_le (by norm_num) hM
 
-private theorem pi_density (N : ℕ) {w : ℝ → ℝ} (hw0 : ∀ t, 0 ≤ w t) (hwi : Integrable w μ₁)
-    [IsProbabilityMeasure (μ₁.withDensity (fun t => ENNReal.ofReal (w t)))] :
-    Measure.pi (fun _ : Fin N => μ₁.withDensity (fun t => ENNReal.ofReal (w t))) =
-      (Measure.pi (fun _ : Fin N => μ₁)).withDensity
-        (fun x => ENNReal.ofReal (∏ i, w (x i))) := by
-  apply Measure.pi_eq
-  intro s hs
-  rw [withDensity_apply _ (MeasurableSet.univ_pi hs), Measure.restrict_pi_pi]
-  rw [← ofReal_integral_eq_lintegral_ofReal]
-  · rw [integral_fintype_prod_eq_prod, ENNReal.ofReal_prod_of_nonneg]
-    · congr 1
-      funext i
-      rw [withDensity_apply _ (hs i), ← ofReal_integral_eq_lintegral_ofReal
-        hwi.integrableOn (ae_of_all _ hw0)]
-    · intro i _
-      exact integral_nonneg hw0
-  · exact Integrable.fintype_prod fun _ => hwi.integrableOn
-  · exact ae_of_all _ fun x => Finset.prod_nonneg fun i _ => hw0 (x i)
-
-private theorem probability_density {w : ℝ → ℝ} (hw0 : ∀ t, 0 ≤ w t)
-    (hwi : Integrable w μ₁) (hw1 : ∫ t, w t ∂μ₁ = 1) :
-    IsProbabilityMeasure (μ₁.withDensity (fun t => ENNReal.ofReal (w t))) := by
-  constructor
-  rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
-    ← ofReal_integral_eq_lintegral_ofReal hwi (ae_of_all _ hw0), hw1, ENNReal.ofReal_one]
-
-private theorem density_support {w : ℝ → ℝ} (hw : Measurable w) {T : ℝ}
-    (hs : ∀ t, w t ≠ 0 → t ∈ Icc 0 T) :
-    ∀ᵐ t ∂μ₁.withDensity (fun t => ENNReal.ofReal (w t)), t ∈ Icc 0 T := by
-  have hm : Measurable (fun t => ENNReal.ofReal (w t)) := ENNReal.measurable_ofReal.comp hw
-  rw [ae_withDensity_iff hm]
-  exact ae_of_all _ fun t ht => hs t (fun h => ht (by simp [h]))
-
-private theorem integral_density {w : ℝ → ℝ} (hw : Measurable w)
-    (hw0 : ∀ t, 0 ≤ w t) (f : ℝ → ℝ) :
-    ∫ t, f t ∂μ₁.withDensity (fun t => ENNReal.ofReal (w t)) =
-      ∫ t, w t * f t ∂μ₁ := by
-  have hm : Measurable (fun t => ENNReal.ofReal (w t)) := ENNReal.measurable_ofReal.comp hw
-  rw [integral_withDensity_eq_integral_toReal_smul hm
-    (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-  simp only [ENNReal.toReal_ofReal (hw0 _), smul_eq_mul]
 
 private theorem simplex_mass (N : ℕ) (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (hX : MemLp (id : ℝ → ℝ) 2 ν) (T : ℝ)
@@ -1000,25 +858,14 @@ private theorem simplex_mass (N : ℕ) (ν : Measure ℝ) [IsProbabilityMeasure 
   have hnonneg : 0 ≤ N * ProbabilityTheory.variance id ν /
       (1 - T - N * ∫ t, t ∂ν) ^ 2 := div_nonneg
     (mul_nonneg (Nat.cast_nonneg _) (ProbabilityTheory.variance_nonneg _ _)) (sq_nonneg _)
-  have hreal : (Measure.pi (fun _ : Fin N => ν)).real
-      {x | 1 - T - N * ∫ t, t ∂ν ≤ |S x - N * ∫ t, t ∂ν|} ≤
-        N * ProbabilityTheory.variance id ν / (1 - T - N * ∫ t, t ∂ν) ^ 2 := by
-    exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hcheb).trans_eq
-      (ENNReal.toReal_ofReal hnonneg)
-  have hbad : (Measure.pi (fun _ : Fin N => ν)).real {x | 1 - T < S x} ≤
-      N * ProbabilityTheory.variance id ν / (1 - T - N * ∫ t, t ∂ν) ^ 2 := by
-    refine (measureReal_mono ?_).trans hreal
-    intro x hx
-    change 1 - T < S x at hx
-    exact (by linarith : 1 - T - N * ∫ t, t ∂ν ≤ S x - N * ∫ t, t ∂ν).trans
-      (le_abs_self _)
-  have hm : MeasurableSet {x | 1 - T < S x} := measurableSet_lt measurable_const
-    (by fun_prop)
-  have heq : {x : Fin N → ℝ | S x ≤ 1 - T} = {x | 1 - T < S x}ᶜ := by
-    ext x
-    simp
-  rw [heq, measureReal_compl (measurableSet_lt measurable_const (by fun_prop)), probReal_univ]
-  linarith
+  have hreal := ENNReal.toReal_le_of_le_ofReal hnonneg hcheb
+  have hcover : univ ⊆ {x | S x ≤ 1 - T} ∪
+      {x | 1 - T - N * ∫ t, t ∂ν ≤ |S x - N * ∫ t, t ∂ν|} := fun x _ => by
+    refine (le_or_gt (S x) (1 - T)).imp id fun hx => ?_
+    exact (by linarith : 1 - T - N * ∫ t, t ∂ν ≤ S x - N * ∫ t, t ∂ν).trans (le_abs_self _)
+  have h := (measureReal_mono (μ := Measure.pi fun _ => ν) hcover).trans (measureReal_union_le _ _)
+  rw [probReal_univ] at h
+  exact sub_le_iff_le_add.mpr (h.trans (add_le_add_right hreal _))
 
 private noncomputable def factor (c T t : ℝ) : ℝ :=
   (Icc 0 T).indicator (fun t => 1 / (1 + c * t)) t
@@ -1041,12 +888,13 @@ private theorem factor_support {c T : ℝ} {t : ℝ} (ht : factor c T t ≠ 0) :
   by_contra h
   exact ht (indicator_of_notMem h _)
 
-private theorem integral_factor_restrict {c T : ℝ} (hT0 : 0 ≤ T) (hT1 : T ≤ 1) :
-    ∫ t, factor c T t ∂μ₁ = ∫ t in (0 : ℝ)..T, 1 / (1 + c * t) := by
-  unfold factor μ₁
-  rw [integral_indicator measurableSet_Icc, Measure.restrict_restrict
-    measurableSet_Icc, inter_eq_left.mpr (Icc_subset_Icc le_rfl hT1),
-    integral_Icc_eq_integral_Ioc, intervalIntegral.integral_of_le hT0]
+/-- For `0 ≤ T ≤ 1`, integrating the restriction of `f` to `[0, T]` over the unit interval gives
+`∫₀ᵀ f`. -/
+private theorem integral_indicator_Icc {T : ℝ} (hT0 : 0 ≤ T) (hT1 : T ≤ 1) (f : ℝ → ℝ) :
+    ∫ t, (Icc 0 T).indicator f t ∂μ₁ = ∫ t in (0 : ℝ)..T, f t := by
+  rw [integral_indicator measurableSet_Icc, Measure.restrict_restrict measurableSet_Icc,
+    inter_eq_left.mpr (Icc_subset_Icc le_rfl hT1), integral_Icc_eq_integral_Ioc,
+    intervalIntegral.integral_of_le hT0]
 
 private noncomputable def prodProfile (N : ℕ) (g : ℝ → ℝ) (x : Fin N → ℝ) : ℝ :=
   {x : Fin N → ℝ | ∑ i, x i ≤ 1}.indicator (fun x => ∏ i, g (x i)) x
@@ -1102,23 +950,17 @@ private theorem integral_prodProfile_insertNth {n : ℕ} (m : Fin (n + 1)) {g : 
   simp_rw [heq]
   exact integral_mul_const _ _
 
-private theorem weighted_mass (N : ℕ) {g : ℝ → ℝ} (hg : Measurable g)
-    (hg1 : ∀ t, 0 ≤ g t ∧ g t ≤ 1) {v : ℝ} (hv : 0 < v)
-    (hv_eq : ∫ t, g t ^ 2 ∂μ₁ = v) (s : Set (Fin N → ℝ)) (hs : MeasurableSet s) :
+/-- For `g` measurable, `0 < v` and `s` measurable, the integral of `∏ g(xᵢ)²` over `s` is `vᴺ`
+times the mass of `s` under the `N`-fold product of the measure with density `g² / v`. -/
+private theorem weighted_mass (N : ℕ) {g : ℝ → ℝ} (hg : Measurable g) {v : ℝ} (hv : 0 < v)
+    (s : Set (Fin N → ℝ)) (hs : MeasurableSet s) :
     ∫ x in s, ∏ i, g (x i) ^ 2 ∂Measure.pi (fun _ => μ₁) =
       v ^ N * (Measure.pi (fun _ : Fin N =>
         μ₁.withDensity (fun t => ENNReal.ofReal (g t ^ 2 / v)))).real s := by
-  have hw0 : ∀ t, 0 ≤ g t ^ 2 / v := fun t => div_nonneg (sq_nonneg _) hv.le
-  have hwi : Integrable (fun t => g t ^ 2 / v) μ₁ := by
-    refine Integrable.of_bound ((hg.pow_const 2).div_const v).aestronglyMeasurable (1 / v)
-      (ae_of_all _ fun t => ?_)
-    rw [Real.norm_eq_abs, abs_of_nonneg (hw0 t)]
-    gcongr
-    exact pow_le_one₀ (hg1 t).1 (hg1 t).2
-  have hw1 : ∫ t, g t ^ 2 / v ∂μ₁ = 1 := by
-    rw [integral_div, hv_eq, div_self hv.ne']
-  let := probability_density hw0 hwi hw1
-  rw [pi_density N hw0 hwi, withDensity_real_apply_eq_integral]
+  have hw0 (t : ℝ) : 0 ≤ g t ^ 2 / v := div_nonneg (sq_nonneg _) hv.le
+  rw [Measure.pi_withDensity fun _ => (by fun_prop)]
+  simp_rw [← ENNReal.ofReal_prod_of_nonneg fun i _ => hw0 _]
+  rw [withDensity_real_apply_eq_integral]
   · simp_rw [ENNReal.toReal_ofReal (Finset.prod_nonneg fun i _ => hw0 _)]
     simp only [Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
       integral_div]
@@ -1136,12 +978,10 @@ private theorem maynardI_prodProfile_le (N : ℕ) {g : ℝ → ℝ} (hg : Measur
   rw [maynardI_eq, ← heq]
   refine integral_mono_of_nonneg (ae_of_all _ fun _ => sq_nonneg _) ?_
     (ae_of_all _ fun x => ?_)
-  · refine Integrable.of_bound
-      (by fun_prop : Measurable (fun x : Fin N → ℝ => ∏ i, g (x i) ^ 2)).aestronglyMeasurable
-      1 (ae_of_all _ fun x => ?_)
-    rw [Real.norm_eq_abs, abs_of_nonneg (Finset.prod_nonneg fun i _ => sq_nonneg _)]
-    exact Finset.prod_le_one₀ (fun i _ => sq_nonneg _) fun i _ =>
-      pow_le_one₀ (hg1 _).1 (hg1 _).2
+  · exact .of_mem_Icc 0 1
+      (by fun_prop : Measurable (fun x : Fin N → ℝ => ∏ i, g (x i) ^ 2)).aemeasurable
+      (ae_of_all _ fun x => ⟨Finset.prod_nonneg fun i _ => sq_nonneg _, Finset.prod_le_one₀
+        (fun i _ => sq_nonneg _) fun i _ => pow_le_one₀ (hg1 _).1 (hg1 _).2⟩)
   · dsimp only
     unfold prodProfile
     by_cases hx : ∑ i, x i ≤ 1
@@ -1151,7 +991,8 @@ private theorem maynardI_prodProfile_le (N : ℕ) {g : ℝ → ℝ} (hg : Measur
 
 private theorem factor_integral {c T : ℝ} (hc : 0 < c) (hT0 : 0 ≤ T) (hT1 : T ≤ 1) :
     ∫ t, factor c T t ∂μ₁ = Real.log (1 + c * T) / c := by
-  rw [integral_factor_restrict hT0 hT1,
+  unfold factor
+  rw [integral_indicator_Icc hT0 hT1,
     intervalIntegral.integral_comp_add_mul (fun t : ℝ => 1 / t) hc.ne' 1]
   simp only [mul_zero, add_zero, smul_eq_mul]
   rw [integral_one_div_of_pos (by norm_num) (by positivity), div_one, inv_mul_eq_div]
@@ -1160,15 +1001,9 @@ private theorem factor_moment_restrict {c T : ℝ} (hT0 : 0 ≤ T) (hT1 : T ≤ 
     (f : ℝ → ℝ) :
     ∫ t, f t * factor c T t ^ 2 ∂μ₁ =
       ∫ t in (0 : ℝ)..T, f t * (1 / (1 + c * t)) ^ 2 := by
-  have heq : (fun t => f t * factor c T t ^ 2) =
-      (Icc 0 T).indicator (fun t => f t * (1 / (1 + c * t)) ^ 2) := by
-    ext t
-    by_cases ht : t ∈ Icc 0 T <;> simp [factor, ht]
-  rw [heq, integral_indicator measurableSet_Icc]
-  unfold μ₁
-  rw [Measure.restrict_restrict measurableSet_Icc,
-    inter_eq_left.mpr (Icc_subset_Icc le_rfl hT1), integral_Icc_eq_integral_Ioc,
-    intervalIntegral.integral_of_le hT0]
+  rw [← integral_indicator_Icc hT0 hT1]
+  congr 1 with t
+  by_cases ht : t ∈ Icc 0 T <;> simp [factor, ht]
 
 private theorem integral_inv_sq {B : ℝ} (hB : 1 ≤ B) :
     ∫ t in (1 : ℝ)..B, (1 / t) ^ 2 = 1 - 1 / B := by
@@ -1188,18 +1023,13 @@ private theorem factor_sq_integral {c T : ℝ} (hc : 0 < c) (hT0 : 0 ≤ T) (hT1
   simp only [mul_zero, add_zero, smul_eq_mul]
   rw [integral_inv_sq (by nlinarith), inv_mul_eq_div]
 
-private theorem integrable_factor {c T : ℝ} (hc : 0 < c) : Integrable (factor c T) μ₁ := by
-  refine Integrable.of_bound (measurable_factor c T).aestronglyMeasurable 1
-    (ae_of_all _ fun t => ?_)
-  rw [Real.norm_eq_abs, abs_of_nonneg (factor_bounds hc t).1]
-  exact (factor_bounds hc t).2
+private theorem integrable_factor {c T : ℝ} (hc : 0 < c) : Integrable (factor c T) μ₁ :=
+  .of_mem_Icc 0 1 (measurable_factor c T).aemeasurable (ae_of_all _ (factor_bounds hc))
 
 private theorem integrable_factor_sq {c T : ℝ} (hc : 0 < c) :
-    Integrable (fun t => factor c T t ^ 2) μ₁ := by
-  refine Integrable.of_bound ((measurable_factor c T).pow_const 2).aestronglyMeasurable 1
-    (ae_of_all _ fun t => ?_)
-  rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-  exact pow_le_one₀ (factor_bounds hc t).1 (factor_bounds hc t).2
+    Integrable (fun t => factor c T t ^ 2) μ₁ :=
+  .of_mem_Icc 0 1 ((measurable_factor c T).pow_const 2).aemeasurable (ae_of_all _ fun t =>
+    ⟨sq_nonneg _, pow_le_one₀ (factor_bounds hc t).1 (factor_bounds hc t).2⟩)
 
 private theorem factor_first_moment {c T : ℝ} (hc : 0 < c) :
     ∫ t, t * factor c T t ^ 2 ∂μ₁ =
@@ -1220,11 +1050,8 @@ private theorem factor_second_moment_le {c T : ℝ} (hc : 0 < c)
     (hT0 : 0 ≤ T) (hT1 : T ≤ 1) :
     ∫ t, t ^ 2 * factor c T t ^ 2 ∂μ₁ ≤ T / c ^ 2 := by
   have heq : (∫ t, (Icc 0 T).indicator (fun _ => 1 / c ^ 2) t ∂μ₁) = T / c ^ 2 := by
-    rw [integral_indicator_const _ measurableSet_Icc]
-    unfold μ₁
-    rw [measureReal_def, Measure.restrict_apply measurableSet_Icc,
-      inter_eq_left.mpr (Icc_subset_Icc le_rfl hT1), Real.volume_Icc, sub_zero,
-      ENNReal.toReal_ofReal hT0, smul_eq_mul, mul_one_div]
+    rw [integral_indicator_Icc hT0 hT1, intervalIntegral.integral_const, sub_zero, smul_eq_mul,
+      mul_one_div]
   rw [← heq]
   refine integral_mono_of_nonneg (ae_of_all _ fun t => mul_nonneg (sq_nonneg _) (sq_nonneg _))
     ((integrable_const _).indicator measurableSet_Icc) (ae_of_all _ fun t => ?_)
@@ -1300,63 +1127,60 @@ private theorem lt_maynardM_of_prodProfile (n : ℕ) {g : ℝ → ℝ} (hg : Mea
     simpa [hu_eq, hp_eq] using maynardJ_prodProfile_ge m hg hg1 hsup
   have hJpos (m : Fin (n + 1)) : 0 < maynardJ (n + 1) m F :=
     lt_of_lt_of_le (by positivity) (hJ m)
-  have hIpos : 0 < maynardI (n + 1) F :=
-    (hJpos 0).trans_le (maynardJ_le_maynardI 0 hFm hF1)
   have hI : maynardI (n + 1) F ≤ v ^ (n + 1) := by
     simpa [hv_eq] using maynardI_prodProfile_le (n + 1) hg hg1
-  have hprof : IsMaynardProfile (n + 1) F :=
-    ⟨hFm, ⟨1, hF1⟩, fun x hx => prodProfile_support _ hsup hx,
-      hIpos.ne', fun m => (hJpos m).ne'⟩
   have hsum : (n + 1) * (u ^ 2 * (v ^ n * p)) ≤ ∑ m, maynardJ (n + 1) m F := by
     simpa using Finset.sum_le_sum (s := Finset.univ) (fun m _ => hJ m)
-  have hbound' := mul_lt_mul_of_pos_right hbound (pow_pos hv n)
-  have hratio : r < maynardRatio (n + 1) F := by
-    unfold maynardRatio
-    rw [lt_div_iff₀ hIpos]
-    have hmul := mul_le_mul_of_nonneg_left hI hr
-    rw [pow_succ] at hmul
-    nlinarith [hbound']
-  exact hratio.trans_le (le_csSup (bddAbove_maynardRatio n) ⟨F, hprof, rfl⟩)
+  refine lt_maynardM_of_mul_lt_sum hFm hF1 (fun x hx => prodProfile_support _ hsup hx) hJpos ?_
+  have hmul := mul_le_mul_of_nonneg_left hI hr
+  rw [pow_succ] at hmul
+  nlinarith [mul_lt_mul_of_pos_right hbound (pow_pos hv n)]
 
 private noncomputable abbrev factorMeasure (c T v : ℝ) : Measure ℝ :=
   μ₁.withDensity (fun t => ENNReal.ofReal (factor c T t ^ 2 / v))
 
 private theorem factorMeasure_probability {c T v : ℝ} (hc : 0 < c) (hv : 0 < v)
     (hv_eq : ∫ t, factor c T t ^ 2 ∂μ₁ = v) : IsProbabilityMeasure (factorMeasure c T v) := by
-  apply probability_density (fun t => div_nonneg (sq_nonneg _) hv.le)
-    ((integrable_factor_sq hc).div_const v)
-  rw [integral_div, hv_eq, div_self hv.ne']
+  constructor
+  rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
+    ← ofReal_integral_eq_lintegral_ofReal ((integrable_factor_sq hc).div_const v)
+      (ae_of_all _ fun t => div_nonneg (sq_nonneg _) hv.le),
+    integral_div, hv_eq, div_self hv.ne', ENNReal.ofReal_one]
+
+private theorem measurable_factorDensity (c T v : ℝ) :
+    Measurable fun t => ENNReal.ofReal (factor c T t ^ 2 / v) :=
+  (((measurable_factor c T).pow_const 2).div_const v).ennreal_ofReal
 
 private theorem factorMeasure_memLp {c T v : ℝ}
     [IsProbabilityMeasure (factorMeasure c T v)] :
     MemLp (id : ℝ → ℝ) 2 (factorMeasure c T v) := by
-  have hm : Measurable (fun t => factor c T t ^ 2 / v) :=
-    ((measurable_factor c T).pow_const 2).div_const v
-  refine memLp_of_bounded (density_support (T := T) hm fun t ht => ?_) (by fun_prop) 2
-  apply factor_support (c := c)
-  intro h
-  exact ht (by simp [h])
+  refine memLp_of_bounded (a := 0) (b := T) ?_ (by fun_prop) 2
+  rw [ae_withDensity_iff (measurable_factorDensity c T v)]
+  exact ae_of_all _ fun t ht => factor_support (c := c) fun h => ht (by
+    simp [show factor c T t = 0 from h])
+
+/-- For `0 < v`, the integral of `f` against `factorMeasure c T v` is `∫ f (factor c T)²` over
+the unit interval, divided by `v`. -/
+private theorem integral_factorMeasure (c T : ℝ) {v : ℝ} (hv : 0 < v) (f : ℝ → ℝ) :
+    ∫ t, f t ∂factorMeasure c T v = (∫ t, f t * factor c T t ^ 2 ∂μ₁) / v := by
+  rw [integral_withDensity_eq_integral_toReal_smul (measurable_factorDensity c T v)
+    (ae_of_all _ fun _ => ENNReal.ofReal_lt_top), ← integral_div]
+  congr 1 with t
+  rw [ENNReal.toReal_ofReal (div_nonneg (sq_nonneg _) hv.le), smul_eq_mul, div_mul_eq_mul_div,
+    mul_comm]
 
 private theorem factorMeasure_mean {c T u v : ℝ} (hc : 0 < c) (hv : 0 < v)
     (hu_eq : ∫ t, factor c T t ∂μ₁ = u) (hv_eq : ∫ t, factor c T t ^ 2 ∂μ₁ = v) :
     ∫ t, t ∂factorMeasure c T v = (u - v) / (c * v) := by
-  have hm : Measurable (fun t => factor c T t ^ 2 / v) :=
-    ((measurable_factor c T).pow_const 2).div_const v
-  rw [integral_density hm (fun t => div_nonneg (sq_nonneg _) hv.le)]
-  simp_rw [div_mul_eq_mul_div, mul_comm (factor c T _ ^ 2)]
-  rw [integral_div, factor_first_moment hc, hu_eq, hv_eq, div_div]
+  rw [integral_factorMeasure c T hv, factor_first_moment hc, hu_eq, hv_eq, div_div]
 
 private theorem factorMeasure_variance_le {c T v : ℝ} (hc : 0 < c) (hv : 0 < v)
     (hT0 : 0 ≤ T) (hT1 : T ≤ 1) [IsProbabilityMeasure (factorMeasure c T v)] :
     ProbabilityTheory.variance id (factorMeasure c T v) ≤ T / (c ^ 2 * v) := by
   refine (ProbabilityTheory.variance_le_expectation_sq (by fun_prop)).trans ?_
-  have hm : Measurable (fun t => factor c T t ^ 2 / v) :=
-    ((measurable_factor c T).pow_const 2).div_const v
-  rw [integral_density hm (fun t => div_nonneg (sq_nonneg _) hv.le)]
-  simp only [Pi.pow_apply, id_eq]
-  simp_rw [div_mul_eq_mul_div, mul_comm (factor c T _ ^ 2)]
-  rw [integral_div, ← div_div]
-  exact div_le_div_of_nonneg_right (factor_second_moment_le hc hT0 hT1) hv.le
+  rw [← div_div]
+  exact (integral_factorMeasure c T hv (fun t => t ^ 2)).trans_le
+    (div_le_div_of_nonneg_right (factor_second_moment_le hc hT0 hT1) hv.le)
 
 private theorem parameters (n : ℕ) {L a : ℝ} (hL : 16 ≤ L)
     (ha0 : L / 2 ≤ a) (ha1 : a ≤ L) (hk : 8 * L ^ 3 ≤ n + 1) :
@@ -1370,17 +1194,7 @@ private theorem parameters (n : ℕ) {L a : ℝ} (hL : 16 ≤ L)
       1 / (2 * a) ≤ 1 - T - n * ((u - v) / (c * v)) ∧
       T / (c ^ 2 * v) = b / c ^ 2 ∧
       (a - 2) * v < k * u ^ 2 * (1 - 4 / L ^ 2) := by
-  dsimp only
-  let k : ℝ := n + 1
-  let b := k / L ^ 2
-  let c := a * k
-  let T := (b - 1) / c
-  let u := 1 / k
-  let v := (1 - 1 / b) / c
-  change 0 < c ∧ 0 < T ∧ T ≤ 1 ∧ 0 < u ∧ 0 < v ∧ 0 ≤ a - 2 ∧
-    1 / (2 * a) ≤ 1 - T - n * ((u - v) / (c * v)) ∧
-    T / (c ^ 2 * v) = b / c ^ 2 ∧
-    (a - 2) * v < k * u ^ 2 * (1 - 4 / L ^ 2)
+  intro k b c T u v
   have hL0 : 0 < L := by linarith
   have ha : 0 < a := by linarith
   have hk0 : 0 < k := by dsimp [k]; positivity
@@ -1459,21 +1273,9 @@ private theorem parameters (n : ℕ) {L a : ℝ} (hL : 16 ≤ L)
 private theorem log_sub_lt_of_parameters (n : ℕ) {L a : ℝ} (hL : 16 ≤ L)
     (ha0 : L / 2 ≤ a) (ha1 : a ≤ L) (hk : 8 * L ^ 3 ≤ n + 1)
     (hlog : Real.log ((n + 1) / L ^ 2) = a) : a - 2 < maynardM (n + 1) := by
-  let k : ℝ := n + 1
-  let b := k / L ^ 2
-  let c := a * k
-  let T := (b - 1) / c
-  let u := 1 / k
-  let v := (1 - 1 / b) / c
-  obtain ⟨hc, hT, hT1, hu, hv, hr, hgap, hvar, hbound⟩ := parameters n hL ha0 ha1 hk
-  change 0 < c at hc
-  change 0 < T at hT
-  change T ≤ 1 at hT1
-  change 0 < u at hu
-  change 0 < v at hv
-  change 1 / (2 * a) ≤ 1 - T - n * ((u - v) / (c * v)) at hgap
-  change T / (c ^ 2 * v) = b / c ^ 2 at hvar
-  change (a - 2) * v < k * u ^ 2 * (1 - 4 / L ^ 2) at hbound
+  have hparam := parameters n hL ha0 ha1 hk
+  extract_lets k b c T u v at hparam
+  obtain ⟨hc, hT, hT1, hu, hv, hr, hgap, hvar, hbound⟩ := hparam
   have ha : 0 < a := by linarith
   have hL0 : 0 < L := by linarith
   have hk0 : 0 < k := by dsimp [k]; positivity
@@ -1516,7 +1318,7 @@ private theorem log_sub_lt_of_parameters (n : ℕ) {L a : ℝ} (hL : 16 ≤ L)
     linarith) hpbound
   have hp_eq : ∫ y in {y : Fin n → ℝ | ∑ i, y i ≤ 1 - T}, ∏ i, factor c T (y i) ^ 2
       ∂Measure.pi (fun _ => μ₁) = v ^ n * p :=
-    weighted_mass n (measurable_factor c T) (factor_bounds hc) hv hv_eq _
+    weighted_mass n (measurable_factor c T) hv _
       (measurableSet_le (by fun_prop) measurable_const)
   apply lt_maynardM_of_prodProfile n (measurable_factor c T) (factor_bounds hc)
     (fun _ ht => factor_support ht) hu hv hp hr hu_eq hv_eq hp_eq

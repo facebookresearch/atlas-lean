@@ -11,4 +11,5 @@ Silverman's formula for the Faltings height of an elliptic curve over a number f
 - [The infinite places in Silverman's formula for the Faltings height](faltings-height-infinite-places.md)
 - [Faltings height of an elliptic curve in terms of its discriminant and periods](faltings-height-in-terms-of-discriminant-and-periods.md)
 - [Faltings height over the field of definition and the stable height](faltings-height-and-stable-height.md)
+- [The minimal discriminant at a place of semistable reduction](minimal-discriminant-at-semistable-reduction.md)
 - [Deligne's formula for the stable Faltings height of an elliptic curve](stable-height-of-an-elliptic-curve.md)

@@ -226,11 +226,28 @@ private lemma clique_count {V : Type*} (G : SimpleGraph V) {s : Finset V} (h : C
   have := card_pos.mpr ⟨x, hx⟩
   omega
 
-private lemma card_bound {V : Type*} [Fintype V] (s : Finset V) : s.card ≤ Fintype.card V := by
-  simpa using card_le_card (subset_univ s)
+/-- If `s` is a clique and `x ∈ s`, the degree of `x` is `2 * (s.card - 1) - bal G s x`. -/
+private lemma clique_degree {V : Type*} [Fintype V] (G : SimpleGraph V) {s : Finset V}
+    (h : CliqueOn G s) {x : V} (hx : x ∈ s) :
+    neighborSum G univ x = 2 * ((s.card : ℤ) - 1) - bal G s x := by
+  have := clique_count G h hx
+  unfold bal
+  omega
 
 private lemma card_compl_add {V : Type*} [Fintype V] (s : Finset V) : sᶜ.card + s.card = Fintype.card V := by
-  simp [card_compl, card_bound s, Nat.sub_add_cancel]
+  simp [card_compl, Finset.card_le_univ s, Nat.sub_add_cancel]
+
+/-- If `s` is protected and no `x ∈ s` has `0 < bal G s x`, then `bal G s x = 0` for all `x ∈ s`. -/
+private lemma bal_eq_zero {V : Type*} [Fintype V] (G : SimpleGraph V) {s : Finset V}
+    (hp : Protected G s) (h : ¬ ∃ x ∈ s, 0 < bal G s x) : ∀ x ∈ s, bal G s x = 0 :=
+  fun x hx => le_antisymm (not_lt.mp fun hb => h ⟨x, hx, hb⟩) (hp x hx)
+
+/-- If no `y ∉ s` has `0 < bal G s y`, the complement of `s` is protected. -/
+private lemma protected_compl {V : Type*} [Fintype V] (G : SimpleGraph V) {s : Finset V}
+    (h : ¬ ∃ y ∉ s, 0 < bal G s y) : Protected G sᶜ := by
+  intro y hy
+  rw [bal_compl]
+  exact neg_nonneg.mpr (not_lt.mp fun hb => h ⟨y, mem_compl.mp hy, hb⟩)
 
 private lemma protected_insert {V : Type*} [Fintype V] (G : SimpleGraph V) {s : Finset V} {x : V}
     (hp : Protected G s) (hx : 0 ≤ bal G s x) : Protected G (insert x s) := by
@@ -393,6 +410,15 @@ private lemma min_pair {V : Type*} [Fintype V] (G : SimpleGraph V) {s : Finset V
   rw [cut_swap G s x y hx hy] at this
   omega
 
+/-- If `s` has minimum cut among sets of its size, `x ∈ s`, `y ∉ s` and `bal G s x < bal G s y`,
+then `x` and `y` are adjacent. -/
+private lemma min_adj {V : Type*} [Fintype V] (G : SimpleGraph V) {s : Finset V} (hm : Minimum G s)
+    {x y : V} (hx : x ∈ s) (hy : y ∉ s) (h : bal G s x < bal G s y) : G.Adj x y := by
+  have := min_pair G hm hx hy
+  rcases edge_cases G x y with he | he
+  · omega
+  · exact (edge_eq_one G).mp he
+
 private lemma min_swap {V : Type*} [Fintype V] (G : SimpleGraph V) {s : Finset V} (hm : Minimum G s) {x y : V}
     (hx : x ∈ s) (hy : y ∉ s)
     (he : bal G s x - bal G s y + 2 * edge G x y = 0) :
@@ -513,20 +539,11 @@ private lemma odd_case {V : Type*} [Fintype V] (G : SimpleGraph V)
   by_cases hpos : ∃ x ∈ s, 0 < bal G s x
   · obtain ⟨x, hx, hb⟩ := hpos
     exact one_gain G (by omega) (by omega) hp hx hb
-  have hz : ∀ x ∈ s, bal G s x = 0 := by
-    intro x hx
-    have := hp x hx
-    have : ¬ 0 < bal G s x := fun h => hpos ⟨x, hx, h⟩
-    omega
+  have hz := bal_eq_zero G hp hpos
   by_cases hneg : ∃ z ∉ s, 0 < bal G s z
   · obtain ⟨z, hzs, hzb⟩ := hneg
-    have hadj : ∀ x ∈ s, G.Adj z x := by
-      intro x hx
-      have h := min_pair G hm hx hzs
-      rw [hz x hx] at h
-      rcases edge_cases G x z with h0 | h1
-      · omega
-      · exact ((edge_eq_one G).mp h1).symm
+    have hadj : ∀ x ∈ s, G.Adj z x := fun x hx =>
+      (min_adj G hm hx hzs (by rwa [hz x hx])).symm
     have hcount := (count_eq_card_iff G s z).mpr hadj
     have hzcomp := count_le_card_sub_one G (mem_compl.mpr hzs)
     rw [count_compl] at hzcomp
@@ -540,9 +557,7 @@ private lemma odd_case {V : Type*} [Fintype V] (G : SimpleGraph V)
     · have hfull : CliqueOn G univ := by
         have hsdeg : ∀ x ∈ s, neighborSum G univ x = (Fintype.card V : ℤ) - 1 := by
           intro x hx
-          have h1 := clique_count G hcl hx
-          have h2 := hz x hx
-          unfold bal at h2
+          rw [clique_degree G hcl hx, hz x hx]
           omega
         have htdeg : ∀ y ∉ s, neighborSum G univ y = (Fintype.card V : ℤ) - 1 := by
           intro y hy
@@ -586,12 +601,7 @@ private lemma odd_case {V : Type*} [Fintype V] (G : SimpleGraph V)
           (edge_eq_zero G).mpr (fun h => hnuw h.symm)]
         omega
       exact one_gain G (by omega) (by omega) htp hwt hwb
-  · have hcp : Protected G sᶜ := by
-      intro y hy
-      have hy' := mem_compl.mp hy
-      have h : ¬ 0 < bal G s y := fun hb => hneg ⟨y, hy', hb⟩
-      rw [bal_compl]
-      omega
+  · have hcp := protected_compl G hneg
     have hcc := card_compl_add s
     have hsn : s.Nonempty := card_pos.mp (by omega)
     by_cases htpos : ∃ y ∈ sᶜ, 0 < bal G sᶜ y
@@ -607,11 +617,7 @@ private lemma odd_case {V : Type*} [Fintype V] (G : SimpleGraph V)
         intro x
         by_cases hx : x ∈ s
         · exact hz x hx
-        · have hx' := mem_compl.mpr hx
-          have h1 := hcp x hx'
-          have h2 : ¬ 0 < bal G sᶜ x := fun h => htpos ⟨x, hx', h⟩
-          rw [bal_compl] at h1 h2
-          omega
+        · simpa [bal_compl] using bal_eq_zero G hcp htpos x (mem_compl.mpr hx)
       obtain ⟨u, hu, y, hy, huy⟩ := zero_cross G hall (nonforbidden_edge G hf)
       have hu' : u ∉ sᶜ := by simpa using hu
       have htc : (insert u sᶜ).card = sᶜ.card + 1 := card_insert_of_notMem hu'
@@ -877,36 +883,20 @@ private lemma m2 {V : Type*} [Fintype V] (G : SimpleGraph V) (hf : ¬ ForbiddenB
       (augmented_protected G hm hb hz (le_of_lt hbz))
       (mem_insert_of_mem hu) (mem_insert_self z s) huz (by omega)
     simpa using hbz
-  have hcomp : Protected G sᶜ := by
-    intro x hx
-    have hx' := mem_compl.mp hx
-    have h : ¬ 0 < bal G s x := fun h => hzpos ⟨x, hx', h⟩
-    rw [bal_compl]
-    omega
+  have hcomp := protected_compl G hzpos
   have hcc := half_compl hc
   by_cases hcp : ∃ z ∈ sᶜ, 0 < bal G sᶜ z
   · obtain ⟨z, hz, hbz⟩ := hcp
     exact one_gain G (by omega) (by omega) hcomp hz hbz
   have hzero : ∀ z ∉ s, bal G s z = 0 := by
     intro z hz
-    have h1 := hcomp z (mem_compl.mpr hz)
-    have h2 : ¬ 0 < bal G sᶜ z := fun h => hcp ⟨z, mem_compl.mpr hz, h⟩
-    rw [bal_compl] at h1 h2
-    omega
-  have hva : ∀ z ∉ s, G.Adj v z := by
-    intro z hz
-    have h := min_pair G hm hv hz
-    rw [hbv, hzero z hz] at h
-    rcases edge_cases G v z with he | he
-    · omega
-    · exact (edge_eq_one G).mp he
+    simpa [bal_compl] using bal_eq_zero G hcomp hcp z (mem_compl.mpr hz)
+  have hva : ∀ z ∉ s, G.Adj v z := fun z hz =>
+    min_adj G hm hv hz (by rw [hbv, hzero z hz]; omega)
   by_cases hcl : CliqueOn G sᶜ
   · have hde : ∀ z ∉ s, neighborSum G univ z = (Fintype.card V : ℤ) - 2 := by
       intro z hz
-      have h1 := clique_count G hcl (mem_compl.mpr hz)
-      rw [count_compl] at h1
-      have h2 := hzero z hz
-      unfold bal at h2
+      rw [clique_degree G hcl (mem_compl.mpr hz), bal_compl, hzero z hz]
       omega
     by_cases hne : ∃ z ∉ s, G.Adj u z
     · obtain ⟨z, hz, huz⟩ := hne
@@ -972,13 +962,8 @@ private lemma m3 {V : Type*} [Fintype V] (G : SimpleGraph V) (hf : ¬ ForbiddenB
   classical
   have hfull : ∀ y ∉ s, bal G s y = 1 → neighborSum G univ y = (Fintype.card V : ℤ) - 1 := by
     intro y hy hby
-    have ha : ∀ x ∈ s, G.Adj y x := by
-      intro x hx
-      have h := min_pair G hm hx hy
-      rw [hs x hx, hby] at h
-      rcases edge_cases G x y with he | he
-      · omega
-      · exact ((edge_eq_one G).mp he).symm
+    have ha : ∀ x ∈ s, G.Adj y x := fun x hx =>
+      (min_adj G hm hx hy (by rw [hs x hx, hby]; omega)).symm
     have h1 := (count_eq_card_iff G s y).mpr ha
     unfold bal at hby
     omega
@@ -986,9 +971,7 @@ private lemma m3 {V : Type*} [Fintype V] (G : SimpleGraph V) (hf : ¬ ForbiddenB
   by_cases hcl : CliqueOn G s
   · have hd : ∀ x ∈ s, neighborSum G univ x = (Fintype.card V : ℤ) - 2 := by
       intro x hx
-      have h1 := clique_count G hcl hx
-      have h2 := hs x hx
-      unfold bal at h2
+      rw [clique_degree G hcl hx, hs x hx]
       omega
     have hoddu : Odd (G.degree u) := by
       have h := count_degree G u
@@ -1104,13 +1087,7 @@ private lemma clique_union_full {V : Type*} [Fintype V] (G : SimpleGraph V) {s d
 
 private lemma cut_clique {V : Type*} [Fintype V] (G : SimpleGraph V) {s : Finset V} (h : CliqueOn G s) :
     cut G s = (∑ x ∈ s, neighborSum G univ x) - (s.card : ℤ) * ((s.card : ℤ) - 1) := by
-  rw [cut_formula]
-  have he : (∑ x ∈ s, neighborSum G s x) = (s.card : ℤ) * ((s.card : ℤ) - 1) := by
-    calc
-      (∑ x ∈ s, neighborSum G s x) = ∑ _x ∈ s, ((s.card : ℤ) - 1) :=
-        sum_congr rfl fun x hx => clique_count G h hx
-      _ = _ := by simp only [sum_const, nsmul_eq_mul]
-  rw [he]
+  rw [cut_formula, sum_eq_card_nsmul fun x hx => clique_count G h hx, nsmul_eq_mul]
 
 private lemma improve_clique {V : Type*} [Fintype V] (G : SimpleGraph V) (k : ℕ) (hk : 0 < k)
     (hn : (Fintype.card V : ℤ) = 2 * k)
@@ -1160,18 +1137,8 @@ private lemma improve_clique {V : Type*} [Fintype V] (G : SimpleGraph V) (k : �
   have hsum : (∑ x ∈ t, neighborSum G univ x) = neighborSum G univ u +
       (b.card : ℤ) * ((Fintype.card V : ℤ) - 2) + (e.card : ℤ) * ((Fintype.card V : ℤ) - 1) := by
     dsimp [t]
-    rw [sum_insert hu', sum_union hdis]
-    have hb' : (∑ x ∈ b, neighborSum G univ x) = (b.card : ℤ) * ((Fintype.card V : ℤ) - 2) := by
-      calc
-        (∑ x ∈ b, neighborSum G univ x) = ∑ _x ∈ b, ((Fintype.card V : ℤ) - 2) :=
-          sum_congr rfl fun x hx => hcm x (hbc hx)
-        _ = _ := by simp only [sum_const, nsmul_eq_mul]
-    have he' : (∑ x ∈ e, neighborSum G univ x) = (e.card : ℤ) * ((Fintype.card V : ℤ) - 1) := by
-      calc
-        (∑ x ∈ e, neighborSum G univ x) = ∑ _x ∈ e, ((Fintype.card V : ℤ) - 1) :=
-          sum_congr rfl fun x hx => hdu x (hed hx)
-        _ = _ := by simp only [sum_const, nsmul_eq_mul]
-    rw [hb', he']
+    rw [sum_insert hu', sum_union hdis, sum_eq_card_nsmul fun x hx => hcm x (hbc hx),
+      sum_eq_card_nsmul fun x hx => hdu x (hed hx), nsmul_eq_mul, nsmul_eq_mul]
     ring
   have hj : (b.card : ℤ) + e.card = (k : ℤ) - 1 := by omega
   have hstr : neighborSum G univ u + e.card < (Fintype.card V : ℤ) - 2 := by
@@ -1307,11 +1274,7 @@ private lemma medium_clique_low_neighbor {V : Type*} [Fintype V] (G : SimpleGrap
     have h := degree_partition Gᶜ (fun _ => (1 : ℤ))
     simpa only [sum_const, nsmul_eq_mul, mul_one, card_univ] using h.symm
   have htot : (∑ x, neighborSum Gᶜ c x) = c.card := by
-    rw [sum_count_symm]
-    calc
-      (∑ x ∈ c, neighborSum Gᶜ univ x) = ∑ _x ∈ c, (1 : ℤ) :=
-        sum_congr rfl fun x hx => hcm x hx
-      _ = _ := by simp
+    rw [sum_count_symm, sum_eq_card_nsmul hcm, nsmul_one]
   have hmsum : (∑ x ∈ m, neighborSum Gᶜ c x) = (m \ c).card := by
     calc
       (∑ x ∈ m, neighborSum Gᶜ c x) = ∑ x ∈ m, if x ∉ c then (1 : ℤ) else 0 := by
@@ -1373,22 +1336,15 @@ private lemma strong_minimum_obstruction {V : Type*} [Fintype V] (G : SimpleGrap
     omega
   have hsc : ∀ x ∈ s, neighborSum G univ x = (Fintype.card V : ℤ) - 2 := by
     intro x hx
-    have h1 := clique_count G hs hx
-    have h2 := hzs x hx
-    unfold bal at h2
+    rw [clique_degree G hs hx, hzs x hx]
     omega
   have hsm : ∀ x ∈ s, neighborSum Gᶜ univ x = 1 := by
     intro x hx
     have h := degree_complement G x
     rw [hsc x hx] at h
     omega
-  have hza : ∀ x ∈ s, G.Adj z x := by
-    intro x hx
-    have h := min_pair G hm hx hz
-    rw [hzs x hx, hbz] at h
-    rcases edge_cases G x z with he | he
-    · omega
-    · exact ((edge_eq_one G).mp he).symm
+  have hza : ∀ x ∈ s, G.Adj z x := fun x hx =>
+    (min_adj G hm hx hz (by rw [hzs x hx, hbz]; omega)).symm
   have hzc := (count_eq_card_iff G s z).mpr hza
   have hzd : neighborSum G univ z = (Fintype.card V : ℤ) - 2 := by unfold bal at hbz; omega
   have hzm : neighborSum Gᶜ univ z = 1 := by
@@ -1424,16 +1380,8 @@ private lemma strong_minimum_obstruction {V : Type*} [Fintype V] (G : SimpleGrap
   obtain ⟨t, ht, hcut⟩ := improve_clique G s.card hsp (by omega) c d hcl hcd hdd
     hcard u hud hlarge
   have hw : cut G s = (s.card : ℤ) * ((s.card : ℤ) - 1) := by
-    unfold cut
-    calc
-      (∑ x ∈ s, neighborSum G sᶜ x) = ∑ _x ∈ s, ((s.card : ℤ) - 1) := by
-        apply sum_congr rfl
-        intro x hx
-        have h1 := clique_count G hs hx
-        have h2 := hsc x hx
-        rw [count_compl]
-        omega
-      _ = _ := by simp only [sum_const, nsmul_eq_mul]
+    rw [cut_clique G hs, sum_eq_card_nsmul hsc, nsmul_eq_mul, ← hc]
+    ring
   have hmin := hm t ht
   rw [hw] at hmin
   omega
@@ -1450,11 +1398,7 @@ private lemma weak_case {V : Type*} [Fintype V] (G : SimpleGraph V)
   by_cases hpos : ∃ x ∈ s, 0 < bal G s x
   · obtain ⟨x, hx, hb⟩ := hpos
     exact one_gain G (by omega) (by omega) hp hx hb
-  have hzero : ∀ x ∈ s, bal G s x = 0 := by
-    intro x hx
-    have h1 := hp x hx
-    have h2 : ¬ 0 < bal G s x := fun h => hpos ⟨x, hx, h⟩
-    omega
+  have hzero := bal_eq_zero G hp hpos
   have hsp : s.Nonempty := card_pos.mp (by have := (Fintype.card_pos_iff.mpr ⟨z⟩ : 0 < Fintype.card V); omega)
   obtain ⟨x, hx⟩ := hsp
   have h1 := min_pair G hm hx hz
@@ -1462,13 +1406,8 @@ private lemma weak_case {V : Type*} [Fintype V] (G : SimpleGraph V)
   rw [hzero x hx] at h1
   have hbz' : bal G s z = 2 := by omega
   have hcl : ¬ CliqueOn G s := fun h => strong_minimum_obstruction G hc hm h hzero hz hbz' ha
-  have hadj : ∀ w ∈ s, G.Adj w z := by
-    intro w hw
-    have h := min_pair G hm hw hz
-    rw [hzero w hw] at h
-    rcases edge_cases G w z with he | he
-    · omega
-    · exact (edge_eq_one G).mp he
+  have hadj : ∀ w ∈ s, G.Adj w z := fun w hw =>
+    min_adj G hm hw hz (by rw [hzero w hw]; omega)
   obtain ⟨u, hu, v, hv, huv, hnuv⟩ := not_clique G s hcl
   exact m1 G hc hm (fun w hw => by rw [hzero w hw]; omega) hz (by omega)
     hu hv huv hnuv (hadj u hu) (hadj v hv)
@@ -1479,36 +1418,23 @@ private lemma strong_case {V : Type*} [Fintype V] (G : SimpleGraph V)
     (hs : ∀ x ∈ s, -1 ≤ bal G s x ∧ bal G s x ≤ 0)
     (ht : ∀ y ∉ s, 0 ≤ bal G s y ∧ bal G s y ≤ 1)
     {u : V} (hu : u ∉ s) (hbu : bal G s u = 1) : MinorityBecomesMajority G := by
-  have hadj : ∀ x ∈ s, G.Adj x u := by
-    intro x hx
-    have h := min_pair G hm hx hu
-    have h1 := (hs x hx).2
-    rcases edge_cases G x u with he | he
-    · omega
-    · exact (edge_eq_one G).mp he
+  have hadj : ∀ x ∈ s, G.Adj x u := fun x hx =>
+    min_adj G hm hx hu (by have := (hs x hx).2; omega)
   by_cases hcl : CliqueOn G s
   · by_cases hneg : ∃ v ∈ s, bal G s v = -1
     · obtain ⟨v, hv, hbv⟩ := hneg
-      have hva : ∀ z ∉ s, G.Adj z v := by
-        intro z hz
-        have h := min_pair G hm hv hz
-        have h1 := (ht z hz).1
-        rcases edge_cases G v z with he | he
-        · omega
-        · exact ((edge_eq_one G).mp he).symm
+      have hva : ∀ z ∉ s, G.Adj z v := fun z hz =>
+        (min_adj G hm hv hz (by have := (ht z hz).1; omega)).symm
       by_cases hccl : CliqueOn G sᶜ
       · have hde : ∀ x, (Fintype.card V : ℤ) - 2 ≤ neighborSum G univ x := by
           intro x
           by_cases hx : x ∈ s
-          · have h1 := clique_count G hcl hx
-            have h2 := (hs x hx).2
-            unfold bal at h2
+          · have h := (hs x hx).2
+            rw [clique_degree G hcl hx]
             omega
-          · have h1 := clique_count G hccl (mem_compl.mpr hx)
-            have h2 := (ht x hx).1
+          · have h := (ht x hx).1
             have hcc := half_compl hc
-            rw [count_compl] at h1
-            unfold bal at h2
+            rw [clique_degree G hccl (mem_compl.mpr hx), bal_compl]
             omega
         exact False.elim (hf (Or.inr (Or.inr (Or.inl ⟨hn, hde⟩))))
       · obtain ⟨a, ha, b, hb, hab, hnab⟩ := not_clique G sᶜ hccl
@@ -1655,15 +1581,11 @@ private lemma even_case {V : Type*} [Fintype V] (G : SimpleGraph V)
     · by_cases hcl' : CliqueOn G sᶜ
       · have hd : ∀ x, (Fintype.card V : ℤ) - 2 ≤ neighborSum G univ x := by
           intro x
-          have h1 := hz x
           by_cases hx : x ∈ s
-          · have h2 := clique_count G hcl hx
-            unfold bal at h1
+          · rw [clique_degree G hcl hx, hz]
             omega
-          · have h2 := clique_count G hcl' (mem_compl.mpr hx)
-            have hcc := half_compl hc
-            rw [count_compl] at h2
-            unfold bal at h1
+          · have hcc := half_compl hc
+            rw [clique_degree G hcl' (mem_compl.mpr hx), bal_compl, hz]
             omega
         exact False.elim (hf (Or.inr (Or.inr (Or.inl ⟨hn, hd⟩))))
       · apply zero_side G hf hn (half_compl hc) (min_compl G hm) ha _ hcl'

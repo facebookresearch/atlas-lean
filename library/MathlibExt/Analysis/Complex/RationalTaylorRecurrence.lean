@@ -19,7 +19,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 For polynomials $A$ and $B$ over $\mathbb C$ with $B(0) \neq 0$, the Taylor coefficients $u_n$ of
 $A/B$ at zero satisfy a linear recurrence with constant coefficients read off from the
 denominator: writing $b_j$ for the coefficients of $B$, one has $\sum_j b_j u_{n-j} = 0$ for
-every $n > \deg A$.
+every $n$ with $[z^n] A(z) = 0$, in particular for every $n > \deg A$.
 
 ## Main results
 
@@ -70,17 +70,19 @@ private theorem iteratedDeriv_eval_poly_zero (p : ℂ[X]) (k : ℕ) :
 /-- **Denominator recurrence for a rational generating function.** Let $A, B \in \mathbb C[z]$
 be polynomials with $B(0) \neq 0$. Write $b_j = [z^j] B(z)$, let $d = \deg B$, and let $u_n$ be
 the coefficient of $z^n$ in the expansion of $A(z)/B(z)$ at zero, that is, its $n$th derivative
-at zero divided by $n!$. For every integer $n > \deg A$,
+at zero divided by $n!$. For every $n$ with $[z^n] A(z) = 0$,
 
 $$\sum_{j=0}^{\min(d,n)} b_j\,u_{n-j} = 0.$$
 
-Here $\deg$ is the natural degree, with $\deg 0 = 0$. The recurrence holds whether or not $A$ and
-$B$ are relatively prime and whether or not $A \neq 0$.
+The cited recurrence, for every integer $n > \deg A$, is the special case given by
+`Polynomial.coeff_eq_zero_of_natDegree_lt` (here $\deg$ is the natural degree, with
+$\deg 0 = 0$). The recurrence holds whether or not $A$ and $B$ are relatively prime and whether
+or not $A \neq 0$.
 
 Source: [P. Flajolet and R. Sedgewick, *Analytic Combinatorics* (§IV.5.1,
 p. 255)][flajolet2009analytic]. -/
 theorem sum_coeff_mul_wimanTaylorCoefficient_div_eq_zero {A B : ℂ[X]} (hB : B.eval 0 ≠ 0)
-    {n : ℕ} (hn : A.natDegree < n) :
+    {n : ℕ} (hn : A.coeff n = 0) :
     ∑ j ∈ range (min B.natDegree n + 1),
       B.coeff j * wimanTaylorCoefficient (fun z => A.eval z / B.eval z) (n - j) = 0 := by
   set f : ℂ → ℂ := fun z => A.eval z / B.eval z with hf
@@ -96,8 +98,7 @@ theorem sum_coeff_mul_wimanTaylorCoefficient_div_eq_zero {A B : ℂ[X]} (hB : B.
     filter_upwards [hne] with z hz
     simp [hf, div_mul_cancel₀ _ hz]
   have hmul := iteratedDeriv_mul (n := n) hfc hBc.contDiffAt
-  rw [hev.iteratedDeriv_eq n, iteratedDeriv_eval_poly_zero,
-    coeff_eq_zero_of_natDegree_lt hn, mul_zero] at hmul
+  rw [hev.iteratedDeriv_eq n, iteratedDeriv_eval_poly_zero, hn, mul_zero] at hmul
   -- `iteratedDeriv i f 0 = i! * u i`.
   have hu : ∀ i, iteratedDeriv i f 0 = (i.factorial : ℂ) * wimanTaylorCoefficient f i := by
     intro i

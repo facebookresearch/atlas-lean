@@ -98,164 +98,6 @@ theorem bestArgmax_spec (f : ℕ → ℤ) {n k : ℕ} (hk : k ≤ n) :
       exact List.le_of_mem_argmax (List.mem_range.mpr (by omega))
         (Option.mem_def.2 h)
 
-/-- Splitting a column list at a given second-row length: the first part has
-exactly `m` second-row entries. -/
-private theorem exists_split_filterMap_snd (A : Alignment α) (m : ℕ)
-    (hm : m ≤ (A.filterMap Prod.snd).length) :
-    ∃ A1 A2, A = A1 ++ A2 ∧ (A1.filterMap Prod.snd).length = m ∧
-      (A2.filterMap Prod.snd).length = (A.filterMap Prod.snd).length - m := by
-  induction A generalizing m with
-  | nil =>
-      have hm0 : m = 0 := Nat.eq_zero_of_le_zero (by simpa using hm)
-      exact ⟨[], [], rfl, by simp [hm0], by simp [hm0]⟩
-  | cons c A' ih =>
-      obtain ⟨c1, c2⟩ := c
-      cases c2 with
-      | none =>
-          have hlen : (List.filterMap Prod.snd ((c1, none) :: A')).length
-              = (A'.filterMap Prod.snd).length := by
-            simp [List.filterMap_cons]
-          obtain ⟨A1, A2, hA, h1, h2⟩ := ih m (by rw [hlen] at hm; exact hm)
-          refine ⟨(c1, none) :: A1, A2, ?_, ?_, ?_⟩
-          · simp [hA]
-          · simp only [List.filterMap_cons, List.length_cons]
-            omega
-          · rw [hlen]
-            exact h2
-      | some b =>
-          have hlen : (List.filterMap Prod.snd ((c1, some b) :: A')).length
-              = (A'.filterMap Prod.snd).length + 1 := by
-            simp [List.filterMap_cons]
-          cases m with
-          | zero =>
-              refine ⟨[], (c1, some b) :: A', by simp, by simp, ?_⟩
-              rw [hlen]
-              simp
-          | succ m' =>
-              obtain ⟨A1, A2, hA, h1, h2⟩ := ih m' (by rw [hlen] at hm; omega)
-              refine ⟨(c1, some b) :: A1, A2, ?_, ?_, ?_⟩
-              · simp [hA]
-              · simp only [List.filterMap_cons, List.length_cons]
-                omega
-              · rw [hlen]
-                omega
-
-/-- Splitting a column list at a given first-row length (mirror of the above). -/
-private theorem exists_split_filterMap_fst (A : Alignment α) (m : ℕ)
-    (hm : m ≤ (A.filterMap Prod.fst).length) :
-    ∃ A1 A2, A = A1 ++ A2 ∧ (A1.filterMap Prod.fst).length = m ∧
-      (A2.filterMap Prod.fst).length = (A.filterMap Prod.fst).length - m := by
-  induction A generalizing m with
-  | nil =>
-      have hm0 : m = 0 := Nat.eq_zero_of_le_zero (by simpa using hm)
-      exact ⟨[], [], rfl, by simp [hm0], by simp [hm0]⟩
-  | cons c A' ih =>
-      obtain ⟨c1, c2⟩ := c
-      cases c1 with
-      | none =>
-          have hlen : (List.filterMap Prod.fst ((none, c2) :: A')).length
-              = (A'.filterMap Prod.fst).length := by
-            simp [List.filterMap_cons]
-          obtain ⟨A1, A2, hA, h1, h2⟩ := ih m (by rw [hlen] at hm; exact hm)
-          refine ⟨(none, c2) :: A1, A2, ?_, ?_, ?_⟩
-          · simp [hA]
-          · simp only [List.filterMap_cons, List.length_cons]
-            omega
-          · rw [hlen]
-            exact h2
-      | some a =>
-          have hlen : (List.filterMap Prod.fst ((some a, c2) :: A')).length
-              = (A'.filterMap Prod.fst).length + 1 := by
-            simp [List.filterMap_cons]
-          cases m with
-          | zero =>
-              refine ⟨[], (some a, c2) :: A', by simp, by simp, ?_⟩
-              rw [hlen]
-              simp
-          | succ m' =>
-              obtain ⟨A1, A2, hA, h1, h2⟩ := ih m' (by rw [hlen] at hm; omega)
-              refine ⟨(some a, c2) :: A1, A2, ?_, ?_, ?_⟩
-              · simp [hA]
-              · simp only [List.filterMap_cons, List.length_cons]
-                omega
-              · rw [hlen]
-                omega
-
-/-- Splitting a valid alignment at `m` second-row letters gives valid alignments
-of the two halves. -/
-private theorem exists_split_alignment_snd {A : Alignment α} {xs ys : List α}
-    (hA : IsAlignment A xs ys) {m : ℕ} (hm : m ≤ ys.length) :
-    ∃ k A1 A2, k ≤ xs.length ∧ A = A1 ++ A2 ∧
-      IsAlignment A1 (List.take k xs) (List.take m ys) ∧
-      IsAlignment A2 (List.drop k xs) (List.drop m ys) ∧
-      alignmentScore σ gap A = alignmentScore σ gap A1 + alignmentScore σ gap A2 := by
-  have hsplit := exists_split_filterMap_snd (α := α) A m (by rw [hA.2.2]; exact hm)
-  obtain ⟨A1, A2, hAeq, h1, h2⟩ := hsplit
-  have hxs : xs = A1.filterMap Prod.fst ++ A2.filterMap Prod.fst := by
-    rw [← hA.2.1, hAeq, List.filterMap_append]
-  have hys : ys = A1.filterMap Prod.snd ++ A2.filterMap Prod.snd := by
-    rw [← hA.2.2, hAeq, List.filterMap_append]
-  have hk_le : (A1.filterMap Prod.fst).length ≤ xs.length := by
-    rw [hxs, List.length_append]
-    exact Nat.le_add_right _ _
-  refine ⟨(A1.filterMap Prod.fst).length, A1, A2, hk_le, hAeq, ?_, ?_, ?_⟩
-  · refine ⟨?_, ?_, ?_⟩
-    · intro c hc
-      apply hA.1 c
-      rw [hAeq]
-      exact List.mem_append_left _ hc
-    · rw [hxs]
-      exact List.take_left.symm
-    · rw [hys, ← h1]
-      exact List.take_left.symm
-  · refine ⟨?_, ?_, ?_⟩
-    · intro c hc
-      apply hA.1 c
-      rw [hAeq]
-      exact List.mem_append_right _ hc
-    · rw [hxs]
-      exact List.drop_left.symm
-    · rw [hys, ← h1]
-      exact List.drop_left.symm
-  · rw [hAeq, alignmentScore_append]
-
-/-- Splitting a valid alignment at `m` first-row letters (mirror image). -/
-private theorem exists_split_alignment_fst {A : Alignment α} {xs ys : List α}
-    (hA : IsAlignment A xs ys) {m : ℕ} (hm : m ≤ xs.length) :
-    ∃ k A1 A2, k ≤ ys.length ∧ A = A1 ++ A2 ∧
-      IsAlignment A1 (List.take m xs) (List.take k ys) ∧
-      IsAlignment A2 (List.drop m xs) (List.drop k ys) ∧
-      alignmentScore σ gap A = alignmentScore σ gap A1 + alignmentScore σ gap A2 := by
-  have hsplit := exists_split_filterMap_fst (α := α) A m (by rw [hA.2.1]; exact hm)
-  obtain ⟨A1, A2, hAeq, h1, h2⟩ := hsplit
-  have hxs : xs = A1.filterMap Prod.fst ++ A2.filterMap Prod.fst := by
-    rw [← hA.2.1, hAeq, List.filterMap_append]
-  have hys : ys = A1.filterMap Prod.snd ++ A2.filterMap Prod.snd := by
-    rw [← hA.2.2, hAeq, List.filterMap_append]
-  have hk_le : (A1.filterMap Prod.snd).length ≤ ys.length := by
-    rw [hys, List.length_append]
-    exact Nat.le_add_right _ _
-  refine ⟨(A1.filterMap Prod.snd).length, A1, A2, hk_le, hAeq, ?_, ?_, ?_⟩
-  · refine ⟨?_, ?_, ?_⟩
-    · intro c hc
-      apply hA.1 c
-      rw [hAeq]
-      exact List.mem_append_left _ hc
-    · rw [hxs, ← h1]
-      exact List.take_left.symm
-    · rw [hys]
-      exact List.take_left.symm
-  · refine ⟨?_, ?_, ?_⟩
-    · intro c hc
-      apply hA.1 c
-      rw [hAeq]
-      exact List.mem_append_right _ hc
-    · rw [hxs, ← h1]
-      exact List.drop_left.symm
-    · rw [hys]
-      exact List.drop_left.symm
-  · rw [hAeq, alignmentScore_append]
-
 /-- **A split of the second sequence scores at most the Needleman–Wunsch optimum.** Let
 $\sigma$ be an integer-valued substitution score on an alphabet, let $g$ be an integer gap
 score, and write $\mathrm{NW}(x, y)$ for the optimal Needleman–Wunsch global alignment score
@@ -288,14 +130,29 @@ Then $\mathrm{NW}(x_{<m}, y_{<k}) + \mathrm{NW}(x_{\ge m}, y_{\ge k}) \le \mathr
 theorem splitScore_le_nwScore_xs (xs ys : List α) {mid k : ℕ} :
     nwScore σ gap (List.take mid xs) (List.take k ys) +
       nwScore σ gap (List.drop mid xs) (List.drop k ys) ≤ nwScore σ gap xs ys := by
-  obtain ⟨A1, hA1, hs1⟩ := exists_alignmentScore_eq_nwScore σ gap
-    (List.take mid xs) (List.take k ys)
-  obtain ⟨A2, hA2, hs2⟩ := exists_alignmentScore_eq_nwScore σ gap
-    (List.drop mid xs) (List.drop k ys)
-  have happend := isAlignment_append hA1 hA2
-  rw [List.take_append_drop, List.take_append_drop] at happend
-  rw [← hs1, ← hs2, ← alignmentScore_append]
-  exact alignmentScore_le_nwScore σ gap xs ys (A1 ++ A2) happend
+  exact splitScore_le_nwScore_ys σ gap xs ys (mid := k) (k := mid)
+
+/-- Any cut between columns of an optimal alignment gives an optimal split at the
+corresponding prefix lengths of its two rows. -/
+private theorem splitScore_eq_of_optimal_append {A1 A2 : Alignment α} {xs ys : List α}
+    (hA : IsAlignment (A1 ++ A2) xs ys)
+    (hscore : alignmentScore σ gap (A1 ++ A2) = nwScore σ gap xs ys) :
+    let i := (A1.filterMap Prod.fst).length
+    let j := (A1.filterMap Prod.snd).length
+    i ≤ xs.length ∧ j ≤ ys.length ∧
+      nwScore σ gap (xs.take i) (ys.take j) + nwScore σ gap (xs.drop i) (ys.drop j) =
+        nwScore σ gap xs ys := by
+  obtain ⟨hcols, rfl, rfl⟩ := hA
+  have hp := List.prefix_append A1 A2
+  refine ⟨(hp.filterMap Prod.fst).length_le, (hp.filterMap Prod.snd).length_le,
+    le_antisymm (splitScore_le_nwScore_ys σ gap _ _) ?_⟩
+  rw [← hscore, alignmentScore_append]
+  simp only [List.filterMap_append, List.take_left, List.drop_left]
+  exact add_le_add
+    (alignmentScore_le_nwScore σ gap _ _ A1
+      ⟨fun c hc => hcols c (List.mem_append_left _ hc), rfl, rfl⟩)
+    (alignmentScore_le_nwScore σ gap _ _ A2
+      ⟨fun c hc => hcols c (List.mem_append_right _ hc), rfl, rfl⟩)
 
 /-- **Every cut of the second list extends to an optimal split.** Fix a type $\alpha$, a
 substitution score $\sigma : \alpha \to \alpha \to \mathbb{Z}$ and a gap score $g \in \mathbb{Z}$.
@@ -308,14 +165,11 @@ theorem exists_split_eq_nwScore_ys (xs ys : List α) {mid : ℕ}
     ∃ k ≤ xs.length, nwScore σ gap (List.take k xs) (List.take mid ys) +
       nwScore σ gap (List.drop k xs) (List.drop mid ys) = nwScore σ gap xs ys := by
   obtain ⟨A, hA, hscore⟩ := exists_alignmentScore_eq_nwScore σ gap xs ys
-  obtain ⟨k, A1, A2, hk, -, hA1, hA2, hsplit⟩ :=
-    exists_split_alignment_snd σ gap hA hmid
-  refine ⟨k, hk, ?_⟩
-  · apply le_antisymm
-    · exact splitScore_le_nwScore_ys σ gap xs ys
-    · rw [← hscore, hsplit]
-      exact add_le_add (alignmentScore_le_nwScore σ gap _ _ A1 hA1)
-        (alignmentScore_le_nwScore σ gap _ _ A2 hA2)
+  obtain ⟨A1, A2, rfl, htake, -⟩ :=
+    List.filterMap_eq_append_iff.mp (hA.2.2.trans (List.take_append_drop mid ys).symm)
+  obtain ⟨hk, -, heq⟩ := splitScore_eq_of_optimal_append σ gap hA hscore
+  rw [htake, List.length_take_of_le hmid] at heq
+  exact ⟨_, hk, heq⟩
 
 /-- **Every cut of the first list extends to an optimal split.** Fix a type $\alpha$, a
 substitution score $\sigma : \alpha \to \alpha \to \mathbb{Z}$ and a gap score $g \in \mathbb{Z}$.
@@ -328,14 +182,11 @@ theorem exists_split_eq_nwScore_xs (xs ys : List α) {mid : ℕ}
     ∃ k ≤ ys.length, nwScore σ gap (List.take mid xs) (List.take k ys) +
       nwScore σ gap (List.drop mid xs) (List.drop k ys) = nwScore σ gap xs ys := by
   obtain ⟨A, hA, hscore⟩ := exists_alignmentScore_eq_nwScore σ gap xs ys
-  obtain ⟨k, A1, A2, hk, -, hA1, hA2, hsplit⟩ :=
-    exists_split_alignment_fst σ gap hA hmid
-  refine ⟨k, hk, ?_⟩
-  · apply le_antisymm
-    · exact splitScore_le_nwScore_xs σ gap xs ys
-    · rw [← hscore, hsplit]
-      exact add_le_add (alignmentScore_le_nwScore σ gap _ _ A1 hA1)
-        (alignmentScore_le_nwScore σ gap _ _ A2 hA2)
+  obtain ⟨A1, A2, rfl, htake, -⟩ :=
+    List.filterMap_eq_append_iff.mp (hA.2.1.trans (List.take_append_drop mid xs).symm)
+  obtain ⟨-, hk, heq⟩ := splitScore_eq_of_optimal_append σ gap hA hscore
+  rw [htake, List.length_take_of_le hmid] at heq
+  exact ⟨_, hk, heq⟩
 
 /-- **Hirschberg split identity, splitting the second sequence.** Fix a substitution score
 $\sigma$ assigning an integer to each pair of letters and an integer gap score $g$, and write

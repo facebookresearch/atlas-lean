@@ -27,3 +27,4 @@ Erase free register steps to a circuit DAG and reinsert them in the opposite dir
 ## Sources
 
 - OpenAI, [MatrixFields.lean, gate model, pointwise correctness, admissibility and `omega_lt_source_constant`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixFields.lean#L15-L112).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

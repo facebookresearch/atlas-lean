@@ -23,44 +23,6 @@ occurs within the initial rank bound.
 
 namespace Robotics.Hybrid
 
-private theorem aux_rank_bound {goal : ℕ → Prop} {ρ : ℕ → ℕ} :
-    ∀ (n i : ℕ), ρ i ≤ n →
-      (∀ k, i ≤ k →
-        (∀ j, i ≤ j → j ≤ k → ¬ goal j) → ρ (k + 1) < ρ k) →
-      ∃ j, i ≤ j ∧ j ≤ i + ρ i ∧ goal j := by
-  intro n
-  induction n with
-  | zero =>
-      intro i hle hdrop
-      by_cases hi : goal i
-      · exact ⟨i, le_rfl, by omega, hi⟩
-      · have hlt : ρ (i + 1) < ρ i := hdrop i le_rfl (fun j hij hjk => by
-          have heq : j = i := le_antisymm hjk hij
-          rw [heq]
-          exact hi)
-        have hcontra : False := by omega
-        exact False.elim hcontra
-  | succ n ih =>
-      intro i hle hdrop
-      by_cases hi : goal i
-      · exact ⟨i, le_rfl, by omega, hi⟩
-      · have hlt : ρ (i + 1) < ρ i := hdrop i le_rfl (fun j hij hjk => by
-          have heq : j = i := le_antisymm hjk hij
-          rw [heq]
-          exact hi)
-        have hle' : ρ (i + 1) ≤ n := by omega
-        have hdrop' : ∀ k, i + 1 ≤ k →
-            (∀ j, i + 1 ≤ j → j ≤ k → ¬ goal j) → ρ (k + 1) < ρ k := by
-          intro k hk hnone
-          apply hdrop k (by omega)
-          intro j hij hjk
-          by_cases heq : j = i
-          · rw [heq]
-            exact hi
-          · exact hnone j (by omega) hjk
-        obtain ⟨j, hij, hjub, hgj⟩ := ih (i + 1) hle' hdrop'
-        exact ⟨j, by omega, by omega, hgj⟩
-
 /-- Bounded response from a dropping rank. On an infinite
 run with a pending request at step `i`, let `ρ k` be the
 pending-request rank at step `k`. If the rank strictly
@@ -72,6 +34,14 @@ theorem exists_goal_of_rank_drops {goal : ℕ → Prop}
     (hdrop : ∀ k, i ≤ k →
       (∀ j, i ≤ j → j ≤ k → ¬ goal j) → ρ (k + 1) < ρ k) :
     ∃ j, i ≤ j ∧ j ≤ i + ρ i ∧ goal j := by
-  exact aux_rank_bound (ρ i) i le_rfl hdrop
+  by_contra h
+  have bound (k : ℕ) (hk : i ≤ k) (hle : k ≤ i + ρ i + 1) : k + ρ k ≤ i + ρ i := by
+    induction k, hk using Nat.le_induction with
+    | base => exact le_rfl
+    | succ k hk ih =>
+      have := hdrop k hk fun j hij hjk hg => h ⟨j, hij, by omega, hg⟩
+      exact le_trans (by omega) (ih (by omega))
+  have := bound (i + ρ i + 1) (by omega) le_rfl
+  omega
 
 end Robotics.Hybrid

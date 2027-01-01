@@ -54,7 +54,7 @@ example : belyiPolynomial 1 1 = C 4 * X * (1 - X) := by
 
 /-- The case `m = n = 1`: `q₁ (1 / 2) = 1`. -/
 example : (belyiPolynomial 1 1).eval (1 / 2) = 1 := by
-  have h := belyiPolynomial_eval_div 1 1 one_pos one_pos
+  have h := belyiPolynomial_eval_div 1 1
   norm_num at h ⊢
   exact h
 
@@ -67,7 +67,7 @@ example : derivative (belyiPolynomial 2 1) =
 /-- The zeros of `q₁'` for `m = 2`, `n = 1` lie in `{0, 1, 2 / 3}`. -/
 example {r : ℝ} (hr : aeval r (derivative (belyiPolynomial 2 1)) = 0) :
     r = 0 ∨ r = 1 ∨ r = algebraMap ℚ ℝ (2 / 3) := by
-  have h := eq_of_aeval_derivative_belyiPolynomial_eq_zero 2 1 (by norm_num) (by norm_num) hr
+  have h := eq_of_aeval_derivative_belyiPolynomial_eq_zero 2 1 (by norm_num) hr
   norm_num at h ⊢
   exact h
 

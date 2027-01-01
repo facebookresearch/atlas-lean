@@ -8,13 +8,11 @@ $$
 \top, \qquad \bot, \qquad \neg C, \qquad C \sqcap D, \qquad C \sqcup D, \qquad \forall r.C, \qquad \exists r.C, \qquad \{a_1, \dots, a_n\}:
 $$
 
-the *top* and *bottom concepts*, *negation*, *intersection* and *union*, *universal* and *existential quantification*, and *nominals*.
+the *top* and *bottom concepts*, *negation*, *intersection* and *union*, *universal* and *existential quantification*, and *nominals*. Here $\top$ stands for $\neg\bot$, $C\sqcap D$ for $\neg(\neg C\sqcup\neg D)$ and $\forall r.C$ for $\neg\exists r.\neg C$, and a nominal $\{a_1,\dots,a_n\}$ is determined by the finite set of its individual names.
 
-Besides the inverse roles and the nominals, these are the constructors of [ALC concepts](../../alc-description-logic/concept.md).
+## Remarks
 
-## Depends on
-
-- [Concept](../../alc-description-logic/concept.md)
+The source's claims beyond the statement above. The source lists $\top$, $C\sqcap D$ and $\forall r.C$ among the concept constructors themselves (S. Rudolph, KR 2016, p. 248).
 
 ## Sources
 

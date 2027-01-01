@@ -67,10 +67,11 @@ index $i$ with zero-based offset $k$ in a contiguous level-order $d$-ary tree is
 $d i + k + 1$. -/
 def daryChild (d i k : Nat) : Nat := d * i + k + 1
 
-/-- **The parent of a $d$-ary child.** Let $d$, $i$ and $k$ be natural numbers with $d \ge 2$ and
-$k < d$. Then the $d$-ary parent of the child of $i$ with zero-based offset $k$, that is, of the
+/-- **The parent of a $d$-ary child.** Let $d$, $i$ and $k$ be natural numbers with $k < d$
+(no separate $d \ge 2$ assumption is needed; $k < d$ already implies $d \ge 1$). Then the $d$-ary
+parent of the child of $i$ with zero-based offset $k$, that is, of the
 index $di + k + 1$, is $i$. -/
-theorem daryParent_child {d i k : Nat} (_hd : 2 ≤ d) (hk : k < d) :
+theorem daryParent_child {d i k : Nat} (hk : k < d) :
     daryParent d (daryChild d i k) = i := by
   simp only [daryParent, daryChild]
   rw [show d * i + k + 1 - 1 = d * i + k by omega]
@@ -80,21 +81,21 @@ theorem daryParent_child {d i k : Nat} (_hd : 2 ≤ d) (hk : k < d) :
     rw [Nat.mul_comm d i]
     omega
 
-/-- **A $d$-ary parent has a smaller index.** Let $d$ and $i$ be natural numbers with $d \ge 2$ and
-$i > 0$. Then the $d$-ary parent of $i$ is strictly less than $i$. -/
-theorem daryParent_lt {d i : Nat} (_hd : 2 ≤ d) (hi : 0 < i) :
+/-- **A $d$-ary parent has a smaller index.** Let $d$ and $i$ be natural numbers with $i > 0$.
+Then the $d$-ary parent of $i$ is strictly less than $i$. -/
+theorem daryParent_lt {d i : Nat} (hi : 0 < i) :
     daryParent d i < i := by
   unfold daryParent
   have hdiv : (i - 1) / d ≤ i - 1 := Nat.div_le_self _ _
   omega
 
-/-- **The $d$-ary parent of a valid index is valid.** Let $d \ge 2$ be a natural number, let $a$ be
+/-- **The $d$-ary parent of a valid index is valid.** Let $d$ be a natural number, let $a$ be
 an array over any type, write $|a|$ for its size, and let $i$ be an index with $0 < i < |a|$.
 Then the $d$-ary parent of $i$ is also less than $|a|$. -/
-theorem daryParent_lt_size {α : Type u} (d : Nat) (hd : 2 ≤ d)
+theorem daryParent_lt_size {α : Type u} (d : Nat)
     (a : Array α) (i : Nat) (hi : i < a.size) (hpos : 0 < i) :
     daryParent d i < a.size :=
-  (daryParent_lt hd hpos).trans hi
+  (daryParent_lt hpos).trans hi
 
 /-- **$d$-ary heap order.** Let $d$ be a natural number and $a = (a_0, \dots, a_{n-1})$ an array
 with entries in a type carrying a relation $\le$. The array $a$ is $d$-ary heap ordered when
@@ -103,7 +104,7 @@ $a_{\lfloor (i-1)/d \rfloor} \le a_i$ for every index $i$ with $0 < i < n$. -/
 structure DaryHeapOrdered {α : Type u} [LE α] (d : Nat) (a : Array α) : Prop where
   arity_valid : 2 ≤ d
   parent_le : ∀ i (hi : i < a.size), (hpos : 0 < i) →
-    a[daryParent d i]'(daryParent_lt_size d arity_valid a i hi hpos) ≤ a[i]
+    a[daryParent d i]'(daryParent_lt_size d a i hi hpos) ≤ a[i]
 
 /-- **Arrays ready for $d$-ary sift-up.** Let $a = (a_0, \dots, a_{|a|-1})$ be an array over a
 type with a relation $\le$, let $d$ and $i$ be natural numbers, and write
@@ -118,10 +119,10 @@ structure DarySiftUpReady {α : Type u} [LE α]
   arity_valid : 2 ≤ d
   index_valid : i < a.size
   ordered_except : ∀ j (hj : j < a.size), (hjpos : 0 < j) → j ≠ i →
-    a[daryParent d j]'(daryParent_lt_size d arity_valid a j hj hjpos) ≤ a[j]
+    a[daryParent d j]'(daryParent_lt_size d a j hj hjpos) ≤ a[j]
   parent_below_children : ∀ j (hj : j < a.size), (hjpos : 0 < j) →
     daryParent d j = i → (hipos : 0 < i) →
-    a[daryParent d i]'(daryParent_lt_size d arity_valid a i index_valid hipos) ≤ a[j]
+    a[daryParent d i]'(daryParent_lt_size d a i index_valid hipos) ≤ a[j]
 
 /-- **$d$-ary sift-up.** Let $d \ge 2$, let $a$ be an array over a linearly ordered type, of length
 $|a|$ with entries $a_0, \dots, a_{|a|-1}$, let $i$ be a natural number, and write
@@ -133,8 +134,8 @@ def darySiftUp {α : Type u} [LinearOrder α]
   if hi : i < a.size then
     if hpos : 0 < i then
       let p := daryParent d i
-      if hlt : a[i] < a[p]'(daryParent_lt_size d hd a i hi hpos) then
-        darySiftUp (a.swap i p hi (daryParent_lt_size d hd a i hi hpos)) p d hd
+      if hlt : a[i] < a[p]'(daryParent_lt_size d a i hi hpos) then
+        darySiftUp (a.swap i p hi (daryParent_lt_size d a i hi hpos)) p d hd
       else
         a
     else
@@ -143,7 +144,7 @@ def darySiftUp {α : Type u} [LinearOrder α]
     a
 termination_by i
 decreasing_by
-  exact daryParent_lt hd hpos
+  exact daryParent_lt hpos
 
 /-- **Sifting up permutes the array.** Let $d \ge 2$, let $a$ be an array over a linearly ordered
 type and let $i$ be a natural number. The array obtained from $a$ by $d$-ary sift-up from index $i$
@@ -151,18 +152,9 @@ is a permutation of $a$. -/
 theorem darySiftUp_perm {α : Type u} [LinearOrder α]
     (a : Array α) (i d : Nat) (hd : 2 ≤ d) :
     (darySiftUp a i d hd).Perm a := by
-  induction i using Nat.strong_induction_on generalizing a with
-  | ind i ih =>
-    rw [darySiftUp]
-    split
-    · split
-      · dsimp only
-        split
-        · exact (ih (daryParent d i) (daryParent_lt hd ‹0 < i›) _).trans
-            (Array.swap_perm _ _)
-        · exact Array.Perm.refl _
-      · exact Array.Perm.refl _
-    · exact Array.Perm.refl _
+  fun_induction darySiftUp a i d hd with
+  | case1 a i hi hpos p hlt ih => exact ih.trans (Array.swap_perm _ _)
+  | _ => exact Array.Perm.refl _
 
 /-- **Sifting up preserves the multiset of entries.** Let $d \ge 2$, let $a$ be an array over a
 linearly ordered type and let $i$ be a natural number. The array obtained from $a$ by $d$-ary
@@ -173,10 +165,10 @@ theorem darySiftUp_multiset {α : Type u} [LinearOrder α]
   Multiset.coe_eq_coe.mpr (darySiftUp_perm a i d hd).toList
 
 /-- **The root of a $d$-ary heap-ordered array is a minimum.** Let $\alpha$ be a linearly ordered
-type, let $d \ge 2$, and let $a$ be an array of elements of $\alpha$ that is $d$-ary
+type, let $d$ be a natural number, and let $a$ be an array of elements of $\alpha$ that is $d$-ary
 heap-ordered. Then $a_0 \le a_i$ for every index $i$ smaller than the size of $a$. -/
 theorem DaryHeapOrdered.root_le {α : Type u} [LinearOrder α]
-    {d : Nat} (hd : 2 ≤ d) {a : Array α} (h : DaryHeapOrdered d a)
+    {d : Nat} {a : Array α} (h : DaryHeapOrdered d a)
     (i : Nat) (hi : i < a.size) : a[0]'(by omega) ≤ a[i] := by
   induction i using Nat.strong_induction_on with
   | ind i ih =>
@@ -184,91 +176,32 @@ theorem DaryHeapOrdered.root_le {α : Type u} [LinearOrder α]
     · subst i
       exact le_rfl
     · have hpos : 0 < i := by omega
-      exact (ih (daryParent d i) (daryParent_lt hd hpos)
-        (daryParent_lt_size d hd a i hi hpos)).trans (h.parent_le i hi hpos)
+      exact (ih (daryParent d i) (daryParent_lt hpos)
+        (daryParent_lt_size d a i hi hpos)).trans (h.parent_le i hi hpos)
 
 private theorem darySiftUpReady_swap {α : Type u} [LinearOrder α]
     (d : Nat) (a : Array α) (i : Nat) (h : DarySiftUpReady d a i)
     (hpos : 0 < i)
     (hlt : a[i]'h.index_valid <
-      a[daryParent d i]'(daryParent_lt_size d h.arity_valid a i h.index_valid hpos)) :
+      a[daryParent d i]'(daryParent_lt_size d a i h.index_valid hpos)) :
     DarySiftUpReady d
       (a.swap i (daryParent d i) h.index_valid
-        (daryParent_lt_size d h.arity_valid a i h.index_valid hpos))
+        (daryParent_lt_size d a i h.index_valid hpos))
       (daryParent d i) := by
-  let p := daryParent d i
-  have hp : p < a.size := daryParent_lt_size d h.arity_valid a i h.index_valid hpos
-  have hpi : p < i := daryParent_lt h.arity_valid hpos
-  refine {
-    arity_valid := h.arity_valid
-    index_valid := ?_
-    ordered_except := ?_
-    parent_below_children := ?_
-  }
-  · simpa [p] using hp
+  have hpi : daryParent d i < i := daryParent_lt hpos
+  have hp := hpi.trans h.index_valid
+  refine ⟨h.arity_valid, by simpa using hp, ?_, ?_⟩
   · intro j hj hjpos hjne
-    have hja : j < a.size := by simpa [p] using hj
-    have hjp : j ≠ p := by simpa [p] using hjne
-    by_cases hji : j = i
-    · subst j
-      simp [hlt.le]
-    · by_cases hparenti : daryParent d j = i
-      · have hold := h.parent_below_children j hja hjpos hparenti hpos
-        simpa only [Array.getElem_swap, hparenti, hji, hjp, p, ite_true, ite_false]
-          using hold
-      · by_cases hparentp : daryParent d j = p
-        · have hold := h.ordered_except j hja hjpos hji
-          have hold' : a[p]'hp ≤ a[j] := by simpa only [hparentp] using hold
-          have hchain := hlt.le.trans hold'
-          simpa only [Array.getElem_swap, hparenti, hparentp, hji, hjp, hpi.ne, p,
-            ite_true, ite_false] using hchain
-        · have hold := h.ordered_except j hja hjpos hji
-          rw [Array.getElem_swap_of_ne hparenti hparentp,
-            Array.getElem_swap_of_ne hji hjp]
-          exact hold
+    rw [Array.size_swap] at hj
+    have hedge := h.ordered_except j hj hjpos
+    have hbelow := h.parent_below_children j hj hjpos
+    grind
   · intro j hj hjpos hparent hppos
-    have hja : j < a.size := by simpa [p] using hj
-    have hparent' : daryParent d j = p := by simpa [p] using hparent
-    have hppos' : 0 < p := by simpa [p] using hppos
-    have hpParentLt := daryParent_lt h.arity_valid hppos'
-    have hppi : daryParent d p ≠ i := by omega
-    by_cases hji : j = i
-    · subst j
-      have hold := h.ordered_except p hp hppos' (by omega)
-      rw [Array.getElem_swap_of_ne hppi hpParentLt.ne, Array.getElem_swap_left]
-      simpa only [p] using hold
-    · have hjp : j ≠ p := by
-        intro heq
-        subst j
-        exact (daryParent_lt h.arity_valid hppos').ne hparent'
-      have hold := h.ordered_except j hja hjpos (by omega)
-      have hold' : a[p]'hp ≤ a[j] := by simpa only [hparent'] using hold
-      have parentEdge := h.ordered_except p hp hppos' (by omega)
-      have hchain := parentEdge.trans hold'
-      rw [Array.getElem_swap_of_ne hppi hpParentLt.ne,
-        Array.getElem_swap_of_ne hji hjp]
-      simpa only [p] using hchain
-
-private theorem DarySiftUpReady.ordered_of_not_lt {α : Type u} [LinearOrder α]
-    {d : Nat} {a : Array α} {i : Nat} (h : DarySiftUpReady d a i)
-    (hpos : 0 < i)
-    (hnlt : ¬a[i]'h.index_valid <
-      a[daryParent d i]'(daryParent_lt_size d h.arity_valid a i h.index_valid hpos)) :
-    DaryHeapOrdered d a := by
-  refine { arity_valid := h.arity_valid, parent_le := ?_ }
-  intro j hj hjpos
-  if hji : j = i then
-    subst j
-    exact le_of_not_gt hnlt
-  else
-    exact h.ordered_except j hj hjpos hji
-
-private theorem DarySiftUpReady.ordered_at_root {α : Type u} [LinearOrder α]
-    {d : Nat} {a : Array α} (h : DarySiftUpReady d a 0) :
-    DaryHeapOrdered d a := by
-  refine { arity_valid := h.arity_valid, parent_le := ?_ }
-  intro j hj hjpos
-  exact h.ordered_except j hj hjpos (Nat.ne_of_gt hjpos)
+    rw [Array.size_swap] at hj
+    have hedge := h.ordered_except j hj hjpos
+    have hgrand := h.ordered_except _ hp hppos hpi.ne
+    have := daryParent_lt (d := d) hppos
+    grind
 
 /-- **Sift-up restores $d$-ary heap order.** Let $a$ be an array over a linearly ordered type,
 of length $|a|$ with entries $a_0, \dots, a_{|a|-1}$, let $d$ and $i$ be natural numbers, and
@@ -280,24 +213,18 @@ sift-up from index $i$ is $d$-ary heap ordered: $b_{p(j)} \le b_j$ for every $0 
 theorem darySiftUp_ordered {α : Type u} [LinearOrder α]
     (d : Nat) (a : Array α) (i : Nat) (h : DarySiftUpReady d a i) :
     DaryHeapOrdered d (darySiftUp a i d h.arity_valid) := by
-  induction i using Nat.strong_induction_on generalizing a with
-  | ind i ih =>
-    rw [darySiftUp]
-    split
-    · split
-      · dsimp only
-        split
-        · have hlt' : a[i]'h.index_valid <
-            a[daryParent d i]'(daryParent_lt_size d h.arity_valid a i
-              h.index_valid ‹0 < i›) := by
-            assumption
-          apply ih (daryParent d i) (daryParent_lt h.arity_valid ‹0 < i›)
-          exact darySiftUpReady_swap d a i h ‹0 < i› hlt'
-        · exact h.ordered_of_not_lt ‹0 < i› (by assumption)
-      · have hi0 : i = 0 := by omega
-        subst i
-        exact h.ordered_at_root
-    · exact False.elim (‹¬i < a.size› h.index_valid)
+  have hd := h.arity_valid
+  change DaryHeapOrdered d (darySiftUp a i d hd)
+  fun_induction darySiftUp a i d hd with
+  | case1 a i hi hpos p hlt ih => exact ih (darySiftUpReady_swap d a i h hpos hlt)
+  | case2 a i hi hpos p hlt =>
+    refine ⟨h.arity_valid, fun j hj hjpos => ?_⟩
+    rcases eq_or_ne j i with rfl | hji
+    · exact le_of_not_gt hlt
+    · exact h.ordered_except j hj hjpos hji
+  | case3 a i hi hpos =>
+    exact ⟨h.arity_valid, fun j hj hjpos => h.ordered_except j hj hjpos (by omega)⟩
+  | case4 a i hi => exact absurd h.index_valid hi
 
 /-- **Pushing onto a $d$-ary heap leaves it ready for sifting up.** Let $\alpha$ be a linearly
 ordered type, let $d \ge 2$, and let $a$ be an array over $\alpha$ that is $d$-ary heap ordered,
@@ -317,11 +244,11 @@ theorem daryPush_siftUpReady {α : Type u} [LinearOrder α]
     have hjlt : j < a.size := by
       simp only [Array.size_push] at hj
       omega
-    have hplt : daryParent d j < a.size := daryParent_lt_size d hd a j hjlt hjpos
+    have hplt : daryParent d j < a.size := daryParent_lt_size d a j hjlt hjpos
     simpa only [Array.getElem_push_lt hjlt, Array.getElem_push_lt hplt] using
       h.parent_le j hjlt hjpos
   · intro j hj hjpos hp _
-    have hpLt := daryParent_lt hd hjpos
+    have hpLt := daryParent_lt (d := d) hjpos
     simp only [Array.size_push] at hj
     omega
 
@@ -350,10 +277,10 @@ structure DarySiftDownReady {α : Type u} [LE α] (d : Nat) (a : Array α)
   index_valid : i < a.size
   ordered_except : ∀ j (hj : j < a.size), (hjpos : 0 < j) →
     daryParent d j ≠ i →
-    a[daryParent d j]'(daryParent_lt_size d arity_valid a j hj hjpos) ≤ a[j]
+    a[daryParent d j]'(daryParent_lt_size d a j hj hjpos) ≤ a[j]
   parent_below_children : ∀ j (hj : j < a.size), (hjpos : 0 < j) →
     daryParent d j = i → (hipos : 0 < i) →
-    a[daryParent d i]'(daryParent_lt_size d arity_valid a i index_valid hipos) ≤
+    a[daryParent d i]'(daryParent_lt_size d a i index_valid hipos) ≤
       a[j]
 
 /-- **Smallest child among the offsets from $s$.** Let $a$ be an array over a linearly ordered
@@ -389,79 +316,38 @@ def darySmallestChild {α : Type u} [LinearOrder α]
     (a : Array α) (d i : Nat) : Option Nat :=
   darySmallestChildFrom a d i 0
 
-/-- One step of the smallest-child scan. Let `a` be an array over a linearly ordered type. If
-scanning the offsets from `start` selects `c`, then `start < d`, the child `daryChild d i start`
-of `i` at offset `start` is a valid index of `a`, and either `c` is that child and its entry is
-at most the entry at any valid index selected by scanning the offsets from `start + 1`, or `c` is
-the index selected by scanning the offsets from `start + 1` and, if `c` is a valid index of `a`,
-its entry is at most the entry at that child. -/
-private theorem darySmallestChildFrom_cases {α : Type u} [LinearOrder α]
-    {a : Array α} {d i start c : Nat}
-    (h : darySmallestChildFrom a d i start = some c) :
-    start < d ∧ ∃ hc : daryChild d i start < a.size,
-      (c = daryChild d i start ∧ ∀ best (hbest : best < a.size),
-          darySmallestChildFrom a d i (start + 1) = some best →
-            a[daryChild d i start] ≤ a[best]) ∨
-      (darySmallestChildFrom a d i (start + 1) = some c ∧
-          ∀ hcv : c < a.size, a[c] ≤ a[daryChild d i start]) := by
-  unfold darySmallestChildFrom at h
-  split at h
-  · dsimp only at h
-    split at h
-    · refine ⟨‹_›, ‹_›, ?_⟩
-      cases hrest : darySmallestChildFrom a d i (start + 1) with
-      | none =>
-          simp only [hrest, Option.some.injEq] at h
-          exact .inl ⟨h.symm, fun _ _ hsome => by cases hsome⟩
-      | some best =>
-          simp only [hrest] at h
-          split_ifs at h with hbest hcmp <;> simp only [Option.some.injEq] at h <;> subst h
-          · exact .inr ⟨rfl, fun _ => le_of_lt hcmp⟩
-          · refine .inl ⟨rfl, fun b _ hb => ?_⟩
-            cases hb
-            exact le_of_not_gt hcmp
-          · refine .inl ⟨rfl, fun b hbv hb => ?_⟩
-            cases hb
-            exact absurd hbv hbest
-    · contradiction
-  · contradiction
+-- Among offsets `start ≤ k < d`, the scan finds an in-bounds child of least value, if any.
+private theorem darySmallestChildFrom_spec {α : Type u} [LinearOrder α]
+    (a : Array α) (d i start : Nat) :
+    match darySmallestChildFrom a d i start with
+    | none => ∀ k, start ≤ k → k < d → ¬daryChild d i k < a.size
+    | some c => ∃ k, start ≤ k ∧ k < d ∧ c = daryChild d i k ∧ ∃ hc : c < a.size,
+        ∀ k', start ≤ k' → k' < d → ∀ hk' : daryChild d i k' < a.size,
+          a[c] ≤ a[daryChild d i k'] := by
+  fun_induction darySmallestChildFrom a d i start with
+  | case5 start hk c hc =>
+    intro k hsk _
+    simp only [c, daryChild] at hc ⊢
+    omega
+  | case6 start hk => intro k hsk hkd; omega
+  | _ => grind
 
-/-- A selected child index is a valid array index. -/
-private theorem darySmallestChildFrom_valid {α : Type u} [LinearOrder α]
-    {a : Array α} {d i start c : Nat}
-    (h : darySmallestChildFrom a d i start = some c) : c < a.size := by
-  induction hn : d - start using Nat.strong_induction_on generalizing start c with
-  | _ n ih =>
-    obtain ⟨hstart, hc, ⟨rfl, -⟩ | ⟨hrest, -⟩⟩ := darySmallestChildFrom_cases h
-    · exact hc
-    · exact ih _ (by omega) hrest rfl
+private theorem darySmallestChild_spec {α : Type u} [LinearOrder α]
+    {a : Array α} {d i c : Nat} (h : darySmallestChild a d i = some c) :
+    ∃ k, k < d ∧ c = daryChild d i k ∧ ∃ hc : c < a.size,
+      ∀ k', k' < d → ∀ hk' : daryChild d i k' < a.size, a[c] ≤ a[daryChild d i k'] := by
+  have hs := darySmallestChildFrom_spec a d i 0
+  rw [darySmallestChild] at h
+  simpa only [h, Nat.zero_le, true_and, forall_const] using hs
 
 /-- **The smallest child is a valid index.** Let $a$ be an array of length $|a|$ over a linearly
 ordered type and let $d$, $i$ and $c$ be natural numbers. If the smallest valid child of $i$ in
 the $d$-ary heap array $a$ is $c$, then $c < |a|$. -/
 theorem darySmallestChild_valid {α : Type u} [LinearOrder α]
     (a : Array α) (d i c : Nat) (h : darySmallestChild a d i = some c) :
-    c < a.size :=
-  darySmallestChildFrom_valid h
-
-/-- A selected child has one of the scanned offsets as its child offset. -/
-private theorem darySmallestChildFrom_offset {α : Type u} [LinearOrder α]
-    {a : Array α} {d i start c : Nat}
-    (h : darySmallestChildFrom a d i start = some c) :
-    ∃ k, start ≤ k ∧ k < d ∧ c = daryChild d i k := by
-  induction hn : d - start using Nat.strong_induction_on generalizing start c with
-  | _ n ih =>
-    obtain ⟨hstart, -, ⟨rfl, -⟩ | ⟨hrest, -⟩⟩ := darySmallestChildFrom_cases h
-    · exact ⟨start, le_rfl, hstart, rfl⟩
-    · obtain ⟨k, hk1, hk2, hk3⟩ := ih _ (by omega) hrest rfl
-      exact ⟨k, by omega, hk2, hk3⟩
-
-/-- A selected child's parent is `i`. -/
-private theorem darySmallestChild_parent {α : Type u} [LinearOrder α]
-    {a : Array α} {d i c : Nat} (hd : 2 ≤ d)
-    (h : darySmallestChild a d i = some c) : daryParent d c = i := by
-  obtain ⟨k, -, hk, rfl⟩ := darySmallestChildFrom_offset h
-  exact daryParent_child hd hk
+    c < a.size := by
+  obtain ⟨-, -, -, hc, -⟩ := darySmallestChild_spec h
+  exact hc
 
 /-- **The smallest child lies after its parent.** Let $d \ge 2$, let $a$ be an array over a
 linearly ordered type and let $i$ and $c$ be natural numbers. If the smallest valid child of $i$
@@ -469,82 +355,10 @@ in the $d$-ary heap array $a$ is $c$, then $i < c$. -/
 theorem darySmallestChild_gt {α : Type u} [LinearOrder α]
     {a : Array α} {d i c : Nat} (hd : 2 ≤ d)
     (h : darySmallestChild a d i = some c) : i < c := by
-  obtain ⟨k, -, -, rfl⟩ := darySmallestChildFrom_offset h
+  obtain ⟨k, -, rfl, -⟩ := darySmallestChild_spec h
   have hle : i ≤ d * i := Nat.le_mul_of_pos_left i (by omega)
   simp only [daryChild]
   omega
-
-/-- A valid child in the scanned range guarantees a selection. -/
-private theorem darySmallestChildFrom_isSome {α : Type u} [LinearOrder α]
-    {a : Array α} {d i start k : Nat} (hstart : start ≤ k) (hk : k < d)
-    (hc : daryChild d i k < a.size) :
-    ∃ c, darySmallestChildFrom a d i start = some c := by
-  induction hn : d - start using Nat.strong_induction_on generalizing start with
-  | _ n ih =>
-    unfold darySmallestChildFrom
-    by_cases hstartd : start < d
-    · rw [dite_eq_left hstartd]
-      by_cases hcase : start = k
-      · subst k
-        rw [dite_eq_left hc]
-        cases hrest : darySmallestChildFrom a d i (start + 1) with
-        | none => exact ⟨daryChild d i start, by simp⟩
-        | some best =>
-            by_cases hbest : best < a.size
-            · by_cases hcmp : a[best]'hbest < a[daryChild d i start]'hc
-              · exact ⟨best, by simp [hbest, hcmp]⟩
-              · exact ⟨daryChild d i start, by simp [hbest, hcmp]⟩
-            · exact ⟨daryChild d i start, by simp [hbest]⟩
-      · have hcstart : daryChild d i start < a.size := by
-          by_contra hcon
-          have hge : daryChild d i start ≤ daryChild d i k := by
-            simp only [daryChild]
-            omega
-          omega
-        rw [dite_eq_left hcstart]
-        obtain ⟨c, hc'⟩ := ih (start := start + 1) _ (by omega) (by omega) rfl
-        by_cases hbest : c < a.size
-        · by_cases hcmp : a[c]'hbest < a[daryChild d i start]'hcstart
-          · exact ⟨c, by simp [hc', hbest, hcmp]⟩
-          · exact ⟨daryChild d i start, by simp [hc', hbest, hcmp]⟩
-        · exact ⟨daryChild d i start, by simp [hc', hbest]⟩
-    · omega
-
-/-- The selected child is no greater than any scanned valid child. -/
-private theorem darySmallestChildFrom_le {α : Type u} [LinearOrder α]
-    {a : Array α} {d i start c : Nat}
-    (h : darySmallestChildFrom a d i start = some c) :
-    ∀ (k : Nat) (_hk : start ≤ k) (_hkd : k < d)
-      (hc : daryChild d i k < a.size) (hcv : c < a.size),
-      a[c]'hcv ≤ a[daryChild d i k]'hc := by
-  induction hn : d - start using Nat.strong_induction_on generalizing start c with
-  | _ n ih =>
-    intro k hk hkd hc hcv
-    obtain ⟨hstart, _, ⟨rfl, hfirst⟩ | ⟨hrest, hle⟩⟩ := darySmallestChildFrom_cases h
-    · by_cases hcase : k = start
-      · subst k
-        exact le_rfl
-      · obtain ⟨best, hrest⟩ :=
-          darySmallestChildFrom_isSome (a := a) (d := d) (i := i)
-            (start := start + 1) (k := k) (by omega) hkd hc
-        have hbestv : best < a.size := darySmallestChildFrom_valid hrest
-        exact (hfirst best hbestv hrest).trans
-          (ih _ (by omega) hrest rfl k (by omega) hkd hc hbestv)
-    · by_cases hcase : k = start
-      · subst k
-        exact hle hcv
-      · exact ih _ (by omega) hrest rfl k (by omega) hkd hc hcv
-
-/-- The smallest child is no greater than every valid child of `i`. -/
-private theorem darySmallestChild_le {α : Type u} [LinearOrder α]
-    (a : Array α) (d i c : Nat) (hd : 2 ≤ d)
-    (h : darySmallestChild a d i = some c)
-    (j : Nat) (hj : j < a.size) (hjpos : 0 < j) (hp : daryParent d j = i) :
-    a[c]'(darySmallestChild_valid a d i c h) ≤ a[j]'(by
-      exact hj) := by
-  obtain ⟨k, hkd, rfl⟩ := daryChild_of_parent hd hjpos hp
-  exact darySmallestChildFrom_le h k (Nat.zero_le k) hkd hj
-    (darySmallestChild_valid a d i c h)
 
 /-- **$d$-ary sift-down.** Let $\alpha$ be a linearly ordered type, let $a$ be an array over
 $\alpha$, and let $i$ and $d$ be natural numbers with $d \ge 2$. Sifting down from $i$ in $a$
@@ -574,24 +388,9 @@ array produced by $d$-ary sifting down from index $i$ in $a$ is a permutation of
 theorem darySiftDown_perm {α : Type u} [LinearOrder α]
     (a : Array α) (i d : Nat) (hd : 2 ≤ d) :
     (darySiftDown a i d hd).Perm a := by
-  induction hm : a.size - i using Nat.strong_induction_on generalizing a i with
-  | ind n ih =>
-    rw [darySiftDown]
-    split
-    · exact Array.Perm.refl _
-    · rename_i c hchild
-      dsimp only
-      split
-      · have hc : c < a.size := darySmallestChild_valid a d i c hchild
-        have hgt : i < c := darySmallestChild_gt hd hchild
-        have hi : i < a.size := hgt.trans hc
-        have hdec : (a.swap i c hi hc).size - c < n := by
-            simp only [Array.size_swap]
-            rw [← hm]
-            omega
-        exact (ih _ hdec (a.swap i c hi hc) c rfl).trans
-          (Array.swap_perm hi hc)
-      · exact Array.Perm.refl _
+  fun_induction darySiftDown a i d hd with
+  | case2 a i c hchild hc hi hlt ih => exact ih.trans (Array.swap_perm hi hc)
+  | _ => exact Array.Perm.refl _
 
 /-- **Sifting down in a $d$-ary heap preserves the multiset of entries.** Let $\alpha$ be a
 linearly ordered type, let $a$ be an array over $\alpha$, and let $i$ and $d$ be natural numbers
@@ -608,88 +407,24 @@ private theorem darySiftDownReady_swap {α : Type u} [LinearOrder α]
     (hlt : a[c]'(darySmallestChild_valid a d i c hchild) < a[i]'h.index_valid) :
     DarySiftDownReady d
       (a.swap i c h.index_valid (darySmallestChild_valid a d i c hchild)) c := by
-  have hd : 2 ≤ d := h.arity_valid
-  have hc : c < a.size := darySmallestChild_valid a d i c hchild
-  have hic : i < c := darySmallestChild_gt hd hchild
-  have hpci : daryParent d c = i := darySmallestChild_parent hd hchild
-  refine {
-    arity_valid := hd
-    index_valid := by simpa using hc
-    ordered_except := ?_
-    parent_below_children := ?_
-  }
-  · intro j hj hjpos hparentc
-    have hja : j < a.size := by simpa using hj
-    by_cases hjc : j = c
-    · subst j
-      simp [hpci, hlt.le]
-    · by_cases hji : j = i
-      · subst j
-        have hipos : 0 < i := hjpos
-        have hold := h.parent_below_children c hc (by omega) hpci hipos
-        have hparent_ne_c : daryParent d i ≠ c := by
-          have := daryParent_lt hd hipos
-          omega
-        have hparent_ne_i : daryParent d i ≠ i := (daryParent_lt hd hipos).ne
-        rw [Array.getElem_swap_of_ne hparent_ne_i hparent_ne_c,
-          Array.getElem_swap_left]
-        exact hold
-      · by_cases hparenti : daryParent d j = i
-        · have hold := darySmallestChild_le a d i c hd hchild j hja hjpos hparenti
-          simpa only [Array.getElem_swap, hparenti, hji, hjc, hic.ne, ite_true,
-            ite_false] using hold
-        · have hold := h.ordered_except j hja hjpos hparenti
-          have hparent_ne_c : daryParent d j ≠ c := hparentc
-          rw [Array.getElem_swap_of_ne hparenti hparent_ne_c,
-            Array.getElem_swap_of_ne hji hjc]
-          exact hold
-  · intro j hj hjpos hparent hcp
-    have hja : j < a.size := by simpa using hj
-    have hparent' : daryParent d j = c := by simpa using hparent
-    have hjc : j ≠ c := by
-      intro heq
-      subst j
-      exact (daryParent_lt hd hcp).ne hparent'
-    have hcj : c < j := by
-      rw [← hparent']
-      exact daryParent_lt hd hjpos
-    have hji : j ≠ i := by omega
-    have hold := h.ordered_except j hja hjpos (by omega)
-    have hold' : a[c]'hc ≤ a[j] := by simpa only [hparent'] using hold
-    simpa only [Array.getElem_swap, hpci, hji, hjc, hic.ne, ite_true, ite_false]
-      using hold'
-
-private theorem dary_no_child_ordered {α : Type u} [LinearOrder α]
-    {d : Nat} {a : Array α} {i : Nat} (h : DarySiftDownReady d a i)
-    (hnone : darySmallestChild a d i = none) : DaryHeapOrdered d a := by
-  have hchild0 : ¬daryChild d i 0 < a.size := by
-    intro hc
-    obtain ⟨c, hc'⟩ := darySmallestChildFrom_isSome (a := a) (d := d) (i := i)
-      (start := 0) (k := 0) (Nat.zero_le 0) (by have hv := h.arity_valid; omega) hc
-    change darySmallestChildFrom a d i 0 = none at hnone
-    rw [hc'] at hnone
-    contradiction
-  refine { arity_valid := h.arity_valid, parent_le := ?_ }
-  intro j hj hjpos
-  by_cases hp : daryParent d j = i
-  · obtain ⟨k, -, rfl⟩ := daryChild_of_parent h.arity_valid hjpos hp
-    exact (hchild0 ((by simp only [daryChild]; omega : daryChild d i 0 ≤
-      daryChild d i k).trans_lt hj)).elim
-  · exact h.ordered_except j hj hjpos hp
-
-private theorem dary_no_swap_ordered {α : Type u} [LinearOrder α]
-    {d : Nat} {a : Array α} {i c : Nat} (h : DarySiftDownReady d a i)
-    (hchild : darySmallestChild a d i = some c)
-    (hnlt : ¬a[c]'(darySmallestChild_valid a d i c hchild) < a[i]'h.index_valid) :
-    DaryHeapOrdered d a := by
-  refine { arity_valid := h.arity_valid, parent_le := ?_ }
-  intro j hj hjpos
-  by_cases hp : daryParent d j = i
-  · have hbase :=
-      (le_of_not_gt hnlt).trans
-        (darySmallestChild_le a d i c h.arity_valid hchild j hj hjpos hp)
-    simpa only [hp] using hbase
-  · exact h.ordered_except j hj hjpos hp
+  have hic : i < c := darySmallestChild_gt h.arity_valid hchild
+  obtain ⟨k, hk, hck, hc, hle⟩ := darySmallestChild_spec hchild
+  have hpc : daryParent d c = i := hck ▸ daryParent_child hk
+  refine ⟨h.arity_valid, by simpa using hc, ?_, ?_⟩
+  · intro j hj hjpos hjne
+    rw [Array.size_swap] at hj
+    have hpj := daryParent_lt (d := d) hjpos
+    have hedge := h.ordered_except j hj hjpos
+    have hbelow := h.parent_below_children c hc (by omega) hpc
+    have hmin (hp : daryParent d j = i) : a[c] ≤ a[j] := by
+      obtain ⟨k', hk', rfl⟩ := daryChild_of_parent h.arity_valid hjpos hp
+      exact hle k' hk' hj
+    grind
+  · intro j hj hjpos hparent hcpos
+    rw [Array.size_swap] at hj
+    have hpj := daryParent_lt (d := d) hjpos
+    have hedge := h.ordered_except j hj hjpos
+    grind
 
 /-- **Sifting down restores $d$-ary heap order.** Let $\alpha$ be a linearly ordered type, let
 $d \ge 2$, and let $a$ be an array over $\alpha$ that is ready for $d$-ary sifting down at an
@@ -699,32 +434,22 @@ theorem darySiftDown_ordered {α : Type u} [LinearOrder α]
     (d : Nat) (a : Array α) (i : Nat) (hd : 2 ≤ d)
     (h : DarySiftDownReady d a i) :
     DaryHeapOrdered d (darySiftDown a i d hd) := by
-  induction hm : a.size - i using Nat.strong_induction_on generalizing a i with
-  | ind n ih =>
-    rw [darySiftDown]
-    split
-    · rename_i hchild
-      exact dary_no_child_ordered h hchild
-    · rename_i c hchild
-      dsimp only
-      split
-      · have hlt' : a[c]'(darySmallestChild_valid a d i c hchild) <
-            a[i]'h.index_valid := by
-          assumption
-        have hready := darySiftDownReady_swap a d i c hchild h hlt'
-        have hdec : (a.swap i c h.index_valid
-            (darySmallestChild_valid a d i c hchild)).size - c < n := by
-          simp only [Array.size_swap]
-          rw [← hm]
-          have := darySmallestChild_gt hd hchild
-          have := darySmallestChild_valid a d i c hchild
-          have := h.index_valid
-          omega
-        exact ih _ hdec _ _ hready rfl
-      · have hnlt' :
-            ¬a[c]'(darySmallestChild_valid a d i c hchild) < a[i]'h.index_valid := by
-          assumption
-        exact dary_no_swap_ordered h hchild hnlt'
+  fun_induction darySiftDown a i d hd with
+  | case1 a i hchild =>
+    refine ⟨hd, fun j hj hjpos => h.ordered_except j hj hjpos fun hp => ?_⟩
+    obtain ⟨k, hk, rfl⟩ := daryChild_of_parent hd hjpos hp
+    have hs := darySmallestChildFrom_spec a d i 0
+    rw [darySmallestChild] at hchild
+    rw [hchild] at hs
+    exact hs k (Nat.zero_le k) hk hj
+  | case2 a i c hchild hc hi hlt ih => exact ih (darySiftDownReady_swap a d i c hchild h hlt)
+  | case3 a i c hchild hc hi hlt =>
+    refine ⟨hd, fun j hj hjpos => ?_⟩
+    by_cases hp : daryParent d j = i
+    · obtain ⟨k, hk, rfl⟩ := daryChild_of_parent hd hjpos hp
+      obtain ⟨-, -, -, _, hle⟩ := darySmallestChild_spec hchild
+      simpa only [hp] using (le_of_not_gt hlt).trans (hle k hk hj)
+    · exact h.ordered_except j hj hjpos hp
 
 /-- **Last-to-root move on an array.** For a nonempty array $a = (a_0, \dots, a_{n-1})$, the
 last-to-root move swaps $a_0$ and $a_{n-1}$ and then deletes the last entry, producing an array
@@ -758,7 +483,7 @@ theorem daryMoveLastToRoot_siftDownReady {α : Type u} [LinearOrder α]
     have hja : j < a.size := by omega
     have hjlast : j ≠ last := by omega
     have hparentlast : daryParent d j ≠ last := by
-      have := daryParent_lt h.arity_valid hjpos
+      have := daryParent_lt (d := d) hjpos
       omega
     have hold := h.parent_le j hja hjpos
     simpa only [daryMoveLastToRoot, Array.getElem_pop, Array.getElem_swap, last,
@@ -883,7 +608,7 @@ theorem DaryMinHeap.min?_le {α : Type u} [LinearOrder α]
     subst x
     change y ∈ h.data.toList at hy
     rcases List.mem_iff_getElem.mp hy with ⟨i, hi, rfl⟩
-    simpa using h.ordered.root_le h.arity_valid i (by simpa using hi)
+    simpa using h.ordered.root_le i (by simpa using hi)
   · contradiction
 
 /-- **Insertion into a d-ary heap adds one occurrence.** For a $d$-ary min-heap $h$ over a

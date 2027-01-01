@@ -55,7 +55,7 @@ example : (∀ i, 1 ≤ i → i ≤ 4 → 0 < (sampleQuot i).natDegree) ∧
     intro i hi hin
     interval_cases i <;> norm_num [sampleQuot, sampleNum, sampleDen] <;> ring
   obtain ⟨hpos, hconv⟩ := polyContFract_of_farey_path_det_neg_one sampleNum sampleDen 4 rfl
-    hdeg hdet sampleQuot rfl (by norm_num [sampleQuot, sampleDen]) ha
+    hdeg hdet sampleQuot rfl (fun _ => by norm_num [sampleQuot, sampleDen]) ha
   refine ⟨hpos, ?_, ?_, ?_, ?_, ?_⟩
   · simpa [sampleDen] using (hconv 1 (by decide)).2
   · simpa [sampleNum, sampleDen] using (hconv 2 (by decide)).1

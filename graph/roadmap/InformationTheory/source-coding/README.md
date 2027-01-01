@@ -12,9 +12,9 @@ Lossless compression of information sources by variable-length codes, including 
 
 - [Covering lemma](covering-lemma.md)
 - [Fixed-length source coding](fixed-length-source-coding/README.md)
-- [Achievability of the rate-distortion function](achievability-of-the-rate-distortion-function.md)
+- [Shannon's rate-distortion theorem](rate-distortion-theorem/README.md)
 - [Converse for lossy source coding](converse-for-lossy-source-coding.md)
-- [Slepian–Wolf theorem](slepianwolf-theorem.md)
+- [Slepian–Wolf theorem](slepian-wolf-theorem/README.md)
 - [Arithmetic coding](arithmetic-coding/README.md)
 - [Joint typicality (finite iid)](joint-typicality.md)
 - [LZ78 incremental parsing and phrase-count bound](lz78-incremental-parsing-and-phrase-count-bound.md)
@@ -27,6 +27,11 @@ Lossless compression of information sources by variable-length codes, including 
 - [The Gaussian rate-distortion function at every distortion level](the-gaussian-rate-distortion-function-at-every-d/README.md)
 - [Slepian-Wolf core: chain rule and random binning](slepian-wolf-core-chain-rule-and-random-binning/README.md)
 - [Prefix-Free Compression Bounds](prefix-free-compression-bounds/README.md)
+- [Krichevsky–Trofimov universal coding](krichevsky-trofimov-universal-coding/README.md)
+- [Only the final LZ78 phrase can repeat](lz78-terminal-phrase-repetition.md)
+- [Binary serialization of LZ78 block tokens](lz78-binary-block-encoding.md)
+- [Binary LZ78 decoding with a known block length](lz78-binary-block-decoding.md)
+- [Binary LZ78 block decoding inverts encoding](lz78-binary-block-round-trip.md)
 - [LZ78 compression and decompression](lz78/README.md)
 
 - [Kraft–McMillan inequality](kraft-mcmillan-inequality/README.md)

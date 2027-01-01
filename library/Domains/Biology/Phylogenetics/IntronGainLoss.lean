@@ -11,6 +11,7 @@ module
 public import CSLibExt.Bioinformatics.Phylogenetics.FelsensteinPruning
 public import CSLibExt.Bioinformatics.Phylogenetics.PhyloCSF
 public import MathlibExt.Probability.Distributions.Multinomial
+public import MathlibExt.Probability.MarkovChain.TwoStateTransition
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Order.Filter.Extr
@@ -86,14 +87,15 @@ open Filter Set Topology
 variable {L : Type*}
 
 /-- **Gain–loss transition matrix of a branch in the intron gain–loss model.** The matrix
-`!![1 - g, g; l, 1 - l]`. For a branch with gain probability `g` and loss probability `l`, its
-entry `(i, j)` is the probability that a site in state `i` at the upper end of the branch is in
-state `j` at its lower end (`0`: intron absent, `1`: present).
+`!![1 - g, g; l, 1 - l]`, which is `MathlibExt.Probability.twoStateTransition g l`. For a branch
+with gain probability `g` and loss probability `l`, its entry `(i, j)` is the probability that a
+site in state `i` at the upper end of the branch is in state `j` at its lower end (`0`: intron
+absent, `1`: present).
 
 Source: H. D. Nguyen, M. Yoshihama and N. Kenmochi, PLoS Computational Biology 1 (2005), e79,
 Methods, Equation 4. -/
-def gainLossMatrix (g l : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  !![1 - g, g; l, 1 - l]
+abbrev gainLossMatrix (g l : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  MathlibExt.Probability.twoStateTransition g l
 
 -- The law `(1 - π, π)` of the root's state: intron absent (`0`) or present (`1`).
 def rootDist (π : ℝ) : Fin 2 → ℝ :=

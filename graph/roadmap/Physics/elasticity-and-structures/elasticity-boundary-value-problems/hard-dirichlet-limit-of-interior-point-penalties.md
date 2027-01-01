@@ -26,24 +26,25 @@ For one spring of stiffness $\alpha$ at $c\in(0,1)$ ($m=1$, $x_1=c$, $w_1=1$), t
 
 ## Proof depends on
 
-- [Green's kernel of the Dirichlet Laplacian on $[0, 1]$](../../../Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/greens-kernel.md)
-- [Energy pairing with a P1 function via nodal differences](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/energy-p1.md)
-- [Stiffness matrix is the Gram matrix of the hat functions](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/energy-hat-hat.md)
+- [Displacement of a bar clamped at every node](displacement-of-a-bar-clamped-at-every-node.md): existence and uniqueness of $R_Df$, vanishing at every node.
+- [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/weak-h10.md): the representation $u(x)=\int_0^xu'$.
+- [Hat function of a mesh node](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/hat.md): $h_j(x_i)=\delta_{ij}$.
+- [Derivative of a P1 function inside an element](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/has-deriv-at-p1.md): inside each cell $h_j$ is differentiable with constant derivative, the element slope.
+- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Stiffness matrix is the Gram matrix of the hat functions](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/energy-hat-hat.md): $\int_0^1h_i'h_j'=K_{ij}$.
+- [Continuous functions equal almost everywhere agree everywhere](../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md)
+- [Cauchy–Schwarz inequality in an inner product space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Poincaré inequality on W^{1,p}_0(U)](../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/poincare-inequality-for-w1p0.md): $\|u\|_2\le C\|u'\|_2$ on $H^1_0(0,1)$.
+- [Rank–nullity theorem](../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
+- [Adjoint preserves the operator norm](../../../Analysis/operator-theory/bounded-operators/douglas-factorization-lemma/norm-adjoint.md)
+- [The operator norm is submultiplicative](../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md)
+- Additivity of interval integrals over adjacent intervals (Mathlib, `intervalIntegral.integral_add_adjacent_intervals`).
+- The rank-one operator $f\mapsto\langle h,f\rangle h$ has norm $\|h\|^2$ (Mathlib, `InnerProductSpace.norm_rankOne`).
+- A nonnegative integrable function with zero integral vanishes almost everywhere (Mathlib, `MeasureTheory.integral_eq_zero_iff_of_nonneg`): applied to the square of a derivative.
 
 ## Expansion
 
-A good expansion links:
-
-- Existence and uniqueness of the displacement $R_\alpha f$ for every $\alpha\ge0$: the energy form with the interior point springs is positive definite on $H^1_0(0,1)$.
-- Existence and uniqueness of $R_Df$, and its formula on each mesh cell through the Green's kernel of $[0,1]$ rescaled to that cell.
-- Energy orthogonality: a function of $H^1_0(0,1)$ vanishing at every node has zero energy pairing $\int_0^1u'v'\,dx$ with each nodal hat $h_j$.
-- Splitting of each $v\in H^1_0(0,1)$ as a function vanishing at every node plus the combination of nodal hats with the nodal values of $v$.
-- Positive definiteness of the matrix $K$, and injectivity of $H$ from $\mathbb R^m$ into $L^2(0,1)$.
-- The operator norm of the rank-one operator $f\mapsto\langle h,f\rangle h$ on $L^2(0,1)$ equals $\|h\|^2$.
-- [Weak solutions of steady diffusion on (0, 1) exist and are unique](../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/weak-diffusion-exists-unique.md)
-- [Integration by parts of a primitive against a function of H¹₀(0, 1)](../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/weak-diffusion-ibp.md)
-- [Adjoint preserves the operator norm](../../../Analysis/operator-theory/bounded-operators/douglas-factorization-lemma/norm-adjoint.md)
-- [The operator norm is submultiplicative](../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md)
+- Formalize the exact displacement correction for a bar with stiff interior point springs.
 
 ## Sources
 

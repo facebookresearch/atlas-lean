@@ -12,14 +12,12 @@ A Q-machine halts if some finite run from $q_0$ with an empty store reaches a st
 ## Depends on
 
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Q-stores and Q-machines](q-stores-and-q-machines.md)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The missing proof prerequisites are a halting-preserving correspondence with finite-state FIFO queue machines and undecidability of halting for those machines.
+- [A Q-machine halts exactly when its queue machine halts with an empty queue](q-machines-and-queue-machines.md)
+- [Halting of queue machines with an empty queue is undecidable](halting-with-an-empty-queue-is-undecidable.md)
 
 ## Sources
 

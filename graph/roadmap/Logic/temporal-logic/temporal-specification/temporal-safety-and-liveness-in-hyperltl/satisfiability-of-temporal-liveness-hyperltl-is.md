@@ -6,28 +6,24 @@ Unlike temporal safety, restricting HyperLTL bodies to liveness properties does 
 
 With the $\Sigma^1_1$ upper bound for HyperLTL satisfiability (Fortin, Kuijer, Totzke and Zimmermann), the problem is $\Sigma^1_1$-complete, as Table 1 of the source records.
 
-Here $\Sigma^1_1$ is the class of sets of natural numbers definable by an arithmetic formula preceded by a block of existential quantifiers over functions $\mathbb N \to \mathbb N$, as on the page [HyperLTL satisfiability is Σ¹₁-complete](../satisfiability-of-hyperltl-and-hyperctl-star/hyperltl-satisfiability-is-sigma-1-1-complete.md), and a problem is $\Sigma^1_1$-hard if every $\Sigma^1_1$ set many-one reduces to it by a computable function.
+Here $\Sigma^1_1$ is the class of sets of natural numbers definable by an arithmetic formula preceded by a block of existential quantifiers over functions $\mathbb N \to \mathbb N$. [Hardness and completeness](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md) use computable many-one reductions on codes of formulas. Unlike the $1$-reductions on the [analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md) page, these reductions need not be injective.
 
 ## Depends on
 
 - [Temporal liveness HyperLTL formulas](temporal-liveness-hyperltl-formulas.md)
+- [Analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [HyperLTL satisfiability is Σ¹₁-complete](../satisfiability-of-hyperltl-and-hyperctl-star/hyperltl-satisfiability-is-sigma-1-1-complete.md)
 
 ## Proof depends on
 
-
-- [Temporally safe HyperLTL with LTL specifications is Σ¹₁-complete](temporally-safe-hyperltl-with-ltl-specifications.md)
-- [Effective reduction of HyperLTL specifications to liveness](hyperltl-specification-liveness-reduction.md)
+- [Temporally safe HyperLTL with LTL specifications is Σ¹₁-complete](ltl-specifications-make-temporal-safety-sigma-1-1-complete.md)
 - [Folding an LTL requirement into a universal trace block](fold-ltl-into-universal-trace-block.md)
-
-## Expansion
-
-Theorem 4.3 preserves the quantifier prefix by testing each original body at the last occurrence of a fresh marker. For a nonempty universal block, a nonempty class of traces with the same last-marker time is closed under the required existential witnesses: they must share that time with the universal traces. Taking suffixes from that time recovers a model of the original specification. This uses the pointwise synchronization condition rather than an existence claim for inclusion-minimal models.
-
-Theorem 3.11 supplies hardness for specifications with a single universal trace quantifier. Folding the trace requirement into that quantifier's body gives hardness for unrestricted $\forall\exists^*$ HyperLTL satisfiability. On inputs with an LTL-satisfiable folded body, the uniform last-marker transformation gives an equisatisfiable temporal liveness formula without a separate trace requirement. The explicit many-one composition still needs to account for an LTL-unsatisfiable folded body: such an input is a no-instance, whereas Theorem 4.3 assumes a satisfiable body.
-
-A general definition of the analytical hierarchy, including the levels $\Sigma^1_n$ and $\Pi^1_n$ and completeness under computable many-one reductions, remains a separate prerequisite. Section 2.4 gives the first-level quantifier descriptions, not that general definition.
+- [Satisfiability, validity and model checking of LTL are PSPACE-complete](../../../../TheoryOfComputation/completeness-other-classes/satisfiability-and-model-checking-for-linear-tem/ltl-pspace-complete.md)
+- [Effective reduction of HyperLTL specifications to liveness](hyperltl-specification-liveness-reduction.md)
+- [HyperLTL satisfiability is in Σ¹₁](../satisfiability-of-hyperltl-and-hyperctl-star/hyperltl-satisfiability-sigma-1-1/hyperltl-satisfiability-is-in-sigma-1-1.md)
+- [The hierarchy is closed under computable precomposition](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/comp-closure.md)
 
 ## Sources
 

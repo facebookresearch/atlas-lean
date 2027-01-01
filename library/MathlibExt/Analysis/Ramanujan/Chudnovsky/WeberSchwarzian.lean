@@ -288,7 +288,6 @@ private lemma schwarzian_weberF_sq_forty_one {p : ℂ} (hp : 0 < p.im) (h4 : E4c
       schwarzian (fun w => weberF (41 * w) ^ 2) p = 0 := by
   have h41 : 0 < (41 * p).im := by simp; linarith
   have hS := schwarzian_comp_const_mul (f := fun w => weberF w ^ 2) 41 p
-    (analyticAt_weberF_sq h41)
   have hD := deriv_comp_mul_left 41 (fun w => weberF w ^ 2) p
   simp only [smul_eq_mul] at hD
   rw [hS, hD]

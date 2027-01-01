@@ -28,8 +28,8 @@ stimulated by the cancer cells they recognize, and die; cytokines are released a
 stimulations and decay (`Event`, `Params`). In a population scaled by a carrying capacity `K`,
 every event `r` happens at rate `K β_r(n / K)` at counts `n` (`rate`, `countRate`), a
 density-dependent stochastic reaction network (`network`, `chain`). Proposition 1 of the
-source states that as `K → ∞` the rescaled abundances converge to the solution of a quadratic
-system of ordinary differential equations (`sourceField`, `IsSolution`).
+source states that as `K → ∞` the rescaled abundances converge to the solution of a system of
+ordinary differential equations (`sourceField`, `IsSolution`).
 
 ## Conventions
 
@@ -535,9 +535,9 @@ section Field
 
 variable [Fintype G] [Fintype P] [Fintype Z] [Fintype W]
 
-/-- **Vector field of the immunotherapy limit system**: the right-hand side of the quadratic
-system of the large-population limit at rescaled abundances `n`, with `a(p) = netBirth M n p`,
-`⌊a⌋₊ = max a 0` and `⌊a⌋₋ = max (-a) 0`.
+/-- **Vector field of the immunotherapy limit system**: the right-hand side of the piecewise
+quadratic system of the large-population limit at rescaled abundances `n`, with
+`a(p) = netBirth M n p`, `⌊a⌋₊ = max a 0` and `⌊a⌋₋ = max (-a) 0`.
 
 * At a cancer type `(g, p)`:
   `n_{(g,p)} ((1 - μ_g) ⌊a(p)⌋₊ - ⌊a(p)⌋₋ - d(p) - ∑_{(g̃,p̃)} c(p, p̃) n_{(g̃,p̃)} -`

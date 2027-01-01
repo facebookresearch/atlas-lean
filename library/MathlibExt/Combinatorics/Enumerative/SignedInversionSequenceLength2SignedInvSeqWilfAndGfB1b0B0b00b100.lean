@@ -38,18 +38,11 @@ private def Compatible (b : Bool) (x y : ℕ × Bool) : Prop :=
 private theorem avoids_iff (b : Bool) {n : ℕ} (e : Fin n → ℕ × Bool) :
     (∀ p ∈ patterns b, ¬ SignedInvSeqContains e p) ↔
       ∀ i j, i < j → Compatible b (e i) (e j) := by
-  have pair (i j : Fin n) :
-      ⟨compare (e i).1 (e j).1, (e i).2, (e j).2⟩ ∉ patterns b ↔
-        Compatible b (e i) (e j) := by
-    cases b <;> cases hi : (e i).2 <;> cases hj : (e j).2 <;>
-      simp [patterns, Compatible, hi, hj, SignedPattern2.mk.injEq, compare_lt_iff_lt,
-        compare_gt_iff_gt] <;> omega
-  constructor
-  · intro h i j hij
-    exact (pair i j).mp fun hm => h _ hm ⟨i, j, hij, rfl, rfl, rfl⟩
-  · rintro h p hm ⟨i, j, hij, ho, hs, ht⟩
-    apply (pair i j).mpr (h i j hij)
-    simpa only [ho, hs, ht] using hm
+  rw [signedInvSeqAvoids_iff_pairs]
+  refine forall_congr' fun i => forall_congr' fun j => imp_congr_right fun _ => ?_
+  cases b <;> cases hi : (e i).2 <;> cases hj : (e j).2 <;>
+    simp [patterns, Compatible, hi, hj, SignedPattern2.mk.injEq, compare_lt_iff_lt,
+      compare_gt_iff_gt] <;> omega
 private structure Valid (b : Bool) {n : ℕ} (e : Fin n → ℕ × Bool) : Prop where
   bound : ∀ i, (e i).1 ≤ i
   pairs : ∀ i j, i < j → Compatible b (e i) (e j)
@@ -74,102 +67,18 @@ private theorem eligible_unique (b : Bool) {n : ℕ} (w : Word b n) (a : ℕ)
   funext i
   induction i using WellFoundedLT.induction with
   | ind i ih =>
+    have hp (k : ℕ) (hk : k < i.val) :
+        Compatible b (canonical b n a ⟨k, hk.trans i.isLt⟩) (w.val i) := by
+      rw [← ih ⟨k, hk.trans i.isLt⟩ hk]
+      exact w.property.pairs _ i hk
+    -- The earlier entries at the current value and at `a` determine entry `i`.
+    have hv := hp (w.val i).1
+    have ha := hp a
     have hb := w.property.bound i
     have hc := h i
-    cases b
-    · simp only [Compatible, Bool.not_false, Bool.false_eq_true, ↓reduceIte, true_implies] at hc
-      by_cases hi : i.val < a
-      · have hs : (w.val i).2 = true := by
-          cases hs : (w.val i).2
-          · have := hc.2.1 hs; omega
-          · rfl
-        have hv : (w.val i).1 = i.val := by
-          by_contra hv
-          have hlt : (w.val i).1 < i.val := by omega
-          let k : Fin n := ⟨(w.val i).1, hlt.trans i.isLt⟩
-          have hk : k < i := hlt
-          have hp := ih k hk
-          have hk' : k.val < a := hlt.trans hi
-          have he : w.val k = (k.val, true) := by
-            simpa [canonical, hk', Nat.min_eq_left (Nat.le_of_lt hk')] using hp
-          have hc' := w.property.pairs k i hk
-          have hv := congrArg Prod.fst he
-          exact hc'.1 (congrArg Prod.snd he) hs hv
-        simp only [canonical, Bool.false_eq_true, ↓reduceIte, decide_eq_true hi,
-          Nat.min_eq_left (Nat.le_of_lt hi)]
-        exact Prod.ext hv hs
-      · have hs : (w.val i).2 = false := by
-          cases hs : (w.val i).2
-          · rfl
-          · have hlt : (w.val i).1 < a := hc.2.2 hs
-            let k : Fin n := ⟨(w.val i).1, by omega⟩
-            have hk : k < i := by change (w.val i).1 < i.val; omega
-            have hp := ih k hk
-            have hk' : k.val < a := hlt
-            have he : w.val k = (k.val, true) := by
-              simpa [canonical, hk', Nat.min_eq_left (Nat.le_of_lt hk')] using hp
-            have hc' := w.property.pairs k i hk
-            have hv := congrArg Prod.fst he
-            exact (hc'.1 (congrArg Prod.snd he) hs hv).elim
-        have hv : (w.val i).1 = a := by
-          have hlo := hc.2.1 hs
-          rcases eq_or_lt_of_le (Nat.le_of_not_gt hi) with hia | hia
-          · omega
-          · let k : Fin n := ⟨a, hia.trans i.isLt⟩
-            have hk : k < i := hia
-            have he : w.val k = (a, false) := by
-              simpa [canonical, k] using ih k hk
-            have hc' := w.property.pairs k i hk
-            simp [Compatible, he, hs] at hc'
-            have : k.val = a := rfl
-            omega
-        simp only [canonical, Bool.false_eq_true, ↓reduceIte, decide_eq_false hi,
-          Nat.min_eq_right (Nat.le_of_not_gt hi)]
-        exact Prod.ext hv hs
-    · simp only [Compatible, Bool.not_true, Bool.true_eq_false, ↓reduceIte, true_implies] at hc
-      by_cases hi : i.val < a
-      · have hs : (w.val i).2 = true := by
-          cases hs : (w.val i).2
-          · have := hc.2.2 hs; omega
-          · rfl
-        have hv : (w.val i).1 = i.val := by
-          by_contra hv
-          have hlt : (w.val i).1 < i.val := by omega
-          let k : Fin n := ⟨(w.val i).1, hlt.trans i.isLt⟩
-          have hk : k < i := hlt
-          have hk' : k.val < a := hlt.trans hi
-          have he : w.val k = (k.val, true) := by simpa [canonical, hk'] using ih k hk
-          have hc' := w.property.pairs k i hk
-          simp [Compatible, he, hs] at hc'
-          have : k.val = (w.val i).1 := rfl
-          omega
-        simp only [canonical, ↓reduceIte, decide_eq_true hi]
-        exact Prod.ext hv hs
-      · have hs : (w.val i).2 = false := by
-          cases hs : (w.val i).2
-          · rfl
-          · have hlt : (w.val i).1 < a := hc.2.1 hs
-            let k : Fin n := ⟨(w.val i).1, by omega⟩
-            have hk : k < i := by change (w.val i).1 < i.val; omega
-            have hk' : k.val < a := hlt
-            have he : w.val k = (k.val, true) := by simpa [canonical, hk'] using ih k hk
-            have hc' := w.property.pairs k i hk
-            simp [Compatible, he, hs] at hc'
-            have : k.val = (w.val i).1 := rfl
-            omega
-        have hv : (w.val i).1 = i.val := by
-          have hlo := hc.2.2 hs
-          by_contra hv
-          have hlt : (w.val i).1 < i.val := by omega
-          let k : Fin n := ⟨(w.val i).1, hlt.trans i.isLt⟩
-          have hk : k < i := hlt
-          have hk' : ¬ k.val < a := by change ¬ (w.val i).1 < a; omega
-          have he : w.val k = (k.val, false) := by simpa [canonical, hk'] using ih k hk
-          have hc' := w.property.pairs k i hk
-          have hv := congrArg Prod.fst he
-          exact (hc'.1 (congrArg Prod.snd he) hs hv).elim
-        simp only [canonical, ↓reduceIte, decide_eq_false hi]
-        exact Prod.ext hv hs
+    generalize w.val i = x at hv ha hb hc ⊢
+    obtain ⟨v, s⟩ := x
+    cases b <;> cases s <;> simp [Compatible, canonical] at hv ha hb hc ⊢ <;> omega
 private theorem marks_le (b : Bool) {n : ℕ} (e : Fin n → ℕ × Bool) : marks b e ≤ n := by
   simpa [marks] using Finset.card_filter_le (s := (Finset.univ : Finset (Fin n)))
     (p := fun i => (e i).2 = b)
@@ -199,20 +108,9 @@ private def initWord (b : Bool) {n : ℕ} (w : Word b (n + 1)) : Word b n :=
 private def extendWord (b : Bool) {n : ℕ} (w : Word b n) (x : ℕ × Bool)
     (hx : x.1 ≤ n) (hc : ∀ i, Compatible b (w.val i) x) : Word b (n + 1) := by
   refine ⟨Fin.snoc w.val x, ?_, ?_⟩
-  · intro i
-    induction i using Fin.lastCases with
-    | last => simpa using hx
-    | cast i => simpa using w.property.bound i
-  · intro i j hij
-    induction j using Fin.lastCases with
-    | last =>
-      induction i using Fin.lastCases with
-      | last => exact (lt_irrefl _ hij).elim
-      | cast i => simpa using hc i
-    | cast j =>
-      induction i using Fin.lastCases with
-      | last => exact (not_lt_of_ge (Fin.le_last _) hij).elim
-      | cast i => simpa using w.property.pairs i j (Fin.castSucc_lt_castSucc_iff.mp hij)
+  · simpa [Fin.forall_fin_succ'] using And.intro w.property.bound hx
+  · simpa [Fin.forall_fin_succ', not_lt_of_ge (Fin.le_last _)] using
+      fun i => And.intro (w.property.pairs i) (hc i)
 private def canonicalExtension (b : Bool) (n a : ℕ) (ha : a ≤ n) : Word b (n + 1) := by
   have hc : ∀ i : Fin n, Compatible b (canonical b n a i) (a, b) := by
     intro i
@@ -228,14 +126,18 @@ private def canonicalExtension (b : Bool) (n a : ℕ) (ha : a ≤ n) : Word b (n
   exact extendWord b ⟨canonical b n a, hb, hp⟩ (a, b) ha hc
 private abbrev LastMarked (b : Bool) (n j : ℕ) (s : Bool) :=
   {w : Marked b (n + 1) j // (w.val.val (Fin.last n)).2 = s}
+private theorem init_marks (b : Bool) {n j : ℕ} (w : Marked b (n + 1) j) :
+    marks b (initWord b w.val).val +
+      (if (w.val.val (Fin.last n)).2 = b then 1 else 0) = j := by
+  have h := marks_snoc b (Fin.init w.val.val) (w.val.val (Fin.last n))
+  rw [Fin.snoc_init_self, w.property] at h
+  exact h.symm
 private theorem card_special (b : Bool) (n j : ℕ) (hj : j ≤ n) :
     Nat.card (LastMarked b n (j + 1) b) = 1 := by
   rw [Nat.card_eq_one_iff_unique]
-  have shape (w : LastMarked b n (j + 1) b) :
-      w.val.val = canonicalExtension b n (if b then j else n - j) (by
-        cases b with
-        | false => simp
-        | true => exact hj) := by
+  let target := if b then j else n - j
+  have ht : target ≤ n := by cases b <;> simp [target, hj]
+  have shape (w : LastMarked b n (j + 1) b) : w.val.val = canonicalExtension b n target ht := by
     let a := (w.val.val.val (Fin.last n)).1
     have ha : a ≤ n := w.val.val.property.bound (Fin.last n)
     have hlast : w.val.val.val (Fin.last n) = (a, b) := Prod.ext rfl w.property
@@ -244,31 +146,20 @@ private theorem card_special (b : Bool) (n j : ℕ) (hj : j ≤ n) :
       change Compatible b (w.val.val.val i.castSucc) (a, b)
       simpa only [hlast] using
         w.val.val.property.pairs i.castSucc (Fin.last n) (Fin.castSucc_lt_last i))
-    change Fin.init w.val.val.val = canonical b n a at he
-    have hm := marks_snoc b (Fin.init w.val.val.val) (a, b)
-    rw [← hlast, Fin.snoc_init_self, w.val.property] at hm
-    simp only [w.property, ite_true] at hm
-    have hmark := marks_canonical b n a ha
-    have haval : a = if b then j else n - j := by
-      rw [he] at hm
-      rw [hmark] at hm
-      cases b <;> simp only [Bool.false_eq_true, ↓reduceIte] at hm ⊢ <;>
-        omega
+    have haval : a = target := by
+      have hm := init_marks b w.val
+      rw [w.property, he, marks_canonical b n a ha] at hm
+      cases b <;> simp [target] at hm ⊢ <;> omega
     apply Subtype.ext
-    change w.val.val.val = Fin.snoc (canonical b n (if b then j else n - j))
-      ((if b then j else n - j), b)
+    change Fin.init w.val.val.val = canonical b n a at he
+    change w.val.val.val = Fin.snoc (canonical b n target) (target, b)
     rw [← haval, ← he, ← hlast, Fin.snoc_init_self]
   constructor
   · exact ⟨fun u v => Subtype.ext (Subtype.ext ((shape u).trans (shape v).symm))⟩
-  · let a := if b then j else n - j
-    have ha : a ≤ n := by
-      cases b with
-      | false => simp [a]
-      | true => simpa [a] using hj
-    refine ⟨⟨⟨canonicalExtension b n a ha, ?_⟩, ?_⟩⟩
-    · change marks b (Fin.snoc (canonical b n a) (a, b)) = j + 1
-      rw [marks_snoc, marks_canonical b n a ha]
-      cases b <;> simp [a, Nat.sub_sub_self hj]
+  · refine ⟨⟨⟨canonicalExtension b n target ht, ?_⟩, ?_⟩⟩
+    · change marks b (Fin.snoc (canonical b n target) (target, b)) = j + 1
+      rw [marks_snoc, marks_canonical b n target ht]
+      cases b <;> simp [target, Nat.sub_sub_self hj]
     · simp [canonicalExtension, extendWord]
 private def ordinaryChoices (b : Bool) {n : ℕ} (w : Word b n) : Finset (Fin (n + 1)) :=
   Finset.univ.filter fun a => ∀ i, (w.val i).2 = !b → (w.val i).1 ≠ a.val
@@ -287,33 +178,14 @@ private theorem card_choices (b : Bool) {n : ℕ} (w : Word b n) :
     · exact hik
     · exact ((w.property.pairs k i hik).1 hk' hi' he'.symm).elim
   have hcard := Finset.card_image_of_injOn hinj
-  have hsplit := Finset.card_filter_add_card_filter_not
-      (s := (Finset.univ : Finset (Fin n))) (fun i => (w.val i).2 = b)
-  have hs : s.card + marks b w.val = n := by
-    have he : s = Finset.univ.filter fun i : Fin n => ¬(w.val i).2 = b := by
-      ext i
-      cases b <;> cases (w.val i).2 <;> simp [s]
-    rw [he]
-    change _ + marks b w.val = n
-    simp only [marks, Finset.card_fin] at hsplit ⊢
-    omega
+  have hs : marks b w.val + s.card = n := by
+    simpa only [marks, s, Bool.eq_not_iff, Finset.card_fin] using
+      Finset.card_filter_add_card_filter_not (s := Finset.univ) (fun i : Fin n => (w.val i).2 = b)
   have he : ordinaryChoices b w = Finset.univ \ s.image f := by
     ext a
-    simp only [ordinaryChoices, Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.mem_sdiff, Finset.mem_image, not_exists, not_and]
-    constructor
-    · intro h i hi hia
-      exact h i (Finset.mem_filter.mp hi).2 (congrArg Fin.val hia)
-    · intro h i hi he
-      exact h i (by simp [s, hi]) (Fin.ext he)
+    simp [ordinaryChoices, s, f, Fin.ext_iff]
   rw [he, Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_fin, hcard]
   omega
-private theorem init_marks (b : Bool) {n j : ℕ} (w : Marked b (n + 1) j) :
-    marks b (initWord b w.val).val +
-      (if (w.val.val (Fin.last n)).2 = b then 1 else 0) = j := by
-  have h := marks_snoc b (Fin.init w.val.val) (w.val.val (Fin.last n))
-  rw [Fin.snoc_init_self, w.property] at h
-  exact h.symm
 private def ordinaryEquiv (b : Bool) (n j : ℕ) :
     (w : Marked b n j) × {a : Fin (n + 1) // a ∈ ordinaryChoices b w.val} ≃
       LastMarked b n j (!b) where
@@ -445,15 +317,9 @@ private theorem card_word (b : Bool) (n : ℕ) :
 private theorem count_formula (b : Bool) (n : ℕ) :
     signedInvAvoidCount (patterns b) n =
       1 + ∑ j ∈ Finset.Icc 1 n, ∑ k ∈ Finset.range (n - j + 1), (j + 1) ^ k := by
-  rw [count_eq_card, card_word]
-  have he : Finset.range (n + 1) = Finset.Icc 0 n := by
-    ext j
-    simp
-  have hs : Finset.Icc 0 n = insert 0 (Finset.Icc 1 n) := by
-    ext j
-    simp only [Finset.mem_Icc, Finset.mem_insert]
-    omega
-  rw [he, hs, Finset.sum_insert (by simp), card_marked_zero]
+  rw [count_eq_card, card_word, Nat.range_succ_eq_Icc_zero,
+    ← Finset.insert_Icc_succ_left_eq_Icc (Nat.zero_le n), Finset.sum_insert (by simp),
+    card_marked_zero]
   congr 1
   apply Finset.sum_congr rfl
   intro j hj

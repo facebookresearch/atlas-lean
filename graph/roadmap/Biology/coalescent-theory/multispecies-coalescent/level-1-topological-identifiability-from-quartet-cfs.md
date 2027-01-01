@@ -26,10 +26,11 @@ $(n_1,\dots,n_m)$ partition** when deleting its edges splits the taxa into block
 
 - [Gene-tree topology weights under independent inheritance](fixed-network-coalescent/network-gene-tree-weight.md)
 - [Quartet concordance factors depend only on the unrooted quartet network](quartet-concordance-factors-depend-only-on-the-unrooted-quartet-network.md)
-- [Identifiability of networks under the network multispecies coalescent](network-coalescent-identifiability-questions-spe.md)
+- [Binary phylogenetic networks and their semidirected forms](tree-of-blobs-identifiability/blob-and-tree-of-blobs-of-a-phylogenetic-network.md)
 
 ## Proof depends on
 
+- [Detecting a five-taxon triangle and testing its hybrid location](five-taxon-triangle-sign-test.md)
 - [Two-cycles of a level-1 network are not identifiable from quartet CFs](level-1-two-cycles-not-identifiable.md)
 - [Identifiability of level-1 networks from orderings of quartet concordance factors](level-1-network-identifiability-from-quartet-concordance-factor-orderings.md)
 - [Concordance-factor signatures of cycles in level-1 quartet networks](big-cycle-property-detects-4-cycles.md)
@@ -41,10 +42,8 @@ The starting point is the earlier result that the network obtained by contractin
 suppressing degree-$2$ nodes and undirecting the hybrid edges of $4$-cycles is identifiable from quartet
 concordance factors for generic parameters; what remains is to decide what can be recovered about $2$-,
 $3$- and $4$-cycles. Two-cycles are lost outright. Three-cycles are attacked with polynomial invariants of
-the concordance factors: on a five-taxon tree the polynomial
-$f_{abc} = 3\,\mathrm{CF}_{ab|ac}\,\mathrm{CF}_{ab|bc} - \mathrm{CF}_{ab|ab}$ vanishes, while it does not
-vanish identically on the five-taxon networks whose central $3$-cycle contracts to that tree, so its
-vanishing generically detects the absence of a $3$-cycle; the three variants $G_{abc}, G_{bca}, G_{cab}$
+the concordance factors: see the [five-taxon test using $f_{abc}$](five-taxon-triangle-sign-test.md)
+for a central $3$-cycle. The three variants $G_{abc}, G_{bca}, G_{cab}$
 play the same role on six taxa and their signs carry partial information about which node is hybrid. The
 positive-measure statements come from the fact that the parameters making a $3$-cycle visible are exactly
 those making the induced quartet network anomalous, and both that set and its complement have positive

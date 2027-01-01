@@ -1,22 +1,24 @@
 # Stepping-stone estimator of the marginal likelihood
 
-Let $L(\theta) = p(D \mid \theta) \ge 0$ be a likelihood and $\pi$ a **proper** prior density on the parameter space (for a phylogenetic model, $\theta$ includes the tree). For $\beta \in [0,1]$ define the **power posterior** and its normalizing constant
+Let $\pi$ be a probability measure on a measurable parameter space $\Theta$, for example the measure given by a **proper** prior density. In a phylogenetic model the parameter $\theta$ includes the tree. For fixed data $D$, let the likelihood $L(\theta)=p(D\mid\theta)$ be a nonnegative, real-valued, measurable function on $\Theta$ that is integrable with respect to $\pi$. For $b \in [0,1]$ define the normalizing constant $Z_b$ and the **power posterior** $p_b$ by
 
-$$p_\beta(\theta) = \frac{L(\theta)^\beta\, \pi(\theta)}{Z_\beta}, \qquad Z_\beta = \int L(\theta)^\beta\, \pi(\theta)\, d\theta,$$
+$$Z_b = \int_\Theta L(\theta)^b\,d\pi(\theta), \qquad dp_b(\theta) = \frac{L(\theta)^b}{Z_b}\,d\pi(\theta).$$
 
-so that $Z_0 = 1$ and $Z_1 = p(D)$ is the marginal likelihood. Fix a schedule $0 = \beta_0 < \beta_1 < \dots < \beta_K = 1$, and for each $k = 1,\dots,K$ let $\theta_{k-1,1},\dots,\theta_{k-1,n}$ be draws from $p_{\beta_{k-1}}$. The **stepping-stone estimator** is
+Here $0^0=1$, a quotient by zero is zero (so $p_b$ is the zero measure if $Z_b=0$), and a nonintegrable function has integral zero. The marginal likelihood is $Z_1$.
 
-$$\widehat{Z}_1 = \prod_{k=1}^{K} \frac{1}{n}\sum_{m=1}^{n} L(\theta_{k-1,m})^{\beta_k - \beta_{k-1}} .$$
+Fix a real sequence $(\beta_k)_{k\ge 0}$ and a natural number $K$ with $0=\beta_0\le\beta_1\le\cdots\le\beta_K=1$. This includes strictly increasing schedules and allows repeated temperatures.
 
-**Proposition.**
+1. We have $Z_0=1$, and for each $0\le k<K$ the ratio of consecutive normalizing constants is an integral against the earlier power posterior. The ratios multiply to the marginal likelihood:
 
-1. For each $k$, $\displaystyle \frac{Z_{\beta_k}}{Z_{\beta_{k-1}}} = \mathbb{E}_{p_{\beta_{k-1}}}\big[L(\theta)^{\beta_k - \beta_{k-1}}\big]$, and $Z_1 = \prod_{k=1}^K Z_{\beta_k}/Z_{\beta_{k-1}}$.
-2. If the draws are exact, with draws for different $k$ independent, then $\widehat Z_1$ is unbiased for $Z_1$.
-3. (Path sampling.) If $\mathbb{E}_{p_\beta}|\ln L|$ is finite and integrable in $\beta$, then $\ln Z_1 = \int_0^1 \mathbb{E}_{p_\beta}[\ln L(\theta)]\, d\beta$.
+    $$\frac{Z_{\beta_{k+1}}}{Z_{\beta_k}} = \int_\Theta L(\theta)^{\beta_{k+1}-\beta_k}\,dp_{\beta_k}(\theta), \qquad Z_1 = \prod_{k=0}^{K-1}\frac{Z_{\beta_{k+1}}}{Z_{\beta_k}}.$$
 
-## Proof depends on
+2. Let $(\Omega,\mu)$ be a probability space with $\Omega$ in the same universe as $\Theta$. Take a positive integer $n$ and measurable maps $X_{k,m}:\Omega\to\Theta$ indexed by nonnegative integers. For $k<K$ and $m<n$, suppose $X_{k,m}$ has law $p_{\beta_k}$ and the blocks $(X_{k,m})_{m<n}$ are independent across $k<K$. Independence within a block is not required. Then the **stepping-stone estimator** is unbiased:
 
-- [Importance sampling is unbiased](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/integral-is-estimate.md)
+    $$\widehat Z_1(\omega) = \prod_{k=0}^{K-1}\frac{1}{n}\sum_{m=0}^{n-1} L(X_{k,m}(\omega))^{\beta_{k+1}-\beta_k}, \qquad \int_\Omega \widehat Z_1\,d\mu = Z_1.$$
+
+3. **Path sampling.** If $L>0$ almost everywhere under $\pi$ and $b\mapsto\int_\Theta |\ln L(\theta)|\,dp_b(\theta)$ is integrable on $[0,1]$, then, with $\ln 0$ assigned the value zero,
+
+    $$\ln Z_1 = \int_0^1 \left(\int_\Theta \ln L(\theta)\,dp_b(\theta)\right) db.$$
 
 ## Sources
 

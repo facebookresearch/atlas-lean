@@ -21,17 +21,17 @@ The power $n^{n-3}$ is read in $\mathbb Q$; at $n=2$ it is $1/2$.
 
 ## Proof depends on
 
-- [Binet's formula for Fibonacci polynomials](../../NumberTheory/linear-recurrences/fibonacci-polynomials/binet-formulas-for-fibonacci-and-lucas-polynomia/fib-binet.md)
-- [Binet's formula for Lucas polynomials](../../NumberTheory/linear-recurrences/fibonacci-polynomials/binet-formulas-for-fibonacci-and-lucas-polynomia/lucas-binet.md)
-- [Discriminant of $T^2 - XT - 1$](../../NumberTheory/linear-recurrences/fibonacci-polynomials/binet-formulas-for-fibonacci-and-lucas-polynomia/root-diff-sq.md), for the squared difference of the characteristic roots in the Fibonacci calculation.
+- [Formal derivatives of Fibonacci and Lucas polynomials](../../NumberTheory/linear-recurrences/fibonacci-polynomials/formal-derivatives-of-fibonacci-and-lucas-polynomials.md)
+- [Fibonacci resultant at the repeated characteristic root](../../NumberTheory/linear-recurrences/fibonacci-polynomials/resultant-at-the-repeated-characteristic-root.md)
+- [Resultant of a Lucas polynomial and a Fibonacci polynomial](resultant-of-a-lucas-and-a-fibonacci-polynomial.md): the equal-index value is $2^{n-1}$.
+- [Interchanging the polynomials in a resultant](../polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/interchanging-the-polynomials-in-a-resultant.md): $n(n-1)$ is even.
+- [The resultant as a product of evaluations](../polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-product-of-evaluations.md): use the roots with multiplicity in a splitting field.
 
 ## Expansion
 
-Specialize the derivative identities of Theorem 6, the equal-index case of Theorem 3 and the auxiliary resultant in Lemma 20 to the two families in the proofs of Theorems 4 and 5 (p. 25).
-
-## Related results
-
-- [Pairwise resultants of the Fibonacci and Lucas polynomials](https://github.com/facebookresearch/atlas-lean/blob/4769c955c058993b1c7945231f7156281c225e79/graph/roadmap/Algebra/orthogonal-polynomials/fibonacci-and-lucas-polynomial-resultants.md) supplies the mixed resultant at equal indices, not either discriminant.
+Check the specialization of Theorems 3 and 6 and Lemma 20 in the proofs of Theorems 4
+and 5, p. 25. Keep the resultant sign separate from the discriminant sign and check
+$F_2$ and $L_1$ directly.
 
 ## Sources
 

@@ -25,10 +25,15 @@ $$
 - [Degree of the pole divisor of a separating element](../../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/degrees-of-divisors-over-k-y-with-ramification-o/degree-eq-finrank-adjoin-of-eq-max-neg-o.md)
 - [Order at a place](../../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/place/ord.md)
 - [Tower law for extension degrees](../../../../LinearAlgebra/bases-and-dimension/tower-law.md)
+- [Shortening a presentation by a vanishing exponent block](shortening-a-presentation-by-a-vanishing-exponent-block.md)
+- [Degree bound from a subsum crossing an exponent gap](degree-bound-from-a-subsum-crossing-an-exponent-gap.md)
+- Any finite indexed zero sum splits into minimal nonempty zero sums by repeatedly removing a smallest nonempty vanishing subcollection until nothing remains.
+- For integers $m\ge1$, $m^4(3/5)^m\le72$. Check $1\le m\le8$ directly. From $m=8$ onwards the ratio of successive terms is at most $(9/8)^4(3/5)<1$.
+- The degree after cancellation does not exceed the largest exponent of the displayed numerator and denominator.
 
 ## Expansion
 
-For $y$ as in (8), separate the minimal vanishing subsums of $P(x)Q(y)-P(y)Q(x)$ that cross two of the four small/large exponent blocks from those confined to one block. Record the genus bound and the numerical estimate (4) for the first case, and the strictly shorter presentation needed for induction on $\ell$ in the second. Keep the union of supports distinct from the count with repetitions across the two polynomials.
+Choose a presentation of least term count among those with at least one nonzero constant coefficient. Check the exponent gap against the source, using the union of the supports for the gap and counting terms separately for the unit estimate. For the conjugate $y$ in (8), split the cross product into minimal zero sums. If each lies in one of the four small and large exponent blocks, regroup by the $x$-exponent to contradict minimality. Otherwise use the crossing estimate and $\delta\le d-1$.
 
 ## Sources
 

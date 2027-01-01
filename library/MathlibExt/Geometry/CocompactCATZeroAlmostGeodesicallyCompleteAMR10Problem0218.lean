@@ -94,21 +94,20 @@ private lemma Segment.dist_start {a x : X} {f : ℝ → X} (h : Segment a x f) (
   rw [h.metric, clip_of_mem ⟨le_rfl, dist_nonneg⟩, sub_zero,
     abs_of_nonneg (clip_mem dist_nonneg t).1]
 
-private lemma Segment.cont {a x : X} {f : ℝ → X} (h : Segment a x f) : Continuous f := by
-  rw [Metric.continuous_iff]
-  intro t ε hε
-  refine ⟨ε, hε, fun s hs ↦ ?_⟩
-  rw [h.metric]
-  rw [Real.dist_eq] at hs
+private lemma clip_lip (d s t : ℝ) : |clip d s - clip d t| ≤ |s - t| := by
   unfold clip
-  grind [abs_le, abs_lt]
+  grind [abs_le, le_abs_self, neg_le_abs]
+
+/-- If `f` is the clipped geodesic segment from `a` to `x`, then `f` is `1`-Lipschitz on `ℝ`. -/
+private lemma Segment.lip {a x : X} {f : ℝ → X} (h : Segment a x f) : LipschitzWith 1 f :=
+  LipschitzWith.mk_one fun s t ↦ (h.metric s t).trans_le (clip_lip ..)
 
 private lemma segment_unique {a x : X} (hc : IsCAT0FourPoint X) {f g : ℝ → X}
     (hf : Segment a x f) (hg : Segment a x g) : f = g := by
   let S := Icc 0 (dist a x) ∩ {t | f t = g t}
   have hcv : Convex ℝ S := by
     apply (NormedConvexSets.convex_iff_midpoint_mem
-      (isClosed_Icc.inter (isClosed_eq hf.cont hg.cont))).2
+      (isClosed_Icc.inter (isClosed_eq hf.lip.continuous hg.lip.continuous))).2
     rintro s ⟨hs, hes⟩ t ⟨ht, het⟩
     let m := (1 / 2 : ℝ) * (s + t)
     have hm : m ∈ Icc 0 (dist a x) :=
@@ -132,64 +131,36 @@ private lemma segment_unique {a x : X} (hc : IsCAT0FourPoint X) {f g : ℝ → X
   have hgt : g t = g u := dist_eq_zero.mp (by rw [hg.metric, clip_of_mem hu, sub_self, abs_zero])
   exact hft.trans ((hI hu).2.trans hgt.symm)
 
-private lemma compact_limit {ι : Type*} (U : Ultrafilter ι) {f : ι → X}
-    {a : X} {r : ℝ} [ProperSpace X] (hb : ∀ᶠ i in (U : Filter ι), dist (f i) a ≤ r) :
-    ∃ x, Tendsto f (U : Filter ι) (𝓝 x) := by
-  obtain ⟨x, -, hx⟩ := (isCompact_closedBall a r).ultrafilter_le_nhds (U.map f) (by
-    rwa [Ultrafilter.coe_map, le_principal_iff, Filter.mem_map])
-  exact ⟨x, hx⟩
-
 private noncomputable def seg (hg : IsGeodesicSpace X) (a x : X) : ℝ → X :=
   (exists_segment hg a x).choose
 
 private lemma seg_spec (hg : IsGeodesicSpace X) (a x : X) : Segment a x (seg hg a x) :=
   (exists_segment hg a x).choose_spec
 
-private lemma clip_lip (d s t : ℝ) : |clip d s - clip d t| ≤ |s - t| := by
-  unfold clip
-  grind [abs_le, le_abs_self, neg_le_abs]
-
 private lemma point_limits [ProperSpace X] {ι : Type*} (U : Ultrafilter ι) (a : X)
     (x : ι → X) (hg : IsGeodesicSpace X) :
     ∃ p : ℝ → X, ∀ t, Tendsto (fun i ↦ seg hg a (x i) t) (U : Filter ι) (𝓝 (p t)) := by
-  choose p hp using fun t : ℝ ↦ compact_limit U (a := a) (r := max 0 t)
-    (Eventually.of_forall fun i ↦
-      ((seg_spec hg a (x i)).dist_start t).le.trans (min_le_right ..))
+  choose p _ hp using fun t : ℝ ↦ (isCompact_closedBall a (max 0 t)).ultrafilter_le_nhds
+    (U.map (fun i ↦ seg hg a (x i) t)) (tendsto_principal.2 (Eventually.of_forall fun i ↦
+      ((seg_spec hg a (x i)).dist_start t).le.trans (min_le_right ..)))
   exact ⟨p, hp⟩
 
 private lemma cont_seg [ProperSpace X] (hg : IsGeodesicSpace X) (hc : IsCAT0FourPoint X)
     (a : X) : Continuous (fun z : X × ℝ ↦ seg hg a z.1 z.2) := by
-  apply continuous_iff_continuousAt.2
-  intro z
-  apply (tendsto_iff_ultrafilter ..).2
-  intro U hU
-  have hx : Tendsto Prod.fst (U : Filter (X × ℝ)) (𝓝 z.1) :=
-    continuous_fst.continuousAt.mono_left hU
-  have hd := (tendsto_const_nhds (x := a)).dist hx
-  obtain ⟨p, hp⟩ := point_limits U a Prod.fst hg
-  have eval_limit {v : X × ℝ → ℝ} {t : ℝ} (hv : Tendsto v (U : Filter _) (𝓝 t)) :
-      Tendsto (fun i ↦ seg hg a i.1 (v i)) (U : Filter _) (𝓝 (p t)) := by
-    apply tendsto_iff_dist_tendsto_zero.2
-    have hstep (i : X × ℝ) :
-        dist (seg hg a i.1 (v i)) (seg hg a i.1 t) ≤ |v i - t| :=
-      ((seg_spec hg a i.1).metric (v i) t).le.trans (clip_lip ..)
-    apply squeeze_zero (fun _ ↦ dist_nonneg) (fun i ↦
-      (dist_triangle _ (seg hg a i.1 t) _).trans (add_le_add (hstep i) le_rfl))
-    simpa [Real.dist_eq] using (tendsto_iff_dist_tendsto_zero.1 hv).add
-      (tendsto_iff_dist_tendsto_zero.1 (hp t))
-  have hseg : Segment a z.1 p := by
-    constructor
-    · exact tendsto_nhds_unique (hp 0) (tendsto_const_nhds.congr
-        fun i ↦ (seg_spec hg a i.1).start.symm)
-    · exact tendsto_nhds_unique (eval_limit hd)
-        (hx.congr fun i ↦ (seg_spec hg a i.1).finish.symm)
-    · intro s t
-      apply tendsto_nhds_unique ((hp s).dist (hp t))
-      have hs := hd.min (tendsto_const_nhds (x := max 0 s))
-      have ht := hd.min (tendsto_const_nhds (x := max 0 t))
-      exact (hs.sub ht).abs.congr fun i ↦ ((seg_spec hg a i.1).metric s t).symm
-  rw [segment_unique hc hseg (seg_spec hg a z.1)] at eval_limit
-  exact eval_limit (continuous_snd.continuousAt.mono_left hU)
+  refine continuous_prod_of_continuous_lipschitzWith' _ 1 (fun x ↦ (seg_spec hg a x).lip)
+    fun t ↦ continuous_iff_ultrafilter.2 fun x U hU ↦ ?_
+  obtain ⟨p, hp⟩ := point_limits U a id hg
+  have hd : Tendsto (dist a) (U : Filter X) (𝓝 (dist a x)) := tendsto_const_nhds.dist hU
+  have hcl (s : ℝ) : Tendsto (fun y ↦ clip (dist a y) s) (U : Filter X)
+      (𝓝 (clip (dist a x) s)) := hd.min tendsto_const_nhds
+  have hseg : Segment a x p := by
+    refine ⟨tendsto_nhds_unique (hp 0) (tendsto_const_nhds.congr
+      fun y ↦ (seg_spec hg a y).start.symm), tendsto_nhds_unique (hp _) (Tendsto.congr_dist hU ?_),
+      fun s t ↦ tendsto_nhds_unique ((hp s).dist (hp t)) (((hcl s).sub (hcl t)).abs.congr
+        fun y ↦ ((seg_spec hg a y).metric s t).symm)⟩
+    refine squeeze_zero (fun _ ↦ dist_nonneg) (fun y ↦ ?_) (tendsto_iff_dist_tendsto_zero.1 hd)
+    simpa [(seg_spec hg a y).finish] using (seg_spec hg a y).lip.dist_le_mul (dist a y) (dist a x)
+  exact segment_unique hc hseg (seg_spec hg a x) ▸ hp t
 
 private lemma ray_limit [ProperSpace X] {ι : Type*} (U : Ultrafilter ι) (a : X) (x : ι → X)
     (hg : IsGeodesicSpace X) (hfar : ∀ r : ℝ, ∀ᶠ i in (U : Filter ι), r ≤ dist a (x i)) :
@@ -207,16 +178,9 @@ private lemma ray_limit [ProperSpace X] {ι : Type*} (U : Ultrafilter ι) (a : X
 
 private lemma exists_ray [ProperSpace X] (hg : IsGeodesicSpace X) (hn : ¬ CompactSpace X)
     (a : X) : ∃ p, IsGeodesicRayFrom p a := by
-  have far (r : ℝ) : ∃ x, r < dist a x := by
-    by_contra! h
-    apply hn
-    apply isCompact_univ_iff.mp
-    apply (isCompact_closedBall a r).of_isClosed_subset isClosed_univ
-    exact fun x _ ↦ (dist_comm x a).le.trans (h x)
-  choose x hx using far
-  let U := Ultrafilter.of (atTop : Filter ℝ)
-  obtain ⟨p, hp, -⟩ := ray_limit U a x hg (fun r ↦ Ultrafilter.of_le _
-    ((eventually_ge_atTop r).mono fun s hrs ↦ hrs.trans (hx s).le))
+  have := not_compactSpace_iff.1 hn
+  obtain ⟨p, hp, -⟩ := ray_limit (Ultrafilter.of (cocompact X)) a id hg fun r ↦
+    Ultrafilter.of_le _ ((tendsto_dist_left_cocompact_atTop a).eventually_ge_atTop r)
   exact ⟨p, hp⟩
 
 private lemma retract_misses [ProperSpace X] (hg : IsGeodesicSpace X) {a b : X} {r : ℝ}
@@ -249,10 +213,8 @@ private lemma retract_misses [ProperSpace X] (hg : IsGeodesicSpace X) {a b : X} 
   have hz : dist z a = time k := (seg_spec hg a (x k)).dist_start _ |>.trans (clip_of_mem ht)
   have hb : dist z b ≤ r := hx k
   have hst : |s - time k| ≤ r := by
-    rw [abs_le]
-    dsimp [s]
-    constructor <;> linarith [dist_triangle z b a, dist_triangle a z b, dist_comm a z,
-      dist_comm b a]
+    rw [← hz, show s = dist b a from dist_comm a b]
+    exact (abs_dist_sub_le b z a).trans ((dist_comm b z).trans_le hb)
   have hd := (seg_spec hg a (x k)).metric s (time k)
   rw [clip_of_mem ⟨dist_nonneg, hk⟩, clip_of_mem ht] at hd
   linarith [dist_triangle (seg hg a (x k) s) z b, show dist (seg hg a (x k) s) z ≤ r
@@ -277,8 +239,7 @@ private lemma motions [ProperSpace X] (hc : IsCATZero X) (hn : ¬ CompactSpace X
     (hco : IsIsometryCocompact X) (hbad : ¬ IsAlmostGeodesicallyComplete X) :
     ∀ r : ℝ, 0 ≤ r → ∃ D : ℝ, 0 ≤ D ∧ ∀ b : X, Nonempty (Motion X b r D) := by
   obtain ⟨L, hL, orbit⟩ := cobounded hco
-  change ¬ ∃ R : ℝ, 0 ≤ R ∧ ∀ a b : X, ∃ γ : ℝ → X, IsGeodesicRayFrom γ a ∧
-    ∃ t : ℝ, 0 ≤ t ∧ dist (γ t) b ≤ R at hbad
+  unfold IsAlmostGeodesicallyComplete at hbad
   push Not at hbad
   intro r hr
   obtain ⟨a, b, hmiss⟩ := hbad (2 * (r + L)) (by positivity)
@@ -296,18 +257,12 @@ private lemma motions [ProperSpace X] (hc : IsCATZero X) (hn : ¬ CompactSpace X
   · intro y
     simp [v, (seg_spec hc.2.1 a (g.symm y)).finish]
   · intro u hu y
-    let x := g.symm y
-    change dist (g (seg hc.2.1 a x (dist a x - u * D))) y ≤ D
-    conv_lhs => rhs; rw [← g.apply_symm_apply y]
-    rw [g.dist_eq]
-    change dist (seg hc.2.1 a x (dist a x - u * D)) x ≤ D
-    have he := (seg_spec hc.2.1 a x).metric (dist a x - u * D) (dist a x)
-    rw [(seg_spec hc.2.1 a x).finish] at he
-    calc
-      _ ≤ |dist a x - u * D - dist a x| := he.le.trans (clip_lip ..)
-      _ = u * D := by
-        rw [sub_right_comm, sub_self, zero_sub, abs_neg, abs_of_nonneg (mul_nonneg hu.1 hD)]
-      _ ≤ D := by simpa using mul_le_mul_of_nonneg_right hu.2 hD
+    have hs := seg_spec hc.2.1 a (g.symm y)
+    have he := hs.lip.dist_le_mul (v (u, y)) (dist a (g.symm y))
+    rw [hs.finish, ← g.dist_eq, g.apply_symm_apply] at he
+    refine he.trans ?_
+    simpa [v, Real.dist_eq, abs_of_nonneg hu.1, abs_of_nonneg hD] using
+      mul_le_of_le_one_left hD hu.2
   · intro y
     dsimp [v]
     rw [one_mul]
@@ -349,6 +304,12 @@ private lemma weight_cont (c : X) : Continuous (weight c) := by unfold weight; f
 private lemma weight_mem (c x : X) : weight c x ∈ Icc 0 1 :=
   ⟨le_min zero_le_one (le_max_left ..), min_le_left ..⟩
 
+/-- If `x` is at distance at least `3` from the center `c`, then the motion `H` at the time given by
+the weight of `c` at `x` fixes every point `y`. -/
+private lemma Motion.move_weight {c x : X} {r D : ℝ} (H : Motion X c r D) (hx : 3 ≤ dist x c)
+    (y : X) : H.move (weight c x, y) = y := by
+  simp [weight, sub_nonpos.mpr hx, H.start]
+
 private lemma apply_separated {r D : ℝ} (H : ∀ c : X, Motion X c r D) (S : Finset X)
     (sep : (S : Set X).Pairwise (fun c d ↦ 6 ≤ dist c d)) {f : X → X} (hf : Factors f) :
     ∃ g : X → X, Factors g ∧ (∀ x, (∀ c ∈ S, 3 ≤ dist x c) → g x = f x) ∧
@@ -365,10 +326,7 @@ private lemma apply_separated {r D : ℝ} (H : ∀ c : X, Motion X c r D) (S : F
     refine ⟨fun x ↦ (H b).move (weight b x, g x), hg.step (H b).cont (weight_cont b)
       (weight_mem b), ?_, ?_⟩
     · intro x hx
-      change (H b).move (weight b x, g x) = f x
-      have hbx := hx b (Finset.mem_insert_self b S)
-      have hz : weight b x = 0 := by simp [weight, sub_nonpos.mpr hbx]
-      rw [hz, (H b).start]
+      refine ((H b).move_weight (hx b (Finset.mem_insert_self b S)) _).trans ?_
       exact hoff x fun c hc ↦ hx c (Finset.mem_insert_of_mem hc)
     · intro x c hc hxc
       change (H b).move (weight b x, g x) = (H c).move (weight c x, f x)
@@ -376,10 +334,8 @@ private lemma apply_separated {r D : ℝ} (H : ∀ c : X, Motion X c r D) (S : F
       · rw [hoff x]
         intro d hd
         linarith [apart hd, dist_triangle c x d, dist_comm c x]
-      · have hbx : 3 ≤ dist x b := by
-          linarith [apart hc, dist_triangle b x c, dist_comm b x]
-        have hz : weight b x = 0 := by simp [weight, sub_nonpos.mpr hbx]
-        rw [hz, (H b).start, hon x c hc hxc]
+      · rw [(H b).move_weight (by linarith [apart hc, dist_triangle b x c, dist_comm b x]),
+          hon x c hc hxc]
 
 private lemma avoid_layers (o : X)
     (push : ∀ r : ℝ, 0 ≤ r → ∃ D : ℝ, 0 ≤ D ∧ ∀ c : X, Nonempty (Motion X c r D))
@@ -429,19 +385,12 @@ private lemma packing_bound [ProperSpace X] (o : X) (hco : IsIsometryCocompact X
   obtain ⟨T, hT⟩ := finite_net o (6 + L) (1/3) (by norm_num)
   refine ⟨T.card, fun y v hy hsep ↦ ?_⟩
   obtain ⟨g, hg⟩ := orbit y o
-  have near (i) : ∃ c : T, dist (g (v i)) c < 1/3 := by
-    obtain ⟨c, hc, hd⟩ := hT (g (v i)) (by
-      linarith [dist_triangle (g (v i)) (g y) o, g.dist_eq (v i) y, hy i])
-    exact ⟨⟨c, hc⟩, hd⟩
-  choose c hc using near
-  have inj : Function.Injective c := by
-    intro i j he
-    by_contra hij
-    have hj := hc j
-    rw [← he] at hj
-    linarith [hc i, dist_triangle_right (g (v i)) (g (v j)) (c i), g.dist_eq (v i) (v j),
-      hsep i j hij]
-  simpa using Fintype.card_le_of_injective c inj
+  choose c hc hd using fun i ↦ hT (g (v i)) (by
+    linarith [dist_triangle (g (v i)) (g y) o, g.dist_eq (v i) y, hy i])
+  obtain ⟨i, -, j, -, hij, he⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to
+    (s := Finset.univ) (by simp) (fun i _ ↦ hc i)
+  linarith [hd i, he ▸ hd j, dist_triangle_right (g (v i)) (g (v j)) (c i),
+    g.dist_eq (v i) (v j), hsep i j hij]
 
 private lemma color_net {N : ℕ}
     (hpack : ∀ y : X, ∀ v : Fin (N + 1) → X, (∀ i, dist (v i) y ≤ 6) →
@@ -452,42 +401,27 @@ private lemma color_net {N : ℕ}
   classical
   let separated (p q : X × Fin (N + 1)) :=
     1 ≤ dist p.1 q.1 ∧ (p.2 = q.2 → 6 ≤ dist p.1 q.1)
-  have greedy (U : Finset X) : ∃ A : Finset (X × Fin (N + 1)),
-      (A : Set _).Pairwise separated ∧ ∀ y ∈ U, ∃ p ∈ A, dist y p.1 ≤ 1 := by
-    induction U using Finset.induction_on with
-    | empty => exact ⟨∅, by simp, by simp⟩
-    | @insert y U _ ih =>
-      obtain ⟨A, hs, hA⟩ := ih
-      by_cases h : ∃ p ∈ A, dist y p.1 ≤ 1
-      · exact ⟨A, hs, fun z hz ↦ (Finset.mem_insert.mp hz).elim (fun e ↦ e ▸ h) (hA z)⟩
-      have free : ∃ i, ∀ p ∈ A, p.2 = i → 6 ≤ dist y p.1 := by
-        by_contra! hall
-        choose v hv he hd using hall
-        apply hpack y (fun i ↦ (v i).1) (fun i ↦ (dist_comm ..).le.trans (hd i).le)
-        intro i j hij
-        exact (hs (hv i) (hv j) fun eq ↦ hij ((he i).symm.trans
-          ((congrArg Prod.snd eq).trans (he j)))).1
-      obtain ⟨i, hi⟩ := free
-      push Not at h
-      let p : X × Fin (N + 1) := (y, i)
-      have hsep (q) (hq : q ∈ A) : separated p q :=
-        ⟨(h q hq).le, fun eq ↦ hi q hq eq.symm⟩
-      refine ⟨insert p A, ?_, ?_⟩
-      · intro u hu v hv huv
-        rcases Finset.mem_insert.mp hu with rfl | hu
-        · rcases Finset.mem_insert.mp hv with rfl | hv
-          · exact (huv rfl).elim
-          · exact hsep v hv
-        · rcases Finset.mem_insert.mp hv with rfl | hv
-          · obtain ⟨h₁, h₂⟩ := hsep u hu
-            exact ⟨(dist_comm ..).ge.trans' h₁, fun e ↦ (dist_comm ..).ge.trans' (h₂ e.symm)⟩
-          · exact hs hu hv huv
-      · intro z hz
-        rcases Finset.mem_insert.mp hz with rfl | hz
-        · exact ⟨p, Finset.mem_insert_self .., by simp [p]⟩
-        · obtain ⟨q, hq, hdist⟩ := hA z hz
-          exact ⟨q, Finset.mem_insert_of_mem hq, hdist⟩
-  obtain ⟨A, hs, hA⟩ := greedy T
+  have : Std.Symm separated := ⟨fun p q h ↦ by simpa [separated, dist_comm, eq_comm] using h⟩
+  obtain ⟨A, hA⟩ := ((T ×ˢ Finset.univ).powerset.filter fun A : Finset (X × Fin (N + 1)) ↦
+    (A : Set _).Pairwise separated).exists_maximal ⟨∅, by simp⟩
+  obtain ⟨hAT, hs⟩ := Finset.mem_filter.1 hA.prop
+  have cover (y) (hy : y ∈ T) : ∃ p ∈ A, dist y p.1 ≤ 1 := by
+    by_contra! h
+    obtain ⟨i, hi⟩ : ∃ i, ∀ p ∈ A, p.2 = i → 6 ≤ dist y p.1 := by
+      by_contra! hall
+      choose v hv he hd using hall
+      apply hpack y (fun i ↦ (v i).1) (fun i ↦ (dist_comm ..).le.trans (hd i).le)
+      intro i j hij
+      exact (hs (hv i) (hv j) fun eq ↦ hij ((he i).symm.trans
+        ((congrArg Prod.snd eq).trans (he j)))).1
+    have hins : insert (y, i) A ∈ (T ×ˢ Finset.univ).powerset.filter
+        fun A : Finset (X × Fin (N + 1)) ↦ (A : Set _).Pairwise separated := by
+      refine Finset.mem_filter.2 ⟨Finset.mem_powerset.2 (Finset.insert_subset (by simp [hy])
+        (Finset.mem_powerset.1 hAT)), ?_⟩
+      rw [Finset.coe_insert]
+      exact hs.insert_of_symm fun q hq _ ↦ ⟨(h q hq).le, fun e ↦ hi q hq e.symm⟩
+    have hmem := hA.le_of_ge hins (Finset.subset_insert ..) (Finset.mem_insert_self ..)
+    linarith [h _ hmem, dist_self y]
   let C (i : Fin (N + 1)) := (A.filter fun p ↦ p.2 = i).image Prod.fst
   have mem (i) (x : X) : x ∈ C i ↔ (x, i) ∈ A := by
     simp [C, Finset.mem_image, and_assoc]
@@ -495,7 +429,7 @@ private lemma color_net {N : ℕ}
   · intro i c hc d hd hcd
     exact (hs ((mem i c).1 hc) ((mem i d).1 hd) (fun e ↦ hcd (congrArg Prod.fst e))).2 rfl
   · intro y hy
-    obtain ⟨⟨c, i⟩, hc, hd⟩ := hA y hy
+    obtain ⟨⟨c, i⟩, hc, hd⟩ := cover y hy
     exact ⟨i, c, (mem i c).2 hc, hd⟩
 
 /--

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/cell-and-tissue-dynamics/oxygen-response.md"}], "id": "af_129c5c54e692c9668e362de5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Domains.Biology.SystemsBiology.CoreShellOxygen.oxygenResponse"}}]}

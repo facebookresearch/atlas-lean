@@ -24,10 +24,12 @@ Let $n$ and $f$ be integers with $n \ge 2$ and $0 \le f < n/2$. For every assign
 - [Adoption from a proposal in a Ben-Or round](ben-or-adoption.md)
 - [Lucky epochs in Ben-Or's protocol](ben-or-lucky-epoch.md)
 - [A lucky Ben-Or epoch locks a round](ben-or-lucky-lock.md)
+- [Fresh comparison bits for adaptively scheduled tosses](fresh-comparison-bits-for-adaptive-tosses.md)
+- [Independent events sufficient for lucky Ben-Or epochs](independent-events-for-lucky-ben-or-epochs.md)
 
 ## Expansion
 
-- Establish that some epoch is lucky with probability $1$ under adaptive scheduling, using independent comparison events for the predictable favourable bits rather than assuming that luck in disjoint rounds is independent.
+Check the information available to the strong adversary against the source. Apply the independent sufficient events to obtain a lucky epoch, then use the lock and progress results. For agreement compare decisions by round number even if their chronological order is reversed.
 
 ## Sources
 

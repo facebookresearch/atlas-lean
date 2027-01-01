@@ -25,3 +25,4 @@ Define the state-install/yield convention and convert every step and output into
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/110.md)
 - [Local tape moves, transitions, exact initialization and persistent install](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/UniformKServer.lean#L35-L113)
 - [Encoding, budgets, reachability, output and finite uniform expectation](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/UniformKServer.lean#L115-L197)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

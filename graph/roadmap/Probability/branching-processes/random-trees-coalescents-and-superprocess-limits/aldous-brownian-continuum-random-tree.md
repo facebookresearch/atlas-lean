@@ -20,7 +20,7 @@ Encode the tree by its Lukasiewicz path and contour function, and express condit
 ## Proof depends on
 
 - [Labelled Galton–Watson trees and projection to generation counts](../galton-watson-process/ulam-harris-labelled-galton-watson-trees-and-pro.md)
-- [Williams's description of Itô's Brownian excursion measure](../../stochastic-calculus/one-dimensional-diffusions/brownian-local-time-and-excursions/williams-path-decomposition-of-brownian-excursions.md)
+- [Williams's characterisation of Itô's Brownian excursion measure](../../stochastic-calculus/one-dimensional-diffusions/brownian-local-time-and-excursions/williams-characterisation-of-the-brownian-excursion-law.md)
 
 ## Sources
 

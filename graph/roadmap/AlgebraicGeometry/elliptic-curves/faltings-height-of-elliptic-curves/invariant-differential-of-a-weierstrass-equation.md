@@ -24,13 +24,24 @@ $(2y + a_1 x + a_3)\,dy = (3x^2 + 2a_2 x + a_4 - a_1 y)\,dx$.
 
 ## Depends on
 
-- [Variable changes transform the Weierstrass equation](../weierstrass-equations-and-coordinates/weierstrass-curves/equation-map-affine-coordinates-iff.md),
+- [Variable changes transform the Weierstrass equation](../weierstrass-equations-and-coordinates/weierstrass-curves/variable-changes-on-affine-weierstrass-points/equation-map-affine-coordinates-iff.md),
   for the variable changes between Weierstrass equations
+- [The projective Weierstrass curve](../weierstrass-equations-and-coordinates/elliptic-curves-in-projective-coordinates/projective-scheme.md)
+- [The sheaf of relative Kähler differentials](../../../Algebra/categories-of-algebraic-structures/sheaves-of-modules/the-sheaf-of-relative-k-hler-differentials-over/kaehler.md)
+- [The invariant differential on the affine chart](../weierstrass-equations-and-coordinates/weierstrass-curves/the-invariant-differential-of-an-affine-weierstr/invariant-differential.md)
 
 ## Proof depends on
 
-- [Variable changes transform the Weierstrass equation](../weierstrass-equations-and-coordinates/weierstrass-curves/equation-map-affine-coordinates-iff.md),
+- [Variable changes transform the Weierstrass equation](../weierstrass-equations-and-coordinates/weierstrass-curves/variable-changes-on-affine-weierstrass-points/equation-map-affine-coordinates-iff.md),
   for the substitution behind item 2: $dx = u^2 dx'$ and $2y + a_1 x + a_3 = u^3 (2y' + a'_1 x' + a'_3)$
+- [The defining identities and basis property of the affine invariant differential](../weierstrass-equations-and-coordinates/weierstrass-curves/the-invariant-differential-of-an-affine-weierstr/invariant-differential-spec.md)
+- [Sections of the sheaf of differentials on an affine open](../../../Algebra/categories-of-algebraic-structures/sheaves-of-modules/the-sheaf-of-relative-k-hler-differentials-under/kaehler-affine-open-equiv.md)
+- [The identities on the overlap for a form satisfying the affine equations](../weierstrass-equations-and-coordinates/invariant-differential-at-infinity-proof/invariant-differential-at-infinity.md)
+- [A basis of differentials on a neighbourhood of the point at infinity](../weierstrass-equations-and-coordinates/invariant-differential-at-infinity-proof/basis-away-partial-w.md)
+- [Global regular functions on the projective Weierstrass curve are constant](../weierstrass-equations-and-coordinates/elliptic-curves-in-projective-coordinates/is-iso-app-top-projective-scheme-to-spec.md)
+- [The restriction of the projective variable change to the affine charts](../weierstrass-equations-and-coordinates/weierstrass-curves/variable-changes-of-the-projective-weierstrass-c/affine-chart-comp-projective-scheme-vari.md)
+- [The invariant differential under a variable change](../weierstrass-equations-and-coordinates/weierstrass-curves/the-invariant-differential-of-an-affine-weierstr/invariant-differential-variable-change.md),
+  for the affine pullback of $\omega_W$ to $u^{-1}\omega_{W'}$
 
 ## Expansion
 
@@ -39,11 +50,11 @@ This node is still to be broken down. A good expansion states and links:
 - the transformation of the coefficients under a variable change, and with it
   $\Delta_{W'} = u^{-12} \Delta_W$ (Tate's formulary, to which Silverman refers for the invariance
   of $\beta$, p. 255), which Mathlib's `WeierstrassCurve.variableChange_Δ` states;
-- the defining identities of $\omega_W$ on the affine curve, the freeness of the differentials of the
-  affine curve on $\omega_W$, and its transformation under a variable change, which
-  `WeierstrassCurve.invariantDifferential_spec` and `WeierstrassCurve.invariantDifferential_variableChange`
-  state, for item 2;
-- the regular differentials of a smooth projective curve, and the regularity and nonvanishing of
+- compatibility of the pullback of global differentials with the affine formula, for item 2;
+- the description of origin-preserving isomorphisms between Weierstrass models of $E$ by
+  variable changes, for item 3;
+- the gluing of regular differentials on the affine chart and a neighbourhood of infinity;
+- the local basis property of the resulting global differential
   $\omega_W$ on the affine part and, through the
   [steps at the point at infinity](../weierstrass-equations-and-coordinates/invariant-differential-at-infinity-proof/README.md), at the point
   at infinity, for item 1.

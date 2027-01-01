@@ -18,7 +18,7 @@ Show tightness of the sequence from boundedness of mean counts on relatively com
 
 ## Proof depends on
 
-- [Renyi's theorem: void probabilities determine simple point processes](renyi-void-probability-theorem.md)
+- [Rényi’s theorem for void tests on a dissecting ring](renyi-dissecting-ring.md)
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
 
 ## Sources

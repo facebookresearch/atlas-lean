@@ -125,7 +125,7 @@ conditions for the saddle-node bifurcation; here the theorem gives the equilibri
 Not stated here: the global existence, uniqueness and regularity of solutions of the diffusive
 model from nonnegative bounded initial data (the source's Lemmas 5 and 6 for its system (32),
 obtained from its Lemmas 3 and 4 and Theorem 11 for the general system (30)), which
-`WantedExt.Biology.Dynamics.AllelopathicPhytoplanktonFearWanted` states; the nonhyperbolic
+`Domains.Biology.Dynamics.DiffusiveFear` proves; the nonhyperbolic
 cases `k = k*` and `c = 1`, the table of positive equilibria and the transcritical and pitchfork
 bifurcations of the source's Sections 3, 4 and 6; and its results for a spatially varying fear
 function.

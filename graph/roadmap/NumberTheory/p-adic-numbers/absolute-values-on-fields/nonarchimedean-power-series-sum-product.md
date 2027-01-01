@@ -10,14 +10,18 @@ $$
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Complete uniform space](../../../Topology/uniform-spaces/complete-space.md)
+- [Nonarchimedean criterion for absolute values](is-nonarchimedean-iff-nat-cast-le-one.md)
+- [Topology induced by an absolute value](induced-topology.md)
 
 ## Proof depends on
 
+- [Addition along a summation filter](../../../Topology/infinite-sums/addition-along-a-summation-filter.md), with the filter of initial segments of the natural numbers.
 - [Cauchy product of convergent non-archimedean series](nonarchimedean-cauchy-product.md)
 
 ## Expansion
 
-- Prove that if $\sum_{n \ge 0} a_n$ and $\sum_{n \ge 0} b_n$ converge in $K$, then $\sum_{n \ge 0} (a_n + b_n)$ converges in $K$ to $\sum_{n \ge 0} a_n + \sum_{n \ge 0} b_n$ (Conrad, 2025, Section 2, Theorem 2.2, p. 2).
+Check the source for addition of convergent series (§2, Theorem 2.2, p. 2) and the two
+evaluation identities (§3, Theorem 3.1, p. 8), including convergence at the point itself.
 
 ## Sources
 

@@ -12,10 +12,6 @@ $$
 \widehat{x}_{MU}=g_E(\widehat{x}_E).
 $$
 
-## Expansion
-
-- Prove that $E\wedge MU$ is complex oriented whenever $E$ is (Ravenel, Section 4.1, before Lemma 4.1.8).
-
 ## Depends on
 
 - [Homotopy ring spectra](../../stable-homotopy-theory/homotopy-ring-spectra.md)
@@ -26,10 +22,13 @@ $$
 
 ## Proof depends on
 
+- [Complex orientations on the smash product with $MU$](complex-orientations-on-the-smash-product-with-mu.md)
 - [Generalized homology of complex cobordism](generalized-homology-of-complex-cobordism.md)
 - [Finite projective space in a complex oriented theory](../complex-oriented-projective-space.md)
+- [Milnor exact sequence for a CW union](../../stable-homotopy-theory/milnor-exact-sequence.md)
 - [Homotopy ring spectra](../../stable-homotopy-theory/homotopy-ring-spectra.md)
 
 ## Sources
 
 - D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), 2nd ed., AMS Chelsea Publishing, 2004, Section 4.1, Lemma 4.1.8 and its proof, pp. 107–108.
+- D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), 2nd ed., AMS Chelsea Publishing, 2004, Section 4.1, Lemma 4.1.8 and its proof, pp. 106–107 in the linked PDF.

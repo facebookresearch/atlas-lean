@@ -15,6 +15,7 @@ public import Mathlib.InformationTheory.Hamming
 public import Mathlib.RingTheory.AdjoinRoot
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+public import MathlibExt.Data.ZMod.BoolBit
 
 /-!
 # MAXIMUM-LIKELIHOOD DECODING OF REED-SOLOMON CODES: definitions
@@ -70,9 +71,6 @@ of `D` and the target `y₁, …, yₙ` as `m`-bit vectors, the degree bound `k`
 when the points are distinct and `k ≤ n`, as `WellFormed` requires), and the bound `w`. -/
 abbrev MaximumLikelihoodDecodingOfReedSolomonCodesInstance :=
   List Bool × List (List Bool) × ℕ × List (List Bool) × ℕ
-
-/-- The bit `b` as an element of `ZMod 2`. -/
-def bit (b : Bool) : ZMod 2 := if b then 1 else 0
 
 /-- The defining polynomial `f₀ + f₁ X + ⋯ + f_m X^m` over `ZMod 2`. -/
 noncomputable def modulus (i : MaximumLikelihoodDecodingOfReedSolomonCodesInstance) :

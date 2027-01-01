@@ -12,3 +12,8 @@ Models of the glucose–insulin feedback loop with explicit delays, in insulin s
 - [Unique positive steady state of the two-delay glucose–insulin model](unique-positive-steady-state-of-the-two-delay-model.md)
 - [Delay-independent stability of the two-delay glucose–insulin model](delay-independent-stability-of-the-two-delay-model.md)
 - [One-compartment delay model of glucose–insulin interaction](one-compartment-delay-model-of-glucose-insulin-interaction.md)
+- [Imaginary-axis root exclusion for the two-delay glucose–insulin model](imaginary-axis-root-exclusion-for-the-two-delay-model.md)
+- [Pointwise bounds for positive single-delay glucose–insulin solutions](single-delay-solution-bounds.md)
+- [Lyapunov–Krasovskii functional for the single-delay glucose–insulin model](single-delay-lyapunov-functional.md)
+- [Bound on the delayed glucose increment times the insulin deviation](single-delay-glucose-increment-bound.md)
+- [Derivative bound for the single-delay Lyapunov–Krasovskii functional](single-delay-lyapunov-derivative-bound.md)

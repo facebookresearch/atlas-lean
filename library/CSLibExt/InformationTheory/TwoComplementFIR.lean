@@ -568,147 +568,17 @@ private theorem fold_correspondence (w q : ℕ) (hw : 1 ≤ w) (hq : q < w)
           (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
           (fun n => (X n).toInt) n).1) := by
   induction n with
-      | zero =>
-        constructor
-        · rfl
-        · intro _
-          have hW0 : (wordFold q H X 0).1 = (0 : BitVec w) := rfl
-          have hI0 : (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-              (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-              (fun n => (X n).toInt) 0).1 = (0 : ℤ) := rfl
-          rw [hW0, hI0]
-          simp
-      | succ n ih =>
-        obtain ⟨ih_flag, ih_to⟩ := ih
-        have hWsucc2 : (wordFold q H X (n + 1)).2 =
-            ((wordFold q H X n).2 ||
-              stepOverflow q (wordFold q H X n).1 (H n) (X n)) := rfl
-        have hIsucc2 : (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-            (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-            (fun n => (X n).toInt) (n + 1)).2 =
-            (firStep q (SaturatingRoundHalfUp.signedMinCode w)
-              (SaturatingRoundHalfUp.signedMaxCode w)
-              (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                (fun n => (X n).toInt) n).1
-              (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                (fun n => (X n).toInt) n).2 ((H n).toInt) ((X n).toInt)).2 := rfl
-        have hflag_succ : (wordFold q H X (n + 1)).2 =
-            (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-              (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-              (fun n => (X n).toInt) (n + 1)).2 := by
-          by_cases hWn : (wordFold q H X n).2 = true
-          · have hIn : (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                (fun n => (X n).toInt) n).2 = true := by
-              rw [← ih_flag, hWn]
-            have hWtrue : (wordFold q H X (n + 1)).2 = true := by
-              rw [hWsucc2, hWn, Bool.true_or]
-            have hItrue : (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                (fun n => (X n).toInt) (n + 1)).2 = true := by
-              rw [hIsucc2]
-              unfold firStep
-              simp [hIn]
-            rw [hWtrue, hItrue]
-          · have hWn_false : (wordFold q H X n).2 = false :=
-              Bool.eq_false_iff.mpr hWn
-            have hIn_false : (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                (fun n => (X n).toInt) n).2 = false := by
-              rw [← ih_flag, hWn_false]
-            have hto_n : (wordFold q H X n).1.toInt =
-                (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                  (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                  (fun n => (X n).toInt) n).1 := ih_to hWn_false
-            have hW_eq : (wordFold q H X (n + 1)).2 =
-                (wordStep q (wordFold q H X n).1 false (H n) (X n)).2 := by
-              have hEq : wordFold q H X (n + 1) =
-                  wordStep q (wordFold q H X n).1 (wordFold q H X n).2
-                    (H n) (X n) := rfl
-              rw [hEq, hWn_false]
-            have hI_eq : (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                (fun n => (X n).toInt) (n + 1)).2 =
-                (firStep q (SaturatingRoundHalfUp.signedMinCode w)
-                  (SaturatingRoundHalfUp.signedMaxCode w)
-                  (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                    (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                    (fun n => (X n).toInt) n).1 false ((H n).toInt)
-                  ((X n).toInt)).2 := by
-              have hEq : firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                  (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                  (fun n => (X n).toInt) (n + 1) =
-                  firStep q (SaturatingRoundHalfUp.signedMinCode w)
-                    (SaturatingRoundHalfUp.signedMaxCode w)
-                    (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                      (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                      (fun n => (X n).toInt) n).1
-                    (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                      (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                      (fun n => (X n).toInt) n).2 ((H n).toInt) ((X n).toInt) := rfl
-              rw [hEq, hIn_false]
-            rw [hW_eq, hI_eq]
-            have hflag_eq := wordStep_flag_eq_firStep w q hw hq
-              (wordFold q H X n).1 (H n) (X n)
-            rw [hto_n] at hflag_eq
-            exact hflag_eq
-        constructor
-        · exact hflag_succ
-        · intro hsucc_false
-          have hWn_false : (wordFold q H X n).2 = false := by
-            by_cases h : (wordFold q H X n).2 = true
-            · have hWtrue : (wordFold q H X (n + 1)).2 = true := by
-                rw [hWsucc2, h, Bool.true_or]
-              rw [hsucc_false] at hWtrue
-              cases hWtrue
-            · exact Bool.eq_false_iff.mpr h
-          have hIn_false : (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-              (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-              (fun n => (X n).toInt) n).2 = false := by
-            rw [← ih_flag, hWn_false]
-          have hto_n : (wordFold q H X n).1.toInt =
-              (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                (fun n => (X n).toInt) n).1 := ih_to hWn_false
-          have hstep_false : stepOverflow q (wordFold q H X n).1 (H n)
-              (X n) = false := by
-            have hEq := hWsucc2
-            rw [hsucc_false, hWn_false, Bool.false_or] at hEq
-            exact hEq.symm
-          have hW1_eq : (wordFold q H X (n + 1)).1 =
-              (wordStep q (wordFold q H X n).1 false (H n) (X n)).1 := by
-            have hEq : wordFold q H X (n + 1) =
-                wordStep q (wordFold q H X n).1 (wordFold q H X n).2
-                  (H n) (X n) := rfl
-            rw [hEq, hWn_false]
-          have hI1_eq : (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-              (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-              (fun n => (X n).toInt) (n + 1)).1 =
-              (firStep q (SaturatingRoundHalfUp.signedMinCode w)
-                (SaturatingRoundHalfUp.signedMaxCode w)
-                (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                  (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                  (fun n => (X n).toInt) n).1 false ((H n).toInt)
-                ((X n).toInt)).1 := by
-            have hEq : firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                (fun n => (X n).toInt) (n + 1) =
-                firStep q (SaturatingRoundHalfUp.signedMinCode w)
-                  (SaturatingRoundHalfUp.signedMaxCode w)
-                  (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                    (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                    (fun n => (X n).toInt) n).1
-                  (firFold q (SaturatingRoundHalfUp.signedMinCode w)
-                    (SaturatingRoundHalfUp.signedMaxCode w) (fun n => (H n).toInt)
-                    (fun n => (X n).toInt) n).2 ((H n).toInt) ((X n).toInt) := rfl
-            rw [hEq, hIn_false]
-          have hstep_val := wordStep_value_eq_firStep_of_no_overflow w q hw hq
-            (wordFold q H X n).1 (H n) (X n) hstep_false
-          rw [hto_n] at hstep_val
-          rw [hW1_eq, hI1_eq]
-          exact hstep_val
+  | zero => simp [wordFold, firFold_zero]
+  | succ n ih =>
+    obtain ⟨ih_flag, ih_to⟩ := ih
+    simp only [wordFold, firFold_succ, ← ih_flag]
+    cases hflag : (wordFold q H X n).2 with
+    | true => simp [wordStep, firStep]
+    | false =>
+      rw [← ih_to hflag]
+      -- With a clear prefix, the new word flag is exactly the fresh overflow test.
+      exact ⟨wordStep_flag_eq_firStep w q hw hq _ _ _,
+        wordStep_value_eq_firStep_of_no_overflow w q hw hq _ _ _⟩
 
 set_option linter.unusedVariables false in
 /-- For `1 ≤ w` and `q < w`, two's-complement words implement the fixed-point FIR filter at scale
@@ -1009,7 +879,7 @@ public theorem twoComplementWordsImplementFIR
           (SaturatingRoundHalfUp.signedMaxCode w) (fun k => (hc k).toInt)
           (fun k => (xc k).toInt) := hto_eq.trans hcode_eq
     refine ⟨hfir_no, ?hex⟩
-    have hbound := fixed_point_fir_error_bound q w m hw h x
+    have hbound := fixed_point_fir_error_bound q w m h x
       (fun k => (hc k).toInt) (fun k => (xc k).toInt) hdx hdh hfir_no
     refine ⟨decode q (firCode q (SaturatingRoundHalfUp.signedMinCode w)
       (SaturatingRoundHalfUp.signedMaxCode w) (fun k => (hc k).toInt)

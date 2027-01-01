@@ -17,6 +17,7 @@ public import MathlibExt.Algebra.Polynomial.InterpolationPolyExchange
 public import MathlibExt.Algebra.Polynomial.LocallyIntegerPolynomial
 public import MathlibExt.Algebra.Polynomial.LowDegreeInterpolant
 public import MathlibExt.Data.Nat.ProgressionIntersection
+import MathlibExt.Algebra.LocallyIntegerPolynomialLipIUnionIff
 
 /-!
 # Denominator of the top coefficient on a circuit
@@ -274,6 +275,35 @@ public theorem lip_union_of_infinite_progression_intersections {U V : Set ℤ} (
   change ((p.eval (x : ℤ) : ℤ) : ℚ) = (f (x : ℤ) : ℚ) at h
   exact Int.cast_injective h
 
+/-- **A local criterion for locally integer polynomial functions.** Let $P$ be a property of
+subsets of $\mathbb{Z}$, let $U \subseteq \mathbb{Z}$ satisfy $P$, and let
+$f : \mathbb{Z} \to \mathbb{Z}$. Suppose that for all $A,B \subseteq \mathbb{Z}$ satisfying
+$P$, not necessarily distinct, and all distinct $a,b \in U$, the intersection $A \cap B$
+contains infinitely many points of $a + (b-a)\mathbb{Z}$. Then $f$ is locally integer polynomial
+on $U$ if and only if every $a \in U$ lies in some $W \subseteq U$ satisfying $P$ on which
+$f$ is locally integer polynomial.
+
+This follows from the characterization of locally integer polynomial functions on a union of
+patches. -/
+public theorem lip_sheaf_of_infinite_progression_intersections {U : Set ℤ}
+    (P : Set ℤ → Prop) (hU : P U) (f : ℤ → ℤ)
+    (hinter : ∀ {A B : Set ℤ}, P A → P B → ∀ a ∈ U, ∀ b ∈ U, a ≠ b →
+      (A ∩ B ∩ {w | ∃ m : ℤ, w = a + (b - a) * m}).Infinite) :
+    (∀ a ∈ U, ∃ W ⊆ U, a ∈ W ∧ P W ∧ W.domRestrict f ∈ lipSubring W) ↔
+      U.domRestrict f ∈ lipSubring U := by
+  constructor
+  · intro hlocal
+    choose V hsub hmem hP hf using fun i : U ↦ hlocal i i.property
+    have hcover : (⋃ i, V i) = U := by
+      refine Set.Subset.antisymm (Set.iUnion_subset hsub) ?_
+      intro a ha
+      exact Set.mem_iUnion.mpr ⟨⟨a, ha⟩, hmem ⟨a, ha⟩⟩
+    rw [← hcover]
+    exact (lip_iUnion_iff V f fun i j a ha b hb hab ↦
+      hinter (hP i) (hP j) a (hsub i ha) b (hsub j hb) hab).mpr hf
+  · intro hf a ha
+    exact ⟨U, Set.Subset.rfl, ha, hU, hf⟩
+
 private theorem image_natProgression (a d : ℕ) :
     (Nat.cast : ℕ → ℤ) '' {x | ∃ n : ℕ, x = a + d * n} =
       ({x | ∃ n : ℕ, x = a + d * n} : Set ℤ) := by
@@ -343,42 +373,13 @@ Article A41, Corollary 4 (`integers-2025-A41-cor-4`). -/
 public theorem lip_sheaf_cofinite_int (U : Set ℤ) (hU : Uᶜ.Finite) (f : ℤ → ℤ) :
     (∀ a ∈ U, ∃ W ⊆ U, a ∈ W ∧ Wᶜ.Finite ∧ W.domRestrict f ∈ lipSubring W) ↔
       U.domRestrict f ∈ lipSubring U := by
-  classical
-  constructor
-  · intro h
-    rw [mem_lipSubring_iff]
-    intro S
-    have hUne : U.Nonempty := (by simpa using hU.infinite_compl : U.Infinite).nonempty
-    obtain ⟨a, ha⟩ := hUne
-    obtain ⟨W₀, _, _, hW₀fin, hW₀lip⟩ := h a ha
-    have cover (T : Finset U) : ∃ W : Set ℤ, Wᶜ.Finite ∧
-        W.domRestrict f ∈ lipSubring W ∧ ∀ x ∈ T, (x : ℤ) ∈ W := by
-      induction T using Finset.induction_on with
-      | empty => exact ⟨W₀, hW₀fin, hW₀lip, by simp⟩
-      | insert x T _ ih =>
-        obtain ⟨V, hVfin, hVlip, hVT⟩ := ih
-        obtain ⟨W, _, hxW, hWfin, hWlip⟩ := h x x.property
-        have hVW : (V ∪ W)ᶜ.Finite :=
-          hVfin.subset (Set.compl_subset_compl.mpr Set.subset_union_left)
-        refine ⟨V ∪ W, hVW, lip_union_of_infinite_progression_intersections f hVlip hWlip ?_, ?_⟩
-        · intro b _ c _ hbc
-          have hinj : Function.Injective (fun n : ℤ => b + (c - b) * n) :=
-            fun _ _ hEq => mul_left_cancel₀ (sub_ne_zero.mpr hbc.symm) (add_left_cancel hEq)
-          refine ((Set.infinite_range_of_injective hinj).sdiff (hVfin.union hWfin)).mono ?_
-          rintro _ ⟨⟨n, rfl⟩, hn⟩
-          have hmem := not_or.mp hn
-          exact ⟨⟨not_not.mp hmem.1, not_not.mp hmem.2⟩, n, rfl⟩
-        · intro y hy
-          rcases Finset.mem_insert.mp hy with rfl | hy
-          · exact Or.inr hxW
-          · exact Or.inl (hVT y hy)
-    obtain ⟨W, _, hWlip, hWS⟩ := cover S
-    let e : {x // x ∈ S} ↪ W :=
-      ⟨fun x => ⟨(x.val : ℤ), hWS x.val x.property⟩,
-        fun _ _ hEq => Subtype.ext (Subtype.ext (congrArg (fun z : W => (z : ℤ)) hEq))⟩
-    obtain ⟨p, hp⟩ := mem_lipSubring_iff.mp hWlip (S.attach.map e)
-    exact ⟨p, fun x hx => hp (e ⟨x, hx⟩) (Finset.mem_map_of_mem _ (Finset.mem_attach _ _))⟩
-  · intro h a ha
-    exact ⟨U, Set.Subset.rfl, ha, hU, h⟩
+  refine lip_sheaf_of_infinite_progression_intersections (fun W ↦ Wᶜ.Finite) hU f ?_
+  intro A B hA hB a _ b _ hab
+  have hinj : Function.Injective (fun n : ℤ => a + (b - a) * n) :=
+    fun _ _ hEq => mul_left_cancel₀ (sub_ne_zero.mpr hab.symm) (add_left_cancel hEq)
+  refine ((Set.infinite_range_of_injective hinj).sdiff (hA.union hB)).mono ?_
+  rintro _ ⟨⟨n, rfl⟩, hn⟩
+  have hmem := not_or.mp hn
+  exact ⟨⟨not_not.mp hmem.1, not_not.mp hmem.2⟩, n, rfl⟩
 
 end MetaMathlibExt

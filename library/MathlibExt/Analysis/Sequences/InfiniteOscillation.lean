@@ -26,17 +26,6 @@ open Filter Topology
 
 namespace Real
 
-private lemma choose_increasing_positions (p : ℕ → ℕ → Prop)
-    (h : ∀ m, ∃ᶠ n in atTop, p m n) : ∃ i : ℕ → ℕ, StrictMono i ∧ ∀ m, p m (i m) := by
-  classical
-  choose k hk hp using fun m N ↦ frequently_atTop.mp (h m) N
-  let i : ℕ → ℕ := Nat.rec (k 0 0) (fun m last ↦ k (m + 1) (last + 1))
-  refine ⟨i, strictMono_nat_of_lt_succ fun m ↦ ?_, fun m ↦ ?_⟩
-  · exact hk (m + 1) (i m + 1)
-  · cases m with
-    | zero => exact hp 0 0
-    | succ m => exact hp (m + 1) (i m + 1)
-
 /-- **Alternating excursions across prescribed thresholds.** Let $(x_n)_{n\ge0}$ be a
 real sequence with extended limit inferior $-\infty$ and extended limit superior $+\infty$.
 Write $\mathbb N=\{0,1,2,\ldots\}$. For any real sequences $(a_k)$ and $(b_k)$, there is a strictly
@@ -60,7 +49,7 @@ theorem exists_interleaved_excursions_of_infinite_extrema (x : ℕ → ℝ)
     · have hlt : (b (m / 2) : EReal) < limsup (fun n ↦ (x n : EReal)) atTop :=
         hhi ▸ EReal.coe_lt_top _
       simpa [p, h] using frequently_lt_of_lt_limsup (by isBoundedDefault) hlt
-  obtain ⟨i, hi, hp⟩ := choose_increasing_positions p hf
+  obtain ⟨i, hi, hp⟩ := extraction_forall_of_frequently hf
   refine ⟨i, hi, fun k ↦ ⟨?_, ?_⟩⟩
   · simpa [p] using hp (2 * k)
   · simpa [p, show (2 * k + 1) / 2 = k by omega] using hp (2 * k + 1)

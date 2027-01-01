@@ -16,19 +16,26 @@ The integrand is continuous in $t$ for the operator norm and the integral is tak
 
 ## Proof depends on
 
-- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../spectral-theory/spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md)
-- [Operators determined by square-integrable kernels](../../integral-and-multiplication/square-integrable-kernels/operators-and-kernel-norms.md)
-- [Compact operators are norm limits of finite-rank operators](exists-tendsto-finite-rank-approx.md)
+- [For a self-adjoint operator on a separable Hilbert space and a compact operator $K$, the eigenspace blocks $\sum_\lambda P_\lambda KP_\lambda$ converge in operator norm to an operator of norm at most $\|K\|$](eigenspace-pinching-of-a-compact-operator.md), for the norm convergence and norm bound of the eigenspace sum.
+- [For a self-adjoint operator on a separable Hilbert space and a compact operator $K$, the Heisenberg conjugate $U(t)^*KU(t)$ depends continuously on $t$ in operator norm](norm-continuity-of-heisenberg-conjugates-of-a-compact-operator.md), for the operator-norm integrals.
+- [The squared Hilbert–Schmidt norm of the time average of the Heisenberg conjugates of a rank-one operator tends to the product spectral mass of the diagonal](hilbert-schmidt-norm-of-averaged-rank-one-conjugates.md), for the Hilbert–Schmidt norms of the averages of rank-one operators.
+- [For a self-adjoint operator, a vector orthogonal to every eigenvector has a scalar spectral measure without atoms](vectors-orthogonal-to-all-eigenvectors-have-atom-free-spectral-measures.md), for the vanishing of the sum on the continuous spectral subspace.
+- [Long-time average retains whole eigenvalue blocks](../../spectral-theory/spectrum-of-self-adjoint-operators/time-averages-of-heisenberg-operators/long-time-average-retains-whole-eigenvalue-blocks.md), for the strong limit of the averages.
+- [Compactness relative to a self-adjoint generator](../../spectral-theory/spectrum-of-self-adjoint-operators/time-averages-of-heisenberg-operators/compactness-relative-to-a-self-adjoint-generator.md) and [Finite-rank operators are compact](../../spectral-theory/spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md), for rank-one operators being compact relative to $A$.
+- [Radon–Riesz characterization of norm convergence](../../../hilbert-spaces/radon-riesz-property/tendsto-iff-tendsto-inner-and-tendsto-no.md), in the Hilbert space of Hilbert–Schmidt operators and along sequences $T_n\to\infty$, for norm convergence from weak convergence and convergence of norms.
+- [Hilbert–Schmidt operator on ℓ²](../hilbert-schmidt-operators/hs-operator.md) and [Operator norm is at most the Hilbert–Schmidt norm](../hilbert-schmidt-operators/norm-hs-operator-le.md), through orthonormal coordinates, for the Hilbert space of Hilbert–Schmidt operators and its norm dominating the operator norm.
+- [Hilbert–Schmidt norm of the truncation error tends to zero](../hilbert-schmidt-operators/tendsto-hs-norm-sq-sub-hs-trunc.md), through orthonormal coordinates, for the density of finite-rank operators in the Hilbert–Schmidt norm.
+- [Parseval’s identity for a Hilbert basis](../../../hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/parseval-for-a-hilbert-basis.md), for the coordinate calculations and the rank-one pairing.
+- [Singular expansion of a finite-rank operator on a complex Hilbert space](strong-convergence-after-a-compact-factor/finite-rank-singular-expansion.md), for passing from rank-one to finite-rank operators.
+- [Compact operators are norm limits of finite-rank operators](exists-tendsto-finite-rank-approx.md), for reducing to finite-rank operators.
+- [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md), for the bound on the average of a compact error.
 
 ## Expansion
 
-A good expansion links:
+- Settle the four lemma pages linked first under `## Proof depends on`; they are own results whose derivations are given with the change that adds them.
+- Check the setting against [Teschl, *Mathematical Methods in Quantum Mechanics*][teschl2014mathematical], §5.2, (5.21)–(5.23), Theorem 5.9, printed pp. 153–154.
 
-- A page stating that the scalar spectral measure of a vector orthogonal to every eigenvector of $A$ has no atoms.
-- A page stating that a compact operator maps every orthonormal sequence to a sequence tending to $0$ in norm.
-- A page stating that, for compact $K$, the sum $\sum_{\lambda\in\sigma_{\mathrm p}(A)}P_\lambda KP_\lambda$ converges in operator norm, with norm at most $\|K\|$.
-- A page stating that $t\mapsto U(t)^*KU(t)$ is continuous for the operator norm when $K$ is compact.
-- A page stating that, for the rank-one operator $\theta_{u,v}x=\langle v,x\rangle u$, the squared Hilbert–Schmidt norm of $\frac1T\int_0^TU(t)^*\theta_{u,v}U(t)\,dt$ tends, as $T\to\infty$, to the measure, under the product of the scalar spectral measures $\mu_u$ and $\mu_v$ of $A$, of the diagonal $\{\lambda=\lambda'\}$.
+[teschl2014mathematical]: https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=166
 
 ## Sources
 

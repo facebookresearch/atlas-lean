@@ -9,3 +9,4 @@ Nilpotents can be invisible at points. Reducedness tests functions themselves ra
 ## Statements
 
 - [Reduced schemes](statement.md) — `AlgebraicGeometry.IsReduced`.
+- [The spectrum of a ring is reduced exactly when the ring is](reduced-affine-schemes.md) — `AlgebraicGeometry.affine_isReduced_iff`.

@@ -321,7 +321,8 @@ end MarkovRewardProcess
 
 /-! ## Stochastic policies -/
 
-/-- A stationary stochastic policy: in each state, a probability vector over the actions. -/
+/-- A stationary stochastic policy: in each state, a finitely supported probability vector over the
+actions (any probability vector when `A` is finite). -/
 abbrev StochasticPolicy (S A : Type*) := S → StdSimplex ℝ A
 
 namespace StochasticPolicy

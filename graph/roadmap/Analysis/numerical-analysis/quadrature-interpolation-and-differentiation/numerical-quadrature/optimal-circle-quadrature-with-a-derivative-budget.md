@@ -21,19 +21,16 @@ It is attained by the trapezoid rule on $N$ equally spaced points. Among fixed c
 
 ## Proof depends on
 
-- [Composite trapezoidal rule](trapezoidal-integral.md)
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
+- [Composite trapezoidal rule](trapezoidal-integral.md): the equal-gap rule that attains the optimum.
+- [Absolute continuity of a Lipschitz map on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-of-a-lipschitz-map-on-an-interval.md): the Lipschitz kernel $v$ belongs to the class.
+- [The error of the nonuniform periodic trapezoid rule is $\int v'f'$ for the piecewise quadratic kernel $v(x_j+z)=z(h_j-z)/2$](error-identity-of-the-nonuniform-periodic-trapezoid-rule.md): the error identity and $\int v'^2=\int v=\frac1{12}\sum_jh_j^3$.
+- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): for the form $\int uw$ on square-integrable functions on a period, giving the upper bound.
+- [A deterministic adaptive algorithm cannot beat $\sup|S(f)|$ over the functions of a symmetric class that vanish at the nodes it takes on zero data](lower-bound-for-adaptive-algorithms-from-opposite-functions.md): with $\pm v/\|v'\|_2$, for the lower bound for fixed and adaptive nodes.
+- [Strict Jensen inequality for averages](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/strict-jensen-for-integrals.md): with $t\mapsto t^3$ on $[0,\infty)$ and the uniform probability on the gaps, for $\sum_jh_j^3\ge L^3/m^2$ and the equal-gap characterization.
 
 ## Expansion
 
-A good expansion links:
-
-- The worst-case error of a deterministic algorithm on a function class, for algorithms that use at most $N$ point values chosen adaptively and return any function of them (no page yet).
-- The exact error identity $I(f)-Q(f)=\int_0^Lv'f'$ of the nonuniform periodic trapezoid rule, with the piecewise quadratic kernel $v(x_j+z)=z(h_j-z)/2$ (no page yet), extending [Composite trapezoidal rule](trapezoidal-integral.md).
-- The lower bound for adaptive and nonlinear algorithms from a pair of opposite functions that vanish at every node the algorithm takes on zero data (no page yet).
-- The power-mean inequality $\frac1m\sum_jh_j^3\ge\bigl(\frac1m\sum_jh_j\bigr)^3$, with equality only for equal $h_j$ (no page yet).
-- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md).
+- Formalize the optimal error of circle quadrature with a squared-derivative budget.
 
 ## Sources
 

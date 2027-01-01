@@ -14,16 +14,21 @@ The resulting complex $\varphi(F_\bullet)$ is well defined and is a multigraded 
 - [Multigraded Betti numbers from open intervals](open-intervals-and-betti-numbers.md), for the lattice of subset lcms and the multidegrees that can occur in the minimal resolution.
 - [Multigraded free resolution](../multigraded-free-modules-and-graded-free-resolut/multigraded-free-resolution.md) and [Degree-zero homomorphisms of multigraded modules](../multigraded-free-modules-and-graded-free-resolut/is-degree-zero.md), for homogeneous bases and the source and target degrees of a differential entry.
 - Gasharov–Peeva–Welker, Construction 3.2 (pp. 525–526), for relabeling homogeneous maps while preserving the coefficients in the common field.
+- [Relabeling a degree-zero map along an lcm-lattice map](relabeling-a-degree-zero-map.md)
 
 ## Proof depends on
 
 - Join preservation carries the subset labels and differential of the Taylor resolution for $I$ to those for $I'$ under the atom bijection (p. 526).
 - The splitting into a minimal resolution and contractible two-term summands, credited to Eisenbud in the proof on p. 526, is preserved by relabeling the summands.
 - For the minimality assertion, a lattice isomorphism keeps strictly different comparable labels distinct, so nonzero differential entries of positive degree remain of positive degree (p. 526).
+- [Relabeling respects composition and homogeneous changes of basis](relabeling-respects-composition.md)
+- [Relabeling the Taylor resolution](relabeling-the-taylor-resolution.md)
+- [Relabeling the Taylor splitting](relabeling-the-taylor-splitting.md)
 
 ## Expansion
 
-Formalize Construction 3.2 on homogeneous maps and prove Theorem 3.3, treating exactness and the additional minimality assertion separately.
+
+The entrywise rule and its compatibility with composition and homogeneous changes of basis give the Taylor comparison and transport a homogeneous splitting. Apply the splitting cited in the proof of Theorem 3.3 with the required lattice degrees, then use exactness of the two-term summands to prove vanishing in positive homological degrees and identify degree-zero homology with $S'/I'$. Treat minimality separately: a lattice isomorphism keeps the distinct source and target labels of each nonzero positive-degree entry distinct, so the relabeled entry cannot become a scalar.
 
 ## Sources
 

@@ -22,6 +22,11 @@ unordered genotypes only; genotypes ordered by parental origin can deviate by $O
 ## Proof depends on
 
 - [First-generation heterozygote excess from the parental genotype laws](offspring-heterozygote-excess.md)
+- [Biallelic offspring allele frequency is the average of the sexes](gamete-offspring-true-to-real.md)
+
+## Expansion
+
+The [pooled-count lemma](../reading-allele-counts/pooled-parental-allele-frequency-and-random-mating.md) distinguishes the equal-sex mean used in the Hardy–Weinberg comparison from the frequency obtained by pooling allele copies across survivors. Standalone derivations of the viability-reweighting bounds and the deviation for genotypes ordered by parental origin remain.
 
 ## Sources
 

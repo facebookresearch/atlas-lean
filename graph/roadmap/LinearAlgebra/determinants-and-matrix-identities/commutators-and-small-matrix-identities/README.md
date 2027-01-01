@@ -10,3 +10,4 @@ Commutators and commuting conditions for matrices, involutions and idempotents, 
 - [Drnovšek's criterion for commutators with a fixed idempotent](fixed-idempotent-commutator/README.md)
 - [Twisted Skew Adjoint Bracket](mul-add-transpose-mul-eq-zero-of-twisted.md)
 - [Involution Commutant](mul-mul-eq-self-iff-of-mul-self-eq-one.md)
+- [A diagonal sign whose commutator dominates a zero-diagonal matrix](a-diagonal-sign-whose-commutator-dominates-a-zero-diagonal-matrix.md)

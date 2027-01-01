@@ -52,10 +52,12 @@ of `-L` with Dirichlet conditions at `0` and `1` is
 
   `G(p, x) = 2 S(min p x) (S(1) - S(max p x)) / (S(1) a(x) ψ(x))`.
 
-`fixationProb` and `greenFunction` are these analytic Dirichlet constructions. They are the
-hitting probability / expected sojourn time of the diffusion only when both boundaries are
-Feller-accessible (the scale–speed integrals `∫ (S(1) - S) / (ψ a)` and `∫ S / (ψ a)` are finite
-near `1` and `0`); `IsRegularDiffusion` does **not** imply accessibility. Counterexample:
+`fixationProb` and `greenFunction` are these analytic Dirichlet constructions. For a regular
+diffusion started at `0 < p < 1`, `fixationProb` is the probability of hitting `1` before `0` if
+`1` is Feller-accessible (the scale–speed integral `∫ (S(1) - S) / (ψ a)` is finite near `1`), and
+`greenFunction` is, on `(0, 1)`, the expected sojourn-time density before absorption if `0` is
+accessible as well (`∫ S / (ψ a)` is finite near `0`); `IsRegularDiffusion` does **not** imply
+accessibility. Counterexample:
 `b = 0`, `a x = x² (1 - x)²` satisfies all four fields and gives `S(x) = x`, so
 `fixationProb` returns `p`, but both Feller accessibility integrals diverge, so neither
 endpoint is hit in finite time.
@@ -326,9 +328,9 @@ noncomputable def scaleFunction (b a : ℝ → ℝ) (p : ℝ) : ℝ :=
 /-- The analytic Dirichlet ratio `S(p) / S(1)` for drift `b` and variance `a` (Kimura 1962;
 Ewens 2004, Chapter 4). This is the solution of the backward boundary-value problem
 `L u = 0`, `u(0) = 0`, `u(1) = 1` (see `eq_fixationProb_of_diffusionGenerator_eq_zero`).
-It is the hitting probability `P_p(hit 1 before 0)` only when both boundaries are
-Feller-accessible; that is not implied by `IsRegularDiffusion` (see the module docstring for
-the `a x = x² (1 - x)²` counterexample). -/
+For a regular diffusion started at `0 < p < 1`, this is the probability of hitting `1` before `0`
+if `1` is Feller-accessible; that is not implied by `IsRegularDiffusion` (see the module docstring
+for the `a x = x² (1 - x)²` counterexample). -/
 noncomputable def fixationProb (b a : ℝ → ℝ) (p : ℝ) : ℝ :=
   scaleFunction b a p / scaleFunction b a 1
 

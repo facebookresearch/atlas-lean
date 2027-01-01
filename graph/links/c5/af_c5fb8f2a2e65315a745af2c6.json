@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/nonlocal-taxis-and-its-local-limit/nonlocal-fisher-kpp-equation/scaled-kernel.md"}], "id": "af_c5fb8f2a2e65315a745af2c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NonlocalFisherKPPStationaryWanted.scaledKernel"}}]}

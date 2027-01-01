@@ -50,16 +50,6 @@ section Pairs
 
 variable {α β : Type*}
 
-private theorem map_swap_apply (ρ : PMF (α × β)) (b : β) (a : α) :
-    (ρ.map Prod.swap) (b, a) = ρ (a, b) := by
-  classical
-  rw [PMF.map_apply, tsum_eq_single (a, b)]
-  · simp
-  · intro t ht
-    refine ite_eq_right fun h => ht ?_
-    rw [← Prod.swap_swap t, ← h]
-    rfl
-
 /-- The law of the second coordinate given that the first is `a`. -/
 private noncomputable def condSnd (ρ : PMF (α × β)) (a : α) (h : (ρ.map Prod.fst) a ≠ 0) :
     PMF β :=
@@ -134,26 +124,14 @@ section Triples
 
 variable {α β γ : Type*}
 
-private theorem bind_map_triple_apply_self (p : PMF α) (q : PMF β) (c : γ) (x : α) (y : β) :
-    (p.bind fun a => q.map fun b => (a, b, c)) (x, y, c) = p x * q y := by
-  classical
-  rw [PMF.bind_apply, tsum_eq_single x]
-  · rw [PMF.map_apply, tsum_eq_single y]
-    · simp
-    · intro b hb
-      simp [Ne.symm hb]
-  · intro a ha
-    rw [PMF.map_apply]
-    simp [Ne.symm ha]
-
 private theorem bindOnSupport_triple_apply_of_mem (ζ : PMF γ) (f : ∀ c ∈ ζ.support, PMF α)
     (g : ∀ c ∈ ζ.support, PMF β) (x : α) (y : β) {c : γ} (hc : c ∈ ζ.support) :
     (ζ.bindOnSupport fun c hc => (f c hc).bind fun a => (g c hc).map fun b => (a, b, c))
         (x, y, c) = ζ c * (f c hc x * g c hc y) := by
   rw [PMF.bindOnSupport_apply, tsum_eq_single c]
   · have hne : ¬ ζ c = 0 := hc
-    rw [dite_eq_right hne]
-    exact congrArg (ζ c * ·) (bind_map_triple_apply_self _ _ _ _ _)
+    classical
+    simp [hne, PMF.bind_apply, PMF.map_apply, and_comm (a := x = _), ite_and]
   · intro c' hc'
     by_cases h : ζ c' = 0
     · exact mul_eq_zero_of_left h _
@@ -171,43 +149,6 @@ private theorem bindOnSupport_triple_apply_of_notMem (ζ : PMF γ) (f : ∀ c �
   classical
   simp [PMF.bind_apply, PMF.map_apply, Ne.symm hne]
 
-private theorem triple_map_third_apply [Fintype α] [Fintype β] [Finite γ]
-    (ν : PMF (α × β × γ)) (c : γ) : (ν.map fun t => t.2.2) c = ∑ x, ∑ y, ν (x, y, c) := by
-  classical
-  have := Fintype.ofFinite γ
-  rw [PMF.map_apply, tsum_fintype, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun y _ => ?_
-  simp
-
-private theorem triple_map_fst_third_apply [Finite α] [Fintype β] [Finite γ]
-    (ν : PMF (α × β × γ)) (x : α) (c : γ) :
-    (ν.map fun t => (t.1, t.2.2)) (x, c) = ∑ y, ν (x, y, c) := by
-  classical
-  have := Fintype.ofFinite α
-  have := Fintype.ofFinite γ
-  rw [PMF.map_apply, tsum_fintype, Fintype.sum_prod_type, Finset.sum_eq_single x]
-  · rw [Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun y _ => ?_
-    simp
-  · intro a _ ha
-    simp [Ne.symm ha]
-  · simp
-
-private theorem triple_map_snd_third_apply [Fintype α] [Finite β] [Finite γ]
-    (ν : PMF (α × β × γ)) (y : β) (c : γ) : (ν.map fun t => t.2) (y, c) = ∑ x, ν (x, y, c) := by
-  classical
-  have := Fintype.ofFinite β
-  have := Fintype.ofFinite γ
-  rw [PMF.map_apply, tsum_fintype, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [Fintype.sum_prod_type, Finset.sum_eq_single y]
-  · simp
-  · intro b _ hb
-    simp [Ne.symm hb]
-  · simp
-
 /-- Two values drawn independently given a third are conditionally independent given it. -/
 private theorem bindOnSupport_triple_condIndep [Finite α] [Finite β] [Finite γ] (ζ : PMF γ)
     (f : ∀ c ∈ ζ.support, PMF α)
@@ -223,7 +164,10 @@ private theorem bindOnSupport_triple_condIndep [Finite α] [Finite β] [Finite �
   classical
   have := Fintype.ofFinite α
   have := Fintype.ofFinite β
-  rw [triple_map_third_apply, triple_map_fst_third_apply, triple_map_snd_third_apply]
+  have := Fintype.ofFinite γ
+  rw [PMF.map_snd_apply _ (y, c)]
+  simp only [PMF.map_apply, tsum_fintype, Fintype.sum_prod_type, Prod.mk.injEq, ite_and,
+    Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   by_cases hc : c ∈ ζ.support
   · simp_rw [bindOnSupport_triple_apply_of_mem _ _ _ _ _ hc]
     have hf : ∑ a, f c hc a = 1 := (tsum_fintype _).symm.trans (f c hc).tsum_coe
@@ -638,26 +582,6 @@ theorem noisyReveal_apply_inr [DecidableEq Y] (G : TwoProverGame X Y A B) {α η
     rw [hW]
     simp
 
-private theorem map_third_apply {α β γ δ : Type*} [Finite α] [Finite β] [Fintype γ]
-    [DecidableEq δ] (ν : PMF (α × β × γ)) (h : γ → δ) (x : α) (y : β) (d : δ) :
-    (ν.map fun t => (t.1, t.2.1, h t.2.2)) (x, y, d) =
-      ∑ z, if h z = d then ν (x, y, z) else 0 := by
-  classical
-  have := Fintype.ofFinite α
-  have := Fintype.ofFinite β
-  rw [PMF.map_apply, tsum_fintype, Fintype.sum_prod_type, Finset.sum_eq_single x]
-  · rw [Fintype.sum_prod_type, Finset.sum_eq_single y]
-    · refine Finset.sum_congr rfl fun z _ => ?_
-      by_cases hz : h z = d
-      · simp [hz]
-      · simp [hz, Ne.symm hz]
-    · intro b _ hb
-      simp [Ne.symm hb]
-    · simp
-  · intro a _ ha
-    simp [Ne.symm ha]
-  · simp
-
 /-- **Conditional independence of the noisy reveal in anchored repetition.** Let $G$ be a
 two-prover game with finite sets of questions and answers, let $0 < \alpha < 1$ and
 $0 \le \eta \le \alpha$, and let $\mu$ be the question law of the $\alpha$-anchored game of $G$, in
@@ -697,16 +621,21 @@ theorem noisyReveal_condIndep_and_law (G : TwoProverGame X Y A B) {α η : ℝ}
   classical
   have := Fintype.ofFinite X
   have := Fintype.ofFinite Y
+  have hswap (ρ : PMF (Option X × Option Y)) (y : Option Y) (x : Option X) :
+      (ρ.map Prod.swap) (y, x) = ρ (x, y) := by
+    simp [PMF.map_apply, Fintype.sum_prod_type, ite_and]
   refine ⟨fun x y z => bindOnSupport_triple_condIndep _ _ _ x y z, ?_⟩
   -- The joint law of `X`, `Y` and `D` is half of `μ` for either value of `D`.
   have hXYD : ∀ x y d,
       ((G.noisyReveal α η hα hη).map fun t => (t.1, t.2.1, t.2.2.isLeft)) (x, y, d) =
         2⁻¹ * (G.anchoredGame α (Set.Ioo_subset_Icc_self hα)).questionLaw (x, y) := by
     intro x y d
-    rw [map_third_apply, Fintype.sum_sum_type]
+    simp only [PMF.map_apply, tsum_fintype, Fintype.sum_prod_type, Prod.mk.injEq, ite_and,
+      Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
+      Fintype.sum_sum_type]
     cases d with
     | true =>
-      simp only [Sum.isLeft_inl, Sum.isLeft_inr, ↓reduceIte, Bool.false_eq_true,
+      simp only [Sum.isLeft_inl, Sum.isLeft_inr, ↓reduceIte, Bool.true_eq_false,
         Finset.sum_const_zero, add_zero]
       simp_rw [noisyReveal_apply_inl]
       have hc := core_sum (G.anchoredGame α (Set.Ioo_subset_Icc_self hα)).questionLaw hα hη
@@ -716,16 +645,16 @@ theorem noisyReveal_condIndep_and_law (G : TwoProverGame X Y A B) {α η : ℝ}
       refine Finset.sum_congr rfl fun m _ => ?_
       ring
     | false =>
-      simp only [Sum.isLeft_inl, Sum.isLeft_inr, ↓reduceIte, Bool.true_eq_false,
+      simp only [Sum.isLeft_inl, Sum.isLeft_inr, ↓reduceIte, Bool.false_eq_true,
         Finset.sum_const_zero, zero_add]
       simp_rw [noisyReveal_apply_inr]
       have hc := core_sum ((G.anchoredGame α (Set.Ioo_subset_Icc_self hα)).questionLaw.map
           Prod.swap) hα hη
         (by rw [PMF.map_comp]; exact anchored_map_snd_none G α _)
-        (fun b => by rw [map_swap_apply, PMF.map_comp]; exact anchored_apply_none_right G α _ b)
+        (fun b => by rw [hswap, PMF.map_comp]; exact anchored_apply_none_right G α _ b)
         y x
       simp only [revealWeight, PMF.map_comp, Function.comp_def, Prod.fst_swap] at hc
-      simp_rw [map_swap_apply] at hc
+      simp_rw [hswap] at hc
       rw [← hc, Finset.mul_sum]
       refine Finset.sum_congr rfl fun m _ => ?_
       ring
@@ -739,8 +668,9 @@ theorem noisyReveal_condIndep_and_law (G : TwoProverGame X Y A B) {α η : ℝ}
           fun t => t.2.2 := by
       rw [PMF.map_comp]
       rfl
-    rw [h, triple_map_third_apply]
-    simp_rw [hXYD, ← Finset.mul_sum]
+    rw [h, PMF.map_apply, tsum_fintype]
+    simp_rw [Fintype.sum_prod_type, hXYD, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
+      ← Finset.mul_sum]
     rw [hμ, mul_one]
   rw [hXYD, hD]
 

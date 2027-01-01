@@ -11,6 +11,7 @@
 - [Type-substitution algebra for impredicative System F](type-substitution-algebra-for-impredicative-syst/README.md)
 - [The five typing rules of pure System F](the-five-typing-rules-of-pure-system-f/README.md)
 - [Relational parametricity for pure System F](relational-parametricity-for-pure-system-f/README.md)
+- [Local-state semantics, interference control, parametricity, and linear continuations](parametricity-local-state-and-interference/README.md)
 - [Call-by-value safety for pure System F](call-by-value-safety-for-pure-system-f/README.md)
 - [Erasure of call-by-value evaluation](the-call-by-value-erasure-bridge/README.md)
 - [Free theorems for pure System F](free-theorems-for-pure-system-f/README.md)

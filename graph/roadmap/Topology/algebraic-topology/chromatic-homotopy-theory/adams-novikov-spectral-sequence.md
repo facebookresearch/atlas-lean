@@ -18,20 +18,21 @@ The comodule records strict $p$-typical coordinate changes, so calculations can 
 - [Spectral sequence pages and indexing](../../../CategoryTheory/homological-algebra/spectral-sequences/pages-and-indexing.md)
 - [The Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-spectrum.md)
 - [Brown–Peterson cooperations](../complex-oriented-cohomology/bp-cooperations.md)
+- [$E_*$-Adams resolution](chromatic-descent-and-telescopes/e-star-adams-resolution.md)
+- [Cobar resolution and complex](../complex-oriented-cohomology/cobar-complex-comodule.md)
 
 ## Proof depends on
 
+- [The Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-spectrum.md)
 - [Brown–Peterson cooperations](../complex-oriented-cohomology/bp-cooperations.md), for flatness and identification of the cobar terms.
+- [The $E_2$-term of the Adams spectral sequence](chromatic-descent-and-telescopes/adams-spectral-sequence-e2-term.md)
 - [Convergence and extensions](../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md), for passage from the tower to its abutment.
 
 ## Expansion
 
-Construct the $BP$-Adams tower from the fiber of the unit and
-identify its exact couple. Use the flat Hopf algebroid to compare
-the resulting cochain complex to the comodule cobar resolution,
-with its grading. Separate the connectivity estimate for successive
-fiber smash powers from that $E_2$ identification; it is the step
-that justifies convergence for bounded-below $p$-local spectra.
+- Prove that if $E$ is a commutative associative connective ring spectrum for which $\pi_0(E) \otimes \pi_0(E) \to \pi_0(E)$ is an isomorphism, $E_*(E)$ is flat over $\pi_*(E)$, and $H_r(E; R)$ is finitely generated over $R$ for every $r$, where $R \subset \mathbb{Q}$ is the largest subring to which $\mathbb{Z} \to \pi_0(E)$ extends, then for every spectrum $X$, setting $X_0 = X$, $K_s = E \wedge X_s$ and $X_{s+1}$ the fiber of $X_s \to K_s$ for all $s \ge 0$ gives an $E_*$-Adams resolution of $X$ (Ravenel, Section 2.2, Lemma 2.2.9).
+- Prove that if $X$ is connective and $E$ is a commutative associative connective ring spectrum for which $\pi_0(E) \otimes \pi_0(E) \to \pi_0(E)$ is an isomorphism, $E_*(E)$ is flat over $\pi_*(E)$, and $H_r(E; R)$ is finitely generated over $R$ for every $r$, where $R \subset \mathbb{Q}$ is the largest subring to which $\mathbb{Z} \to \pi_0(E)$ extends, then $X$ has an $E$-completion $X \to X_b$, an $E_*$-homology isomorphism to a spectrum with an $E_*$-Adams resolution whose inverse limit is a point, with $X_b = X_{(p)}$ when $\pi_0(E) = \mathbb{Z}_{(p)}$ (used without proof in Ravenel, Section 2.2, Theorem 2.2.13, citing Adams, Theorem 14.6 and §15).
+- Prove that $BP$ is a commutative associative connective ring spectrum for which $\pi_0(BP) \otimes \pi_0(BP) \to \pi_0(BP)$ is an isomorphism, $BP_*(BP)$ is flat over $\pi_*(BP)$, and $H_r(BP; \mathbb{Z}_{(p)})$ is finitely generated over $\mathbb{Z}_{(p)}$ for every $r$ (Ravenel, Section 2.2, Proposition 2.2.6).
 
 ## Sources
 

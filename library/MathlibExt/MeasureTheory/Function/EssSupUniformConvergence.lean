@@ -24,7 +24,9 @@ converges in $L^\infty(A, \mu)$ converges uniformly on $A$ off one $\mu$-null se
 
 ## References
 
-* The repository page [Uniform convergence off a single null set from essential-supremum convergence](https://github.com/facebookresearch/atlas-lean/blob/3ac9fa9606e236cacdaea3768006b8da15ecbd3e/graph/roadmap/MeasureTheory/lp-spaces/essential-supremum/norm-limits-and-endpoint-counterexamples/uniform-convergence-off-a-single-null-set.md),
+* The repository page `uniform-convergence-off-a-single-null-set.md` in the folder
+  `norm-limits-and-endpoint-counterexamples` under
+  `graph/roadmap/MeasureTheory/lp-spaces/essential-supremum`,
   which credits [J. Kinnunen, *Real Analysis* (§1.5, Remark 1.52, p. 26; proof of Theorem 1.51,
   pp. 25–26; Lemma 1.44, pp. 22–23)][kinnunen2026real] (not read; unverified).
 -/
@@ -51,7 +53,9 @@ $f_k(x) \to g(x)$ for $\mu$-almost every $x \in A$.
 This specializes `MeasureTheory.exists_null_tendstoUniformlyOn_of_tendsto_lpNorm_top` to the
 measure induced by $\mu$, restricted to $A$.
 
-Source: Derived here from the [Uniform convergence off a single null set from essential-supremum convergence](https://github.com/facebookresearch/atlas-lean/blob/3ac9fa9606e236cacdaea3768006b8da15ecbd3e/graph/roadmap/MeasureTheory/lp-spaces/essential-supremum/norm-limits-and-endpoint-counterexamples/uniform-convergence-off-a-single-null-set.md),
+Source: Derived here from the repository page `uniform-convergence-off-a-single-null-set.md` in the
+folder `norm-limits-and-endpoint-counterexamples` under
+`graph/roadmap/MeasureTheory/lp-spaces/essential-supremum`,
 which credits [J. Kinnunen, *Real Analysis* (§1.5, Remark 1.52, p. 26)][kinnunen2026real]
 (not read; unverified). -/
 theorem exists_null_tendstoUniformlyOn_diff_of_tendsto_eLpNorm_top {n : ℕ}

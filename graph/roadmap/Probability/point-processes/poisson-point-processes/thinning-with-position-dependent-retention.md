@@ -6,4 +6,4 @@ Let $\tilde\mu$ be a finite measure on a measurable space $E$, let $\rho : E \to
 
 ## Sources
 
-- G. Last and M. Penrose, *Lectures on the Poisson Process*, IMS Textbooks, Cambridge University Press, 2017, [authors' version of 21 August 2017](https://stoch.math.kit.edu/img/Last/lastpenrose2017.pdf): Definition 3.1 (Poisson process), Proposition 3.5 (mixed binomial construction), Definition 5.3 ($K$-marking), Proposition 5.5 and Theorem 5.6 (marking and its intensity), Definition 5.7 ($p$-thinning) and Corollary 5.9 (thinning theorem); §5.3 gives the thinned intensity $p\,\lambda$. Locators refer to the authors' version.
+- G. Last and M. Penrose, *Lectures on the Poisson Process*, IMS Textbooks, Cambridge University Press, 2017, authors' version of 21 August 2017: Definition 3.1 (Poisson process), Proposition 3.5 (mixed binomial construction), Definition 5.3 ($K$-marking), Proposition 5.5 and Theorem 5.6 (marking and its intensity), Definition 5.7 ($p$-thinning) and Corollary 5.9 (thinning theorem); §5.3 gives the thinned intensity $p\,\lambda$. Locators refer to the authors' version.

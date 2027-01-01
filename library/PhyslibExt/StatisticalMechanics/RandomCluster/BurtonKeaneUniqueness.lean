@@ -23,7 +23,8 @@ disconnected once `x` is removed. By translation invariance the expected number 
 in a box is the box volume times `μ(0 is a trifurcation)`.
 
 Caveat. The `ω`-clusters of the `aᵢ` all contain `x`, so `IsTrifurcation` does not require the
-three branches left after removing `x` to be infinite, as the classical definition does. For
+three branches left after removing `x` to be infinite, as the classical definition does; and `x`
+itself may be one of the `aᵢ`, so two branches suffice. For
 `d ≥ 2` a comb configuration (an open line with a pendant open edge at every site) has a
 trifurcation at every site of the line, so the Burton–Keane counting bound fails for this notion;
 no uniqueness statement is derived from it.
@@ -60,8 +61,10 @@ variable {d : ℕ}
 /-! ## B. Trifurcations -/
 
 /-- `x` is connected to three distinct sites with infinite `ω`-clusters that are pairwise
-disconnected after removing `x`. Unlike the classical definition, the three branches at `x` are
-not required to be infinite.
+disconnected after removing `x`. Unlike the classical definition, the branches at `x` are not
+required to be infinite, and `x` itself, which is isolated by `removeSite`, may be one of the three
+sites, so two branches suffice: with exactly the edges in one coordinate direction open, every site
+qualifies.
 -/
 def IsTrifurcation (d : ℕ) (ω : ConfigSpace (Sym2 (Site d))) (x : Site d) : Prop :=
   ∃ a₁ a₂ a₃ : Site d,

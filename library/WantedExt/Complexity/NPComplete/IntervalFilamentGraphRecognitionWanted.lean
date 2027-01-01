@@ -22,6 +22,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.IntervalFilamentGraphRecognitionDefs
+public import CSLibExt.Complexity.NPComplete.IntervalFilamentGraphRecognitionIntervalFilamentGraphRecognitionMemNP
 
 @[expose] public section
 
@@ -56,18 +57,5 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **RECOGNITION OF INTERVAL FILAMENT GRAPHS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted intervalFilamentGraphRecognition_mem_NP :
-    intervalFilamentGraphRecognitionDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to RECOGNITION OF INTERVAL FILAMENT GRAPHS.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Pergel (2007). -/
-public theorem_wanted satDec_polyManyOneRed_intervalFilamentGraphRecognition :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec intervalFilamentGraphRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.IntervalFilamentGraphRecognition

@@ -18,6 +18,16 @@ open MetaMathlibExt Polynomial
 
 noncomputable section
 
+-- A constant, including zero, has just the term of index zero.
+example (a : ℂ) : C a = C (hStarCoeff (C a) 0) * bBasis 0 0 := by
+  simpa using eq_sum_hStarCoeff_mul_bBasis (C a)
+
+-- The quadratic expansion uses the factor 1 / 2! and includes the last basis polynomial.
+example : (X ^ 2 : ℂ[X]) = C (1 / 2 : ℂ) * bBasis 2 1 + C (1 / 2 : ℂ) * bBasis 2 2 := by
+  have h := eq_sum_hStarCoeff_mul_bBasis (X ^ 2)
+  norm_num [hStarCoeff, Finset.sum_range_succ, Nat.choose, Nat.factorial] at h
+  exact h
+
 -- The first admissible pair is the linear basis polynomial and its unperturbed quadratic successor.
 example : CLInterlaces (2 * X + 1) (2 * (X ^ 2 + X + 1)) := by
   convert pBasis_zero_interlaces_succ 1 (by decide) using 1 <;>

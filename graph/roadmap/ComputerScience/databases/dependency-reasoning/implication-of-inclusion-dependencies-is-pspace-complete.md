@@ -14,10 +14,8 @@ dependencies are excluded.
 
 ## Expansion
 
-This node states a precise result. Finite controllability relates the finite and unrestricted implication tests; the
-PSPACE lower bound is a separate reduction from acceptance of an input word by a two-tape Turing machine that runs in
-linear space (the cited textbook's Exercise 1.17). A good expansion adds a page for the PSPACE-hardness of that
-acceptance problem and for the reduction, and links them under `## Proof depends on`.
+- Prove PSPACE-hardness of this bounded acceptance problem: given a two-tape Turing machine $M$ and a word $w$ on its read-only endmarked input tape, does $M$ accept $w$ using at most $|w|+1$ cells on its second tape? Reject on overflow (stated without proof in Arenas, Barceló, Libkin, Martens and Pieris, 2022, Chapter 11, p. 85).
+- Prove that the same bounded acceptance problem, with the same $|w|+1$ limit and rejection on overflow, has a polynomial-time many-one reduction to the implication problem for inclusion dependencies (stated without proof in Arenas, Barceló, Libkin, Martens and Pieris, 2022, Chapter 11, p. 85, left as Exercise 1.17, p. 88).
 
 ## Depends on
 

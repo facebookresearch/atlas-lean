@@ -2,7 +2,7 @@
 
 Let $(b_\ell, \dots, b_0)$ be the [record](i-sequences-and-records.md) of Eve after a prefix of a play of a parity game with $n$ positions. The update keeps these invariants:
 
-- $b_i \ne 0$ exactly when the record tracks an $i$-sequence for Eve in the prefix, and $b_i$ is then the largest priority visited at or after the end of that sequence;
+- $b_i \ne 0$ exactly when the record tracks an $i$-sequence for Eve in the prefix, and $b_i$ is then the largest priority visited from the end of that sequence through the last processed visit of the prefix (processing stops when Eve is first declared the winner);
 - if $b_i, b_j \ne 0$ and $i < j$, then $b_i \le b_j$, and the tracked $i$-sequence starts only after a position of priority $b_j$ that is visited at or after the end of the tracked $j$-sequence.
 
 In particular, if Eve is declared the winner, the prefix contains an $\ell$-sequence for Eve with $2^\ell > 2n$.
@@ -12,7 +12,7 @@ of a priority above $c$, the number
 
 $$\sum \{ 2^k : b_k \text{ is even and } b_k \ge c \}$$
 
-strictly increases between any two consecutive visits to $c$. It is bounded while Eve is not declared the winner.
+strictly increases between any two consecutive visits to $c$ provided the second visit is processed. It is bounded while Eve is not declared the winner.
 
 ## Depends on
 

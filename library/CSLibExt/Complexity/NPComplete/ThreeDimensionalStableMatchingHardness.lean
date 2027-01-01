@@ -405,75 +405,34 @@ private theorem dogs_getD_vert (n : ℕ) (es : List (ℕ × ℕ)) (u r : ℕ) (h
 
 /-! ### Well-formedness of `to3GSM` -/
 
-private theorem vertBlockW_good (N b : ℕ) (hb : b + 13 ≤ N) :
-    ∀ pref ∈ vertBlockW b, pref.Nodup ∧ ∀ p ∈ pref, p.1 < N ∧ p.2 < N := by
-  intro pref hpref
-  simp only [vertBlockW, List.mem_cons, List.not_mem_nil, or_false] at hpref
-  rcases hpref with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · refine ⟨?_, fun p hp => ?_⟩
-    · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq,
-        not_or, List.nodup_nil, not_false_eq_true, and_true]; omega
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl | rfl | rfl | rfl <;> omega
-  · refine ⟨?_, fun p hp => ?_⟩
-    · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq,
-        not_or, List.nodup_nil, not_false_eq_true, and_true]; omega
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl | rfl | rfl | rfl <;> omega
-  · refine ⟨?_, fun p hp => ?_⟩
-    · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq,
-        not_or, List.nodup_nil, not_false_eq_true, and_true]; omega
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl | rfl | rfl | rfl <;> omega
-  · refine ⟨?_, fun p hp => ?_⟩
-    · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq,
-        not_or, List.nodup_nil, not_false_eq_true, and_true]; omega
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl | rfl <;> omega
-  · refine ⟨?_, fun p hp => ?_⟩
-    · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq,
-        not_or, List.nodup_nil, not_false_eq_true, and_true]; omega
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl | rfl <;> omega
-  · refine ⟨?_, fun p hp => ?_⟩
-    · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq,
-        not_or, List.nodup_nil, not_false_eq_true, and_true]; omega
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl | rfl <;> omega
-  · refine ⟨?_, fun p hp => ?_⟩
-    · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq,
-        not_or, List.nodup_nil, not_false_eq_true, and_true]; omega
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl | rfl <;> omega
-  all_goals
-    refine ⟨List.nodup_singleton _, fun p hp => ?_⟩
-    simp only [List.mem_singleton] at hp
-    subst hp
-    omega
+private def GoodBlock (N : ℕ) (blk : List (List (ℕ × ℕ))) : Prop :=
+  ∀ pref ∈ blk, pref.length ≤ 5 ∧ pref.Nodup ∧ ∀ p ∈ pref, p.1 < N ∧ p.2 < N
 
-private theorem vertBlockM_good (N b : ℕ) (hb : b + 13 ≤ N) :
-    ∀ pref ∈ vertBlockM b, pref.Nodup ∧ ∀ p ∈ pref, p.1 < N ∧ p.2 < N := by
-  intro pref hpref
-  simp only [vertBlockM, List.mem_cons, List.not_mem_nil, or_false] at hpref
-  rcases hpref with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    refine ⟨?_, fun p hp => ?_⟩
-    · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq,
-        not_or, List.nodup_nil, not_false_eq_true, and_true]; omega
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl | rfl <;> omega
+private theorem shiftPair_injective (b : ℕ) :
+    Injective (fun p : ℕ × ℕ => (b + p.1, b + p.2)) := by
+  rintro ⟨x, y⟩ ⟨x', y'⟩ h
+  simpa using h
 
-private theorem vertBlockD_good (N b : ℕ) (hb : b + 13 ≤ N) :
-    ∀ pref ∈ vertBlockD b, pref.Nodup ∧ ∀ p ∈ pref, p.1 < N ∧ p.2 < N := by
+-- Check each block at offset zero, then translate all its pairs together.
+private theorem GoodBlock.shift {N b : ℕ} {blk : List (List (ℕ × ℕ))}
+    (h : GoodBlock 13 blk) (hb : b + 13 ≤ N) :
+    GoodBlock N (blk.map fun pref => pref.map fun p => (b + p.1, b + p.2)) := by
   intro pref hpref
-  simp only [vertBlockD, List.mem_cons, List.not_mem_nil, or_false] at hpref
-  rcases hpref with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    refine ⟨?_, fun p hp => ?_⟩
-    · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq,
-        not_or, List.nodup_nil, not_false_eq_true, and_true]; omega
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl | rfl <;> omega
+  obtain ⟨ps, hps, rfl⟩ := List.mem_map.mp hpref
+  obtain ⟨hlen, hnd, hlt⟩ := h ps hps
+  refine ⟨by simpa using hlen, hnd.map (shiftPair_injective b), fun p hp => ?_⟩
+  obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
+  obtain ⟨hx, hy⟩ := hlt q hq
+  omega
+
+private theorem vertBlockW_good (N b : ℕ) (hb : b + 13 ≤ N) : GoodBlock N (vertBlockW b) :=
+  GoodBlock.shift (blk := vertBlockW 0) (by unfold GoodBlock; decide) hb
+
+private theorem vertBlockM_good (N b : ℕ) (hb : b + 13 ≤ N) : GoodBlock N (vertBlockM b) :=
+  GoodBlock.shift (blk := vertBlockM 0) (by unfold GoodBlock; decide) hb
+
+private theorem vertBlockD_good (N b : ℕ) (hb : b + 13 ≤ N) : GoodBlock N (vertBlockD b) :=
+  GoodBlock.shift (blk := vertBlockD 0) (by unfold GoodBlock; decide) hb
 
 private theorem edgePrefsW_good (N n : ℕ) :
     ∀ (es : List (ℕ × ℕ)) (e : ℕ), 13 * n ≤ e → e + 3 * es.length ≤ N →
@@ -496,38 +455,33 @@ private theorem edgePrefsW_good (N n : ℕ) :
     · exact edgePrefsW_good N n es (e + 3) (by omega) (by omega)
         (fun p hp => hb p (List.mem_cons_of_mem _ hp)) pref h2
 
+private theorem isRanking_of_blocks {n N : ℕ} {blk : ℕ → List (List (ℕ × ℕ))}
+    {edges : List (List (ℕ × ℕ))} (hn : 13 * n ≤ N)
+    (hv : ∀ b, b + 13 ≤ N → GoodBlock N (blk b))
+    (he : ∀ pref ∈ edges, pref.Nodup ∧ ∀ p ∈ pref, p.1 < N ∧ p.2 < N) :
+    ∀ r ∈ (vertPrefs blk n ++ edges).map (completeRanking N), IsRanking N r := by
+  intro r hr
+  obtain ⟨pref, hpref, rfl⟩ := List.mem_map.mp hr
+  suffices pref.Nodup ∧ ∀ p ∈ pref, p.1 < N ∧ p.2 < N from
+    isRanking_completeRanking this.1 this.2
+  rcases List.mem_append.mp hpref with h | h
+  · obtain ⟨u, hu, hpu⟩ := List.mem_flatMap.mp h
+    have hu' := List.mem_range.mp hu
+    exact (hv (13 * u) (by omega) pref hpu).2
+  · exact he pref h
+
 private theorem to3GSM_wellFormed {n : ℕ} {es : List (ℕ × ℕ)}
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n) : WellFormed (to3GSM n es) := by
   let N := 13 * n + 3 * es.length
-  refine ⟨by simp [length_allPrefsW], by simp [length_allPrefsM],
-    by simp [length_allPrefsD], ?_, ?_, ?_⟩
-  · intro r hr
-    obtain ⟨pref, hpref, rfl⟩ := List.mem_map.mp hr
-    rcases List.mem_append.mp hpref with h | h
-    · obtain ⟨u, hu, hpu⟩ := List.mem_flatMap.mp h
-      have hu' := List.mem_range.mp hu
-      obtain ⟨hnd, hbd⟩ := vertBlockW_good N (13 * u) (by omega) pref hpu
-      exact isRanking_completeRanking hnd hbd
-    · obtain ⟨hnd, hbd⟩ := edgePrefsW_good N n es (13 * n) le_rfl le_rfl hb pref h
-      exact isRanking_completeRanking hnd hbd
-  · intro r hr
-    obtain ⟨pref, hpref, rfl⟩ := List.mem_map.mp hr
-    rcases List.mem_append.mp hpref with h | h
-    · obtain ⟨u, hu, hpu⟩ := List.mem_flatMap.mp h
-      have hu' := List.mem_range.mp hu
-      obtain ⟨hnd, hbd⟩ := vertBlockM_good N (13 * u) (by omega) pref hpu
-      exact isRanking_completeRanking hnd hbd
-    · rcases List.mem_replicate.mp h with ⟨_, rfl⟩
-      exact isRanking_completeRanking List.nodup_nil (by simp)
-  · intro r hr
-    obtain ⟨pref, hpref, rfl⟩ := List.mem_map.mp hr
-    rcases List.mem_append.mp hpref with h | h
-    · obtain ⟨u, hu, hpu⟩ := List.mem_flatMap.mp h
-      have hu' := List.mem_range.mp hu
-      obtain ⟨hnd, hbd⟩ := vertBlockD_good N (13 * u) (by omega) pref hpu
-      exact isRanking_completeRanking hnd hbd
-    · rcases List.mem_replicate.mp h with ⟨_, rfl⟩
-      exact isRanking_completeRanking List.nodup_nil (by simp)
+  have hn : 13 * n ≤ N := Nat.le_add_right _ _
+  have he : ∀ pref ∈ List.replicate (3 * es.length) ([] : List (ℕ × ℕ)),
+      pref.Nodup ∧ ∀ p ∈ pref, p.1 < N ∧ p.2 < N := by
+    intro pref hpref
+    rcases List.mem_replicate.mp hpref with ⟨_, rfl⟩
+    simp
+  exact ⟨by simp [length_allPrefsW], by simp [length_allPrefsM], by simp [length_allPrefsD],
+    isRanking_of_blocks hn (vertBlockW_good N) (edgePrefsW_good N n es (13 * n) le_rfl le_rfl hb),
+    isRanking_of_blocks hn (vertBlockM_good N) he, isRanking_of_blocks hn (vertBlockD_good N) he⟩
 
 /-! ### Completeness: proper 3-coloring implies stable marriage -/
 
@@ -742,6 +696,11 @@ private theorem vert_no_block_local (k : Fin 3) (r b' d' : Fin 13)
   · exact Or.inl ⟨h1, h2, h3⟩
   · exact Or.inr ⟨h1, h2, h3⟩
 
+private theorem vertexPair_eq {n m u : ℕ} (hu : u < n) {b d : Fin (13 * n + 3 * m)}
+    {i j : Fin 13} (h : (13 * u + i.val, 13 * u + j.val) = (b.val, d.val)) :
+    b = ⟨13 * u + i.val, by omega⟩ ∧ d = ⟨13 * u + j.val, by omega⟩ :=
+  ⟨Fin.ext (congrArg Prod.fst h.symm), Fin.ext (congrArg Prod.snd h.symm)⟩
+
 private theorem feasible_of_colProper {n : ℕ} {es : List (ℕ × ℕ)}
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n) {c : ℕ → Fin 3} (hc : ColProper c es) :
     ThreeDimensionalStableMatchingFeasible (to3GSM n es) := by
@@ -760,8 +719,7 @@ private theorem feasible_of_colProper {n : ℕ} {es : List (ℕ × ℕ)}
     have hνa : (colNu c a : ℕ) = 13 * u + (blockNu (c u) r).val := by
       rw [haeq]; exact congrArg Fin.val (liftBlock_vert c blockNu u hu r)
     rw [← haeq, hμa, hνa] at hw
-    have hsh : Function.Injective (fun q : ℕ × ℕ => (13 * u + q.1, 13 * u + q.2)) :=
-      fun _ _ h => Prod.ext (by simp_all) (by simp_all)
+    have hsh := shiftPair_injective (13 * u)
     have hassW : (13 * u + (blockMu (c u) r).val, 13 * u + (blockNu (c u) r).val) ∈
         (vertBlockW (13 * u))[r.val]'(by simp [vertBlockW]) := by
       rw [vertBlockW_shift]
@@ -786,14 +744,9 @@ private theorem feasible_of_colProper {n : ℕ} {es : List (ℕ × ℕ)}
         (by rw [vertBlockW_shift]; exact (List.mem_map_of_injective hsh).mpr hqmem') hassW).mp hw
       rw [vertBlockW_shift, vert_pair_shift_idxOf, vert_pair_shift_idxOf] at h1
       exact h1
+    obtain ⟨hbeq, hdeq⟩ := vertexPair_eq hu hqeq'
     rcases vert_no_block_local (c u) r b' d' hqmem' hidxW with hM | hD
-    · have hbeq : b = ⟨13 * u + b'.val, by
-          change 13 * u + b'.val < 13 * n + 3 * es.length; have := b'.isLt; omega⟩ := by
-        ext; exact (congrArg Prod.fst hqeq').symm
-      have hdeq : d = ⟨13 * u + d'.val, by
-          change 13 * u + d'.val < 13 * n + 3 * es.length; have := d'.isLt; omega⟩ := by
-        ext; exact (congrArg Prod.snd hqeq').symm
-      have hμb : ((colMu c).symm b : ℕ) = 13 * u + (blockMu (c u) b').val := by
+    · have hμb : ((colMu c).symm b : ℕ) = 13 * u + (blockMu (c u) b').val := by
         rw [hbeq]; exact congrArg Fin.val (liftBlock_vert c blockMu u hu b')
       have hνμb : (colNu c ((colMu c).symm b) : ℕ) =
           13 * u + (blockNu (c u) (blockMu (c u) b')).val := by
@@ -810,13 +763,7 @@ private theorem feasible_of_colProper {n : ℕ} {es : List (ℕ × ℕ)}
         (by rw [vertBlockM_shift]; exact (List.mem_map_of_injective hsh).mpr h2)).mp hm
       rw [vertBlockM_shift, vert_pair_shift_idxOf, vert_pair_shift_idxOf] at hm'
       omega
-    · have hbeq : b = ⟨13 * u + b'.val, by
-          change 13 * u + b'.val < 13 * n + 3 * es.length; have := b'.isLt; omega⟩ := by
-        ext; exact (congrArg Prod.fst hqeq').symm
-      have hdeq : d = ⟨13 * u + d'.val, by
-          change 13 * u + d'.val < 13 * n + 3 * es.length; have := d'.isLt; omega⟩ := by
-        ext; exact (congrArg Prod.snd hqeq').symm
-      have hνd : ((colNu c).symm d : ℕ) = 13 * u + (blockNuInv (c u) d').val := by
+    · have hνd : ((colNu c).symm d : ℕ) = 13 * u + (blockNuInv (c u) d').val := by
         rw [hdeq]; exact congrArg Fin.val (liftBlock_vert c blockNuInv u hu d')
       have hμνd : (colMu c ((colNu c).symm d) : ℕ) =
           13 * u + (blockMu (c u) (blockNuInv (c u) d')).val := by
@@ -1231,6 +1178,39 @@ private theorem polyIterBits {f : List Bool → List Bool} (hf : IsPolyTime f) (
     have := hd s
     omega
 
+private theorem length_threeFrames (s : List Bool) :
+    2 * (firstFrame s).length + 2 * (firstFrame (afterFrame s)).length +
+      2 * (firstFrame (afterFrame (afterFrame s))).length +
+      (afterFrame (afterFrame (afterFrame s))).length ≤ s.length := by
+  have h0 := length_frames s
+  have h1 := length_frames (afterFrame s)
+  have h2 := length_frames (afterFrame (afterFrame s))
+  omega
+
+private theorem length_le_of_pad_guard {stop : Bool} {x pads : List Bool}
+    (h : (stop || !decide (x.length ≤ (firstFrame pads).length)) ≠ true) :
+    x.length ≤ (firstFrame pads).length := by
+  simp only [ne_eq, Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_or,
+    not_not] at h
+  exact h.2
+
+private theorem polyAfterThreeFrames :
+    IsPolyTime fun s => afterFrame (afterFrame (afterFrame s)) :=
+  (polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame
+
+private theorem polyAfterSixFrames :
+    IsPolyTime fun s => afterFrame (afterFrame (afterFrame
+      (afterFrame (afterFrame (afterFrame s))))) :=
+  polyAfterThreeFrames.comp polyAfterThreeFrames
+
+private theorem polyPackSix {a b c d e f acc : List Bool → List Bool}
+    (ha : IsPolyTime a) (hb : IsPolyTime b) (hc : IsPolyTime c) (hd : IsPolyTime d)
+    (he : IsPolyTime e) (hf : IsPolyTime f) (hacc : IsPolyTime acc) :
+    IsPolyTime fun s =>
+      delimit (a s) ++ (delimit (b s) ++ (delimit (c s) ++ (delimit (d s) ++
+        (delimit (e s) ++ (delimit (f s) ++ acc s))))) :=
+  polyPack ha (polyPack hb (polyPack hc (polyPack hd (polyPack he (polyPack hf hacc)))))
+
 /-! #### Quadratic string repetition (`repeatBits`) -/
 
 private def repeatBits (x : List Bool) : List Bool :=
@@ -1536,9 +1516,7 @@ private def stepU (s : List Bool) : List Bool :=
     else stU true (afterFrame todo) (firstFrame todo) [] acc
 
 private theorem length_stepU (s : List Bool) : (stepU s).length ≤ s.length + 7 := by
-  have h0 := length_frames s
-  have h1 := length_frames (afterFrame s)
-  have h2 := length_frames (afterFrame (afterFrame s))
+  have h0 := length_threeFrames s
   have h3 := length_frames (afterFrame (afterFrame (afterFrame s)))
   have htodo := length_frames (firstFrame (afterFrame s))
   have hinc := length_incBits_le (firstFrame (afterFrame (afterFrame (afterFrame s))))
@@ -1566,7 +1544,7 @@ private theorem polyStepU : IsPolyTime stepU := by
   have htodo := hs1.comp hF
   have hs2 := hs1.comp hA
   have hcurU := hs2.comp hF
-  have hs3 := hs2.comp hA
+  have hs3 := polyAfterThreeFrames
   have hcurB := hs3.comp hF
   have hacc := hs3.comp hA
   have hpack {a t u b c : List Bool → List Bool}
@@ -1657,7 +1635,7 @@ private theorem polyUnaryListToBin : IsPolyTime unaryListToBin := by
       (polyPack ⟨Turing.idComputableInPolyTime _⟩
         (polyPack (polyConst []) (polyPack (polyConst []) (polyConst []))))
   exact (hinit.comp (polyIterBits polyStepU 7 length_stepU)).comp
-    (((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame).comp polyAfterFrame)
+    (polyAfterThreeFrames.comp polyAfterFrame)
 
 private theorem sum_unary_le_len (as : List ℕ) :
     (as.map (· + 2)).sum ≤
@@ -1864,20 +1842,14 @@ private def stepR (s : List Bool) : List Bool :=
   else stR todoU.tail (afterFrame pads) (incBits cur) (delimit cur ++ acc)
 
 private theorem length_stepR (s : List Bool) : (stepR s).length ≤ s.length + 6 := by
-  have h0 := length_frames s
-  have h1 := length_frames (afterFrame s)
-  have h2 := length_frames (afterFrame (afterFrame s))
+  have h0 := length_threeFrames s
   have hp := length_frames (firstFrame (afterFrame s))
   have hinc := length_incBits_le (firstFrame (afterFrame (afterFrame s)))
   simp only [stepR]
   split
   · omega
   · rename_i hcond
-    have hle : (firstFrame (afterFrame (afterFrame s))).length ≤
-        (firstFrame (firstFrame (afterFrame s))).length := by
-      simp only [Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_or,
-        not_not] at hcond
-      exact hcond.2
+    have hle := length_le_of_pad_guard hcond
     simp only [stR, List.length_append, length_delimit, List.length_tail]
     omega
 
@@ -1889,7 +1861,7 @@ private theorem polyStepR : IsPolyTime stepR := by
   have hpads := hs1.comp hF
   have hs2 := hs1.comp hA
   have hcur := hs2.comp hF
-  have hacc := hs2.comp hA
+  have hacc := polyAfterThreeFrames
   have hcond := IsPolyTime.combine Bool.or
     (IsPolyTime.combine Bool.or (htodo.comp polyIsEmpty) (hpads.comp polyIsEmpty))
     (polyNotB ((polyPair (hpads.comp hF) hcur).comp polyLengthLe))
@@ -1959,8 +1931,7 @@ private theorem polyRangeRevBits : IsPolyTime rangeRevBits := by
     polyRepeat polyDelimit hid
   have hinit : IsPolyTime fun u => stR u (List.replicate u.length (delimit u)).flatten [] [] :=
     polyPack hid (polyPack hpads (polyPack (polyConst []) (polyConst [])))
-  exact (hinit.comp (polyIterBits polyStepR 6 length_stepR)).comp
-    ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame)
+  exact (hinit.comp (polyIterBits polyStepR 6 length_stepR)).comp polyAfterThreeFrames
 
 private theorem rangeRevBits_replicate (N : ℕ) :
     rangeRevBits (List.replicate N true) = bitEncode (List.range N).reverse := by
@@ -2025,12 +1996,8 @@ private def stepP (s : List Bool) : List Bool :=
     else stP true (afterFrame as) (afterFrame copiesB) pads (firstFrame as) (firstFrame copiesB) acc
 
 private theorem length_stepP (s : List Bool) : (stepP s).length ≤ s.length + 12 := by
-  have h0 := length_frames s
-  have h1 := length_frames (afterFrame s)
-  have h2 := length_frames (afterFrame (afterFrame s))
-  have h3 := length_frames (afterFrame (afterFrame (afterFrame s)))
-  have h4 := length_frames (afterFrame (afterFrame (afterFrame (afterFrame s))))
-  have h5 := length_frames (afterFrame (afterFrame (afterFrame (afterFrame (afterFrame s)))))
+  have h0 := length_threeFrames s
+  have h3 := length_threeFrames (afterFrame (afterFrame (afterFrame s)))
   have has := length_frames (firstFrame (afterFrame s))
   have hcb := length_frames (firstFrame (afterFrame (afterFrame s)))
   have hpd := length_frames (firstFrame (afterFrame (afterFrame (afterFrame s))))
@@ -2043,11 +2010,7 @@ private theorem length_stepP (s : List Bool) : (stepP s).length ≤ s.length + 1
     · split
       · omega
       · rename_i hcond
-        have hle : (firstFrame (afterFrame (afterFrame (afterFrame (afterFrame s))))).length ≤
-            (firstFrame (firstFrame (afterFrame (afterFrame (afterFrame s))))).length := by
-          simp only [Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_or,
-            not_not] at hcond
-          exact hcond.2
+        have hle := length_le_of_pad_guard hcond
         simp only [stP, List.length_append, length_delimit, List.length_cons, List.length_nil]
         omega
   · split
@@ -2062,33 +2025,27 @@ private theorem polyStepP : IsPolyTime stepP := by
   have has := hs1.comp hF
   have hs2 := hs1.comp hA
   have hcb := hs2.comp hF
-  have hs3 := hs2.comp hA
+  have hs3 := polyAfterThreeFrames
   have hpd := hs3.comp hF
   have hs4 := hs3.comp hA
   have hca := hs4.comp hF
   have hs5 := hs4.comp hA
   have hcs := hs5.comp hF
-  have hacc := hs5.comp hA
-  have hpack {a1 a2 a3 a4 a5 a6 a7 : List Bool → List Bool}
-      (h1 : IsPolyTime a1) (h2 : IsPolyTime a2) (h3 : IsPolyTime a3) (h4 : IsPolyTime a4)
-      (h5 : IsPolyTime a5) (h6 : IsPolyTime a6) (h7 : IsPolyTime a7) :
-      IsPolyTime fun s =>
-        delimit (a1 s) ++ (delimit (a2 s) ++ (delimit (a3 s) ++ (delimit (a4 s) ++
-          (delimit (a5 s) ++ (delimit (a6 s) ++ a7 s))))) :=
-    polyPack h1 (polyPack h2 (polyPack h3 (polyPack h4 (polyPack h5 (polyPack h6 h7)))))
+  have hacc := polyAfterSixFrames
   have hid : IsPolyTime (id : List Bool → List Bool) := ⟨Turing.idComputableInPolyTime _⟩
   exact polyIte hact
     (polyIte (hcs.comp polyIsEmpty)
-      (hpack (polyConst [false]) has hcb hpd (polyConst []) (polyConst []) hacc)
+      (polyPackSix (polyConst [false]) has hcb hpd (polyConst []) (polyConst []) hacc)
       (polyIte
         (IsPolyTime.combine Bool.or (hpd.comp polyIsEmpty)
           (polyNotB ((polyPair (hpd.comp hF) hca).comp polyLengthLe)))
         hid
-        (hpack (polyConst [true]) has hcb (hpd.comp hA) hca (hcs.comp hA)
+        (polyPackSix (polyConst [true]) has hcb (hpd.comp hA) hca (hcs.comp hA)
           (polyAppend hacc ((polyPack hca (hcs.comp hF)).comp polyDelimit)))))
     (polyIte (IsPolyTime.combine Bool.or (has.comp polyIsEmpty) (hcb.comp polyIsEmpty))
       hid
-      (hpack (polyConst [true]) (has.comp hA) (hcb.comp hA) hpd (has.comp hF) (hcb.comp hF) hacc))
+      (polyPackSix (polyConst [true]) (has.comp hA) (hcb.comp hA) hpd
+        (has.comp hF) (hcb.comp hF) hacc))
 
 private theorem stepP_st (act : Bool) (as copiesB pads curA curBs acc : List Bool) :
     stepP (stP act as copiesB pads curA curBs acc) =
@@ -2224,11 +2181,8 @@ private theorem polyBasePairsInit : IsPolyTime basePairsInit := by
   have hn2p : IsPolyTime fun u =>
       (List.replicate u.length (List.replicate u.length (delimit u)).flatten).flatten :=
     polyRepeat hnp hid
-  have htail : IsPolyTime fun _ : List Bool =>
-      delimit ([] : List Bool) ++ (delimit ([] : List Bool) ++ ([] : List Bool)) :=
-    polyConst _
-  exact polyPack (polyConst [false])
-    (polyPack polyRangeRevBits (polyPack hcb (polyPack hn2p htail)))
+  exact polyPackSix (polyConst [false]) polyRangeRevBits hcb hn2p
+    (polyConst []) (polyConst []) (polyConst [])
 
 private def basePairsBits (u : List Bool) : List Bool :=
   afterFrame (afterFrame (afterFrame (afterFrame (afterFrame (afterFrame
@@ -2236,15 +2190,8 @@ private def basePairsBits (u : List Bool) : List Bool :=
 
 private theorem polyBasePairsBits : IsPolyTime basePairsBits := by
   have h1 := polyBasePairsInit.comp (polyIterBits polyStepP 12 length_stepP)
-  have h2 : IsPolyTime fun s => afterFrame (afterFrame (afterFrame
-      (afterFrame (afterFrame (afterFrame s))))) := by
-    have ha := polyAfterFrame
-    have h := ((((ha.comp ha).comp ha).comp ha).comp ha).comp ha
-    simpa only [Function.comp_def] using h
-  have h3 := h1.comp h2
-  convert h3 using 1
-  funext x
-  simp only [basePairsBits, Function.comp_def]
+  unfold basePairsBits
+  simpa only [Function.comp_def] using h1.comp polyAfterSixFrames
 
 private theorem basePairsBits_replicate (N : ℕ) :
     basePairsBits (List.replicate N true) = bitEncode (basePairs N) := by
@@ -2487,38 +2434,25 @@ private theorem length_bitEncode_block_le {N : ℕ} {blk : List (List (ℕ × �
   rw [h13] at h
   omega
 
+private theorem GoodBlock.length_bitEncode_le {N : ℕ} {blk : List (List (ℕ × ℕ))}
+    (h : GoodBlock N blk) (h13 : blk.length = 13) :
+    (bitEncode blk).length ≤ 1000 * (N + 1) :=
+  length_bitEncode_block_le h13 (fun p hp => (h p hp).1) (fun p hp => (h p hp).2.2)
+
 private theorem length_vertBlockWBits_le {N b : ℕ} (hb : b + 13 ≤ N) :
     (vertBlockWBits (encodeNat b)).length ≤ 1000 * (N + 1) := by
   rw [vertBlockWBits_encodeNat]
-  apply length_bitEncode_block_le (length_vertBlockW b)
-  · intro pref hpref
-    simp only [vertBlockW, List.mem_cons, List.not_mem_nil, or_false] at hpref
-    rcases hpref with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      <;> simp
-  · intro pref hpref
-    exact (vertBlockW_good N b hb pref hpref).2
+  exact (vertBlockW_good N b hb).length_bitEncode_le (length_vertBlockW b)
 
 private theorem length_vertBlockMBits_le {N b : ℕ} (hb : b + 13 ≤ N) :
     (vertBlockMBits (encodeNat b)).length ≤ 1000 * (N + 1) := by
   rw [vertBlockMBits_encodeNat]
-  apply length_bitEncode_block_le (length_vertBlockM b)
-  · intro pref hpref
-    simp only [vertBlockM, List.mem_cons, List.not_mem_nil, or_false] at hpref
-    rcases hpref with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      <;> simp
-  · intro pref hpref
-    exact (vertBlockM_good N b hb pref hpref).2
+  exact (vertBlockM_good N b hb).length_bitEncode_le (length_vertBlockM b)
 
 private theorem length_vertBlockDBits_le {N b : ℕ} (hb : b + 13 ≤ N) :
     (vertBlockDBits (encodeNat b)).length ≤ 1000 * (N + 1) := by
   rw [vertBlockDBits_encodeNat]
-  apply length_bitEncode_block_le (length_vertBlockD b)
-  · intro pref hpref
-    simp only [vertBlockD, List.mem_cons, List.not_mem_nil, or_false] at hpref
-    rcases hpref with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      <;> simp
-  · intro pref hpref
-    exact (vertBlockD_good N b hb pref hpref).2
+  exact (vertBlockD_good N b hb).length_bitEncode_le (length_vertBlockD b)
 
 private def bigPad (u : List Bool) : List Bool :=
   scaleUnary 10 (scaleUnary 10 (scaleUnary 10 (u ++ [true])))
@@ -2553,20 +2487,14 @@ private def stepV (blkBits : List Bool → List Bool) (s : List Bool) : List Boo
 
 private theorem length_stepV (blkBits : List Bool → List Bool) (s : List Bool) :
     (stepV blkBits s).length ≤ s.length + 30 := by
-  have h0 := length_frames s
-  have h1 := length_frames (afterFrame s)
-  have h2 := length_frames (afterFrame (afterFrame s))
+  have h0 := length_threeFrames s
   have hp := length_frames (firstFrame (afterFrame s))
   have hadd := length_addKBits_le 13 (firstFrame (afterFrame (afterFrame s)))
   simp only [stepV]
   split
   · omega
   · rename_i hcond
-    have hle : (blkBits (firstFrame (afterFrame (afterFrame s)))).length ≤
-        (firstFrame (firstFrame (afterFrame s))).length := by
-      simp only [Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_or,
-        not_not] at hcond
-      exact hcond.2
+    have hle := length_le_of_pad_guard hcond
     simp only [stV, List.length_append, length_delimit, List.length_tail]
     omega
 
@@ -2579,7 +2507,7 @@ private theorem polyStepV {blkBits : List Bool → List Bool} (hblk : IsPolyTime
   have hpads := hs1.comp hF
   have hs2 := hs1.comp hA
   have hb := hs2.comp hF
-  have hacc := hs2.comp hA
+  have hacc := polyAfterThreeFrames
   have hblk' := hb.comp hblk
   have hcond := IsPolyTime.combine Bool.or
     (IsPolyTime.combine Bool.or (htodo.comp polyIsEmpty) (hpads.comp polyIsEmpty))
@@ -2666,11 +2594,7 @@ private theorem polyBuildVertPrefs {blkBits : List Bool → List Bool} (hblk : I
     IsPolyTime fun x => buildVertPrefs blkBits (nU x) (totNU x) := by
   have h1 :=
     (polyBuildVertInit hn ht).comp (polyIterBits (polyStepV hblk) 30 (length_stepV blkBits))
-  have h2 : IsPolyTime fun s => afterFrame (afterFrame (afterFrame s)) := by
-    have h := (polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame
-    simpa only [Function.comp_def] using h
-  have h3 := h1.comp h2
-  simpa only [Function.comp_def, buildVertPrefs] using h3
+  exact h1.comp polyAfterThreeFrames
 
 private theorem buildVertPrefs_eq (blk : ℕ → List (List (ℕ × ℕ))) (blkBits : List Bool → List Bool)
     (n N : ℕ) (hN : 13 * n ≤ N)
@@ -2755,9 +2679,7 @@ private def stepE (s : List Bool) : List Bool :=
   else stE rest (afterFrame pads) (addKBits 3 e) (acc ++ blk)
 
 private theorem length_stepE (s : List Bool) : (stepE s).length ≤ s.length + 12 := by
-  have h0 := length_frames s
-  have h1 := length_frames (afterFrame s)
-  have h2 := length_frames (afterFrame (afterFrame s))
+  have h0 := length_threeFrames s
   have hp := length_frames (firstFrame (afterFrame s))
   have ht1 := length_afterFrame_le (firstFrame s)
   have ht2 := length_afterFrame_le (afterFrame (firstFrame s))
@@ -2766,13 +2688,7 @@ private theorem length_stepE (s : List Bool) : (stepE s).length ≤ s.length + 1
   split
   · omega
   · rename_i hcond
-    have hle : (edgeBlockWBits (firstFrame (firstFrame s))
-        (firstFrame (afterFrame (firstFrame s)))
-        (firstFrame (afterFrame (afterFrame s)))).length ≤
-        (firstFrame (firstFrame (afterFrame s))).length := by
-      simp only [Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_or,
-        not_not] at hcond
-      exact hcond.2
+    have hle := length_le_of_pad_guard hcond
     simp only [stE, List.length_append, length_delimit]
     omega
 
@@ -2784,7 +2700,7 @@ private theorem polyStepE : IsPolyTime stepE := by
   have hpads := hs1.comp hF
   have hs2 := hs1.comp hA
   have he := hs2.comp hF
-  have hacc := hs2.comp hA
+  have hacc := polyAfterThreeFrames
   have hbu := htodo.comp hF
   have htail1 := htodo.comp hA
   have hbv := htail1.comp hF
@@ -2892,11 +2808,7 @@ private theorem polyBuildEdgePrefsW {es13Bin eStart totNU mU : List Bool → Lis
     (ht : IsPolyTime totNU) (hm : IsPolyTime mU) :
     IsPolyTime fun x => buildEdgePrefsW (es13Bin x) (eStart x) (totNU x) (mU x) := by
   have h1 := (polyBuildEdgeInit hes he ht hm).comp (polyIterBits polyStepE 12 length_stepE)
-  have h2 : IsPolyTime fun s => afterFrame (afterFrame (afterFrame s)) := by
-    have h := (polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame
-    simpa only [Function.comp_def] using h
-  have h3 := h1.comp h2
-  simpa only [Function.comp_def, buildEdgePrefsW] using h3
+  exact h1.comp polyAfterThreeFrames
 
 private theorem buildEdgePrefsW_eq (n : ℕ) (es : List (ℕ × ℕ))
     (hb : ∀ p ∈ es, p.1 < n ∧ p.2 < n) :
@@ -2952,12 +2864,8 @@ private def stepC (s : List Bool) : List Bool :=
       [] acc
 
 private theorem length_stepC (s : List Bool) : (stepC s).length ≤ s.length + 12 := by
-  have h0 := length_frames s
-  have h1 := length_frames (afterFrame s)
-  have h2 := length_frames (afterFrame (afterFrame s))
-  have h3 := length_frames (afterFrame (afterFrame (afterFrame s)))
-  have h4 := length_frames (afterFrame (afterFrame (afterFrame (afterFrame s))))
-  have h5 := length_frames (afterFrame (afterFrame (afterFrame (afterFrame (afterFrame s)))))
+  have h0 := length_threeFrames s
+  have h3 := length_threeFrames (afterFrame (afterFrame (afterFrame s)))
   have hpr := length_frames (firstFrame (afterFrame s))
   have hcp := length_frames (firstFrame (afterFrame (afterFrame s)))
   have hcb := length_frames (firstFrame (afterFrame (afterFrame (afterFrame (afterFrame s)))))
@@ -2982,30 +2890,23 @@ private theorem polyStepC : IsPolyTime stepC := by
   have hpr := hs1.comp hF
   have hs2 := hs1.comp hA
   have hcp := hs2.comp hF
-  have hs3 := hs2.comp hA
+  have hs3 := polyAfterThreeFrames
   have hcurP := hs3.comp hF
   have hs4 := hs3.comp hA
   have hcurB := hs4.comp hF
   have hs5 := hs4.comp hA
   have hcurL := hs5.comp hF
-  have hacc := hs5.comp hA
-  have hpack {a1 a2 a3 a4 a5 a6 a7 : List Bool → List Bool}
-      (h1 : IsPolyTime a1) (h2 : IsPolyTime a2) (h3 : IsPolyTime a3) (h4 : IsPolyTime a4)
-      (h5 : IsPolyTime a5) (h6 : IsPolyTime a6) (h7 : IsPolyTime a7) :
-      IsPolyTime fun s =>
-        delimit (a1 s) ++ (delimit (a2 s) ++ (delimit (a3 s) ++ (delimit (a4 s) ++
-          (delimit (a5 s) ++ (delimit (a6 s) ++ a7 s))))) :=
-    polyPack h1 (polyPack h2 (polyPack h3 (polyPack h4 (polyPack h5 (polyPack h6 h7)))))
+  have hacc := polyAfterSixFrames
   have hnextL := polyIte (polyAnyF polyPairEqRaw (hcurB.comp hF) hcurP)
     hcurL (polyAppend hcurL ((hcurB.comp hF).comp polyDelimit))
   exact polyIte hact
     (polyIte (hcurB.comp polyIsEmpty)
-      (hpack (polyConst [false]) hpr hcp (polyConst []) (polyConst []) (polyConst [])
+      (polyPackSix (polyConst [false]) hpr hcp (polyConst []) (polyConst []) (polyConst [])
         (polyAppend hacc ((polyAppend hcurP hcurL).comp polyDelimit)))
-      (hpack (polyConst [true]) hpr hcp hcurP (hcurB.comp hA) hnextL hacc))
+      (polyPackSix (polyConst [true]) hpr hcp hcurP (hcurB.comp hA) hnextL hacc))
     (polyIte (IsPolyTime.combine Bool.or (hpr.comp polyIsEmpty) (hcp.comp polyIsEmpty))
       ⟨Turing.idComputableInPolyTime _⟩
-      (hpack (polyConst [true]) (hpr.comp hA) (hcp.comp hA) (hpr.comp hF) (hcp.comp hF)
+      (polyPackSix (polyConst [true]) (hpr.comp hA) (hcp.comp hA) (hpr.comp hF) (hcp.comp hF)
         (polyConst []) hacc))
 
 private theorem stepC_st (act : Bool) (prefs copies curPref curBase curList acc : List Bool) :
@@ -3123,12 +3024,8 @@ private theorem polyCompleteAllInit {base prefs totNU : List Bool → List Bool}
     (hb : IsPolyTime base) (hp : IsPolyTime prefs) (ht : IsPolyTime totNU) :
     IsPolyTime fun x => completeAllInit (base x) (prefs x) (totNU x) := by
   have hcp := polyRepeat (hb.comp polyDelimit) ht
-  have htail : IsPolyTime fun _ : List Bool =>
-      delimit ([] : List Bool) ++ (delimit ([] : List Bool) ++
-        (delimit ([] : List Bool) ++ ([] : List Bool))) :=
-    polyConst _
-  have h := polyPack (polyConst [false]) (polyPack hp (polyPack hcp htail))
-  simpa only [Function.comp_def, completeAllInit, stC] using h
+  exact polyPackSix (polyConst [false]) hp hcp (polyConst []) (polyConst [])
+    (polyConst []) (polyConst [])
 
 private def completeAll (base prefs totNU : List Bool) : List Bool :=
   let init := completeAllInit base prefs totNU
@@ -3139,13 +3036,7 @@ private theorem polyCompleteAll {base prefs totNU : List Bool → List Bool}
     (hb : IsPolyTime base) (hp : IsPolyTime prefs) (ht : IsPolyTime totNU) :
     IsPolyTime fun x => completeAll (base x) (prefs x) (totNU x) := by
   have h1 := (polyCompleteAllInit hb hp ht).comp (polyIterBits polyStepC 12 length_stepC)
-  have h2 : IsPolyTime fun s => afterFrame (afterFrame (afterFrame
-      (afterFrame (afterFrame (afterFrame s))))) := by
-    have ha := polyAfterFrame
-    have h := ((((ha.comp ha).comp ha).comp ha).comp ha).comp ha
-    simpa only [Function.comp_def] using h
-  have h3 := h1.comp h2
-  simpa only [Function.comp_def, completeAll] using h3
+  simpa only [Function.comp_def, completeAll] using h1.comp polyAfterSixFrames
 
 private theorem completeAll_eq (N : ℕ) (prefs : List (List (ℕ × ℕ))) (hlen : prefs.length = N) :
     completeAll (bitEncode (basePairs N)) (bitEncode prefs) (List.replicate N true) =

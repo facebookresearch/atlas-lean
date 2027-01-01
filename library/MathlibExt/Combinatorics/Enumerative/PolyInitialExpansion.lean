@@ -83,28 +83,9 @@ public theorem chen_stirlingSecond_expansion (t : ℕ) :
       simp
   | succ t ih =>
       intro a hrec
-      have hshift : ∀ (m s : ℕ),
-          a m (s + 1 + 1) =
-            (m : ℝ) * a m (s + 1) - ((m : ℝ) + 1) * a (m + 1) (s + 1) := by
-        intro m s
-        exact hrec m (s + 1)
-      calc
-        a 0 (t + 1) =
-            ∑ m ∈ Finset.range (t + 1),
-              (-1 : ℝ) ^ m * (Nat.factorial m : ℝ) *
-                (Nat.stirlingSecond t m : ℝ) * a m 1 := by
-          simpa using ih (fun m s ↦ a m (s + 1)) hshift
-        _ = ∑ m ∈ Finset.range (t + 1),
-              (-1 : ℝ) ^ m * (Nat.factorial m : ℝ) *
-                (Nat.stirlingSecond t m : ℝ) *
-                  ((m : ℝ) * a m 0 - ((m : ℝ) + 1) * a (m + 1) 0) := by
-          apply Finset.sum_congr rfl
-          intro m hm
-          rw [hrec m 0]
-        _ = ∑ m ∈ Finset.range (t + 2),
-              (-1 : ℝ) ^ m * (Nat.factorial m : ℝ) *
-                (Nat.stirlingSecond (t + 1) m : ℝ) * a m 0 :=
-          polyInitialExpansion_stirlingSecond_sum_succ t (fun m ↦ a m 0)
+      have hshift := ih (fun m s ↦ a m (s + 1)) (fun m s ↦ hrec m (s + 1))
+      simp_rw [hrec _ 0] at hshift
+      exact hshift.trans (polyInitialExpansion_stirlingSecond_sum_succ t (fun m ↦ a m 0))
 
 private theorem polyInitialExpansion_generalizedStirlingSecond_full_range
     (n m : ℕ) (x : ℝ) :
@@ -169,48 +150,12 @@ public theorem poly_initial_expansion : ∀ (n : ℕ) (x : ℝ) (a : ℕ → ℕ
       ∑ m ∈ Finset.range (n + 1), (-1 : ℝ) ^ m * (Nat.factorial m : ℝ) *
         (generalizedStirlingSecond n m x) * a m 0 := by
   intro n x a hrec
-  symm
-  calc
-    (∑ m ∈ Finset.range (n + 1),
-        (-1 : ℝ) ^ m * (Nat.factorial m : ℝ) *
-          (generalizedStirlingSecond n m x) * a m 0) =
-      ∑ m ∈ Finset.range (n + 1),
-        (-1 : ℝ) ^ m * (Nat.factorial m : ℝ) *
-          (∑ i ∈ Finset.range (n + 1),
-            (Nat.choose n i : ℝ) * (Nat.stirlingSecond (n - i) m : ℝ) * x ^ i) *
-          a m 0 := by
-      apply Finset.sum_congr rfl
-      intro m hm
-      rw [polyInitialExpansion_generalizedStirlingSecond_full_range]
-    _ = ∑ m ∈ Finset.range (n + 1),
-        ∑ i ∈ Finset.range (n + 1),
-          (-1 : ℝ) ^ m * (Nat.factorial m : ℝ) *
-            ((Nat.choose n i : ℝ) * (Nat.stirlingSecond (n - i) m : ℝ) * x ^ i) *
-            a m 0 := by
-      apply Finset.sum_congr rfl
-      intro m hm
-      rw [Finset.mul_sum, Finset.sum_mul]
-    _ = ∑ i ∈ Finset.range (n + 1),
-        ∑ m ∈ Finset.range (n + 1),
-          (-1 : ℝ) ^ m * (Nat.factorial m : ℝ) *
-            ((Nat.choose n i : ℝ) * (Nat.stirlingSecond (n - i) m : ℝ) * x ^ i) *
-            a m 0 := by
-      rw [Finset.sum_comm]
-    _ = ∑ i ∈ Finset.range (n + 1),
-        (Nat.choose n i : ℝ) * x ^ i *
-          (∑ m ∈ Finset.range (n + 1),
-            (-1 : ℝ) ^ m * (Nat.factorial m : ℝ) *
-              (Nat.stirlingSecond (n - i) m : ℝ) * a m 0) := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro m hm
-      ring
-    _ = ∑ i ∈ Finset.range (n + 1),
-        (Nat.choose n i : ℝ) * x ^ i * a 0 (n - i) := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      rw [polyInitialExpansion_zero_full_range n (n - i) (Nat.sub_le n i) a hrec]
+  simp_rw [polyInitialExpansion_generalizedStirlingSecond_full_range, Finset.mul_sum,
+    Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [← polyInitialExpansion_zero_full_range n (n - i) (Nat.sub_le n i) a hrec, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m _ ↦ ?_
+  ring
 
 end MetaMathlibExt

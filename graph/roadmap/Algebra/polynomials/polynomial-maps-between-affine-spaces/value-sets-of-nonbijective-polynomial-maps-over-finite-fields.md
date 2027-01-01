@@ -21,10 +21,13 @@ $$
 - [Field theory reading route](../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §§1 and 4, for extension degree and finite fields, and [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md), for coordinates in a basis. Mullen–Wan–Wang use an $\mathbb F_q$-basis of $\mathbb F_{q^n}$ to encode both the input and the output without changing the number of values (arXiv v1, p. 4).
 - Lemma 2.2 (v1, pp. 3–4) bounds the image deficit below by $U(g)$ for the encoded univariate map $g$. Equation (4) defines this integer by power sums of lifts. Lemma 2.3 (pp. 4–5) bounds it using the degrees of the original multivariate coordinates, not the univariate degree of $g$.
 - [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md), for the divisibility at the characteristic prime used in the lifted power-sum estimate (v1, p. 5).
+- [Lifting a finite field grid for low-degree power sums](lifting-a-finite-field-grid-for-power-sums.md)
+- [Missing values from congruent lifted power sums](missing-values-from-congruent-lifted-power-sums.md)
+- A finite extension of degree $n$ of $\mathbb F_q$ has $q^n$ elements, and coordinates in any basis identify it bijectively with $\mathbb F_q^n$.
 
 ## Expansion
 
-Formalize Theorem 2.1 by applying Lemma 2.2 over the extension field and using the two degree ranges of Lemma 2.3.
+Check the reduction and total-degree conventions against the source. For a direct comparison, encode the output by an extension-field basis and use the identity map as the comparison list. Apply the lifted grid estimate to both lists through the largest integer strictly below both $n(q-1)/d$ and $q$. Reduce the two monic products before counting the missing factors.
 
 ## Related results
 

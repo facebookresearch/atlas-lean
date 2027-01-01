@@ -216,36 +216,23 @@ private theorem witnessGraph_not_four : ¬ witnessGraph.IsListColorable 4 := by
     · exact (color.valid (base_data.2.1 _).1).symm
     · exact (color.valid (base_data.2.1 _).2).symm
     · exact (color.valid (base_data.2.2 ⟨k.val + 1, by omega⟩)).symm
-  have pattern : ∀ k (hk : k < 25),
-      color (spine ⟨k, hk⟩) = if k % 2 = 0 then color (spine 0) else color (spine 1) := by
-    intro k
+  have pattern (k : Fin 25) :
+      color (spine k) = if k.val % 2 = 0 then color (spine 0) else color (spine 1) := by
+    obtain ⟨k, hk⟩ := k
     induction k using Nat.twoStepInduction with
-    | zero => intro hk; rfl
-    | one => intro hk; rfl
+    | zero | one => rfl
     | more k ih _ =>
-      intro hk
       rw [hperiod ⟨k, by omega⟩, ih (by omega)]
-      have heq : (k + 2) % 2 = k % 2 := by omega
-      rw [heq]
+      simp only [Nat.add_mod_right]
   obtain ⟨i, hi⟩ := triple_surjective (color 0) (color (spine 0)) (color (spine 1))
     (hbase 0 (by decide)) (hs _) (hs _)
     (color.valid (base_data.2.1 0).1) (color.valid (base_data.2.1 1).1)
     (color.valid (base_data.2.2 0))
   have ht : target i = (color 0, color (spine i.castSucc), color (spine i.succ)) := by
     unfold target
-    rw [hi]
-    have hleft : color (spine i.castSucc) =
-        if i.val % 2 = 0 then color (spine 0) else color (spine 1) :=
-      pattern i.val (by omega)
-    have hright : color (spine i.succ) =
-        if (i.val + 1) % 2 = 0 then color (spine 0) else color (spine 1) :=
-      pattern (i.val + 1) (by omega)
-    rw [hleft, hright]
-    by_cases hp : i.val % 2 = 0
-    · have hn : (i.val + 1) % 2 ≠ 0 := by omega
-      simp only [hp, hn, ite_true, ite_false]
-    · have hn : (i.val + 1) % 2 = 0 := by omega
-      simp only [hp, hn, ite_true, ite_false]
+    rw [hi, pattern i.castSucc, pattern i.succ, Fin.val_castSucc, Fin.val_succ]
+    have hn : (i.val + 1) % 2 = 0 ↔ i.val % 2 ≠ 0 := by omega
+    by_cases hp : i.val % 2 = 0 <;> simp [hn, hp]
   rcases gadget_data i with ⟨hl0, hl1, hl2, ha0, hb0, ha1, hb1, ha2, hb2, he01, he02, he12⟩
   rw [ht] at hl0 hl1 hl2
   have htwo (v : Fin 99) (a b : Fin 99)
@@ -277,6 +264,17 @@ private theorem shared (a b c p : ℝ × ℝ) (hcross : cross a b c ≠ 0)
   have ht0 : t = 0 := (mul_eq_zero.mp heq).resolve_right hcross
   apply Prod.ext <;> simp_all
 
+/-- If $0 ≤ t ≤ 1$ and $z = (1-t)x + ty$ for real numbers, then $z$ lies between
+$\min(x,y)$ and $\max(x,y)$, inclusively. -/
+private theorem mix_bounds {x y t z : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 1)
+    (hz : z = (1 - t) * x + t * y) : min x y ≤ z ∧ z ≤ max x y := by
+  have h := sub_nonneg.mpr ht1
+  constructor
+  · linarith only [hz, mul_le_mul_of_nonneg_left (min_le_left x y) h,
+      mul_le_mul_of_nonneg_left (min_le_right x y) ht]
+  · linarith only [hz, mul_le_mul_of_nonneg_left (le_max_left x y) h,
+      mul_le_mul_of_nonneg_left (le_max_right x y) ht]
+
 private theorem side (a b c d p : ℝ × ℝ)
     (hcross : 0 < cross a b c * cross a b d)
     (hab : p ∈ SimpleGraph.Segment a b) (hcd : p ∈ SimpleGraph.Segment c d) : False := by
@@ -288,34 +286,16 @@ private theorem side (a b c d p : ℝ × ℝ)
   have hmix : cross a b p = (1 - s) * cross a b c + s * cross a b d := by
     dsimp [cross]
     linear_combination (b.1 - a.1) * hy' - (b.2 - a.2) * hx'
+  rw [hzero] at hmix
+  have hb := mix_bounds hs hs1 hmix
   rcases mul_pos_iff.mp hcross with ⟨hc, hd⟩ | ⟨hc, hd⟩
-  · by_cases hs0 : s = 0
-    · simp only [hs0, sub_zero, one_mul, zero_mul, add_zero] at hmix
-      linarith
-    · have hpos : 0 < s * cross a b d := mul_pos (lt_of_le_of_ne hs (Ne.symm hs0)) hd
-      have hnonneg : 0 ≤ (1 - s) * cross a b c := mul_nonneg (by linarith) hc.le
-      linarith
-  · by_cases hs0 : s = 0
-    · simp only [hs0, sub_zero, one_mul, zero_mul, add_zero] at hmix
-      linarith
-    · have hneg : s * cross a b d < 0 := mul_neg_of_pos_of_neg
-        (lt_of_le_of_ne hs (Ne.symm hs0)) hd
-      have hnonpos : (1 - s) * cross a b c ≤ 0 := mul_nonpos_of_nonneg_of_nonpos
-        (by linarith) hc.le
-      linarith
+  · exact (lt_min hc hd).not_ge hb.1
+  · exact (max_lt hc hd).not_ge hb.2
 
 private theorem bounds (a b p : ℝ × ℝ) (h : p ∈ SimpleGraph.Segment a b) :
     min a.1 b.1 ≤ p.1 ∧ p.1 ≤ max a.1 b.1 := by
-  obtain ⟨t, ht, ht1, hx, hy⟩ := h
-  rcases le_total a.1 b.1 with hab | hba
-  · rw [min_eq_left hab, max_eq_right hab]
-    constructor
-    · nlinarith [mul_nonneg ht (sub_nonneg.mpr hab)]
-    · nlinarith [mul_nonneg (sub_nonneg.mpr ht1) (sub_nonneg.mpr hab)]
-  · rw [min_eq_right hba, max_eq_left hba]
-    constructor
-    · nlinarith [mul_nonneg (sub_nonneg.mpr ht1) (sub_nonneg.mpr hba)]
-    · nlinarith [mul_nonneg ht (sub_nonneg.mpr hba)]
+  obtain ⟨t, ht, ht1, hx, _⟩ := h
+  exact mix_bounds ht ht1 (by linarith only [hx])
 
 private theorem extreme (a b p : ℝ × ℝ) (h : p ∈ SimpleGraph.Segment a b)
     (hne : a.1 ≠ b.1) (hp : p.1 = a.1 ∨ p.1 = b.1) : p = a ∨ p = b := by
@@ -335,30 +315,18 @@ private theorem box (a b c d p : ℝ × ℝ)
     (hab : p ∈ SimpleGraph.Segment a b) (hcd : p ∈ SimpleGraph.Segment c d)
     (hbox : max a.1 b.1 ≤ min c.1 d.1) (hne : a.1 ≠ b.1 ∧ c.1 ≠ d.1) :
     p ∈ ({a, b} : Set (ℝ × ℝ)) ∩ {c, d} := by
-  have h1 := bounds a b p hab
-  have h2 := bounds c d p hcd
-  have hp1 : p.1 = max a.1 b.1 := by linarith
-  have hp2 : p.1 = min c.1 d.1 := by linarith
-  have he1 : p.1 = a.1 ∨ p.1 = b.1 := by
-    rcases le_total a.1 b.1 with h | h
-    · right; simpa only [max_eq_right h] using hp1
-    · left; simpa only [max_eq_left h] using hp1
-  have he2 : p.1 = c.1 ∨ p.1 = d.1 := by
-    rcases le_total c.1 d.1 with h | h
-    · left; simpa only [min_eq_left h] using hp2
-    · right; simpa only [min_eq_right h] using hp2
-  constructor
-  · simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using
-      extreme a b p hab hne.1 he1
-  · simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using
-      extreme c d p hcd hne.2 he2
+  have h1 := (bounds a b p hab).2
+  have h2 := (bounds c d p hcd).1
+  refine ⟨extreme a b p hab hne.1 ?_, extreme c d p hcd hne.2 ?_⟩
+  · rw [h1.antisymm (hbox.trans h2)]
+    exact max_choice _ _
+  · rw [(h1.trans hbox).antisymm h2]
+    exact min_choice _ _
 
 private theorem strict_box (a b c d p : ℝ × ℝ)
     (hab : p ∈ SimpleGraph.Segment a b) (hcd : p ∈ SimpleGraph.Segment c d)
     (hbox : max a.1 b.1 < min c.1 d.1) : False := by
-  have h1 := bounds a b p hab
-  have h2 := bounds c d p hcd
-  linarith
+  exact hbox.not_ge ((bounds c d p hcd).1.trans (bounds a b p hab).2)
 
 private theorem reverse_mem (a b p : ℝ × ℝ) (h : p ∈ SimpleGraph.Segment a b) :
     p ∈ SimpleGraph.Segment b a := by
@@ -447,13 +415,7 @@ private def drawing (v : Fin 99) : ℝ × ℝ := realPoint (position v)
 private theorem drawing_injective : Function.Injective drawing := by
   intro v w h
   apply position_injective
-  apply Prod.ext
-  · have heq := congrArg Prod.fst h
-    dsimp [drawing, realPoint] at heq
-    exact_mod_cast heq
-  · have heq := congrArg Prod.snd h
-    dsimp [drawing, realPoint] at heq
-    exact_mod_cast heq
+  simpa [drawing, realPoint, Prod.ext_iff] using h
 
 private def edges : List (Fin 99 × Fin 99) :=
   (List.finRange 99).flatMap fun v =>

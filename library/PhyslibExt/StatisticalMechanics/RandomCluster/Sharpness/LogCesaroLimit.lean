@@ -98,108 +98,20 @@ noncomputable def logCesaro (u : ℕ → ℝ) (n : ℕ) : ℝ :=
 private lemma weighted_error_tendsto_zero {u : ℕ → ℝ}
     (hu : Tendsto u atTop (nhds 0)) :
     Tendsto (fun n => logCesaro u n) atTop (nhds 0) := by
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  obtain ⟨N₀, hN₀⟩ := (Metric.tendsto_atTop.1 hu (ε / 4) (by positivity))
-  let N := max N₀ 1
-  have hN1 : 1 ≤ N := le_max_right _ _
-  have hN : ∀ n ≥ N, dist (u n) 0 < ε / 4 :=
-    fun n hn => hN₀ n (le_trans (le_max_left _ _) hn)
-  let C : ℝ := ∑ i ∈ Finset.Ico 1 N, |u i| / (i : ℝ)
-  have hC0 : 0 ≤ C := Finset.sum_nonneg fun i _ => div_nonneg (abs_nonneg _) (Nat.cast_nonneg i)
-  have hhead : Tendsto (fun n : ℕ => C / Real.log (n : ℝ)) atTop (nhds 0) :=
-    tendsto_const_nhds.div_atTop
-      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
-  have hratio := harmonicReal_div_log_tendsto_one
-  have hevHead : ∀ᶠ n : ℕ in atTop, C / Real.log (n : ℝ) < ε / 2 :=
-    hhead.eventually (gt_mem_nhds (by linarith : (0 : ℝ) < ε / 2))
-  have hevRatio : ∀ᶠ n in atTop, harmonicReal n / Real.log (n : ℝ) < 2 :=
-    hratio.eventually (eventually_lt_nhds (by norm_num : (1 : ℝ) < 2))
-  rw [← eventually_atTop]
-  filter_upwards [eventually_ge_atTop N, eventually_ge_atTop 2, hevHead, hevRatio]
-      with n hnN hn2 hheadn hrat
-  rw [Real.dist_eq]
-  have hlog : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast (show 1 < n by omega))
-  have hsplit :
-      (∑ i ∈ Finset.Ico 1 (n + 1), u i / (i : ℝ)) =
-        (∑ i ∈ Finset.Ico 1 N, u i / (i : ℝ)) +
-          ∑ i ∈ Finset.Ico N (n + 1), u i / (i : ℝ) := by
-    rw [← Finset.sum_union]
-    · apply Finset.sum_congr
-      · ext i
-        simp only [Finset.mem_union, Finset.mem_Ico]
-        omega
-      · intro i _
-        rfl
-    · rw [Finset.disjoint_left]
-      intro i hi hj
-      simp only [Finset.mem_Ico] at hi hj
-      omega
-  have htailAbs :
-      |∑ i ∈ Finset.Ico N (n + 1), u i / (i : ℝ)|
-        ≤ (ε / 4) * harmonicReal n := by
-    calc
-      |∑ i ∈ Finset.Ico N (n + 1), u i / (i : ℝ)|
-          ≤ ∑ i ∈ Finset.Ico N (n + 1), |u i / (i : ℝ)| := Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ i ∈ Finset.Ico N (n + 1), (ε / 4) * (1 / (i : ℝ)) := by
-        apply Finset.sum_le_sum
-        intro i hi
-        simp only [Finset.mem_Ico] at hi
-        have hui := hN i hi.1
-        rw [Real.dist_eq, sub_zero] at hui
-        have hi0 : 0 < (i : ℝ) := by
-          exact_mod_cast (show 0 < i by omega)
-        rw [abs_div, abs_of_pos hi0, one_div]
-        exact mul_le_mul_of_nonneg_right (le_of_lt hui) (inv_nonneg.mpr hi0.le)
-      _ ≤ ∑ i ∈ Finset.Ico 1 (n + 1), (ε / 4) * (1 / (i : ℝ)) := by
-        apply Finset.sum_le_sum_of_subset_of_nonneg
-        · intro i hi
-          simp only [Finset.mem_Ico] at hi ⊢
-          omega
-        · intro i _ _
-          positivity
-      _ = (ε / 4) * harmonicReal n := by
-        rw [harmonicReal, Finset.mul_sum]
-  have hheadAbs :
-      |∑ i ∈ Finset.Ico 1 N, u i / (i : ℝ)| ≤ C := by
-    calc
-      |∑ i ∈ Finset.Ico 1 N, u i / (i : ℝ)|
-          ≤ ∑ i ∈ Finset.Ico 1 N, |u i / (i : ℝ)| := Finset.abs_sum_le_sum_abs _ _
-      _ = C := by
-        unfold C
-        apply Finset.sum_congr rfl
-        intro i hi
-        rw [abs_div, abs_of_nonneg (show (0 : ℝ) ≤ (i : ℝ) by positivity)]
-  unfold logCesaro
-  rw [hsplit, mul_add]
-  have hone : 1 / Real.log (n : ℝ) ≥ 0 := by positivity
-  calc
-    |1 / Real.log (n : ℝ) * ∑ i ∈ Finset.Ico 1 N, u i / (i : ℝ) +
-        1 / Real.log (n : ℝ) * ∑ i ∈ Finset.Ico N (n + 1), u i / (i : ℝ) - 0|
-        = |1 / Real.log (n : ℝ) * ∑ i ∈ Finset.Ico 1 N, u i / (i : ℝ) +
-            1 / Real.log (n : ℝ) * ∑ i ∈ Finset.Ico N (n + 1), u i / (i : ℝ)| := by rw [sub_zero]
-    _ ≤ |1 / Real.log (n : ℝ) * ∑ i ∈ Finset.Ico 1 N, u i / (i : ℝ)| +
-        |1 / Real.log (n : ℝ) * ∑ i ∈ Finset.Ico N (n + 1), u i / (i : ℝ)|
-          := abs_add_le _ _
-    _
-        ≤ C / Real.log (n : ℝ) +
-          (1 / Real.log (n : ℝ)) * ((ε / 4) * harmonicReal n) := by
-      simp only [abs_mul, abs_of_nonneg hone]
-      exact add_le_add
-        (by simpa [div_eq_mul_inv, mul_comm] using mul_le_mul_of_nonneg_left hheadAbs hone)
-        (mul_le_mul_of_nonneg_left htailAbs hone)
-    _ < ε / 2 + (ε / 4) * 2 := by
-      have htailFinal :
-          (1 / Real.log (n : ℝ)) * ((ε / 4) * harmonicReal n) < (ε / 4) * 2 := by
-        have he4 : 0 < ε / 4 := by positivity
-        calc
-          (1 / Real.log (n : ℝ)) * ((ε / 4) * harmonicReal n)
-              = (ε / 4) * (harmonicReal n / Real.log (n : ℝ)) := by
-                rw [div_eq_mul_inv]
-                ring
-          _ < (ε / 4) * 2 := mul_lt_mul_of_pos_left hrat he4
-      exact add_lt_add hheadn htailFinal
-    _ = ε := by ring
+  have hshift := (Asymptotics.isLittleO_one_iff ℝ).2 ((tendsto_add_atTop_iff_nat 1).2 hu)
+  have hterm : (fun i : ℕ => u (i + 1) / ((i : ℝ) + 1)) =o[atTop]
+      (fun i : ℕ => 1 / ((i : ℝ) + 1)) := by
+    simpa only [div_eq_mul_inv] using hshift.mul_isBigO
+      (Asymptotics.isBigO_refl (fun i : ℕ => ((i : ℝ) + 1)⁻¹) atTop)
+  have hsum : (fun n => ∑ i ∈ Ico 1 (n + 1), u i / (i : ℝ)) =o[atTop]
+      (fun n => harmonicReal n) := by
+    simpa only [harmonicReal, sum_Ico_eq_sum_range, Nat.add_sub_cancel, Nat.add_comm 1,
+      Nat.cast_add, Nat.cast_one] using
+      hterm.sum_range (fun i => by positivity) Real.tendsto_sum_range_one_div_nat_succ_atTop
+  have hlog : Asymptotics.IsEquivalent atTop harmonicReal (fun n => Real.log (n : ℝ)) :=
+    Asymptotics.isEquivalent_of_tendsto_one harmonicReal_div_log_tendsto_one
+  simpa only [logCesaro, div_eq_inv_mul, mul_one] using
+    (hsum.trans_isEquivalent hlog).tendsto_div_nhds_zero
 
 /-- Logarithmic Cesàro averages preserve limits. -/
 lemma logCesaro_tendsto {u : ℕ → ℝ} {l : ℝ} (hu : Tendsto u atTop (nhds l)) :

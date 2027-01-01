@@ -53,4 +53,4 @@
 
 - [Buneman split index and split weights of a tree metric](buneman-split-index-and-split-weights-of-a-tree.md)
 - [Pairwise compatible splits determine a unique unrooted X-tree](pairwise-compatible-splits-determine-a-unique-un.md)
-- [Split decomposition of a tree metric and uniqueness of lengths](split-decomposition-of-a-tree-metric-and-uniquen.md)
+- [Tree metric reconstruction](tree-metric-reconstruction/README.md)

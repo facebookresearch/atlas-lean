@@ -4,6 +4,8 @@ Localizations of commutative rings at submonoids, at prime ideals and away from 
 
 - [The canonical algebra isomorphism between localizations at the same submonoid](the-canonical-algebra-isomorphism-between-locali/README.md)
 - [Localization of ideals and submodules](localization-of-ideals-and-submodules/README.md)
+- [Lifting a homomorphism through a localization](lift-from-localization.md)
+- [Homomorphisms out of a localization are determined on the base](ring-hom-ext.md)
 - [Localization away from an element and prime avoidance](localization-away-from-an-element-and-prime-avoi/README.md)
 - [The kernel of a localized semiring map](the-kernel-of-a-localized-semiring-map/README.md)
 - [Two successive localizations as a single localization](two-successive-localizations-as-a-single-localiz/README.md)

@@ -54,7 +54,7 @@ private abbrev Term := List (ℕ × Bool)
 
 private def Hit (t : Term) (s : Finset ℕ) : Prop := ∀ p ∈ t, decide (p.1 ∈ s) = p.2
 
-private theorem get_row {n i : ℕ} (s : Finset ℕ) (hi : i < n) :
+public theorem get_row {n i : ℕ} (s : Finset ℕ) (hi : i < n) :
     (row n s).getD i false = decide (i ∈ s) := by
   simp [row, List.getD_eq_getElem?_getD, List.getElem?_range hi]
 

@@ -1,0 +1,38 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import CSLibExt.Complexity.NPComplete.MinimumLinearArrangementDefs
+public import CSLibExt.Computability.Complexity.Defs
+import CSLibExt.Complexity.NPComplete.MinimumLinearArrangement
+import CSLibExt.Complexity.NPComplete.MinimumLinearArrangementMemNP
+import CSLibExt.Computability.Complexity.Basic
+import CSLibExt.Computability.Complexity.SatVerifierTM
+
+/-!
+# MINIMUM LINEAR ARRANGEMENT is NP-complete
+
+## References
+
+- Michael R. Garey and David S. Johnson, *Computers and Intractability* (1979), MINIMUM LINEAR
+  ARRANGEMENT.
+-/
+
+namespace MetaMathlibExt.Complexity.NPComplete.MinimumLinearArrangement
+
+/-- **MINIMUM LINEAR ARRANGEMENT is NP-complete.** The decision problem belongs to NP, and every
+decision problem in NP reduces to it by a polynomial-time many-one reduction. -/
+public theorem minimumLinearArrangement_npComplete :
+    Cslib.Complexity.NPComplete minimumLinearArrangementDec :=
+  Cslib.Complexity.NPComplete.mk minimumLinearArrangement_mem_NP
+    (Cslib.Complexity.NPHard.of_polyManyOneRed
+      Cslib.Complexity.SatVerifier.Machine.cook_levin_SAT_np_complete.2
+      satDec_polyManyOneRed_minimumLinearArrangement)
+
+end MetaMathlibExt.Complexity.NPComplete.MinimumLinearArrangement

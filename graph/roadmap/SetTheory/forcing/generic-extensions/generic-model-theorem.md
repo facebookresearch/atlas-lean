@@ -17,13 +17,14 @@ Item 3 is a schema, one statement for each axiom of ZFC.
 
 ## Depends on
 
-- [Names and the generic extension M[G]](generic-extension.md)
+- [Valuation of forcing names and the generic extension](valuation-of-forcing-names.md)
 - [Forcing notions and generic filters](generic-filter.md)
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../../axiomatic-set-theory/zermelo-fraenkel-axioms/zfc-axioms.md)
 - [Relativization and transitive models of set theory](../../axiomatic-set-theory/transitive-models-and-absoluteness/relativization-and-transitive-models.md)
 
 ## Proof depends on
 
+- [Evaluation of canonical names](evaluation-of-canonical-names.md)
 - [The forcing theorem](forcing-theorem.md)
 
 ## Sources

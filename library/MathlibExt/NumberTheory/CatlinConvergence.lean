@@ -64,7 +64,11 @@ noncomputable def ψ_star (ψ : ℕ+ → ℝ≥0) : ℕ+ → ℝ≥0∞ :=
 
 open Set Filter
 
-private theorem measurableSet_catlin (ψ : ℕ+ → ℝ≥0) : MeasurableSet (𝒦 ψ) := by
+/-- **$\mathcal{K}(\psi)$ is a Borel set.** For every function $\psi$ from the positive integers
+to the nonnegative reals, the set $\mathcal{K}(\psi)$ of real numbers $\alpha \in [0, 1]$ for
+which $|\alpha - a/q| \le \psi(q)/q$ has infinitely many solutions $(a, q)$ with $a$ a natural
+number, $q$ a positive integer and $a \le q$ is measurable. -/
+theorem measurableSet_𝒦 (ψ : ℕ+ → ℝ≥0) : MeasurableSet (𝒦 ψ) := by
   classical
   let ball (p : ℕ × ℕ+) := Metric.closedBall (p.1 / (p.2 : ℝ)) (ψ p.2 / (p.2 : ℝ))
   have h : 𝒦 ψ = Icc 0 1 ∩ ⋂ F : Finset (ℕ × ℕ+),
@@ -158,7 +162,7 @@ Source: D. Koukoulopoulos and J. Maynard, `On the Duffin-Schaeffer conjecture`, 
 -/
 public theorem theorem_2_a (ψ : ℕ+ → ℝ≥0) (hψ : ∑' q, ψ_star ψ q < ∞) :
     MeasurableSet (𝒦 ψ) ∧ volume (𝒦 ψ) = 0 := by
-  refine ⟨measurableSet_catlin ψ, measure_eq_zero_iff_ae_notMem.mpr ?_⟩
+  refine ⟨measurableSet_𝒦 ψ, measure_eq_zero_iff_ae_notMem.mpr ?_⟩
   have hcover := ae_finite_setOfPred_mem (tsum_volume_ne_top hψ 4 (volume_cover_le ψ))
   -- At any one rational centre, almost every point meets only finitely many original radii.
   let ball (d : ℕ+) (b : ℕ) (q : ℕ+) :=

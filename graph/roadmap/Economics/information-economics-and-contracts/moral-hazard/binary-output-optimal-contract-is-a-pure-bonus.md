@@ -40,7 +40,12 @@ from type $\theta$.
 
 ## Depends on
 
-- [Screening with moral hazard under limited liability](screening-with-moral-hazard-under-limited-liability.md), for the model, mechanisms and multiplicative separability.
+- [The screening model](screening-moral-hazard/screening-model.md)
+- [Mechanisms with limited liability](screening-moral-hazard/mechanisms-with-limited-liability.md)
+- [The agent's payoff](screening-moral-hazard/agent-payoff.md)
+- [The principal's payoff](screening-moral-hazard/principal-payoff.md)
+- [Mechanisms that offer a single contract](screening-moral-hazard/single-contract-mechanisms.md)
+- [Multiplicative separability](screening-moral-hazard/multiplicative-separability.md)
 - [An optimal single contract pays only at an extreme likelihood ratio](optimal-single-contract-pays-at-an-extreme-likelihood-ratio.md), for the setting of an optimal single-contract mechanism.
 
 ## Proof depends on

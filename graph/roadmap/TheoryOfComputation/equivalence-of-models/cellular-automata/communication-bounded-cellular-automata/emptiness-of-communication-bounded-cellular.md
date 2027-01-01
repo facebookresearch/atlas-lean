@@ -2,13 +2,17 @@
 
 No algorithm decides whether a real-time one-way cellular automaton accepting a bounded language accepts anything, already when its cells communicate only logarithmically often per link or linearly often in total.
 
-**Theorem.** Given a real-time $\mathrm{SC}(n)$-OCA or a real-time $\mathrm{MC}(\log n)$-OCA $\mathcal M$ (see [communication-bounded one-way cellular automata](communication-bounded-one-way-cellular-automata.md)) that accepts a bounded language, it is undecidable whether $L(\mathcal M)$ is empty. An instance is the finite description $\langle S,F,A,B,\#,b_l,b_r,\delta\rangle$ of the automaton; being real time, being communication bounded and accepting a bounded language are semantic properties of it, so this is a promise problem: no algorithm answers correctly on every automaton with these properties. The automata built in the proof have them by construction.
+**Theorem.** Given a real-time $\mathrm{SC}(n)$-OCA or a real-time $\mathrm{MC}(\log n)$-OCA $\mathcal M$ (see [The class $\mathrm{SC}(f)$-OCA](sum-communication-bounded-one-way-cellular-automata.md), [The class $\mathrm{MC}(f)$-OCA](max-communication-bounded-one-way-cellular-automata.md) and [Real-time cellular automaton](real-time-cellular-automata-with-communication-functions.md)) that accepts a bounded language (see [Letter-bounded language with distinct letters](../../../undecidable-problems/extended-finite-automata/multi-head-finite-automata/letter-bounded-language-with-distinct-letters.md)), it is undecidable whether $L(\mathcal M)$ is empty. An instance is the finite description $\langle S,F,A,B,\#,b_l,b_r,\delta\rangle$ of the automaton; being real time, being communication bounded and accepting a bounded language are semantic properties of it, so this is a promise problem: no algorithm answers correctly on every automaton with these properties. The automata built in the proof have them by construction.
 
 For the same classes the source states (Theorem 10) that finiteness, infiniteness, universality, inclusion, equivalence, regularity and context-freedom are undecidable as well, by standard techniques.
 
 ## Depends on
 
-- [Communication-bounded one-way cellular automata](communication-bounded-one-way-cellular-automata.md)
+- [Cellular automaton with communication functions](cellular-automaton-with-communication-functions.md)
+- [Real-time cellular automaton](real-time-cellular-automata-with-communication-functions.md)
+- [The class $\mathrm{MC}(f)$-OCA](max-communication-bounded-one-way-cellular-automata.md)
+- [The class $\mathrm{SC}(f)$-OCA](sum-communication-bounded-one-way-cellular-automata.md)
+- [Letter-bounded language with distinct letters](../../../undecidable-problems/extended-finite-automata/multi-head-finite-automata/letter-bounded-language-with-distinct-letters.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
@@ -22,4 +26,4 @@ The reduction is from Hilbert's tenth problem over the nonnegative integers, as 
 
 ## Sources
 
-- Martin Kutrib and Andreas Malcher, "Bounded Languages Meet Cellular Automata with Sparse Communication", in *Proceedings of the Eleventh International Workshop on Descriptional Complexity of Formal Systems (DCFS 2009)*, Electronic Proceedings in Theoretical Computer Science 3, 2009, pp. 163–172, doi:[10.4204/EPTCS.3.15](https://doi.org/10.4204/EPTCS.3.15); read in arXiv:0907.5128v1 ([arXiv](https://arxiv.org/abs/0907.5128v1)), whose numbering is used: Theorem 9 and its proof, Lemmas 7 and 8, and Theorem 10.
+- Martin Kutrib and Andreas Malcher, "Bounded Languages Meet Cellular Automata with Sparse Communication", in *Proceedings of the Eleventh International Workshop on Descriptional Complexity of Formal Systems (DCFS 2009)*, Electronic Proceedings in Theoretical Computer Science 3, 2009, pp. 163–172, doi:[10.4204/EPTCS.3.15](https://doi.org/10.4204/EPTCS.3.15); read in arXiv:0907.5128v1 ([arXiv](https://arxiv.org/abs/0907.5128v1)), whose numbering is used: the definition of bounded languages in Section 2 (p. 164); Theorem 9 and its proof, Lemmas 7 and 8, and Theorem 10.

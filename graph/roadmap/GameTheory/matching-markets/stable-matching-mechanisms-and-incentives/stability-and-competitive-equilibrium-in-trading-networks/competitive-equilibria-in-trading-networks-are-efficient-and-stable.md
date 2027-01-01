@@ -7,13 +7,7 @@ In a [trading network](trading-networks-with-transferable-utility.md), let $[\Ps
 
 Neither statement needs any assumption on preferences.
 
-## Depends on
-
-- [Stability and competitive equilibrium in trading networks](stability-and-competitive-equilibrium-in-trading-networks.md)
-
-## Proof depends on
-
-None beyond the statement prerequisites.
+## Proof sketch
 
 *Efficiency.* For any $\Xi \subseteq \Omega$, each agent has $U_i([\Psi; p]) \ge U_i([\Xi; p])$. Sum over all agents. Each trade's price is received by its seller and paid by its buyer, so the prices cancel, and $\sum_i u_i(\Psi) \ge \sum_i u_i(\Xi)$.
 

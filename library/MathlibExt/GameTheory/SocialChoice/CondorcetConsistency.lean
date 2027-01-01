@@ -14,109 +14,39 @@ open MathlibExt.Order
 open MathlibExt.GameTheory.SocialChoice.ArrowWanted
 open scoped BigOperators
 @[expose] public section
-private theorem not_majorityPrefers_self {Alt Voter : Type*} [Fintype Alt]
-    [Fintype Voter] (P : Profile Alt Voter) (a : Alt) :
-    ¬ CondorcetCycle.MajorityPrefers P a a := by
-  classical
-  intro h
-  rw [majorityPrefers_iff_netPreference_pos] at h
-  rw [netPreference_self] at h
-  exact lt_irrefl 0 h
-private theorem not_majorityPrefers_of_majorityPrefers {Alt Voter : Type*}
-    [Fintype Alt] [Fintype Voter] (P : Profile Alt Voter)
-    {a b : Alt} (h : CondorcetCycle.MajorityPrefers P a b) :
-    ¬ CondorcetCycle.MajorityPrefers P b a := by
-  classical
-  rw [majorityPrefers_iff_netPreference_pos] at h ⊢
-  rw [netPreference_antisymm P b a] at ⊢
-  intro hcon
-  omega
+
 private theorem winners_eq_singleton_of_forall_lt {Alt : Type*} [Fintype Alt]
     [DecidableEq Alt] (s : Alt → ℤ) (a : Alt)
     (h : ∀ b, b ≠ a → s b < s a) : winners s = {a} := by
-  apply Finset.ext
-  intro x
-  simp only [winners, Finset.mem_filter, Finset.mem_univ, true_and,
-    Finset.mem_singleton]
-  constructor
-  · intro hx
-    by_contra hne
-    exact not_le_of_gt (h x hne) (hx a)
-  · intro hx
-    rw [hx]
-    intro b
-    by_cases hb : b = a
-    · subst hb
-      exact le_rfl
-    · exact le_of_lt (h b hb)
+  ext x
+  simp only [winners, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+  grind
+
 private theorem copelandScore_lt_of_isCondorcetWinner {Alt Voter : Type*}
     [Fintype Alt] [Fintype Voter] (P : Profile Alt Voter)
     {a : Alt} (ha : IsCondorcetWinner P a) (x : Alt) (hx : x ≠ a) :
     copelandScore P x < copelandScore P a := by
   classical
-  have hself : ∀ x, ¬ CondorcetCycle.MajorityPrefers P x x :=
-    fun x => not_majorityPrefers_self P x
-  have hLa : Finset.univ.filter (fun b => CondorcetCycle.MajorityPrefers P b a) = ∅ := by
-    apply Finset.filter_false_of_mem
-    intro c _
-    show ¬ CondorcetCycle.MajorityPrefers P c a
-    by_cases hca : c = a
-    · rw [hca]
-      exact hself a
-    · exact not_majorityPrefers_of_majorityPrefers P (ha c hca)
-  have hWa : Finset.univ.filter (fun b => CondorcetCycle.MajorityPrefers P a b) =
-      Finset.univ.erase a := by
-    apply Finset.ext
-    intro c
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase, and_true]
-    by_cases hca : c = a
-    · rw [hca]
-      exact iff_of_false (hself a) (not_not_intro rfl)
-    · exact iff_of_true (ha c hca) hca
-  have hmem : a ∈ Finset.univ.filter (fun b => CondorcetCycle.MajorityPrefers P b x) := by
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ha x hx
-  have hsub : Finset.univ.filter (fun b => CondorcetCycle.MajorityPrefers P x b) ⊆
-      Finset.univ.erase x := by
-    intro c hc
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc
-    simp only [Finset.mem_erase, Finset.mem_univ, and_true]
-    intro hcon
-    rw [hcon] at hc
-    exact hself x hc
-  have hcard_a : (Finset.univ.filter (fun b => CondorcetCycle.MajorityPrefers P a b)).card =
-      (Finset.univ : Finset Alt).card - 1 := by
-    rw [hWa, Finset.card_erase_of_mem (Finset.mem_univ a)]
-  have hcard_La :
-      (Finset.univ.filter (fun b => CondorcetCycle.MajorityPrefers P b a)).card = 0 := by
-    rw [hLa, Finset.card_empty]
-  have hcard_Wx : (Finset.univ.filter (fun b => CondorcetCycle.MajorityPrefers P x b)).card ≤
-      (Finset.univ : Finset Alt).card - 1 := by
-    calc (Finset.univ.filter (fun b => CondorcetCycle.MajorityPrefers P x b)).card
-        ≤ (Finset.univ.erase x).card := Finset.card_le_card hsub
-      _ = (Finset.univ : Finset Alt).card - 1 :=
-          Finset.card_erase_of_mem (Finset.mem_univ x)
-  have hcard_Lx : 1 ≤
-      (Finset.univ.filter (fun b => CondorcetCycle.MajorityPrefers P b x)).card := by
-    have hsing : ({a} : Finset Alt) ⊆
-        Finset.univ.filter (fun b => CondorcetCycle.MajorityPrefers P b x) := by
-      intro y hy
-      simp only [Finset.mem_singleton] at hy
-      rw [hy]
-      exact hmem
-    calc 1 = ({a} : Finset Alt).card := (Finset.card_singleton a).symm
-      _ ≤ (Finset.univ.filter (fun b => CondorcetCycle.MajorityPrefers P b x)).card :=
-          Finset.card_le_card hsing
-  simp only [copelandScore]
-  rw [hcard_a, hcard_La]
-  simp only [Nat.cast_zero, sub_zero]
-  have h1 : ((Finset.univ.filter (fun b => CondorcetCycle.MajorityPrefers P x b)).card : ℤ) ≤
-      (((Finset.univ : Finset Alt).card - 1 : ℕ) : ℤ) := by
-    exact_mod_cast hcard_Wx
-  have h2 : (1 : ℤ) ≤
-      ((Finset.univ.filter (fun b => CondorcetCycle.MajorityPrefers P b x)).card : ℤ) := by
-    exact_mod_cast hcard_Lx
+  have hnot : ∀ b, ¬ CondorcetCycle.MajorityPrefers P b a := by
+    intro b h
+    by_cases hb : b = a
+    · subst b
+      exact not_majority_both P a a h h
+    exact not_majority_both P a b (ha b hb) h
+  -- `a` beats everyone `x` beats, and `x` loses to `a` while `a` has no losses.
+  have hwins : (Finset.univ.filter fun b => CondorcetCycle.MajorityPrefers P x b).card ≤
+      (Finset.univ.filter fun b => CondorcetCycle.MajorityPrefers P a b).card := by
+    apply Finset.card_le_card
+    apply Finset.monotone_filter_right
+    intro b _ hxb
+    exact ha b (fun e => hnot x (e ▸ hxb))
+  have hzero : (Finset.univ.filter fun b => CondorcetCycle.MajorityPrefers P b a).card = 0 :=
+    Finset.card_filter_eq_zero_iff.mpr fun b _ => hnot b
+  have hpos : 0 < (Finset.univ.filter fun b => CondorcetCycle.MajorityPrefers P b x).card :=
+    Finset.card_pos.mpr ⟨a, Finset.mem_filter.mpr ⟨Finset.mem_univ a, ha x hx⟩⟩
+  unfold copelandScore
   omega
+
 private theorem maximinScore_lt_of_isCondorcetWinner {Alt Voter : Type*}
     [Fintype Alt] [Fintype Voter] [DecidableEq Alt] [Nontrivial Alt]
     (P : Profile Alt Voter) {a : Alt} (ha : IsCondorcetWinner P a) (b : Alt)
@@ -174,10 +104,7 @@ theorem isKemenyRanking_top_of_isCondorcetWinner {Alt Voter : Type*}
     r.lt a b := by
   classical
   by_contra hcon
-  have hba : r.lt b a := by
-    rcases r.total (Ne.symm hb) with h | h
-    · exact absurd h hcon
-    · exact h
+  have hba : r.lt b a := (r.total hb.symm).resolve_left hcon
   -- (K0) Alternatives ranked above `a`, and one maximizing `rankAbove`.
   let S := Finset.univ.filter (fun x => r.lt x a)
   have hbS : b ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_univ b, hba⟩
@@ -192,246 +119,73 @@ theorem isKemenyRanking_top_of_isCondorcetWinner {Alt Voter : Type*}
   have hadj : ∀ x, r.lt c x → r.lt x a → False := by
     intro x hcx hxa
     have hxS : x ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_univ x, hxa⟩
-    have hlt : rankAbove r c < rankAbove r x := by
-      have hcB : c ∈ Finset.univ.filter (fun y => r.lt y x) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ c, hcx⟩
-      have hsub : Finset.univ.filter (fun y => r.lt y c) ⊆
-          (Finset.univ.filter (fun y => r.lt y x)).erase c := by
-        intro y hy
-        have hyC : r.lt y c := (Finset.mem_filter.mp hy).2
-        have hyX : r.lt y x := r.trans hyC hcx
-        have hyB : y ∈ Finset.univ.filter (fun y => r.lt y x) :=
-          Finset.mem_filter.mpr ⟨Finset.mem_univ y, hyX⟩
-        have hyne : y ≠ c := by
-          intro hcon3
-          rw [hcon3] at hyC
-          exact r.irrefl c hyC
-        exact Finset.mem_erase.mpr ⟨hyne, hyB⟩
-      have hcard_le := Finset.card_le_card hsub
-      have hcard_erase := Finset.card_erase_of_mem hcB
-      have hcard_pos := Finset.card_pos.mpr ⟨c, hcB⟩
-      change (Finset.univ.filter (fun y => r.lt y c)).card <
-        (Finset.univ.filter (fun y => r.lt y x)).card
-      omega
-    have hle_rank : rankAbove r x ≤ rankAbove r c := hcmax x hxS
-    omega
+    have hsub : Finset.univ.filter (fun y => r.lt y c) ⊆
+        Finset.univ.filter (fun y => r.lt y x) :=
+      Finset.monotone_filter_right _ fun _ _ hyc => r.trans hyc hcx
+    have hlt : rankAbove r c < rankAbove r x :=
+      Finset.card_lt_card ((Finset.ssubset_iff_of_subset hsub).mpr
+        ⟨c, Finset.mem_filter.mpr ⟨Finset.mem_univ c, hcx⟩,
+          fun hc => r.irrefl c (Finset.mem_filter.mp hc).2⟩)
+    exact (hcmax x hxS).not_gt hlt
   have hpair : (a, c) ≠ (c, a) := fun h => hac (congrArg Prod.fst h)
   -- The order obtained by swapping `a` and `c`.
   let s : MathlibExt.Order.StrictTotalOrder Alt :=
     { lt := fun x y => r.lt (Equiv.swap a c x) (Equiv.swap a c y),
-      irrefl := by
-        intro x h
-        exact r.irrefl _ h,
-      trans := by
-        intro x y z h1 h2
-        exact r.trans h1 h2,
-      total := by
-        intro x y hxy
-        have hinj := (Equiv.swap a c).injective
-        have hne : Equiv.swap a c x ≠ Equiv.swap a c y := fun h => hxy (hinj h)
-        exact r.total hne }
-  have hs_red : ∀ x y, s.lt x y = r.lt (Equiv.swap a c x) (Equiv.swap a c y) :=
-    fun x y => rfl
-  have hswap_a : Equiv.swap a c a = c := by rw [Equiv.swap_apply_left]
-  have hswap_c : Equiv.swap a c c = a := by rw [Equiv.swap_apply_right]
-  have hswap_eq : ∀ z, z ≠ a → z ≠ c → Equiv.swap a c z = z :=
-    fun z h1 h2 => Equiv.swap_apply_of_ne_of_ne h1 h2
+      irrefl := fun _ => r.irrefl _,
+      trans := fun {_ _ _} => r.trans,
+      total := fun {_ _} h => r.total ((Equiv.swap a c).injective.ne h) }
   -- (K1) The swapped pair flips.
-  have hsac : s.lt a c := by
-    rw [hs_red, hswap_a, hswap_c]
-    exact hca_lt
-  have hnca_s : ¬ s.lt c a := by
-    rw [hs_red, hswap_c, hswap_a]
-    exact hnca
+  have hsac : s.lt a c := by simpa [s] using hca_lt
+  have hnca_s : ¬ s.lt c a := by simpa [s] using hnca
   -- (K2) Off the swapped pair, `s` agrees with `r`.
   have hK2 : ∀ x y, (x, y) ≠ (a, c) → (x, y) ≠ (c, a) →
       (s.lt x y ↔ r.lt x y) := by
+    have below (y : Alt) (hy : y ≠ a) : r.lt c y ↔ r.lt a y :=
+      ⟨fun h => (r.total hy.symm).resolve_right (hadj y h), fun h => r.trans hca_lt h⟩
+    have above (x : Alt) (hx : x ≠ c) : r.lt x c ↔ r.lt x a :=
+      ⟨fun h => r.trans h hca_lt, fun h => (r.total hx).resolve_right (fun h' => hadj x h' h)⟩
     intro x y h1 h2
     by_cases hxy : x = y
-    · rw [hxy]
-      have nsy : ¬ s.lt y y := by
-        rw [hs_red]
-        exact r.irrefl _
-      exact iff_of_false nsy (r.irrefl y)
-    · by_cases hxa : x = a
-      · by_cases hxc : x = c
-        · exfalso
-          exact hac (hxa.symm.trans hxc)
-        · rw [hxa]
-          have hya : y ≠ a := fun hy => hxy (hxa.trans hy.symm)
-          have hyc : y ≠ c := fun hy => h1 (by rw [hxa, hy])
-          rw [hs_red, hswap_a, hswap_eq y hya hyc]
-          constructor
-          · intro hcy
-            by_contra hnay
-            have hya' : r.lt y a := by
-              rcases r.total (Ne.symm hya) with h | h
-              · exact absurd h hnay
-              · exact h
-            exact hadj y hcy hya'
-          · intro hay
-            exact r.trans hca_lt hay
-      · by_cases hxc : x = c
-        · rw [hxc]
-          have hyc : y ≠ c := fun hy => hxy (hxc.trans hy.symm)
-          have hya : y ≠ a := fun hy => h2 (by rw [hxc, hy])
-          rw [hs_red, hswap_c, hswap_eq y hya hyc]
-          constructor
-          · intro hay
-            exact r.trans hca_lt hay
-          · intro hcy
-            by_contra hnay
-            have hya' : r.lt y a := by
-              rcases r.total (Ne.symm hya) with h | h
-              · exact absurd h hnay
-              · exact h
-            exact hadj y hcy hya'
-        · by_cases hya : y = a
-          · rw [hya]
-            rw [hs_red, hswap_eq x hxa hxc, hswap_a]
-            constructor
-            · intro hxc1
-              exact r.trans hxc1 hca_lt
-            · intro hxa1
-              by_contra hnx
-              have hcx : r.lt c x := by
-                rcases r.total hxc with h | h
-                · exact absurd h hnx
-                · exact h
-              exact hadj x hcx hxa1
-          · by_cases hyc : y = c
-            · rw [hyc]
-              rw [hs_red, hswap_eq x hxa hxc, hswap_c]
-              constructor
-              · intro hxa1
-                by_contra hnx
-                have hcx : r.lt c x := by
-                  rcases r.total hxc with h | h
-                  · exact absurd h hnx
-                  · exact h
-                exact hadj x hcx hxa1
-              · intro hxc1
-                exact r.trans hxc1 hca_lt
-            · rw [hs_red, hswap_eq x hxa hxc, hswap_eq y hya hyc]
-  have hsub : ({(a, c), (c, a)} : Finset (Alt × Alt)) ⊆
-      Finset.univ ×ˢ Finset.univ := by
-    intro p _
-    exact Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩
-  have hnotin : (a, c) ∉ ({(c, a)} : Finset (Alt × Alt)) :=
-    fun h => hpair (Finset.mem_singleton.mp h)
+    · subst y
+      exact iff_of_false (s.irrefl x) (r.irrefl x)
+    by_cases hxa : x = a
+    · subst x
+      have hyc : y ≠ c := fun h => h1 (by rw [h])
+      simpa only [s, Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne (Ne.symm hxy) hyc]
+        using below y (Ne.symm hxy)
+    by_cases hxc : x = c
+    · subst x
+      have hya : y ≠ a := fun h => h2 (by rw [h])
+      simpa only [s, Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne hya (Ne.symm hxy)]
+        using (below y hya).symm
+    by_cases hya : y = a
+    · subst y
+      simpa only [s, Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hxa hxc]
+        using above x hxc
+    by_cases hyc : y = c
+    · subst y
+      simpa only [s, Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne hxa hxc]
+        using (above x hxc).symm
+    simp only [s, Equiv.swap_apply_of_ne_of_ne hxa hxc, Equiv.swap_apply_of_ne_of_ne hya hyc]
   -- (K3) Per-voter Kendall-tau difference.
   have hK3 : ∀ u : MathlibExt.Order.StrictTotalOrder Alt,
       (kendallTau u r : ℤ) - (kendallTau u s : ℤ) =
       (if u.lt a c then (1:ℤ) else 0) - (if u.lt c a then (1:ℤ) else 0) := by
     intro u
-    have hcard_r : (kendallTau u r : ℤ) =
-        ∑ p ∈ (Finset.univ ×ˢ Finset.univ),
-          (if u.lt p.1 p.2 ∧ r.lt p.2 p.1 then (1:ℤ) else 0) := by
-      unfold kendallTau
-      rw [Finset.card_filter, Nat.cast_sum]
-      apply Finset.sum_congr rfl
-      intro p _
-      by_cases h : u.lt p.1 p.2 ∧ r.lt p.2 p.1 <;> simp [h]
-    have hcard_s : (kendallTau u s : ℤ) =
-        ∑ p ∈ (Finset.univ ×ˢ Finset.univ),
-          (if u.lt p.1 p.2 ∧ s.lt p.2 p.1 then (1:ℤ) else 0) := by
-      unfold kendallTau
-      rw [Finset.card_filter, Nat.cast_sum]
-      apply Finset.sum_congr rfl
-      intro p _
-      by_cases h : u.lt p.1 p.2 ∧ s.lt p.2 p.1 <;> simp [h]
-    have hvanish : ∀ p ∈ (Finset.univ ×ˢ Finset.univ),
-        p ∉ ({(a, c), (c, a)} : Finset (Alt × Alt)) →
-        ((if u.lt p.1 p.2 ∧ r.lt p.2 p.1 then (1:ℤ) else 0) -
-          (if u.lt p.1 p.2 ∧ s.lt p.2 p.1 then (1:ℤ) else 0)) = 0 := by
-      intro p _ hpe
-      obtain ⟨p1, p2⟩ := p
-      have h1 : (p1, p2) ≠ (a, c) := fun h => hpe (by simp [h])
-      have h2 : (p1, p2) ≠ (c, a) := fun h => hpe (by simp [h])
-      have h1' : (p2, p1) ≠ (a, c) := by
-        intro hcon
-        apply h2
-        have e1 : p2 = a := congrArg Prod.fst hcon
-        have e2 : p1 = c := congrArg Prod.snd hcon
-        rw [e2, e1]
-      have h2' : (p2, p1) ≠ (c, a) := by
-        intro hcon
-        apply h1
-        have e1 : p2 = c := congrArg Prod.fst hcon
-        have e2 : p1 = a := congrArg Prod.snd hcon
-        rw [e2, e1]
-      have hKs : s.lt p2 p1 ↔ r.lt p2 p1 := hK2 p2 p1 h1' h2'
-      have hiff : (u.lt p1 p2 ∧ r.lt p2 p1) ↔ (u.lt p1 p2 ∧ s.lt p2 p1) := by
-        constructor
-        · intro h
-          exact ⟨h.1, hKs.mpr h.2⟩
-        · intro h
-          exact ⟨h.1, hKs.mp h.2⟩
-      change ((if u.lt p1 p2 ∧ r.lt p2 p1 then (1:ℤ) else 0) -
-        (if u.lt p1 p2 ∧ s.lt p2 p1 then (1:ℤ) else 0)) = 0
-      by_cases h : u.lt p1 p2 ∧ r.lt p2 p1
-      · have hQ : u.lt p1 p2 ∧ s.lt p2 p1 := hiff.mp h
-        simp [h, hQ]
-      · have hnQ : ¬ (u.lt p1 p2 ∧ s.lt p2 p1) := fun hQ => h (hiff.mpr hQ)
-        simp [h, hnQ]
-    have hFac : ((if u.lt a c ∧ r.lt c a then (1:ℤ) else 0) -
-        (if u.lt a c ∧ s.lt c a then (1:ℤ) else 0)) =
-        (if u.lt a c then (1:ℤ) else 0) := by
-      by_cases hU : u.lt a c <;> simp [hU, hca_lt, hnca_s]
-    have hFca : ((if u.lt c a ∧ r.lt a c then (1:ℤ) else 0) -
-        (if u.lt c a ∧ s.lt a c then (1:ℤ) else 0)) =
-        (0 - (if u.lt c a then (1:ℤ) else 0)) := by
-      by_cases hU : u.lt c a <;> simp [hU, hnca, hsac]
-    have hsum_e : (∑ p ∈ ({(a, c), (c, a)} : Finset (Alt × Alt)),
-        ((if u.lt p.1 p.2 ∧ r.lt p.2 p.1 then (1:ℤ) else 0) -
-          (if u.lt p.1 p.2 ∧ s.lt p.2 p.1 then (1:ℤ) else 0))) =
-        (if u.lt a c then (1:ℤ) else 0) - (if u.lt c a then (1:ℤ) else 0) := by
-      rw [Finset.sum_insert hnotin, Finset.sum_singleton]
-      change ((if u.lt a c ∧ r.lt c a then (1:ℤ) else 0) -
-        (if u.lt a c ∧ s.lt c a then (1:ℤ) else 0)) +
-        ((if u.lt c a ∧ r.lt a c then (1:ℤ) else 0) -
-          (if u.lt c a ∧ s.lt a c then (1:ℤ) else 0)) =
-        (if u.lt a c then (1:ℤ) else 0) - (if u.lt c a then (1:ℤ) else 0)
-      rw [hFac, hFca]
-      by_cases h1 : u.lt a c <;> by_cases h2 : u.lt c a <;> simp [h1, h2]
-    rw [hcard_r, hcard_s, ← Finset.sum_sub_distrib]
-    exact (Finset.sum_subset hsub hvanish).symm.trans hsum_e
+    simp only [kendallTau, Finset.natCast_card_filter]
+    rw [← Finset.sum_sub_distrib,
+      Finset.sum_eq_add_of_mem (a, c) (c, a) (by simp) (by simp) hpair]
+    · simp [hca_lt, hnca_s, hnca, hsac, sub_eq_add_neg]
+    · rintro ⟨x, y⟩ _ ⟨h1, h2⟩
+      have hyx := hK2 y x (fun e => h2 (congrArg Prod.swap e))
+        (fun e => h1 (congrArg Prod.swap e))
+      simp only [hyx, sub_self]
   -- (K4) Summing over voters gives the net preference.
   have hK4 : (kemenyScore P r : ℤ) - (kemenyScore P s : ℤ) =
       netPreference P a c := by
-    have hkr : (kemenyScore P r : ℤ) = ∑ i, ((kendallTau (P i) r : ℕ) : ℤ) := by
-      unfold kemenyScore
-      rw [Nat.cast_sum]
-    have hks : (kemenyScore P s : ℤ) = ∑ i, ((kendallTau (P i) s : ℕ) : ℤ) := by
-      unfold kemenyScore
-      rw [Nat.cast_sum]
-    have hdiff : (kemenyScore P r : ℤ) - (kemenyScore P s : ℤ) =
-        ∑ i, ((((kendallTau (P i) r : ℕ) : ℤ) - ((kendallTau (P i) s : ℕ) : ℤ))) := by
-      rw [hkr, hks, ← Finset.sum_sub_distrib]
-    have hpoint : ∀ i ∈ (Finset.univ : Finset Voter),
-        ((kendallTau (P i) r : ℕ) : ℤ) - ((kendallTau (P i) s : ℕ) : ℤ) =
-        ((if (P i).lt a c then (1:ℤ) else 0) -
-          (if (P i).lt c a then (1:ℤ) else 0)) := by
-      intro i _
-      exact hK3 (P i)
-    have hUac : (∑ i ∈ (Finset.univ : Finset Voter),
-        (if (P i).lt a c then (1:ℤ) else 0)) =
-        ((Finset.univ.filter (fun i => (P i).lt a c)).card : ℤ) := by
-      rw [Finset.card_filter, Nat.cast_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      by_cases h : (P i).lt a c <;> simp [h]
-    have hUca : (∑ i ∈ (Finset.univ : Finset Voter),
-        (if (P i).lt c a then (1:ℤ) else 0)) =
-        ((Finset.univ.filter (fun i => (P i).lt c a)).card : ℤ) := by
-      rw [Finset.card_filter, Nat.cast_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      by_cases h : (P i).lt c a <;> simp [h]
-    have hnet : netPreference P a c =
-        ((Finset.univ.filter (fun i => (P i).lt a c)).card : ℤ) -
-        ((Finset.univ.filter (fun i => (P i).lt c a)).card : ℤ) := rfl
-    rw [hdiff, Finset.sum_congr rfl hpoint, Finset.sum_sub_distrib, hUac, hUca, hnet]
+    unfold kemenyScore netPreference
+    rw [Nat.cast_sum, Nat.cast_sum, ← Finset.sum_sub_distrib]
+    simp only [hK3, Finset.sum_sub_distrib, Finset.sum_boole]
   -- (K5) The Condorcet winner's positive margin contradicts minimality.
   have hpos : 0 < netPreference P a c :=
     (majorityPrefers_iff_netPreference_pos P a c).mp (ha c hca)
@@ -443,38 +197,18 @@ theorem dodgsonScore_eq_zero_iff {Alt Voter : Type*} [Fintype Alt]
     [Fintype Voter] [DecidableEq Alt] [Nonempty Voter]
     (P : Profile Alt Voter) (a : Alt) :
     dodgsonScore P a = 0 ↔ IsCondorcetWinner P a := by
+  obtain ⟨Q₀, hQ₀⟩ := exists_isCondorcetWinner (Voter := Voter) a
+  have : Nonempty {Q : Profile Alt Voter // IsCondorcetWinner Q a} := ⟨⟨Q₀, hQ₀⟩⟩
+  rw [dodgsonScore, ciInf_eq_iff]
   constructor
-  · intro h0
-    obtain ⟨Q0, hQ0⟩ := exists_isCondorcetWinner (Voter := Voter) a
-    have hne : (Set.range fun Q : {Q // IsCondorcetWinner Q a} =>
-        profileDist P Q.1).Nonempty :=
-      ⟨profileDist P Q0, ⟨Q0, hQ0⟩, rfl⟩
-    have hmem : sInf (Set.range fun Q : {Q // IsCondorcetWinner Q a} =>
-        profileDist P Q.1) ∈ Set.range fun Q : {Q // IsCondorcetWinner Q a} =>
-        profileDist P Q.1 :=
-      Nat.sInf_mem hne
-    rw [sInf_range] at hmem
-    obtain ⟨Q, hQeq⟩ := hmem
-    have h0' : (⨅ Q : {Q // IsCondorcetWinner Q a},
-        profileDist P Q.1) = 0 := h0
-    have hdist : profileDist P Q.1 = 0 := hQeq.trans h0'
-    have hzero : ∀ i, kendallTau (P i) (Q.1 i) = 0 := by
-      have hsum : ∑ i, kendallTau (P i) (Q.1 i) = 0 := hdist
-      intro i
-      exact Finset.sum_eq_zero_iff.mp hsum i (Finset.mem_univ i)
-    have hPQ : P = Q.1 := funext fun i => kendallTau_eq_zero_iff.mp (hzero i)
+  · rintro ⟨⟨Q, hdist⟩, _⟩
+    rw [profileDist, Finset.sum_eq_zero_iff] at hdist
+    have hPQ : P = Q.1 := funext fun i =>
+      kendallTau_eq_zero_iff.mp (hdist i (Finset.mem_univ i))
     rw [hPQ]
     exact Q.2
   · intro ha
-    have hbdd : BddBelow (Set.range fun Q : {Q // IsCondorcetWinner Q a} =>
-        profileDist P Q.1) := by
-      refine ⟨0, ?_⟩
-      intro y hy
-      obtain ⟨Q, rfl⟩ := hy
-      exact Nat.zero_le _
-    have hle : dodgsonScore P a ≤ profileDist P P := ciInf_le hbdd ⟨P, ha⟩
-    have hPP : profileDist P P = 0 := by simp [profileDist, kendallTau_self]
-    omega
+    exact ⟨⟨⟨P, ha⟩, by simp [profileDist, kendallTau_self]⟩, fun _ => Nat.zero_le _⟩
 /-- Rank key for the ballot `0` above `1` above `2`. -/
 private def bordaRankA : Fin 3 → ℕ := fun x => x.val
 /-- Rank key for the ballot `1` above `2` above `0`. -/

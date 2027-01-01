@@ -94,25 +94,6 @@ theorem free_map_hom {X Y : Type (max u v)} (f : X ⟶ Y) :
 
 /-- Let `k` be a commutative ring in universe `u` and
 `T=max(u,v)`. The polynomial free functor sends types in `T` to
-commutative `k`-algebras with carriers in `T`. Let `X,Y : Type T` and `f : X → Y`. For `x : X`, the
-free-algebra map sends the variable
-polynomial `X(x)` to the variable polynomial `X(f(x))`. -/
-theorem free_map_X {X Y : Type (max u v)} (f : X ⟶ Y) (x : X) :
-    ((free.{u, v} k).map f).hom (MvPolynomial.X x) = MvPolynomial.X (f x) :=
-  MvPolynomial.rename_X f x
-
-/-- Let `k` be a commutative ring in universe `u` and
-`T=max(u,v)`. The polynomial free functor sends types in `T` to
-commutative `k`-algebras with carriers in `T`. Let `X,Y : Type T` and `f : X → Y`. For each `c : k`,
-the induced map
-`MvPolynomial X k → MvPolynomial Y k` sends the source constant
-polynomial `C(c)` to the target constant polynomial `C(c)`. -/
-theorem free_map_C {X Y : Type (max u v)} (f : X ⟶ Y) (c : k) :
-    ((free.{u, v} k).map f).hom (MvPolynomial.C c) = MvPolynomial.C c :=
-  MvPolynomial.rename_C f c
-
-/-- Let `k` be a commutative ring in universe `u` and
-`T=max(u,v)`. The polynomial free functor sends types in `T` to
 commutative `k`-algebras with carriers in `T`. The natural unit of free algebra followed by carrier
 forgetting has component `X → MvPolynomial X k`, sending
 `x` to its formal variable `X(x)`. -/

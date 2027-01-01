@@ -11,6 +11,7 @@ module
 public import CSLibExt.Crypto.PublicKey.DDHRerandomization
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import CSLibExt.Crypto.Framework.BestCandidateSelection
+import CSLibExt.Crypto.Framework.Presampling
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Probability.Independence.Basic
 
@@ -90,27 +91,6 @@ noncomputable def worstCaseDecider (g : G) (D : G → G → G → S → Bool) (N
       (gpow (u * gpow g (ω.2.2 i).1) (ω.2.2 i).2.1.1 *
         gpow (w * gpow v (ω.2.2 i).1) (ω.2.2 i).2.1.2) (ω.2.2 i).2.2} : ℝ) / N
     decide (|copy - real| < |copy - rand|)
-
-section Uniform
-
-variable {α β : Type*} [Fintype α] [Nonempty α] [Fintype β] [Nonempty β]
-
--- The first component of a uniform pair is uniform.
-private theorem map_fst_uniform :
-    (uniformOfFintype (α × β)).map Prod.fst = uniformOfFintype α := by
-  rw [← uniformOfFintype_prod, PMF.map_bind]
-  simp only [PMF.map_comp, Function.comp_def]
-  simp_rw [show ∀ a : α, (uniformOfFintype β).map (fun _ => a) = PMF.pure a from
-    fun a => PMF.map_const _ a]
-  exact PMF.bind_pure _
-
--- The second component of a uniform pair is uniform.
-private theorem map_snd_uniform :
-    (uniformOfFintype (α × β)).map Prod.snd = uniformOfFintype β := by
-  rw [← uniformOfFintype_map_equiv (Equiv.prodComm β α), PMF.map_comp]
-  exact map_fst_uniform
-
-end Uniform
 
 open MeasureTheory ProbabilityTheory in
 -- Hoeffding's inequality for the fraction of accepting runs of a test on `N` independent uniform
@@ -297,20 +277,27 @@ theorem worstCaseDecider_spec [Fintype G] [Fact q.Prime] (hgen : ∀ x : G, x �
   set BZ := {b : Fin N → ZMod q × ZMod q × ZMod q × S | δ < |(#{i | fZ (b i)} : ℝ) / N - pZ|}
   set BC := {c : Fin N → ZMod q × (ZMod q × ZMod q) × S |
     δ < |(#{i | fC (c i)} : ℝ) / N - pC|}
+  -- The components of a uniform pair are uniform.
+  have hfst (α β : Type) [Fintype α] [Nonempty α] [Fintype β] [Nonempty β] :
+      (uniformOfFintype (α × β)).map Prod.fst = uniformOfFintype α :=
+    (Framework.uniformOfFintype_map_fst id).trans (PMF.map_id _)
+  have hsnd (α β : Type) [Fintype α] [Nonempty α] [Fintype β] [Nonempty β] :
+      (uniformOfFintype (α × β)).map Prod.snd = uniformOfFintype β :=
+    (Framework.uniformOfFintype_map_prod _).trans ((PMF.bind_const _ _).trans (PMF.map_id _))
   have hR : U.toOuterMeasure (Prod.fst ⁻¹' BR) ≤ ENNReal.ofReal η := by
-    rw [← PMF.toOuterMeasure_map_apply, hU, map_fst_uniform]
+    rw [← PMF.toOuterMeasure_map_apply, hU, hfst]
     exact toOuterMeasure_freq_le fR N hδ0
   have hZ : U.toOuterMeasure ((fun ω => ω.2.1) ⁻¹' BZ) ≤ ENNReal.ofReal η := by
     rw [show (fun ω : (Fin N → ZMod q × ZMod q × S) × (Fin N → ZMod q × ZMod q × ZMod q × S) ×
         (Fin N → ZMod q × (ZMod q × ZMod q) × S) => ω.2.1) = Prod.fst ∘ Prod.snd from rfl,
       Set.preimage_comp, ← PMF.toOuterMeasure_map_apply, ← PMF.toOuterMeasure_map_apply, hU,
-      map_snd_uniform, map_fst_uniform]
+      hsnd, hfst]
     exact toOuterMeasure_freq_le fZ N hδ0
   have hCb : U.toOuterMeasure ((fun ω => ω.2.2) ⁻¹' BC) ≤ ENNReal.ofReal η := by
     rw [show (fun ω : (Fin N → ZMod q × ZMod q × S) × (Fin N → ZMod q × ZMod q × ZMod q × S) ×
         (Fin N → ZMod q × (ZMod q × ZMod q) × S) => ω.2.2) = Prod.snd ∘ Prod.snd from rfl,
       Set.preimage_comp, ← PMF.toOuterMeasure_map_apply, ← PMF.toOuterMeasure_map_apply, hU,
-      map_snd_uniform, map_snd_uniform]
+      hsnd, hsnd]
     exact toOuterMeasure_freq_le fC N hδ0
   -- The answer is wrong only on one of the three events, which have probability at most `3 η`.
   have hbound : ∀ b : Bool, (∀ ω : (Fin N → ZMod q × ZMod q × S) ×

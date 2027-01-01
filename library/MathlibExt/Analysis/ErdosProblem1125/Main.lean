@@ -20,7 +20,12 @@ is the new `HSetPowSet`, used where the source wrote `x ∈ HSetPow N H`, with `
 became `linear_combination`; `set_option maxHeartbeats 1000000` is set for
 `second_interpolation_bound` (with a comment saying why); the `n = 1` step of `lemma1` is rewritten.
 The docstrings of `HasControlledIntegerApproximants` and `lemma2` and the module overview
-("Kemperman inequality") are rewritten, with no change to a statement.
+("Kemperman inequality") are rewritten. Hypotheses that the results hold without are removed or
+weakened in place, with the proofs and callers adjusted: `lemma1` drops `0 < n` and `0 < K`,
+`lemma2` drops `2 ≤ N`, `monotoneOn_I` drops `Irrational α`, and private auxiliary lemmas of
+Sections 1-3 lose or weaken
+side conditions in the same way. The source's statements are the special cases with the original
+hypotheses.
 -/
 
 /-
@@ -45,6 +50,7 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.NumberTheory.Real.Irrational
 public import Mathlib.Tactic.Cases
 public import Mathlib.Tactic.LinearCombination
+import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
 
 @[expose] public section
 
@@ -95,7 +101,7 @@ abbrev HSetPowSet (N : ℕ) (H : Set ℝ) : Set ℝ := {x | HSetPow N H x}
 
 /-- Translating a function in `IsF` gives a function in `F_{b-a}`. -/
 private lemma isF_translate {n : ℕ} {f : ℕ → ℝ} (hf : IsF n f)
-    {a b : ℕ} (hab : a ≤ b) (hbn : b ≤ n) :
+    {a b : ℕ} (hbn : b ≤ n) :
     IsF (b - a) (fun i ↦ f (i + a)) := by
   intro i h h_pos h_le; convert hf (i + a) h h_pos (by omega) using 1; ring_nf
 
@@ -106,18 +112,26 @@ private lemma one_step_average {n : ℕ} {f : ℕ → ℝ} (hf : IsF n f)
   linarith [hf i 1 (by norm_num) hi]
 
 /-- Dyadic endpoint step for the power-of-two bound. -/
-private lemma dyadic_endpoint_step {k : ℕ} (hk : 2 ≤ k) {f : ℕ → ℝ} {K : ℝ}
+private lemma dyadic_endpoint_step {k : ℕ} {f : ℕ → ℝ} {K : ℝ}
     (hf : IsF (2 ^ k) f)
     (hbound : ∀ i, i ≤ 2 ^ k → |f i| ≤ K)
     (ih : ∀ g : ℕ → ℝ, IsF (2 ^ (k - 1)) g →
       (∀ i, i ≤ 2 ^ (k - 1) → |g i| ≤ K) →
       g 0 ≤ g (2 ^ (k - 1)) + 2 * K / (2 : ℝ) ^ (k - 1)) :
     f 0 ≤ f (2 ^ k) + 2 * K / (2 : ℝ) ^ k := by
+  rcases Nat.lt_or_ge k 2 with hk | hk
+  · interval_cases k
+    · simpa using ih f (by simpa using hf) (by simpa using hbound)
+    · obtain ⟨h0, -⟩ := abs_le.mp (hbound 0 (by norm_num))
+      obtain ⟨-, h0'⟩ := abs_le.mp (hbound 0 (by norm_num))
+      obtain ⟨h1, h1'⟩ := abs_le.mp (hbound 1 (by norm_num))
+      obtain ⟨h2, h2'⟩ := abs_le.mp (hbound 2 (by norm_num))
+      have h := hf 0 1 (by norm_num) (by norm_num)
+      norm_num at h ⊢
+      linarith
   contrapose! ih with ih
   refine ⟨fun i ↦ f (i + 2 ^ (k - 1)), ?_, ?_, ?_⟩
-  · convert isF_translate hf
-      (show 2 ^ (k - 1) ≤ 2 ^ k from
-        pow_le_pow_right₀ (by norm_num) (Nat.pred_le _))
+  · convert isF_translate (a := 2 ^ (k - 1)) hf
       (show 2 ^ k ≤ 2 ^ k from le_rfl) using 1
     exact eq_tsub_of_add_eq (by cases k <;> norm_num [pow_succ'] at *; linarith)
   · exact fun i hi ↦ hbound _ (by cases k <;> norm_num [pow_succ'] at *; linarith)
@@ -126,12 +140,15 @@ private lemma dyadic_endpoint_step {k : ℕ} (hk : 2 ≤ k) {f : ℕ → ℝ} {K
     ring_nf at *; linarith
 
 /-- Power-of-two bound: `f(0) ≤ f(2^k) + 2K/2^k` for `F_{2^k}` functions bounded by `K`. -/
-private lemma lemma1_power_of_two {k : ℕ} (hk : 1 ≤ k) {f : ℕ → ℝ} {K : ℝ}
+private lemma lemma1_power_of_two {k : ℕ} {f : ℕ → ℝ} {K : ℝ}
     (hf : IsF (2 ^ k) f) (hbound : ∀ i, i ≤ 2 ^ k → |f i| ≤ K) :
     f 0 ≤ f (2 ^ k) + 2 * K / (2 : ℝ) ^ k := by
   induction k generalizing f K with
   | zero =>
-    omega
+    obtain ⟨-, h0⟩ := abs_le.mp (hbound 0 (by norm_num))
+    obtain ⟨h1, -⟩ := abs_le.mp (hbound 1 (by norm_num))
+    norm_num
+    linarith
   | succ k ih =>
     cases k with
     | zero =>
@@ -142,14 +159,13 @@ private lemma lemma1_power_of_two {k : ℕ} (hk : 1 ≤ k) {f : ℕ → ℝ} {K 
         one_step_average hf (by norm_num : 0 + 2 ≤ 2)]
     | succ k =>
       have := dyadic_endpoint_step
-        (show 2 ≤ k.succ.succ from by omega)
         hf
         hbound
-        (fun g hg hgbound ↦ ih (by omega) hg hgbound)
+        (fun g hg hgbound ↦ ih hg hgbound)
       grind +qlia
 
 /-- Shifted dyadic estimate: `f(a) ≤ f(a + 2^k) + 2K/2^k`. -/
-private lemma shifted_dyadic_estimate {k : ℕ} (hk : 1 ≤ k) {n : ℕ} {f : ℕ → ℝ} {K : ℝ}
+private lemma shifted_dyadic_estimate {k : ℕ} {n : ℕ} {f : ℕ → ℝ} {K : ℝ}
     (hf : IsF n f) (hbound : ∀ i, i ≤ n → |f i| ≤ K) {a : ℕ} (ha : a + 2 ^ k ≤ n) :
     f a ≤ f (a + 2 ^ k) + 2 * K / (2 : ℝ) ^ k := by
   have hf_shift : IsF (2 ^ k) (fun i ↦ f (a + i)) := by
@@ -160,22 +176,22 @@ private lemma shifted_dyadic_estimate {k : ℕ} (hk : 1 ≤ k) {n : ℕ} {f : �
     intro i hi
     exact hbound _ (by omega)
   simpa [Nat.zero_add] using
-    lemma1_power_of_two hk (f := fun i ↦ f (a + i)) (K := K) hf_shift hbound_shift
+    lemma1_power_of_two (f := fun i ↦ f (a + i)) (K := K) hf_shift hbound_shift
 
 /-- Estimate at position 1 for power-of-two-plus-one. -/
-private lemma estimate_at_one_for_power_of_two_plus_one {k : ℕ} (hk : 1 ≤ k)
+private lemma estimate_at_one_for_power_of_two_plus_one {k : ℕ}
     {f : ℕ → ℝ} {K : ℝ}
     (hf : IsF (2 ^ k + 1) f) (hbound : ∀ i, i ≤ 2 ^ k + 1 → |f i| ≤ K) :
     f 1 ≤ f (2 ^ k + 1) + 2 * K / (2 : ℝ) ^ k := by
   have h_shifted : f 1 ≤ f (1 + 2^k) + 2 * K / 2^k := by
-    convert shifted_dyadic_estimate hk hf hbound _ using 1
+    convert shifted_dyadic_estimate hf hbound _ using 1
     omega
   grobner
 
 /-- Backward propagation from two consecutive bounds. -/
 private lemma backward_propagation_from_two_consecutive_bounds {n : ℕ}
     {f : ℕ → ℝ} (hf : IsF n f)
-    {r : ℕ} {M : ℝ} (hr : r + 2 ≤ n) (hfr : f r ≤ M) (hfr1 : f (r + 1) ≤ M) :
+    {r : ℕ} {M : ℝ} (hr : r + 1 ≤ n) (hfr : f r ≤ M) (hfr1 : f (r + 1) ≤ M) :
     ∀ i, i ≤ r → f i ≤ M := by
   intro i hi
   have haux : ∀ d i, i + d = r → f i ≤ M ∧ f (i + 1) ≤ M := by
@@ -195,20 +211,24 @@ private lemma backward_propagation_from_two_consecutive_bounds {n : ℕ}
   exact (haux (r - i) i (Nat.add_sub_of_le hi)).1
 
 /-- Part B of the combined bound: given Part A at `k`, derive Part B at `k`. -/
-private lemma combined_partb_from_parta (k : ℕ) (hk : 1 ≤ k)
+private lemma combined_partb_from_parta (k : ℕ)
     (hA : ∀ (f : ℕ → ℝ) (K : ℝ), IsF (2 ^ k + 1) f → 0 < K →
       (∀ i, i ≤ 2 ^ k + 1 → |f i| ≤ K) → f 0 ≤ f (2 ^ k + 1) + 6 * K / (2 : ℝ) ^ k) :
     ∀ (nn : ℕ), 2 ^ k + 2 ≤ nn → nn < 2 ^ (k + 1) → ∀ (f : ℕ → ℝ) (K : ℝ),
-      IsF nn f → 0 < K → (∀ i, i ≤ nn → |f i| ≤ K) →
+      IsF nn f → (∀ i, i ≤ nn → |f i| ≤ K) →
       f 0 ≤ f nn + 5 * K / (2 : ℝ) ^ k := by
-  intro nn hnk hn2k f K hf hK hbound
+  intro nn hnk hn2k f K hf hbound
+  rcases (show 0 ≤ K from (abs_nonneg _).trans (hbound 0 (Nat.zero_le _))).eq_or_lt
+    with hK0 | hK
+  · subst hK0
+    simp [abs_nonpos_iff.mp (hbound 0 (Nat.zero_le _)), abs_nonpos_iff.mp (hbound nn le_rfl)]
   have h1 : f ((nn : ℕ) - 2^k - 1) ≤ f nn + 6 * K / (2 : ℝ) ^ k := by
     convert hA (fun i ↦ f (i + (nn - 2 ^ k - 1))) K ?_ hK ?_ using 1 <;> norm_num [pow_succ'] at *
     · exact congr_arg f (by omega)
     · intro i h hi hi2; convert hf (i + (nn - 2 ^ k - 1)) h (by omega) (by omega) using 1; ring_nf
     · exact fun i hi ↦ hbound _ (by omega)
   have h2 : f ((nn : ℕ) - 2^k) ≤ f nn + 2 * K / (2 : ℝ) ^ k := by
-    convert shifted_dyadic_estimate hk hf hbound _ using 1
+    convert shifted_dyadic_estimate hf hbound _ using 1
     · rw [Nat.sub_add_cancel (by linarith)]
     · rw [Nat.sub_add_cancel (by linarith)]
   have h3 : f ((nn : ℕ) - 2^k - 2) ≤ f nn + 4 * K / (2 : ℝ) ^ k := by
@@ -255,19 +275,25 @@ private lemma combined_partb_from_parta (k : ℕ) (hk : 1 ≤ k)
 set_option linter.style.setOption false in
 set_option linter.flexible false in
 /-- Combined bound for `2^k+1` and intermediate `n` by induction on `k` (auxiliary). -/
-private lemma combined_isF_bound (k : ℕ) (hk : 1 ≤ k) :
-    (∀ (f : ℕ → ℝ) (K : ℝ), IsF (2 ^ k + 1) f → 0 < K →
+private lemma combined_isF_bound (k : ℕ) :
+    (∀ (f : ℕ → ℝ) (K : ℝ), IsF (2 ^ k + 1) f →
       (∀ i, i ≤ 2 ^ k + 1 → |f i| ≤ K) →
       f 0 ≤ f (2 ^ k + 1) + 6 * K / (2 : ℝ) ^ k) ∧
     (∀ (nn : ℕ), 2 ^ k + 2 ≤ nn → nn < 2 ^ (k + 1) → ∀ (f : ℕ → ℝ) (K : ℝ),
-      IsF nn f → 0 < K → (∀ i, i ≤ nn → |f i| ≤ K) →
+      IsF nn f → (∀ i, i ≤ nn → |f i| ≤ K) →
       f 0 ≤ f nn + 5 * K / (2 : ℝ) ^ k) := by
-  refine ⟨?_, fun nn hnn₁ hnn₂ f K hf hK hK' ↦ ?_⟩
+  refine ⟨?_, fun nn hnn₁ hnn₂ f K hf hK' ↦ ?_⟩
   · induction k using Nat.strong_induction_on with
     | ind k ih =>
-      intro f K hf hK hbound
-      by_cases hk2 : k = 1 ∨ k = 2
-      · rcases hk2 with (rfl | rfl) <;> norm_num at *
+      intro f K hf hbound
+      rcases (show 0 ≤ K from (abs_nonneg _).trans (hbound 0 (Nat.zero_le _))).eq_or_lt
+        with hK0 | hK
+      · subst hK0
+        simp [abs_nonpos_iff.mp (hbound 0 (Nat.zero_le _)),
+          abs_nonpos_iff.mp (hbound (2 ^ k + 1) le_rfl)]
+      by_cases hk2 : k = 0 ∨ k = 1 ∨ k = 2
+      · rcases hk2 with (rfl | rfl | rfl) <;> norm_num at *
+        · linarith [abs_le.mp (hbound 0 (by norm_num)), abs_le.mp (hbound 2 (by norm_num))]
         · linarith [abs_le.mp (hbound 0 (by norm_num)), abs_le.mp (hbound 3 (by norm_num))]
         · linarith [
             abs_le.mp (hbound 0 (by norm_num)),
@@ -280,11 +306,12 @@ private lemma combined_isF_bound (k : ℕ) (hk : 1 ≤ k) :
             hf 1 1 (by norm_num) (by norm_num),
             hf 2 1 (by norm_num) (by norm_num),
             hf 3 1 (by norm_num) (by norm_num)]
-      · have ih_step :
+      · have hk : 1 ≤ k := by omega
+        have ih_step :
             f 1 ≤ f (2 ^ k + 1) + 2 * K / 2 ^ k ∧
             f 2 ≤ f (2 ^ k + 1) + 10 * K / 2 ^ k := by
           constructor
-          · apply estimate_at_one_for_power_of_two_plus_one hk hf hbound
+          · apply estimate_at_one_for_power_of_two_plus_one hf hbound
           · have ih_step : f 2 ≤ f (2 ^ k + 1) + 5 * K / 2 ^ (k - 1) := by
               have ih_step :
                   ∀ (nn : ℕ), 2 ^ (k - 1) + 2 ≤ nn → nn < 2 ^ k →
@@ -293,10 +320,8 @@ private lemma combined_isF_bound (k : ℕ) (hk : 1 ≤ k) :
                   f 0 ≤ f nn + 5 * K / 2 ^ (k - 1) := by
                 intros nn hnn1 hnn2 f K hf hK hbound
                 have := combined_partb_from_parta (k - 1)
-                  (Nat.le_sub_one_of_lt (lt_of_le_of_ne hk (Ne.symm (by tauto))))
-                  (ih (k - 1) (Nat.sub_lt hk zero_lt_one)
-                    (Nat.le_sub_one_of_lt (lt_of_le_of_ne hk (Ne.symm (by tauto)))))
-                exact this nn hnn1 (by cases k <;> trivial) f K hf hK hbound
+                  (fun f K hf _ hb ↦ ih (k - 1) (Nat.sub_lt hk zero_lt_one) f K hf hb)
+                exact this nn hnn1 (by cases k <;> trivial) f K hf hbound
               specialize ih_step (2 ^ k - 1) (by
               rcases k with (_ | _ | _ | k) <;> norm_num [pow_succ'] at *
               exact le_tsub_of_add_le_left (by linarith [Nat.one_le_pow k 2 zero_lt_two])) (by
@@ -304,7 +329,6 @@ private lemma combined_isF_bound (k : ℕ) (hk : 1 ≤ k) :
               have hpow : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 zero_lt_two
               have ht := isF_translate (n := 2 ^ k + 1) (f := f) hf
                 (a := 2) (b := 2 ^ k + 1)
-                (show 2 ≤ 2 ^ k + 1 from by omega)
                 (show 2 ^ k + 1 ≤ 2 ^ k + 1 from by omega)
               simpa [show 2 ^ k + 1 - 2 = 2 ^ k - 1 by omega] using ht) hK (by
               exact fun i hi ↦ hbound _ (by
@@ -319,17 +343,16 @@ private lemma combined_isF_bound (k : ℕ) (hk : 1 ≤ k) :
         ring_nf at *; linarith [this (by linarith [Nat.pow_le_pow_right two_pos hk])]
   · induction k generalizing nn f K with
     | zero =>
-      contradiction
+      norm_num at hnn₁ hnn₂
+      omega
     | succ k ih =>
-      convert combined_partb_from_parta (k + 1) (by linarith) _
-        nn hnn₁ hnn₂ f K hf hK hK' using 1
+      convert combined_partb_from_parta (k + 1) _
+        nn hnn₁ hnn₂ f K hf hK' using 1
       intro f K hf hK hK'; rcases k with (_ | k) <;> simp_all +decide [pow_succ']
       · interval_cases nn
       · have h_ind : f 2 ≤ f (2 * (2 * 2 ^ k) + 1) + 5 * K / (2 * 2 ^ k) := by
           have h_ind : IsF (2 * (2 * 2 ^ k) + 1 - 2) (fun i ↦ f (i + 2)) := by
-            convert isF_translate hf
-                (show 2 ≤ 2 * (2 * 2 ^ k) + 1 from by
-                  linarith [Nat.one_le_pow k 2 zero_lt_two])
+            convert isF_translate (a := 2) hf
                 (show 2 * (2 * 2 ^ k) + 1 ≤ 2 * (2 * 2 ^ k) + 1 from by
                   linarith) using 1
           rcases k with (_ | k) <;> simp_all +decide [Nat.pow_succ']
@@ -337,7 +360,6 @@ private lemma combined_isF_bound (k : ℕ) (hk : 1 ≤ k) :
           · grind
         have h_ind : f 1 ≤ f (2 * (2 * 2 ^ k) + 1) + 2 * K / (2 * (2 * 2 ^ k)) := by
           convert estimate_at_one_for_power_of_two_plus_one
-              (show 1 ≤ k + 2 by linarith)
               (show IsF (2 ^ (k + 2) + 1) f from ?_)
               (show ∀ i ≤ 2 ^ (k + 2) + 1, |f i| ≤ K from ?_) using 1 <;>
             ring_nf
@@ -347,26 +369,34 @@ private lemma combined_isF_bound (k : ℕ) (hk : 1 ≤ k) :
         ring_nf at *
         linarith [this (by linarith [pow_pos (zero_lt_two' ℕ) k])]
 
-/-- `f(0) ≤ f(2^k+1) + 6K/2^k` for `F_{2^k+1}` functions bounded by `K > 0`. -/
-private lemma lemma1_power_of_two_plus_one {k : ℕ} (hk : 1 ≤ k) {f : ℕ → ℝ} {K : ℝ}
-    (hf : IsF (2 ^ k + 1) f) (hK : 0 < K) (hbound : ∀ i, i ≤ 2 ^ k + 1 → |f i| ≤ K) :
+/-- `f(0) ≤ f(2^k+1) + 6K/2^k` for `F_{2^k+1}` functions bounded by `K`. -/
+private lemma lemma1_power_of_two_plus_one {k : ℕ} {f : ℕ → ℝ} {K : ℝ}
+    (hf : IsF (2 ^ k + 1) f) (hbound : ∀ i, i ≤ 2 ^ k + 1 → |f i| ≤ K) :
     f 0 ≤ f (2 ^ k + 1) + 6 * K / (2 : ℝ) ^ k :=
-  (combined_isF_bound k hk).1 f K hf hK hbound
+  (combined_isF_bound k).1 f K hf hbound
 
 /-- Intermediate range bound for `IsF` functions. -/
-private lemma lemma1_intermediate_range {k : ℕ} (hk : 1 ≤ k) {n : ℕ}
+private lemma lemma1_intermediate_range {k : ℕ} {n : ℕ}
     (hn1 : 2 ^ k + 2 ≤ n) (hn2 : n < 2 ^ (k + 1))
-    {f : ℕ → ℝ} {K : ℝ} (hf : IsF n f) (hK : 0 < K)
+    {f : ℕ → ℝ} {K : ℝ} (hf : IsF n f)
     (hbound : ∀ i, i ≤ n → |f i| ≤ K) :
     f 0 ≤ f n + 5 * K / (2 : ℝ) ^ k :=
-  (combined_isF_bound k hk).2 n hn1 hn2 f K hf hK hbound
+  (combined_isF_bound k).2 n hn1 hn2 f K hf hbound
 
 set_option linter.style.setOption false in
 set_option linter.flexible false in
-/-- Lemma 1: `f(0) ≤ f(n) + 10K/n` for `IsF` functions bounded by `K > 0`. -/
-lemma lemma1 {n : ℕ} (hn : 0 < n) {f : ℕ → ℝ} {K : ℝ} (hf : IsF n f) (hK : 0 < K)
+/-- Lemma 1: `f(0) ≤ f(n) + 10K/n` for `IsF n` functions bounded by `K`. No positivity of `n` or
+`K` is assumed: for `n = 0` the bound reads `f(0) ≤ f(0)` (as `10K/0 = 0`), and the bound forces
+`K ≥ 0`. Lemma 1 of the source, for `n ≥ 1` and `K > 0`, is the special case. -/
+lemma lemma1 {n : ℕ} {f : ℕ → ℝ} {K : ℝ} (hf : IsF n f)
     (hbound : ∀ i, i ≤ n → |f i| ≤ K) :
     f 0 ≤ f n + 10 * K / ↑n := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
+  rcases (show 0 ≤ K from (abs_nonneg _).trans (hbound 0 (Nat.zero_le _))).eq_or_lt
+    with hK0 | hK
+  · subst hK0
+    simp [abs_nonpos_iff.mp (hbound 0 (Nat.zero_le _)), abs_nonpos_iff.mp (hbound n le_rfl)]
   by_cases hn2 : n = 1
   · subst hn2
     have h0 := abs_le.mp (hbound 0 (by norm_num))
@@ -380,9 +410,7 @@ lemma lemma1 {n : ℕ} (hn : 0 < n) {f : ℕ → ℝ} {K : ℝ} (hf : IsF n f) (
         Nat.lt_pow_of_log_lt (by linarith) (by linarith) ⟩
     by_cases hn3 : n = 2^k + 1
     · have := lemma1_power_of_two_plus_one
-        (show 1 ≤ k from Nat.pos_of_ne_zero (by aesop))
         (show IsF (2 ^ k + 1) f from by simpa only [hn3] using hf)
-        hK
         (by simpa only [hn3] using hbound)
       simp_all +decide [pow_succ']
       rw [add_div', le_div_iff₀] at * <;>
@@ -394,12 +422,7 @@ lemma lemma1 {n : ℕ} (hn : 0 < n) {f : ℕ → ℝ} {K : ℝ} (hf : IsF n f) (
               norm_num at *)]
     · by_cases hn4 : 2^k + 2 ≤ n ∧ n < 2^(k+1)
       · have := lemma1_intermediate_range
-          (show 1 ≤ k from
-            Nat.pos_of_ne_zero (fun h ↦ by
-              subst h
-              norm_num at *
-              omega))
-          hn4.1 hn4.2 hf hK hbound
+          hn4.1 hn4.2 hf hbound
         refine le_trans this ?_
         norm_num [pow_succ'] at *
         rw [div_le_div_iff₀] <;>
@@ -409,7 +432,6 @@ lemma lemma1 {n : ℕ} (hn : 0 < n) {f : ℕ → ℝ} {K : ℝ} (hf : IsF n f) (
       · have hn5 : n = 2^k := by omega
         have h_lemma1 : f 0 ≤ f n + 2 * K / n := by
           have := lemma1_power_of_two
-            (show 1 ≤ k from Nat.pos_of_ne_zero (by aesop))
             (show IsF (2 ^ k) f from by aesop)
             (show ∀ i ≤ 2 ^ k, |f i| ≤ K from by aesop)
           aesop
@@ -463,18 +485,37 @@ set_option linter.flexible false in
 /-- Existence and bounds for the largest opposite-sign approximation index. -/
 private lemma largest_opposite_sign_index_exists_and_is_bounded
     {α : ℝ} {C : ℝ} {p : ℕ → ℤ} {q : ℕ → ℕ} {N : ℕ}
-    (hC : C > 1)
     (hq_pos : ∀ j, 0 < q j)
     (hq_tendsto : Tendsto (fun j ↦ (q j : ℝ)) atTop atTop)
     (hq_growth : ∀ j, (q (j + 1) : ℝ) ≤ C * ↑(q j))
     (h_alt_sign : ∀ j, (↑(q j) * α - ↑(p j)) * (↑(q (j + 1)) * α - ↑(p (j + 1))) < 0)
-    (hN : 2 ≤ N) (n : ℤ) (hn : n ≠ 0)
+    (hN : 1 ≤ N) (n : ℤ)
     (hn_large : C * (q 0 : ℝ) * ↑N < (↑(Int.natAbs n) : ℝ)) :
     ∃ j, (↑(q j) : ℝ) < (↑(Int.natAbs n) : ℝ) / ↑N ∧
          (↑(q j) * α - ↑(p j)) * ↑n < 0 ∧
          (↑(Int.natAbs n) : ℝ) / (C ^ 2 * ↑N) ≤ ↑(q j) ∧
          ∀ j', j < j' → ¬((↑(q j') : ℝ) < (↑(Int.natAbs n) : ℝ) / ↑N ∧
            (↑(q j') * α - ↑(p j')) * ↑n < 0) := by
+  have hC : C > 1 := by
+    by_contra hC
+    push Not at hC
+    have hle : ∀ j, (q j : ℝ) ≤ q 0 := by
+      intro j
+      induction j with
+      | zero => exact le_rfl
+      | succ j ih =>
+        calc (q (j + 1) : ℝ) ≤ C * q j := hq_growth j
+          _ ≤ 1 * q j := mul_le_mul_of_nonneg_right hC (Nat.cast_nonneg _)
+          _ = q j := one_mul _
+          _ ≤ q 0 := ih
+    obtain ⟨j, hj⟩ := (hq_tendsto.eventually_gt_atTop (q 0 : ℝ)).exists
+    linarith [hle j]
+  have hn : n ≠ 0 := by
+    rintro rfl
+    rw [Int.natAbs_zero, Nat.cast_zero] at hn_large
+    have := mul_pos (mul_pos (show (0 : ℝ) < C by linarith)
+      (show (0 : ℝ) < q 0 by exact_mod_cast hq_pos 0)) (show (0 : ℝ) < N by exact_mod_cast hN)
+    linarith
   obtain ⟨j_star, hj_star⟩ :
       ∃ j_star : ℕ,
         (q j_star : ℝ) < |n| / N ∧
@@ -490,14 +531,14 @@ private lemma largest_opposite_sign_index_exists_and_is_bounded
       · refine ⟨0, ?_, ?_⟩ <;> simp_all +decide [mul_assoc]
         rw [lt_div_iff₀] <;>
           nlinarith [
-            show (N : ℝ) ≥ 2 by norm_cast,
+            show (N : ℝ) ≥ 1 by norm_cast,
             show (q 0 : ℝ) ≥ 1 by exact_mod_cast hq_pos 0,
             mul_le_mul_of_nonneg_left
-              (show (N : ℝ) ≥ 2 by norm_cast)
+              (show (N : ℝ) ≥ 1 by norm_cast)
               (show (0 : ℝ) ≤ q 0 by exact_mod_cast Nat.zero_le _)]
       · refine ⟨1, ?_, ?_⟩ <;> norm_num at *
         · rw [lt_div_iff₀ (by positivity)]
-          nlinarith [hq_growth 0, show (N : ℝ) ≥ 2 by norm_cast]
+          nlinarith [hq_growth 0, show (N : ℝ) ≥ 1 by norm_cast]
         · cases lt_or_gt_of_ne (show (n : ℝ) ≠ 0 from mod_cast hn) <;>
             cases lt_or_gt_of_ne
               (show (q 0 * α - p 0 : ℝ) ≠ 0 from fun h ↦ by
@@ -536,7 +577,7 @@ private lemma largest_opposite_sign_index_exists_and_is_bounded
   · grind
 
 /-- `natAbs` decreases when subtracting from a positive integer. -/
-private lemma int_natAbs_sub_pos_lt (n : ℤ) (k : ℕ) (hn : 0 < n) (hk : 0 < k)
+private lemma int_natAbs_sub_pos_lt (n : ℤ) (k : ℕ) (hk : 0 < k)
     (hkn : (k : ℤ) < n) :
     Int.natAbs (n - k) < Int.natAbs n := by
   have h1 : (n - (k : ℤ)).natAbs = n.toNat - k := by omega
@@ -554,7 +595,7 @@ private lemma int_natAbs_add_neg_lt (n : ℤ) (k : ℕ) (hn : n < 0) (hk : 0 < k
 private lemma step_reduces_alpha_coefficient
     {α : ℝ} {p : ℕ → ℤ} {q : ℕ → ℕ} {j : ℕ} {N : ℕ}
     {n : ℤ} (hqn : (↑(q j) : ℝ) < (↑(Int.natAbs n) : ℝ) / ↑N)
-    (hN : 2 ≤ N) (hsign : (↑(q j) * α - ↑(p j)) * ↑n < 0)
+    (hsign : (↑(q j) * α - ↑(p j)) * ↑n < 0)
     (hq_pos_j : 0 < q j)
     (i : ℕ) (hi1 : 1 ≤ i) (hi2 : i ≤ N) :
     let h := |↑(q j) * α - ↑(p j)|
@@ -564,6 +605,12 @@ private lemma step_reduces_alpha_coefficient
     ∃ l : ℤ, ↑n * α + ↑(0 : ℤ) + ↑i * h = ↑m * α + ↑l ∧
       Int.natAbs m < Int.natAbs n := by
   simp only [Int.cast_zero, add_zero]
+  have hNpos : (0 : ℝ) < ↑N := by
+    rcases Nat.eq_zero_or_pos N with h | h
+    · subst h
+      rw [Nat.cast_zero, div_zero] at hqn
+      exact absurd hqn (not_lt.mpr (Nat.cast_nonneg _))
+    · exact_mod_cast h
   have hiq_pos : 0 < i * q j := Nat.mul_pos (by omega) hq_pos_j
   have hiq_lt : (i * q j : ℤ) < ↑(Int.natAbs n) := by
     have h1 : (i : ℝ) * ↑(q j) < ↑(Int.natAbs n) := by
@@ -571,7 +618,7 @@ private lemma step_reduces_alpha_coefficient
         (i : ℝ) * ↑(q j) ≤ ↑N * ↑(q j) := by
           exact_mod_cast Nat.mul_le_mul_right _ hi2
         _ < ↑(Int.natAbs n) := by
-          rw [lt_div_iff₀ (by positivity : (0:ℝ) < ↑N)] at hqn
+          rw [lt_div_iff₀ hNpos] at hqn
           linarith
     exact_mod_cast h1
   split_ifs with heps
@@ -593,7 +640,7 @@ private lemma step_reduces_alpha_coefficient
     refine ⟨(↑i : ℤ) * ↑(p j), ?_, ?_⟩
     · rw [abs_of_nonpos (not_lt.mp heps)]; push_cast; ring
     · rw [show n + -1 * ↑i * ↑(q j) = n - ↑(i * q j) from by push_cast; ring]
-      exact int_natAbs_sub_pos_lt n (i * q j) hn_pos hiq_pos (by omega)
+      exact int_natAbs_sub_pos_lt n (i * q j) hiq_pos (by omega)
 
 /-- Block inclusion for integer translates. -/
 private lemma fixed_line_block_inclusion {N : ℕ} {H : Set ℝ} {y : ℝ}
@@ -630,13 +677,18 @@ private lemma fixed_line_backward_induction {N : ℕ} {H : Set ℝ} {y : ℝ} {J
 
 /-- If `|n| ≤ DN` and `x ≤ b + DN²/|n|`, then `x ∈ H^(N)`. -/
 private lemma small_coefficient_case
-    {α : ℝ} {D : ℝ} {N : ℕ} {b : ℝ} (hN : 2 ≤ N) (hD : 0 < D)
+    {α : ℝ} {D : ℝ} {N : ℕ} {b : ℝ}
     {H : Set ℝ} (hH : ∀ (n' : ℤ) (k' : ℤ),
       (↑(Int.natAbs n') : ℝ) ≤ D * ↑N → b - ↑N ≤ ↑n' * α + ↑k' →
       ↑n' * α + ↑k' ≤ b + D * (↑N) ^ 2 → ↑n' * α + ↑k' ∈ H)
     {n : ℤ} {k : ℤ} (hn : n ≠ 0) (hn_small : (↑(Int.natAbs n) : ℝ) ≤ D * ↑N)
     (hx : ↑n * α + ↑k ≤ b + D * (↑N) ^ 2 / (↑(Int.natAbs n) : ℝ)) :
     HSetPow N H (↑n * α + ↑k) := by
+  have hD : 0 < D := by
+    by_contra hD
+    push Not at hD
+    have h1 : (1 : ℝ) ≤ ↑(Int.natAbs n) := by exact_mod_cast Int.natAbs_pos.mpr hn
+    nlinarith [show (0 : ℝ) ≤ ↑N from Nat.cast_nonneg N]
   set y := (n : ℝ) * α
   set J := ⌊b + D * (N : ℝ) ^ 2 - (n : ℝ) * α⌋
   have h_ind : ∀ t : ℤ, t ≤ J → HSetPow N H (y + t) := by
@@ -662,16 +714,20 @@ private lemma small_coefficient_case
 private lemma transfer_increment_bound_gen
     {α : ℝ} {A C : ℝ} {p : ℕ → ℤ} {q : ℕ → ℕ} {j : ℕ} {N : ℕ}
     {n : ℤ} {k : ℤ} {b : ℝ}
-    (hA : A > 0) (hC : C > 1) (hq_pos : 0 < q j)
+    (hA : A > 0) (hC : C ≠ 0) (hq_pos : 0 < q j)
     (h_approx : |↑(q j) * α - ↑(p j)| ≤ A / ↑(q j))
     (hqn_lower : (↑(Int.natAbs n) : ℝ) / (C ^ 2 * ↑N) ≤ ↑(q j))
-    (hn : n ≠ 0) (hN : 2 ≤ N)
+    (hN : 1 ≤ N)
     {D : ℝ} (hD : D ≥ A * C ^ 4)
     (hx : ↑n * α + ↑k ≤ b + D * (↑N) ^ 2 / (↑(Int.natAbs n) : ℝ))
     (i : ℕ)
     (m : ℤ) (hm : Int.natAbs m = Int.natAbs n - i * q j) (hm0 : m ≠ 0)
     (l : ℤ) (hml : ↑n * α + ↑k + ↑i * |↑(q j) * α - ↑(p j)| = ↑m * α + ↑l) :
     ↑m * α + ↑l ≤ b + D * (↑N) ^ 2 / (↑(Int.natAbs m) : ℝ) := by
+  have hn : n ≠ 0 := by
+    rintro rfl
+    rw [Int.natAbs_zero, Nat.zero_sub, Int.natAbs_eq_zero] at hm
+    exact hm0 hm
   have h_mul : D * N^2 * m.natAbs ≤ D * N^2 * n.natAbs - i * A / q j * m.natAbs * n.natAbs := by
     have h_mul : A * m.natAbs * n.natAbs ≤ D * N^2 * q j^2 := by
       have h_mul : m.natAbs ≤ C^2 * N * q j ∧ n.natAbs ≤ C^2 * N * q j := by
@@ -707,7 +763,7 @@ private lemma transfer_increment_bound_gen
 /-- Main induction: `x = nα + k` with `n ≠ 0` and `x ≤ b + DN²/|n|` implies `x ∈ H^(N)`. -/
 private lemma lemma2_induction_claim
     {α : ℝ} {A C : ℝ} {p : ℕ → ℤ} {q : ℕ → ℕ}
-    (hA : A > 0) (hC : C > 1) (hq_pos : ∀ j, 0 < q j)
+    (hq_pos : ∀ j, 0 < q j)
     (hq_tendsto : Tendsto (fun j ↦ (q j : ℝ)) atTop atTop)
     (hq_growth : ∀ j, (q (j + 1) : ℝ) ≤ C * ↑(q j))
     (h_approx :
@@ -716,7 +772,7 @@ private lemma lemma2_induction_claim
     (h_alt_sign :
       ∀ j, (↑(q j) * α - ↑(p j)) *
         (↑(q (j + 1)) * α - ↑(p (j + 1))) < 0)
-    {N : ℕ} (hN : 2 ≤ N) {b : ℝ} {D : ℝ}
+    {N : ℕ} {b : ℝ} {D : ℝ}
     (hD1 : D ≥ A * C ^ 4) (hD2 : D > C * ↑(q 0))
     {H : Set ℝ} (hH : ∀ (n' : ℤ) (k' : ℤ),
       (↑(Int.natAbs n') : ℝ) ≤ D * ↑N → b - ↑N ≤ ↑n' * α + ↑k' →
@@ -724,6 +780,26 @@ private lemma lemma2_induction_claim
     {n : ℤ} (hn : n ≠ 0) {k : ℤ}
     (hx : ↑n * α + ↑k ≤ b + D * (↑N) ^ 2 / (↑(Int.natAbs n) : ℝ)) :
     HSetPow N H (↑n * α + ↑k) := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · exact HSetPow.step 1 one_pos (fun i hi₁ hi₂ ↦ absurd (hi₁.trans hi₂) (by norm_num))
+  have hC : C > 1 := by
+    by_contra hC
+    push Not at hC
+    have hle : ∀ j, (q j : ℝ) ≤ q 0 := by
+      intro j
+      induction j with
+      | zero => exact le_rfl
+      | succ j ih =>
+        calc (q (j + 1) : ℝ) ≤ C * q j := hq_growth j
+          _ ≤ 1 * q j := mul_le_mul_of_nonneg_right hC (Nat.cast_nonneg _)
+          _ = q j := one_mul _
+          _ ≤ q 0 := ih
+    obtain ⟨j, hj⟩ := (hq_tendsto.eventually_gt_atTop (q 0 : ℝ)).exists
+    linarith [hle j]
+  have hA : A > 0 := by
+    have h0 := (h_approx 0).1.trans_le (h_approx 0).2
+    have hq0 : (0 : ℝ) < q 0 := by exact_mod_cast hq_pos 0
+    exact (div_pos_iff_of_pos_right hq0).mp h0
   suffices h : ∀ (nn : ℕ), ∀ (n : ℤ), n ≠ 0 → n.natAbs = nn → ∀ (k : ℤ),
       ↑n * α + ↑k ≤ b + D * ↑N ^ 2 / ↑n.natAbs → HSetPow N H (↑n * α + ↑k) from
     h n.natAbs n hn rfl k hx
@@ -732,24 +808,18 @@ private lemma lemma2_induction_claim
   | _ nn ih =>
   intro n hn hnn k hx
   by_cases hn_small : (↑n.natAbs : ℝ) ≤ D * ↑N
-  · exact small_coefficient_case hN
-      (by
-        nlinarith [
-          mul_pos (show (0:ℝ) < C by linarith)
-            (show (0:ℝ) < ↑(q 0) by exact_mod_cast hq_pos 0),
-          pow_pos (show (0:ℝ) < C by linarith) 4])
-      hH hn hn_small hx
+  · exact small_coefficient_case hH hn hn_small hx
   · push Not at hn_small
     have hN_pos : (0 : ℝ) < ↑N := by exact_mod_cast show 0 < N by omega
     have hn_large : C * (q 0 : ℝ) * ↑N < (↑n.natAbs : ℝ) := by
       have : C * ↑(q 0) * ↑N < D * ↑N := by nlinarith
       linarith
     obtain ⟨j, hj_lt, hj_sign, hj_lower, _⟩ := largest_opposite_sign_index_exists_and_is_bounded
-      hC hq_pos hq_tendsto hq_growth h_alt_sign hN n hn hn_large
+      hq_pos hq_tendsto hq_growth h_alt_sign hN n hn_large
     apply HSetPow.step (|↑(q j) * α - ↑(p j)|) (h_approx j).1
     intro i hi1 hi2
     obtain ⟨l, hml, hm_lt⟩ :=
-      step_reduces_alpha_coefficient hj_lt hN hj_sign (hq_pos j) i hi1 hi2
+      step_reduces_alpha_coefficient hj_lt hj_sign (hq_pos j) i hi1 hi2
     simp only [Int.cast_zero, add_zero] at hml
     set m :=
       n + (if 0 < ↑(q j) * α - ↑(p j) then (1 : ℤ) else (-1 : ℤ)) *
@@ -786,8 +856,8 @@ private lemma lemma2_induction_claim
       push_cast; linarith
     have hm_lt2 : m.natAbs < nn := hnn ▸ hm_lt
     have hm_bound : ↑m * α + ↑(l + k) ≤ b + D * ↑N ^ 2 / ↑m.natAbs := by
-      exact transfer_increment_bound_gen hA hC (hq_pos j) (h_approx j).2
-        hj_lower hn hN hD1 hx i m hm_eq hm0 (l + k) hml2
+      exact transfer_increment_bound_gen hA (by linarith : (0 : ℝ) < C).ne' (hq_pos j)
+        (h_approx j).2 hj_lower hN hD1 hx i m hm_eq hm0 (l + k) hml2
     rw [hml2]
     exact ih m.natAbs hm_lt2 m hm0 rfl (l + k) hm_bound
 
@@ -834,13 +904,18 @@ private lemma integers_below_are_in_closure {N : ℕ} {b : ℝ}
 
 set_option linter.style.setOption false in
 set_option linter.flexible false in
-/-- Covering lemma. If `α` has controlled integer approximants, then for every natural `N ≥ 2` and
+/-- Covering lemma. If `α` has controlled integer approximants, then for every natural `N` and
 every real `b` there is a finite set `H ⊆ I(α)` such that `I(α) ∩ (-∞, b] ⊆ H^(N)`, where `H^(N)`
 (`HSetPowSet N H`) is the smallest set containing `H` and closed under `N`-step backward
-extension. -/
+extension. The source's setting `N ≥ 2` is a special case; for `N = 0` every real lies in
+`H^(0)`, so `H = ∅` works. -/
 lemma lemma2 (α : ℝ) (hα : HasControlledIntegerApproximants α)
-    (N : ℕ) (hN : 2 ≤ N) (b : ℝ) :
+    (N : ℕ) (b : ℝ) :
     ∃ H : Set ℝ, H.Finite ∧ H ⊆ I α ∧ I α ∩ Iic b ⊆ HSetPowSet N H := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · refine ⟨∅, Set.finite_empty, Set.empty_subset _, fun x _ ↦ ?_⟩
+    change HSetPow 0 (∅ : Set ℝ) x
+    exact HSetPow.step 1 one_pos (fun i hi₁ hi₂ ↦ absurd (hi₁.trans hi₂) (by norm_num))
   revert b; intro b
   obtain
     ⟨A, C, p, q, hA_pos, hC_gt1, hq_pos, hq_tendsto, hq_growth, h_approx,
@@ -871,7 +946,8 @@ lemma lemma2 (α : ℝ) (hα : HasControlledIntegerApproximants α)
         intro m hm; use 0, m; simp [hm]
         exact ⟨ by positivity, by
           nlinarith [
-            show (N : ℝ) ≥ 2 by norm_cast,
+            show (N : ℝ) ≥ 1 by exact_mod_cast hN,
+            show (1 : ℝ) ≤ (N : ℝ) ^ 2 from one_le_pow₀ (by exact_mod_cast hN),
             show (D : ℝ) ≥ 1 by
               exact le_add_of_le_of_nonneg
                 (le_add_of_nonneg_of_le (by positivity)
@@ -889,8 +965,8 @@ lemma lemma2 (α : ℝ) (hα : HasControlledIntegerApproximants α)
       simpa using h_integers_below_are_in_closure k
         (by simpa using hx.out.trans (by linarith))
     · change HSetPow N _ _
-      apply lemma2_induction_claim hA_pos hC_gt1 hq_pos hq_tendsto hq_growth
-        h_approx h_alt_sign hN hD1 hD2
+      apply lemma2_induction_claim hq_pos hq_tendsto hq_growth
+        h_approx h_alt_sign hD1 hD2
       · exact fun n' k' hn' hk' hk'' ↦ ⟨ n', k', rfl, hn', hk', hk'' ⟩
       · assumption
       · exact le_add_of_le_of_nonneg hx (by positivity)
@@ -940,7 +1016,7 @@ private lemma bounded_on_left_ray_in_I {α : ℝ} (hα : HasControlledIntegerApp
       2 * f x ≤ f (x + h) + f (x + 2 * h))
     (b : ℝ) :
     BddAbove (f '' (I α ∩ Iic b)) := by
-  obtain ⟨H, hH⟩ := lemma2 α hα 2 (by norm_num) b
+  obtain ⟨H, hH⟩ := lemma2 α hα 2 b
   obtain ⟨M, hM⟩ : ∃ M, ∀ y ∈ H, f y ≤ M := by
     exact ⟨ ∑ y ∈ hH.1.toFinset, |f y|, fun y hy ↦
       le_trans (le_abs_self _)
@@ -1004,83 +1080,14 @@ private lemma bounded_on_compact_piece_of_I {α : ℝ} (hα : HasControlledInteg
 
 /-- `I(α)` is dense in `ℝ` when `α` is irrational. -/
 private lemma I_dense {α : ℝ} (hα : Irrational α) : Dense (I α) := by
-  refine fun x ↦ Metric.mem_closure_iff.2 fun ε εpos ↦ ?_
-  obtain ⟨n, m, hnm⟩ : ∃ n : ℤ, ∃ m : ℤ, |n * α - m| < ε ∧ 0 < n := by
-    obtain ⟨n1, n2, hn1n2, h_interval⟩ :
-        ∃ n1 n2 : ℕ,
-          n1 < n2 ∧ |Int.fract (n1 * α) - Int.fract (n2 * α)| < ε := by
-      have h_pigeonhole :
-          ∃ n1 n2 : ℕ,
-            n1 < n2 ∧
-            ⌊Int.fract (n1 * α) / ε⌋ = ⌊Int.fract (n2 * α) / ε⌋ := by
-        by_contra! h
-        exact absurd
-          (Set.infinite_range_of_injective (fun n m hnm ↦
-            le_antisymm
-              (not_lt.mp fun contra ↦ h _ _ contra hnm.symm)
-              (not_lt.mp fun contra ↦ h _ _ contra hnm)))
-          (Set.not_infinite.mpr <|
-            Set.Finite.subset
-              (Set.finite_Ico (0 : ℤ) (⌈ε⁻¹⌉₊ : ℤ)) <|
-              Set.range_subset_iff.mpr fun n ↦
-                ⟨ Int.floor_nonneg.mpr <|
-                    div_nonneg (Int.fract_nonneg _) εpos.le,
-                  Int.floor_lt.mpr <| by
-                    simpa using (div_lt_iff₀ εpos).2 (by
-                      nlinarith [
-                        Nat.le_ceil (ε⁻¹),
-                        Int.fract_lt_one ((n : ℝ) * α),
-                        mul_inv_cancel₀ εpos.ne']) ⟩)
-      obtain ⟨ n1, n2, h1, h2 ⟩ := h_pigeonhole
-      rw [Int.floor_eq_iff] at h2
-      exact ⟨ n1, n2, h1, abs_lt.mpr ⟨ by
-        nlinarith [
-          Int.floor_le (Int.fract (n2 * α) / ε),
-          Int.lt_floor_add_one (Int.fract (n2 * α) / ε),
-          mul_div_cancel₀ (Int.fract (n1 * α)) εpos.ne',
-          mul_div_cancel₀ (Int.fract (n2 * α)) εpos.ne'], by
-        nlinarith [
-          Int.floor_le (Int.fract (n2 * α) / ε),
-          Int.lt_floor_add_one (Int.fract (n2 * α) / ε),
-          mul_div_cancel₀ (Int.fract (n1 * α)) εpos.ne',
-          mul_div_cancel₀ (Int.fract (n2 * α)) εpos.ne'] ⟩ ⟩
-    exact ⟨ n2 - n1, ⌊ (n2 : ℝ) * α⌋ - ⌊ (n1 : ℝ) * α⌋, by
-      push_cast
-      rw [abs_lt]
-      constructor <;>
-        linarith [
-          abs_lt.mp h_interval,
-          Int.fract_add_floor ((n2 : ℝ) * α),
-          Int.fract_add_floor ((n1 : ℝ) * α)], by linarith ⟩
-  obtain ⟨k, hk⟩ : ∃ k : ℤ, |k * (n * α - m) - x| < ε := by
-    exact ⟨⌊x / (n * α - m)⌋, by
-      have h_nonzero : (n * α - m : ℝ) ≠ 0 :=
-        sub_ne_zero_of_ne <| by
-          intro h
-          exact hα <| ⟨m / n, by
-            push_cast
-            rw [div_eq_iff (by norm_cast; linarith)]
-            linarith⟩
-      rw [abs_lt]
-      constructor <;>
-        nlinarith [
-          Int.floor_le (x / (n * α - m)),
-          Int.lt_floor_add_one (x / (n * α - m)),
-          mul_div_cancel₀ x h_nonzero,
-          abs_lt.mp hnm.1] ⟩
-  refine ⟨(k * n : ℤ) * α + ((-k * m : ℤ) : ℝ), ⟨ k * n, -k * m, rfl ⟩, ?_⟩
-  have h_eq : (k * n : ℤ) * α + ((-k * m : ℤ) : ℝ) = k * (n * α - m) := by
-    push_cast
-    ring
-  rw [Real.dist_eq]
-  have hhk : |x - k * (n * α - m)| < ε := by
-    simpa [abs_sub_comm] using hk
-  convert hhk using 2
-  rw [h_eq]
+  have h : Irrational (α / 1) := by simpa using hα
+  refine (dense_addSubgroupClosure_pair_iff.mpr h).mono fun x hx ↦ ?_
+  obtain ⟨n, k, rfl⟩ := AddSubgroup.mem_closure_pair.mp hx
+  exact ⟨n, k, by simp [zsmul_eq_mul]⟩
 
 /-- Existence of positive `c, d ∈ I(α)` with `Nc + (N+1)d = b - a`. -/
 private lemma choose_positive_c_d_in_I {α : ℝ} (hα : Irrational α)
-    {a b : ℝ} (hab : a < b) (ha : a ∈ I α) (hb : b ∈ I α) {N : ℕ} (hN : 2 ≤ N) :
+    {a b : ℝ} (hab : a < b) (hba : b - a ∈ I α) {N : ℕ} (hN : 0 < N) :
     ∃ c d : ℝ, c ∈ I α ∧ d ∈ I α ∧ c > 0 ∧ d > 0 ∧
       ↑N * c + ↑(N + 1) * d = b - a := by
   obtain ⟨t, u, ht⟩ :
@@ -1095,15 +1102,10 @@ private lemma choose_positive_c_d_in_I {α : ℝ} (hα : Irrational α)
     have := h_dense.exists_between
       (show (b - a) / (N + 1 : ℝ) < (b - a) / N from by
         rw [div_lt_div_iff₀] <;>
-          nlinarith [show (N : ℝ) ≥ 2 by norm_cast])
+          nlinarith [show (N : ℝ) ≥ 1 by exact_mod_cast hN])
     simpa only [mem_range, Prod.exists, mem_Ioo, exists_exists_exists_and_eq] using this
   obtain ⟨n_coeff, k_coeff, hn_coeff⟩ :
-      ∃ n_coeff k_coeff : ℤ, b - a = n_coeff * α + k_coeff := by
-    rcases ha with ⟨ n₁, k₁, rfl ⟩
-    rcases hb with ⟨ n₂, k₂, rfl ⟩
-    exact ⟨ n₂ - n₁, k₂ - k₁, by
-      push_cast
-      ring ⟩
+      ∃ n_coeff k_coeff : ℤ, b - a = n_coeff * α + k_coeff := hba
   obtain ⟨p, r, q, s, hpqr⟩ :
       ∃ p r q s : ℤ,
         N * p + (N + 1) * r = n_coeff ∧
@@ -1125,9 +1127,16 @@ private lemma arithmetic_progression_restriction_in_isF {α : ℝ}
     {g : ℝ → ℝ} {a b : ℝ} {c : ℝ} {NN : ℕ}
     (hg : ∀ x ∈ I α ∩ Icc a b, ∀ h : ℝ, h > 0 → (x + h) ∈ I α ∩ Icc a b →
       (x + 2 * h) ∈ I α ∩ Icc a b → 2 * g x ≤ g (x + h) + g (x + 2 * h))
-    (hc : c > 0) (hpts : ∀ i : ℕ, i ≤ NN → a + ↑i * c ∈ I α ∩ Icc a b) :
+    (hpts : ∀ i : ℕ, i ≤ NN → a + ↑i * c ∈ I α ∩ Icc a b) :
     IsF NN (fun i ↦ g (a + ↑i * c)) := by
   intro i h hh h2h
+  have hc0 : 0 ≤ c := by
+    have := (hpts 1 (by omega)).2.1
+    simpa using this
+  rcases hc0.eq_or_lt with hc0 | hc
+  · subst hc0
+    simp only [mul_zero, add_zero]
+    linarith
   convert hg (a + i * c) (hpts i (by linarith)) (h * c) (by positivity) _ _
       using 1 <;>
     push_cast <;>
@@ -1137,16 +1146,16 @@ private lemma arithmetic_progression_restriction_in_isF {α : ℝ}
 
 /-- First interpolation bound: `g(a) ≤ g(a + Nc) + 10K/N`. -/
 private lemma first_interpolation_bound {α : ℝ}
-    {g : ℝ → ℝ} {a b : ℝ} {c : ℝ} {K : ℝ} {N : ℕ} (hN : 2 ≤ N)
+    {g : ℝ → ℝ} {a b : ℝ} {c : ℝ} {K : ℝ} {N : ℕ}
     (hg : ∀ x ∈ I α ∩ Icc a b, ∀ h : ℝ, h > 0 → (x + h) ∈ I α ∩ Icc a b →
       (x + 2 * h) ∈ I α ∩ Icc a b → 2 * g x ≤ g (x + h) + g (x + 2 * h))
-    (hK : 0 < K) (hbound : ∀ i : ℕ, i ≤ N → |g (a + ↑i * c)| ≤ K)
-    (hc : c > 0) (hpts : ∀ i : ℕ, i ≤ N → a + ↑i * c ∈ I α ∩ Icc a b) :
+    (hbound : ∀ i : ℕ, i ≤ N → |g (a + ↑i * c)| ≤ K)
+    (hpts : ∀ i : ℕ, i ≤ N → a + ↑i * c ∈ I α ∩ Icc a b) :
     g a ≤ g (a + ↑N * c) + 10 * K / ↑N := by
   set φ : ℕ → ℝ := fun i ↦ g (a + i * c)
   have hφ_in_Fn : IsF N φ := by
-    apply arithmetic_progression_restriction_in_isF hg hc hpts
-  have := lemma1 (by positivity) hφ_in_Fn hK hbound
+    apply arithmetic_progression_restriction_in_isF hg hpts
+  have := lemma1 hφ_in_Fn hbound
   simpa only [
     mem_inter_iff, mem_Icc, gt_iff_lt, and_imp, le_add_iff_nonneg_right,
     mul_nonneg_iff_of_pos_right, Nat.cast_nonneg, true_and,
@@ -1159,22 +1168,32 @@ private lemma second_interpolation_bound {α : ℝ}
     {g : ℝ → ℝ} {a b : ℝ} {c d : ℝ} {K : ℝ} {N : ℕ}
     (hg : ∀ x ∈ I α ∩ Icc a b, ∀ h : ℝ, h > 0 → (x + h) ∈ I α ∩ Icc a b →
       (x + 2 * h) ∈ I α ∩ Icc a b → 2 * g x ≤ g (x + h) + g (x + 2 * h))
-    (hK : 0 < K)
     (hbound : ∀ i : ℕ, i ≤ N + 1 → |g (a + ↑N * c + ↑i * d)| ≤ K)
-    (hd : d > 0) (hpts : ∀ i : ℕ, i ≤ N + 1 → a + ↑N * c + ↑i * d ∈ I α ∩ Icc a b)
+    (hpts : ∀ i : ℕ, i ≤ N + 1 → a + ↑N * c + ↑i * d ∈ I α ∩ Icc a b)
     (heq : a + ↑N * c + ↑(N + 1) * d = b) :
     g (a + ↑N * c) ≤ g b + 10 * K / ↑(N + 1) := by
   have h_lemma1 :
-      ∀ (f : ℕ → ℝ) (K : ℝ), IsF (N + 1) f → 0 < K →
+      ∀ (f : ℕ → ℝ) (K : ℝ), IsF (N + 1) f →
         (∀ i, i ≤ N + 1 → |f i| ≤ K) →
         f 0 ≤ f (N + 1) + 10 * K / (N + 1) := by
-    intros f K hf hK hbound
+    intros f K hf hbound
     have h_lemma1 : f 0 ≤ f (N + 1) + 10 * K / (N + 1) := by
-      convert lemma1 _ _ _ _ using 1 <;> norm_cast; aesop (simp_config := {singlePass := true})
+      have h := lemma1 (n := N + 1) hf hbound
+      push_cast at h
+      exact h
     exact h_lemma1
   contrapose! h_lemma1
-  refine ⟨fun i ↦ g (a + ↑N * c + ↑i * d), K, ?_, hK, hbound, ?_⟩
+  refine ⟨fun i ↦ g (a + ↑N * c + ↑i * d), K, ?_, hbound, ?_⟩
   · intro i h hi₁ hi₂
+    have hd0 : 0 ≤ d := by
+      have h0 := (hpts 0 (Nat.zero_le _)).2.2
+      have hN1 : (0 : ℝ) < (N : ℝ) + 1 := by positivity
+      push_cast at heq h0
+      nlinarith
+    rcases hd0.eq_or_lt with hd0 | hd
+    · subst hd0
+      simp only [mul_zero, add_zero]
+      linarith
     convert hg (a + N * c + i * d) (hpts i (by linarith))
         (h * d) (by positivity) _ _ using 1 <;>
       push_cast <;>
@@ -1186,13 +1205,26 @@ private lemma second_interpolation_bound {α : ℝ}
 /-- Interpolation estimate: `g(a) ≤ g(b) + 10K(1/N + 1/(N+1))`. -/
 private lemma interpolation_estimate {α : ℝ} (hα : Irrational α)
     {g : ℝ → ℝ} {a b : ℝ} {K : ℝ}
-    (hab : a < b) (ha : a ∈ I α) (hb : b ∈ I α) (hK : 0 < K)
+    (hab : a ≤ b) (ha : a ∈ I α) (hb : b ∈ I α)
     (hg : ∀ x ∈ I α ∩ Icc a b, ∀ h : ℝ, h > 0 → (x + h) ∈ I α ∩ Icc a b →
       (x + 2 * h) ∈ I α ∩ Icc a b → 2 * g x ≤ g (x + h) + g (x + 2 * h))
     (hbound : ∀ x ∈ I α ∩ Icc a b, |g x| ≤ K)
-    {N : ℕ} (hN : 2 ≤ N) :
+    {N : ℕ} :
     g a ≤ g b + 10 * K * (1 / ↑N + 1 / ↑(N + 1)) := by
-  obtain ⟨c, d, hc, hd, ceq⟩ := choose_positive_c_d_in_I hα hab ha hb hN
+  have hK0 : 0 ≤ K := (abs_nonneg _).trans (hbound a ⟨ha, le_rfl, hab⟩)
+  rcases hab.eq_or_lt with rfl | hab
+  · have : 0 ≤ 10 * K * (1 / (N : ℝ) + 1 / ↑(N + 1)) := by positivity
+    linarith
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · have hga := abs_le.mp (hbound a ⟨ha, le_rfl, hab.le⟩)
+    have hgb := abs_le.mp (hbound b ⟨hb, hab.le, le_rfl⟩)
+    norm_num
+    linarith [hga.1, hga.2, hgb.1, hgb.2]
+  have hba : b - a ∈ I α := by
+    obtain ⟨n₁, k₁, rfl⟩ := ha
+    obtain ⟨n₂, k₂, rfl⟩ := hb
+    exact ⟨n₂ - n₁, k₂ - k₁, by push_cast; ring⟩
+  obtain ⟨c, d, hc, hd, ceq⟩ := choose_positive_c_d_in_I hα hab hba hN
   have hpts : ∀ i : ℕ, i ≤ N → a + ↑i * c ∈ I α ∩ Icc a b := by
     intros i hi
     exact ⟨by
@@ -1216,9 +1248,9 @@ private lemma interpolation_estimate {α : ℝ} (hα : Irrational α)
     have h_bounds : a ≤ a + ↑N * c + ↑i * d ∧ a + ↑N * c + ↑i * d ≤ b := by
       constructor <;> push_cast at * <;> nlinarith [show (i : ℝ) ≤ N + 1 by norm_cast]
     exact ⟨h_mem, h_bounds⟩
-  have := first_interpolation_bound hN hg hK (fun i hi ↦ hbound _ (hpts i hi)) ceq.1 hpts
-  have := second_interpolation_bound hg hK
-    (fun i hi ↦ hbound _ (hpts2 i hi)) ceq.2.1 hpts2
+  have := first_interpolation_bound hg (fun i hi ↦ hbound _ (hpts i hi)) hpts
+  have := second_interpolation_bound hg
+    (fun i hi ↦ hbound _ (hpts2 i hi)) hpts2
     (by
       push_cast at *
       linarith)
@@ -1226,13 +1258,45 @@ private lemma interpolation_estimate {α : ℝ} (hα : Irrational α)
 
 set_option maxHeartbeats 5000000 in
 -- Generated interpolation simplification exceeds the default heartbeat limit.
-/-- `f` is monotone on `I(α)` under controlled approximants and the Kemperman inequality. -/
+/-- `f` is monotone on `I(α)` under controlled approximants and the Kemperman inequality.
+No separate irrationality hypothesis is needed. The source's statement, which also assumes
+`Irrational α`, is the special case. -/
 theorem monotoneOn_I {α : ℝ}
-    (hα_irr : Irrational α) (hα : HasControlledIntegerApproximants α)
+    (hα : HasControlledIntegerApproximants α)
     {f : ℝ → ℝ}
     (hf : ∀ x ∈ I α, ∀ h : ℝ, h > 0 → (x + h) ∈ I α → (x + 2 * h) ∈ I α →
       2 * f x ≤ f (x + h) + f (x + 2 * h)) :
     ∀ a ∈ I α, ∀ b ∈ I α, a ≤ b → f a ≤ f b := by
+  -- Controlled approximants force irrationality: for `α = r` rational, `|qⱼ α - pⱼ| ≥ 1 / r.den`
+  -- whenever it is nonzero, while it is at most `A / qⱼ → 0`.
+  have hα_irr : Irrational α := by
+    obtain ⟨A, C, p, q, hA, -, hq_pos, hq_tendsto, -, h_approx, -⟩ := hα
+    rintro ⟨r, rfl⟩
+    obtain ⟨j, hj⟩ := (hq_tendsto.eventually_gt_atTop (A * r.den)).exists
+    obtain ⟨hpos, hle⟩ := h_approx j
+    have hden : (0 : ℝ) < r.den := by exact_mod_cast r.den_pos
+    have hq : (0 : ℝ) < q j := by exact_mod_cast hq_pos j
+    have hkey : ((q j : ℝ) * (r : ℝ) - p j) * r.den =
+        ((q j * r.num - p j * r.den : ℤ) : ℝ) := by
+      push_cast
+      rw [Rat.cast_def]
+      field_simp
+    have hm0 : (q j * r.num - p j * r.den : ℤ) ≠ 0 := by
+      intro hm
+      have h0 : ((q j : ℝ) * (r : ℝ) - p j) * r.den = 0 := by rw [hkey, hm]; simp
+      rcases mul_eq_zero.mp h0 with h | h
+      · rw [h, abs_zero] at hpos
+        exact lt_irrefl _ hpos
+      · exact hden.ne' h
+    have hm1 : (1 : ℝ) ≤ |((q j * r.num - p j * r.den : ℤ) : ℝ)| := by
+      exact_mod_cast Int.one_le_abs hm0
+    have h1 : 1 ≤ |(q j : ℝ) * (r : ℝ) - p j| * r.den := by
+      rw [← abs_of_pos hden, ← abs_mul, hkey]
+      exact hm1
+    have h2 : A / q j * r.den < 1 := by
+      rw [div_mul_eq_mul_div, div_lt_one hq]
+      linarith
+    nlinarith [mul_le_mul_of_nonneg_right hle hden.le]
   intro a ha b hb hab
   by_contra h_contra
   obtain ⟨M, hM⟩ : ∃ M, ∀ x ∈ I α ∩ Set.Icc a b, f x ≤ M := by
@@ -1283,16 +1347,8 @@ theorem monotoneOn_I {α : ℝ}
         dsimp [g]
         exact hlower_fb.trans (le_max_right _ _)
       exact abs_le.mpr ⟨hlower, hupper⟩
-    by_cases h_cases : a < b
-    · simpa [Nat.cast_add, Nat.cast_one] using interpolation_estimate hα_irr h_cases ha hb
-        (show 0 < max M |f b| from by
-          have hfb_lt_fa : f b < f a := lt_of_not_ge h_contra
-          have hfa_le_M : f a ≤ M := hM a ⟨ha, le_rfl, hab⟩
-          by_cases hb_nonneg : 0 ≤ f b
-          · exact (show 0 < M by linarith).trans_le (le_max_left _ _)
-          · exact (abs_pos.mpr (by linarith)).trans_le (le_max_right _ _))
-        hg_kemperman hg_bound hN
-    · norm_num [show a = b by linarith] at *
+    simpa [Nat.cast_add, Nat.cast_one] using
+      interpolation_estimate (N := N) hα_irr hab ha hb hg_kemperman hg_bound
   have h_limit :
       Filter.Tendsto
         (fun N : ℕ ↦ g b + 10 * max M |f b| * (1 / (N : ℝ) + 1 / (N + 1)))
@@ -1480,11 +1536,11 @@ then `f` is monotone. -/
 theorem erdos_1125 {f : ℝ → ℝ}
     (hf : ∀ x : ℝ, ∀ h : ℝ, h > 0 → 2 * f x ≤ f (x + h) + f (x + 2 * h)) :
     Monotone f := by
-  obtain ⟨α, hα_irr, hα⟩ := exists_irrational_controlled
+  obtain ⟨α, -, hα⟩ := exists_irrational_controlled
   intro a b hab
   by_cases h_cases : b - a = 0
   · rw [sub_eq_zero.mp h_cases]
-  · have := @monotoneOn_I α hα_irr hα (fun x ↦ f (a + (b - a) * x)) ?_
+  · have := @monotoneOn_I α hα (fun x ↦ f (a + (b - a) * x)) ?_
     · have h0 : (0 : ℝ) ∈ I α := by
         refine ⟨0, 0, ?_⟩
         norm_num

@@ -38,71 +38,11 @@ set_option linter.mathlibStandardSet true
 
 namespace Cslib.Bioinformatics.Variants.EquivalentIndelsCyclic
 
-open Cslib.Bioinformatics.Variants
+open IndelCall (longer)
 
 private abbrev DNA := List (Fin 4)
 
-private def longer (R : DNA) (x : IndelCall (Fin 4)) : DNA :=
-  match x.type with
-  | .insertion => x.alt R
-  | .deletion => R
-
-private def shorter (R : DNA) (x : IndelCall (Fin 4)) : DNA :=
-  match x.type with
-  | .insertion => R
-  | .deletion => x.alt R
-
 private def cut (w : DNA) (n q : ℕ) : DNA := w.take q ++ w.drop (q + n)
-
--- An admissible cut of the longer sequence recovers a placement exactly when it leaves the
--- shorter sequence. In particular this checks the deleted allele, not just its length.
-private theorem mem_region {R : DNA} {x : IndelCall (Fin 4)} (hx : x.IsValid R) (q : ℕ) :
-    q ∈ regionOfEquivalence R x ↔ q + x.str.length ≤ (longer R x).length ∧
-      cut (longer R x) x.str.length q = shorter R x := by
-  obtain ⟨t, p, d⟩ := x
-  cases t with
-  | insertion =>
-    let W := R.take p ++ d ++ R.drop p
-    change (∃ y, IndelCall.Equivalent R ⟨.insertion, p, d⟩ y ∧ y.pos = q) ↔
-      q + d.length ≤ W.length ∧ cut W d.length q = R
-    have hp : p ≤ R.length := hx.2
-    have hlen : W.length = R.length + d.length := by
-      simp only [W, List.length_append, List.length_take, List.length_drop]
-      omega
-    have insert := (List.contiguity_of_equivalent_deletions R d.length).2.2.2.2.2.2
-    constructor
-    · rintro ⟨⟨t, j, e⟩, ⟨-, he, ht, hl, ha⟩, rfl⟩
-      cases ht
-      have h := (insert j e W he.2 hl.symm).mp ha.symm
-      exact ⟨h.1, h.2.1⟩
-    · rintro ⟨hq, hcut⟩
-      let e := (W.drop q).take d.length
-      have he : e.length = d.length := by
-        simp only [e, List.length_take, List.length_drop]
-        omega
-      have hqR : q ≤ R.length := by omega
-      refine ⟨⟨.insertion, q, e⟩, ⟨hx, ⟨?_, hqR⟩, rfl, he.symm, ?_⟩, rfl⟩
-      · exact List.length_pos_iff.mp (he ▸ List.length_pos_iff.mpr hx.1)
-      · exact ((insert q e W hqR he).mpr ⟨hq, hcut, rfl⟩).symm
-  | deletion =>
-    change (∃ y, IndelCall.Equivalent R ⟨.deletion, p, d⟩ y ∧ y.pos = q) ↔
-      q + d.length ≤ R.length ∧ cut R d.length q = cut R d.length p
-    constructor
-    · rintro ⟨⟨t, j, e⟩, ⟨-, he, ht, hl, ha⟩, rfl⟩
-      cases ht
-      change d.length = e.length at hl
-      rw [hl]
-      exact ⟨he.2.1, by simpa only [cut, IndelCall.alt, hl] using ha.symm⟩
-    · rintro ⟨hq, hcut⟩
-      let e := (R.drop q).take d.length
-      have he : e.length = d.length := by
-        simp only [e, List.length_take, List.length_drop]
-        omega
-      refine ⟨⟨.deletion, q, e⟩, ⟨hx, ⟨?_, ?_⟩, rfl, he.symm, ?_⟩, rfl⟩
-      · exact List.length_pos_iff.mp (he ▸ List.length_pos_iff.mpr hx.1)
-      · change q + e.length ≤ R.length ∧ (R.drop q).take e.length = e
-        exact he ▸ And.intro hq rfl
-      · simpa only [cut, IndelCall.alt, he] using hcut.symm
 
 private def edge (w : DNA) (n k : ℕ) : Bool := decide (w[k]? = w[k + n]?)
 
@@ -140,8 +80,15 @@ private theorem bounds_eq {R : DNA} {x : IndelCall (Fin 4)} (hx : x.IsValid R)
   let W := longer R x
   let n := x.str.length
   let p := x.pos
-  have mem (q : ℕ) : a ≤ q ∧ q ≤ b ↔ q + n ≤ W.length ∧ cut W n q = shorter R x := by
-    simpa only [reg, Set.mem_Icc] using mem_region hx q
+  have mem (q : ℕ) : a ≤ q ∧ q ≤ b ↔ q + n ≤ W.length ∧ cut W n q = cut W n p := by
+    rw [← Set.mem_Icc, ← reg]
+    constructor
+    · rintro ⟨y, hy, rfl⟩
+      obtain ⟨-, hq, hc, -⟩ := (IndelCall.equivalent_iff hx y).mp hy
+      exact ⟨hq, hc⟩
+    · rintro ⟨hq, hc⟩
+      exact ⟨⟨x.type, q, (W.drop q).take n⟩,
+        (IndelCall.equivalent_iff hx _).mpr ⟨rfl, hq, hc, rfl⟩, rfl⟩
   have hab := hap.trans hpb
   obtain ⟨hb, cb⟩ := (mem b).mp ⟨hab, le_rfl⟩
   have inside (k : ℕ) (ha : a ≤ k) (hk : k < b) : edge W n k = true :=

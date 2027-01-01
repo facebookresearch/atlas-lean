@@ -197,85 +197,25 @@ the renaming is replaced by its lift; every other former is renamed componentwis
 to $\Delta$ agree on every variable, then they rename every term of $\Gamma$ to the same term. -/
 theorem rename_congr {Base : Type u} {B : Ty Base} {Γ Δ : List (Ty Base)} {ρ σ : Ren Γ Δ}
     (h : ∀ {A} (x : Var Γ A), ρ x = σ x) (t : Tm Γ B) : rename ρ t = rename σ t := by
-  induction t generalizing Δ with
-  | var x => simp only [rename, h]
-  | lam body ih =>
-      simp only [rename]
-      rw [ih (ρ := Var.lift ρ) (σ := Var.lift σ) fun x => by cases x <;> simp [h]]
-  | app f a ihf iha => simp only [rename, ihf h, iha h]
-  | unit => rfl
-  | pair a b iha ihb => simp only [rename, iha h, ihb h]
-  | fst p ih => simp only [rename, ih h]
-  | snd p ih => simp only [rename, ih h]
-  | inl a ih => simp only [rename, ih h]
-  | inr b ih => simp only [rename, ih h]
-  | case s l r ihs ihl ihr =>
-      simp only [rename]
-      rw [ihs h, ihl (ρ := Var.lift ρ) (σ := Var.lift σ) fun x => by cases x <;> simp [h],
-        ihr (ρ := Var.lift ρ) (σ := Var.lift σ) fun x => by cases x <;> simp [h]]
-  | tt => rfl
-  | ff => rfl
-  | ite c t e ihc iht ihe => simp only [rename, ihc h, iht h, ihe h]
-  | letIn a b iha ihb =>
-      simp only [rename]
-      rw [iha h, ihb (ρ := Var.lift ρ) (σ := Var.lift σ) fun x => by cases x <;> simp [h]]
+  have hRen : @ρ = @σ := by
+    funext C x
+    exact h x
+  rw [hRen]
 
 /-- **Renaming along the identity.** Renaming a term along the identity renaming returns the
 term unchanged. -/
 @[simp] theorem rename_id {Base : Type u} {A : Ty Base} {Γ : List (Ty Base)} (t : Tm Γ A) :
     rename Var.id t = t := by
-  induction t with
-  | var x => rfl
-  | lam body ih =>
-      simp only [rename]
-      rw [rename_congr (σ := Var.id) (fun x => Var.lift_id_apply x) body, ih]
-  | app f a ihf iha => simp only [rename, ihf, iha]
-  | unit => rfl
-  | pair a b iha ihb => simp only [rename, iha, ihb]
-  | fst p ih => simp only [rename, ih]
-  | snd p ih => simp only [rename, ih]
-  | inl a ih => simp only [rename, ih]
-  | inr b ih => simp only [rename, ih]
-  | case s l r ihs ihl ihr =>
-      simp only [rename]
-      rw [ihs, rename_congr (σ := Var.id) (fun x => Var.lift_id_apply x) l, ihl,
-        rename_congr (σ := Var.id) (fun x => Var.lift_id_apply x) r, ihr]
-  | tt => rfl
-  | ff => rfl
-  | ite c t e ihc iht ihe => simp only [rename, ihc, iht, ihe]
-  | letIn a b iha ihb =>
-      simp only [rename]
-      rw [iha, rename_congr (σ := Var.id) (fun x => Var.lift_id_apply x) b, ihb]
+  induction t <;> simp only [rename, rename_congr (σ := Var.id) Var.lift_id_apply, *]
+  rfl
 
 /-- **Renaming along a composite.** Renaming a term along $\rho$ and then along $\sigma$ is
 renaming it along the composite of $\rho$ followed by $\sigma$. -/
 theorem rename_comp {Base : Type u} {A : Ty Base} {Γ Δ Ξ : List (Ty Base)} (ρ : Ren Γ Δ)
     (σ : Ren Δ Ξ) (t : Tm Γ A) : rename σ (rename ρ t) = rename (Var.comp ρ σ) t := by
-  induction t generalizing Δ Ξ with
-  | var x => rfl
-  | lam body ih =>
-      simp only [rename]
-      rw [ih (ρ := Var.lift ρ) (σ := Var.lift σ),
-        rename_congr (fun x => (Var.lift_comp_apply ρ σ x).symm)]
-  | app f a ihf iha => simp only [rename, ihf, iha]
-  | unit => rfl
-  | pair a b iha ihb => simp only [rename, iha, ihb]
-  | fst p ih => simp only [rename, ih]
-  | snd p ih => simp only [rename, ih]
-  | inl a ih => simp only [rename, ih]
-  | inr b ih => simp only [rename, ih]
-  | case s l r ihs ihl ihr =>
-      simp only [rename]
-      rw [ihs, ihl (ρ := Var.lift ρ) (σ := Var.lift σ), ihr (ρ := Var.lift ρ) (σ := Var.lift σ),
-        rename_congr (fun x => (Var.lift_comp_apply ρ σ x).symm) l,
-        rename_congr (fun x => (Var.lift_comp_apply ρ σ x).symm) r]
-  | tt => rfl
-  | ff => rfl
-  | ite c t e ihc iht ihe => simp only [rename, ihc, iht, ihe]
-  | letIn a b iha ihb =>
-      simp only [rename]
-      rw [iha, ihb (ρ := Var.lift ρ) (σ := Var.lift σ),
-        rename_congr (fun x => (Var.lift_comp_apply ρ σ x).symm) b]
+  induction t generalizing Δ Ξ <;>
+    simp only [rename, rename_congr (Var.lift_comp_apply _ _), *]
+  rfl
 
 /-- **Weakening a term.** For a term $t$ of type $A$ in $\Gamma$ and a type $B$, the weakening
 of $t$ is the term of type $A$ in $B :: \Gamma$ obtained by renaming $t$ along the renaming that

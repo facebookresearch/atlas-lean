@@ -17,6 +17,8 @@ public import MathlibExt.NumberTheory.EvenPseudoprimeResidueSixteen
 public import MathlibExt.NumberTheory.EvenPseudoprimeWieferich
 public import MathlibExt.NumberTheory.EvenPseudoprimeModSixteenReciprocals
 public import MathlibExt.NumberTheory.EvenPseudoprimeOrderOfTwoOddMediumCountLt
+public import MathlibExt.NumberTheory.EvenPseudoprimeSmoothReciprocalTail
+public import MathlibExt.NumberTheory.EvenPseudoprimeOrderOfTwoOddSmallCountLt
 
 /-!
 # The reciprocal sum of even pseudoprimes
@@ -38,6 +40,10 @@ Wieferich prime, at least `3511`).
 
 Proved and moved to `MathlibExt.NumberTheory.EvenPseudoprimeOrderOfTwoOddMediumCountLt`:
 `orderOfTwo_odd_medium_count_lt`.
+
+Proved in `MathlibExt.NumberTheory.EvenPseudoprimeSmoothReciprocalTail`, which this module
+imports: `smoothReciprocalTail_le_rpow_mul_smoothZeta` (Lemma 8, display (smooth1), Rankin's bound
+for reciprocal sums of smooth numbers).
 -/
 
 namespace MetaMathlibExt
@@ -61,24 +67,6 @@ public theorem_wanted sum_inv_modEq_orderOf_le {p : ℕ} (hp : p.Prime) (hp2 : p
         Real.exp k < N ∧ N ≡ p [MOD p * orderOf (2 : ZMod p)] ∧ p < N), (1 : ℝ) / N ≤
       2 / (p * orderOf (2 : ZMod p))
 
-
-/-- **Rankin's bound for reciprocal sums of smooth numbers.** Let $x, y, s$ be real numbers with
-$2 \le y < x$ and $0 < s < 1$. Call a positive integer $y$-smooth if all its prime factors are
-at most $y$ (so $1$ is $y$-smooth). Let $S(x, y)$ be the sum of $1/n$ over the $y$-smooth
-integers $n > x$, and let $\zeta(\sigma, y)$ be the sum of $n^{-\sigma}$ over all $y$-smooth
-integers $n$. Then $S(x, y) \le x^{-s} \zeta(1 - s, y)$.
-
-Both sums are unconditional sums of real numbers, which take the value $0$ for a family that is
-not summable; the statement asserts only the inequality between these values, not that the
-series converge.
-
-Source: Cheng, Kinlaw and Nguyen, *The Reciprocal Sum of Even Pseudoprimes*, Journal of
-Integer Sequences 29 (2026), Article 26.1.3, Lemma 8, display (smooth1)
-(`jis-2026-26.1.3-lem-8`). -/
-public theorem_wanted smoothReciprocalTail_le_rpow_mul_smoothZeta {x y s : ℝ} (hy : 2 ≤ y)
-    (hyx : y < x) (hs0 : 0 < s) (hs1 : s < 1) :
-    ∑' n : {n : ℕ // n ∈ Nat.smoothNumbers (⌊y⌋₊ + 1) ∧ x < n}, (1 : ℝ) / n ≤
-      x ^ (-s) * ∑' n : Nat.smoothNumbers (⌊y⌋₊ + 1), (n : ℝ) ^ (-(1 - s))
 
 /-- **Nguyen–Pomerance bound for reciprocal sums of smooth numbers.** Let $x, y$ be real numbers
 with $2 \le y < x$. Call a positive integer $y$-smooth if all its prime factors are at most $y$,
@@ -104,21 +92,6 @@ public theorem_wanted smoothReciprocalTail_lt_nguyenPomerance {x y : ℝ} (hy : 
           25 * Real.exp ((1 + 23 / 10 ^ 9) * u) * (u * Real.log u) ^ (-u) * (2 ^ s - 1)⁻¹
 
 open scoped Classical in
-/-- **Primes with odd order of 2 of small size.** Write $\ell_2(p)$ for the multiplicative
-order of $2$ modulo a prime $p$. For every real $x > 0$, the number of primes $p$ with
-$2 < p \le x$ such that $\ell_2(p)$ is odd and $1 < \ell_2(p) \le p^{2/5}$ is less than
-$0.00754\, x^{4/5}$.
-
-The hypothesis $x > 0$ cannot be dropped: at $x = 0$ both sides are $0$, so the strict
-inequality fails.
-
-Source: Cheng, Kinlaw and Nguyen, *The Reciprocal Sum of Even Pseudoprimes*, Journal of
-Integer Sequences 29 (2026), Article 26.1.3, Lemma 10 (`jis-2026-26.1.3-lem-10`). -/
-public theorem_wanted orderOfTwo_odd_small_count_lt {x : ℝ} (hx : 0 < x) :
-    ((((Finset.Icc 1 ⌊x⌋₊).filter fun p : ℕ => p.Prime ∧ 2 < p ∧
-        Odd (orderOf (2 : ZMod p)) ∧ (1 : ℝ) < orderOf (2 : ZMod p) ∧
-        (orderOf (2 : ZMod p) : ℝ) ≤ (p : ℝ) ^ (2 / 5 : ℝ)).card : ℕ) : ℝ) <
-      754 / 100000 * x ^ (4 / 5 : ℝ)
 
 end
 

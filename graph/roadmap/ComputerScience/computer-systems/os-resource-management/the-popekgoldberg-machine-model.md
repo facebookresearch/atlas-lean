@@ -15,10 +15,30 @@ A *virtual machine monitor* must have three properties:
 - **efficiency:** a dominant subset of instructions executes directly on the hardware;
 - **resource control:** the monitor is in complete control of system resources.
 
+## Depends on
+
+- [Machine state: executable storage and a program status word](machine-state.md)
+- [Program status word: mode, relative program counter and relocation-bounds register](psw.md)
+- [Supervisor and user modes](mode.md)
+- [The relocation and bound fields of the register](reloc-bounds.md)
+- [Address validity under relocation and bounds](address-ok.md)
+- [Trap shape: the old program status word saved in cell 0 and the new one loaded from cell 1](traps-at.md)
+- [Privilege on matched supervisor and user states](privileged.md)
+- [Control sensitivity: a change of mode or relocation-bounds register without a memory trap](control-sensitive.md)
+- [Behaviour sensitivity under a shift of the accessible memory section](behavior-sensitive.md)
+- [Sensitivity as the disjunction of control and behaviour sensitivity](sensitive.md)
+- [Innocuous instructions as the complement of the sensitive class](innocuous.md)
+- [Window monitor efficiency: direct execution of innocuous instructions](efficiency.md)
+- [Window monitor resource control: user-mode traps and allocator execution for control-sensitive instructions](resource-control.md)
+- [Single-step equivalence on window-supported guest states](window-equivalence.md)
+- [The window monitor with a shared supervisor entry word](is-window-vmm.md)
+
 ## Expansion
 
 This page becomes ready once:
 
+- the privilege test specifies how it treats memory traps and the contents of cell 0: the linked definition compares states differing only in mode, excludes memory traps in either state and allows a supervisor-mode trap only if cell 0 already holds the encoded supervisor program status word;
+- equivalence is specified for whole program runs, apart from timing and resource availability: the window model compares only the host program status word, visible memory and cell 1 for a single guest step that stays within the window;
 - the four-part machine state, the trap mechanism, the classes of privileged, control-sensitive and behaviour-sensitive instructions, and the exact statements of the three monitor properties are checked against the primary paper, which has not been opened; the secondary summary covers only the three properties, in looser wording (efficiency as only minor decreases in speed), and the privileged and sensitive classes (statement prerequisite; source not yet opened).
 
 ## Sources

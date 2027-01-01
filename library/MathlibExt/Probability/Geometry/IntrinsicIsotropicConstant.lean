@@ -109,7 +109,8 @@ theorem entropyIsotropicConstant_le_fullDimensionalSupremum :
   intro _
   apply iSup_le
   intro μ
-  exact (lawIsotropicConstant_le_dimensionSupremum μ.coordinates).trans
+  exact (le_iSup (fun ν : LogConcaveLaw _ => ENNReal.ofReal (lawIsotropicConstant ν))
+    μ.coordinates).trans
     (dimensionLawSupremum_le_fullSupremum μ.coordinates.dimension_pos)
 
 /-- **The uniform law on a convex body spans the whole space.** For a full-dimensional convex

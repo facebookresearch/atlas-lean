@@ -81,22 +81,6 @@ private theorem pp_dvd_or (d a b : ℕ) (hdiv : d ∣ a * b) (hpp : IsPrimePow d
       have hdcop : Nat.Coprime d a := heq ▸ hpcop.pow_left k
       exact Or.inr (Nat.Coprime.dvd_of_dvd_mul_left hdcop hdiv)
 
-private theorem pp_divisors_union (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0)
-    (hcop : Nat.Coprime a b) :
-    (a * b).divisors.filter IsPrimePow =
-      (a.divisors.filter IsPrimePow) ∪ (b.divisors.filter IsPrimePow) := by
-  have hN : a * b ≠ 0 := mul_ne_zero ha hb
-  ext d
-  simp only [Finset.mem_filter, Nat.mem_divisors, Finset.mem_union]
-  constructor
-  · rintro ⟨⟨hdiv, -⟩, hpp⟩
-    rcases pp_dvd_or d a b hdiv hpp hcop with hda | hdb
-    · exact Or.inl ⟨⟨hda, ha⟩, hpp⟩
-    · exact Or.inr ⟨⟨hdb, hb⟩, hpp⟩
-  · rintro (⟨⟨hda, -⟩, hpp⟩ | ⟨⟨hdb, -⟩, hpp⟩)
-    · exact ⟨⟨dvd_trans hda (dvd_mul_right a b), hN⟩, hpp⟩
-    · exact ⟨⟨dvd_trans hdb (dvd_mul_left b a), hN⟩, hpp⟩
-
 private theorem not_pp_mul (a b : ℕ) (ha : 1 < a) (hb : 1 < b)
     (hcop : Nat.Coprime a b) : ¬ IsPrimePow (a * b) := by
   rintro hpp

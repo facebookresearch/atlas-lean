@@ -11,6 +11,8 @@ Let $M_\gamma$ be the subcritical Gaussian multiplicative chaos measure on a bou
 ## Proof depends on
 
 - [Kahane's theorem on subcritical Gaussian multiplicative chaos](kahane-gaussian-multiplicative-chaos-existence.md)
+- [Compact positive moments by rooting and summing annuli](compact-positive-moments-by-rooting-and-summing-annuli.md), for the positive moments on compact sets.
+- [Negative moments of Gaussian multiplicative chaos on balls](gmc-negative-moments.md)
 
 ## Sources
 

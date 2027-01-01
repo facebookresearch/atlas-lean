@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/asymptotically-good-quantum-ldpc-codes/dual-tensor-code-as-a-sum-of-tensor-codes.md"}], "id": "af_adf4d8efb704d415afa86d24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.dualTensorCode_eq_sup"}}]}

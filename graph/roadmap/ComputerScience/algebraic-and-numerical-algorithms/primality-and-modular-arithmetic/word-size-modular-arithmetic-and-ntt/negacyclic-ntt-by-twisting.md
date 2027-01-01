@@ -21,16 +21,23 @@ the length-$n$ discrete Fourier transform over $\mathbb{Z}_p$, with the primitiv
 - [The negacyclic ring](../../../cryptography/public-key/lattice-and-code-based-cryptography/negacyclic-ring.md)
 - [Coefficient vectors in the negacyclic ring](../../../cryptography/public-key/lattice-and-code-based-cryptography/mk-sum-monomial-eq-iff.md)
 - [Radix-two fast Fourier transform](../../fast-fourier-transform/fft.md)
+- [The primitive root condition](../../../../GroupTheory/semigroups-and-monoids/powers-torsion-and-roots-of-unity/primitive-roots-of-unity/the-primitive-root-condition.md)
 
 ## Proof depends on
 
 - [CRT packing of plaintext slots](../../../cryptography/public-key/homomorphic-encryption/leveled-packed-fhe-bgv-and-bfv/crt-plaintext-slots.md)
+- [Detecting every nonzero multiplier by an additive character](../../../../NumberTheory/exponential-sums/primitivity-of-an-additive-character/detecting-every-nonzero-multiplier-by-an-additiv.md)
+- [Sum of a multiplicative shift of a primitive additive character](../../../../NumberTheory/exponential-sums/primitivity-of-an-additive-character/sum-mul-shift.md)
+- [The FFT of depth zero returns its input](../../fast-fourier-transform/fft-ret-zero.md)
+- [The FFT split extracts the even-indexed entries](../../fast-fourier-transform/fft-split-ret-even.md)
+- [The FFT split extracts the odd-indexed entries](../../fast-fourier-transform/fft-split-ret-odd.md)
+- [Low half of the FFT butterfly recurrence](../../fast-fourier-transform/fft-ret-succ-low.md)
+- [High half of the FFT butterfly recurrence](../../fast-fourier-transform/fft-ret-succ-high.md)
+- [Cost bound for the radix-two FFT](../../fast-fourier-transform/fft-time-le.md)
 
 ## Expansion
 
-The bijection with componentwise products is the Chinese remainder isomorphism for the complete splitting of $\alpha^{n}+1$ over $\mathbb{Z}_p$, the same one that gives plaintext slots for a prime plaintext modulus congruent to $1$ modulo $2n$. The displayed formula follows from $\omega^{(2j+1)i}=\omega^{i}(\omega^{2})^{ij}$.
-
-Expansion requirements: (i) recovering the product's coefficients needs the inverse transform over $\mathbb{Z}_p$ (inverse DFT with the factor $n^{-1}$, followed by untwisting with $\omega^{-i}$); (ii) that the radix-two fast Fourier transform with root $\omega^{2}$ returns this discrete Fourier transform over $\mathbb{Z}_p$, an analogue for a field with a primitive $n$-th root of unity of [Correctness of the radix-two FFT](../../fast-fourier-transform/fft-correct.md), which is stated for complex roots of unity. The operation count of the transform is already bounded for every commutative ring by [Cost bound for the radix-two FFT](../../fast-fourier-transform/fft-time-le.md) ($8\cdot 2^{d}\cdot d$ for length $2^{d}$).
+The remaining requirement is that the radix-two fast Fourier transform with root $\omega^{2}$ returns this discrete Fourier transform over $\mathbb{Z}_p$, an analogue for a field with a primitive $n$-th root of unity of [Correctness of the radix-two FFT](../../fast-fourier-transform/fft-correct.md), which is stated for complex roots of unity.
 
 ## Sources
 

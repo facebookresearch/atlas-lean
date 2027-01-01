@@ -12,20 +12,18 @@ import all CSLibExt.Complexity.NPComplete.PartialOrderDimensionMemNP
 /-!
 # PARTIAL ORDER DIMENSION NP membership tests
 
-The verifier of `CSLibExt.Complexity.NPComplete.PartialOrderDimensionMemNP` reads an encoded
-certificate as the check on the decoded instance, which kernel evaluation then decides. It accepts
-the order on three vertices whose top vertex lies above two incomparable vertices, with the bound
-`K = 2` and the two orderings that swap the bottom vertices, and the chain on three vertices with
-`K = 1`. It rejects, for the first order with `K = 1`, the certificate that gives both bottom
-vertices the same position, and also a certificate whose indices repeat, a bound `K` above the
-number of matrix entries, and a certificate bit string that does not decode. Soundness then turns
-the accepted certificate of the first order into its acceptance by the decision problem.
+The decoded check accepts two orderings that realize a pair of incomparable vertices below a
+third vertex with `K = 2`, and one ordering for a chain with `K = 1`. We test the position,
+index and size checks separately, as well as decoding a malformed certificate. Soundness turns
+the first accepted certificate into acceptance by the decision problem.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.PartialOrderDimensionMemNP
 
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.PartialOrderDimension
+
+example : partialOrderDimensionDec ∈ Cslib.Complexity.NP := partialOrderDimension_mem_NP
 
 -- The vertices `0` and `1` lie below `2` and are incomparable; the bound is `K`.
 private abbrev peak (K : ℕ) : PartialOrderDimensionInstance :=
@@ -35,40 +33,32 @@ private abbrev peak (K : ℕ) : PartialOrderDimensionInstance :=
 private abbrev peakRealizer : ℕ × List (ℕ × List ℕ) :=
   (3, [(0, [0, 1]), (1, [1, 0]), (2, [2, 2])])
 
-example : verify (bitEncode (peak 2), bitEncode peakRealizer) = true := by
-  rw [verify_encode (bitDecode_bitEncode _)]
-  decide +kernel
+example : check (peak 2) peakRealizer = true := by decide +kernel
 
 -- One ordering with both bottom vertices at position `0`.
-example : verify (bitEncode (peak 1),
-    bitEncode ((3, [(0, [0]), (1, [0]), (2, [1])]) : ℕ × List (ℕ × List ℕ))) = false := by
-  rw [verify_encode (bitDecode_bitEncode _)]
-  decide +kernel
+example : check (peak 1) (3, [(0, [0]), (1, [0]), (2, [1])]) = false := by decide +kernel
 
 -- The second entry repeats the index `0`.
-example : verify (bitEncode (peak 2),
-    bitEncode ((3, [(0, [0, 1]), (0, [1, 0]), (2, [2, 2])]) : ℕ × List (ℕ × List ℕ))) =
-      false := by
-  rw [verify_encode (bitDecode_bitEncode _)]
+example : check (peak 2) (3, [(0, [0, 1]), (0, [1, 0]), (2, [2, 2])]) = false := by
+  decide +kernel
+
+-- Distinct indices must still occur in vertex order.
+example : check (peak 2) (3, [(1, [0, 1]), (0, [1, 0]), (2, [2, 2])]) = false := by
   decide +kernel
 
 -- The chain `0 < 1 < 2` and its single ordering.
-example : verify (bitEncode
-    (([[false, true, true], [false, false, true], [false, false, false]], 1) :
-      PartialOrderDimensionInstance),
-    bitEncode ((3, [(0, [0]), (1, [1]), (2, [2])]) : ℕ × List (ℕ × List ℕ))) = true := by
-  rw [verify_encode (bitDecode_bitEncode _)]
+example : check ([[false, true, true], [false, false, true], [false, false, false]], 1)
+    (3, [(0, [0]), (1, [1]), (2, [2])]) = true := by
   decide +kernel
+
+-- A zip with no entries would skip the only row; the index check rejects it.
+example : check ([[false]], 1) (1, []) = false := by decide +kernel
 
 -- One vertex allows `K ≤ 1` only.
-example : verify (bitEncode (([[false]], 2) : PartialOrderDimensionInstance),
-    bitEncode ((1, [(0, [0])]) : ℕ × List (ℕ × List ℕ))) = false := by
-  rw [verify_encode (bitDecode_bitEncode _)]
-  decide +kernel
+example : check ([[false]], 2) (1, [(0, [0])]) = false := by decide +kernel
 
 -- A lone continuation bit decodes as no certificate.
-example : verify (bitEncode (peak 2), [true]) = false := by
-  decide +kernel
+example : bitDecode (α := Certificate) [true] = none := by decide +kernel
 
 -- The accepted certificate shows that the first order has dimension at most `2`.
 example : partialOrderDimensionDec (bitEncode (peak 2)) = true := by

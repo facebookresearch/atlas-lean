@@ -22,16 +22,15 @@ Writing the modulus as `2 * r + 1` cancels that factor without a primality assum
 
 namespace MetaMathlibExt
 
--- The paper assumes positive exponents, though cancellation does not need their positivity.
-set_option linter.unusedVariables false in
 /-- **Odd solutions $p$ of $(2^{k+1} - 1)(p^2 + p + 1) = 2^{k+1} p^2 + 2^b p^2 + 1$ divide
-$2^k - 1$.** Let $k$ and $b$ be positive natural numbers and let $p$ be an odd natural number
-such that $(2^{k+1} - 1)(p^2 + p + 1) = 2^{k+1} p^2 + 2^b p^2 + 1$. Then $p$ divides $2^k - 1$.
+$2^k - 1$.** Let $k$ and $b$ be natural numbers and let $p$ be an odd natural number such that
+$(2^{k+1} - 1)(p^2 + p + 1) = 2^{k+1} p^2 + 2^b p^2 + 1$. Then $p$ divides $2^k - 1$.
 
 Source: Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery and Joshua Zelinsky,
 *On 2-Near Perfect Numbers*, INTEGERS 24 (2024), Article A61, Lemma 6
-(`integers-2024-A61-lem-6`). -/
-public theorem dvd_of_two_near_perfect_eq_twelve {b k p : ℕ} (hk : 0 < k) (hb : 0 < b)
+(`integers-2024-A61-lem-6`).
+The source assumes $k, b \ge 1$; the cases $k = 0$ and $b = 0$ are derived here. -/
+public theorem dvd_of_two_near_perfect_eq_twelve {b k p : ℕ}
     (hp : Odd p)
     (h : ((2 : ℤ) ^ (k + 1) - 1) * (p ^ 2 + p + 1) = 2 ^ (k + 1) * p ^ 2 + 2 ^ b * p ^ 2 + 1) :
     (p : ℤ) ∣ 2 ^ k - 1 := by

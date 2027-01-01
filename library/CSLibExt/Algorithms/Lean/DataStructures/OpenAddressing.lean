@@ -202,20 +202,6 @@ private theorem slots_get_set (slots : Vector (Option (K × V)) m) (i j : Fin m)
   simp only [Fin.ext_iff]
 
 omit [DecidableEq K] in
-omit [DecidableEq K] in
-private theorem slots_get_set_self (slots : Vector (Option (K × V)) m) (i : Fin m)
-    (a : Option (K × V)) :
-    (slots.set i.val a i.isLt).get i = a := by
-  simp [slots_get_set]
-
-omit [DecidableEq K] in
-omit [DecidableEq K] in
-private theorem slots_get_set_ne (slots : Vector (Option (K × V)) m) (i j : Fin m)
-    (a : Option (K × V)) (different : i ≠ j) :
-    (slots.set i.val a i.isLt).get j = slots.get j := by
-  simp [slots_get_set, different]
-
-omit [DecidableEq K] in
 private theorem slots_get_replicate (i : Fin m) :
     (Vector.replicate m (none : Option (K × V))).get i = none := by
   change (Vector.replicate m (none : Option (K × V)))[i.val] = none
@@ -336,139 +322,51 @@ private theorem lookupAux_isSome_of_reachable (table : OpenAddressing K V m prob
       target earlier
   simp [foundEq]
 
-private theorem insertAux_spec (table : OpenAddressing K V m probe) (key : K)
-    (value : V) :
-    ∀ (start fuel : Nat) (updated : OpenAddressing K V m probe),
-      insertAux table key value start fuel = some updated →
-      ∃ attempts < fuel,
-        updated.slots = table.slots.set (probe key (start + attempts)).val
-            (some (key, value)) (probe key (start + attempts)).isLt ∧
-        (∀ e < attempts, ∃ (otherKey : K) (otherValue : V),
-          table.slots.get (probe key (start + e)) =
-              some (otherKey, otherValue) ∧ otherKey ≠ key) ∧
-        (table.slots.get (probe key (start + attempts)) = none ∨
-          ∃ oldValue : V,
-            table.slots.get (probe key (start + attempts)) =
-              some (key, oldValue)) := by
-  intro start fuel
+/-- **The bounded insertion scan, failing or succeeding.** Assume `K` has decidable equality. Either
+the scan from `start` with budget `fuel` fails and every slot `probe key (start + e)` with
+`e < fuel` holds a key other than `key`; or, for some `attempts < fuel`, the scan returns `table`
+with `key ↦ value` written to the slot `probe key (start + attempts)`, every slot
+`probe key (start + e)` with `e < attempts` holds a key other than `key`, and the slot
+`probe key (start + attempts)` of `table` was empty or held a binding for `key`. -/
+private theorem insertAux_cases (table : OpenAddressing K V m probe) (key : K) (value : V)
+    (start fuel : Nat) :
+    (insertAux table key value start fuel = none ∧
+      ∀ e < fuel, ∃ (otherKey : K) (otherValue : V),
+        table.slots.get (probe key (start + e)) = some (otherKey, otherValue) ∧
+          otherKey ≠ key) ∨
+    ∃ attempts < fuel,
+      insertAux table key value start fuel =
+        some ⟨table.slots.set (probe key (start + attempts)).val (some (key, value))
+          (probe key (start + attempts)).isLt⟩ ∧
+      (∀ e < attempts, ∃ (otherKey : K) (otherValue : V),
+        table.slots.get (probe key (start + e)) = some (otherKey, otherValue) ∧
+          otherKey ≠ key) ∧
+      (table.slots.get (probe key (start + attempts)) = none ∨
+        ∃ oldValue : V,
+          table.slots.get (probe key (start + attempts)) = some (key, oldValue)) := by
   induction fuel generalizing start with
-  | zero =>
-      intro updated inserted
-      simp [insertAux] at inserted
+  | zero => exact .inl ⟨rfl, by simp⟩
   | succ fuel inductionHypothesis =>
-      intro updated inserted
       cases slot : table.slots.get (probe key start) with
-      | none =>
-          have updatedEq : updated =
-              ⟨table.slots.set (probe key start).val (some (key, value))
-                (probe key start).isLt⟩ := by
-            have step : insertAux table key value start (fuel + 1) =
-                some ⟨table.slots.set (probe key start).val (some (key, value))
-                  (probe key start).isLt⟩ := by
-              simp [insertAux, slot]
-            rw [step] at inserted
-            exact (Option.some.inj inserted).symm
-          refine ⟨0, Nat.zero_lt_succ fuel, ?_, ?_, ?_⟩
-          · rw [updatedEq]
-            simp
-          · intro e beforeZero
-            exact absurd beforeZero (Nat.not_lt_zero e)
-          · exact Or.inl (by simpa using slot)
+      | none => exact .inr ⟨0, by omega, by simp [insertAux, slot], by simp, .inl slot⟩
       | some pair =>
           obtain ⟨otherKey, otherValue⟩ := pair
           by_cases same : otherKey = key
-          · have updatedEq : updated =
-                ⟨table.slots.set (probe key start).val (some (key, value))
-                  (probe key start).isLt⟩ := by
-              have step : insertAux table key value start (fuel + 1) =
-                  some ⟨table.slots.set (probe key start).val (some (key, value))
-                    (probe key start).isLt⟩ := by
-                simp [insertAux, slot, same]
-              rw [step] at inserted
-              exact (Option.some.inj inserted).symm
-            refine ⟨0, Nat.zero_lt_succ fuel, ?_, ?_, ?_⟩
-            · rw [updatedEq]
-              simp
-            · intro e beforeZero
-              exact absurd beforeZero (Nat.not_lt_zero e)
-            · exact Or.inr ⟨otherValue, by simpa [same] using slot⟩
-          · have step : insertAux table key value (start + 1) fuel =
-                some updated := by
-              have unfoldStep : insertAux table key value start (fuel + 1) =
-                  insertAux table key value (start + 1) fuel := by
-                simp [insertAux, slot, same]
-              rw [unfoldStep] at inserted
-              exact inserted
-            obtain ⟨attempts, withinFuel, slotsEq, earlier, target⟩ :=
-              inductionHypothesis (start + 1) updated step
-            refine ⟨attempts + 1, by omega, ?_, ?_, ?_⟩
-            · have indexEq : probe key (start + (attempts + 1)) =
-                  probe key (start + 1 + attempts) := by
-                congr 1
-                omega
-              rw [indexEq]
-              exact slotsEq
-            · intro e beforeAttempts
-              cases e with
-              | zero =>
-                  exact ⟨otherKey, otherValue, by simpa using slot, same⟩
-              | succ e =>
-                  obtain ⟨firstKey, firstValue, occupied, different⟩ :=
-                    earlier e (by omega)
-                  refine ⟨firstKey, firstValue, ?_, different⟩
-                  have indexEq : probe key (start + (e + 1)) =
-                      probe key (start + 1 + e) := by
-                    congr 1
-                    omega
-                  rw [indexEq]
-                  exact occupied
-            · have indexEq : probe key (start + (attempts + 1)) =
-                  probe key (start + 1 + attempts) := by
-                congr 1
-                omega
-              rw [indexEq]
-              exact target
-
-private theorem occupied_of_insertAux_eq_none
-    (table : OpenAddressing K V m probe) (key : K) (value : V) :
-    ∀ (start fuel : Nat), insertAux table key value start fuel = none →
-      ∀ attempts < fuel, ∃ (otherKey : K) (otherValue : V),
-        table.slots.get (probe key (start + attempts)) =
-            some (otherKey, otherValue) ∧ otherKey ≠ key := by
-  intro start fuel
-  induction fuel generalizing start with
-  | zero =>
-      intro _ attempts withinFuel
-      exact absurd withinFuel (Nat.not_lt_zero attempts)
-  | succ fuel inductionHypothesis =>
-      intro failed attempts withinFuel
-      cases slot : table.slots.get (probe key start) with
-      | none => simp [insertAux, slot] at failed
-      | some pair =>
-          obtain ⟨otherKey, otherValue⟩ := pair
-          by_cases same : otherKey = key
-          · simp [insertAux, slot, same] at failed
-          · cases attempts with
-            | zero =>
-                exact ⟨otherKey, otherValue, by simpa using slot, same⟩
-            | succ attempts =>
-                have step : insertAux table key value (start + 1) fuel =
-                    none := by
-                  have unfoldStep : insertAux table key value start
-                      (fuel + 1) =
-                      insertAux table key value (start + 1) fuel := by
-                    simp [insertAux, slot, same]
-                  rw [unfoldStep] at failed
-                  exact failed
-                obtain ⟨firstKey, firstValue, occupied, different⟩ :=
-                  inductionHypothesis (start + 1) step attempts (by omega)
-                refine ⟨firstKey, firstValue, ?_, different⟩
-                have indexEq : probe key (start + (attempts + 1)) =
-                    probe key (start + 1 + attempts) := by
-                  congr 1
-                  omega
-                rw [indexEq]
-                exact occupied
+          · subst same
+            exact .inr ⟨0, by omega, by simp [insertAux, slot], by simp,
+              .inr ⟨otherValue, slot⟩⟩
+          · have step : insertAux table key value start (fuel + 1) =
+                insertAux table key value (start + 1) fuel := by
+              simp [insertAux, slot, same]
+            have shift : ∀ e, start + 1 + e = start + (e + 1) := by omega
+            have tail := inductionHypothesis (start + 1)
+            simp only [← step, shift] at tail
+            rcases tail with
+              ⟨failed, occupied⟩ | ⟨attempts, withinFuel, written, earlier, target⟩
+            · exact .inl ⟨failed,
+                Nat.forall_lt_succ_left.2 ⟨⟨otherKey, otherValue, slot, same⟩, occupied⟩⟩
+            · exact .inr ⟨attempts + 1, by omega, written,
+                Nat.forall_lt_succ_left.2 ⟨⟨otherKey, otherValue, slot, same⟩, earlier⟩, target⟩
 
 private theorem lookupAux_empty (key : K) :
     ∀ (start fuel : Nat),
@@ -527,17 +425,30 @@ private theorem insert_spec (table : OpenAddressing K V m probe) (key : K)
         table.slots.get (probe key e) = some (otherKey, otherValue) ∧ otherKey ≠ key) ∧
       (table.slots.get (probe key attempts) = none ∨
         ∃ oldValue : V, table.slots.get (probe key attempts) = some (key, oldValue)) := by
-  have insertedAux : insertAux table key value 0 m = some updated := by
-    simpa [insert] using inserted
-  obtain ⟨attempts, withinFuel, slotsEq, earlier, target⟩ :=
-    insertAux_spec table key value 0 m updated insertedAux
-  simp only [Nat.zero_add] at slotsEq earlier target
-  refine ⟨attempts, withinFuel, ?_, ?_, earlier, target⟩
-  · rw [slotsEq]
-    exact slots_get_set_self table.slots (probe key attempts) (some (key, value))
-  · intro j different
-    rw [slotsEq, slots_get_set_ne table.slots (probe key attempts) j
-      (some (key, value)) (fun equal => different equal.symm)]
+  rcases insertAux_cases table key value 0 m with
+    ⟨failed, _⟩ | ⟨attempts, withinFuel, written, earlier, target⟩
+  · exact absurd (inserted.symm.trans failed) (by simp)
+  · simp only [Nat.zero_add] at written earlier target
+    obtain rfl := Option.some.inj (inserted.symm.trans written)
+    exact ⟨attempts, withinFuel, by simp [slots_get_set],
+      fun j different => by simp [slots_get_set, different.symm], earlier, target⟩
+
+/-- **Insertion keeps the slots of other keys.** Assume `K` has decidable equality. If inserting
+`key ↦ value` into `table` returns `updated` and `other ≠ key`, then for every slot `j` and every
+value `otherValue`, the slot `j` of `updated` holds `other ↦ otherValue` if and only if the slot
+`j` of `table` does. -/
+private theorem slots_get_insert_iff_of_ne (table : OpenAddressing K V m probe) (key : K)
+    (value : V) (updated : OpenAddressing K V m probe)
+    (inserted : insert table key value = some updated) {other : K}
+    (different : other ≠ key) (j : Fin m) (otherValue : V) :
+    updated.slots.get j = some (other, otherValue) ↔
+      table.slots.get j = some (other, otherValue) := by
+  obtain ⟨attempts, _, written, unchanged, _, target⟩ :=
+    insert_spec table key value updated inserted
+  by_cases sameSlot : j = probe key attempts
+  · subst sameSlot
+    rcases target with vacant | ⟨oldValue, occupied⟩ <;> simp [*, different.symm]
+  · rw [unchanged j sameSlot]
 
 /--
 **Lookup after a successful open-addressing insertion.** If inserting the binding $k \mapsto v$
@@ -635,33 +546,17 @@ public theorem valid_insert (table : OpenAddressing K V m probe) (key : K)
       exact ⟨i, withinSlots, probeEq,
         fun e beforeI => occupiedMono _ (earlierOccupied e beforeI)⟩
   · intro j₁ j₂ k v₁ v₂ h₁ h₂
-    by_cases hj₁ : j₁ = probe key attempts
-    · by_cases hj₂ : j₂ = probe key attempts
-      · rw [hj₁, hj₂]
-      · rw [hj₁, writtenValue] at h₁
-        simp only [Option.some.injEq, Prod.mk.injEq] at h₁
-        have hk : k = key := h₁.1.symm
-        have h₂old : table.slots.get j₂ = some (key, v₂) := by
-          rw [unchangedElsewhere j₂ hj₂] at h₂
-          rw [hk] at h₂
-          exact h₂
-        exact absurd (hOldKeyOnly j₂ v₂ h₂old) hj₂
-    · by_cases hj₂ : j₂ = probe key attempts
-      · rw [hj₂, writtenValue] at h₂
-        simp only [Option.some.injEq, Prod.mk.injEq] at h₂
-        have hk : k = key := h₂.1.symm
-        have h₁old : table.slots.get j₁ = some (key, v₁) := by
-          rw [unchangedElsewhere j₁ hj₁] at h₁
-          rw [hk] at h₁
-          exact h₁
-        exact absurd (hOldKeyOnly j₁ v₁ h₁old) hj₁
-      · have h₁old : table.slots.get j₁ = some (k, v₁) := by
-          rw [unchangedElsewhere j₁ hj₁] at h₁
-          exact h₁
-        have h₂old : table.slots.get j₂ = some (k, v₂) := by
-          rw [unchangedElsewhere j₂ hj₂] at h₂
-          exact h₂
-        exact hUnique j₁ j₂ k v₁ v₂ h₁old h₂old
+    by_cases hk : k = key
+    · subst hk
+      have onlySlot : ∀ (j : Fin m) (v : V),
+          updated.slots.get j = some (k, v) → j = probe k attempts := by
+        intro j v hj
+        by_cases sameSlot : j = probe k attempts
+        · exact sameSlot
+        · exact hOldKeyOnly j v (by rwa [unchangedElsewhere j sameSlot] at hj)
+      rw [onlySlot j₁ v₁ h₁, onlySlot j₂ v₂ h₂]
+    · have old := slots_get_insert_iff_of_ne table key value updated inserted hk
+      exact hUnique j₁ j₂ k v₁ v₂ ((old j₁ v₁).1 h₁) ((old j₂ v₂).1 h₂)
 
 /--
 **Open-addressing lookup returns only stored bindings.** If looking up a key $k$ in an
@@ -775,29 +670,9 @@ public theorem stored_insert_of_ne (table : OpenAddressing K V m probe) (key : K
     (value : V) (updated : OpenAddressing K V m probe)
     (inserted : insert table key value = some updated) {other : K}
     (different : other ≠ key) {otherValue : V} :
-    Stored updated other otherValue ↔ Stored table other otherValue := by
-  obtain ⟨attempts, _, writtenValue, unchangedElsewhere, _, target⟩ :=
-    insert_spec table key value updated inserted
-  constructor
-  · rintro ⟨j, hj⟩
-    by_cases sameSlot : j = probe key attempts
-    · rw [sameSlot, writtenValue] at hj
-      simp only [Option.some.injEq, Prod.mk.injEq] at hj
-      exact absurd hj.1.symm different
-    · exact ⟨j, by rw [unchangedElsewhere j sameSlot] at hj; exact hj⟩
-  · rintro ⟨j, hj⟩
-    by_cases sameSlot : j = probe key attempts
-    · cases target with
-      | inl vacant =>
-          rw [sameSlot] at hj
-          rw [hj] at vacant
-          exact absurd vacant (by simp)
-      | inr old =>
-          obtain ⟨oldValue, oldOccupied⟩ := old
-          rw [sameSlot, oldOccupied] at hj
-          simp only [Option.some.injEq, Prod.mk.injEq] at hj
-          exact absurd hj.1.symm different
-    · exact ⟨j, by rw [unchangedElsewhere j sameSlot]; exact hj⟩
+    Stored updated other otherValue ↔ Stored table other otherValue :=
+  exists_congr fun j =>
+    slots_get_insert_iff_of_ne table key value updated inserted different j otherValue
 
 /--
 **Insertion does not affect lookups of other keys.** Let $T$ be a valid open-addressing table and
@@ -848,12 +723,9 @@ public theorem occupied_of_insert_eq_none (table : OpenAddressing K V m probe)
     ∀ attempts < m, ∃ (otherKey : K) (otherValue : V),
       table.slots.get (probe key attempts) = some (otherKey, otherValue) ∧
         otherKey ≠ key := by
-  have failedAux : insertAux table key value 0 m = none := by
-    simpa [insert] using failed
-  intro attempts withinSlots
-  have occupied := occupied_of_insertAux_eq_none table key value 0 m failedAux
-    attempts withinSlots
-  simpa using occupied
+  rcases insertAux_cases table key value 0 m with ⟨_, occupied⟩ | ⟨_, _, written, _⟩
+  · simpa using occupied
+  · exact absurd (failed.symm.trans written) (by simp)
 
 end OpenAddressing
 

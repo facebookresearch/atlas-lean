@@ -18,10 +18,11 @@ Examples of $\mathcal V$ are the classes of all finite-dimensional real, complex
 ## Proof depends on
 
 - [The consistency problem for modular lattices is unsolvable](consistency-problem-for-modular-lattices.md)
+- [A single equation for a finite system in modular ortholattices](single-equation-in-modular-ortholattices.md)
 
 ## Expansion
 
-By the five-variable form of the consistency theorem applied to the underlying subspace lattices, it is undecidable whether a conjunction of lattice equations in five variables has a non-trivial solution in some $\mathrm L(V)$, $V \in \mathcal V$. Since the bounded case of that theorem persists in every expansion, it applies to the ortholattices $\mathrm L^\perp(V)$, which expand the bounded lattices $\mathrm L(V)$ by the orthocomplement. Within modular ortholattices every conjunction of equations is equivalent to a single equation of the form $t = 1$ (Fact 26 of the source), which gives the stated form; a good expansion links this equivalence.
+A good expansion links the result that, for the spaces $V$ above, orthogonal complementation with respect to $\Phi$ makes $\mathrm L(V)$ a modular ortholattice.
 
 ## Sources
 

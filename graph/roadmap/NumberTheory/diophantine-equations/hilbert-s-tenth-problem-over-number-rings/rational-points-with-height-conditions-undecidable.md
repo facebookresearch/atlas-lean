@@ -21,11 +21,16 @@ Conventions: positive existential sentences are built from atomic formulas by co
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Positive existential interpretation of one structure in another](positive-existential-interpretation.md)
+- [Canonical height from the logarithmic height of the x-coordinate](canonical-height-from-x-coordinate.md)
+- [Two rational heights add as a three-coordinate height](height-sum-via-product-coordinate.md)
+- [Addition and consecutive squares define multiplication on the natural numbers](multiplication-from-consecutive-squares.md)
 
 ## Expansion
 
-The main step is a positive existential interpretation of the semiring $(\mathbb{N}; 0, 1, +, \times, =)$ in the structure $(\mathbb{Q}; \mathcal{L}_h)$. Using the theory of heights on elliptic curves, the source interprets positive existentially the structure $(\mathbb{N}; 0, 1, +, B, =)$, where $B(a, b)$ holds when $a$ and $b$ are consecutive squares, $a = n^2$ and $b = (n + 1)^2$; multiplication is positive existentially definable in that structure. Only the relations $H_{m,n}$ with $m, n \le 3$ are needed. Since the positive existential theory of $(\mathbb{N}; 0, 1, +, \times, =)$ is undecidable by the negative solution of Hilbert's tenth problem, so is that of $(\mathbb{Q}; \mathcal{L}_h)$. A good expansion links pages for the positive existential interpretation of $(\mathbb{N}; 0, 1, +, \times, =)$ in $(\mathbb{Q}; \mathcal{L}_h)$ (Theorem 1.1 of the source), for the heights on an elliptic curve with Mordell–Weil group $\mathbb{Z}$ that it uses, and for the transfer of undecidability along a positive existential interpretation (Proposition 2.1 of the source).
+Theorem 1.1 requires a positive existential interpretation of $(\mathbb N;0,1,+,B,=)$ in $(\mathbb Q;\mathcal L_h)$, where $\mathbb N=\{0,1,2,\dots\}$ and $B(a,b)$ relates $k^2$ to $(k+1)^2$ for $k\in\mathbb N$. The linked multiplication lemma then gives the interpretation of the full semiring. The elliptic-curve inputs are the canonical-height properties in Proposition 2.2 and the data in Section 4.1: for $E:y^2=x^3+2$, the point $P_1=(-1,1)$ generates $E(\mathbb Q)\cong\mathbb Z$, the canonical height differs from the logarithmic x-coordinate height by less than $4$, and $D=200^2\widehat h(P_1)>30000$. The points $[200k]P_1$ have canonical heights $k^2D$ for $k\in\mathbb Z$. The coding argument needs the positive existential definitions of exact height equality and height addition (Lemmas 3.2–3.3), the bounded-error comparisons and the comparison detecting a strict height gap (Lemmas 3.4–3.7), and the definition and definability of the sets $X_n$ (Section 4.2 and Lemma 4.1). Lemmas 4.2–4.3 give the surjection $\theta:X_4\to\mathbb N$ with height error at most $16$ and uniqueness even within distance $15000$ of a multiple of $D$. Lemmas 4.5–4.7 give the definable pullbacks of $0$, $1$, equality, addition and $B$. The full interpretation must track that only $H_{m,n}$ with $1\le m,n\le 3$ are used, so the same restriction applies to the undecidability result. Finally, Proposition 2.1 supplies the computable, truth-preserving translation of positive existential sentences along the interpretation, transferring the undecidability of the natural-number semiring from the linked Davis–Putnam–Robinson–Matiyasevich theorem to the rational height structure.
 
 ## Sources
 

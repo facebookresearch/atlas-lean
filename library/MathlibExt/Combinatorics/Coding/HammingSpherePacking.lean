@@ -36,14 +36,10 @@ public theorem hamming_sphere_packing_bound
     {α : Type*} [Fintype α] [DecidableEq α]
     {n t : ℕ}
     (C : Finset (Fin n → α))
-    (hα : 2 ≤ Fintype.card α)
     (hDist : ∀ c₁ ∈ C, ∀ c₂ ∈ C, c₁ ≠ c₂ →
       2 * t + 1 ≤ hammingDist c₁ c₂) :
     C.card * (∑ i ∈ Finset.range (t + 1),
       n.choose i * (Fintype.card α - 1) ^ i) ≤ (Fintype.card α) ^ n := by
-  -- The alphabet-size hypothesis records the conventional nontrivial-alphabet
-  -- domain of the q-ary statement; the counting argument itself needs no lower bound on `q`.
-  have _ := hα
   -- Radius-`t` balls around distinct codewords are disjoint.
   have hDisj : ∀ c₁ ∈ C, ∀ c₂ ∈ C, c₁ ≠ c₂ →
       Disjoint (Hamming.ball c₁ t) (Hamming.ball c₂ t) := by

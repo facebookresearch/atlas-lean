@@ -22,11 +22,22 @@ The instances produced by the reduction come from a $(J, R)$-dummy clause–vari
 
 ## Proof depends on
 
+
 - [Entangled 3SAT with every variable in five clauses is RE-hard](entangled-3sat-with-variable-degree-five-is-re.md)
+- [The ordered dummy clause–variable game](dummy-clause-variable-game.md)
+- [Dummy clauses preserve synchronous quantum value one](dummy-game-preserves-perfect-completeness.md)
+- [The connectivity graph of a two-player game](nonlocal-game-connectivity-graph.md)
+- [Collision bound for dummy clause projections](dummy-clause-projection-smoothness.md)
 
 ## Expansion
 
-The proof is a quantum analogue of the classical reduction of Khot and of Guruswami, Håstad, Manokaran, Raghavendra and Charikar. From a 3SAT-5 instance $B$ one builds the $(J, R)$-dummy clause–variable game, which asks $(J+1)R$ clauses to one player and, to the other, the same clauses with $R$ of them replaced by one of their variables; the players must answer consistently. If the clause–variable game of $B$ has value 1, so does this game; if its value is less than 1, then by the parallel repetition theorem for entangled projection games of Dinur, Steurer and Vidick the value drops below an inverse exponential in $R$. Khot's lemma on dummy clauses gives the smoothness, and the label cover instance is read off the connectivity graph of the game. A good expansion links the parallel repetition theorem for entangled projection games and Khot's smoothness lemma. By contrast, the quantum value of unique games can be approximated in polynomial time (Kempe, Regev and Toner).
+Theorem 10 adapts the classical smooth-label-cover constructions of Khot and of Guruswami, Raghavendra, Saket, and Wu. The [ordered dummy clause–variable game](dummy-clause-variable-game.md) specifies the questions and checks used on the 3SAT-5 input, and [perfect completeness](dummy-game-preserves-perfect-completeness.md) gives the transfer of synchronous quantum value $1$ to the dummy game. Khot's [collision bound](dummy-clause-projection-smoothness.md) compares two answers to the same clause tuple under the same projected test.
+
+The soundness step drops the checks at unchanged clause coordinates and compares the remaining test with $R$-fold repetition. This requires the Dinur–Steurer–Vidick parallel repetition theorem for entangled projection games and the application in Lemma 12 and Corollary 13 that yields a bound exponential in $R$ for the fixed 3SAT-5 gap, independent of $J$.
+
+The [connectivity graph](nonlocal-game-connectivity-graph.md) records the supported question pairs. The remaining reduction in Theorem 10 constructs the label-cover constraints from pairs of clause tuples with a common right question. Its edge-sampling convention must transfer the conditional collision bound to smoothness, and its quantum value comparisons must transfer completeness and soundness from the dummy game. The oracularized variant additionally needs the commuting-strategy argument of Theorem 19 and its use in Corollary 18.
+
+The contrast with quantum unique games relies on the separate polynomial-time approximation result of Kempe, Regev, and Toner, cited in Section 1.
 
 ## Sources
 

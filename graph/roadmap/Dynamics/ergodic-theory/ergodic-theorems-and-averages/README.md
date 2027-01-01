@@ -4,6 +4,7 @@ Pointwise and mean ergodic theorems for measure-preserving maps and flows: Birkh
 
 - [Birkhoff sums and averages](birkhoff-sums-and-averages/README.md)
 - [Measure-preserving transformations](measure-preserving-transformations/README.md)
+- [A piecewise measure-preserving map with disjoint images preserves a finite measure](piecewise-measure-preserving-map-with-disjoint-images.md)
 - [Bilinear polynomial ergodic averages](bilinear-polynomial-ergodic-averages/README.md)
 - [Bourgain's polynomial ergodic theorem](bourgain-s-polynomial-ergodic-theorem/README.md)
 - [Birkhoff ergodic theorem](birkhoff-ergodic-theorem/README.md)

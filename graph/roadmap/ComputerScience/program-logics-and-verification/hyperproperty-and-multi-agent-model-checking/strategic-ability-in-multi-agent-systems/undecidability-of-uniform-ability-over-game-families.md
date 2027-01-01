@@ -19,13 +19,16 @@ The source's claims beyond the statement above. In the reduction of the proof of
 
 ## Proof depends on
 
-The reduction needs the results specified below.
+- [Halting on the empty word is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/halting-on-the-empty-word-is-undecidable.md)
+- [Multi-stack decidable predicates are exactly the computable predicates](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
+- [Computable predicates are closed under negation](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/computable-pred-not.md)
+- [Prefix games of the run of a Turing machine](prefix-games-of-a-machine-run.md)
 
 ## Expansion
 
-- Supply undecidability of nonhalting for deterministic Turing machines started with a blank tape. Identify halting with reaching the accepting configuration in the source reduction.
-- Specify the generator of games for finite prefixes of the unique computation in §5.2, including total transitions at the last state and the case of a computation that has already halted.
-- Verify the equivalence in Theorem 5.2 between nonhalting and safety on all prefixes for the constant-time strategy that always returns $\mathit{idle}$.
+- Supply a computable map from the deterministic Turing machines with a left end marker to valid input triples of the problem: a generator of the [prefix-game template](prefix-games-of-a-machine-run.md) of the machine, the formula $\mathbf G\neg\mathit{halted}$ and the coalition $\{a\}$.
+- Supply the equivalence, for a machine $T$, of three conditions: $T$ does not halt on the empty word; in every prefix game of $T$ the outcome from the initial state satisfies $\mathbf G\neg\mathit{halted}$; the coalition $\{a\}$ has uniform $\mathcal C$-ability for $\mathbf G\neg\mathit{halted}$ in the prefix-game template of $T$.
+- Supply the step from a decider of the uniform model-checking problem, which need halt only on valid inputs, to a decider of nonhalting, by running it on the images under the map of the first item. [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md) covers only deciders that halt on every input.
 
 ## Related topics
 

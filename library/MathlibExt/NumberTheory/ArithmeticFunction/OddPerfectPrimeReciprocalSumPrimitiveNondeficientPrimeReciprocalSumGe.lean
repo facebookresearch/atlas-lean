@@ -56,29 +56,28 @@ private theorem hasDerivAt_phi (x : ℝ) (hx : (0 : ℝ) < 1 + x) :
   rw [hval] at hadd
   exact hadd
 
+/-- If `x ≥ 0`, `f 0 = 0` and `f` has nonnegative derivative throughout `[0, x]`,
+then `f x ≥ 0`. -/
+private lemma remainder_nonneg {x : ℝ} (hx : 0 ≤ x) (f : ℝ → ℝ) (h0 : f 0 = 0)
+    (hd : ∀ t ∈ Set.Icc 0 x, ∃ d, HasDerivAt f d t ∧ 0 ≤ d) : 0 ≤ f x := by
+  have hdiff : DifferentiableOn ℝ f (Set.Icc 0 x) := fun t ht =>
+    (hd t ht).choose_spec.1.differentiableAt.differentiableWithinAt
+  have hmono := monotoneOn_of_deriv_nonneg (convex_Icc 0 x) hdiff.continuousOn
+    (hdiff.mono interior_subset) fun t ht => by
+      obtain ⟨d, hd', hd0⟩ := hd t (interior_subset ht)
+      exact hd'.deriv.symm ▸ hd0
+  exact h0 ▸ hmono (Set.left_mem_Icc.mpr hx) (Set.right_mem_Icc.mpr hx) hx
+
 /-- Quadratic lower bound for the logarithm: `s - s ^ 2 / 2 ≤ log (1 + s)` for `s ≥ 0`. -/
 private theorem sub_sq_div_two_le_log_one_add {s : ℝ} (hs : 0 ≤ s) :
     s - s ^ 2 / 2 ≤ Real.log (1 + s) := by
   let φ : ℝ → ℝ := fun t => Real.log (1 + t) - t + t ^ 2 / 2
-  have hφ0 : φ 0 = 0 := by simp [φ]
-  have hdiff : DifferentiableOn ℝ φ (Set.Icc 0 s) := by
+  have h : 0 ≤ φ s := by
+    refine remainder_nonneg hs φ (by simp [φ]) ?_
     intro x hx
-    have hx1 : (0 : ℝ) < 1 + x := by
-      have hx0 : (0 : ℝ) ≤ x := hx.1
-      linarith
-    exact (hasDerivAt_phi x hx1).differentiableAt.differentiableWithinAt
-  have hge : ∀ x ∈ interior (Set.Icc (0 : ℝ) s), (0 : ℝ) ≤ deriv φ x := by
-    rw [interior_Icc]
-    intro x hx
-    rw [(hasDerivAt_phi x (by linarith [hx.1])).deriv]
-    have hx0 : (0 : ℝ) < x := hx.1
-    have hx1 : (0 : ℝ) < 1 + x := by linarith
-    exact div_nonneg (sq_nonneg x) hx1.le
-  have h := (convex_Icc (0 : ℝ) s).mul_sub_le_image_sub_of_le_deriv
-    hdiff.continuousOn (hdiff.mono interior_subset) hge 0 (Set.left_mem_Icc.mpr hs) s
-    (Set.right_mem_Icc.mpr hs) hs
-  rw [hφ0] at h
-  simp only [φ, zero_mul] at h
+    have hx1 := add_pos_of_pos_of_nonneg one_pos hx.1
+    exact ⟨_, hasDerivAt_phi x hx1, div_nonneg (sq_nonneg x) hx1.le⟩
+  unfold φ at h
   linarith
 
 /-- Derivative of the surplus remainder `T ↦ log (2 + T) - log 2 - T / 2 + T ^ 2 / 4`. -/
@@ -99,20 +98,26 @@ private theorem hasDerivAt_sig (x : ℝ) (hx : (0 : ℝ) < 2 + x) :
   rw [hval] at hadd
   exact hadd
 
-/-- The surplus remainder `log (2 + S) - log 2 - S / 2 + S ^ 2 / 4` is nonnegative for `S ≥ -1`. -/
-private theorem slack_nonneg {S : ℝ} (hS : -1 ≤ S) :
+/-- Quadratic minorant of the surplus remainder: `S ^ 2 / 8 ≤ slack S` for `S ≥ 0`. -/
+private theorem sq_div_eight_le_slack {S : ℝ} (hS : 0 ≤ S) :
+    S ^ 2 / 8 ≤ Real.log (2 + S) - Real.log 2 - S / 2 + S ^ 2 / 4 := by
+  have hA := sub_sq_div_two_le_log_one_add (show (0 : ℝ) ≤ S / 2 by linarith)
+  have hlog : Real.log (2 + S) - Real.log 2 = Real.log (1 + S / 2) := by
+    have h2 : (2 : ℝ) + S ≠ 0 := by linarith
+    rw [← Real.log_div h2 (by norm_num)]
+    congr 1
+    field_simp
+  have hsq : (S / 2) ^ 2 / 2 = S ^ 2 / 8 := by ring
+  rw [hlog]
+  linarith
+
+/-- For every real $S \ge -1$, the surplus remainder satisfies
+$0 \le \log(2+S) - \log 2 - S/2 + S^2/4$. -/
+public theorem slack_nonneg {S : ℝ} (hS : -1 ≤ S) :
     0 ≤ Real.log (2 + S) - Real.log 2 - S / 2 + S ^ 2 / 4 := by
   rcases le_total (0 : ℝ) S with h0 | h0
-  · have hA := sub_sq_div_two_le_log_one_add (show (0 : ℝ) ≤ S / 2 by linarith)
-    have hlog : Real.log (2 + S) - Real.log 2 = Real.log (1 + S / 2) := by
-      have h2 : (2 : ℝ) + S ≠ 0 := by linarith
-      rw [← Real.log_div h2 (by norm_num)]
-      congr 1
-      field_simp
-    have hsq : (S / 2) ^ 2 / 2 = S ^ 2 / 8 := by ring
-    have hnn : (0 : ℝ) ≤ S ^ 2 / 8 := div_nonneg (sq_nonneg S) (by norm_num)
-    rw [hlog]
-    linarith
+  · exact (div_nonneg (sq_nonneg S) (by norm_num : (0 : ℝ) ≤ 8)).trans
+      (sq_div_eight_le_slack h0)
   · let σ : ℝ → ℝ := fun t => Real.log (2 + t) - Real.log 2 - t / 2 + t ^ 2 / 4
     have hσ0 : σ 0 = 0 := by simp [σ]
     have hdiff : DifferentiableOn ℝ σ (Set.Icc S 0) := by
@@ -138,19 +143,6 @@ private theorem slack_nonneg {S : ℝ} (hS : -1 ≤ S) :
     rw [hσ0] at h
     simp only [σ, zero_mul] at h
     linarith
-
-/-- Quadratic minorant of the surplus remainder: `S ^ 2 / 8 ≤ slack S` for `S ≥ 0`. -/
-private theorem sq_div_eight_le_slack {S : ℝ} (hS : 0 ≤ S) :
-    S ^ 2 / 8 ≤ Real.log (2 + S) - Real.log 2 - S / 2 + S ^ 2 / 4 := by
-  have hA := sub_sq_div_two_le_log_one_add (show (0 : ℝ) ≤ S / 2 by linarith)
-  have hlog : Real.log (2 + S) - Real.log 2 = Real.log (1 + S / 2) := by
-    have h2 : (2 : ℝ) + S ≠ 0 := by linarith
-    rw [← Real.log_div h2 (by norm_num)]
-    congr 1
-    field_simp
-  have hsq : (S / 2) ^ 2 / 2 = S ^ 2 / 8 := by ring
-  rw [hlog]
-  linarith
 
 /-- Derivative of `t ↦ t ^ 2 / 2 + t ^ 3 / 3 / (1 - t) + log (1 - t) + t`. -/
 private theorem hasDerivAt_psi (x : ℝ) (hx1 : x < 1) :
@@ -182,23 +174,12 @@ private theorem hasDerivAt_psi (x : ℝ) (hx1 : x < 1) :
 private theorem excess_le {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
     -Real.log (1 - x) - x ≤ x ^ 2 / 2 + x ^ 3 / 3 / (1 - x) := by
   let ψ : ℝ → ℝ := fun t => t ^ 2 / 2 + t ^ 3 / 3 / (1 - t) + Real.log (1 - t) + t
-  have hψ0 : ψ 0 = 0 := by simp [ψ]
-  have hdiff : DifferentiableOn ℝ ψ (Set.Icc 0 x) := by
+  have h : 0 ≤ ψ x := by
+    refine remainder_nonneg hx0 ψ (by simp [ψ]) ?_
     intro t ht
-    have ht1 : t < 1 := lt_of_le_of_lt ht.2 hx1
-    exact (hasDerivAt_psi t ht1).differentiableAt.differentiableWithinAt
-  have hge : ∀ t ∈ interior (Set.Icc (0 : ℝ) x), (0 : ℝ) ≤ deriv ψ t := by
-    rw [interior_Icc]
-    intro t ht
-    rw [(hasDerivAt_psi t (lt_of_lt_of_le ht.2 hx1.le)).deriv]
-    have ht0 : (0 : ℝ) < t := ht.1
-    have ht1 : (0 : ℝ) < 1 - t := by linarith [lt_of_lt_of_le ht.2 hx1.le]
-    exact div_nonneg (pow_nonneg ht0.le 3) (mul_nonneg (by norm_num) (sq_nonneg (1 - t)))
-  have h := (convex_Icc (0 : ℝ) x).mul_sub_le_image_sub_of_le_deriv
-    hdiff.continuousOn (hdiff.mono interior_subset) hge 0 (Set.left_mem_Icc.mpr hx0) x
-    (Set.right_mem_Icc.mpr hx0) hx0
-  rw [hψ0] at h
-  simp only [ψ, zero_mul] at h
+    exact ⟨_, hasDerivAt_psi t (ht.2.trans_lt hx1),
+      div_nonneg (pow_nonneg ht.1 3) (mul_nonneg (by norm_num) (sq_nonneg (1 - t)))⟩
+  unfold ψ at h
   linarith
 
 /-- Per-prime excess of `log (p / (p - 1))` over `1 / p`. -/
@@ -243,9 +224,10 @@ private theorem one_add_sum_le_prod (s : Finset ℕ) (x : ℕ → ℝ) :
     rw [Finset.sum_insert has, Finset.prod_insert has]
     nlinarith [mul_nonneg h1 h2, h3]
 
-/-- The product formula for `H(n)`: `abundancySup n`, coerced to `ℝ`, is the real product
-of `p / (p - 1)` over the prime factors `p` of `n`. -/
-private theorem abundancySup_cast (n : ℕ) :
+/-- For every natural number $n$, the rational number `abundancySup n` coerced to $\mathbb R$
+equals the real product of $p/(p-1)$ over the distinct prime factors $p$ of $n$.
+For $n=0$ the product is empty and equals $1$. -/
+public theorem abundancySup_cast (n : ℕ) :
     ((abundancySup n : ℚ) : ℝ) = ∏ p ∈ n.primeFactors, (p : ℝ) / ((p : ℝ) - 1) := by
   unfold abundancySup
   rw [Rat.cast_prod]
@@ -260,8 +242,9 @@ private theorem one_le_div_sub_one {p : ℝ} (hp : 2 ≤ p) : 1 ≤ p / (p - 1) 
   rw [le_div_iff₀ hp1]
   linarith
 
-/-- The product `H(n)` is at least one. -/
-private theorem one_le_abundancySup (n : ℕ) :
+/-- For every natural number $n$, the product $H(n)$ of $p/(p-1)$ over its distinct prime
+factors, viewed as a real number, satisfies $1 \le H(n)$. At $n=0$ the product is empty. -/
+public theorem one_le_abundancySup (n : ℕ) :
     1 ≤ ((abundancySup n : ℚ) : ℝ) := by
   rw [abundancySup_cast]
   apply Finset.one_le_prod₀
@@ -270,37 +253,63 @@ private theorem one_le_abundancySup (n : ℕ) :
   have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hprime.two_le
   exact one_le_div_sub_one hp2
 
+/-- For `p ≥ 2`, the logarithmic excess is at most half of `1 / (p * (p - 1))`. -/
+private lemma log_excess_le_half {p : ℕ} (hp : 2 ≤ p) :
+    Real.log ((p : ℝ) / (p - 1)) - 1 / p ≤ (1 / ((p : ℝ) * (p - 1))) / 2 := by
+  have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp
+  have hp0 : (0 : ℝ) < p := by linarith
+  have hpm : (0 : ℝ) < p - 1 := by linarith
+  apply (log_div_sub_one_sub_inv_le hp).trans
+  field_simp
+  linarith
+
 /-- Per-prime excess bounded by half the square of `1 / (p - 1)`. -/
 private theorem log_div_sub_one_sub_inv_le_sq {p : ℕ} (hp : 2 ≤ p) :
     Real.log ((p : ℝ) / ((p : ℝ) - 1)) - 1 / (p : ℝ) ≤ (1 / ((p : ℝ) - 1)) ^ 2 / 2 := by
-  have h := log_div_sub_one_sub_inv_le hp
-  have hp0 : (0 : ℝ) < p := by exact_mod_cast (lt_of_lt_of_le (by norm_num) hp)
-  have hp1 : (1 : ℝ) < p := by exact_mod_cast (lt_of_lt_of_le (by norm_num) hp)
-  have hle : 1 / (p : ℝ) ^ 2 * (1 / 2 + 1 / (3 * ((p : ℝ) - 1)))
-      ≤ (1 / ((p : ℝ) - 1)) ^ 2 / 2 := by
-    have hp0' : (p : ℝ) ≠ 0 := ne_of_gt hp0
-    have hpm : (p : ℝ) - 1 ≠ 0 := by linarith
-    have hpm0 : (0 : ℝ) < (p : ℝ) - 1 := by linarith
-    have e1 : 1 / (p : ℝ) ^ 2 * (1 / 2 + 1 / (3 * ((p : ℝ) - 1)))
-        = (3 * (p : ℝ) - 1) / (6 * (p : ℝ) ^ 2 * ((p : ℝ) - 1)) := by
-      field_simp
-      ring
-    have e2 : (1 / ((p : ℝ) - 1)) ^ 2 / 2 = 1 / (2 * ((p : ℝ) - 1) ^ 2) := by
-      field_simp
-    have d1 : (0 : ℝ) < 6 * (p : ℝ) ^ 2 * ((p : ℝ) - 1) :=
-      mul_pos (mul_pos (by norm_num) (pow_pos hp0 2)) hpm0
-    have d2 : (0 : ℝ) < 2 * ((p : ℝ) - 1) ^ 2 :=
-      mul_pos (by norm_num) (pow_pos hpm0 2)
-    have h41 : (0 : ℝ) < 4 * (p : ℝ) - 1 := by linarith
-    rw [e1, e2, div_le_div_iff₀ d1 d2]
-    nlinarith [mul_nonneg hpm0.le h41.le]
-  linarith [h, hle]
+  have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp
+  have hpm : (0 : ℝ) < p - 1 := by linarith
+  apply (log_excess_le_half hp).trans
+  rw [div_pow, one_pow, sq]
+  exact div_le_div_of_nonneg_right (one_div_le_one_div_of_le (mul_pos hpm hpm)
+    (mul_le_mul_of_nonneg_right (sub_le_self _ zero_le_one) hpm.le)) (by norm_num)
 
 /-- The excess bound at `p = 2` from Zelinsky's `25 / 32` lemma. -/
 private theorem log_two_sub_half_le : Real.log 2 - 1 / (2 : ℝ) ≤ 25 / 128 := by
   have h := log_one_add_one_div_sub_one_le 2 (by norm_num)
   norm_num at h
   linarith [h]
+
+/-- If `q` is a prime factor of `n`, then `q / (q - 1)` times the quantity
+`1 + ∑ 1 / (p - 1)` over the remaining prime factors is at most `abundancySup n`. -/
+private lemma factor_mul_one_add_sum_le_abundancySup {n q : ℕ} (hq : q ∈ n.primeFactors) :
+    (q : ℝ) / (q - 1) * (1 + ∑ p ∈ n.primeFactors.erase q, 1 / ((p : ℝ) - 1)) ≤
+      (abundancySup n : ℝ) := by
+  rw [abundancySup_cast, ← Finset.mul_prod_erase _ _ hq]
+  have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast (Nat.prime_of_mem_primeFactors hq).two_le
+  apply mul_le_mul_of_nonneg_left _ (zero_le_one.trans (one_le_div_sub_one hq2))
+  have hpos : ∀ p ∈ n.primeFactors.erase q, (0 : ℝ) < p - 1 := by
+    intro p hp
+    exact sub_pos.mpr (by exact_mod_cast
+      (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hp)).one_lt)
+  refine (one_add_sum_le_prod _ _ fun p hp => one_div_nonneg.mpr (hpos p hp).le).trans_eq ?_
+  apply Finset.prod_congr rfl
+  intro p hp
+  have := hpos p hp
+  field_simp
+  ring
+
+/-- For every natural `n`, the surplus remainder at `abundancySup n - 2` is nonnegative. -/
+private lemma abundancySup_slack_nonneg (n : ℕ) :
+    0 ≤ Real.log (abundancySup n : ℝ) - Real.log 2 - ((abundancySup n : ℝ) - 2) / 2
+      + ((abundancySup n : ℝ) - 2) ^ 2 / 4 := by
+  simpa only [add_sub_cancel] using
+    slack_nonneg (S := (abundancySup n : ℝ) - 2) (by linarith [one_le_abundancySup n])
+
+/-- For `0 ≤ a ≤ H - 2`, the surplus remainder at `H - 2` is at least `a ^ 2 / 8`. -/
+private lemma sq_le_slack_of_le_surplus {a H : ℝ} (ha : 0 ≤ a) (hle : a ≤ H - 2) :
+    a ^ 2 / 8 ≤ Real.log H - Real.log 2 - (H - 2) / 2 + (H - 2) ^ 2 / 4 := by
+  apply (div_le_div_of_nonneg_right (pow_le_pow_left₀ ha hle 2) (by norm_num : (0 : ℝ) ≤ 8)).trans
+  simpa only [add_sub_cancel] using sq_div_eight_le_slack (ha.trans hle)
 
 /-- Excess estimate when `2` divides `n`: the odd part is controlled by the surplus. -/
 private theorem excess_le_of_mem_two {n : ℕ} (hmem : 2 ∈ n.primeFactors) :
@@ -309,91 +318,30 @@ private theorem excess_le_of_mem_two {n : ℕ} (hmem : 2 ∈ n.primeFactors) :
         - (((abundancySup n : ℚ) : ℝ) - 2) / 2
         + (((abundancySup n : ℚ) : ℝ) - 2) ^ 2 / 4) := by
   classical
-  set O := n.primeFactors.erase 2 with hOdef
-  have hmem' := Nat.mem_primeFactors.mp hmem
-  have hn0 : n ≠ 0 := hmem'.2.2
+  let O := n.primeFactors.erase 2
   have hprime : ∀ p ∈ O, p.Prime :=
     fun p hp => Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hp)
-  have h2ge : ∀ p ∈ O, 2 ≤ (p : ℝ) :=
-    fun p hp => by exact_mod_cast (hprime p hp).two_le
-  have hx_nonneg : ∀ p ∈ O, (0 : ℝ) ≤ 1 / ((p : ℝ) - 1) :=
-    fun p hp => by
-      have : (0 : ℝ) < (p : ℝ) - 1 := by linarith [h2ge p hp]
-      positivity
-  rw [← Finset.add_sum_erase _ _ hmem]
-  have he2 : Real.log (((2 : ℕ) : ℝ) / ((((2 : ℕ) : ℝ)) - 1)) - 1 / (((2 : ℕ) : ℝ))
-      ≤ 25 / 128 := by
-    norm_num
-    linarith [log_two_sub_half_le]
-  have hsum : ∑ p ∈ O, (Real.log ((p : ℝ) / ((p : ℝ) - 1)) - 1 / (p : ℝ))
-      ≤ ∑ p ∈ O, (1 / ((p : ℝ) - 1)) ^ 2 / 2 := by
-    apply Finset.sum_le_sum
-    intro p hp
-    have hp2 : 2 ≤ p := (hprime p hp).two_le
-    exact log_div_sub_one_sub_inv_le_sq hp2
-  have hHO : ((abundancySup n : ℚ) : ℝ)
-      = 2 * ∏ p ∈ O, (p : ℝ) / ((p : ℝ) - 1) := by
-    have h2 : (((2 : ℕ) : ℝ)) / ((((2 : ℕ) : ℝ)) - 1) = 2 := by norm_num
-    rw [abundancySup_cast, ← Finset.mul_prod_erase _ _ hmem, hOdef, h2]
-  have hHO1 : (1 : ℝ) ≤ ∏ p ∈ O, (p : ℝ) / ((p : ℝ) - 1) := by
-    apply Finset.one_le_prod₀
-    intro p hp
-    exact one_le_div_sub_one (h2ge p hp)
-  have hfactor : ∀ p ∈ O, (p : ℝ) / ((p : ℝ) - 1) = 1 + 1 / ((p : ℝ) - 1) := by
-    intro p hp
-    have hpm : (p : ℝ) - 1 ≠ 0 := by
-      have := h2ge p hp
-      linarith
-    field_simp
-    ring
-  have hW := one_add_sum_le_prod O (fun p => 1 / ((p : ℝ) - 1)) hx_nonneg
-  rw [← Finset.prod_congr rfl hfactor] at hW
-  have hsum_nonneg : (0 : ℝ) ≤ ∑ p ∈ O, 1 / ((p : ℝ) - 1) :=
-    Finset.sum_nonneg hx_nonneg
-  have hle : ∑ p ∈ O, 1 / ((p : ℝ) - 1)
-      ≤ ∏ p ∈ O, (p : ℝ) / ((p : ℝ) - 1) - 1 := by linarith [hW]
-  have hsq := Finset.sum_sq_le_sq_sum_of_nonneg hx_nonneg
-  have hsq2 : (∑ p ∈ O, 1 / ((p : ℝ) - 1)) ^ 2
-      ≤ (∏ p ∈ O, (p : ℝ) / ((p : ℝ) - 1) - 1) ^ 2 :=
-    pow_le_pow_left₀ hsum_nonneg hle 2
-  have hdiv : ∑ p ∈ O, (1 / ((p : ℝ) - 1)) ^ 2 / 2
-      = (∑ p ∈ O, (1 / ((p : ℝ) - 1)) ^ 2) / 2 := by
-    rw [Finset.sum_div]
-  have hS : ((abundancySup n : ℚ) : ℝ) - 2
-      = 2 * (∏ p ∈ O, (p : ℝ) / ((p : ℝ) - 1) - 1) := by
-    rw [hHO]; ring
-  have hS0 : (0 : ℝ) ≤ ((abundancySup n : ℚ) : ℝ) - 2 := by
-    rw [hS]
-    have := hHO1
-    linarith
-  have h8 := sq_div_eight_le_slack (S := ((abundancySup n : ℚ) : ℝ) - 2) hS0
-  have h2S : 2 + (((abundancySup n : ℚ) : ℝ) - 2) = ((abundancySup n : ℚ) : ℝ) := by
-    ring
-  rw [h2S] at h8
-  have hsq8 : (∑ p ∈ O, (1 / ((p : ℝ) - 1)) ^ 2) / 2
-      ≤ (((abundancySup n : ℚ) : ℝ) - 2) ^ 2 / 8 := by
-    have hstar : (∑ p ∈ O, (1 / ((p : ℝ) - 1)) ^ 2)
-        ≤ (∏ p ∈ O, (p : ℝ) / ((p : ℝ) - 1) - 1) ^ 2 := le_trans hsq hsq2
-    have h8eq : (((abundancySup n : ℚ) : ℝ) - 2) ^ 2 / 8
-        = (∏ p ∈ O, (p : ℝ) / ((p : ℝ) - 1) - 1) ^ 2 / 2 := by
-      rw [hS]; ring
-    rw [h8eq]
-    linarith [hstar]
-  rw [hdiv] at hsum
-  linarith [hsum, hsq8, h8, he2]
+  have hx_nonneg : ∀ p ∈ O, (0 : ℝ) ≤ 1 / ((p : ℝ) - 1) := fun p hp =>
+    one_div_nonneg.mpr (sub_nonneg.mpr (by exact_mod_cast (hprime p hp).one_lt.le))
+  have h2 : ((2 : ℕ) : ℝ) / (((2 : ℕ) : ℝ) - 1) = 2 := by norm_num
+  rw [← Finset.add_sum_erase _ _ hmem, h2, Nat.cast_ofNat]
+  apply add_le_add log_two_sub_half_le
+  have hS : 2 * ∑ p ∈ O, 1 / ((p : ℝ) - 1) ≤ (abundancySup n : ℝ) - 2 := by
+    have h := factor_mul_one_add_sum_le_abundancySup hmem
+    rw [h2] at h
+    unfold O
+    linarith only [h]
+  have h8 := sq_le_slack_of_le_surplus (mul_nonneg (by norm_num) (Finset.sum_nonneg hx_nonneg)) hS
+  refine le_trans (Finset.sum_le_sum fun p hp => log_div_sub_one_sub_inv_le_sq
+    (hprime p hp).two_le) (le_trans ?_ h8)
+  rw [← Finset.sum_div]
+  linarith only [Finset.sum_sq_le_sq_sum_of_nonneg hx_nonneg]
 
 /-- Prime factors of an odd number are odd. -/
 private theorem odd_of_mem_primeFactors_of_odd {n p : ℕ} (hodd : Odd n)
     (hp : p ∈ n.primeFactors) : Odd p := by
-  have hpdvd : p ∣ n := (Nat.mem_primeFactors.mp hp).2.1
-  rcases Nat.even_or_odd p with hev | hod
-  · exfalso
-    obtain ⟨r, hr⟩ := hev
-    have h2p : 2 ∣ p := ⟨r, by omega⟩
-    have h2n : 2 ∣ n := dvd_trans h2p hpdvd
-    obtain ⟨k, hk⟩ := hodd
-    omega
-  · exact hod
+  exact Nat.coprime_two_left.mp
+    (Nat.Coprime.of_dvd_right (Nat.dvd_of_mem_primeFactors hp) hodd.coprime_two_left)
 
 /-- Excess estimate for odd `n` with least prime factor `3`. -/
 private theorem excess_le_of_minFac_eq_three {n : ℕ} (hodd : Odd n) (hmf : n.minFac = 3) :
@@ -402,13 +350,10 @@ private theorem excess_le_of_minFac_eq_three {n : ℕ} (hodd : Odd n) (hmf : n.m
         - (((abundancySup n : ℚ) : ℝ) - 2) / 2
         + (((abundancySup n : ℚ) : ℝ) - 2) ^ 2 / 4) := by
   classical
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [Nat.minFac_zero] at hmf
-    norm_num at hmf
   have h3mem : 3 ∈ n.primeFactors := by
-    have hdvd : 3 ∣ n := by rw [← hmf]; exact Nat.minFac_dvd n
-    exact Nat.Prime.mem_primeFactors (p := 3) (by decide) hdvd hn0
+    apply Nat.prime_three.mem_primeFactors _ hodd.pos.ne'
+    rw [← hmf]
+    exact Nat.minFac_dvd n
   set P' := n.primeFactors.erase 3 with hP'def
   have hprime : ∀ p ∈ P', p.Prime :=
     fun p hp => Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hp)
@@ -417,116 +362,42 @@ private theorem excess_le_of_minFac_eq_three {n : ℕ} (hodd : Odd n) (hmf : n.m
   have hp5 : ∀ p ∈ P', 5 ≤ p := by
     intro p hp
     have hp2 := (hprime p hp).two_le
-    have hne2 : p ≠ 2 := by
-      rintro rfl
-      obtain ⟨k, hk⟩ := hpodd 2 hp
-      omega
     have hne3 : p ≠ 3 := (Finset.mem_erase.mp hp).1
     obtain ⟨k, hk⟩ := hpodd p hp
     omega
-  have hx_nonneg : ∀ p ∈ P', (0 : ℝ) ≤ 1 / ((p : ℝ) - 1) :=
-    fun p hp => by
-      have hp5r : (5 : ℝ) ≤ p := by exact_mod_cast hp5 p hp
-      have : (0 : ℝ) < (p : ℝ) - 1 := by linarith
-      positivity
   rw [← Finset.add_sum_erase _ _ h3mem, ← hP'def]
   have he3 : Real.log ((((3 : ℕ) : ℝ)) / ((((3 : ℕ) : ℝ)) - 1)) - 1 / (((3 : ℕ) : ℝ))
       ≤ 1 / 12 := by
-    have h := log_div_sub_one_sub_inv_le (p := 3) (by norm_num)
+    have h := log_excess_le_half (p := 3) (by norm_num)
     norm_num at h ⊢
-    linarith [h]
-  have hterm : ∀ p ∈ P', Real.log ((p : ℝ) / ((p : ℝ) - 1)) - 1 / (p : ℝ)
-      ≤ 1 / (2 * (p : ℝ) * ((p : ℝ) - 1)) := by
-    intro p hp
-    have hp2 : 2 ≤ p := (hprime p hp).two_le
-    have h := log_div_sub_one_sub_inv_le hp2
-    have hp0 : (0 : ℝ) < p := by exact_mod_cast (lt_of_lt_of_le (by norm_num) hp2)
-    have hpm : (0 : ℝ) < (p : ℝ) - 1 := by
-      have hp5r : (5 : ℝ) ≤ p := by exact_mod_cast hp5 p hp
-      linarith
-    have hp0' : (p : ℝ) ≠ 0 := ne_of_gt hp0
-    have hpm' : (p : ℝ) - 1 ≠ 0 := ne_of_gt hpm
-    have e1 : 1 / (p : ℝ) ^ 2 * (1 / 2 + 1 / (3 * ((p : ℝ) - 1)))
-        = (3 * (p : ℝ) - 1) / (6 * (p : ℝ) ^ 2 * ((p : ℝ) - 1)) := by
-      field_simp
-      ring
-    have e3 : 1 / (2 * (p : ℝ) * ((p : ℝ) - 1))
-        = (3 * (p : ℝ)) / (6 * (p : ℝ) ^ 2 * ((p : ℝ) - 1)) := by
-      field_simp
-      ring
-    have dpos : (0 : ℝ) < 6 * (p : ℝ) ^ 2 * ((p : ℝ) - 1) :=
-      mul_pos (mul_pos (by norm_num) (pow_pos hp0 2)) hpm
-    have hle : 1 / (p : ℝ) ^ 2 * (1 / 2 + 1 / (3 * ((p : ℝ) - 1)))
-        ≤ 1 / (2 * (p : ℝ) * ((p : ℝ) - 1)) := by
-      rw [e1, e3, div_le_div_iff_of_pos_right dpos]
-      linarith [hp0]
-    linarith [h, hle]
+    exact h
   have hsum : ∑ p ∈ P', (Real.log ((p : ℝ) / ((p : ℝ) - 1)) - 1 / (p : ℝ))
       ≤ (∑ p ∈ P', 1 / ((p : ℝ) * ((p : ℝ) - 1))) / 2 := by
-    have hle := Finset.sum_le_sum hterm
-    have hterm2 : ∀ p ∈ P', 1 / (2 * (p : ℝ) * ((p : ℝ) - 1))
-        = (1 / ((p : ℝ) * ((p : ℝ) - 1))) / 2 := by
-      intro p hp
-      rw [div_div]
-      congr 1
-      ring
-    rw [Finset.sum_congr rfl hterm2, ← Finset.sum_div] at hle
-    exact hle
-  have hH : ((abundancySup n : ℚ) : ℝ)
-      = (3 / 2) * ∏ p ∈ P', (p : ℝ) / ((p : ℝ) - 1) := by
-    have h3 : (((3 : ℕ) : ℝ)) / ((((3 : ℕ) : ℝ)) - 1) = 3 / 2 := by norm_num
-    rw [abundancySup_cast, ← Finset.mul_prod_erase _ _ h3mem, hP'def, h3]
+    rw [Finset.sum_div]
+    exact Finset.sum_le_sum fun p hp => log_excess_le_half (hprime p hp).two_le
   have hU5 : ∑ p ∈ P', 1 / ((p : ℝ) * ((p : ℝ) - 1))
       ≤ (∑ p ∈ P', 1 / ((p : ℝ) - 1)) / 5 := by
-    have hterm5 : ∀ p ∈ P', 1 / ((p : ℝ) * ((p : ℝ) - 1))
-        ≤ (1 / ((p : ℝ) - 1)) / 5 := by
-      intro p hp
-      have hp5r : (5 : ℝ) ≤ p := by exact_mod_cast hp5 p hp
-      have hpm : (0 : ℝ) < (p : ℝ) - 1 := by linarith
-      have e : (1 / ((p : ℝ) - 1)) / 5 = 1 / (5 * ((p : ℝ) - 1)) := by
-        rw [div_div]; congr 1; ring
-      rw [e]
-      apply one_div_le_one_div_of_le
-      · positivity
-      · nlinarith [mul_nonneg (sub_nonneg.mpr hp5r) hpm.le]
-    have hle := Finset.sum_le_sum hterm5
-    rw [← Finset.sum_div] at hle
-    exact hle
-  have hW := one_add_sum_le_prod P' (fun p => 1 / ((p : ℝ) - 1)) hx_nonneg
-  have hfactor : ∀ p ∈ P', (p : ℝ) / ((p : ℝ) - 1) = 1 + 1 / ((p : ℝ) - 1) := by
+    rw [Finset.sum_div]
+    apply Finset.sum_le_sum
     intro p hp
     have hp5r : (5 : ℝ) ≤ p := by exact_mod_cast hp5 p hp
-    have hpm : (p : ℝ) - 1 ≠ 0 := by linarith
-    field_simp
-    ring
-  rw [← Finset.prod_congr rfl hfactor] at hW
-  have hHge : (1 : ℝ) + 5 * ∑ p ∈ P', 1 / ((p : ℝ) * ((p : ℝ) - 1))
-      ≤ ∏ p ∈ P', (p : ℝ) / ((p : ℝ) - 1) := by
-    linarith [hW, hU5]
+    have hpm : (0 : ℝ) < p - 1 := by linarith
+    rw [div_div, mul_comm _ (5 : ℝ)]
+    exact one_div_le_one_div_of_le (by positivity) (mul_le_mul_of_nonneg_right hp5r hpm.le)
   have hSge : (15 * ∑ p ∈ P', 1 / ((p : ℝ) * ((p : ℝ) - 1))) / 2 - 1 / 2
       ≤ ((abundancySup n : ℚ) : ℝ) - 2 := by
-    rw [hH]
-    linarith [hHge]
-  have hH1 : (1 : ℝ) ≤ ((abundancySup n : ℚ) : ℝ) := one_le_abundancySup n
+    have h := factor_mul_one_add_sum_le_abundancySup h3mem
+    rw [← hP'def] at h
+    norm_num only [Nat.cast_ofNat, show (3 : ℝ) - 1 = 2 by norm_num] at h
+    linarith only [h, hU5]
   set U' := ∑ p ∈ P', 1 / ((p : ℝ) * ((p : ℝ) - 1)) with hU'def
-  have hE : ∑ p ∈ P', (Real.log ((p : ℝ) / ((p : ℝ) - 1)) - 1 / (p : ℝ)) ≤ U' / 2 := hsum
-  have h2S : 2 + (((abundancySup n : ℚ) : ℝ) - 2) = ((abundancySup n : ℚ) : ℝ) := by
-    ring
   rcases lt_or_ge U' (3 / 32) with hU | hU
-  · have hslack := slack_nonneg (S := ((abundancySup n : ℚ) : ℝ) - 2) (by linarith [hH1])
-    rw [h2S] at hslack
-    linarith [hE, he3, hslack, hU]
+  · linarith only [hsum, he3, abundancySup_slack_nonneg n, hU]
   · have hApos : (0 : ℝ) < 15 * U' / 2 - 1 / 2 := by linarith [hU]
-    have hS0 : (0 : ℝ) ≤ ((abundancySup n : ℚ) : ℝ) - 2 := by linarith [hSge, hApos]
-    have h8 := sq_div_eight_le_slack (S := ((abundancySup n : ℚ) : ℝ) - 2) hS0
-    rw [h2S] at h8
-    have hA2 : (15 * U' / 2 - 1 / 2) ^ 2 / 8
-        ≤ (((abundancySup n : ℚ) : ℝ) - 2) ^ 2 / 8 := by
-      have hsq := pow_le_pow_left₀ hApos.le hSge 2
-      linarith [hsq]
+    have h8 := sq_le_slack_of_le_surplus hApos.le hSge
     have hsos : U' / 2 - 3 / 64 - (15 * U' / 2 - 1 / 2) ^ 2 / 8 ≤ 0 := by
       nlinarith [sq_nonneg (U' - 23 / 225)]
-    linarith [hE, he3, h8, hA2, hsos]
+    linarith only [hsum, he3, h8, hsos]
 
 /-- Reciprocal squares over odd numbers are bounded by a telescoping sum. -/
 private theorem odd_sq_sum_le {P : Finset ℕ} {m : ℕ} (hmpos : 0 < m) (hoddm : Odd m)
@@ -635,11 +506,7 @@ private theorem excess_le_of_minFac_ge_five {n : ℕ} (hodd : Odd n) (hn2 : 2 �
         - (((abundancySup n : ℚ) : ℝ) - 2) / 2
         + (((abundancySup n : ℚ) : ℝ) - 2) ^ 2 / 4) := by
   classical
-  have hn0 : n ≠ 0 := by omega
-  have hn1 : n ≠ 1 := by omega
-  have hminmem : n.minFac ∈ n.primeFactors :=
-    Nat.Prime.mem_primeFactors (Nat.minFac_prime hn1) (Nat.minFac_dvd n) hn0
-  have hmodd : Odd n.minFac := odd_of_mem_primeFactors_of_odd hodd hminmem
+  have hmodd : Odd n.minFac := (Nat.minFac_prime (by omega : n ≠ 1)).odd_iff.mpr (by omega)
   have hprime : ∀ p ∈ n.primeFactors, p.Prime :=
     fun p hp => Nat.prime_of_mem_primeFactors hp
   have hpodd : ∀ p ∈ n.primeFactors, Odd p :=
@@ -648,15 +515,7 @@ private theorem excess_le_of_minFac_ge_five {n : ℕ} (hodd : Odd n) (hn2 : 2 �
     intro p hp
     have hpdvd : p ∣ n := (Nat.mem_primeFactors.mp hp).2.1
     exact Nat.minFac_le_of_dvd (hprime p hp).two_le hpdvd
-  have hH1 : (1 : ℝ) ≤ ((abundancySup n : ℚ) : ℝ) := one_le_abundancySup n
-  have hslack : 0 ≤ Real.log ((abundancySup n : ℚ) : ℝ) - Real.log 2
-      - (((abundancySup n : ℚ) : ℝ) - 2) / 2
-      + (((abundancySup n : ℚ) : ℝ) - 2) ^ 2 / 4 := by
-    have h := slack_nonneg (S := ((abundancySup n : ℚ) : ℝ) - 2) (by linarith [hH1])
-    have h2S : 2 + (((abundancySup n : ℚ) : ℝ) - 2) = ((abundancySup n : ℚ) : ℝ) := by
-      ring
-    rw [h2S] at h
-    exact h
+  have hslack := abundancySup_slack_nonneg n
   have hcoeff : ∀ p ∈ n.primeFactors, Real.log ((p : ℝ) / ((p : ℝ) - 1)) - 1 / (p : ℝ)
       ≤ (1 / 2 + 1 / (3 * ((n.minFac : ℝ) - 1))) * (1 / (p : ℝ) ^ 2) := by
     intro p hp
@@ -785,12 +644,8 @@ public theorem primitiveNondeficient_primeReciprocalSum_ge
   classical
   have hne : ∀ p ∈ n.primeFactors, (p : ℝ) / ((p : ℝ) - 1) ≠ 0 := by
     intro p hp
-    have hprime := Nat.prime_of_mem_primeFactors hp
-    have hp0 : (0 : ℝ) < p := by exact_mod_cast hprime.pos
-    have hp1 : (0 : ℝ) < (p : ℝ) - 1 := by
-      have h2 : (2 : ℝ) ≤ p := by exact_mod_cast hprime.two_le
-      linarith
-    exact ne_of_gt (div_pos hp0 hp1)
+    have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
+    exact (zero_lt_one.trans_le (one_le_div_sub_one hp2)).ne'
   have hlogH : Real.log ((abundancySup n : ℚ) : ℝ)
       = ∑ p ∈ n.primeFactors, (1 : ℝ) / p
         + ∑ p ∈ n.primeFactors, (Real.log ((p : ℝ) / ((p : ℝ) - 1)) - 1 / (p : ℝ)) := by
@@ -803,55 +658,24 @@ public theorem primitiveNondeficient_primeReciprocalSum_ge
         - (((abundancySup n : ℚ) : ℝ) - 2) / 2
         + (((abundancySup n : ℚ) : ℝ) - 2) ^ 2 / 4) by
     linarith [hlogH, hE]
-  by_cases hn0 : n = 0
-  · subst hn0
-    rw [Nat.primeFactors_zero, Finset.sum_empty]
-    have hH : ((abundancySup 0 : ℚ) : ℝ) = 1 := by
-      rw [abundancySup_cast, Nat.primeFactors_zero, Finset.prod_empty]
-    rw [hH, Nat.minFac_zero]
-    norm_num [Real.log_one]
-    have h2 := log_one_add_one_div_sub_one_le 2 (by norm_num)
-    norm_num at h2
-    linarith [h2]
-  · by_cases hn1 : n = 1
-    · subst hn1
-      rw [Nat.primeFactors_one, Finset.sum_empty]
-      have hH : ((abundancySup 1 : ℚ) : ℝ) = 1 := by
-        rw [abundancySup_cast, Nat.primeFactors_one, Finset.prod_empty]
-      rw [hH, Nat.minFac_one]
-      norm_num [Real.log_one]
-      have h2 := log_one_add_one_div_sub_one_le 2 (by norm_num)
-      norm_num at h2
-      linarith [h2]
-    · have hn2 : 2 ≤ n := by omega
-      by_cases h2mem : 2 ∈ n.primeFactors
-      · have hmf2 : n.minFac = 2 := (Nat.minFac_eq_two_iff n).2 (Nat.dvd_of_mem_primeFactors h2mem)
-        have hE2 := excess_le_of_mem_two h2mem
-        have hbud : (25 : ℝ) / (64 * (((2 : ℕ)) : ℝ)) = 25 / 128 := by norm_num
-        rw [hmf2, hbud]
-        exact hE2
-      · have hodd : Odd n := by
-          rcases Nat.even_or_odd n with hev | hod
-          · exfalso
-            obtain ⟨k, hk⟩ := hev
-            have h2dvd : 2 ∣ n := ⟨k, by omega⟩
-            have hmem : 2 ∈ n.primeFactors :=
-              Nat.Prime.mem_primeFactors (p := 2) (by decide) h2dvd (by omega)
-            exact h2mem hmem
-          · exact hod
-        have hminmem : n.minFac ∈ n.primeFactors :=
-          Nat.Prime.mem_primeFactors (Nat.minFac_prime (by omega)) (Nat.minFac_dvd n)
-            (by omega)
-        have hmodd : Odd n.minFac := odd_of_mem_primeFactors_of_odd hodd hminmem
-        obtain ⟨k, hk⟩ := hmodd
-        have hmf3 : 3 ≤ n.minFac := by
-          have h2le := (Nat.minFac_prime (by omega : n ≠ 1)).two_le
-          omega
-        rcases (by omega : n.minFac = 3 ∨ 5 ≤ n.minFac) with h3 | h5
-        · have hE3 := excess_le_of_minFac_eq_three hodd h3
-          have hbud : (25 : ℝ) / (64 * (((3 : ℕ)) : ℝ)) = 25 / 192 := by norm_num
-          rw [h3, hbud]
-          exact hE3
-        · exact excess_le_of_minFac_ge_five hodd hn2 h5
+  have hn0 : n ≠ 0 := hn.1.1
+  have hn1 : n ≠ 1 := by
+    rintro rfl
+    simpa using hn.1.2
+  by_cases h2mem : 2 ∈ n.primeFactors
+  · rw [(Nat.minFac_eq_two_iff n).2 (Nat.dvd_of_mem_primeFactors h2mem)]
+    norm_num only [Nat.cast_ofNat, show (64 : ℝ) * 2 = 128 by norm_num]
+    exact excess_le_of_mem_two h2mem
+  · have hodd : Odd n := Nat.coprime_two_left.mp (Nat.prime_two.coprime_iff_not_dvd.mpr
+      fun hd => h2mem (Nat.prime_two.mem_primeFactors hd hn0))
+    have hmodd := odd_of_mem_primeFactors_of_odd hodd
+      ((Nat.minFac_prime hn1).mem_primeFactors (Nat.minFac_dvd n) hn0)
+    have hmf3 := (Nat.minFac_prime hn1).odd_iff.mp hmodd
+    obtain ⟨k, hk⟩ := hmodd
+    rcases (by omega : n.minFac = 3 ∨ 5 ≤ n.minFac) with h3 | h5
+    · rw [h3]
+      norm_num only [Nat.cast_ofNat, show (64 : ℝ) * 3 = 192 by norm_num]
+      exact excess_le_of_minFac_eq_three hodd h3
+    · exact excess_le_of_minFac_ge_five hodd (by omega) h5
 
 end MetaMathlibExt

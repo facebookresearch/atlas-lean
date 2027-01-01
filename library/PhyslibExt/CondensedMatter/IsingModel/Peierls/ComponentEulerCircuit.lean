@@ -298,7 +298,7 @@ lemma peierls_long_range_order_of_tightData
     (h : ∀ (n ℓ : ℕ), TightAxisCircuitData n ℓ) :
     ∃ β₀ : ℝ, ∀ (n : ℕ) (β : ℝ), β₀ ≤ β →
       StatMech.Ising.plusMeasure 2 n β 0 ≠ StatMech.Ising.minusMeasure 2 n β 0 :=
-  peierls_long_range_order_of_walkEncoding (by norm_num)
+  peierls_long_range_order_of_walkEncoding
     (fun n ℓ => realisedContourWalkEncoding_of_tightData (h n ℓ))
 
 lemma componentCovers_of_faceBoundaryConnected {K : Set (Site 2)} {T : Finset (Site 2)}

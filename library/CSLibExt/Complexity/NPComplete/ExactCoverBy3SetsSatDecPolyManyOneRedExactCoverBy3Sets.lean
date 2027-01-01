@@ -12,7 +12,8 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ExactCoverBy3SetsDefs
 
-import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal.ColorToFourBin
+public import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal.ColorToFourBin
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
@@ -41,7 +42,7 @@ open MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal
 open ThreeDimensionalMatching (ThreeDimensionalMatchingFeasible)
 open BitstringEncoding ComplexityTheory
 
-private abbrev Triple := ℕ × ℕ × ℕ
+abbrev Triple := ℕ × ℕ × ℕ
 
 private def row (q : ℕ) (t : Triple) : List ℕ := [t.1, q + t.2.1, 2 * q + t.2.2]
 
@@ -139,26 +140,29 @@ private theorem cover_iff {q : ℕ} {ts : List Triple}
   · rintro ⟨m, hm, _, H⟩
     exact ⟨_, hm.map (row q), (intervals fun t ht => h t (hm.subset ht)).mpr H⟩
 
-private abbrev Edges := List (ℕ × ℕ)
-private abbrev GraphData := List Bool × Edges
+abbrev Edges := List (ℕ × ℕ)
+abbrev GraphData := List Bool × Edges
 
 -- The first endpoint sits inside two frames. The vertex count and second endpoint
 -- each sit inside one. Use the lengths of the enclosed lists as the numbers.
-private def frameStep : Option Bool → Bool → Option Bool × List Bool
+def frameStep : Option Bool → Bool → Option Bool × List Bool
   | some true, true => (some true, List.replicate 11 true ++ [false])
   | s, true => (s, List.replicate 5 true ++ [false])
   | some true, false => (some false, [true, false])
   | _, false => (some true, [false])
 
 open StreamScan in
-private def frameGraph := scan frameStep (fun _ => [])
+def frameGraph := scan frameStep (fun _ => [])
 
-private def tally (n : ℕ) := List.replicate n true
+def tally (n : ℕ) := List.replicate n true
 
-private def tallyEdge (e : ℕ × ℕ) := (tally e.1, tally e.2)
+def tallyEdge (e : ℕ × ℕ) := (tally e.1, tally e.2)
 
-private theorem frameGraph_eq (n : ℕ) (es : Edges) :
-    frameGraph none (encodeE n es) = bitEncode (tally n, es.map tallyEdge) := by
+theorem frameGraph_eq (n : ℕ) (es : List (ℕ × ℕ)) :
+    StreamScan.scan frameStep (fun _ => []) none (encodeE n es) =
+      bitEncode (List.replicate n true, es.map fun e =>
+        (List.replicate e.1 true, List.replicate e.2 true)) := by
+  change frameGraph none (encodeE n es) = bitEncode (tally n, es.map tallyEdge)
   have single (k : ℕ) (r : List Bool) (s : Option Bool) (hs : s ≠ some true) :
       frameGraph s (tally k ++ false :: r) =
         delimit (bitEncode (tally k)) ++ frameGraph (some true) r := by
@@ -196,21 +200,21 @@ private theorem frameGraph_eq (n : ℕ) (es : Edges) :
     simp only [edgeBits, List.flatMap_cons, List.append_assoc, List.cons_append, List.nil_append]
     exact edge e.1 e.2 _
 
-private abbrev Tallies := List Bool × List (List Bool × List Bool)
+abbrev Tallies := List Bool × List (List Bool × List Bool)
 
-private def readGraph (x : Tallies) : GraphData :=
+def readGraph (x : Tallies) : GraphData :=
   (x.1, x.2.map fun p => (p.1.length, p.2.length))
 
-private theorem poly_readGraph : PolyRaw readGraph := by
+theorem poly_readGraph : PolyRaw readGraph := by
   unfold readGraph
   refine PolyRaw.pair PolyRaw.fst (PolyRaw.listMap
     (f := fun _ (p : List Bool × List Bool) => (p.1.length, p.2.length))
     PolyRaw.snd ?_)
   exact (PolyRaw.snd_fst.comp PolyRaw.length).pair (PolyRaw.snd_snd.comp PolyRaw.length)
 
-private def partSize (g : GraphData) := (4 * g.1.length + 1) * g.2.length
+def partSize (g : GraphData) := (4 * g.1.length + 1) * g.2.length
 
-private theorem poly_partSize : PolyRaw partSize :=
+theorem poly_partSize : PolyRaw partSize :=
   (((PolyRaw.const 4).natMul (PolyRaw.fst.comp PolyRaw.length)).natAdd
     (PolyRaw.const 1)).natMul (PolyRaw.snd.comp PolyRaw.length)
 
@@ -302,14 +306,14 @@ private theorem poly_port (c : ℕ) :
   simpa only [decide_eq_true_eq, dummyRank] using
     ((hv.pair ha).comp PolyRaw.natEq).ite (base.pair yz) right
 
-private theorem poly_triples :
-    PolyRaw (fun g : GraphData => colorTriples g.1.length g.2) := by
+theorem poly_triples :
+    PolyRaw (fun g : List Bool × List (ℕ × ℕ) => colorTriples g.1.length g.2) := by
   have colors {f : ℕ → GraphData → List Triple} (h : ∀ c, PolyRaw (f c)) :=
     ((h 0).append (h 1)).append (h 2)
   exact (((colors poly_free).append (colors poly_pass)).append
     (colors poly_absorb)).append (colors poly_port)
 
-private theorem triples_wf (n : ℕ) (es : Edges) (hn : 3 ≤ n)
+theorem triples_wf (n : ℕ) (es : Edges) (hn : 3 ≤ n)
     (he : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
     ThreeDimensionalMatching.WellFormed ((4 * n + 1) * es.length, colorTriples n es) := by
   let q := (4 * n + 1) * es.length
@@ -386,7 +390,9 @@ private theorem graph_reduction :
     simp [readGraph, List.map_map, Function.comp_def, tallyEdge, tally]
   have hw := triples_wf n es hn he
   have ht : (tally n).length = n := List.length_replicate
-  rw [Function.comp_apply, frameGraph_eq, henc, Bool.eq_iff_iff, col3Dec_encodeE_eq_true]
+  have frame : frameGraph none (encodeE n es) = bitEncode (tally n, es.map tallyEdge) :=
+    frameGraph_eq n es
+  rw [Function.comp_apply, frame, henc, Bool.eq_iff_iff, col3Dec_encodeE_eq_true]
   simp only [read, partSize, ht, exactCoverBy3SetsDec, bitDecode_bitEncode, decide_eq_true_eq,
     cover_wf hw, cover_iff hw, true_and, ← colorable_iff_threeDM n es hn hm he]
   exact and_iff_right fun e h => ⟨(he e h).1, (he e h).2.1⟩

@@ -4,6 +4,7 @@
 - [Connected subcubic WL equivalence is in EXPTIME](connected-subcubic-wl-equivalence-in-exptime.md)
 - [Connected subcubic WL equivalence is EXPTIME-hard](connected-subcubic-wl-equivalence-exptime-hard.md)
 - [Weisfeiler–Leman equivalence with the dimension in the input is coNP-hard](wl-equivalence-with-dimension-in-input-conp-hard.md)
+- [The coNP-hardness reduction for Weisfeiler–Leman equivalence](conp-hardness-reduction/README.md)
 - [Is unrestricted variable-dimension WL equivalence EXPTIME-complete?](variable-dimension-wl-equivalence-exptime-complete.md)
 - [Is the Weisfeiler–Leman identification dimension EXPTIME-complete?](wl-graph-identification-exptime-complete.md)
 - [Finite simple graphs on `Fin n`](graph.md)
@@ -24,3 +25,4 @@
 - [Self-delimiting binary code of a natural number](self-delimiting-binary-code.md)
 - [Input word of two graphs and a dimension](input-word-of-two-graphs-and-a-dimension.md)
 - [The connected subcubic WL equivalence language](connected-subcubic-wl-equivalence-language.md)
+- [Weisfeiler–Leman equivalence in a dimension at least the order is isomorphism](wl-equivalence-in-a-dimension-at-least-the-order-is-isomorphism.md)

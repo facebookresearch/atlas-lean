@@ -10,7 +10,8 @@ right by precomposition.
 
 ## Depends on
 
-- [Isomorphism classes of complex vector bundles](complex-bundle-classes.md)
+- [Complex vector bundles of fixed rank](complex-vector-bundles.md)
+- [Whitney sum of complex vector bundles](whitney-sum.md)
 - [Positive-definite real or complex inner product](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/complex-inner-product-and-its-induced-norm.md)
 - [A norm-preserving semilinear map](../../../../Analysis/banach-spaces/normed-spaces/linear-isometries-of-normed-spaces/a-norm-preserving-semilinear-map.md)
 - [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)

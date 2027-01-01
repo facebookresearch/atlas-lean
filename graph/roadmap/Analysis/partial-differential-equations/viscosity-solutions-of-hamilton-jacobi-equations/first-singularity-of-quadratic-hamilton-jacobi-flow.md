@@ -28,8 +28,12 @@ In particular, if $D^2g(y_*)v=mv$ for a unit $v$, the directional second derivat
 
 ## Proof depends on
 
-- [Implicit function theorem](../../real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
-- [Picard–Lindelöf theorem with an explicit existence interval](../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-lindelof-theorem.md)
+- [Negative curvature of nonconstant periodic data](negative-curvature-of-nonconstant-periodic-data.md)
+- [Inverting the quadratic characteristic map by minimization](inverting-the-quadratic-characteristic-map.md)
+- [The smooth periodic branch of quadratic Hamilton–Jacobi flow](smooth-periodic-branch-of-the-quadratic-flow.md)
+- [A straight-line test for classical quadratic Hamilton–Jacobi solutions](straight-line-test-for-classical-quadratic-flow.md)
+- [Spectral theorem for Hermitian matrices](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-hermitian-matrices.md): use the real symmetric case.
+- [The Hopf–Lax formula](hopf-lax-is-viscosity-solution.md): only the expression for the value, not uniqueness.
 
 ## Related topics
 
@@ -42,17 +46,7 @@ The source's claims beyond the statement above. Cannarsa, Cheng, Hong and Wei, *
 
 ## Expansion
 
-A good expansion links:
-
-- a page stating that a smooth nonconstant $\mathbb Z^d$-periodic function has a Hessian eigenvalue that is negative somewhere, so that $m<0$;
-- a page stating that for $0<t<T$ the map $F_t(y)=y+t\nabla g(y)$ is a bijection of $\mathbb R^d$ and its preimage of $x$ is the unique minimizer in the Hopf–Lax formula;
-- a page stating that $u(x,t)=g(Y)+\frac t2|\nabla g(Y)|^2$ with $Y=F_t^{-1}(x)$ is a smooth periodic classical solution for $0\le t<T$, with $\nabla_xu=\nabla g(Y)$;
-- a page stating that every classical solution continuous up to $t=0$ and $C^2$ for $t>0$ equals the Hopf–Lax value $U$;
-- a page for the spectral theorem for real symmetric matrices (a real orthonormal eigenbasis), the real case of [Spectral theorem for normal matrices](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md);
-- [Smallest eigenvalue](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/largest-and-smallest-eigenvalues/lambda-min.md);
-- [Implicit function theorem](../../real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md);
-- [Picard–Lindelöf theorem with an explicit existence interval](../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-lindelof-theorem.md);
-- [The Hopf–Lax formula](hopf-lax-is-viscosity-solution.md).
+Check the sources for the Hamiltonian and the solution conventions. Use the Hessian lower bound to construct the smooth branch, and the straight-line test to identify any classical solution with it. Evaluate the Hessian on a minimizing eigenvector and follow the corresponding characteristic to its finite endpoint. Distinguish failure of a classical extension from existence of the minimum at and after that time.
 
 ## Sources
 

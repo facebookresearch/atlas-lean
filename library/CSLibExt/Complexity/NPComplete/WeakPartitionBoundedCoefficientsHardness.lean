@@ -10,15 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.WeakPartitionBoundedCoefficientsDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.SubsetSumDigits
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PairProjection
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolyTimeKit.NatArith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import Mathlib.Algebra.BigOperators.Fin
-import MathlibExt.Computability.TuringMachine.Iteration
 
 /-!
 # From PARTITION to bounded WEAK PARTITION
@@ -29,8 +23,9 @@ power-of-two base there is no carry between these equations. The control equatio
 then forces either all zeros (when `t = 0`) or a choice `y = ±K`. Above these digits
 the weighted sum of the `y` must vanish. Thus nonzero solutions encode partitions.
 
-The bit transformation walks the input frames, keeping the zeros for the digits
-already passed. Its output can be quadratic, even for inputs consisting of zeros.
+The bit transformation first makes the encoding of the input list canonical. The gadget is
+then an explicit formula in the list, and the closure lemmas for `PolyRaw` compute it in
+polynomial time. Its output can be quadratic, even for inputs consisting of zeros.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.WeakPartitionBoundedCoefficients
@@ -247,283 +242,45 @@ private theorem gadget_iff {K B : ℕ} (hk : 1 ≤ K) (hb : 3 * (K : ℤ) * K + 
     convert hrows.mpr ⟨by simp, s, hs, by rw [show (as.sum : ℤ) - 2 * s.sum = 0 by omega]; ring⟩
       using 1 <;> first | ring1 | simp
 
-/-! ### Binary digits and output frames -/
+/-! ### The reduction in polynomial time -/
 
-open BitstringEncoding Computability ComplexityTheory Function
-open Cslib.Complexity.PolynomialEncoding StreamScan FrameLoop
-open Cslib.Complexity.FramedCNF Cslib.Complexity.Karp.EmitSS
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polySize polyLengthLe)
-open TM2Recursive (bitsVal bitsVal_encodeNat)
+open BitstringEncoding Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (exists_raw polyPow2Nat)
 
 private def width (K : ℕ) := 3 * K * K + 2 * K + 1
 
-private def zeros (n : ℕ) := List.replicate n false
+-- For `2 ≤ B`, the number with `n` digits, all 1, in base `B` is a quotient.
+private theorem ones_eq {B : ℕ} (hB : 2 ≤ B) (n : ℕ) : ones B n = (B ^ n - 1) / (B - 1) := by
+  rw [← Nat.geomSum_eq hB]
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [ones, ih, geom_sum_succ, add_comm]
 
-private def frames (ps : List Bits) := (ps.map delimit).flatten
+-- The rows without recursion, for every `K`, `B` and `d`. The exponents at position `i` are the
+-- lengths of the first `i` entries and of the rest, so they are at most the length of `as` for
+-- every natural number `i`, as polynomial time requires.
+private theorem rows_eq (K B d : ℕ) (as : List ℕ) : rows K B d as = as.zipIdx.flatMap fun p =>
+    [d * B ^ (as.take p.2).length * (2 * K),
+      d * B ^ (as.take p.2).length * (1 + B ^ (as.drop p.2).length * p.1)] := by
+  induction as generalizing d with
+  | nil => rfl
+  | cons a as ih =>
+    rw [rows, ih, List.zipIdx_cons', List.flatMap_cons, List.flatMap_map]
+    simp [pow_succ', mul_assoc]
 
-private theorem marks_cons (m b : Bits) (ps : List Bits) :
-    marks m (frames (b :: ps)) = m ++ marks m (frames ps) := by
-  simp only [frames, marks_frames, List.length_cons, List.replicate_succ, List.flatten_cons]
-
-private theorem zero_marks (w : ℕ) (ps : List Bits) :
-    marks (zeros w) (frames ps) = zeros (w * ps.length) := by
-  induction ps with
-  | nil => simp [frames, marks, zeros]
-  | cons b ps ih =>
-    rw [marks_cons, ih, List.length_cons, Nat.mul_succ, add_comm]
-    exact (List.replicate_add ..).symm
-
-private theorem zero_bits (n : ℕ) : bitsVal (zeros n) = 0 :=
-  bitsVal_eq_zero (by simp [zeros])
-
-private theorem encode_ne_nil {k : ℕ} (hk : 0 < k) : encodeNat k ≠ [] := by
-  intro h
-  have h' := bitsVal_encodeNat k
-  rw [h, bitsVal_nil] at h'
-  omega
-
-private theorem shifted (m k : ℕ) (hk : 0 < k) :
-    zeros m ++ encodeNat k = encodeNat (2 ^ m * k) := by
-  have h := encodeNat_bitsVal (zeros m ++ encodeNat k) (by
-    rw [List.getLast?_append_of_ne_nil _ (encode_ne_nil hk)]; exact encodeNat_getLast k)
-  rw [bitsVal_append, zero_bits, bitsVal_encodeNat, zero_add] at h
-  simpa [zeros] using h.symm
-
--- Each full target digit is K padded with high zeros. The last one is unpadded.
-private def targetBits (K : ℕ) (xs : Bits) : Bits :=
-  marks (encodeNat K ++ zeros (width K - (encodeNat K).length)) xs ++ encodeNat K
-
-private theorem target_correct {K : ℕ} (hk : 1 ≤ K) (ps : List Bits) :
-    targetBits K (frames ps) = encodeNat (K * ones (2 ^ width K) (ps.length + 1)) := by
-  have hsize : (encodeNat K).length ≤ width K := by
-    unfold width; have := encodeNat_length_le K; omega
-  have hv : bitsVal (targetBits K (frames ps)) = K * ones (2 ^ width K) (ps.length + 1) := by
-    induction ps with
-    | nil => simp [frames, targetBits, marks, ones, bitsVal_encodeNat]
-    | cons p ps ih =>
-      unfold targetBits at *
-      rw [marks_cons, List.append_assoc, bitsVal_append, ih, bitsVal_append, bitsVal_encodeNat,
-        zero_bits, List.length_append, List.length_cons, ones.eq_2 _ (ps.length + 1)]
-      simp only [zeros, List.length_replicate, Nat.add_sub_of_le hsize]; ring
-  rw [← hv, encodeNat_bitsVal]
-  unfold targetBits
-  rw [List.getLast?_append_of_ne_nil _ (encode_ne_nil hk)]
-  exact encodeNat_getLast K
-
--- Above the single one in this row's digit comes the input value. For zero we stop
--- at the one, since the generic decoder does not ignore trailing false bits.
-private def weightBits (w : ℕ) (b xs : Bits) : Bits :=
-  if (normalizeNat b).isEmpty then [true]
-  else [true] ++ (zeros (w - 1) ++ (marks (zeros w) xs ++ normalizeNat b))
-
-private theorem weight_correct {w : ℕ} (hw : 0 < w) (b : Bits) (ps : List Bits) :
-    weightBits w b (frames ps) = encodeNat (1 + (2 ^ w) ^ (ps.length + 1) * decodeNat b) := by
-  rw [weightBits, normalizeNat_eq_encode_decode]
-  by_cases h : decodeNat b = 0
-  · rw [h, mul_zero, add_zero]; rfl
-  have hn := encode_ne_nil (Nat.pos_of_ne_zero h)
-  rw [ite_eq_right (by simp [hn]), zero_marks, ← List.append_assoc (zeros _),
-    show zeros (w - 1) ++ zeros (w * ps.length) = zeros (w - 1 + w * ps.length) from
-      (List.replicate_add ..).symm]
-  let m := w - 1 + w * ps.length
-  have hv := encodeNat_bitsVal (true :: (zeros m ++ encodeNat (decodeNat b))) (by
-    change ((true :: zeros m) ++ encodeNat (decodeNat b)).getLast? ≠ _
-    rw [List.getLast?_append_of_ne_nil _ hn]; exact encodeNat_getLast _)
-  rw [bitsVal_cons, bitsVal_append, zero_bits, zero_add, bitsVal_encodeNat,
-    show (zeros m).length = m from List.length_replicate, ← mul_assoc, ← pow_succ',
-    show m + 1 = w * (ps.length + 1) by unfold m; rw [Nat.mul_succ]; omega, pow_mul] at hv
-  exact hv.symm
-
-private def emit (K : ℕ) (p b xs : Bits) : Bits :=
-  delimit (p ++ encodeNat (2 * K)) ++ delimit (p ++ weightBits (width K) b xs)
-
-private theorem encode_cons (a : ℕ) (as : List ℕ) :
-    bitEncode (a :: as) = delimit (encodeNat a) ++ bitEncode as := rfl
-
-private theorem emit_correct {K : ℕ} (hk : 1 ≤ K) (m : ℕ) (b : Bits) (ps : List Bits) :
-    emit K (zeros m) b (frames ps) ++
-        bitEncode (rows K (2 ^ width K) (2 ^ (m + width K)) (ps.map decodeNat)) =
-      bitEncode (rows K (2 ^ width K) (2 ^ m) ((b :: ps).map decodeNat)) := by
-  rw [emit, weight_correct (by unfold width; omega), shifted _ _ (by positivity),
-    shifted _ _ (by positivity), List.map_cons, rows, encode_cons, encode_cons, List.length_map,
-    pow_add 2 m, List.append_assoc]
-
-/-! ### A polynomial-time loop emitting the rows -/
-
--- Reserve space for the remaining output so that `IsPolyTime.iterate` applies.
--- The argument of the square decreases by one digit's width per input frame.
-private def state (w : ℕ) (p xs acc : Bits) : Bits :=
-  let r := marks (zeros w) xs
-  delimit p ++ (delimit xs ++ (delimit acc ++ zeros (16 * (p ++ r ++ r).length ^ 2)))
-
-private def input (s : Bits) := firstFrame (afterFrame s)
-
-private def output (s : Bits) := firstFrame (afterFrame (afterFrame s))
-
-private def advance (K : ℕ) (s : Bits) : Bits :=
-  let p := firstFrame s
-  let b := firstFrame (input s)
-  let xs := afterFrame (input s)
-  state (width K) (p ++ zeros (width K)) xs (output s ++ emit K p b xs)
-
--- The guard covers arbitrary bit strings, including those without a valid space reserve.
-private def step (K : ℕ) (s : Bits) : Bits :=
-  if (input s).isEmpty then s
-  else if decide ((advance K s).length ≤ s.length) then advance K s else s
-
-private theorem state_length (w : ℕ) (p xs acc : Bits) :
-    (state w p xs acc).length = 2 * p.length + 2 * xs.length + 2 * acc.length + 3 +
-      16 * (p.length + (marks (zeros w) xs).length + (marks (zeros w) xs).length) ^ 2 := by
-  simp only [state, List.length_append, length_delimit, zeros, List.length_replicate]; ring
-
-private theorem fits (K : ℕ) (p b xs acc : Bits) (hm : marks (zeros (width K)) (delimit b ++ xs) =
-    zeros (width K) ++ marks (zeros (width K)) xs) :
-    (state (width K) (p ++ zeros (width K)) xs (acc ++ emit K p b xs)).length ≤
-      (state (width K) p (delimit b ++ xs) acc).length := by
-  have hw : 1 ≤ width K := by unfold width; omega
-  have hk : (encodeNat (2 * K)).length ≤ width K := by
-    have := encodeNat_length_le (2 * K); unfold width; omega
-  have hweight : (weightBits (width K) b xs).length ≤
-      width K + (marks (zeros (width K)) xs).length + b.length + 1 := by
-    have := length_normalizeNat_le b
-    unfold weightBits
-    split <;> simp only [List.length_append, List.length_cons, List.length_nil,
-      show ∀ n, (zeros n).length = n from fun _ => List.length_replicate] <;> omega
-  rw [state_length, state_length, hm]
-  simp only [List.length_append, length_delimit, emit,
-    show ∀ n, (zeros n).length = n from fun _ => List.length_replicate]
-  have hsq := Nat.mul_le_mul_right (width K) hw
-  have hp := Nat.mul_le_mul_right p.length hw
-  have hr := Nat.mul_le_mul_right (marks (zeros (width K)) xs).length hw
-  nlinarith
-
-private theorem step_state (K : ℕ) (p b acc : Bits) (ps : List Bits) :
-    step K (state (width K) p (frames (b :: ps)) acc) =
-      state (width K) (p ++ zeros (width K)) (frames ps) (acc ++ emit K p b (frames ps)) := by
-  have hx : frames (b :: ps) = delimit b ++ frames ps := rfl
-  have he : (delimit b ++ frames ps).isEmpty = false := by cases b <;> rfl
-  have h := fits K p b (frames ps) acc (marks_cons _ _ _)
-  have ha : advance K (state (width K) p (frames (b :: ps)) acc) =
-      state (width K) (p ++ zeros (width K)) (frames ps) (acc ++ emit K p b (frames ps)) := by
-    simp only [advance, input, output, state, hx, firstFrame_delimit, afterFrame_delimit]
-  have hi : input (state (width K) p (frames (b :: ps)) acc) = delimit b ++ frames ps := by
-    rw [input, state, afterFrame_delimit, firstFrame_delimit, hx]
-  rw [← hx] at h
-  simp only [step, hi, he, Bool.false_eq_true, ↓reduceIte, ha, h, decide_true]
-
-private theorem run_rows {K : ℕ} (hk : 1 ≤ K) (ps : List Bits) (m : ℕ) (acc : Bits)
-    (n : ℕ) (hn : ps.length ≤ n) :
-    output ((step K)^[n] (state (width K) (zeros m) (frames ps) acc)) =
-      acc ++ bitEncode (rows K (2 ^ width K) (2 ^ m) (ps.map decodeNat)) := by
-  induction ps generalizing m acc n with
-  | nil =>
-    have hs : step K (state (width K) (zeros m) (frames []) acc) =
-        state (width K) (zeros m) (frames []) acc := by
-      simp only [step, input, state, afterFrame_delimit, firstFrame_delimit,
-        show frames [] = [] from rfl, List.isEmpty_nil, ↓reduceIte]
-    rw [iterate_fixed hs, output, state, afterFrame_delimit, afterFrame_delimit,
-      firstFrame_delimit, List.map_nil, rows]
-    exact (List.append_nil acc).symm
-  | cons b ps ih =>
-    cases n with
-    | zero => simp at hn
-    | succ n =>
-      rw [iterate_succ_apply, step_state, show zeros m ++ zeros (width K) = zeros (m + width K)
-          from (List.replicate_add ..).symm, ih _ _ n (by simpa using hn), List.append_assoc,
-        emit_correct hk]
-
-private def start (K : ℕ) (xs : Bits) : Bits :=
-  state (width K) (zeros (width K)) xs []
-
-private def reduce (K : ℕ) (xs : Bits) : Bits :=
-  if (undelimitBlocks xs).isSome then
-    delimit (targetBits K xs) ++ (delimit (encodeNat 1) ++
-      output ((step K)^[(bitEncode (start K xs)).length + 1] (start K xs)))
-  else [true]
-
-private theorem reduce_frames {K : ℕ} (hk : 1 ≤ K) (ps : List Bits) :
-    reduce K (frames ps) = bitEncode (gadget K (2 ^ width K) (ps.map decodeNat)) := by
-  have hn : ps.length ≤ (frames ps).length :=
-    blocks_length_le (undelimitBlocks_flatten_delimit ps)
-  have hs : ps.length ≤ (bitEncode (start K (frames ps))).length + 1 := by
-    rw [length_bitEncode_bits, start, state_length]; omega
-  have hf : (undelimitBlocks (frames ps)).isSome = true := by
-    simp [frames, undelimitBlocks_flatten_delimit]
-  rw [reduce, ite_eq_left hf, target_correct hk, gadget, encode_cons, encode_cons, List.length_map]
-  rw [start] at hs ⊢
-  rw [run_rows hk _ _ _ _ hs, List.nil_append]
-
-private theorem poly_state (w : ℕ) {p xs acc : Bits → Bits}
-    (hp : IsPolyTime p) (hx : IsPolyTime xs) (ha : IsPolyTime acc) :
-    IsPolyTime fun s => state w (p s) (xs s) (acc s) := by
-  have hr : IsPolyTime fun s => marks (zeros w) (xs s) := hx.comp (polyBlocks ..)
-  have hsize : IsPolyTime fun x : Bits => zeros (16 * x.length ^ 2) := by
-    convert polySize (Polynomial.C 16 * Polynomial.X ^ 2) using 2 with x
-    rw [Polynomial.eval_mul_X_pow, Polynomial.eval_C]
-    rfl
-  exact polyPack hp (polyPack hx (polyPack ha ((polyAppend (polyAppend hp hr) hr).comp hsize)))
-
-private theorem poly_advance (K : ℕ) : IsPolyTime (advance K) := by
-  have hi : IsPolyTime input := polyAfterFrame.comp polyFirstFrame
-  have ho : IsPolyTime output := polyAfterFrame.comp hi
-  have hx : IsPolyTime fun s => afterFrame (input s) := hi.comp polyAfterFrame
-  have hn : IsPolyTime fun s => normalizeNat (firstFrame (input s)) :=
-    (hi.comp polyFirstFrame).comp NormalizeMachine.isPolyTime_normalizeNat
-  have hm : IsPolyTime fun s => marks (zeros (width K)) (afterFrame (input s)) :=
-    hx.comp (polyBlocks [] (fun _ => []) (fun _ => zeros (width K)))
-  have hw : IsPolyTime fun s => weightBits (width K) (firstFrame (input s))
-      (afterFrame (input s)) :=
-    polyIte (hn.comp polyIsEmpty) (polyConst [true])
-      (polyAppend (polyConst [true]) (polyAppend (polyConst (zeros (width K - 1)))
-        (polyAppend hm hn)))
-  have he : IsPolyTime fun s => emit K (firstFrame s) (firstFrame (input s))
-      (afterFrame (input s)) :=
-    polyPack (polyAppend polyFirstFrame (polyConst (encodeNat (2 * K))))
-      ((polyAppend polyFirstFrame hw).comp polyDelimit)
-  exact poly_state (width K) (polyAppend polyFirstFrame (polyConst (zeros (width K)))) hx
-    (polyAppend ho he)
-
-private theorem poly_reduce (K : ℕ) : IsPolyTime (reduce K) := by
-  have hid : IsPolyTime fun s : Bits => s := isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst
-  have hi : IsPolyTime input := polyAfterFrame.comp polyFirstFrame
-  have ho : IsPolyTime output := polyAfterFrame.comp hi
-  have ha := poly_advance K
-  have hstep : IsPolyTime (step K) := polyIte (hi.comp polyIsEmpty) hid
-    (polyIte ((polyPair hid ha).comp polyLengthLe) ha hid)
-  have hit := hstep.iterate 0 (fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    unfold step
-    split
-    · omega
-    · split
-      · rename_i h; simp only [decide_eq_true_eq] at h; omega
-      · omega)
-  have hs : IsPolyTime (start K) :=
-    poly_state (width K) (polyConst (zeros (width K))) hid (polyConst [])
-  have ht : IsPolyTime (targetBits K) := polyAppend (polyBlocks [] (fun _ => [])
-    (fun _ => encodeNat K ++ zeros (width K - (encodeNat K).length))) (polyConst (encodeNat K))
-  have hloop : IsPolyTime fun xs =>
-      output ((step K)^[(bitEncode (start K xs)).length + 1] (start K xs)) := by
-    simpa only [comp_def] using (hs.comp hit).comp ho
-  unfold reduce
-  exact polyIte polyUndelimitBlocksIsSome
-    (polyPack ht (polyPack (polyConst (encodeNat 1)) hloop)) (polyConst [true])
-
-private theorem reduce_correct {K : ℕ} (hk : 1 ≤ K) (x : Bits) :
-    partitionDec x = weakPartitionBoundedCoefficientsDec K (reduce K x) := by
-  classical
-  rw [partitionDec, decode_list_nat, weakPartitionBoundedCoefficientsDec]
-  cases h : undelimitBlocks x with
-  | none =>
-    rw [reduce, h]
-    rfl
-  | some ps =>
-    have hx : x = frames ps := blocks_decode_sound h
-    have hb : 3 * (K : ℤ) * K + K < (↑(2 ^ width K : ℕ) : ℤ) := by
-      exact_mod_cast (show 3 * K * K + K < 2 ^ width K from
-        lt_of_le_of_lt (by unfold width; omega) Nat.lt_two_pow_self)
-    rw [hx, reduce_frames hk, bitDecode_bitEncode]
-    simp only [Option.map_some, gadget_iff hk hb]
+-- For every `K`, the gadget in base `2 ^ width K` is computed on encodings in polynomial time.
+private theorem poly_gadget (K : ℕ) : PolyRaw (gadget K (2 ^ width K)) := by
+  have hp : PolyRaw fun l : List ℕ => (2 ^ width K) ^ l.length := by
+    simp only [← pow_mul]
+    exact exists_raw (polyPow2Nat (PolyRaw.isPolyTime (by fun_prop))
+      (Polynomial.C (width K) * Polynomial.X) fun l => by
+        simpa using Nat.mul_le_mul_left (width K) (PolyRaw.length_le_encode_list l))
+  have hc {α : Type} [BitstringEncoding α] {l : α → List ℕ} (hl : PolyRaw l) :
+      PolyRaw fun a => (2 ^ width K) ^ (l a).length := hl.comp hp
+  have hB : 2 ≤ 2 ^ width K := Nat.le_self_pow (by simp [width]) 2
+  rw [show gadget K (2 ^ width K) = _ from funext fun as => by
+    rw [gadget, ones_eq hB, pow_succ, rows_eq]]
+  fun_prop (disch := assumption)
 
 /-- **PARTITION reduces to WEAK PARTITION with coefficients bounded by `K` for every fixed
 positive integer `K`.** The reduction is polynomial-time and preserves the decision on every bit
@@ -535,7 +292,20 @@ public theorem partitionDec_polyManyOneRed_weakPartitionBoundedCoefficients (K :
     (hK : 1 ≤ K) :
     Cslib.Complexity.PolyManyOneRed
       MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec
-      (weakPartitionBoundedCoefficientsDec K) :=
-  ⟨reduce K, poly_reduce K, reduce_correct hK⟩
+      (weakPartitionBoundedCoefficientsDec K) := by
+  classical
+  obtain ⟨C, hC, hCe⟩ := polyCanonical_list polyCanonical_nat
+  obtain ⟨F, hF, hFe⟩ := poly_gadget K
+  refine ⟨_, polyIte (polyDecodable_list polyDecodable_nat _ polyId) (hC.comp hF)
+    (PolyRaw.const [true]).isPolyTime, fun x => ?_⟩
+  rw [partitionDec, weakPartitionBoundedCoefficientsDec]
+  cases h : bitDecode (α := List ℕ) x with
+  | none => rfl
+  | some as =>
+    have hb : 3 * (K : ℤ) * K + K < (↑(2 ^ width K : ℕ) : ℤ) := by
+      exact_mod_cast (show 3 * K * K + K < 2 ^ width K from
+        lt_of_le_of_lt (by unfold width; omega) Nat.lt_two_pow_self)
+    simp only [Option.isSome_some, ↓reduceIte, Function.comp_apply, hCe x as h, hFe,
+      bitDecode_bitEncode, gadget_iff hK hb]
 
 end MetaMathlibExt.Complexity.NPComplete.WeakPartitionBoundedCoefficients

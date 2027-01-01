@@ -804,6 +804,22 @@ private theorem divFinal_spec (a d : ℕ) (hd : 0 < d) :
 private theorem encodeNat_isEmpty (n : ℕ) : (encodeNat n).isEmpty = decide (n = 0) := by
   rw [Bool.eq_iff_iff, List.isEmpty_iff, encodeNat_eq_nil_iff, decide_eq_true_eq]
 
+/-- **Zero test on raw strings.** There is a polynomial-time map on bit strings that sends the
+canonical encoding of every natural number $n$ to the encoding of the truth value of $n = 0$.
+
+Source: derived here. -/
+theorem natEqZero_raw : ∃ F : List Bool → List Bool, IsPolyTime F ∧
+    ∀ n : ℕ, F (bitEncode n) = bitEncode (decide (n = 0)) :=
+  ⟨fun x => [x.isEmpty], polyIsEmpty.comp isPolyTime_singleton, fun n => by
+    change [(encodeNat n).isEmpty] = [decide (n = 0)]
+    rw [encodeNat_isEmpty]⟩
+
+/-- **The zero test is polynomial-time.** The test $n \mapsto [n = 0]$ on natural numbers is
+polynomial-time computable for the binary encoding.
+
+Source: derived here. -/
+theorem isPolyTime_natEqZero : IsPolyTime (fun n : ℕ => decide (n = 0)) := of_raw natEqZero_raw
+
 /-- **Binary division on raw strings.** There is a polynomial-time map on bit strings that sends
 the canonical encoding of every pair $(a, d)$ of natural numbers to the canonical encoding of
 $\lfloor a / d \rfloor$, which is $0$ when $d = 0$.

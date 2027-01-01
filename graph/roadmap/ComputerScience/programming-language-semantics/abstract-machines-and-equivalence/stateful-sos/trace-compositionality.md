@@ -20,10 +20,7 @@ More precisely, no multi-stack machine computes a total function on binary natur
 - [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Decidability by multi-stack machines is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
-
-## Expansion
-
-The proof reduces halting on the empty input for deterministic one-tape Turing machines (Gajser, §2, Lemma 2.5, p. 4) to failure of the congruence, so it needs a page stating that undecidability as a proof prerequisite. A good expansion links such a page under `## Proof depends on`.
+- [Empty-input halting in the recurrent network reductions](../../../machine-learning/transformers-and-language-models/recurrent-language-models/empty-input-halting-in-rnn-reductions.md)
 
 ## Sources
 

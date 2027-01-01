@@ -9,3 +9,4 @@ Think of the Gaussian rationals: complex conjugation interchanges the two roots 
 ## Statements
 
 - [A quadratic extension of the maximal real subfield](a-quadratic-extension-of-the-maximal-real-subfie.md) — `NumberField.IsCMField`.
+- [The unit index of a CM field is 1 or 2](unit-index-of-a-cm-field.md) — `NumberField.IsCMField.indexRealUnits_eq_one_or_two`.

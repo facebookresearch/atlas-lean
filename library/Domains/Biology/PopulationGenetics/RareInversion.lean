@@ -83,16 +83,16 @@ theorem inversion_one_generation {m u : ℝ} {x w : Bool × Bool → ℝ}
 /-- At a resident equilibrium with positive `AB` frequency, nonnegative haplotype frequencies
 summing to one, `ab` migration rate `0 ≤ m < 1` and positive multiplicative advantages `sA`,
 `sB`, the rare inversion multiplier is `(1 - m) w_AB` divided by the resident mean fitness
-after migration. It exceeds one if recombination reduces the selected `AB` frequency and is
-one at complete linkage. `_hr` records the biological range `0 ≤ r ≤ 1/2`; the algebra needs
-no bound on `r`.
+after migration, for any real recombination parameter `r`. It exceeds one if recombination reduces
+the selected `AB` frequency and is one at complete linkage. Kirkpatrick and Barton assume
+`0 ≤ r ≤ 1/2`; the statement for arbitrary real `r` is derived here.
 
 Source: ATLAS page `af_34a9eed96fa0f7167a56b752`, which credits [M. Kirkpatrick and N. Barton,
 *Chromosome inversions, local adaptation and speciation* (Fig. 1, p. 420; (1)–(2), p. 421;
 p. 422) (not read; unverified)][kirkpatrick2006inversions]. -/
 theorem rare_inversion_growth {m sA sB r : ℝ} {x : Bool × Bool → ℝ}
     (hx : ∀ g, 0 ≤ x g) (ht : ∑ g, x g = 1) (hAB : 0 < x (true, true))
-    (hm : m ∈ Set.Ico 0 1) (hA : 0 < sA) (hB : 0 < sB) (_hr : r ∈ Set.Icc 0 (1 / 2))
+    (hm : m ∈ Set.Ico 0 1) (hA : 0 < sA) (hB : 0 < sB)
     (heq : recombine r (select (islandMigration m x) (islandViability sA sB)) = x) :
     let w := islandViability sA sB
     let z := islandMigration m x

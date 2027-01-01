@@ -19,3 +19,6 @@ First-order logic extended by branching (Henkin) quantifier prefixes, and the un
 - [Sentence](sentence.md)
 - [A sentence is valid if it is true in every nonempty...](a-sentence-is-valid-if-it-is-true-in-eve.md)
 - [Decidability of validity for the extended language, with...](decidability-of-validity-for-the-extende.md)
+- [Henkin quantifiers express finiteness](henkin-quantifiers-express-finiteness.md)
+- [The infinity sentence of $L_\emptyset(\mathsf{H}_2)$](infinity-sentence.md)
+- [The finiteness sentence of $L_\emptyset(\mathsf{H}_2)$](finiteness-sentence.md)

@@ -33,21 +33,25 @@ horizon-independent 50/500-style population-size rule.
 
 ## Depends on
 
-- [Heterozygosity of a Wright-Fisher state](../wright-fisher-markov-chain/heterozygosity.md)
+- [Finite-state Markov chain](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md) — the process $(X_t)_{t\ge0}$.
+- [Neutral Wright–Fisher transition matrix](../wright-fisher-markov-chain/wright-fisher.md) — the one-generation sampling law.
+- [Heterozygosity of a Wright–Fisher state](../wright-fisher-markov-chain/heterozygosity.md)
+- [Real powers](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md) — the positive root $(1-\delta)^{1/T}$.
 
 ## Proof depends on
 
-- [Geometric decay of heterozygosity](../wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md)
+- [Law of a finite Markov chain at a fixed time](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/absorption-probabilities-of-finite-markov-chains/measure-real-eq-mat-pow.md) — the distribution of $X_T$ from state $i$.
+- [Geometric decay of heterozygosity](../wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md) — the expected value of $H(X_T)$.
+- [Real powers with natural exponents](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-nat-cast.md) — agreement with the integer power in the decay factor.
+- [Positivity of real powers](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-pos-of-pos.md) — the lower bound $0<(1-\delta)^{1/T}$.
+- [Real powers below one](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-lt-one.md) — positivity of the denominator of $A(T,\delta)$.
+- [Asymptotics of $1/(1-e^{-1/x})$ as $x\to\infty$](../../../Analysis/special-functions/elementary-transcendental-functions/maximum-of-x-e-x-and-small-argument-asymptotics/is-equivalent-div-one-sub-exp-neg-div-at.md) — the common estimate for both limits.
+- [Two-sided bound for $\log(1-x)$](../../../Analysis/inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/log-one-sub-bounds.md) — the size of $-\log(1-\delta)$ for small losses.
 
 ## Expansion
 
-Divide the decay identity by the positive initial heterozygosity, take the
-positive $T$th root, and rearrange. Write
-$a=\log(1/(1-\delta))>0$; then
-$A(T,\delta)=1/(1-e^{-a/T})$, and $1-e^{-u}\sim u$ proves the
-large-horizon limit. The small-loss limit follows from
-$1-(1-\delta)^{1/T}\sim\delta/T$. Extinction risk, mutation-maintained
-variance and demographic viability require different models and criteria.
+- The root comparison $x^{1/t}\le y\iff x\le y^t$ for real $x,y\ge0$ and $t>0$ (Mathlib, `Real.rpow_inv_le_iff_of_pos`).
+- A power series remainder bound for $-\log(1-x)$ on $|x|<1$ (Mathlib, `Real.abs_log_sub_add_sum_range_le`) for the rounded coefficient at $\delta=0.1$.
 
 ## Sources
 

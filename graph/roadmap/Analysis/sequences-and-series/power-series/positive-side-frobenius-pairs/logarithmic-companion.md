@@ -22,10 +22,12 @@ The general real solution on an interval $0<x<\varepsilon$ where both solutions 
 
 - [A repeated half-root with an exponential series factor](repeated-half-root-exponential-solution.md): the logarithmic term multiplies the normalized first solution, not the new power series.
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md): restricted to $x>0$ this gives the derivative $1/x$ of the real logarithm in the logarithmic term.
-
-## Expansion
-
-Supply the substitution for the logarithmic companion, whose calculation is posed as an exercise in the closing paragraph of Example 7.3.2, p. 344, and justify independence of the two displayed solutions. Attach the second-order one-variable product rule on the positive interval, where both factors are twice differentiable.
+- [Derivatives and integrals of power laws](../../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md), for the derivatives of $x^{\pm1/2}$ on $x>0$
+- [Derivative of the real exponential](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/green-functions-for-dirichlet-problems/real-exponential-derivative.md)
+- [Derivative of a product of functions with values in a normed algebra](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md)
+- [Termwise higher derivatives on a real interval](../../../calculus-in-normed-spaces/analytic-maps/real-termwise-derivatives/has-sum-iterated-real-deriv-of-power-ser.md), for $\sum_k b_k x^k$
+- [Power series agreeing at $1/2, 1/3, 1/4, \dots$ have equal coefficients](../../convergence/coeff-eq-of-tsum-eq-on-inv-nat-add-two.md)
+- [Constancy from a zero right derivative](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/constancy-from-a-zero-right-derivative.md)
 
 ## Sources
 

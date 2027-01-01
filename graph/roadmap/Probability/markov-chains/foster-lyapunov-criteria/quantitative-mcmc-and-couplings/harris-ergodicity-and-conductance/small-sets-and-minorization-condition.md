@@ -8,17 +8,7 @@ $$
 P^m(x, A) \ge \varepsilon \, \nu(A) \qquad \text{for all } x \in C \text{ and all } A \in \mathcal{B}.
 $$
 
-When $C = \mathcal{X}$, this inequality is the **Doeblin minorization condition** (uniform minorization). More generally, $C \in \mathcal{B}$ is a **petite set** if there exist a probability distribution $a = (a_n)_{n \ge 1}$ on $\mathbb{N}_{\ge 1}$, a constant $\varepsilon > 0$, and a probability measure $\nu$ such that the sampled kernel $K_a(x, A) = \sum_{n=1}^\infty a_n P^n(x, A)$ satisfies $K_a(x, A) \ge \varepsilon \, \nu(A)$ for all $x \in C$ and $A \in \mathcal{B}$. The minorization parameter $\varepsilon$ necessarily satisfies $0 < \varepsilon \le 1$ because $P^m(x, \mathcal{X}) = \nu(\mathcal{X}) = 1$.
-
-## Depends on
-
-- [Markov chain construction theorem](../../../construction-of-markov-chains/markov-chain-construction.md)
-- [Doeblin's argument](../../../mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/tv-dist-pow-le-of-minorization.md)
-
-## Proof depends on
-
-- [Markov chain construction theorem](../../../construction-of-markov-chains/markov-chain-construction.md)
-- [Doeblin's argument](../../../mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/tv-dist-pow-le-of-minorization.md)
+When $C = \mathcal{X}$, this inequality is the **Doeblin minorization condition** (uniform minorization). More generally, $C \in \mathcal{B}$ is a **petite set** if there exist a probability distribution $a = (a_n)_{n \ge 1}$ on $\mathbb{N}_{\ge 1}$, a constant $\varepsilon > 0$, and a probability measure $\nu$ such that the sampled kernel $K_a(x, A) = \sum_{n=1}^\infty a_n P^n(x, A)$ satisfies $K_a(x, A) \ge \varepsilon \, \nu(A)$ for all $x \in C$ and $A \in \mathcal{B}$. For either minorization, if $C \ne \varnothing$, then $0 < \varepsilon \le 1$. For $C = \varnothing$, the inequality places no upper bound on $\varepsilon$.
 
 ## Sources
 

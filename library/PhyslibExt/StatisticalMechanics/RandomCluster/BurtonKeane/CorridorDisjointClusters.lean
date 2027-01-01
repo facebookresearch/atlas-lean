@@ -238,7 +238,7 @@ lemma bc3_forcedCorridorRouting_of_disjoint (ω : ConfigSpace (Sym2 (Site d)))
 
 /-! ## D. The empty configuration -/
 
-lemma bc3_cluster_bot_singleton (x : Site d) (_hx : x ≠ 0) :
+lemma bc3_cluster_bot_singleton (x : Site d) :
     cluster d (removeSite 0 (⊥ : ConfigSpace (Sym2 (Site d)))) x = {x} := by
   apply Set.eq_singleton_iff_unique_mem.mpr
   refine ⟨self_mem_cluster _ _, ?_⟩
@@ -260,9 +260,7 @@ lemma bc3_crossDisjoint_bot {a c : Fin d} (hac : a ≠ c) (R L : ℕ) :
   intro p hp1 _ hmem
   rw [bc3_mem_clusterNbhd] at hmem
   obtain ⟨t, ⟨ht1, _⟩, hin⟩ := hmem
-  have hat_ne : (hrHD_rayPt a (t : ℤ) : Site d) ≠ 0 := by
-    rw [Ne, hrHD_rayPt_eq_zero_iff]; exact_mod_cast (by omega : (t : ℤ) ≠ 0)
-  rw [bc3_cluster_bot_singleton _ hat_ne, Set.mem_singleton_iff] at hin
+  rw [bc3_cluster_bot_singleton _, Set.mem_singleton_iff] at hin
   have hcp_ne : (hrHD_rayPt c (p : ℤ) : Site d) ≠ hrHD_rayPt a (t : ℤ) :=
     hrHD_rayPt_disjoint_of_ne (Ne.symm hac) (by exact_mod_cast (by omega : (p : ℤ) ≠ 0))
   exact hcp_ne hin

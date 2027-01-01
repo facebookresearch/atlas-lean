@@ -9,3 +9,5 @@ The kernel stores a conditional law independently of the function being averaged
 ## Statements
 
 - [An integral version of conditional expectation](an-integral-version-of-conditional-expectation.md) (`ProbabilityTheory.condExp_ae_eq_integral_condExpKernel`)
+- [Conditional expectation of a function of a pair as a conditional-distribution integral](conditional-expectation-of-a-function-of-a-pair.md) (`ProbabilityTheory.condExp_prod_ae_eq_integral_condDistrib`)
+- [Integrability against the conditional distribution](integrability-against-the-conditional-distribution.md) (`MeasureTheory.Integrable.condDistrib_ae`)

@@ -13,14 +13,33 @@ where $u$ is the unique Kružkov entropy solution of $u_t + f(u)_x = 0$ with ini
 ## Depends on
 
 - [Monotone conservative three-point schemes and the Crandall–Tartar L¹ contraction](monotone-conservative-schemes-and-l1-contraction.md)
+- [The conservative update and consistency of the numerical flux $F$](conservative-three-point-finite-volume-scheme.md)
+- [Distributional total variation and $\mathrm{BV}(\mathbb{R})$](../../../../function-spaces/variational-and-total-variation-regularization/multidimensional-total-variation-and-bv-space.md)
+- [Kružkov entropy inequalities and the initial trace in one space dimension](../../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/scalar-conservation-laws-and-entropy-solutions/kruzkov-entropy-solution.md)
 
 ## Proof depends on
 
-- [Monotone conservative three-point schemes and the Crandall–Tartar L¹ contraction](monotone-conservative-schemes-and-l1-contraction.md)
+- [Monotone conservative three-point schemes and the Crandall–Tartar L¹ contraction](monotone-conservative-schemes-and-l1-contraction.md) — the uniform $L^\infty$ and spatial $\mathrm{BV}$ bounds on the iterates.
+- [$L^1$ compactness of bounded $\mathrm{BV}$ families on bounded intervals](../../../../function-spaces/variational-and-total-variation-regularization/bv-lower-semicontinuity-and-compactness.md)
+- [Arzelà–Ascoli compactness of closed equicontinuous families with compact target](../../../../../Topology/uniform-spaces/arzel-ascoli-for-bounded-continuous-functions/compactness-of-a-closed-equicontinuous-family.md)
+- [Kružkov's $L^1$ contraction and uniqueness up to almost-everywhere equality](../../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/scalar-conservation-laws-and-entropy-solutions/kruzkov-l1-contraction-and-uniqueness.md)
+- [The further-subsequence criterion for convergence to a prescribed limit](../../../../../Topology/not-yet-classified/further-subsequence-criterion/tendsto-iff-all-subseq-have-further-subs.md)
 
 ## Expansion
 
-A complete decomposition requires separate pages for: (1) discrete Kružkov entropy inequalities $|U_j^{n+1} - k| \le |U_j^n - k| - \lambda (G(U_j^n, U_{j+1}^n; k) - G(U_{j-1}^n, U_j^n; k))$ using the monotone numerical entropy flux $G(u, v; k) = F(u \vee k, v \vee k) - F(u \wedge k, v \wedge k)$; (2) uniform $L^\infty$, spatial BV, and discrete $L^1$-in-time Lipschitz bounds $\Delta x \sum_j |U_j^{n+1} - U_j^n| \le C \Delta t \, \mathrm{TV}(u_0)$; (3) Helly / Fréchet–Kolmogorov compactness extracting an $L^1_{\mathrm{loc}}$ limit $u$; and (4) discrete-to-continuous Lax–Wendroff passage verifying all Kružkov entropy inequalities so uniqueness forces full-sequence convergence.
+- The discrete Kružkov inequality for each constant $k$, with the monotone scheme's numerical entropy flux $G(u,v;k)=F(u\vee k,v\vee k)-F(u\wedge k,v\wedge k)$:
+
+    $$
+    |U_j^{n+1}-k| \le |U_j^n-k| - \lambda\bigl(G(U_j^n,U_{j+1}^n;k)-G(U_{j-1}^n,U_j^n;k)\bigr).
+    $$
+
+- Subsequential compactness of the reconstructions in $L^1(\mathbb{R})$ uniformly on $[0,T]$ as $\Delta x\to 0$, with $L^1$-continuous limits, and the discrete time-continuity estimate with a mesh-independent constant $C$:
+
+    $$
+    \Delta x \sum_j |U_j^{n+1}-U_j^n| \le C\,\Delta t\,\mathrm{TV}(u_0).
+    $$
+
+- The entropy form of the Lax–Wendroff theorem: all Kružkov inequalities and the initial trace $u_0$ for every $L^1_{\mathrm{loc}}$ limit of the reconstructions.
 
 ## Sources
 

@@ -163,8 +163,13 @@ private abbrev T (n : ℕ) [HasZeroObject C] := (single C (.down ℕ) n).obj R
 variable [HasZeroObject C]
 
 -- The chain map carrying the single generator to the signed difference.
+omit [HasZeroObject C] in
 def fundamentalChain (n : ℕ) :
+    haveI : HasZeroObject C :=
+      (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
     (single C (.down ℕ) n).obj R ⟶ (obj.{u} n).normalizedChainComplex R :=
+  haveI : HasZeroObject C :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
   mkHomFromSingle (difference R n) (fun k _ => difference_d R n k)
 
 private def readUpper (n : ℕ) : (N.{u} R n).X n ⟶ R := by
@@ -221,7 +226,10 @@ private lemma fundamental_self (n : ℕ) :
   rw [← Category.assoc (difference R n), difference, Preadditive.sub_comp, upper_read,
     lower_read, sub_zero, Category.id_comp, Iso.hom_inv_id]; rfl
 
+omit [HasZeroObject C] in
 private lemma fundamental_fold (n : ℕ) : fundamentalChain.{u} R n ≫ foldMap R n = 0 := by
+  have : HasZeroObject C :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
   apply from_single_hom_ext
   simp only [comp_f, fundamentalChain, mkHomFromSingle_f, Category.assoc, difference, cell,
     Preadditive.sub_comp, foldMap, ι_normalizedChainComplexMap_f]
@@ -268,24 +276,36 @@ private lemma complementary (n : ℕ) : foldMap.{u} R n ≫ loMap R n +
     change cell R n (lower n) + cell R n (upper n) ≫ readUpper R n ≫ difference R n = _
     rw [← Category.assoc, upper_read, Category.id_comp, difference]; abel
 
+omit [HasZeroObject C] in
 /-- **The normalized chains of a doubled simplex split off its difference cell.** In a
-preadditive category with coproducts, a zero object and binary biproducts, the normalized
-chains of the double of an $n$-simplex with coefficients $R$ are isomorphic to the direct
-sum of the normalized chains of one simplex and $R$ in degree $n$. The forward maps from
-the two summands are inclusion of the lower copy and the upper-minus-lower difference.
+preadditive category with coproducts, which already supply the zero object and the binary
+biproducts used here, the normalized chains of the double of an $n$-simplex with
+coefficients $R$ are isomorphic to the direct sum of the normalized chains of one simplex
+and $R$ in degree $n$. The forward maps from the two summands are inclusion of the lower
+copy and the upper-minus-lower difference.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.1, Example 2.5, p. 107, identifies the integral top cycle with the
 difference of the two cells. The full chain splitting with these coefficients is derived here. -/
-def chainSplitting (n : ℕ) [HasBinaryBiproducts (ChainComplex C ℕ)] :
+def chainSplitting (n : ℕ) :
+    haveI : HasZeroObject C :=
+      (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
+    haveI : HasBinaryBiproducts (ChainComplex C ℕ) :=
+      (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C;
+       HasBinaryBiproducts.of_hasBinaryCoproducts)
     ((Δ[n] : SSet.{u}).normalizedChainComplex R ⊞ (single C (.down ℕ) n).obj R) ≅
-      (obj n).normalizedChainComplex R where
-  hom := biprod.desc (loMap R n) (fundamentalChain R n)
-  inv := biprod.lift (foldMap R n) (extract R n)
-  hom_inv_id := by
-    apply biprod.hom_ext <;> apply biprod.hom_ext' <;>
-      simp [Category.assoc, lo_fold, lower_extract, fundamental_fold, fundamental_self]
-  inv_hom_id := by rw [biprod.lift_desc, complementary]
+      (obj n).normalizedChainComplex R :=
+  haveI : HasZeroObject C :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
+  haveI : HasBinaryBiproducts (ChainComplex C ℕ) :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C;
+     HasBinaryBiproducts.of_hasBinaryCoproducts)
+  { hom := biprod.desc (loMap R n) (fundamentalChain R n)
+    inv := biprod.lift (foldMap R n) (extract R n)
+    hom_inv_id := by
+      apply biprod.hom_ext <;> apply biprod.hom_ext' <;>
+        simp [Category.assoc, lo_fold, lower_extract, fundamental_fold, fundamental_self]
+    inv_hom_id := by rw [biprod.lift_desc, complementary] }
 
 @[simp] lemma swap_squared (n : ℕ) : swap.{u} n ≫ swap n = 𝟙 _ := by
   apply pushout.hom_ext
@@ -319,13 +339,35 @@ theorem top_simplices (n : ℕ) : let t := stdSimplex.objEquiv.{u}.symm (𝟙 �
     · obtain rfl : z = (lower n).app _ (topCell n) := h
       exact nd_top n (lower n)
 
-@[reassoc (attr := simp)] lemma lower_splitting (n : ℕ) [HasBinaryBiproducts (ChainComplex C ℕ)] :
+omit [HasZeroObject C] in
+@[reassoc (attr := simp)] lemma lower_splitting (n : ℕ) :
+    haveI : HasZeroObject C :=
+      (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
+    haveI : HasBinaryBiproducts (ChainComplex C ℕ) :=
+      (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C;
+       HasBinaryBiproducts.of_hasBinaryCoproducts)
     biprod.inl ≫ (chainSplitting.{u} R n).hom = normalizedChainComplexMap (lower n) R := by
+  have : HasZeroObject C :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
+  have : HasBinaryBiproducts (ChainComplex C ℕ) :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C;
+     HasBinaryBiproducts.of_hasBinaryCoproducts)
   unfold chainSplitting; apply biprod.inl_desc
 
+omit [HasZeroObject C] in
 @[reassoc (attr := simp)]
-lemma difference_splitting (n : ℕ) [HasBinaryBiproducts (ChainComplex C ℕ)] :
+lemma difference_splitting (n : ℕ) :
+    haveI : HasZeroObject C :=
+      (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
+    haveI : HasBinaryBiproducts (ChainComplex C ℕ) :=
+      (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C;
+       HasBinaryBiproducts.of_hasBinaryCoproducts)
     biprod.inr ≫ (chainSplitting.{u} R n).hom = fundamentalChain R n := by
+  have : HasZeroObject C :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
+  have : HasBinaryBiproducts (ChainComplex C ℕ) :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C;
+     HasBinaryBiproducts.of_hasBinaryCoproducts)
   unfold chainSplitting; apply biprod.inr_desc
 
 private abbrev ordCell (n : ℕ) (side : X.{u} n ⟶ obj n) :=
@@ -399,6 +441,7 @@ private instance topCycle_isIso (n : ℕ) : IsIso (topCycle.{u} R n) := by
   rw [Category.assoc, ← homologyπ_naturality, ← Category.assoc,
     singleObjCyclesSelfIso_inv_homologyπ]
 
+omit [HasZeroObject C] in
 /-- **The kernel of the top normalized boundary of the doubled simplex.** In positive
 dimension the cycles in the top normalized chain group are exactly one copy of the
 coefficients: the isomorphism into cycles followed by their inclusion is the upper cell
@@ -408,10 +451,15 @@ Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatch
 online edition, §2.1, Example 2.5, p. 107, identifies the kernel of the integral boundary.
 The statement with a coefficient object is derived here. -/
 def topCyclesIso (n : ℕ) : R ≅ ((obj.{u} (n + 1)).normalizedChainComplex R).cycles (n + 1) :=
+  haveI : HasZeroObject C :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
   asIso (topCycle R n)
 
+omit [HasZeroObject C] in
 @[reassoc] lemma topCyclesIso_hom_i (n : ℕ) : (topCyclesIso.{u} R n).hom ≫
     ((obj (n + 1)).normalizedChainComplex R).iCycles (n + 1) = difference R (n + 1) := by
+  have : HasZeroObject C :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
   simp [topCyclesIso, topCycle, cyclesMap_i, fundamentalChain]
 
 private instance ordinary_top_iso (n : ℕ) :
@@ -421,6 +469,7 @@ private instance ordinary_top_iso (n : ℕ) :
   change HomologicalComplex.homologyMap _ _ ≫ HomologicalComplex.homologyMap _ _ = _
   rw [← HomologicalComplex.homologyMap_comp, ordinaryChain_toNormal]
 
+omit [HasZeroObject C] in
 /-- **The upper-minus-lower class generates the top homology of the doubled simplex.** For
 $n>0$ the simplicial homology in degree $n$ of two standard $n$-simplices glued along
 their common boundary is isomorphic to the coefficient object $R$. In the direction from
@@ -431,9 +480,12 @@ Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatch
 online edition, §2.1, Example 2.5, p. 107, for integral coefficients. The formulation for
 coefficient objects of preadditive categories with homology and coproducts is derived here. -/
 def topClassIso (n : ℕ) : R ≅ (obj.{u} (n + 1)).homology R (n + 1) :=
+  haveI : HasZeroObject C :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
   (singleObjHomologySelfIso (.down ℕ) (n+1) R).symm ≪≫
     asIso (HomologicalComplex.homologyMap (ordinaryChain R (n + 1)) (n + 1))
 
+omit [HasZeroObject C] in
 /-- **Images of the difference generator are represented by the two image simplices.**
 For a simplicial map from the double of a positive-dimensional simplex to any simplicial
 set, the image of the top class is the homology class of the image upper simplex minus the
@@ -449,6 +501,8 @@ theorem map_topClass {Y : SSet.{u}} (n : ℕ) (f : obj (n + 1) ⟶ Y) :
         Y.ιChainComplex (f.app _ ((lower _).app _ (stdSimplex.objEquiv.symm (𝟙 ⦋n+1⦌)))) ∧
       (topClassIso R n).hom ≫ SSet.homologyMap f R (n + 1) =
         c ≫ (Y.chainComplex R).homologyπ (n + 1) := by
+  have : HasZeroObject C :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
   let g := ordinaryChain R (n + 1) ≫ chainComplexMap f R
   let j := (singleObjCyclesSelfIso (.down ℕ) (n+1) R).inv
   refine ⟨j ≫ cyclesMap g (n + 1), ?_, ?_⟩
@@ -463,9 +517,11 @@ theorem map_topClass {Y : SSet.{u}} (n : ℕ) (f : obj (n + 1) ⟶ Y) :
     rw [← singleObjCyclesSelfIso_inv_homologyπ, Category.assoc, homologyπ_naturality]
     simp [g, j]
 
-omit [CategoryWithHomology C] in
+omit [CategoryWithHomology C] [HasZeroObject C] in
 private lemma fundamental_swap (n : ℕ) : fundamentalChain.{u} R n ≫
     normalizedChainComplexMap (swap n) R = -fundamentalChain R n := by
+  have : HasZeroObject C :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
   apply from_single_hom_ext
   have hu := ConcreteCategory.congr_hom (NatTrans.congr_app (upper_swap.{u} n) _) (topCell n)
   have hl := ConcreteCategory.congr_hom (NatTrans.congr_app (lower_swap.{u} n) _) (topCell n)
@@ -475,6 +531,7 @@ private lemma fundamental_swap (n : ℕ) : fundamentalChain.{u} R n ≫
     cell, Preadditive.sub_comp, ι_normalizedChainComplexMap_f, hu, hl, ← Preadditive.comp_neg,
     neg_sub]
 
+omit [HasZeroObject C] in
 /-- **Interchanging the two top simplices reverses the top homology class.** In every
 positive dimension the simplicial involution swapping the upper and lower copies and
 fixing their common boundary acts by minus the identity on top simplicial homology.
@@ -483,6 +540,8 @@ Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatch
 online edition, §2.1, Example 2.5, p. 107, identifies the integral difference generator.
 The action of the swap with arbitrary coefficients is derived here. -/
 theorem homologyMap_swap (n : ℕ) : SSet.homologyMap (swap.{u} (n+1)) R (n+1) = -𝟙 _ := by
+  have : HasZeroObject C :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
   let e := normIso R (obj.{u} (n+1)) (n+1)
   apply (cancel_mono e.hom).mp
   rw [norm_naturality, Preadditive.neg_comp, Category.id_comp]
@@ -504,6 +563,7 @@ private def offDegreeIso {n k : ℕ} (h : k ≠ n) :
   inv_hom_id := by
     rw [← HomologicalComplex.homologyMap_comp, lo_fold, HomologicalComplex.homologyMap_id]
 
+omit [HasZeroObject C] in
 /-- **Folding the doubled simplex preserves homology away from its top degree.** If $k\ne n$,
 identifying the two copies of the doubled $n$-simplex induces an isomorphism on degree-$k$
 simplicial homology, with inverse induced by including the lower copy.
@@ -513,19 +573,26 @@ online edition, §2.1, Example 2.5, p. 107, for the model and the top cycle. The
 fold isomorphism is derived here. -/
 def foldHomologyIso {n k : ℕ} (h : k ≠ n) :
     (obj.{u} n).homology R k ≅ (Δ[n] : SSet.{u}).homology R k :=
+  haveI : HasZeroObject C :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
   normIso R _ k ≪≫ offDegreeIso R h ≪≫ (normIso R _ k).symm
 
+omit [HasZeroObject C] in
 lemma foldHomologyIso_hom {n k : ℕ} (h : k ≠ n) :
     (foldHomologyIso.{u} R h).hom = SSet.homologyMap (fold n) R k := by
+  have : HasZeroObject C :=
+    (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C; hasZeroObject_of_hasInitial_object)
   apply (cancel_mono (normIso R (X n) k).hom).mp
   rw [norm_naturality]
   simp [foldHomologyIso, offDegreeIso, foldMap]
 
+omit [HasZeroObject C] in
 lemma foldHomologyIso_inv {n k : ℕ} (h : k ≠ n) :
     (foldHomologyIso.{u} R h).inv = SSet.homologyMap (lower n) R k := by
   apply (cancel_mono (foldHomologyIso R h).hom).mp
   rw [Iso.inv_hom_id, foldHomologyIso_hom, ← SSet.homologyMap_comp, lower_fold, SSet.homologyMap_id]
 
+omit [HasZeroObject C] in
 /-- **The remaining homology groups of a positive-dimensional doubled simplex.** Its
 ordinary zeroth simplicial homology is isomorphic to the coefficients. In every positive
 degree other than the simplex dimension the homology object is zero.
@@ -539,6 +606,7 @@ theorem remainingHomology (n : ℕ) : Nonempty ((obj.{u} (n + 1)).homology R 0 �
     fun k hk => ?_⟩
   exact (simplex_acyclic R (n+1) k).of_iso (foldHomologyIso R hk ≪≫ normIso R _ _)
 
+omit [HasZeroObject C] in
 /-- **In dimension zero the double has two ordinary homology summands.** Gluing two
 zero-simplices along their empty boundary gives ordinary zeroth simplicial homology
 $R\oplus R$, not just the one coefficient summand generated by the difference.
@@ -546,8 +614,14 @@ $R\oplus R$, not just the one coefficient summand generated by the difference.
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.1, Example 2.5, p. 107, for the gluing, and Proposition 2.7, p. 109,
 for ordinary zeroth singular homology. The simplicial zero-dimensional case is derived here. -/
-def zeroDoubleHomologyIso [HasBinaryBiproducts C] : (obj.{u} 0).homology R 0 ≅ R ⊞ R := by
+def zeroDoubleHomologyIso :
+    haveI : HasBinaryBiproducts C :=
+      (haveI := hasFiniteCoproducts_of_hasCoproducts.{u} C;
+       HasBinaryBiproducts.of_hasBinaryCoproducts)
+    (obj.{u} 0).homology R 0 ≅ R ⊞ R := by
   have : HasFiniteCoproducts C := hasFiniteCoproducts_of_hasCoproducts.{u} C
+  have : HasBinaryBiproducts C := HasBinaryBiproducts.of_hasBinaryCoproducts
+  have : HasZeroObject C := hasZeroObject_of_hasInitial_object
   have : HasBinaryBiproducts (ChainComplex C ℕ) := HasBinaryBiproducts.of_hasBinaryCoproducts
   let F := HomologicalComplex.homologyFunctor C (.down ℕ) 0
   letI : PreservesBinaryBiproducts F := preservesBinaryBiproducts_of_preservesBiproducts F

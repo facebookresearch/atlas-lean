@@ -108,22 +108,6 @@ def pathFrom : ℕ → List α → Finset (ℕ × α × ℕ)
   | _, [] => ∅
   | i, a :: w => insert (i, a, i + 1) (pathFrom (i + 1) w)
 
-omit [DecidableEq α] in
-private theorem drop_eq_cons_of_getElem? {w : List α} {n : ℕ} {a : α} (h : w[n]? = some a) :
-    w.drop n = a :: w.drop (n + 1) := by
-  induction w generalizing n with
-  | nil => simp at h
-  | cons b w ih =>
-    cases n with
-    | zero =>
-      simp only [List.getElem?_cons_zero, Option.some.injEq] at h
-      subst h
-      rfl
-    | succ n =>
-      simp only [List.getElem?_cons_succ] at h
-      simp only [List.drop_succ_cons]
-      exact ih h
-
 /-- **Edges of a path graph.** Let $\alpha$ be a type of labels with decidable equality, $w$ a word
 over $\alpha$ and $i \in \mathbb{N}$. In the path graph of $w$ from $i$, the edge set
 $\{(i + k, a_k, i + k + 1) : 0 \le k < n\}$ for $w = a_0 \cdots a_{n-1}$, every edge $(x, a, y)$
@@ -178,7 +162,8 @@ theorem eq_drop_of_reach_pathFrom {i : ℕ} {w : List α} {x z : ℕ} {v : List 
     simp
   | @cons x y z a v hxy _ ih =>
     obtain ⟨_, rfl, h3⟩ := of_mem_pathFrom hxy
-    rw [ih (by omega) hz, drop_eq_cons_of_getElem? h3, show x + 1 - i = x - i + 1 by omega]
+    obtain ⟨hlt, h3⟩ := List.getElem?_eq_some_iff.mp h3
+    rw [ih (by omega) hz, List.drop_eq_getElem_cons hlt, h3, show x + 1 - i = x - i + 1 by omega]
 
 end PathGraph
 

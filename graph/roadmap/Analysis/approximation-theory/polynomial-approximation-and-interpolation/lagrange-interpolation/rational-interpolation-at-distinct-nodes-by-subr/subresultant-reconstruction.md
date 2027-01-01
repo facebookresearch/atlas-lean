@@ -10,26 +10,29 @@ Assume some $S_j\ne0$ for $0\le j\le a$, and choose the largest such index $d$. 
 
 - [Field](../../../../../Algebra/rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [First barycentric formula](../../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/barycentric-interpolation/first-barycentric-formula.md), for the node polynomial and the Lagrange polynomial over a field.
+- [First barycentric formula](../../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/barycentric-interpolation/first-barycentric-formula.md)
 - [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
+- [The subresultant determinant of two univariate polynomials](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/shifted-determinant.md)
 
 ## Proof depends on
 
-- [The Euclidean algorithm for a pair of elements](../../../../../RingTheory/factorization-domains/euclidean-domains/euclidean-algorithm.md), for the remainder sequence in the reconstruction argument.
-- [Bézout’s identity for a greatest common divisor](../../../../../RingTheory/factorization-domains/euclidean-domains/bezout.md)
-- [Uniqueness of a bounded-degree rational interpolant](uniqueness-at-distinct-nodes.md), to identify the rational function once its values and degree bounds are verified.
+- [The Euclidean criterion for rational interpolation at distinct nodes](euclidean-criterion-for-rational-interpolation.md)
+- [Coefficient minors and the degree bound for a subresultant](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/coefficient-minors.md), `Matrix.det_succ_column` and `Matrix.det_updateCol_eq_zero`
+- `Matrix.linearIndependent_row_iff_isUnit` and `Matrix.isUnit_iff_isUnit_det`
+- [The factor theorem for a linear polynomial](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/factor-theorem.md)
+- [Uniqueness of a bounded-degree rational interpolant](uniqueness-at-distinct-nodes.md)
 
 ## Expansion
 
-Formalize the distinct-node case of D’Andrea–Krick–Szanto, Theorem 2.2 (pp. 4–5), using the extended Euclidean criterion recalled in Theorem 2.3 and the subresultant gap comparison.
+Missing results: nonvanishing of $S_u$ and vanishing of $S_p$ for $u<p<v-1$ at successive remainder degrees $v>a\ge u$, and proportionality of $(S_d,G_d)$ to the Euclidean stopping pair by a common nonzero scalar, including when the stopping remainder is $g$.
 
 ## Related results
 
-- [The subresultant determinant of two univariate polynomials](https://github.com/facebookresearch/atlas-lean/blob/751f34e2e56ee3bef0255384959aae62950c8c36/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/shifted-determinant.md)
-- [A subresultant has a polynomial combination with bounded cofactor degrees](https://github.com/facebookresearch/atlas-lean/blob/751f34e2e56ee3bef0255384959aae62950c8c36/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/bounded-cofactors.md)
-- [Polynomial remainder sequences up to scalar factors](https://github.com/facebookresearch/atlas-lean/blob/751f34e2e56ee3bef0255384959aae62950c8c36/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/remainder-sequence.md)
-- [Missing subresultant orders at a drop in remainder degree](https://github.com/facebookresearch/atlas-lean/blob/751f34e2e56ee3bef0255384959aae62950c8c36/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/vanishing-between-remainders.md)
+- [A subresultant has a polynomial combination with bounded cofactor degrees](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/bounded-cofactors.md): existence of bounded cofactors for proper orders, without specifying the determinant for the denominator.
+- [Polynomial remainder sequences up to scalar factors](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/remainder-sequence.md)
+- [Missing subresultant orders at a drop in remainder degree](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/vanishing-between-remainders.md): the strict gap for ordinary subresultants.
 
 ## Sources
 
-- C. D’Andrea, T. Krick and A. Szanto, [*Subresultants, Sylvester sums and the rational interpolation problem*](https://arxiv.org/pdf/1211.6895v3), arXiv:1211.6895v3 (22 March 2014), §2, equations (3)–(6), pp. 3–4, and Theorem 2.2 with its proof, pp. 4–5. The concluding equivalence on p. 5 tests all nodes, including the node indexed by zero. Published in *Journal of Symbolic Computation* 68 (2015), 72–83.
+- Carlos D’Andrea, Teresa Krick and Agnes Szanto, [*Subresultants, Sylvester sums and the rational interpolation problem*, arXiv:1211.6895v3, 22 March 2014](https://arxiv.org/abs/1211.6895v3), identified on the record as the revision accepted by the *Journal of Symbolic Computation*. [§1, problem (1), p. 1](https://arxiv.org/pdf/1211.6895v3#page=1); [§2, (3)–(6), pp. 3–4](https://arxiv.org/pdf/1211.6895v3#page=3) and [Theorem 2.2 and its proof, pp. 4–5](https://arxiv.org/pdf/1211.6895v3#page=4), for simple nodes. The printed test on p. 4 starts at index 1. The [concluding equivalence and Theorem 3.1, p. 5](https://arxiv.org/pdf/1211.6895v3#page=5) include index 0. [Journal edition, volume 68 (2015), pp. 72–83](https://doi.org/10.1016/j.jsc.2014.08.008) (not read; unverified).
+- Mathlib, [`Matrix.det_succ_column`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean#L814-L819), [`Matrix.det_updateCol_eq_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean#L411-L412), [`Matrix.linearIndependent_row_iff_isUnit`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean#L363-L366), [`Matrix.isUnit_iff_isUnit_det`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean#L125-L126).

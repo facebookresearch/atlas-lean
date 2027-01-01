@@ -10,15 +10,15 @@ module
 
 public import CSLibExt.Complexity.NPComplete.UnitDedicatedProcessorMakespanDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PairEncodingConverter
+import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
+import CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
+import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
 /-!
@@ -38,28 +38,14 @@ processor and that two different tasks with a common processor start at differen
   feasible schedule, and a well-formed instance with a feasible schedule `s` passes the
   certificate of `s` (`certificateOf`), which has at most `9 (|x| + 1)²` bits on an encoding `x`
   (`length_certificateOf_le_of_decode`).
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
-  it to `check`. The pairs are compared by the frame-multiplicity check
-  `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` with bound two, once a finite-state
-  scan mapped over the frames of the rows (`Cslib.Complexity.PolynomialEncoding.FrameMap.frameMap`)
-  has written each pair in its canonical encoding (`entryCodes`).
+* `checkPoly`: decoded-input tests check tasks and rows in lockstep. Removing the outer
+  row frames lets the distinct-pairs test of `MinimumEquivalentDigraph` check the whole
+  certificate, including pairs written with noncanonical binary encodings.
 * `unitDedicatedProcessorMakespan_mem_NP`: UNIT-TIME DEDICATED-PROCESSOR SCHEDULING with makespan
   bound belongs to NP.
 
-## Implementation notes
-
-The verifier and its proofs follow `ConjunctiveBooleanQueryMemNP.lean`. Its private declarations
-`verify`, `verify_of_decode`, `verify_of_decode_none_left`, `verify_of_decode_none_right`,
-`decodeNat_eq_of_decode`, `size_decodeNat_le` and `length_encode_pairs_le` are copied here with
-this problem's types, and `polyVerify`, `polyCheckRaw`, `checkRaw_eq`, `pairOkRaw_eq`,
-`agreesRaw_eq`, `rowOkRaw_eq` and `taskOkRaw_eq` (after its `…Raw_eq` lemmas),
-`length_certificateOf_le_of_decode` and the proof of `unitDedicatedProcessorMakespan_mem_NP` are
-adapted from it; `length_encode_rows_le` adapts its `length_encode_pairs_le`.
-From `KAnonymityMemNP.lean`, `unframeBits_frames` is a copy of its private lemma
-of that name, the scan `pairStep` and `scan_pairStep_after` adapt its normalizing scan `natStep`
-and `scan_nat_aux`, and `countCheck_entryCodes` adapts its `canon_iff`. `list_parts` adapts the
-private `blocks_of_decode` of `PolynomialEncoding/FrameLoop.lean`.
+The certificate length argument adapts the pair bound of `ConjunctiveBooleanQueryMemNP.lean`
+by summing over the rows.
 -/
 
 @[expose] public section
@@ -68,10 +54,10 @@ namespace MetaMathlibExt.Complexity.NPComplete.UnitDedicatedProcessorMakespan
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.FrameMap
-open Cslib.Complexity.FramedCNF
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open Cslib.Complexity.PolynomialEncoding.StreamScan
+open DecodedInputTests
+open ConjunctiveBooleanQuery (length_encode_pairs_le)
+open MinimumEquivalentDigraph (size_decodeNat_le)
 
 /-! ### The check on decoded instances -/
 
@@ -213,300 +199,57 @@ private theorem check_complete {i : UnitDedicatedProcessorInstance} (hw : WellFo
       have := hd j j' (ne_of_lt hlt) ⟨k', by simpa using hk, by simpa using hk'⟩
       omega
 
-/-! ### The check on raw bit strings -/
+/-! ### Polynomial-time tests on decoded inputs -/
 
-/-- An entry `q` of a row pairing the processor `k` with a start time below `K`, read on
-`delimit K ++ delimit k ++ q`. -/
-private def pairOkRaw (K k q : List Bool) : Bool :=
-  decide (decodeNat k = decodeNat (firstFrame q)) &&
-    decide (decodeNat (afterFrame q) < decodeNat K)
-
-/-- Two entries `q` and `q'` with the same start time, read on `delimit q ++ q'`. -/
-private def sameTimeRaw (q q' : List Bool) : Bool :=
-  decide (decodeNat (afterFrame q) = decodeNat (afterFrame q'))
-
-/-- An entry `q` whose start time is that of every entry of the row `r`, read on
-`delimit r ++ q`. -/
-private def agreesRaw (r q : List Bool) : Bool :=
-  allF sameTimeRaw q r
-
-/-- The row `r` of a task with processors `f`, read on `delimit K ++ delimit f ++ r`. -/
-private def rowOkRaw (K f r : List Bool) : Bool :=
-  all2 pairOkRaw K f r && allF agreesRaw r r
-
-/-- A task with processors `f`, read on `delimit M ++ f`. -/
-private def taskOkRaw (M f : List Bool) : Bool :=
-  frameLt [] f && allF (fun M k => decide (decodeNat k < decodeNat M)) M f
-
-/-- One transition of the scan that writes an entry `delimit a ++ b` as
-`delimit (normalizeNat a) ++ normalizeNat b`. The state records whether the first frame is over,
-whether a payload bit of the frame is due, and the last bit of the current number. -/
-private def pairStep : Bool × Bool × Option Bool → Bool → (Bool × Bool × Option Bool) × List Bool
-  | (true, _, _), b => ((true, false, some b), [b])
-  | (false, true, _), b => ((false, false, some b), [true, b])
-  | (false, false, l), true => ((false, true, l), [])
-  | (false, false, l), false =>
-    ((true, false, none), (if l = some false then [true, true] else []) ++ [false])
-
--- The final output of the scan: `true` after a last `false` of the second number.
-private def pairFinish : Bool × Bool × Option Bool → List Bool
-  | (true, _, l) => if l = some false then [true] else []
-  | (false, _, _) => []
-
-/-- The entries of all the rows of a raw certificate, each written in its canonical encoding and
-framed. -/
-private def entryCodes (w : List Bool) : List Bool :=
-  frameMap pairStep pairFinish (false, false, none) (unframeBits w)
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  decide (decodeNat [] < decodeNat (firstFrame x)) &&
-    decide (decodeNat [] < decodeNat (afterFrame (afterFrame x))) &&
-    allF taskOkRaw (firstFrame x) (firstFrame (afterFrame x)) &&
-    all2 rowOkRaw (afterFrame (afterFrame x)) (firstFrame (afterFrame x)) w &&
-    Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck false (entryCodes w) [true, true]
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := UnitDedicatedProcessorInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
-
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
-private theorem pairOkRaw_eq (K k q : List Bool) {n : ℕ} {e : ℕ × ℕ}
-    (hk : bitDecode (α := ℕ) k = some n) (hq : bitDecode q = some e) :
-    pairOkRaw K k q = pairOk (decodeNat K) n e := by
-  obtain ⟨e₁, e₂⟩ := e
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields hq
-  simp only [pairOkRaw, pairOk, decodeNat_eq_of_decode hk, decodeNat_eq_of_decode h₁,
-    decodeNat_eq_of_decode h₂]
-
-private theorem agreesRaw_eq (r q : List Bool) {rl : List (ℕ × ℕ)} {e : ℕ × ℕ}
-    (hr : bitDecode r = some rl) (hq : bitDecode q = some e) :
-    agreesRaw r q = rl.all fun e' => decide (e.2 = e'.2) := by
-  rw [agreesRaw, allF_decode hr fun q' e' hq' => ?_]
-  obtain ⟨-, h₂⟩ := decode_pair_fields hq
-  obtain ⟨-, h₂'⟩ := decode_pair_fields hq'
-  simp only [sameTimeRaw, decodeNat_eq_of_decode h₂, decodeNat_eq_of_decode h₂']
-
-private theorem rowOkRaw_eq (K f r : List Bool) {fl : List ℕ} {rl : List (ℕ × ℕ)}
-    (hf : bitDecode f = some fl) (hr : bitDecode r = some rl) :
-    rowOkRaw K f r = rowOk (decodeNat K) fl rl := by
-  simp only [rowOkRaw, rowOk]
-  rw [all2_decode hf hr fun k q n e hk hq => pairOkRaw_eq K k q hk hq,
-    allF_decode hr fun q e hq => agreesRaw_eq r q hr hq]
-
-private theorem taskOkRaw_eq (M f : List Bool) {fl : List ℕ} (hf : bitDecode f = some fl) :
-    taskOkRaw M f = taskOk (decodeNat M) fl := by
-  simp only [taskOkRaw, taskOk, frameLt_decode hf, (decodeNat_eq_zero_iff []).mpr rfl]
-  rw [allF_decode hf fun k n hk => by rw [decodeNat_eq_of_decode hk]]
-
--- A decoded list is the concatenation of the frames of raw payloads that decode to its elements.
-private theorem list_parts {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
-    (h : bitDecode (α := List α) x = some as) :
-    ∃ bs : List (List Bool), x = (bs.map delimit).flatten ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hbs, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, blocks_decode_sound hbs, List.mapM_eq_some_iff_forall₂.mp hm⟩
-
-private theorem unframeBits_frames (zs : List (List Bool)) :
-    unframeBits (zs.map delimit).flatten = zs.flatten := by
-  induction zs with
-  | nil => simp [unframeBits]
-  | cons z zs ih =>
-    simp only [List.map_cons, List.flatten_cons]
-    unfold unframeBits at ih ⊢
-    rw [blocks_frame, ih]
-    simp
-
--- After the first frame of an entry, the scan copies the bits and writes `true` after a last
--- `false`.
-private theorem scan_pairStep_after (r : List Bool) (l : Option Bool) :
-    scan pairStep pairFinish (true, false, l) r =
-      r ++ pairFinish (true, false, r.getLast?.or l) := by
-  induction r generalizing l with
-  | nil => rfl
-  | cons b r ih =>
-    simp only [scan, pairStep, ih, List.cons_append, List.nil_append]
-    cases r <;> simp [List.getLast?_cons]
-
--- On the first frame of an entry, the scan writes the frame of its payload, with `true` added
--- after a last `false`.
-private theorem scan_pairStep_frame (a r : List Bool) (l : Option Bool) :
-    scan pairStep pairFinish (false, false, l) (delimit a ++ r) =
-      a.flatMap (fun c => [true, c]) ++
-        ((if a.getLast?.or l = some false then [true, true] else []) ++
-          (false :: scan pairStep pairFinish (true, false, none) r)) := by
-  induction a generalizing l with
-  | nil =>
-    simp only [delimit, List.cons_append, List.nil_append, scan, pairStep, List.flatMap_nil,
-      List.getLast?_nil, Option.none_or, List.append_assoc]
-    rfl
-  | cons c a ih =>
-    simp only [delimit, List.cons_append, scan, pairStep, ih, List.nil_append,
-      List.flatMap_cons]
-    cases a <;> simp [List.getLast?_cons]
-
--- The scan writes a decoded entry in its canonical encoding.
-private theorem scan_pairStep {c : List Bool} {e : ℕ × ℕ} (h : bitDecode c = some e) :
-    scan pairStep pairFinish (false, false, none) c = bitEncode e := by
-  obtain ⟨p, r, rfl, hp, hr⟩ := decoded_pair_parts h
-  rw [scan_pairStep_frame, scan_pairStep_after]
-  change _ = delimit (encodeNat e.1) ++ encodeNat e.2
-  rw [← decodeNat_eq_of_decode hp, ← decodeNat_eq_of_decode hr,
-    ← normalizeNat_eq_encode_decode, ← normalizeNat_eq_encode_decode]
-  simp only [normalizeNat, Option.or_none, pairFinish]
-  split_ifs <;> simp [Cslib.Complexity.DenseSAT.Converter.delimit_eq, List.flatMap_append]
-
--- On a decoded certificate, the entry codes are the frames of the canonical encodings of all the
--- entries, row after row.
-private theorem entryCodes_eq {w : List Bool} {W : Certificate} (hw : bitDecode w = some W) :
-    entryCodes w = (W.flatten.map fun e => delimit (bitEncode e)).flatten := by
-  obtain ⟨rs, rfl, hrs⟩ := list_parts hw
-  have key : ∃ cs : List (List Bool), rs.flatten = (cs.map delimit).flatten ∧
-      List.Forall₂ (fun c e => bitDecode (α := ℕ × ℕ) c = some e) cs W.flatten := by
-    clear hw
-    induction hrs with
-    | nil => exact ⟨[], rfl, .nil⟩
-    | cons hr _ ih =>
-      obtain ⟨cs, hcs, hf⟩ := ih
-      obtain ⟨ds, rfl, hds⟩ := list_parts hr
-      exact ⟨ds ++ cs, by simp [hcs], List.rel_append hds hf⟩
-  obtain ⟨cs, hcs, hf⟩ := key
-  rw [entryCodes, unframeBits_frames, hcs, frameMap_frames]
-  clear hcs hw
-  generalize W.flatten = es at hf ⊢
-  induction hf with
-  | nil => rfl
-  | cons hc _ ih => simp [scan_pairStep hc, ih]
-
--- On a decoded certificate, the multiplicity check with bound two says that no entry occurs
--- twice among all the rows.
-private theorem countCheck_entryCodes {w : List Bool} {W : Certificate}
-    (hw : bitDecode w = some W) :
-    Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck false (entryCodes w)
-      [true, true] = decide W.flatten.Nodup := by
-  rw [entryCodes_eq hw]
-  have hm : (W.flatten.map fun e => delimit (bitEncode e)) =
-      (W.flatten.map bitEncode).map delimit := by
-    simp [List.map_map, Function.comp_def]
-  have hinj : Function.Injective (bitEncode : ℕ × ℕ → List Bool) :=
-    Computability.Encoding.encode_injective _
-  rw [hm]
-  simp only [Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck,
-    undelimitBlocks_flatten_delimit]
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, ← List.nodup_map_iff hinj,
-    List.nodup_iff_count_le_one]
-  simp only [List.all_eq_true, beq_iff_eq, decide_eq_false_iff_not, List.length_cons,
-    List.length_nil, not_le]
-  constructor
-  · intro h a
-    by_cases ha : a ∈ W.flatten.map bitEncode
-    · have := h a ha
-      omega
-    · rw [List.count_eq_zero_of_not_mem ha]
-      omega
-  · intro h a _
-    have := h a
-    omega
-
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : UnitDedicatedProcessorInstance}
-    {W : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some W) :
-    checkRaw x w = check i W := by
-  obtain ⟨m, fs, K⟩ := i
-  obtain ⟨hM, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hF, hK⟩ := decode_pair_fields hx₁
-  simp only [checkRaw, check, (decodeNat_eq_zero_iff []).mpr rfl]
-  rw [allF_decode hF fun f fl hf => taskOkRaw_eq _ f hf,
-    all2_decode hF hw fun f r fl rl hf hr => rowOkRaw_eq _ f r hf hr, countCheck_entryCodes hw,
-    decodeNat_eq_of_decode hM, decodeNat_eq_of_decode hK]
-
-private theorem verify_of_decode {x w : List Bool} {i : UnitDedicatedProcessorInstance}
-    {W : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some W) :
-    verify (x, w) = check i W := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := UnitDedicatedProcessorInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hPair : IsPolyTime fun s =>
-      pairOkRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    combine Bool.and (polyNatEq (hA.comp hF) ((hA.comp hA).comp hF))
-      (polyNatLt ((hA.comp hA).comp hA) hF)
-  have hSame : IsPolyTime fun s => sameTimeRaw (firstFrame s) (afterFrame s) :=
-    polyNatEq (hF.comp hA) (hA.comp hA)
-  have hAgree : IsPolyTime fun s => agreesRaw (firstFrame s) (afterFrame s) :=
-    polyAllF hSame hA hF
-  have hRow : IsPolyTime fun s =>
-      rowOkRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    combine Bool.and (polyAll2 hPair hF (hA.comp hF) (hA.comp hA))
-      (polyAllF hAgree (hA.comp hA) (hA.comp hA))
-  have hTask : IsPolyTime fun s => taskOkRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyFrameLt (polyConst []) hA)
-      (polyAllF (P := fun M k => decide (decodeNat k < decodeNat M)) (polyNatLt hA hF) hF hA)
-  have hM := hX.comp hF
-  have hFs := (hX.comp hA).comp hF
-  have hK := (hX.comp hA).comp hA
-  have hCodes : IsPolyTime fun s => entryCodes (W s) :=
-    hW.comp ((polyBlocks _ _ _).comp (polyFrameMap _ _ _))
-  have hCount : IsPolyTime fun s =>
-      Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck false (entryCodes (W s))
-        [true, true] :=
-    (polyPair hCodes (polyConst [true, true])).comp
-      (Cslib.Complexity.PolynomialEncoding.FrameCount.isPolyTime_countCheck false)
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (polyNatLt (polyConst []) hM) (polyNatLt (polyConst []) hK)) (polyAllF hTask hM hFs))
-    (polyAll2 hRow hK hFs hW)) hCount
-
-private theorem polyVerify : IsPolyTime verify := by
+-- Removing the row frames leaves the raw encodings of all the pairs, in order.
+private theorem checkDistinct : Checks (fun z : UnitDedicatedProcessorInstance × Certificate =>
+    z.2.flatten.Nodup) := by
+  obtain ⟨_, hp, spec⟩ := MinimumEquivalentDigraph.exists_polyNodupPairs
   have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable UnitDedicatedProcessorInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_list polyDecodable_nat)) polyDecodable_nat)
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_list (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-      polyDecodable_nat))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
+  refine ⟨_, (polyAfterFrame.comp hu).comp hp, ?_⟩
+  intro s z hz
+  apply spec
+  obtain ⟨rs, he, hrs⟩ := (KAnonymity.bitDecode_list_iff _ _).mp (decode_pair_fields hz).2
+  rw [Function.comp_apply, he, KAnonymity.unframeBits_frames, KAnonymity.bitDecode_list_iff]
+  clear he hz
+  generalize z.2 = W at hrs ⊢
+  induction hrs with
+  | nil => exact ⟨[], rfl, .nil⟩
+  | cons hr _ ih =>
+    obtain ⟨cs, hcs, hf⟩ := ih
+    obtain ⟨ds, rfl, hds⟩ := (KAnonymity.bitDecode_list_iff _ _).mp hr
+    exact ⟨ds ++ cs, by simp [hcs], List.rel_append hds hf⟩
+
+private theorem checkPoly : Checks (fun z : UnitDedicatedProcessorInstance × Certificate =>
+    check z.1 z.2 = true) := by
+  have h := Reads.self (α := UnitDedicatedProcessorInstance × Certificate)
+  have hm := h.fst.fst
+  have hK := h.fst.snd.snd
+  have hfs := h.fst.snd.fst
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Prod.forall,
+    ← List.forall₂_iff_zip, and_assoc]
+  apply Checks.and (Checks.lt (Reads.const 0) hm)
+  apply Checks.and (Checks.lt (Reads.const 0) hK)
+  apply Checks.and
+  · apply Checks.all hfs
+    simp only [taskOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
+    apply Checks.and (Decoded.Reads.ltLen (Reads.const 0) Reads.self.snd)
+    apply Checks.all Reads.self.snd
+    exact Checks.lt Reads.self.snd hm.lift.lift
+  refine Checks.and ?_ checkDistinct
+  apply BusRouting.Reads.zip hfs h.snd
+  simp only [rowOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
+  apply Checks.and
+  · simp only [@Prod.forall ℕ (ℕ × ℕ), ← List.forall₂_iff_zip]
+    apply BusRouting.Reads.zip Reads.self.snd.fst Reads.self.snd.snd
+    simp only [pairOk, Bool.and_eq_true, decide_eq_true_eq]
+    exact (Checks.eq Reads.self.snd.fst Reads.self.snd.snd.fst).and
+      (Checks.lt Reads.self.snd.snd.snd hK.lift.lift)
+  · apply Checks.all Reads.self.snd.snd
+    apply Checks.all Reads.self.fst.snd.snd
+    exact Checks.eq Reads.self.fst.snd.snd Reads.self.snd.snd
 
 /-! ### The certificate is short -/
-
-private theorem length_encode_pairs_le (T : List (ℕ × ℕ)) (a b : ℕ)
-    (h : ∀ p ∈ T, p.1.size ≤ a ∧ p.2.size ≤ b) :
-    (bitEncode T).length ≤ T.length * (4 * a + 2 * b + 3) := by
-  induction T with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | cons p T ih =>
-    have hp := h p (by simp)
-    have hT := ih fun q hq => h q (by simp [hq])
-    change (delimit (bitEncode p) ++ bitEncode T).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length,
-      List.length_cons, Nat.add_mul]
-    omega
 
 private theorem length_encode_rows_le (W : Certificate) (a b : ℕ)
     (h : ∀ r ∈ W, ∀ p ∈ r, p.1.size ≤ a ∧ p.2.size ≤ b) :
@@ -516,14 +259,9 @@ private theorem length_encode_rows_le (W : Certificate) (a b : ℕ)
   | cons r W ih =>
     have hr := length_encode_pairs_le r a b (h r (by simp))
     have hW := ih fun r' hr' => h r' (by simp [hr'])
-    change (delimit (bitEncode r) ++ bitEncode W).length ≤ _
-    simp only [List.length_append, length_delimit, List.map_cons, List.sum_cons,
-      List.length_cons, Nat.add_mul]
+    rw [Cslib.Complexity.PolyTimeKit.length_bitEncode_cons]
+    simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.add_mul]
     omega
-
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat, ← normalizeNat_eq_encode_decode]
-  exact length_normalizeNat_le p
 
 /-- **The certificate is short.** The certificate of a schedule within the bound `K` of a
 well-formed instance is at most `9 (|x| + 1)²` bits long on an encoding `x`. -/
@@ -534,8 +272,8 @@ private theorem length_certificateOf_le_of_decode {x : List Bool}
   obtain ⟨m, fs, K⟩ := i
   obtain ⟨Mp, r₁, rfl, hMp, hr₁⟩ := decoded_pair_parts hx
   obtain ⟨Fp, Kp, rfl, hFp, hKp⟩ := decoded_pair_parts hr₁
-  have em : decodeNat Mp = m := decodeNat_eq_of_decode hMp
-  have ek : decodeNat Kp = K := decodeNat_eq_of_decode hKp
+  have em : decodeNat Mp = m := Option.some.inj hMp
+  have ek : decodeNat Kp = K := Option.some.inj hKp
   dsimp only at hw hs ⊢
   have hsm := size_decodeNat_le Mp
   have hsk := size_decodeNat_le Kp
@@ -569,23 +307,19 @@ time. -/
 public theorem unitDedicatedProcessorMakespan_mem_NP :
     unitDedicatedProcessorMakespanDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 9 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := UnitDedicatedProcessorInstance) x with
-  | none =>
-    simp [unitDedicatedProcessorMakespanDec, hx, verify_of_decode_none_left hx]
-  | some i =>
-    simp only [unitDedicatedProcessorMakespanDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, s, hs, hd⟩
-      refine ⟨bitEncode (certificateOf i.2.1 s), ?_, ?_⟩
-      · simpa using length_certificateOf_le_of_decode hx hw hs
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact check_complete hw hs hd
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
-      | some W =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have hn := polyDecodable_nat
+  have hrows := polyDecodable_list (polyDecodable_list hn)
+  have hi : PolyDecodable UnitDedicatedProcessorInstance :=
+    polyDecodable_prod hn (polyDecodable_prod hrows hn)
+  have hc : PolyDecodable Certificate :=
+    polyDecodable_list (polyDecodable_list (polyDecodable_prod hn hn))
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ UnitDedicatedProcessorMakespanFeasible i)
+    (check := fun i W => check i W = true) hi hc (Polynomial.C 9 * (Polynomial.X + 1) ^ 2)
+    (fun x => ?_) checkPoly (fun _ _ h => check_sound h) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := UnitDedicatedProcessorInstance) x <;>
+      simp [unitDedicatedProcessorMakespanDec, hx]
+  · obtain ⟨hw, s, hs, hd⟩ := hg
+    exact ⟨certificateOf i.2.1 s, check_complete hw hs hd,
+      by simpa using length_certificateOf_le_of_decode hx hw hs⟩
 
 end MetaMathlibExt.Complexity.NPComplete.UnitDedicatedProcessorMakespan

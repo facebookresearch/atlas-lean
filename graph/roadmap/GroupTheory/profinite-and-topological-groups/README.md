@@ -20,6 +20,7 @@ Groups with topology or approximated by finite quotients: profinite and pro-p gr
 - [Residually finite p-groups and residual nilpotence](residually-finite-p-groups-and-residual-nilpoten/README.md)
 - [Separability of isolated subgroups](separability-of-isolated-subgroups/README.md)
 - [Strong completeness of profinite groups](strong-completeness-of-profinite-groups/README.md)
+- [Subgroups of finite index in the profinite integers](subgroups-of-finite-index-in-the-profinite-integers.md)
 - [Subgroup separability of Baumslag–Solitar groups](subgroup-separability-of-baumslag-solitar-groups/README.md)
 - [Totally disconnected locally compact groups](totally-disconnected-locally-compact-groups/README.md)
 - [Upper composition factors of finitely generated groups](upper-composition-factors-of-finitely-generated/README.md)

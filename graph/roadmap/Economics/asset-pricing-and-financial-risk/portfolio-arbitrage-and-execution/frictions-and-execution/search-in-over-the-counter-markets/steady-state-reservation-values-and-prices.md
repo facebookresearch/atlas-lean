@@ -1,6 +1,6 @@
 # Steady-state reservation values and prices in the over-the-counter market
 
-Consider the [investor-type mass dynamics](investor-type-mass-dynamics.md) at its [steady state](steady-state-of-investor-type-masses.md) with $0 < s < y = \lambda_u/(\lambda_u + \lambda_d)$, so that $\mu_{lo} < \mu_{hn}$. Let $r > 0$ be the discount rate, $\delta > 0$ the holding cost of a low-type owner, $q \in [0, 1]$ the bargaining power of a selling investor against a buying investor, and $z \in [0, 1]$ that of a marketmaker against an investor. Call real numbers $V_{ho}, V_{hn}, V_{lo}, V_{ln}, P, A, B, M$ a *steady-state value and price system* if
+Consider the [investor-type mass dynamics](investor-type-masses.md) at its [steady state](steady-state-of-investor-type-masses.md) with $0 < s < y = \lambda_u/(\lambda_u + \lambda_d)$, so that $\mu_{lo} < \mu_{hn}$. Let $r > 0$ be the discount rate, $\delta > 0$ the holding cost of a low-type owner, $q \in [0, 1]$ the bargaining power of a selling investor against a buying investor, and $z \in [0, 1]$ that of a marketmaker against an investor. Call real numbers $V_{ho}, V_{hn}, V_{lo}, V_{ln}, P, A, B, M$ a *steady-state value and price system* if
 
 $$\begin{aligned}
 (r + \lambda_u + 2\lambda\mu_{hn} + \rho)\, V_{lo} &= \lambda_u V_{ho} + 2\lambda\mu_{hn} P + \rho B + (2\lambda\mu_{hn} + \rho) V_{ln} + 1 - \delta,\\

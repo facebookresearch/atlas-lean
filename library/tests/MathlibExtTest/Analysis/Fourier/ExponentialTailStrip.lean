@@ -10,7 +10,8 @@ module
 
 import MathlibExt.Analysis.Fourier.ExponentialTailStrip
 
-/-! Tests for `holomorphy_and_decay_between_exponential_tail_rates`: the normalization of the
+/-! Tests for `holomorphy_and_decay_between_exponential_tail_rates` and its general form
+`holomorphy_and_decay_of_exponential_tail_bounds`: the normalization of the
 transform `F z = (2π)⁻¹ ∫ u x e^{-i x z} dx`, and the indicator of `[0, 1]`, which is measurable
 with exponential tail rates `0 < 1` and constant `e`, so its transform is holomorphic on the strip
 `0 < Im z < 1` and tends to zero at infinity within every closed substrip. -/
@@ -70,5 +71,23 @@ example : Tendsto
   (holomorphy_and_decay_between_exponential_tail_rates indicator_hypotheses.1 zero_lt_one
     (Real.exp_pos 1) indicator_hypotheses.2.1 indicator_hypotheses.2.2).2.2 (1 / 4)
     (by norm_num) (by norm_num)
+
+-- The general form uses measurability and the two tail bounds, with no rate order or sign of
+-- the constant: the transform of the indicator of `[0, 1]` is again holomorphic on the strip
+-- `0 < Im z < 1`.
+example : DifferentiableOn ℂ
+    (fun z : ℂ => (2 * Real.pi : ℂ)⁻¹ *
+      Fourier.fourierLaplace ((Set.Icc (0 : ℝ) 1).indicator 1) (z / (2 * Real.pi)))
+    {z : ℂ | 0 < z.im ∧ z.im < 1} :=
+  (holomorphy_and_decay_of_exponential_tail_bounds indicator_hypotheses.1
+    indicator_hypotheses.2.1 indicator_hypotheses.2.2).2.1
+
+-- At `z = i / 2`, inside the strip, the integrand of the general form is integrable.
+example : Integrable (fun x : ℝ =>
+    (Set.Icc (0 : ℝ) 1).indicator (1 : ℝ → ℂ) x *
+      Complex.exp (-(Complex.I * x * (Complex.I / 2)))) :=
+  (holomorphy_and_decay_of_exponential_tail_bounds indicator_hypotheses.1
+    indicator_hypotheses.2.1 indicator_hypotheses.2.2).1 (Complex.I / 2) (by norm_num)
+    (by norm_num)
 
 end MathlibExtTest.Analysis.Fourier.ExponentialTailStrip

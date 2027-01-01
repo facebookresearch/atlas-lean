@@ -27,7 +27,10 @@ Left-monotonicity is a martingale analogue of the monotone (quantile) coupling: 
 - [The variational lemma for martingale optimal transport](variational-lemma-for-martingale-optimal-transport.md)
 - [Two-sided accumulation of fibers of uncountably many sizes](two-sided-accumulation-of-fibers.md)
 - [The left-curtain transport plan is left-monotone](left-curtain-transport-plan-is-left-monotone.md)
-- [Monotone optimal transport on the line for strictly convex costs](monotone-optimal-transport-on-the-line.md)
+- [Joint distribution of the quantile coupling](joint-distribution-of-the-quantile-coupling.md): the classical coupling for comparison with the left-curtain plan.
+- [Order criterion for strictly convex displacement costs](order-criterion-for-strictly-convex-displacement-costs.md): ordinary order in place of left-monotonicity.
+- [The quantile optimizer for strictly convex displacement costs](quantile-optimizer-for-strictly-convex-displacement-costs.md): uniqueness for the classical problem, including atomic marginals.
+- [Map of the optimal plan from an atomless source](atomless-source-map-for-strictly-convex-displacement-costs.md): the single-graph case for the classical problem.
 
 ## Sources
 

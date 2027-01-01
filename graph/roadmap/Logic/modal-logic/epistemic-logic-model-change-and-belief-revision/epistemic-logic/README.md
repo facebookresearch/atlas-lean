@@ -38,8 +38,12 @@ Kripke models of knowledge for several agents and their formulas, common knowled
 - [Epistemic checkerboard model of a Wang tiling](wang-tiling-checkerboard-model.md)
 - [A Wang tiling satisfies the epistemic tile-matching formula](wang-tiling-model-satisfies-local-formula.md)
 - [Quadrant tiling reduces to quantified announcement satisfiability](quadrant-tiling-reduces-to-announcement-satisfiability.md)
+- [Proof that quadrant tiling reduces to quantified announcement satisfiability](quadrant-tiling-reduction-proof/README.md)
 - [Multi-agent quantified announcement satisfiability is undecidable](multi-agent-quantified-satisfiability.md)
 - [Single-agent quantified announcement satisfiability is decidable](single-agent-quantified-satisfiability.md)
+- [Proof that single-agent quantified announcement satisfiability is decidable](single-agent-quantified-satisfiability-proof/README.md)
+- [Single-agent S5 normal form](single-agent-s5-normal-form.md)
+- [Single-agent S5 satisfiability is decidable](single-agent-s5-satisfiability-is-decidable.md)
 
 - [Computing common knowledge on finite models](computing-common-knowledge-on-finite-models/README.md)
 - [Public announcement logic](public-announcement-logic/README.md)
@@ -83,6 +87,10 @@ Kripke models of knowledge for several agents and their formulas, common knowled
 
 - [Encoding of PPAL* formulas](encode-f.md)
 - [Decoding of PPAL* formulas](decode-f.md)
+
+## Complexity of logics of knowledge
+
+- [Halpern–Moses complexity of logics of knowledge](halpern-moses-epistemic-complexity.md)
 
 ## Related topics
 

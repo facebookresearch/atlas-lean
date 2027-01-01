@@ -23,10 +23,10 @@ $$ (J^{[q']})^{[1/q]} = J^{[1/(q/q')]} \subseteq (J^{[1/q]})^{[q']}. $$
 ## Proof depends on
 
 - [Generators and iteration of Frobenius powers](generators-and-iteration.md)
-
-## Expansion
-
-- Prove that $J^{[p^{e'}]} \subseteq K^{[p^e]}$ if and only if $J \subseteq K^{[p^{e-e'}]}$, for ideals $J,K$ of $R$ and $e\geq e'$ (stated without proof in Blickle, Mustață and Smith, 2008, §2.1, proof of Lemma 2.4(iv), p. 46).
+- [Frobenius powers preserve ideal inclusion](bracket-powers-preserve-inclusion.md)
+- [The Frobenius map of a regular $F$-finite ring is finite projective](frobenius-is-finite-projective-on-a-regular-f-finite-ring.md), for flatness of the iterated Frobenius map
+- [Faithfully flat ring maps](../../../../modules/flatness-and-faithfully-flat-descent/faithfully-flat-ring-maps/faithfully-flat-ring-maps.md), for the iterated Frobenius map
+- [An ideal is the contraction of its faithfully flat extension](../../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/faithfully-flat-detection-and-descent/contracting-an-extended-ideal.md)
 
 ## Sources
 

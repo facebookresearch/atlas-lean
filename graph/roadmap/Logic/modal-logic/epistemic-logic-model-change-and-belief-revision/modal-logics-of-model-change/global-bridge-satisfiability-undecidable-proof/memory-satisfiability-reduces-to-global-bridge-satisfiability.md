@@ -1,10 +1,16 @@
-# Memory satisfiability reduces to global bridge satisfiability
+# The global bridge translation preserves memory satisfiability in one direction
 
 Let $\varphi$ be a formula of the [monomodal memory logic](../monomodal-memory-logic.md) $\mathcal{ML}(\mathsf r,\mathsf k)$
 in [proper normal form](../memory-logic-proper-normal-form.md) in which the letter $s$ does not occur, and let
-$\tau(\varphi)$ be its [translation into global bridge logic](global-bridge-translation.md). Then $\varphi$ is satisfiable,
-at some world of some model with initially empty memory, if and only if $\tau(\varphi)$ is satisfiable in
+$\tau(\varphi)$ be its [translation into global bridge logic](global-bridge-translation.md). If $\varphi$ is satisfiable,
+at some world of some model with initially empty memory, then $\tau(\varphi)$ is satisfiable in
 [$\mathcal{ML}(\langle gbr\rangle)$](../relation-changing-modal-logics.md).
+
+The source also states the converse. For this translation it fails when no world satisfies $s$: let
+$\varphi$ be the negation of the proper normal form of "remember the current world, then test that it is
+known". It is unsatisfiable, but $\tau(\varphi)$ holds at the only world of a model with one world, no
+edges and empty valuation of $s$, because no added edge can mark that world. An equivalence needs a
+revised translation that also requires an $s$-world to be available; it is still to be stated.
 
 ## Depends on
 
@@ -17,14 +23,12 @@ at some world of some model with initially empty memory, if and only if $\tau(\v
 
 - [Add rel](../add-rel.md)
 - [Update valuation](../update-valuation.md)
+- [Global bridge witnesses for marking an unmarked world](global-bridge-marking-witnesses.md)
 
 ## Expansion
 
-1. The journal proves this lemma as an easier version of its Lemma 29. Adapt that proof (§4.2.1, “Global Sabotage,”
-   Definition 26, Propositions 27–28 and Lemma 29 with its proof, pp. 19–20 of the author-hosted copy) from deleting
-   marking edges to creating them: both directions, including how the structure guarantees a fresh $s$-target for the
-   marking edge of each remembered world.
-2. Show that the normal-form rewrite is effective.
+
+The marking-witness lemma shows that, at an unmarked world, any global bridge step making $\Diamond s$ true must add an edge from that world to an $s$-world. Prove the implication above by the depth-bounded induction, following the journal’s Lemma 29 (§4.2.1, pp. 19–20). For a converse, first correct the translation: Definition 34 (§4.2.2, p. 22) rules out nearby $s$-worlds but does not require one to exist anywhere, so a requirement that an $s$-world is available has to be added. Then state and prove the converse for the revised translation. Also show that the proper-normal-form rewrite is effective.
 
 ## Sources
 

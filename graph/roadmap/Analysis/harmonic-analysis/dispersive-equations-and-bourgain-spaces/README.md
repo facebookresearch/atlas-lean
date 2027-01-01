@@ -3,9 +3,14 @@
 Dispersive decay, Keel–Tao Strichartz estimates, periodic Strichartz bounds, Bourgain Fourier restriction norm spaces, low-regularity well-posedness for NLS and KdV, energy-critical radial NLS via induction on energy, and invariant Gibbs measures.
 
 - [Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay](free-schrodinger-propagator-dispersive-decay.md)
+- [Sharp small-time amplification of weighted Dirichlet Schrödinger evolution](sharp-amplification-of-gauged-dirichlet-evolution.md)
 - [Unboundedness of the free Schrödinger propagator on $L^p$ for $1\le p<\infty$, $p\ne 2$](unboundedness-of-the-free-schrodinger-propagator-on-lp.md)
 - [Dispersive decay for the wave and Airy propagators](wave-and-airy-dispersive-decay.md)
 - [Klein–Gordon flow from Gaussian initial velocity](klein-gordon-flow-from-gaussian-initial-velocity.md)
+- [Incompatible dilations for transport and Airy dispersion](incompatible-dilations-for-transport-and-airy-dispersion.md)
+- [The one-dimensional Klein–Gordon equation on the whole line](one-dimensional-klein-gordon-equation.md)
+- [Uniqueness of classical solutions of the one-dimensional Klein–Gordon equation](uniqueness-for-the-one-dimensional-klein-gordon-equation.md)
+- [Cosine integral of the Gaussian](cosine-integral-of-the-gaussian.md)
 - [Strichartz admissible exponent pair](strichartz-admissible-pair.md)
 - [Keel–Tao abstract Strichartz estimate](keel-tao-abstract-strichartz-estimate.md)
 - [Strichartz estimates for Schrödinger and wave equations](schrodinger-wave-airy-strichartz-estimates.md)
@@ -18,3 +23,7 @@ Dispersive decay, Keel–Tao Strichartz estimates, periodic Strichartz bounds, B
 - [Positive-energy localization of wave operators](positive-energy-localization-of-wave-operators/README.md)
 - [Square-integrable potentials and wave operators](square-integrable-potentials-and-wave-operators/README.md)
 - [One-sided free Schrödinger kernels](one-sided-free-schr-dinger-kernels/README.md)
+- [Long-time perturbation for the 3D energy-critical NLS](energy-critical-nls-long-time-perturbation.md)
+- [Minimal-energy blowup solution for the 3D energy-critical NLS](energy-critical-nls-minimal-energy-blowup-solution.md)
+- [Frequency delocalization implies a spacetime bound for the 3D energy-critical NLS](energy-critical-nls-frequency-delocalization-bound.md)
+- [Frequency localization at each time for a minimal-energy NLS blowup solution](energy-critical-nls-frequency-localization.md)

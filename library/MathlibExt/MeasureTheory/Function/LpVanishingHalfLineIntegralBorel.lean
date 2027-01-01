@@ -45,7 +45,7 @@ This move supplies a proof and narrows the imports to the modules used.
 module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Tactic.Positivity
 
@@ -68,59 +68,24 @@ def vanishingIntegralSet (p : ENNReal) : Set (Lp ℝ p (volume : Measure ℝ)) :
       (fun L : ℝ => ∫ x in Set.Icc (0 : ℝ) L, f x ∂(volume : Measure ℝ))
       atTop (nhds 0)}
 
-private theorem lp_integrableOn_finite {p : ℝ≥0∞} [Fact (1 ≤ p)]
-    (f : Lp ℝ p (volume : Measure ℝ)) {s : Set ℝ} (hs : volume s < ∞) :
-    IntegrableOn f s volume := by
-  let : IsFiniteMeasure ((volume : Measure ℝ).restrict s) :=
-    ⟨by rw [Measure.restrict_apply_univ]; exact hs⟩
-  exact ((Lp.memLp f).restrict s).integrable (Fact.out : 1 ≤ p)
-
 private theorem continuous_lp_setIntegral {p : ℝ≥0∞} [Fact (1 ≤ p)]
-    {s : Set ℝ} (hs : volume s < ∞) :
+    {s : Set ℝ} (hm : MeasurableSet s) (hs : volume s < ∞) :
     Continuous (fun f : Lp ℝ p (volume : Measure ℝ) => ∫ x in s, f x ∂volume) := by
-  let ν := (volume : Measure ℝ).restrict s
-  let I : Lp ℝ p (volume : Measure ℝ) →ₗ[ℝ] ℝ :=
-    { toFun := fun f => ∫ x, f x ∂ν
-      map_add' := fun f g =>
-        (integral_congr_ae (ae_restrict_of_ae (Lp.coeFn_add f g))).trans
-          (integral_add (lp_integrableOn_finite f hs) (lp_integrableOn_finite g hs))
-      map_smul' := fun c f =>
-        (integral_congr_ae (ae_restrict_of_ae (Lp.coeFn_smul c f))).trans (integral_smul c f) }
-  let C : ℝ≥0∞ := volume s ^ (1 - 1 / p.toReal)
-  have hexp : 0 ≤ 1 - 1 / p.toReal := by
-    by_cases hp : p = ∞
-    · simp [hp]
-    · have hp' : (1 : ℝ) ≤ p.toReal := by
-        simpa using ENNReal.toReal_mono hp (Fact.out : 1 ≤ p)
-      exact sub_nonneg.mpr ((div_le_one (zero_lt_one.trans_le hp')).mpr hp')
-  have hC : C ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg hexp hs.ne
-  have hbound (f : Lp ℝ p (volume : Measure ℝ)) : ‖I f‖ ≤ C.toReal * ‖f‖ := by
-    have hf := (Lp.memLp f).aestronglyMeasurable
-    have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (μ := ν) (Fact.out : 1 ≤ p)
-      (f := (f : ℝ → ℝ)) hf.restrict
-    change eLpNorm f 1 ν ≤ eLpNorm f p ν * ν univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal) at h
-    dsimp [ν] at h
-    rw [Measure.restrict_apply_univ, div_one] at h
-    have hn : eLpNorm f p ν ≤ eLpNorm f p volume :=
-      eLpNorm_mono_measure (f : ℝ → ℝ) Measure.restrict_le_self
-    calc
-      ‖I f‖ ≤ ∫ x, ‖f x‖ ∂ν := norm_integral_le_integral_norm _
-      _ = (eLpNorm f 1 ν).toReal := by
-        rw [integral_norm_eq_lintegral_eNorm hf.restrict,
-          eLpNorm_one_eq_lintegral_eNorm hf.restrict]
-      _ ≤ C.toReal * ‖f‖ := by
-        rw [Lp.norm_def, mul_comm, ← ENNReal.toReal_mul]
-        exact ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.eLpNorm_ne_top f) hC)
-          (h.trans (mul_le_mul' hn le_rfl))
-  exact (I.mkContinuous C.toReal hbound).continuous
+  have : Fact (1 ≤ p.conjExponent) := ⟨le_self_add⟩
+  let g := indicatorConstLp (μ := volume) p.conjExponent hm hs.ne (1 : ℝ)
+  refine (((ContinuousLinearMap.mul ℝ ℝ).lpPairing volume p _).flip g).continuous.congr fun f => ?_
+  rw [ContinuousLinearMap.flip_apply, ContinuousLinearMap.lpPairing_eq_integral,
+    ← integral_indicator hm]
+  refine integral_congr_ae ?_
+  filter_upwards [show g =ᵐ[volume] _ from indicatorConstLp_coeFn] with x hx
+  by_cases h : x ∈ s <;> simp [hx, h]
 
 private theorem continuous_lp_integral_endpoint {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (f : Lp ℝ p (volume : Measure ℝ)) :
     Continuous (fun L : ℝ => ∫ x in Icc 0 L, f x ∂volume) := by
   have hprim : Continuous (fun L : ℝ => ∫ x in (0 : ℝ)..L, f x ∂volume) :=
-    intervalIntegral.continuous_primitive (fun a b => by
-      have hfin : (volume : Measure ℝ) (uIcc a b) < ∞ := isCompact_uIcc.measure_lt_top
-      exact (lp_integrableOn_finite f hfin).intervalIntegrable) 0
+    intervalIntegral.continuous_primitive (fun _ _ => (((Lp.memLp f).locallyIntegrable
+      Fact.out).integrableOn_isCompact isCompact_uIcc).intervalIntegrable) 0
   have heq (L : ℝ) : (∫ x in Icc 0 L, f x ∂volume) = ∫ x in (0 : ℝ)..max 0 L, f x ∂volume := by
     by_cases hL : 0 ≤ L
     · rw [max_eq_right hL, intervalIntegral.integral_of_le hL, integral_Icc_eq_integral_Ioc]
@@ -177,7 +142,7 @@ theorem measurableSet_vanishingIntegralSet
   refine MeasurableSet.iInter fun k => MeasurableSet.iUnion fun N =>
     MeasurableSet.iInter fun q => ?_
   by_cases hq : (N : ℝ) < (q : ℝ)
-  · have hc := continuous_lp_setIntegral (p := p) (isCompact_Icc (a := (0 : ℝ))
+  · have hc := continuous_lp_setIntegral (p := p) measurableSet_Icc (isCompact_Icc (a := (0 : ℝ))
         (b := (q : ℝ))).measure_lt_top
     have hs : IsClosed (S k N q) := by
       simpa only [S, hq, true_implies] using isClosed_le hc.abs

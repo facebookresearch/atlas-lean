@@ -9,3 +9,7 @@ Motion planning under differential and curvature constraints: expansive configur
 - [Differential flatness of unicycle, car, and quadrotor systems](differential-flatness-of-unicycle-car-and-quadrotor-systems.md)
 - [Flat-output spline reduction of kinodynamic planning](flat-output-spline-reduction-of-kinodynamic-planning.md)
 - [Kinodynamic sampling-based planning completeness and SST](kinodynamic-sampling-based-planning-completeness-and-sst.md)
+- [Equal-cost covering balls along a trajectory](kinodynamic-covering-balls.md)
+- [SST witness representative update](sst-witness-representative-rule.md)
+- [Persistence of an SST witness representative near a covering center](sst-witness-persistence.md)
+- [Positive local selection probability for SST BestNear](sst-bestnear-selection-probability.md)

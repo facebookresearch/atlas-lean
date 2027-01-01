@@ -452,35 +452,6 @@ private lemma xs_cos_series_tendsto (x : ℝ) (hx0 : x ≠ 0)
   rw [← hcl] at hdiff
   exact hdiff.congr' (Eventually.of_forall fun N => (xs_odd_partial_sum_eq x N).symm)
 
-private lemma xs_zeta_re (m : ℕ) (hm : 2 ≤ m) :
-    (∑' k : ℕ, (1 : ℝ) / (((k + 1 : ℕ) : ℝ) ^ m)) =
-      (riemannZeta (m : ℂ)).re := by
-  have hs : (1 : ℝ) < ((m : ℂ)).re := by
-    rw [← Complex.ofReal_natCast, Complex.ofReal_re]
-    exact_mod_cast (show 1 < m by omega)
-  have hz := zeta_eq_tsum_one_div_nat_add_one_cpow (s := (m : ℂ)) hs
-  have hsumC : Summable
-      (fun k : ℕ => (1 : ℂ) / (k + 1) ^ (m : ℂ)) := by
-    have hbase : Summable (fun k : ℕ => (1 : ℂ) / (k : ℂ) ^ (m : ℂ)) :=
-      Complex.summable_one_div_nat_cpow.mpr hs
-    have hshift := (summable_nat_add_iff 1).mpr hbase
-    have hfun : (fun k : ℕ => (1 : ℂ) / (k + 1) ^ (m : ℂ)) =
-        (fun k : ℕ => (1 : ℂ) / ((k + 1 : ℕ) : ℂ) ^ (m : ℂ)) := by
-      funext k
-      simp only [Nat.cast_add_one]
-    rw [hfun]
-    exact hshift
-  have hre := Complex.re_tsum hsumC
-  rw [← hz] at hre
-  have hterm : ∀ k : ℕ, ((1 : ℂ) / (k + 1) ^ (m : ℂ)).re =
-      (1 : ℝ) / (((k + 1 : ℕ) : ℝ) ^ m) := by
-    intro k
-    rw [← Nat.cast_add_one, Complex.cpow_natCast, ← Nat.cast_pow,
-      ← Complex.ofReal_natCast, ← Complex.ofReal_one, ← Complex.ofReal_div,
-      Complex.ofReal_re, Nat.cast_pow]
-  rw [tsum_congr hterm] at hre
-  exact hre.symm
-
 /-- **Odd reciprocal power sums in terms of $\zeta$.** For every integer $m \ge 2$,
 $$\sum_{k \ge 0} \frac{1}{(2k+1)^m} = \left(1 - \frac{1}{2^m}\right) \operatorname{Re} \zeta(m),$$
 where $\zeta$ is the Riemann zeta function. -/
@@ -503,7 +474,11 @@ theorem chapter9ChiAtOne_eq_zeta (m : ℕ) (hm : 2 ≤ m) :
     unfold f chapter9ChiAtOne
     rfl
   have hzeta : (∑' k : ℕ, f k) = (riemannZeta (m : ℂ)).re := by
-    exact xs_zeta_re m hm
+    refine (Complex.ofReal_re _).symm.trans (congrArg Complex.re ?_)
+    rw [Complex.ofReal_tsum, zeta_eq_tsum_one_div_nat_add_one_cpow (by
+      rw [Complex.natCast_re]
+      exact_mod_cast (show 1 < m from hm))]
+    simp [f, Complex.cpow_natCast]
   rw [heven_tsum, hzeta] at hsplit
   linarith
 

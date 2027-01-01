@@ -16,13 +16,13 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Polynomial
 
 universe u v
 
--- Consumer with the original binders.
+-- Consumer (no `Nonempty V` or `h ≠ 0` argument).
 example {X : Scheme.{u}} [IsIntegral X]
     (hnorm : ∀ x : X, IsIntegrallyClosed (X.presheaf.stalk x))
     (k : ℕ) (g : X.functionField)
-    (V : X.Opens) (hV : IsAffineOpen V) (hVne : Nonempty V)
+    (V : X.Opens) (hV : IsAffineOpen V)
     (hk : IsUnit ((k : ℕ) : Γ(X, V)))
-    (u : Γ(X, V)) (hu : IsUnit u) (h : X.functionField) (hh : h ≠ 0)
+    (u : Γ(X, V)) (hu : IsUnit u) (h : X.functionField)
     (hval : ∀ (x : X) (hx : x ∈ V),
       algebraMap (X.presheaf.stalk x) X.functionField (X.presheaf.germ V x hx u) =
         g / h ^ k) :
@@ -41,15 +41,15 @@ example {X : Scheme.{u}} [IsIntegral X]
           ∃! s : Z ⟶ Y, s ≫ π = z ∧
             s.app (π ⁻¹ᵁ V) T = Z.presheaf.map (homOfLE le_top).op τ :=
   AlgebraicGeometry.existsUnique_lift_fromNormalization_kummer_of_isAffineOpen hnorm k g V hV
-    hVne hk u hu h hh hval
+    hk u hu h hval
 
 -- Higher-universe consumer.
 example {X : Scheme.{v}} [IsIntegral X]
     (hnorm : ∀ x : X, IsIntegrallyClosed (X.presheaf.stalk x))
     (k : ℕ) (g : X.functionField)
-    (V : X.Opens) (hV : IsAffineOpen V) (hVne : Nonempty V)
+    (V : X.Opens) (hV : IsAffineOpen V)
     (hk : IsUnit ((k : ℕ) : Γ(X, V)))
-    (u : Γ(X, V)) (hu : IsUnit u) (h : X.functionField) (hh : h ≠ 0)
+    (u : Γ(X, V)) (hu : IsUnit u) (h : X.functionField)
     (hval : ∀ (x : X) (hx : x ∈ V),
       algebraMap (X.presheaf.stalk x) X.functionField (X.presheaf.germ V x hx u) =
         g / h ^ k) :
@@ -68,4 +68,4 @@ example {X : Scheme.{v}} [IsIntegral X]
           ∃! s : Z ⟶ Y, s ≫ π = z ∧
             s.app (π ⁻¹ᵁ V) T = Z.presheaf.map (homOfLE le_top).op τ :=
   AlgebraicGeometry.existsUnique_lift_fromNormalization_kummer_of_isAffineOpen hnorm k g V hV
-    hVne hk u hu h hh hval
+    hk u hu h hval

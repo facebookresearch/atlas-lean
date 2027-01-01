@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/abstract-dpll-and-failing-search-trees/infinite-derivation.md"}], "id": "af_b266cbc3f02ce765f54a77ed", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.AbstractDPLL.InfiniteDerivation"}}]}

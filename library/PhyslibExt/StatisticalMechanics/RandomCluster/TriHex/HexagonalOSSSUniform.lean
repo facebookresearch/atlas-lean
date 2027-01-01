@@ -170,17 +170,7 @@ lemma hexagonalBox_rootShell_imp_centered_of_le
   have htri2 := siteRadius_triangle x.1.1 b.1.1
   rw [centeredRadius_comm b.1.1 x.1.1] at htri2
   have hdist : ((k : Int) - (siteRadius x.1.1 : Int)).natAbs ≤
-      centeredRadius x.1.1 b.1.1 := by
-    rw [hrb] at htri1 htri2
-    by_cases h : siteRadius x.1.1 ≤ k
-    · have habs : ((k : Int) - (siteRadius x.1.1 : Int)).natAbs =
-          k - siteRadius x.1.1 := by omega
-      rw [habs]
-      omega
-    · have habs : ((k : Int) - (siteRadius x.1.1 : Int)).natAbs =
-          siteRadius x.1.1 - k := by omega
-      rw [habs]
-      omega
+      centeredRadius x.1.1 b.1.1 := by omega
   exact hexagonalBox_reachOpen_hits_centered hreach (hm.trans hdist)
 
 open scoped Classical in
@@ -255,35 +245,43 @@ noncomputable def hexagonalCenteredDenom
     (fun x => ∑ j ∈ Finset.range n,
       hexagonalOuterCenteredConn n q beta x j) / (n : Real)
 
+/-- For cluster weight `1 ≤ q` and inverse temperature `0 < beta`, the FK weights with unit
+couplings on the box of radius `n`, wired at its boundary, are nonnegative. -/
+private lemma hexagonalActiveBCProb_nonneg {n : Nat}
+    [DecidableRel (hexagonalBoxBoundaryGraph n).Adj] {q beta : Real} (hq : 1 ≤ q)
+    (hbeta : 0 < beta) (omega : ConfigSpace (hexagonalBoxGraph n).edgeSet) :
+    0 ≤ FK.activeBCProb (hexagonalBoxGraph n) (hexagonalBoxBoundaryGraph n)
+      (FK.betaParams (fun _ => 1) beta) q omega :=
+  (FK.activeBCProb_pos _ _
+    (FK.betaParams_pos (fun _ => by norm_num) hbeta)
+    (FK.betaParams_lt_one (fun _ => 1) beta)
+    (zero_lt_one.trans_le hq) omega).le
+
+/-- For cluster weight `1 ≤ q` and inverse temperature `0 < beta`, the constant function `c` has
+mean `c` under the FK measure with unit couplings on the box of radius `n`, wired at its
+boundary. -/
+private lemma mean_hexagonalActiveBCProb_const {n : Nat}
+    [DecidableRel (hexagonalBoxBoundaryGraph n).Adj] {q beta : Real} (hq : 1 ≤ q)
+    (hbeta : 0 < beta) (c : Real) :
+    Lindeberg.mean (FK.activeBCProb (hexagonalBoxGraph n) (hexagonalBoxBoundaryGraph n)
+      (FK.betaParams (fun _ => 1) beta) q) (fun _ => c) = c :=
+  Lindeberg.mean_const _ (FK.activeBCProb_sum_eq_one _ _
+    (FK.betaParams_pos (fun _ => by norm_num) hbeta)
+    (FK.betaParams_lt_one (fun _ => 1) beta)
+    (zero_lt_one.trans_le hq)) c
+
 open scoped Classical in
 lemma hexagonalOuterCenteredConn_nonneg
     (n : Nat) (q beta : Real) (hq : 1 ≤ q) (hbeta : 0 < beta)
     (x : HexagonalBoxVertex n) (j : Nat) :
-    0 ≤ hexagonalOuterCenteredConn n q beta x j := by
-  let mu := FK.activeBCProb (hexagonalBoxGraph (2 * n))
-    (hexagonalBoxBoundaryGraph (2 * n))
-    (FK.betaParams (fun _ => 1) beta) q
-  have hmu0 : ∀ omega, 0 ≤ mu omega := fun omega =>
-    (FK.activeBCProb_pos _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq) omega).le
-  unfold hexagonalOuterCenteredConn
-  exact mean_indicator_nonneg hmu0 _
+    0 ≤ hexagonalOuterCenteredConn n q beta x j :=
+  mean_indicator_nonneg (hexagonalActiveBCProb_nonneg hq hbeta) _
 
 open scoped Classical in
 lemma hexagonalOuterCenteredConn_zero
     (n : Nat) (q beta : Real) (hq : 1 ≤ q) (hbeta : 0 < beta)
     (x : HexagonalBoxVertex n) :
     hexagonalOuterCenteredConn n q beta x 0 = 1 := by
-  let mu := FK.activeBCProb (hexagonalBoxGraph (2 * n))
-    (hexagonalBoxBoundaryGraph (2 * n))
-    (FK.betaParams (fun _ => 1) beta) q
-  have hmu1 : ∑ omega, mu omega = 1 :=
-    FK.activeBCProb_sum_eq_one _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq)
   have hall : (fun omega : ConfigSpace (hexagonalBoxGraph (2 * n)).edgeSet =>
       if ConnOpenSet (hexagonalBoxEndU n) (hexagonalBoxEndV n)
         (restrictConfig (hexagonalBoxEdgeLE (by omega : n ≤ 2 * n)) omega)
@@ -295,38 +293,17 @@ lemma hexagonalOuterCenteredConn_zero
       ReachOpen.refl x⟩
   unfold hexagonalOuterCenteredConn
   rw [hall]
-  exact Lindeberg.mean_const mu hmu1 1
+  exact mean_hexagonalActiveBCProb_const hq hbeta 1
 
 open scoped Classical in
 lemma hexagonalOuterCenteredConn_le_one
     (n : Nat) (q beta : Real) (hq : 1 ≤ q) (hbeta : 0 < beta)
     (x : HexagonalBoxVertex n) (j : Nat) :
     hexagonalOuterCenteredConn n q beta x j ≤ 1 := by
-  let mu := FK.activeBCProb (hexagonalBoxGraph (2 * n))
-    (hexagonalBoxBoundaryGraph (2 * n))
-    (FK.betaParams (fun _ => 1) beta) q
-  have hmu0 : ∀ omega, 0 ≤ mu omega := fun omega =>
-    (FK.activeBCProb_pos _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq) omega).le
-  have hmu1 : ∑ omega, mu omega = 1 :=
-    FK.activeBCProb_sum_eq_one _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq)
-  calc
-    hexagonalOuterCenteredConn n q beta x j ≤
-        Lindeberg.mean mu (fun _ => (1 : Real)) := by
-      unfold hexagonalOuterCenteredConn Lindeberg.mean
-      apply Finset.sum_le_sum
-      intro omega _
-      apply mul_le_mul_of_nonneg_right _ (hmu0 omega)
-      change (if ConnOpenSet (hexagonalBoxEndU n) (hexagonalBoxEndV n)
-        (restrictConfig (hexagonalBoxEdgeLE (by omega : n ≤ 2 * n)) omega)
-        x (hexagonalBoxCenteredShell n x j) then (1 : Real) else 0) ≤ 1
-      split_ifs <;> norm_num
-    _ = 1 := Lindeberg.mean_const mu hmu1 1
+  refine (Finset.sum_le_sum fun omega _ => mul_le_mul_of_nonneg_right ?_
+    (hexagonalActiveBCProb_nonneg hq hbeta omega)).trans_eq
+    (mean_hexagonalActiveBCProb_const hq hbeta 1)
+  split_ifs <;> norm_num
 
 open scoped Classical in
 lemma hexagonalOuterCenteredConn_antitone
@@ -334,20 +311,21 @@ lemma hexagonalOuterCenteredConn_antitone
     (x : HexagonalBoxVertex n) :
     Antitone (hexagonalOuterCenteredConn n q beta x) := by
   intro j k hjk
-  let mu := FK.activeBCProb (hexagonalBoxGraph (2 * n))
-    (hexagonalBoxBoundaryGraph (2 * n))
-    (FK.betaParams (fun _ => 1) beta) q
-  have hmu0 : ∀ omega, 0 ≤ mu omega := fun omega =>
-    (FK.activeBCProb_pos _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq) omega).le
-  unfold hexagonalOuterCenteredConn
-  apply mean_indicator_mono hmu0
+  apply mean_indicator_mono (hexagonalActiveBCProb_nonneg hq hbeta)
   intro omega hconn
   obtain ⟨b, hb, hreach⟩ := hconn
   have hrad : centeredRadius x.1.1 b.1.1 = k := (Finset.mem_filter.mp hb).2
   exact hexagonalBox_reachOpen_hits_centered hreach (hjk.trans_eq hrad.symm)
+
+/-- The indicator that the origin is connected to distance `n` inside the box of radius `n` takes
+values in `[0, 1]`. -/
+private lemma hexagonalInnerCrossInd_mem_Icc (n : Nat)
+    (omega : ConfigSpace (hexagonalBoxGraph (2 * n)).edgeSet) :
+    hexagonalInnerCrossInd n omega ∈ Set.Icc (0 : Real) 1 := by
+  classical
+  unfold hexagonalInnerCrossInd
+  rw [Set.indicator_apply]
+  split_ifs <;> norm_num
 
 open scoped Classical in
 lemma hexagonalOuterInnerTheta_nonneg
@@ -356,20 +334,8 @@ lemma hexagonalOuterInnerTheta_nonneg
   by_cases hk : k = 0
   · simp [hexagonalOuterInnerTheta, hk]
   rw [hexagonalOuterInnerTheta, ite_eq_right hk]
-  unfold hexagonalInnerCrossInd Lindeberg.mean
-  apply Finset.sum_nonneg
-  intro omega _
-  apply mul_nonneg
-  · change 0 ≤ (openCrossEvent (hexagonalBoxEndU k) (hexagonalBoxEndV k)
-      (hexagonalBoxRoot k) (hexagonalBoxShell k k)).indicator
-      (fun _ => (1 : Real))
-      (restrictConfig (hexagonalBoxEdgeLE (by omega : k ≤ 2 * k)) omega)
-    rw [Set.indicator_apply]
-    split_ifs <;> norm_num
-  · exact (FK.activeBCProb_pos _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq) omega).le
+  exact Finset.sum_nonneg fun omega _ => mul_nonneg (hexagonalInnerCrossInd_mem_Icc k omega).1
+    (hexagonalActiveBCProb_nonneg hq hbeta omega)
 
 @[simp] lemma hexagonalOuterInnerTheta_zero (q beta : Real) :
     hexagonalOuterInnerTheta q beta 0 = 1 := by
@@ -408,93 +374,26 @@ lemma hexagonalCenteredShellEvent_iff_innerCross
       | refl a => intro ha hnot; exact (hnot ha).elim
       | @step a y z e hopen hpair hrest ih =>
           intro ha hz
+          have hedge : e.1 = s(a, y) :=
+            (hexagonalBox_end_coherent _ e).trans (Sym2.eq_iff.mpr hpair)
           have hay : (hexagonalBoxGraph (2 * k)).Adj a y := by
-            rcases hpair with hpair | hpair
-            · rw [← hpair.1, ← hpair.2]
-              exact hexagonalBox_end_adj (2 * k) e
-            · rw [← hpair.1, ← hpair.2]
-              exact (hexagonalBox_end_adj (2 * k) e).symm
+            rw [← SimpleGraph.mem_edgeSet, ← hedge]
+            exact e.2
           have hak : a.1.1 ∈ box 2 k := box_mono 2 (by omega) ha
-          by_cases hy : y.1.1 ∈ box 2 (k - 1)
-          · obtain ⟨w, hw, hwy⟩ := ih hy hz
-            let ai : HexagonalBoxVertex k :=
-              ⟨a.1, ⟨hak, Set.mem_univ _⟩⟩
-            let yi : HexagonalBoxVertex k :=
-              ⟨y.1, ⟨box_mono 2 (by omega : k - 1 ≤ k) hy,
-                Set.mem_univ _⟩⟩
-            let ei : (hexagonalBoxGraph k).edgeSet :=
-              ⟨s(ai, yi), by
-                rw [SimpleGraph.mem_edgeSet]
-                exact hay⟩
-            have hei : iota ei = e := by
-              apply Subtype.ext
-              have hedgeEq : e.1 = s(a, y) := by
-                have hout : s(hexagonalBoxEndU (2 * k) e,
-                    hexagonalBoxEndV (2 * k) e) = e.1 := e.1.out_eq
-                rcases hpair with hp | hp
-                · simp [hp.1, hp.2]
-                · simp [hp.1, hp.2, Sym2.eq_swap]
-              change Sym2.map (hexagonalBoxVertInclLE (by omega : k ≤ 2 * k))
-                ei.1 = e.1
-              have hia : hexagonalBoxVertInclLE (by omega : k ≤ 2 * k) ai = a :=
-                Subtype.ext (by rfl)
-              have hiy : hexagonalBoxVertInclLE (by omega : k ≤ 2 * k) yi = y :=
-                Subtype.ext (by rfl)
-              rw [show ei.1 = s(ai, yi) from rfl, Sym2.map_mk,
-                hia, hiy, ← hedgeEq]
-            have heiOpen : restrictConfig iota omega ei = true := by
-              change omega (iota ei) = true
-              rw [hei]
-              exact hopen
-            have heEnds :
-                ((hexagonalBoxEndU k ei = ai ∧ hexagonalBoxEndV k ei = yi) ∨
-                 (hexagonalBoxEndU k ei = yi ∧ hexagonalBoxEndV k ei = ai)) := by
-              have hout := ei.1.out_eq
-              change s(hexagonalBoxEndU k ei, hexagonalBoxEndV k ei) =
-                s(ai, yi) at hout
-              exact Sym2.eq_iff.mp hout
-            have htail : ReachOpen (hexagonalBoxEndU k) (hexagonalBoxEndV k)
-                (restrictConfig iota omega) yi w := by
-              simpa [yi] using hwy
-            refine ⟨w, hw, ?_⟩
-            simpa [ai] using ReachOpen.step ei heiOpen heEnds htail
-          · have hyk : y.1.1 ∈ box 2 k :=
-              hexagonal_adj_mem_box_of_mem_pred hk ha hay
-            let ai : HexagonalBoxVertex k :=
-              ⟨a.1, ⟨hak, Set.mem_univ _⟩⟩
-            let yi : HexagonalBoxVertex k :=
-              ⟨y.1, ⟨hyk, Set.mem_univ _⟩⟩
-            let ei : (hexagonalBoxGraph k).edgeSet :=
-              ⟨s(ai, yi), by rw [SimpleGraph.mem_edgeSet]; exact hay⟩
-            have hei : iota ei = e := by
-              apply Subtype.ext
-              have hedgeEq : e.1 = s(a, y) := by
-                have hout : s(hexagonalBoxEndU (2 * k) e,
-                    hexagonalBoxEndV (2 * k) e) = e.1 := e.1.out_eq
-                rcases hpair with hp | hp
-                · simp [hp.1, hp.2]
-                · simp [hp.1, hp.2, Sym2.eq_swap]
-              change Sym2.map (hexagonalBoxVertInclLE (by omega : k ≤ 2 * k))
-                ei.1 = e.1
-              have hia : hexagonalBoxVertInclLE (by omega : k ≤ 2 * k) ai = a :=
-                Subtype.ext (by rfl)
-              have hiy : hexagonalBoxVertInclLE (by omega : k ≤ 2 * k) yi = y :=
-                Subtype.ext (by rfl)
-              rw [show ei.1 = s(ai, yi) from rfl, Sym2.map_mk,
-                hia, hiy, ← hedgeEq]
-            have heiOpen : restrictConfig iota omega ei = true := by
-              change omega (iota ei) = true
-              rw [hei]
-              exact hopen
-            have heEnds :
-                ((hexagonalBoxEndU k ei = ai ∧ hexagonalBoxEndV k ei = yi) ∨
-                 (hexagonalBoxEndU k ei = yi ∧ hexagonalBoxEndV k ei = ai)) := by
-              have hout := ei.1.out_eq
-              change s(hexagonalBoxEndU k ei, hexagonalBoxEndV k ei) =
-                s(ai, yi) at hout
-              exact Sym2.eq_iff.mp hout
-            refine ⟨yi, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hyk, hy⟩, ?_⟩
-            simpa [ai] using ReachOpen.step ei heiOpen heEnds (ReachOpen.refl yi)
+          have hyk : y.1.1 ∈ box 2 k := hexagonal_adj_mem_box_of_mem_pred hk ha hay
+          let ai : HexagonalBoxVertex k := ⟨a.1, ⟨hak, Set.mem_univ _⟩⟩
+          let yi : HexagonalBoxVertex k := ⟨y.1, ⟨hyk, Set.mem_univ _⟩⟩
+          let ei : (hexagonalBoxGraph k).edgeSet :=
+            ⟨s(ai, yi), hay⟩
+          have hei : iota ei = e := Subtype.ext hedge.symm
+          have heiOpen : restrictConfig iota omega ei = true := (congrArg omega hei).trans hopen
+          have htail : ConnOpenSet (hexagonalBoxEndU k) (hexagonalBoxEndV k)
+              (restrictConfig iota omega) yi (hexagonalBoxShell k k) := by
+            by_cases hy : y.1.1 ∈ box 2 (k - 1)
+            · exact ih hy hz
+            · exact connOpenSet_of_mem (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hyk, hy⟩)
+          obtain ⟨w, hw, hwy⟩ := htail
+          exact ⟨w, hw, ReachOpen.step ei heiOpen (Sym2.eq_iff.mp ei.1.out_eq) hwy⟩
     simpa [incl, iota, hexagonalBoxRoot, openCrossEvent] using hfirst hreach hroot hbOuter
   · rintro ⟨b, hb, hreach⟩
     have hlift : ∀ {a b : HexagonalBoxVertex k},
@@ -566,11 +465,8 @@ lemma hexagonalCenteredFullMass_eq_outerInnerTheta
       A.indicator (fun _ => (1 : Real)) := by
     funext omega
     unfold hexagonalInnerCrossInd
-    rw [Set.indicator_apply, Set.indicator_apply]
-    have hiff := hexagonalCenteredShellEvent_iff_innerCross k hk omega
-    by_cases h : omega ∈ A
-    · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
-    · rw [ite_eq_right h, ite_eq_right (fun hi => h (hiff.mpr hi))]
+    exact Set.indicator_eq_indicator
+      (hexagonalCenteredShellEvent_iff_innerCross k hk omega).symm rfl
   have hactive :
       FK.activeBCMean G (boundaryCliqueGraph boundary) (fun _ => p) q
           (A.indicator fun _ => (1 : Real)) =
@@ -583,14 +479,7 @@ lemma hexagonalCenteredFullMass_eq_outerInnerTheta
   apply Finset.sum_congr rfl
   intro omega _
   have hpre := restrictActive_preimage_hexagonalCenteredShellEvent (2 * k) k
-  have hiff : restrictActive G omega ∈ A ↔
-      omega ∈ hexagonalCenteredShellFullEvent (2 * k) k := by
-    rw [← Set.mem_preimage]
-    exact Set.ext_iff.mp hpre omega
-  by_cases h : restrictActive G omega ∈ A
-  · rw [Set.indicator_of_mem h, Set.indicator_of_mem (hiff.mp h)]
-  · rw [Set.indicator_of_notMem h,
-      Set.indicator_of_notMem (fun hf => h (hiff.mpr hf))]
+  exact congrArg (· * _) (Set.indicator_eq_indicator (Set.ext_iff.mp hpre omega).symm rfl)
 
 open scoped Classical in
 lemma hexagonal_centeredConn_imp_transShell
@@ -639,120 +528,39 @@ lemma hexagonal_centeredConn_imp_transShell
     | refl a => intro ha hnot; exact (hnot ha).elim
     | @step a y z e hopen hpair hrest ih =>
         intro ha hz
+        have hedge : e.1 = s(a, y) :=
+          (hexagonalBox_end_coherent _ e).trans (Sym2.eq_iff.mpr hpair)
         have hay : (hexagonalBoxGraph n).Adj a y := by
-          rcases hpair with hp | hp
-          · rw [← hp.1, ← hp.2]
-            exact hexagonalBox_end_adj n e
-          · rw [← hp.1, ← hp.2]
-            exact (hexagonalBox_end_adj n e).symm
+          rw [← SimpleGraph.mem_edgeSet, ← hedge]
+          exact e.2
         have hadjSub : hexagonalGraph.Adj
             (a.1.1 - x.1.1, a.1.2) (y.1.1 - x.1.1, y.1.2) :=
           hexagonal_adj_sub_right x.1.1 hay
         have hak : a.1.1 - x.1.1 ∈ box 2 k := box_mono 2 (by omega) ha
-        by_cases hy : y.1.1 - x.1.1 ∈ box 2 (k - 1)
-        · obtain ⟨w, hw, hwy⟩ := ih hy hz
-          let av : HexagonalTransBoxVertex (2 * k) x.1.1 :=
-            ⟨a.1, ⟨box_mono 2 (by omega : k ≤ 2 * k) hak,
-              Set.mem_univ _⟩⟩
-          have hyk : y.1.1 - x.1.1 ∈ box 2 k := box_mono 2 (by omega) hy
-          let yt : HexagonalTransBoxVertex (2 * k) x.1.1 :=
-            ⟨y.1, ⟨box_mono 2 (by omega : k ≤ 2 * k) hyk,
-              Set.mem_univ _⟩⟩
-          let et : (hexagonalTransBoxGraph (2 * k) x.1.1).edgeSet :=
-            ⟨s(av, yt), by rw [SimpleGraph.mem_edgeSet]; exact hay⟩
-          let etOut : (hexagonalBoxGraph (2 * n)).edgeSet :=
-            ⟨ocd_innerEdge transIncl et.1, by
-              unfold ocd_innerEdge
-              rw [show et.1 = s(av, yt) from rfl, Sym2.map_mk,
-                SimpleGraph.mem_edgeSet]
-              change hexagonalGraph.Adj (transIncl av).1 (transIncl yt).1
-              exact hay⟩
-          have hedgeSource : e.1 = s(a, y) := by
-            have hout : s(hexagonalBoxEndU n e, hexagonalBoxEndV n e) = e.1 :=
-              e.1.out_eq
-            rcases hpair with hp | hp
-            · simp [hp.1, hp.2]
-            · simp [hp.1, hp.2, Sym2.eq_swap]
-          have houtEq : etOut = iotaN e := by
-            apply Subtype.ext
-            change Sym2.map transIncl et.1 =
-              Sym2.map (hexagonalBoxVertInclLE (by omega)) e.1
-            have hta : transIncl av = hexagonalBoxVertInclLE
-                (by omega : n ≤ 2 * n) a := Subtype.ext (by rfl)
-            have hty : transIncl yt = hexagonalBoxVertInclLE
-                (by omega : n ≤ 2 * n) y := Subtype.ext (by rfl)
-            rw [show et.1 = s(av, yt) from rfl,
-              Sym2.map_mk, hedgeSource, Sym2.map_mk, hta, hty]
-          have etOpen : transCfg et = true := by
-            change rho etOut = true
-            rw [houtEq]
-            exact hopen
-          have etEnds :
-              ((hexagonalTransBoxEndU (2 * k) x.1.1 et = av ∧
-                hexagonalTransBoxEndV (2 * k) x.1.1 et = yt) ∨
-               (hexagonalTransBoxEndU (2 * k) x.1.1 et = yt ∧
-                hexagonalTransBoxEndV (2 * k) x.1.1 et = av)) := by
-            have hout := et.1.out_eq
-            change s(hexagonalTransBoxEndU (2 * k) x.1.1 et,
-              hexagonalTransBoxEndV (2 * k) x.1.1 et) = s(av, yt) at hout
-            exact Sym2.eq_iff.mp hout
-          have htail : ReachOpen (hexagonalTransBoxEndU (2 * k) x.1.1)
-              (hexagonalTransBoxEndV (2 * k) x.1.1) transCfg yt w := by
-            simpa [yt] using hwy
-          refine ⟨w, hw, ?_⟩
-          simpa [av] using ReachOpen.step et etOpen etEnds htail
-        · have hyk : y.1.1 - x.1.1 ∈ box 2 k :=
-            hexagonal_adj_mem_box_of_mem_pred hk ha hadjSub
-          let av : HexagonalTransBoxVertex (2 * k) x.1.1 :=
-            ⟨a.1, ⟨box_mono 2 (by omega : k ≤ 2 * k) hak,
-              Set.mem_univ _⟩⟩
-          let yt : HexagonalTransBoxVertex (2 * k) x.1.1 :=
-            ⟨y.1, ⟨box_mono 2 (by omega : k ≤ 2 * k) hyk,
-              Set.mem_univ _⟩⟩
-          let et : (hexagonalTransBoxGraph (2 * k) x.1.1).edgeSet :=
-            ⟨s(av, yt), by rw [SimpleGraph.mem_edgeSet]; exact hay⟩
-          let etOut : (hexagonalBoxGraph (2 * n)).edgeSet :=
-            ⟨ocd_innerEdge transIncl et.1, by
-              unfold ocd_innerEdge
-              rw [show et.1 = s(av, yt) from rfl, Sym2.map_mk,
-                SimpleGraph.mem_edgeSet]
-              change hexagonalGraph.Adj (transIncl av).1 (transIncl yt).1
-              exact hay⟩
-          have hedgeSource : e.1 = s(a, y) := by
-            have hout : s(hexagonalBoxEndU n e, hexagonalBoxEndV n e) = e.1 :=
-              e.1.out_eq
-            rcases hpair with hp | hp
-            · simp [hp.1, hp.2]
-            · simp [hp.1, hp.2, Sym2.eq_swap]
-          have houtEq : etOut = iotaN e := by
-            apply Subtype.ext
-            change Sym2.map transIncl et.1 =
-              Sym2.map (hexagonalBoxVertInclLE (by omega)) e.1
-            have hta : transIncl av = hexagonalBoxVertInclLE
-                (by omega : n ≤ 2 * n) a := Subtype.ext (by rfl)
-            have hty : transIncl yt = hexagonalBoxVertInclLE
-                (by omega : n ≤ 2 * n) y := Subtype.ext (by rfl)
-            rw [show et.1 = s(av, yt) from rfl,
-              Sym2.map_mk, hedgeSource, Sym2.map_mk, hta, hty]
-          have etOpen : transCfg et = true := by
-            change rho etOut = true
-            rw [houtEq]
-            exact hopen
-          have etEnds :
-              ((hexagonalTransBoxEndU (2 * k) x.1.1 et = av ∧
-                hexagonalTransBoxEndV (2 * k) x.1.1 et = yt) ∨
-               (hexagonalTransBoxEndU (2 * k) x.1.1 et = yt ∧
-                hexagonalTransBoxEndV (2 * k) x.1.1 et = av)) := by
-            have hout := et.1.out_eq
-            change s(hexagonalTransBoxEndU (2 * k) x.1.1 et,
-              hexagonalTransBoxEndV (2 * k) x.1.1 et) = s(av, yt) at hout
-            exact Sym2.eq_iff.mp hout
-          have etMem : yt ∈ hexagonalTransBoxShell (2 * k) k x.1.1 := by
-            refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, hyk, ?_⟩
-            intro hsmall
-            exact hy hsmall
-          refine ⟨yt, etMem, ?_⟩
-          simpa [av] using ReachOpen.step et etOpen etEnds (ReachOpen.refl yt)
+        have hyk : y.1.1 - x.1.1 ∈ box 2 k :=
+          hexagonal_adj_mem_box_of_mem_pred hk ha hadjSub
+        let av : HexagonalTransBoxVertex (2 * k) x.1.1 :=
+          ⟨a.1, ⟨box_mono 2 (by omega : k ≤ 2 * k) hak, Set.mem_univ _⟩⟩
+        let yt : HexagonalTransBoxVertex (2 * k) x.1.1 :=
+          ⟨y.1, ⟨box_mono 2 (by omega : k ≤ 2 * k) hyk, Set.mem_univ _⟩⟩
+        let et : (hexagonalTransBoxGraph (2 * k) x.1.1).edgeSet :=
+          ⟨s(av, yt), hay⟩
+        let etOut : (hexagonalBoxGraph (2 * n)).edgeSet :=
+          ⟨s(transIncl av, transIncl yt), hay⟩
+        have houtEq : etOut = iotaN e := by
+          apply Subtype.ext
+          change s(transIncl av, transIncl yt) = Sym2.map (hexagonalBoxVertInclLE (by omega)) e.1
+          rw [hedge, Sym2.map_mk]
+          rfl
+        have etOpen : transCfg et = true := (congrArg rho houtEq).trans hopen
+        have htail : ConnOpenSet (hexagonalTransBoxEndU (2 * k) x.1.1)
+            (hexagonalTransBoxEndV (2 * k) x.1.1) transCfg yt
+            (hexagonalTransBoxShell (2 * k) k x.1.1) := by
+          by_cases hy : y.1.1 - x.1.1 ∈ box 2 (k - 1)
+          · exact ih hy hz
+          · exact connOpenSet_of_mem (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hyk, hy⟩)
+        obtain ⟨w, hw, hwy⟩ := htail
+        exact ⟨w, hw, ReachOpen.step et etOpen (Sym2.eq_iff.mp et.1.out_eq) hwy⟩
   have hresult := hfirst hreach hxInner hbOuter
   simpa [transCfg, transIncl, hsub, hadjm, iotaN,
     hexagonalTransShellEvent, hexagonalTransBoxCenter, openCrossEvent] using hresult
@@ -775,15 +583,10 @@ lemma hexagonalOuterCenteredConn_le_theta_strict
     A.indicator (fun _ => (1 : Real))
       (ocd_innerRestrictActive (hexagonalTransBoxGraph (2 * k) x.1.1)
         (hexagonalBoxGraph (2 * n)) transIncl hadjm rho)
-  have hmu0 : ∀ rho, 0 ≤ mu rho := fun rho =>
-    (FK.activeBCProb_pos _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq) rho).le
   have hleft : hexagonalOuterCenteredConn n q beta x k ≤
       Lindeberg.mean mu obs := by
     unfold hexagonalOuterCenteredConn
-    apply mean_indicator_mono hmu0
+    apply mean_indicator_mono (hexagonalActiveBCProb_nonneg hq hbeta)
     intro rho hconn
     exact hexagonal_centeredConn_imp_transShell x hk hkn rho hconn
   have hdom := hexagonalTransBox_activeBCMean_le x.2.1 hk hkn q beta hq hbeta
@@ -794,24 +597,8 @@ lemma hexagonalOuterCenteredConn_le_theta_strict
     k hk q beta hq hbeta
   calc
     hexagonalOuterCenteredConn n q beta x k ≤ Lindeberg.mean mu obs := hleft
-    _ ≤ FK.activeBCMean (hexagonalTransBoxGraph (2 * k) x.1.1)
-        (boundaryCliqueGraph (hexagonalTransBoxBoundary (2 * k) x.1.1))
-        (FK.betaParams (fun _ => 1) beta) q
-        (A.indicator fun _ => (1 : Real)) := by
-      exact hdom
-    _ = hexagonalOuterInnerTheta q beta k := by
-      rw [show FK.activeBCMean (hexagonalTransBoxGraph (2 * k) x.1.1)
-          (boundaryCliqueGraph (hexagonalTransBoxBoundary (2 * k) x.1.1))
-          (FK.betaParams (fun _ => 1) beta) q
-          (A.indicator fun _ => (1 : Real)) =
-          ∑ omega : ConfigSpace (Sym2 (HexagonalBoxVertex (2 * k))),
-            (hexagonalCenteredShellFullEvent (2 * k) k).indicator
-                (fun _ => (1 : Real)) omega *
-              FK.wiredFkProb (hexagonalBoxGraph (2 * k))
-                (fun y => y ∈ hexagonalBoxShell (2 * k) (2 * k))
-                (1 - Real.exp (-beta)) q omega by
-        simpa [A] using htrans]
-      exact hcenter
+    _ ≤ _ := hdom
+    _ = hexagonalOuterInnerTheta q beta k := htrans.trans hcenter
 
 /-! ## D. The sharp covariance bound -/
 
@@ -862,11 +649,7 @@ lemma hexagonal_outer_inner_hcov_centered
   have hD : 0 < D := by
     simpa [hexagonalCenteredDenom, M, D] using
       hexagonalCenteredDenom_pos n hn q beta hq hbeta
-  have hmu0 : ∀ omega, 0 ≤ mu omega := fun omega =>
-    (FK.activeBCProb_pos _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq) omega).le
+  have hmu0 : ∀ omega, 0 ≤ mu omega := hexagonalActiveBCProb_nonneg hq hbeta
   have hsum : ∀ e : (hexagonalBoxGraph n).edgeSet,
       (∑ k : ↑(Finset.Icc 1 n),
         (Lindeberg.mean mu (fun omega => if ConnOpenSet
@@ -965,44 +748,13 @@ lemma hexagonal_outer_inner_hcov_sharp_of_strict_comparison
     (FK.betaParams (fun _ => 1) beta) q
   let theta := Lindeberg.mean mu (hexagonalInnerCrossInd n)
   have htheta0 : 0 ≤ theta := by
-    unfold theta hexagonalInnerCrossInd Lindeberg.mean
-    exact Finset.sum_nonneg fun omega _ => mul_nonneg (by
-      change 0 ≤ (openCrossEvent (hexagonalBoxEndU n) (hexagonalBoxEndV n)
-        (hexagonalBoxRoot n) (hexagonalBoxShell n n)).indicator
-        (fun _ => (1 : Real))
-        (restrictConfig (hexagonalBoxEdgeLE (by omega : n ≤ 2 * n)) omega)
-      rw [Set.indicator_apply]
-      split_ifs <;> norm_num) (FK.activeBCProb_pos _ _
-        (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-        (FK.betaParams_lt_one (fun _ => 1) beta)
-        (zero_lt_one.trans_le hq) omega).le
-  have htheta1 : theta ≤ 1 := by
-    let mu1 := FK.activeBCProb (hexagonalBoxGraph (2 * n))
-      (hexagonalBoxBoundaryGraph (2 * n))
-      (FK.betaParams (fun _ => 1) beta) q
-    have hmu0 : ∀ omega, 0 ≤ mu1 omega := fun omega =>
-      (FK.activeBCProb_pos _ _
-        (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-        (FK.betaParams_lt_one (fun _ => 1) beta)
-        (zero_lt_one.trans_le hq) omega).le
-    have hmu1 : ∑ omega, mu1 omega = 1 :=
-      FK.activeBCProb_sum_eq_one _ _
-        (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-        (FK.betaParams_lt_one (fun _ => 1) beta)
-        (zero_lt_one.trans_le hq)
-    calc
-      theta ≤ Lindeberg.mean mu1 (fun _ => (1 : Real)) := by
-        unfold theta hexagonalInnerCrossInd Lindeberg.mean mu mu1
-        apply Finset.sum_le_sum
-        intro omega _
-        apply mul_le_mul_of_nonneg_right _ (hmu0 omega)
-        change (openCrossEvent (hexagonalBoxEndU n) (hexagonalBoxEndV n)
-          (hexagonalBoxRoot n) (hexagonalBoxShell n n)).indicator
-          (fun _ => (1 : Real))
-          (restrictConfig (hexagonalBoxEdgeLE (by omega : n ≤ 2 * n)) omega) ≤ 1
-        rw [Set.indicator_apply]
-        split_ifs <;> norm_num
-      _ = 1 := Lindeberg.mean_const mu1 hmu1 1
+    simpa [hexagonalOuterInnerTheta, show n ≠ 0 by omega] using
+      hexagonalOuterInnerTheta_nonneg q beta hq hbeta n
+  have htheta1 : theta ≤ 1 :=
+    (Finset.sum_le_sum fun omega _ => mul_le_mul_of_nonneg_right
+      (hexagonalInnerCrossInd_mem_Icc n omega).2
+      (hexagonalActiveBCProb_nonneg hq hbeta omega)).trans_eq
+      (mean_hexagonalActiveBCProb_const hq hbeta 1)
   have hnum : 0 ≤ theta * (1 - theta) :=
     mul_nonneg htheta0 (sub_nonneg.mpr htheta1)
   have hDpos := hexagonalCenteredDenom_pos n hn q beta hq hbeta
@@ -1115,46 +867,15 @@ lemma hexagonalInnerIncident_card_le_six (n : Nat) (hn : 1 ≤ n) :
     rcases heo with heo | heo
     · simp [heo]
     · simp [heo]
-  have hI : I.card ≤
-      ((hexagonalBoxGraph n).neighborFinset (hexagonalBoxRoot n)).card := by
-    have hincEq : (hexagonalBoxGraph n).incidenceFinset (hexagonalBoxRoot n) =
-        ((hexagonalBoxGraph n).neighborFinset (hexagonalBoxRoot n)).image
-          (fun w => s(hexagonalBoxRoot n, w)) := by
-      ext edge
-      induction edge using Sym2.inductionOn with
-      | _ a b =>
-          simp only [SimpleGraph.mem_incidenceFinset,
-            SimpleGraph.mk'_mem_incidenceSet_iff, Finset.mem_image,
-            SimpleGraph.mem_neighborFinset]
-          constructor
-          · rintro ⟨hab, rfl | rfl⟩
-            · exact ⟨b, hab, rfl⟩
-            · exact ⟨a, hab.symm, Sym2.eq_swap⟩
-          · rintro ⟨w, hw, heq⟩
-            rcases Sym2.eq_iff.mp heq with ⟨hra, hwb⟩ | ⟨hrb, hwa⟩
-            · subst a
-              subst b
-              exact ⟨hw, by simp⟩
-            · subst b
-              subst a
-              exact ⟨hw.symm, by simp⟩
-    have hinj : Set.InjOn (fun w : HexagonalBoxVertex n =>
-        s(hexagonalBoxRoot n, w))
-        ↑((hexagonalBoxGraph n).neighborFinset (hexagonalBoxRoot n)) := by
-      intro a ha b hb hab
-      rcases Sym2.eq_iff.mp hab with hab | hab
-      · exact hab.2
-      · exact hab.2.trans hab.1
-    calc
-      I.card = (I.image (fun e => e.1)).card := by
-        symm
-        exact Finset.card_image_of_injective I Subtype.val_injective
-      _ ≤ ((hexagonalBoxGraph n).incidenceFinset (hexagonalBoxRoot n)).card :=
-        Finset.card_le_card hsub
-      _ = ((hexagonalBoxGraph n).neighborFinset (hexagonalBoxRoot n)).card := by
-        rw [hincEq]
-        exact Finset.card_image_of_injOn hinj
-  exact himage.trans (hI.trans (hexagonalBox_root_neighbor_card_le_six n hn))
+  calc
+    _ ≤ I.card := himage
+    _ = (I.image (fun e => e.1)).card :=
+      (Finset.card_image_of_injective I Subtype.val_injective).symm
+    _ ≤ ((hexagonalBoxGraph n).incidenceFinset (hexagonalBoxRoot n)).card :=
+      Finset.card_le_card hsub
+    _ = (hexagonalBoxGraph n).degree (hexagonalBoxRoot n) :=
+      SimpleGraph.card_incidenceFinset_eq_degree _ _
+    _ ≤ 6 := hexagonalBox_root_degree_le_six n hn
 
 lemma hexagonalInnerKappa_pos (n : Nat) (beta0 : Real) :
     0 < hexagonalInnerKappa n beta0 := by
@@ -1194,6 +915,18 @@ lemma hexagonal_outer_inner_one_sub_lower
   simpa [hexagonalInnerKappa, hexagonalOuterInnerTheta, hn0, Lindeberg.mean,
     hexagonalInnerCrossInd] using hmain
 
+lemma hexagonalOuterInnerSig_pos
+    (n : Nat) (hn : 1 ≤ n) (q beta : Real)
+    (hq : 1 ≤ q) (hbeta : 0 < beta) :
+    0 < hexagonalOuterInnerSig n q beta := by
+  have hsingle : hexagonalOuterInnerTheta q beta 0 ≤
+      ∑ k ∈ Finset.range n, hexagonalOuterInnerTheta q beta k := by
+    apply Finset.single_le_sum
+      (fun k _ => hexagonalOuterInnerTheta_nonneg q beta hq hbeta k)
+    simpa using (show 0 < n by omega)
+  rw [hexagonalOuterInnerTheta_zero] at hsingle
+  exact lt_of_lt_of_le zero_lt_one hsingle
+
 lemma hexagonal_outer_inner_differential_linear_of_strict_comparison
     (n : Nat) (hn : 1 ≤ n) (q beta beta0 : Real)
     (hq : 1 ≤ q) (hbeta : 0 < beta) (hbeta0 : beta ≤ beta0)
@@ -1206,19 +939,9 @@ lemma hexagonal_outer_inner_differential_linear_of_strict_comparison
           (8 * hexagonalOuterInnerSig n q beta / (n : Real))) ≤
       hexagonalOuterInnerThetaPrime n q beta := by
   have htheta0 := hexagonalOuterInnerTheta_nonneg q beta hq hbeta n
-  have hDpos : 0 < 8 * hexagonalOuterInnerSig n q beta / (n : Real) := by
-    have hthetaZero : hexagonalOuterInnerTheta q beta 0 = 1 :=
-      hexagonalOuterInnerTheta_zero q beta
-    have hsig : 0 < hexagonalOuterInnerSig n q beta := by
-      unfold hexagonalOuterInnerSig
-      have hsingle : hexagonalOuterInnerTheta q beta 0 ≤
-          ∑ k ∈ Finset.range n, hexagonalOuterInnerTheta q beta k := by
-        apply Finset.single_le_sum
-          (fun k _ => hexagonalOuterInnerTheta_nonneg q beta hq hbeta k)
-        simpa using (show 0 < n by omega)
-      linarith
-    have hnR : (0 : Real) < n := by exact_mod_cast (show 0 < n by omega)
-    positivity
+  have hsig := hexagonalOuterInnerSig_pos n hn q beta hq hbeta
+  have hDpos : 0 < 8 * hexagonalOuterInnerSig n q beta / (n : Real) :=
+    div_pos (by positivity) (by exact_mod_cast hn)
   have hgap := hexagonal_outer_inner_one_sub_lower
     n hn q beta beta0 hq hbeta hbeta0
   have hlog := hexagonal_outer_inner_differential_sharp_of_strict_comparison
@@ -1278,18 +1001,6 @@ lemma hexagonal_outer_inner_differential_linear
   intro x k hk hstrict
   exact hexagonalOuterCenteredConn_le_theta_strict n k x
     (Finset.mem_Icc.mp hk).1 hstrict q beta hq hbeta
-
-lemma hexagonalOuterInnerSig_pos
-    (n : Nat) (hn : 1 ≤ n) (q beta : Real)
-    (hq : 1 ≤ q) (hbeta : 0 < beta) :
-    0 < hexagonalOuterInnerSig n q beta := by
-  have hsingle : hexagonalOuterInnerTheta q beta 0 ≤
-      ∑ k ∈ Finset.range n, hexagonalOuterInnerTheta q beta k := by
-    apply Finset.single_le_sum
-      (fun k _ => hexagonalOuterInnerTheta_nonneg q beta hq hbeta k)
-    simpa using (show 0 < n by omega)
-  rw [hexagonalOuterInnerTheta_zero] at hsingle
-  exact lt_of_lt_of_le zero_lt_one hsingle
 
 /-- The uniform OSSS constant `e^{-6β₀} / 8` for the hexagonal lattice. -/
 noncomputable def hexagonalSharpConstant (beta0 : Real) : Real :=

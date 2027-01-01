@@ -486,8 +486,7 @@ arXiv:1401.0300v49 (2026), Problem 12.15 (E. A. Golikova, A. I. Starostin); reso
 Muliarchyk, An explicit counterexample to Kourovka Notebook Problem 12.15, preprint (13 August
 2026), main result: an explicit group of order `2¹¹ = 2048`, given by a power-commutator
 presentation, satisfies the hypothesis and has `G'' = ⟨z⟩ ≠ 1`; the Kourovka Notebook (21st issue)
-marks 12.15 solved,
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/08/kourovka_12_15_counterexample.pdf.
+marks 12.15 solved.
 -/
 theorem normalClosureConjDerivedAbelian_refuted : ¬ normalClosureConjDerivedAbelian := by
   intro hall

@@ -14,7 +14,7 @@ public import CSLibExt.Computability.Complexity.DenseSATVerifier
 /-!
 # From the canonical pair encoding to the `w # y` form
 
-formal-math's `MetaMathlibExt.ComplexityTheory.NP` hands a verifier the canonical
+`MetaMathlibExt.ComplexityTheory.NP` hands a verifier the canonical
 `BitstringEncoding` of a pair `(x, w) : List Bool × List Bool`:
 
 * the pair is `delimit (bitEncode x) ++ bitEncode w`;

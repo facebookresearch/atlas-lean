@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/extended-frege-and-bounded-arithmetic/bounded-arithmetic-correspondences/buss-sigma-b.md"}], "id": "af_a401ca0172e248661c1c7a61", "object": [{"location": {"declaration": "Cslib.Logic.FOL.BoundedArithmetic.IsSigmaB"}}]}

@@ -16,10 +16,13 @@ When $\alpha>1/2$, every solution of this linear system decays exponentially as 
 
 - [Scalar exponential solution](../../lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
 - [Uniqueness for scalar linear equations through an integrating factor](../../../linear-systems-and-fundamental-matrices/eq-on-icc-of-has-deriv-within-at-linear.md)
-
-## Expansion
-
-Attach the scalar differentiation $h^{\prime}(t)=\sin(\log t)+\cos(\log t)$ and its use in the second diagonal integrating factor in the displayed principal matrix on p. 101.
+- [Derivative of the logarithm of absolute value on each half-line](../../lyapunov-s-direct-method/invariant-regions/planar-first-integrals-by-integrating-factors/derivative-of-log-abs-on-half-lines.md)
+- [Derivative of the real sine](../../../../real-functions/differential-calculus/derivative-of-the-real-sine.md)
+- [Derivative of the real exponential](../../../boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/green-functions-for-dirichlet-problems/real-exponential-derivative.md)
+- [Derivative of a product of functions with values in a normed algebra](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md)
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
+- [Absolute bound for the real sine](../../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/dirichlet-problem-on-a-rectangle/sine-absolute-bound.md)
+- [Growth of the real exponential at positive infinity](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/tendsto-exp-at-top.md)
 
 ## Sources
 

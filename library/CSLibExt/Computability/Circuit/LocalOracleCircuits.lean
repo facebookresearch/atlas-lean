@@ -141,10 +141,11 @@ The circuit model, its De Morgan gates (binary AND, binary OR, NOT and the const
 use of a gate, and encoding oracle gates as one oracle operation for each fan-in, are introduced
 here.
 
-Source: as defined on the repository page [Oracle circuits and local circuit
-classes](https://github.com/facebookresearch/atlas-lean/blob/e3648d35d4c993659114d5283ebf8d0992403219/graph/roadmap/TheoryOfComputation/circuit-complexity/hardness-magnification/oracle-circuits-and-local-circuit-classes.md),
-which credits L. Chen, S. Hirahara, I. C. Oliveira, J. Pich, N. Rajgopal and R. Santhanam, "Beyond
-Natural Proofs: Hardness Magnification and Locality", ITCS 2020 (not read; unverified). -/
+Source: as defined on the repository page *Oracle circuits and local circuit classes*, the file
+`oracle-circuits-and-local-circuit-classes.md` in
+`graph/roadmap/TheoryOfComputation/circuit-complexity/hardness-magnification`, which credits
+L. Chen, S. Hirahara, I. C. Oliveira, J. Pich, N. Rajgopal and R. Santhanam, "Beyond Natural
+Proofs: Hardness Magnification and Locality", ITCS 2020 (not read; unverified). -/
 def oracleCircuitClasses :
     ((ℕ → ℕ) → (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → ℕ) → DecisionComplexityClass) ×
       ((N : ℕ) → Set (Circuit signature N 1)) :=

@@ -22,6 +22,11 @@ Then $T$ is a Möbius transformation of $\hat{\mathbb{C}}$, and every Möbius tr
 - [Inverse of a Möbius transformation](inverse-of-a-mobius-transformation.md)
 - [A Möbius transformation is a bijection of the extended complex plane](mobius-transformation-of-the-extended-plane.md)
 - [Composition of Möbius transformations](composition-of-mobius-transformations.md)
+- [The cross ratio with marked points $0$, $1$, and $\infty$ equals its input](cross-ratio-at-the-standard-triple.md)
+
+## Expansion
+
+The standard-triple evaluation supplies the last step of the uniqueness argument: if a Möbius transformation $g$ sends $z_1,z_2,z_3$ to $0,1,\infty$, respectively, Lebl’s cross-ratio invariance (§1.5, Proposition 1.5.1, p. 25) gives $[z,z_1,z_2,z_3]=[g(z),0,1,\infty]$, and the lemma evaluates this as $g(z)$. The proof still needs a dependency establishing complex-valued invariance in this convention and a verification that the defining formulas give a nondegenerate Möbius transformation for a finite marked triple and for each position of $\infty$ in the marked triple.
 
 ## Sources
 

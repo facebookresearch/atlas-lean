@@ -29,7 +29,7 @@ that the **axiom of determinacy** AD — every `S ⊆ ℕ^ℕ` is determined —
 logic, which includes choice; mathematically the proof uses only a well-ordering of the reals,
 so in ZF it shows that AD refutes the existence of such a well-ordering. Consequently, results
 "under AD" have to be stated with explicit determinacy hypotheses on specific classes of sets
-(as in `WantedExt.SetTheory.Determinacy.RegularityWanted`), never with AD as a hypothesis, which
+(as in `MathlibExt.SetTheory.Determinacy.Regularity`), never with AD as a hypothesis, which
 would make them vacuous.
 -/
 

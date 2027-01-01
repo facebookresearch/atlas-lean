@@ -48,7 +48,7 @@ example : params.residentField 0 state = 0 := by
 
 example : R0 (params.mutantInfections 0 state) (params.mutantTransfers 0 0 state) = 1 := by
   have hx : 0 ≤ state := by intro j; fin_cases j <;> norm_num [state]
-  have h := params.mutant_reproduction_number (t := 0) (y := 0) le_rfl le_rfl hx
+  have h := params.mutant_reproduction_number (t := 0) (y := 0) le_rfl hx
     (by norm_num [Parameters.progression, Parameters.transmission, params, state])
     (by norm_num [params])
   rw [h.1]

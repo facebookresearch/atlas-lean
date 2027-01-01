@@ -26,17 +26,6 @@ open Filter Set Topology Bornology
 
 namespace Real
 
-private lemma bounded_sum_range {x y : ℕ → ℝ} (hx : IsBounded (range x))
-    (hy : IsBounded (range y)) : IsBounded (range (x + y)) := by
-  obtain ⟨⟨lx, hlx⟩, ⟨ux, hux⟩⟩ := isBounded_iff_bddBelow_bddAbove.mp hx
-  obtain ⟨⟨ly, hly⟩, ⟨uy, huy⟩⟩ := isBounded_iff_bddBelow_bddAbove.mp hy
-  apply isBounded_iff_bddBelow_bddAbove.mpr
-  constructor
-  · refine ⟨lx + ly, ?_⟩; rintro _ ⟨n, rfl⟩
-    exact add_le_add (hlx (mem_range_self n)) (hly (mem_range_self n))
-  · refine ⟨ux + uy, ?_⟩; rintro _ ⟨n, rfl⟩
-    exact add_le_add (hux (mem_range_self n)) (huy (mem_range_self n))
-
 private lemma joint_limits_at_cluster_of_sum {x y : ℕ → ℝ} (hx : IsBounded (range x)) {c : ℝ}
     (hc : MapClusterPt c atTop (x + y)) : ∃ i : ℕ → ℕ, StrictMono i ∧ ∃ a : ℝ,
       Tendsto (x ∘ i) atTop (𝓝 a) ∧ Tendsto (y ∘ i) atTop (𝓝 (c - a)) := by
@@ -62,12 +51,14 @@ theorem limsup_add_eq_iff_common_subsequence {x y : ℕ → ℝ} (hx : IsBounded
         Tendsto (y ∘ i) atTop (𝓝 (limsup y atTop)) := by
   obtain ⟨xl, xu⟩ := isBounded_iff_bddBelow_bddAbove.mp hx
   obtain ⟨yl, yu⟩ := isBounded_iff_bddBelow_bddAbove.mp hy
-  obtain ⟨sl, su⟩ := isBounded_iff_bddBelow_bddAbove.mp (bounded_sum_range hx hy)
+  have sl := isBoundedUnder_ge_add (f := atTop) xl.isBoundedUnder_of_range
+    yl.isBoundedUnder_of_range
+  have su := isBoundedUnder_le_add (f := atTop) xu.isBoundedUnder_of_range
+    yu.isBoundedUnder_of_range
   constructor
   · intro h
     obtain ⟨i, hi, a, ha, hb⟩ := joint_limits_at_cluster_of_sum hx
-      (MapClusterPt.limsup sl.isBoundedUnder_of_range.isCoboundedUnder_le
-        su.isBoundedUnder_of_range)
+      (MapClusterPt.limsup sl.isCoboundedUnder_le su)
     have hxa := (MapClusterPt.of_comp hi.tendsto_atTop ha.mapClusterPt).le_limsup
       xu.isBoundedUnder_of_range
     have hyb := (MapClusterPt.of_comp hi.tendsto_atTop hb.mapClusterPt).le_limsup
@@ -79,7 +70,7 @@ theorem limsup_add_eq_iff_common_subsequence {x y : ℕ → ℝ} (hx : IsBounded
     have hs : Tendsto ((x + y) ∘ i) atTop (𝓝 (limsup x atTop + limsup y atTop)) := ha.add hb
     exact le_antisymm (limsup_add_le xl.isBoundedUnder_of_range xu.isBoundedUnder_of_range
       yl.isBoundedUnder_of_range.isCoboundedUnder_le yu.isBoundedUnder_of_range)
-      ((MapClusterPt.of_comp hi.tendsto_atTop hs.mapClusterPt).le_limsup su.isBoundedUnder_of_range)
+      ((MapClusterPt.of_comp hi.tendsto_atTop hs.mapClusterPt).le_limsup su)
 
 /-- **Equality in the lower-limit inequality for sums.**
 Let $(x_n)$ and $(y_n)$ be bounded real sequences indexed by the nonnegative integers. Then
@@ -96,12 +87,14 @@ theorem liminf_add_eq_iff_common_subsequence {x y : ℕ → ℝ} (hx : IsBounded
         Tendsto (y ∘ i) atTop (𝓝 (liminf y atTop)) := by
   obtain ⟨xl, xu⟩ := isBounded_iff_bddBelow_bddAbove.mp hx
   obtain ⟨yl, yu⟩ := isBounded_iff_bddBelow_bddAbove.mp hy
-  obtain ⟨sl, su⟩ := isBounded_iff_bddBelow_bddAbove.mp (bounded_sum_range hx hy)
+  have sl := isBoundedUnder_ge_add (f := atTop) xl.isBoundedUnder_of_range
+    yl.isBoundedUnder_of_range
+  have su := isBoundedUnder_le_add (f := atTop) xu.isBoundedUnder_of_range
+    yu.isBoundedUnder_of_range
   constructor
   · intro h
     obtain ⟨i, hi, a, ha, hb⟩ := joint_limits_at_cluster_of_sum hx
-      (MapClusterPt.liminf su.isBoundedUnder_of_range.isCoboundedUnder_ge
-        sl.isBoundedUnder_of_range)
+      (MapClusterPt.liminf su.isCoboundedUnder_ge sl)
     have hxa := (MapClusterPt.of_comp hi.tendsto_atTop ha.mapClusterPt).liminf_le
       xl.isBoundedUnder_of_range
     have hyb := (MapClusterPt.of_comp hi.tendsto_atTop hb.mapClusterPt).liminf_le
@@ -112,7 +105,7 @@ theorem liminf_add_eq_iff_common_subsequence {x y : ℕ → ℝ} (hx : IsBounded
   · rintro ⟨i, hi, ha, hb⟩
     have hs : Tendsto ((x + y) ∘ i) atTop (𝓝 (liminf x atTop + liminf y atTop)) := ha.add hb
     exact le_antisymm
-      ((MapClusterPt.of_comp hi.tendsto_atTop hs.mapClusterPt).liminf_le sl.isBoundedUnder_of_range)
+      ((MapClusterPt.of_comp hi.tendsto_atTop hs.mapClusterPt).liminf_le sl)
       (le_liminf_add xl.isBoundedUnder_of_range xu.isBoundedUnder_of_range
         yl.isBoundedUnder_of_range yu.isBoundedUnder_of_range.isCoboundedUnder_ge)
 

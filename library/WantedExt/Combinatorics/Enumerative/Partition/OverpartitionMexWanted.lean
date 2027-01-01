@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionMex
 public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionMexSum
+public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionMexInghamTauberian
 
 /-!
 # A minimal excludant over overpartitions (statements)
@@ -22,6 +23,10 @@ the repo's `Nat.Overpartition n`,
 the least positive integer occurring fewer than `r` times among the non-overlined parts;
 `σmex̄ = σ_1 mex̄`. q-series are over ℂ with `‖q‖ < 1` and the repo `qPochhammerInfRaw`.
 The quoted modular-form results (Theorems 14, 15, 18 and Proposition 17) are not stated.
+
+Proved and moved to
+`MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionMexInghamTauberian`:
+`ingham_tauberian`.
 -/
 
 namespace MetaMathlibExt
@@ -51,47 +56,6 @@ public theorem_wanted sigmaMexOverpartition_power_density
           Nat.ModEq (2 ^ k) (sigmaMexOverpartition (2 ^ m * 3 ^ e) n) 0).card : ℝ) /
           (X : ℝ))
       atTop (nhds 1)
-
-/--
-**Ingham's Tauberian theorem.** Let $a : \mathbb{N} \to \mathbb{R}$ be nonnegative and weakly
-increasing, let $A : \mathbb{C} \to \mathbb{C}$ be a function, and let $\alpha$, $\beta$, $C$
-be real numbers with $C > 0$. Suppose that for every complex $q$ with $|q| < 1$ the series
-$\sum_{n \ge 0} a(n) q^n$ is summable with sum $A(q)$, and that for every complex $q$ with
-$|q| > 1$ it is not summable. Suppose also that $A(e^{-t}) \sim \alpha t^\beta e^{C/t}$ as
-$t \to 0^+$ through positive reals, and that for every $\Delta > 0$,
-$A(e^{-z}) = O(|z|^\beta e^{C/|z|})$ as $z \to 0$ within the cone
-$\{z \in \mathbb{C} : \mathrm{Re}\, z > 0,\ |\mathrm{Im}\, z| \le \Delta\, \mathrm{Re}\, z\}$.
-Then, as $n \to \infty$,
-$$a(n) \sim \frac{\alpha}{2\sqrt{\pi}} C^{(2\beta + 1)/4} n^{-(2\beta + 3)/4} e^{2\sqrt{Cn}}.$$
-
-Nothing is assumed about the series on the circle $|q| = 1$, since radius of convergence one
-permits either behavior there.
-
-Source: Victor Manuel R. Aricheta, Judy Ann L. Donato, *A Minimal Excludant over Overpartitions*,
-Journal of Integer Sequences 27 (2024), Article 24.7.1, Proposition 9.
--/
-public theorem_wanted ingham_tauberian
-    (a : ℕ → ℝ) (A : ℂ → ℂ) (α β C : ℝ)
-    (hseries : ∀ q : ℂ, ‖q‖ < 1 →
-      HasSum (fun n : ℕ => (a n : ℂ) * q ^ n) (A q))
-    (hradius : ∀ q : ℂ, 1 < ‖q‖ →
-      ¬Summable (fun n : ℕ => (a n : ℂ) * q ^ n))
-    (hnonneg : ∀ n : ℕ, 0 ≤ a n)
-    (hmono : Monotone a)
-    (hC : 0 < C)
-    (hreal : Asymptotics.IsEquivalent (nhdsWithin 0 (Set.Ioi 0))
-      (fun t : ℝ => A (Real.exp (-t)))
-      (fun t : ℝ => (α * t ^ β * Real.exp (C / t) : ℝ)))
-    (hcomplex : ∀ Δ : ℝ, 0 < Δ →
-      Asymptotics.IsBigO
-        (nhdsWithin 0 {z : ℂ | 0 < z.re ∧ |z.im| ≤ Δ * z.re})
-        (fun z : ℂ => A (Complex.exp (-z)))
-        (fun z : ℂ => ((‖z‖ ^ β * Real.exp (C / ‖z‖) : ℝ) : ℂ))) :
-    Asymptotics.IsEquivalent atTop a
-      (fun n : ℕ =>
-        α / (2 * Real.sqrt Real.pi) * C ^ ((2 * β + 1) / 4) *
-          (n : ℝ) ^ (-(2 * β + 3) / 4) *
-          Real.exp (2 * Real.sqrt (C * n)))
 
 end
 

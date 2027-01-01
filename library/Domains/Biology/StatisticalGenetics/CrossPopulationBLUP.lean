@@ -87,6 +87,11 @@ private lemma noise_design (n₁ n₂ p : ℕ) (σε σξ : ℝ)
   cases i <;> fin_cases a <;>
     simp [diagonal_mul, mul_diagonal, genotypeDesign, Matrix.transpose, Matrix.of_apply, mul_comm]
 
+private lemma residual_variance_pos {n₁ n₂ : ℕ} {σε σξ : ℝ}
+    (hσε : 0 < σε) (hσξ : 0 < σξ) (i : Fin n₁ ⊕ Fin n₂) :
+    0 < Sum.elim (fun _ => σε ^ 2) (fun _ => σξ ^ 2) i := by
+  cases i <;> simpa using pow_pos (by assumption) 2
+
 private lemma residual_inv (n₁ n₂ : ℕ) (σε σξ : ℝ)
     (hσε : 0 < σε) (hσξ : 0 < σξ) :
     (residualCovariance n₁ n₂ σε σξ)⁻¹ =
@@ -94,16 +99,8 @@ private lemma residual_inv (n₁ n₂ : ℕ) (σε σξ : ℝ)
         (fun _ : Fin n₂ => (σξ ^ 2)⁻¹)) := by
   rw [residual_eq_diagonal, Matrix.inv_diagonal]
   congr 1
-  have hU : ∀ i : Fin n₁ ⊕ Fin n₂, IsUnit
-      ((Sum.elim (fun _ : Fin n₁ => σε ^ 2) (fun _ : Fin n₂ => σξ ^ 2)) i) := by
-    intro i
-    cases i
-    · simp only [Sum.elim_inl]
-      exact isUnit_iff_ne_zero.mpr (pow_pos hσε 2).ne'
-    · simp only [Sum.elim_inr]
-      exact isUnit_iff_ne_zero.mpr (pow_pos hσξ 2).ne'
-  have hUv : IsUnit (Sum.elim (fun _ : Fin n₁ => σε ^ 2)
-      (fun _ : Fin n₂ => σξ ^ 2)) := Pi.isUnit_iff.mpr hU
+  have hUv : IsUnit (Sum.elim (fun _ : Fin n₁ => σε ^ 2) (fun _ : Fin n₂ => σξ ^ 2)) :=
+    Pi.isUnit_iff.mpr fun i => isUnit_iff_ne_zero.mpr (residual_variance_pos hσε hσξ i).ne'
   rw [Ring.inverse_of_isUnit hUv]
   ext i
   cases i <;> simp [IsUnit.val_inv_apply, Units.val_inv_eq_inv_val]
@@ -222,47 +219,14 @@ public theorem condDistrib_crossPopulation
   let : Nonempty (Fin n₁) := Fin.pos_iff_nonempty.mp hn₁
   let : Nonempty (Fin n₂) := Fin.pos_iff_nonempty.mp hn₂
   let : Nonempty (Fin p) := Fin.pos_iff_nonempty.mp hp
-  dsimp only
-  let Sigma := effectCovariance σ₁ σ₂ ρ
-  let D : Matrix (Fin 2) (Fin 2) ℝ := !![σε ^ 2, 0; 0, σξ ^ 2]
-  let Δ := D * Sigma⁻¹
-  let G := kronecker Sigma (1 : Matrix (Fin p) (Fin p) ℝ)
-  let R := residualCovariance n₁ n₂ σε σξ
-  let X := genotypeDesign X₁ X₂
-  let F := fromBlocks Z₁ 0 0 Z₂
-  let ω : EuclideanSpace ℝ (Fin k₁ ⊕ Fin k₂) :=
-    toLp 2 (Sum.elim ω₁.ofLp ω₂.ofLp)
-  let b := toEuclideanLin F ω
-  let Y := fun a => b + toEuclideanLin X (β a) + e a
-  let Λ := populationBlocks ((1 / σε ^ 2) • (X₁ᵀ * X₁))
-    ((1 / σξ ^ 2) • (X₂ᵀ * X₂)) + kronecker Sigma⁻¹ (1 : Matrix (Fin p) (Fin p) ℝ)
-  let A := Xᵀ * X + kronecker Δ (1 : Matrix (Fin p) (Fin p) ℝ)
-  let K := kronecker Δ⁻¹ (1 : Matrix (Fin p) (Fin p) ℝ)
-  let B := 1 + X * K * Xᵀ
-  let μ := fun y => toEuclideanLin (A⁻¹ * Xᵀ) (y - b)
-  change G.PosDef ∧ R.PosDef ∧ Λ.PosDef ∧ IsUnit A ∧ IsUnit B ∧
-    (∀ᵐ y ∂P.map Y, condDistrib β Y P y = multivariateGaussian (μ y) Λ⁻¹) ∧
-    (P[β | MeasurableSpace.comap Y inferInstance] =ᵐ[P] fun a => μ (Y a)) ∧
-    (∀ y, μ y = toEuclideanLin (K * Xᵀ * B⁻¹) (y - b)) ∧
-    (∀ y, ∃ z : EuclideanSpace ℝ (Fin n₁ ⊕ Fin n₂),
-      toEuclideanLin B z = y - b ∧ μ y = toEuclideanLin (K * Xᵀ) z) ∧
-    (P[fun a => toEuclideanLin (targetDesign Xnew) (β a) |
-      MeasurableSpace.comap Y inferInstance] =ᵐ[P]
-      fun a => toEuclideanLin (targetDesign Xnew) (μ (Y a))) ∧
-    (ρ ≠ 0 → Δ 0 1 ≠ 0 ∧ Δ 1 0 ≠ 0) ∧
-    (∀ (y : EuclideanSpace ℝ (Fin n₁ ⊕ Fin n₂)) (j : Fin p),
-      ((X₁ᵀ * X₁) *ᵥ (fun k => (μ y).ofLp (0, k))) j +
-        Δ 0 0 * (μ y).ofLp (0, j) + Δ 0 1 * (μ y).ofLp (1, j) =
-        (X₁ᵀ *ᵥ (fun i => (y - b).ofLp (Sum.inl i))) j)
+  intro Sigma D Δ G R X F ω b Y Λ A K B μ
   let S := kronecker D (1 : Matrix (Fin p) (Fin p) ℝ)
   let V := phenCov X G R
   have hG : G.PosDef := hSigma.kronecker PosDef.one
   have hR : R.PosDef := by
     dsimp only [R]
     rw [residual_eq_diagonal]
-    apply PosDef.diagonal
-    intro i
-    cases i <;> simpa using pow_pos (by assumption) 2
+    exact PosDef.diagonal (residual_variance_pos hσε hσξ)
   have hS : S.PosDef := by
     dsimp only [S, D]
     rw [kron_noise_eq_diagonal]
@@ -270,19 +234,8 @@ public theorem condDistrib_crossPopulation
     intro i
     split <;> simpa using pow_pos (by assumption) 2
   have hV : V.PosDef := posDef_phenCov hG hR
-  have hGd : IsUnit G.det := isUnit_iff_ne_zero.mpr (ne_of_gt hG.det_pos)
-  have hRd : IsUnit R.det := by
-    have hR₁ : (σε ^ 2 • (1 : Matrix (Fin n₁) (Fin n₁) ℝ)).PosDef :=
-      PosDef.one.smul (pow_pos hσε 2)
-    have hR₂ : (σξ ^ 2 • (1 : Matrix (Fin n₂) (Fin n₂) ℝ)).PosDef :=
-      PosDef.one.smul (pow_pos hσξ 2)
-    have hd₁ : IsUnit (σε ^ 2 • (1 : Matrix (Fin n₁) (Fin n₁) ℝ)).det :=
-      isUnit_iff_ne_zero.mpr (ne_of_gt hR₁.det_pos)
-    have hd₂ : IsUnit (σξ ^ 2 • (1 : Matrix (Fin n₂) (Fin n₂) ℝ)).det :=
-      isUnit_iff_ne_zero.mpr (ne_of_gt hR₂.det_pos)
-    dsimp only [R, residualCovariance]
-    rw [det_fromBlocks_zero₂₁]
-    exact hd₁.mul hd₂
+  have hGd := (isUnit_iff_isUnit_det G).mp hG.isUnit
+  have hRd := (isUnit_iff_isUnit_det R).mp hR.isUnit
   have hSd := (isUnit_iff_isUnit_det S).mp hS.isUnit
   have hVd := (isUnit_iff_isUnit_det V).mp hV.isUnit
   have hGi : G⁻¹ = kronecker Sigma⁻¹ (1 : Matrix (Fin p) (Fin p) ℝ) := by
@@ -293,25 +246,24 @@ public theorem condDistrib_crossPopulation
       (weighted_design n₁ n₂ p σε σξ hσε hσξ X₁ X₂).symm
   have hΛpos : Λ.PosDef := by
     rw [hΛ]
-    exact hG.inv.posSemidef_add (by
-      simpa only [conjTranspose_eq_transpose_of_trivial] using
-        hR.inv.posSemidef.conjTranspose_mul_mul_same X)
+    simpa only [phenCov, transpose_transpose] using posDef_phenCov (Z := Xᵀ) hR.inv hG.inv
+  have solveDesign {M : Matrix (Fin 2 × Fin p) (Fin 2 × Fin p) ℝ}
+      {N : Matrix (Fin n₁ ⊕ Fin n₂) (Fin n₁ ⊕ Fin n₂) ℝ}
+      {U : Matrix (Fin 2 × Fin p) (Fin n₁ ⊕ Fin n₂) ℝ}
+      (hM : IsUnit M.det) (hN : IsUnit N.det) (h : M * U = Xᵀ * N) :
+      M * (U * N⁻¹) = Xᵀ ∧ M⁻¹ * Xᵀ = U * N⁻¹ := by
+    have hs : M * (U * N⁻¹) = Xᵀ := by
+      rw [← Matrix.mul_assoc, h, mul_nonsing_inv_cancel_right N Xᵀ hN]
+    exact ⟨hs, by rw [← hs, nonsing_inv_mul_cancel_left M _ hM]⟩
   have hSX : S * Xᵀ = Xᵀ * R := noise_design n₁ n₂ p σε σξ X₁ X₂
-  have hSXi : S⁻¹ * Xᵀ = Xᵀ * R⁻¹ := by
-    calc
-      S⁻¹ * Xᵀ = S⁻¹ * (Xᵀ * R) * R⁻¹ := by
-        simp only [Matrix.mul_assoc, mul_nonsing_inv R hRd, Matrix.mul_one]
-      _ = S⁻¹ * (S * Xᵀ) * R⁻¹ := by rw [hSX]
-      _ = Xᵀ * R⁻¹ := by rw [nonsing_inv_mul_cancel_left S Xᵀ hSd]
+  obtain ⟨hSXR, hSXi⟩ := solveDesign hSd hRd hSX
   have hΔ : kronecker Δ (1 : Matrix (Fin p) (Fin p) ℝ) = S * G⁻¹ := by
     rw [hGi]
     simpa only [Δ, S, kronecker, Matrix.mul_one] using mul_kronecker_mul D Sigma⁻¹
       (1 : Matrix (Fin p) (Fin p) ℝ) (1 : Matrix (Fin p) (Fin p) ℝ)
   have hA : A = S * Λ := by
     dsimp only [A]
-    rw [hΔ, hΛ, Matrix.mul_add, ← Matrix.mul_assoc S (Xᵀ * R⁻¹) X,
-      ← Matrix.mul_assoc S Xᵀ R⁻¹, hSX, Matrix.mul_assoc Xᵀ R R⁻¹,
-      mul_nonsing_inv R hRd, Matrix.mul_one]
+    rw [hΔ, hΛ, Matrix.mul_add, ← Matrix.mul_assoc S (Xᵀ * R⁻¹) X, hSXR]
   have hAu : IsUnit A := hA ▸ hS.isUnit.mul hΛpos.isUnit
   have hAd := (isUnit_iff_isUnit_det A).mp hAu
   have hK : K = G * S⁻¹ := by
@@ -335,37 +287,24 @@ public theorem condDistrib_crossPopulation
     rw [← Matrix.mul_assoc, hAG, Matrix.add_mul, hSX]
     dsimp only [V, phenCov]
     simp only [Matrix.mul_assoc, Matrix.mul_add]
-  have hAH : A * (G * Xᵀ * V⁻¹) = Xᵀ := by
-    rw [← Matrix.mul_assoc, hAGX, mul_nonsing_inv_cancel_right V Xᵀ hVd]
-  have hgain : A⁻¹ * Xᵀ = G * Xᵀ * V⁻¹ := by
-    calc
-      A⁻¹ * Xᵀ = A⁻¹ * (A * (G * Xᵀ * V⁻¹)) := by rw [hAH]
-      _ = G * Xᵀ * V⁻¹ := nonsing_inv_mul_cancel_left A _ hAd
+  obtain ⟨hAH, hgain⟩ := solveDesign hAd hVd hAGX
   have hcov : G - G * Xᵀ * V⁻¹ * (X * G) = Λ⁻¹ := by
     symm
     apply inv_eq_right_inv
     have hSA : S⁻¹ * A = Λ := by
       rw [hA, nonsing_inv_mul_cancel_left S Λ hSd]
-    rw [← hSA, Matrix.mul_assoc, mul_sub, ← Matrix.mul_assoc A,
-      hAH, hAG]
-    have hc : Xᵀ * X * G + S - Xᵀ * (X * G) = S := by
-      simp only [Matrix.mul_assoc]
-      abel
-    rw [hc, nonsing_inv_mul S hSd]
-  have hmean : ∀ y, μ y = toEuclideanLin (G * Xᵀ * V⁻¹) (y - b) := by
+    rw [← hSA, Matrix.mul_assoc, mul_sub, ← Matrix.mul_assoc A, hAH, hAG,
+      Matrix.mul_assoc Xᵀ X G, add_sub_cancel_left, nonsing_inv_mul S hSd]
+  have hmean : ∀ y, μ y = toEuclideanLin (G * Xᵀ * V⁻¹) (y - b) :=
+    fun y => congrArg (fun M => toEuclideanLin M (y - b)) hgain
+  have hdualMean : ∀ y, μ y = toEuclideanLin (K * Xᵀ * B⁻¹) (y - b) := by
     intro y
-    dsimp only [μ]
-    rw [hgain]
-  have hdual : A⁻¹ * Xᵀ = K * Xᵀ * B⁻¹ := by
-    rw [hgain, hKX, hB, Matrix.mul_inv_rev, nonsing_inv_nonsing_inv R hRd]
+    rw [hmean, hKX, hB, Matrix.mul_inv_rev, nonsing_inv_nonsing_inv R hRd]
     simp only [Matrix.mul_assoc, nonsing_inv_mul_cancel_left R V⁻¹ hRd]
   have hlaw : ∀ᵐ y ∂P.map Y, condDistrib β Y P y = multivariateGaussian (μ y) Λ⁻¹ := by
-    have h := condDistrib_mixedModel hβ he hind hG hR hβlaw helaw F X ω
-    filter_upwards [h] with y hy
-    change condDistrib β Y P y = multivariateGaussian
-      (toEuclideanLin (G * Xᵀ * V⁻¹) (y - b))
-      (G - G * Xᵀ * V⁻¹ * (X * G)) at hy
-    rwa [← hmean y, hcov] at hy
+    filter_upwards [condDistrib_mixedModel hβ he hind hG hR hβlaw helaw F X ω] with y hy
+    rw [hmean, ← hcov]
+    exact hy
   have hexp : P[β | MeasurableSpace.comap Y inferInstance] =ᵐ[P] fun a => μ (Y a) := by
     have h := condExp_mixedModel hβ he hind hG hR hβlaw helaw F X ω
     filter_upwards [h] with a ha
@@ -373,19 +312,13 @@ public theorem condDistrib_crossPopulation
     congr 1
     dsimp only [Y]
     abel
-  refine ⟨hG, hR, hΛpos, hAu, hBu, hlaw, hexp, ?_, ?_, ?_, ?_, ?_⟩
-  · intro y
-    dsimp only [μ]
-    rw [hdual]
+  refine ⟨hG, hR, hΛpos, hAu, hBu, hlaw, hexp, hdualMean, ?_, ?_, ?_, ?_⟩
   · intro y
     refine ⟨toEuclideanLin B⁻¹ (y - b), ?_, ?_⟩
     · change toLpLin 2 2 B (toLpLin 2 2 B⁻¹ (y - b)) = y - b
       rw [← LinearMap.comp_apply, ← toLpLin_mul_same,
         mul_nonsing_inv B hBd, toLpLin_one, LinearMap.id_apply]
-    · dsimp only [μ]
-      rw [hdual]
-      change toLpLin 2 2 (K * Xᵀ * B⁻¹) (y - b) = _
-      rw [toLpLin_mul_same, LinearMap.comp_apply]
+    · simp only [hdualMean, toEuclideanLin, toLpLin_mul_same, LinearMap.comp_apply]
   · have hβint : Integrable β P := by
       have hi : Integrable id (P.map β) := by
         rw [hβlaw]
@@ -397,8 +330,7 @@ public theorem condDistrib_crossPopulation
     filter_upwards [ht, hexp] with a ha hb
     exact ha.symm.trans (congrArg T hb)
   · intro hρ
-    have hd : Sigma.det ≠ 0 := by
-      exact isUnit_iff_ne_zero.mp ((isUnit_iff_isUnit_det Sigma).mp hSigma.isUnit)
+    have hd : Sigma.det ≠ 0 := hSigma.det_pos.ne'
     have hi : Sigma⁻¹ = Sigma.det⁻¹ •
         (!![σ₂ ^ 2, -(ρ * σ₁ * σ₂); -(ρ * σ₁ * σ₂), σ₁ ^ 2] :
           Matrix (Fin 2) (Fin 2) ℝ) := by
@@ -410,10 +342,8 @@ public theorem condDistrib_crossPopulation
       hd, hρ, ne_of_gt hσ₁, ne_of_gt hσ₂, ne_of_gt hσε, ne_of_gt hσξ]
   · intro y j
     have hn : toEuclideanLin A (μ y) = toEuclideanLin Xᵀ (y - b) := by
-      dsimp only [μ]
-      change toLpLin 2 2 A (toLpLin 2 2 (A⁻¹ * Xᵀ) (y - b)) = _
-      rw [← LinearMap.comp_apply, ← toLpLin_mul_same,
-        mul_nonsing_inv_cancel_left A Xᵀ hAd]
+      rw [hmean]
+      simp only [toEuclideanLin, ← LinearMap.comp_apply, ← toLpLin_mul_same, hAH]
     have hj := congrArg (fun v => v.ofLp (0, j)) hn
     change (A *ᵥ (μ y).ofLp) (0, j) = (Xᵀ *ᵥ (y - b).ofLp) (0, j) at hj
     dsimp only [A, X] at hj

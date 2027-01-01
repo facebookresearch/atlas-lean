@@ -219,9 +219,6 @@ private theorem sum_range_mul_eq {α : Type*} [AddCommMonoid α] (f : ℕ → α
 
 /-! ### Distributions and averages -/
 
-private theorem sum_weights_eq_one (x : Convexity.StdSimplex ℝ K) : ∑ a, x.weights a = 1 :=
-  ((isSimplex_iff _).mp (isSimplex_weights x)).2
-
 omit [Fintype K] in
 -- The average of `b ≥ 1` loss vectors of a convex class is in the class.
 private theorem avg_mem {F : Set (K → ℝ)} (hF : Convex ℝ F) {b : ℕ} (hb : 0 < b)

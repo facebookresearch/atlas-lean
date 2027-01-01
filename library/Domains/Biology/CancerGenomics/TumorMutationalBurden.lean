@@ -42,9 +42,9 @@ and `1 / √(τ m)`, respectively.
 
 ## References
 
-* Z. R. Chalmers et al., *Analysis of 100,000 human cancer genomes reveals the landscape of tumor
-  mutational burden*, Genome Med. 9 (2017), 34, Methods, "WES analysis of TCGA data" and "Tumor
-  mutational burden".
+* [Z. R. Chalmers et al., *Analysis of 100,000 human cancer genomes reveals the landscape of tumor
+  mutational burden* (Methods, "WES analysis of TCGA data" and "Tumor mutational
+  burden")][chalmers2017tmb]
 -/
 
 public section
@@ -67,7 +67,13 @@ is mutated independently with probability `τ / 10⁶`: `P(M = k) = binomPmf n (
 every `k`. Then the expected count is `E[M] = τ m`, the panel estimate `τ̂ = M / m` is unbiased,
 `E[τ̂] = τ`, its variance is `Var(τ̂) = τ (1 - τ / 10⁶) / m`, and its coefficient of variation
 is `√Var(τ̂) / τ = √(1 - τ / 10⁶) / √(τ m)`. Moreover `Var(τ̂) ≤ τ / m` and
-`√Var(τ̂) / τ ≤ 1 / √(τ m)`. -/
+`√Var(τ̂) / τ ≤ 1 / √(τ m)`.
+
+Source: [Z. R. Chalmers et al., *Analysis of 100,000 human cancer genomes reveals the landscape
+of tumor mutational burden* (Methods, "Tumor mutational burden", for TMB as counted coding
+mutations per megabase of coding territory examined; Methods, "WES analysis of TCGA data", for the
+binomial simulation of the observed number of mutations per megabase)][chalmers2017tmb]; the
+one-trial-per-base model and the moment formulas are derived here. -/
 theorem binomial_sampling_error {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {M : Ω → ℕ} (hM : Measurable M) {τ m : ℝ} {n : ℕ}
     (hτ : 0 < τ) (hτ₁ : τ ≤ 10 ^ 6) (hm : 0 < m) (hn : (n : ℝ) = 10 ^ 6 * m)

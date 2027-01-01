@@ -26,14 +26,17 @@ The last target preserves actual filtered colimits of the fixed affine
 family functor. Full all-field l-adic Chern realization is not a prerequisite.
 Native invariant lambda stability is retained at nonzero parameters.
 Characteristic-class functoriality is an explicit shared source dependency.
-Representability, GIT quotient, zero/one fibres, scaling descent and both
-framed/coarse etale local products are direct construction targets below.
+Representability, GIT quotient, zero/one fibres, scaling descent and the
+coarse etale local product are direct construction targets below; the framed
+etale local product is an existence statement.
 The quotient universality ranges over arbitrary base changes to its actual
 target scheme. Positive rank is retained; dimension zero is included.
 No nonabelian Hodge conclusion is assumed.
 -/
 
 set_option backward.isDefEq.respectTransparency false
+-- `FrameTheory 1`, the frame structure on GL1, is a hypothesis of these statements.
+set_option linter.concreteInstances false
 @[expose] public noncomputable section
 
 namespace WantedExt.AlgebraicGeometry.AdmissibleRelativeLambdaFamiliesWanted
@@ -149,31 +152,6 @@ theorem_wanted affine_limit_descent
     (RP : ReindexingProofs X x n P V d H D Q T.toProjectiveBundleTheory F) :
     LimitDescent X x n P V d H D Q T.toProjectiveBundleTheory F RP PC
 
-
-/-- Change of frame and scaling preserve admissibility. Let $X$ be an integral, Noetherian, proper
-and projective complex variety, smooth of dimension $d$, with a complex point $x$ and an ample line
-bundle $H$, and let $n > 0$. Families over a complex scheme $S$ are framed rank-$n$ relative
-λ-connections on $X \times S$ over $S$; admissibility (`IsAdmissible`) is taken for the given
-pullback system with its coherence, unit-fibre comparison and fibre tests, and the given dualizing
-complexes, proper pullbacks and characteristic class theory. Then for every complex scheme $S$ and
-every admissible family $E$ over $S$, changing the frame of $E$ by an automorphism of
-$\mathcal{O}_S^n$, or scaling $E$ by a unit of $\Gamma(S, \mathcal{O}_S)$, gives an admissible
-family (`ActionAdmissibility`). -/
-theorem_wanted actionAdmissibility
-    (X : ComplexScheme) [IsComplexVariety X] (d : ℕ)
-    [SmoothOfRelativeDimension d X.hom] [IsProper X.hom] [IsNoetherian X.left] [IsIntegral X.left]
-    (_projective : ProjectiveSpace.IsProjective X)
-    (x : scalarBase ⟶ X) (n : ℕ) (_rank : 0 < n)
-    (H : LineBundle X.left) (_ample : IsAmpleLine H)
-    (P : PullbackSystem X x n) (PC : PullbackCoherence X x n P)
-    (V : UnitFibreComparison X x n P)
-    [IsComplexVariety (unitProduct X)] [SmoothOfRelativeDimension d (unitProduct X).hom]
-    (F : FibreTests X x n P V d H)
-    (D : ∀ (Y : ComplexScheme) [IsComplexVariety Y], DualizingComplex (space Y))
-    (Q : ∀ {Y Z : ComplexScheme} [IsComplexVariety Y] [IsComplexVariety Z]
-      (f : Y ⟶ Z) [IsProper f.left], ProperPullback (spaceMap f))
-    (T : CharacteristicClassTheory D Q) :
-    ActionAdmissibility X x n P V d H D Q T.toProjectiveBundleTheory F
 
 /-- Admissible families have the rank-$n$ Hilbert polynomial. Let $X$ be an integral, Noetherian,
 proper and projective complex variety, smooth of dimension $d$, with a complex point $x$ and an
@@ -341,33 +319,6 @@ def_wanted fixedQuotient
       lambda) :
     FixedQuotient X x n P V d H D Q T.toProjectiveBundleTheory F RP AP R
 
-/-- At λ = 1, an admissible family is a framed flat connection. Let $X$ be an integral, Noetherian,
-proper and projective complex variety, smooth of dimension $d$, with a complex point $x$ and an
-ample line bundle $H$, and let $n > 0$. Families over a complex scheme $S$ are framed rank-$n$
-relative λ-connections on $X \times S$ over $S$; admissibility (`IsAdmissible`) is taken for the
-given pullback system with its coherence, unit-fibre comparison and fibre tests, and the given
-dualizing complexes, proper pullbacks and characteristic class theory. Then for every complex scheme
-$S$ and every admissible family $E$ over $S$ with constant parameter $1$, there are a framed
-rank-$n$ relative λ-connection with parameter $1$, that is, an integrable relative connection
-(`FlatFamily`), and an isomorphism from the bundle of $E$ to its bundle carrying both connection
-operators of $E$ to its operators and the frame of $E$ to its frame (`OneFlatRealization`). -/
-def_wanted oneFlatRealization
-    (X : ComplexScheme) [IsComplexVariety X] (d : ℕ)
-    [SmoothOfRelativeDimension d X.hom] [IsProper X.hom] [IsNoetherian X.left] [IsIntegral X.left]
-    (_projective : ProjectiveSpace.IsProjective X)
-    (x : scalarBase ⟶ X) (n : ℕ) (_rank : 0 < n)
-    (H : LineBundle X.left) (_ample : IsAmpleLine H)
-    (P : PullbackSystem X x n) (PC : PullbackCoherence X x n P)
-    (V : UnitFibreComparison X x n P)
-    [IsComplexVariety (unitProduct X)] [SmoothOfRelativeDimension d (unitProduct X).hom]
-    (F : FibreTests X x n P V d H)
-    (D : ∀ (Y : ComplexScheme) [IsComplexVariety Y], DualizingComplex (space Y))
-    (Q : ∀ {Y Z : ComplexScheme} [IsComplexVariety Y] [IsComplexVariety Z]
-      (f : Y ⟶ Z) [IsProper f.left], ProperPullback (spaceMap f))
-    (T : CharacteristicClassTheory D Q)
-    (S : ComplexScheme) (E : FixedFamily X x n P V d H D Q T.toProjectiveBundleTheory F 1 S) :
-    OneFlatRealization X x n P V d H D Q T.toProjectiveBundleTheory F E
-
 /-- The fibres over λ of the Hodge moduli spaces are the fixed-parameter moduli spaces. Let $X$ be
 an integral, Noetherian, proper and projective complex variety, smooth of dimension $d$, with a
 complex point $x$ and an ample line bundle $H$, and let $n > 0$. Families over a complex scheme $S$
@@ -406,76 +357,7 @@ def_wanted hodgeFibreIdentification
     (Cfix : FixedQuotient X x n P V d H D Q T.toProjectiveBundleTheory F RP AP Rfix) :
     FibreIdentification X x n P V d H D Q T.toProjectiveBundleTheory F RP AP lambda R C Rfix Cfix
 
-/-- Scaling descends to the coarse Hodge moduli space. Let $X$ be an integral, Noetherian, proper
-and projective complex variety, smooth of dimension $d$, with a complex point $x$ and an ample line
-bundle $H$, and let $n > 0$. Families over a complex scheme $S$ are framed rank-$n$ relative
-λ-connections on $X \times S$ over $S$; admissibility (`IsAdmissible`) is taken for the given
-pullback system with its coherence, unit-fibre comparison and fibre tests, and the given dualizing
-complexes, proper pullbacks and characteristic class theory. Assume admissibility stable under
-reindexing and under change of frame and scaling (`ReindexingProofs`, `ActionAdmissibility`), and
-fix the given frame structures on $\mathrm{GL}_n$ and $\mathrm{GL}_1$ and scaling action of
-$\mathrm{GL}_1$ on $\mathbb{A}^1$ (`FrameTheory`, `ScalingParameterTheory`). Given the framed and
-coarse Hodge moduli spaces $R \to M$ (`HodgeRepresentation`, `HodgeQuotient`), there is an action of
-$\mathrm{GL}_1$ on $M$ for which the quotient map $R \to M$ is equivariant for the scaling action on
-$R$, and the map $M \to \mathbb{A}^1$ is equivariant for multiplication on $\mathbb{A}^1$
-(`ScalingDescent`). -/
-def_wanted coarseScalingDescent
-    (X : ComplexScheme) [IsComplexVariety X] (d : ℕ)
-    [SmoothOfRelativeDimension d X.hom] [IsProper X.hom] [IsNoetherian X.left] [IsIntegral X.left]
-    (_projective : ProjectiveSpace.IsProjective X)
-    (x : scalarBase ⟶ X) (n : ℕ) (_rank : 0 < n)
-    (H : LineBundle X.left) (_ample : IsAmpleLine H)
-    (P : PullbackSystem X x n) (PC : PullbackCoherence X x n P)
-    (V : UnitFibreComparison X x n P)
-    [IsComplexVariety (unitProduct X)] [SmoothOfRelativeDimension d (unitProduct X).hom]
-    (F : FibreTests X x n P V d H)
-    (D : ∀ (Y : ComplexScheme) [IsComplexVariety Y], DualizingComplex (space Y))
-    (Q : ∀ {Y Z : ComplexScheme} [IsComplexVariety Y] [IsComplexVariety Z]
-      (f : Y ⟶ Z) [IsProper f.left], ProperPullback (spaceMap f))
-    (T : CharacteristicClassTheory D Q)
-    (RP : ReindexingProofs X x n P V d H D Q T.toProjectiveBundleTheory F)
-    (AP : ActionAdmissibility X x n P V d H D Q T.toProjectiveBundleTheory F)
-    [FrameTheory 1] [ScalingParameterTheory] [FrameTheory n]
-    (R : HodgeRepresentation X x n P V d H D Q T.toProjectiveBundleTheory F RP AP) (C :
-      HodgeQuotient X x n P V d H D Q T.toProjectiveBundleTheory F RP AP R) :
-    ScalingDescent X x n P V d H D Q T.toProjectiveBundleTheory F RP AP R C
 
-/-- For λ ≠ 0, scaling identifies the fibre over λ of the coarse Hodge moduli space with its fibre
-over 1. Let $X$ be an integral, Noetherian, proper and projective complex variety, smooth of
-dimension $d$, with a complex point $x$ and an ample line bundle $H$, and let $n > 0$. Families over
-a complex scheme $S$ are framed rank-$n$ relative λ-connections on $X \times S$ over $S$;
-admissibility (`IsAdmissible`) is taken for the given pullback system with its coherence, unit-fibre
-comparison and fibre tests, and the given dualizing complexes, proper pullbacks and characteristic
-class theory. Assume admissibility stable under reindexing and under change of frame and scaling
-(`ReindexingProofs`, `ActionAdmissibility`), and fix the given frame structures on $\mathrm{GL}_n$
-and $\mathrm{GL}_1$ and scaling action of $\mathrm{GL}_1$ on $\mathbb{A}^1$ (`FrameTheory`,
-`ScalingParameterTheory`). Given the framed and coarse Hodge moduli spaces $R \to M$
-(`HodgeRepresentation`, `HodgeQuotient`), a descended $\mathrm{GL}_1$-action on $M$
-(`ScalingDescent`) and $\lambda \neq 0$, there is an isomorphism from the fibre of $M$ over λ to its
-fibre over $1$ that is scaling by $\lambda^{-1}$, with inverse scaling by λ, compatibly with the
-inclusions of the fibres into $M$ (`NonzeroFibreScaling`). -/
-def_wanted nonzeroFibreScaling
-    (X : ComplexScheme) [IsComplexVariety X] (d : ℕ)
-    [SmoothOfRelativeDimension d X.hom] [IsProper X.hom] [IsNoetherian X.left] [IsIntegral X.left]
-    (_projective : ProjectiveSpace.IsProjective X)
-    (x : scalarBase ⟶ X) (n : ℕ) (_rank : 0 < n)
-    (H : LineBundle X.left) (_ample : IsAmpleLine H)
-    (P : PullbackSystem X x n) (PC : PullbackCoherence X x n P)
-    (V : UnitFibreComparison X x n P)
-    [IsComplexVariety (unitProduct X)] [SmoothOfRelativeDimension d (unitProduct X).hom]
-    (F : FibreTests X x n P V d H)
-    (D : ∀ (Y : ComplexScheme) [IsComplexVariety Y], DualizingComplex (space Y))
-    (Q : ∀ {Y Z : ComplexScheme} [IsComplexVariety Y] [IsComplexVariety Z]
-      (f : Y ⟶ Z) [IsProper f.left], ProperPullback (spaceMap f))
-    (T : CharacteristicClassTheory D Q)
-    (RP : ReindexingProofs X x n P V d H D Q T.toProjectiveBundleTheory F)
-    (AP : ActionAdmissibility X x n P V d H D Q T.toProjectiveBundleTheory F)
-    [FrameTheory 1] [ScalingParameterTheory] [FrameTheory n]
-    (R : HodgeRepresentation X x n P V d H D Q T.toProjectiveBundleTheory F RP AP) (C :
-      HodgeQuotient X x n P V d H D Q T.toProjectiveBundleTheory F RP AP R)
-    (S : ScalingDescent X x n P V d H D Q T.toProjectiveBundleTheory F RP AP R C) (lambda : ℂ)
-      (nonzero : lambda ≠ 0) :
-    NonzeroFibreScaling X x n P V d H D Q T.toProjectiveBundleTheory F RP AP R C S lambda nonzero
 
 /-- Simpson, Theorem 9.1, for the framed Hodge moduli space: it is étale locally a product with
 $\mathbb{A}^1$. Let $X$ be an integral, Noetherian, proper and projective complex variety, smooth of
@@ -491,7 +373,7 @@ $\pi : R \to \mathbb{A}^1$ (`HodgeRepresentation`) and a complex point $y$ of $R
 étale map $U \to R$ from a complex scheme with a complex point over $y$, and an étale map
 $U \to R_{\pi(y)} \times \mathbb{A}^1$ over $\mathbb{A}^1$, where $R_{\pi(y)}$ is the fibre of $R$
 over $\pi(y)$ (`EtaleLocalProduct`). -/
-def_wanted framedEtaleLocalProduct
+theorem_wanted framedEtaleLocalProduct
     (X : ComplexScheme) [IsComplexVariety X] (d : ℕ)
     [SmoothOfRelativeDimension d X.hom] [IsProper X.hom] [IsNoetherian X.left] [IsIntegral X.left]
     (_projective : ProjectiveSpace.IsProjective X)
@@ -510,7 +392,7 @@ def_wanted framedEtaleLocalProduct
     [FrameTheory 1] [ScalingParameterTheory] [FrameTheory n]
     (R : HodgeRepresentation X x n P V d H D Q T.toProjectiveBundleTheory F RP AP) (y :
       scalarBase ⟶ R.scheme) :
-    EtaleLocalProduct R.scheme R.parameter y
+    Nonempty (EtaleLocalProduct R.scheme R.parameter y)
 
 /-- Simpson, Theorem 9.1, for the coarse Hodge moduli space: it is étale locally a product with
 $\mathbb{A}^1$. Let $X$ be an integral, Noetherian, proper and projective complex variety, smooth of

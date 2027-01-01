@@ -10,6 +10,7 @@ Bundling the function with its continuity makes the continuous maps a type of th
 
 - [Bundled continuous maps (`ContinuousMap`)](bundled-continuous-maps.md)
 - [Jointly continuous evaluation (`ContinuousEval`)](jointly-continuous-evaluation.md): Serves the main definition: it names the property that topologies on spaces of maps are asked to have.
+- [Precomposition as a continuous linear map](precomposition-as-a-continuous-linear-map.md): A fixed continuous map acts on spaces of continuous functions by composition on the right.
 
 ## In Mathlib
 

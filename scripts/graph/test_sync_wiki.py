@@ -23,6 +23,9 @@ from scripts.graph import sync_wiki as sync
 
 # The ids of rows a test unlinks or keeps: every committed row has one (What the tools own), and lean-facts keeps it.
 UNLINKED, KEPT = "af_0000000000000000000000a1", "af_0000000000000000000000a2"
+# A test that reads nothing committed but the tools, on a wiki of its own making: CI leaves it out of a push that
+# touches no tool (ci.yml, `Test the slow graph scripts`).
+tool_test = unittest.skipIf(os.environ.get("ATLAS_TOOL_TESTS") == "skip", "no tool changed (ATLAS_TOOL_TESTS=skip)")
 
 
 def write_taxonomy(root: Path, taxonomy: dict) -> None:
@@ -277,6 +280,7 @@ class CitationKeys(unittest.TestCase):
                 self.assertEqual(sync.without_citation_keys(text), text)
 
 
+@tool_test
 class Vault(unittest.TestCase):
     """A temporary graph/ the module's paths point into."""
 
@@ -2024,20 +2028,24 @@ class UncompiledArticles(unittest.TestCase):
         extracted = {"missing_articles": {"MathlibExt": ["Ext.removed"]}, "articles": {}}
         self.assertEqual(sync.uncompiled_articles(extracted, SimpleNamespace(declarations={})), [])
 
+
+class UncompiledRun(Vault):
     def test_lean_facts_stops_before_writing(self) -> None:
+        self.page("Algebra/README.md", "# Algebra\n")
+        self.annotate([self.about("Algebra/README.md")])
         index = SimpleNamespace(declarations={"Ext.declared": None})
         lean = SimpleNamespace(index_project=lambda *args, **kwargs: index)
-        with tempfile.TemporaryDirectory() as directory:
-            dependency_file = Path(directory) / "lean-dependencies.json"
-            dependency_file.write_text(json.dumps({"missing_articles": {"MathlibExt": ["Ext.declared"]}, "articles": {}}))
-            # Autoform's annotation reader stays the real one: rows are read with it.
-            reader = sync.reader()
-            with patch.dict("sys.modules", {"autoform_cli": SimpleNamespace(lean=lean, annotations=reader),
-                                            "autoform_cli.lean": lean, "autoform_cli.annotations": reader}), \
-                    patch.object(sync, "apply_lean_facts") as apply:
-                self.assertEqual(sync.run_lean_facts(dependency_file), 1)
-                apply.assert_not_called()
-
+        dependency_file = self.tmp / "lean-dependencies.json"
+        dependency_file.write_text(json.dumps({"missing_articles": {"MathlibExt": ["Ext.declared"]}, "articles": {}}))
+        # Autoform's annotation reader stays the real one: rows are read with it.
+        reader, stderr = sync.reader(), io.StringIO()
+        with patch.dict("sys.modules", {"autoform_cli": SimpleNamespace(lean=lean, annotations=reader),
+                                        "autoform_cli.lean": lean, "autoform_cli.annotations": reader}), \
+                patch.object(sync, "apply_lean_facts") as apply, redirect_stderr(stderr):
+            self.assertEqual(sync.run_lean_facts(dependency_file), 1)
+            apply.assert_not_called()
+        self.assertIn("the Lean sources declare Ext.declared, but the compiled dependency dump has no row for it",
+                      stderr.getvalue())
 
 
 class StrayPages(Vault):
@@ -4738,6 +4746,7 @@ class ScopedLayout(Vault):
         self.assertIn("- [Older](part-01/older.md)\n", sync.with_part_lists(readme, text)[0])
 
 
+@tool_test
 class ScopedRun(unittest.TestCase):
     """declarations --base, the run a graph pull request or a graph-sync batch makes, on a repository of a few files
     with a git history: a base commit, then the pull request's changes in the working tree."""
@@ -6822,6 +6831,7 @@ class ScopedRun(unittest.TestCase):
                               str(stopped.exception))
 
 
+@tool_test
 class ScopedRunAcrossTheMove(unittest.TestCase):
     """declarations --base on a working tree whose wiki moved from blueprint/ to graph/ since its base
     (scripts/graph/graph_folder.py): every read of the base is made in graph/, so the move itself is no change, and
@@ -6907,6 +6917,7 @@ class ScopedRunAcrossTheMove(unittest.TestCase):
         self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "sync"), out + err)
 
 
+@tool_test
 class ScopedRunAcrossTheCutover(unittest.TestCase):
     """declarations --base on a working tree whose graph data moved to a file an entity since its base, as the
     cutover's commit moves it (scripts/graph/fragments.py): the base, in the legacy layout, is read as the working tree

@@ -445,14 +445,11 @@ private theorem basePDigit_towerTau_neg_natCast (p d : ℕ) [Fact p.Prime]
     (hd : d ∣ p - 1) (i n : ℕ) :
     basePDigit p (towerTau p d * i) (-1 - (n : ℤ)) =
       basePDigit p (towerTau p d * i) (-1) := by
-  by_cases hi : i = 0
-  · simp [hi, basePDigit_eq_floor_mul_zpow]
   induction n with
   | zero => simp
   | succ n ih =>
     rw [← ih, towerTau_mul_natCast]
-    have h := basePDigit_div_periodic_one p d hd ((p + 1) * i)
-      (Nat.mul_pos (Nat.succ_pos _) (Nat.pos_of_ne_zero hi)) ((n : ℤ) + 1) (by omega)
+    have h := basePDigit_div_periodic_one p d hd ((p + 1) * i) ((n : ℤ) + 1) (by omega)
     convert h using 2 <;> omega
 
 private theorem basePDigit_mul_base (p : ℕ) (hp : p ≠ 0) (x : ℚ) (k : ℤ) :

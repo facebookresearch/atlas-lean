@@ -9,6 +9,8 @@ the same pair of states to the two arguments of the root in both, and so also ac
 ## Depends on
 
 - [Top-down tree automata](top-down-tree-automata.md)
+- [Recognizable tree language](bottom-up-runs-and-languages/is-recognizable.md)
+- [Determinism of a bottom-up finite tree automaton](bottom-up-runs-and-languages/deterministic.md)
 
 ## Proof depends on
 

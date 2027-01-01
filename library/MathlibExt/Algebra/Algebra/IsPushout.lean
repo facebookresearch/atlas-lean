@@ -46,30 +46,15 @@ variable {R : Type u} {S : Type v} {R' : Type w} {S' : Type x}
     [Algebra R S] [Algebra R R'] [Algebra S S'] [Algebra R' S'] [Algebra R S']
     [IsScalarTower R S S'] [IsScalarTower R R' S']
 
-private noncomputable def alphaR : S ⊗[R] R' →ₐ[R] S' :=
-  Algebra.TensorProduct.lift (IsScalarTower.toAlgHom R S S')
-    (IsScalarTower.toAlgHom R R' S') (fun _ _ => Commute.all _ _)
-
-private lemma alphaR_tmul (s : S) (r : R') :
-    (alphaR : S ⊗[R] R' →ₐ[R] S') (s ⊗ₜ r) =
-      algebraMap S S' s * algebraMap R' S' r := by
-  simp [alphaR, Algebra.TensorProduct.lift_tmul]
-
 private noncomputable def alpha : S ⊗[R] R' →ₐ[R'] S' :=
-  { (alphaR : S ⊗[R] R' →ₐ[R] S').toRingHom with
-    commutes' := fun r => by
-      change (alphaR : S ⊗[R] R' →ₐ[R] S').toRingHom
-          (algebraMap R' (S ⊗[R] R') r) = _
-      rw [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, Algebra.TensorProduct.right_algebraMap_apply,
-        alphaR_tmul, map_one, one_mul] }
-
-private lemma alpha_apply (x : S ⊗[R] R') :
-    (alpha : S ⊗[R] R' →ₐ[R'] S') x = (alphaR : S ⊗[R] R' →ₐ[R] S') x := rfl
+  (Algebra.TensorProduct.productLeftAlgHom (Algebra.ofId R' S')
+    (IsScalarTower.toAlgHom R S S')).comp
+      (Algebra.TensorProduct.commRight R R' S).symm.toAlgHom
 
 private lemma alpha_tmul (s : S) (r : R') :
     (alpha : S ⊗[R] R' →ₐ[R'] S') (s ⊗ₜ r) =
-      algebraMap S S' s * algebraMap R' S' r := by
-  rw [alpha_apply, alphaR_tmul]
+      algebraMap S S' s * algebraMap R' S' r :=
+  mul_comm _ _
 
 private lemma alpha_comp_algebraMap :
     (alpha : S ⊗[R] R' →ₐ[R'] S').toRingHom.comp
@@ -78,16 +63,6 @@ private lemma alpha_comp_algebraMap :
   change (alpha : S ⊗[R] R' →ₐ[R'] S') (algebraMap S (S ⊗[R] R') s) = _
   rw [Algebra.TensorProduct.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply,
     alpha_tmul, map_one, mul_one]
-
-private lemma includeLeft_compat :
-    (Algebra.TensorProduct.includeLeftRingHom : S →+* S ⊗[R] R').comp
-        (algebraMap R S) =
-      (algebraMap R' (S ⊗[R] R')).comp (algebraMap R R') := by
-  ext r
-  simp only [RingHom.coe_comp, Function.comp_apply,
-    Algebra.TensorProduct.includeLeftRingHom_apply, Algebra.TensorProduct.right_algebraMap_apply]
-  rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one,
-    TensorProduct.smul_tmul]
 
 private theorem main
     (h : ∀ (T : Type max v w x) [CommRing T] [Algebra R' T] (g : S →+* T),
@@ -102,7 +77,7 @@ private theorem main
       (by
         ext r
         exact RingHom.congr_fun
-          (includeLeft_compat (R := R) (S := S) (R' := R')) r)
+          (Algebra.TensorProduct.includeLeftRingHom_comp_algebraMap (R := R) (A := S) (B := R')) r)
   let β : S' →ₐ[R'] S ⊗[R] R' := ULift.algEquiv.toAlgHom.comp β'
   have hβ : β.toRingHom.comp (algebraMap S S') =
       Algebra.TensorProduct.includeLeftRingHom := by

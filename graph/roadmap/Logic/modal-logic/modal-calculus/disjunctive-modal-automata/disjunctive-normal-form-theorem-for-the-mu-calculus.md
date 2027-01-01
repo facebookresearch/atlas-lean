@@ -2,7 +2,7 @@
 
 Janin and Walukiewicz's normal form theorem states that the modal μ-calculus loses no expressive power when conjunction is restricted to the special conjunctions of disjunctive formulas.
 
-**Theorem (Janin and Walukiewicz; Walukiewicz).** For every formula of the modal μ-calculus there is an equivalent [disjunctive formula](cover-modality-and-disjunctive-mu-formulas.md), equivalent meaning satisfied by the same states of all transition systems under all valuations; the disjunctive formula can be constructed effectively, and it can be taken in automaton normal form.
+**Theorem (Janin and Walukiewicz; Walukiewicz).** For every formula of the modal μ-calculus there is an equivalent [disjunctive formula](disjunctive-mu-formulas.md), equivalent meaning satisfied by the same states of all transition systems under all valuations; the disjunctive formula can be constructed effectively, and it can be taken in automaton normal form.
 
 The construction starts from a tableau for a guarded, well-named formula. Running a deterministic parity automaton that recognizes the tableau paths carrying a least fixed point trace turns the regular tableau into a finite tree with back edges that unwinds to it, colouring each target of a back edge so that an infinite path carries a least fixed point trace exactly when the highest node it visits infinitely often has the colour for rejection; a disjunctive formula is read off bottom-up, closing each back-edge variable with $\mu$ or $\nu$ according to its colour.
 
@@ -10,13 +10,16 @@ On labelled binary trees, where every state has exactly one $l$-transition and o
 
 ## Depends on
 
-- [The cover construction and disjunctive formulas of the modal μ-calculus](cover-modality-and-disjunctive-mu-formulas.md)
+- [Multimodal μ-calculus formulas with the cover constructor](multimodal-mu-formulas.md)
+- [Satisfaction in the multimodal μ-calculus](multimodal-mu-satisfaction.md)
+- [Disjunctive formulas of the multimodal μ-calculus](disjunctive-mu-formulas.md)
 
 ## Proof depends on
 
 
 - [Safra–Piterman determinization of Büchi automata: state bound](../../../../TheoryOfComputation/omega-automata-and-games/parity-automata/safra-piterman-determinization-of-b-chi-automata/safra-piterman-wanted.md)
-- [The cover construction and disjunctive formulas of the modal μ-calculus](cover-modality-and-disjunctive-mu-formulas.md)
+- [Expressing a diamond by a cover](diamond-as-cover.md)
+- [Expressing a box by two covers](box-as-cover.md)
 - [Well-named formulas and their binding function](well-named-mu-calculus-binding.md)
 - [Guardedness in the modal μ-calculus](guarded-mu-calculus-formula.md)
 - [Tableaux for guarded modal μ-calculus formulas](mu-calculus-tableau.md)

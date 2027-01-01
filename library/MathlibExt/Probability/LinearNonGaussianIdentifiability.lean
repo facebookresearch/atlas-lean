@@ -13,7 +13,7 @@ public import Mathlib.Probability.Independence.Basic
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 import Mathlib.Probability.Independence.CharacteristicFunction
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansion
-import MathlibExt.Probability.CramerDecomposition
+import MathlibExt.Probability.GaussianCharFunModulus
 
 /-!
 # A reversible linear additive noise model is Gaussian
@@ -151,29 +151,6 @@ private lemma Factors.exp_quadratic {f g : ℝ → ℝ} {a b : ℝ} (h : Factors
       (H := fun s => Real.log (f s) + Real.log (g s))
       (K := fun t => Real.log (f (a * t)) + Real.log (g (b * t))) hab ha eqn even_log log_zero) x
 
--- Symmetrization removes the phase of the characteristic function. Once the difference
--- of independent copies is Gaussian, Cramér's theorem recovers its first summand.
-private lemma isGaussian_of_modulus {μ : Measure ℝ} [IsProbabilityMeasure μ]
-    {k : ℝ} (hk : k ≤ 0) (h : ∀ t, ‖charFun μ t‖ = Real.exp (k * t ^ 2)) :
-    IsGaussian μ := by
-  let v : NNReal := ⟨-4 * k, by linarith⟩
-  have hi : IndepFun Prod.fst (fun p : ℝ × ℝ => -p.2) (μ.prod μ) :=
-    indepFun_prod (X := id) (Y := fun z : ℝ => -z) measurable_id measurable_id.neg
-  have hsum : HasLaw (fun p : ℝ × ℝ => p.1 + -p.2) (gaussianReal 0 v) (μ.prod μ) := by
-    refine ⟨by fun_prop, Measure.ext_of_charFun (funext fun t => ?_)⟩
-    rw [hi.charFun_map_fun_add_eq_mul (by fun_prop) (by fun_prop), Pi.mul_apply]
-    have hneg := charFun_map_mul_comp (μ := μ.prod μ) measurable_snd.aemeasurable (-1) t
-    simp only [neg_one_mul, measurePreserving_snd.map_eq, charFun_neg] at hneg
-    rw [measurePreserving_fst.map_eq, hneg, Complex.mul_conj', h, charFun_gaussianReal]
-    rw [Complex.ofReal_exp, ← Complex.exp_nat_mul]
-    congr 1
-    rw [show (v : ℝ) = -4 * k from rfl]
-    push_cast
-    ring
-  have hg := (MathlibExt.Probability.CramerDecompositionWanted.cramer_decomposition
-    measurable_fst (by fun_prop) hi hsum.hasGaussianLaw).1
-  simpa only [measurePreserving_fst.map_eq] using hg.isGaussian_map
-
 section
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -192,7 +169,8 @@ private lemma nondegenerate_law {X : Ω → ℝ} (h : HasGaussianLaw X P)
 private lemma not_unit_modulus {X : Ω → ℝ} (hX : Measurable X)
     (hc : ∀ c : ℝ, ¬ X =ᵐ[P] fun _ => c) : ¬ ∀ t, ‖charFun (P.map X) t‖ = 1 := by
   intro h
-  have := isGaussian_of_modulus (μ := P.map X) (k := 0) le_rfl (by simpa using h)
+  have : IsGaussian (P.map X) :=
+    isGaussian_of_norm_charFun_eq_exp (k := 0) le_rfl (by simpa using h)
   obtain ⟨m, v, hv, hlaw⟩ := nondegenerate_law (IsGaussian.hasGaussianLaw hX.aemeasurable) hc
   have h₁ := h 1
   rw [hlaw, charFun_gaussianReal, Complex.norm_exp, Real.exp_eq_one_iff] at h₁
@@ -234,7 +212,7 @@ private lemma Factors.isGaussian_left {μ ν : Measure ℝ} [IsProbabilityMeasur
     (h : Factors (fun t => ‖charFun μ t‖) (fun t => ‖charFun ν t‖) a b)
     (hab : a ≠ b) (ha : a ≠ 0) (hb : b ≠ 0) : IsGaussian μ := by
   have hn := h.nonzero ha hb continuous_charFun.norm continuous_charFun.norm (by simp) (by simp)
-  exact isGaussian_of_modulus (Real.log_nonpos (norm_nonneg _) (norm_charFun_le_one _))
+  exact isGaussian_of_norm_charFun_eq_exp (Real.log_nonpos (norm_nonneg _) (norm_charFun_le_one _))
     (h.exp_quadratic hab ha continuous_charFun.norm (by simp)
       (fun t => lt_of_le_of_ne (norm_nonneg _) (hn t).1.symm)
       (fun t => lt_of_le_of_ne (norm_nonneg _) (hn t).2.symm) (by simp))

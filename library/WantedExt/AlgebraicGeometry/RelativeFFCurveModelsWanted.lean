@@ -9,9 +9,12 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.GlobalFFCurveModels
+public import MathlibExt.AlgebraicGeometry.RelativeFFCurveModelsTorsorRestriction
 public import MathlibExt.AlgebraicGeometry.LocalFieldUniformizer
+public import MathlibExt.AlgebraicGeometry.RelativePeriodCompletion
 public import MathlibExt.AlgebraicGeometry.GlobalUntiltingDivisorModels
 public import MathlibExt.AlgebraicGeometry.AnalyticBundleModifications
+public import MathlibExt.AlgebraicGeometry.UntiltingScalarLift
 
 /-!
 # Normalized relative FF geometry construction requests
@@ -20,6 +23,10 @@ All output spaces, sites, rings, section maps, bundle pullbacks and
 gluing diagrams are the actual public constructions. Source adapters
 reuse the completed generic rational and ringed-gluing primitives.
 No v-stack or B(G) classification is supplied as an input.
+That restriction preserves torsors, `torsorRestriction`, is proved in
+`MathlibExt.AlgebraicGeometry.RelativeFFCurveModelsTorsorRestriction`.
+`MathlibExt.AlgebraicGeometry.RelativePeriodCompletion` implements the comparison of the
+relative theta-adic completion with the native positive de Rham period ring.
 Source: Fargues--Scholze, arXiv:2102.13459v4, Sections I.2, III.1 and VI.1.
 -/
 
@@ -49,15 +56,6 @@ public def_wanted annularSource (S : Base p C) : Source p C S
 /-- Construct the family on its exact relative annular rings and all original base maps. -/
 public def_wanted affineCurveFamily (I : IntegerPresentation p C) : Family p C I
 
-/-- The affine space is the original sheafified representable with its actual residue scalars. -/
-public def_wanted affineRelativeBase (S : Base p C) :
-    MathlibExt.AlgebraicGeometry.RelativePerfectoidBases.AffineModel p C S
-
-/-- Label the original small open atlas by the same original residue-linear affine pairs. -/
-public def_wanted labelledAtlas
-    (S : MathlibExt.AlgebraicGeometry.RelativePerfectoidBases.Space p C) :
-    MathlibExt.AlgebraicGeometry.RelativePerfectoidBases.LabelledAtlas p C S
-
 /-- Generic source gluing realizes the fixed affine-overlap colimit and every normalized map. -/
 public def_wanted globalCurveFamily (I : IntegerPresentation p C) (A : Family p C I) :
     MathlibExt.AlgebraicGeometry.GlobalFFCurveModels.Family p C I A
@@ -75,10 +73,6 @@ variable (p : ℕ) [Fact p.Prime] (E : Type) [Field E]
 
 /-- Actual affine group-scheme points satisfy the original analytic etale sheaf condition. -/
 public theorem_wanted groupDescent [IsAffine G.left] (X : ESpace p E) : GroupDescent p E G X
-
-/-- Native restriction on the Over site preserves actual torsor actions. -/
-public theorem_wanted torsorRestriction (H : ∀ X : ESpace p E, GroupDescent p E G X) :
-    PullbackPreservation p E G H
 
 /-- Bundle the fixed native torsors and pullbacks, with the specified forgetting coherence. -/
 public def_wanted bundlePrestack (H : ∀ X : ESpace p E, GroupDescent p E G X)
@@ -102,15 +96,6 @@ variable (p : ℕ) [Fact p.Prime] {E : MixedField p} (C : CoefficientData p E)
 /-- The actual perfectoid diamond comparison fixes the original marked Kan-unit point. -/
 public def_wanted untiltTiltComparison :
     MathlibExt.AlgebraicGeometry.UntiltingCartierModels.TiltComparison p C R T
-
-/-- The original finite local-field scalars have their theta- and Cohen-normalized lift. The
-untilt lies over `E`: its integral `E`-action agrees after theta with the marked residue action on
-the Cohen--Witt scalars (`Untilting.residue_compatible`), which the lift extends. -/
-public def_wanted scalarLift : ScalarLift p C S T
-
-/-- Compare the actual relative theta-kernel completion to native B_dR-plus at every level. -/
-public def_wanted relativePeriodCompletion (L : ScalarLift p C S T) :
-    MathlibExt.AlgebraicGeometry.MarkedUntiltingPeriodModels.CompletionComparison p C T L
 
 /-- The modification parameter generates the actual first filtration ideal and is regular. -/
 public def_wanted filtrationParameter (L : ScalarLift p C S T) : Parameter p C T L

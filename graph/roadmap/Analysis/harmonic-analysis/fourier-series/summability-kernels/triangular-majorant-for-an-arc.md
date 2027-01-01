@@ -27,12 +27,8 @@ $$
 ## Proof depends on
 
 - [The Fourier coefficient of a convolution](../fourier-coefficients/convolution-coefficients/fourier-coeff-convolution.md)
-- Integration of the two linear pieces against a Fourier character and the double-angle formula for cosine.
-- The support of the periodic triangular kernel and the length of the widened arc, including the full-circle case.
-
-## Expansion
-
-Compute the mass at frequency zero separately from the nonzero coefficients. Formalize widening across the cut of a period and check the majorant at both endpoints. Treat a full widened circle separately when bounding the mean.
+- [Periodic interval kernels and arc averages](../fourier-coefficients/convolutions-and-translates-on-the-circle/good-periodic-kernels/periodic-interval-kernels-and-arc-averages.md)
+- [From one period of Lebesgue measure to circle measure](../convergence-of-fourier-series/regularity-and-divergence-of-fourier-sums/circle-measure-from-one-period.md)
 
 ## Sources
 

@@ -579,8 +579,26 @@ private theorem orient (h : p.Fits es.length t) (he : es.Sublist (pairs p.n))
         p.total - marked f p.total by omega]
     exact hz
 
-private theorem feasible (h : p.Fits es.length t) (he : es.Sublist (pairs p.n)) :
-    UniformSparsestCutFeasible (p.target es t) ↔ DensestKSubgraphFeasible (p.n, es, p.k, t) := by
+private def Bisection (p : Layout) (es : Edges) (t : ℕ) : Prop :=
+  ∃ f : Paint, 2 * marked f p.total = p.total ∧
+    (p.edges es).countP (crosses f) ≤ p.budget es.length t
+
+private theorem feasible_of_bisection (h : p.Fits es.length t) (he : es.Sublist (pairs p.n))
+    (hb : p.Bisection es t) : UniformSparsestCutFeasible (p.target es t) := by
+  obtain ⟨f, hf, hz⟩ := hb
+  let T := (Finset.range p.total).filter fun i => f i = true
+  have := h.bounds.1
+  have := p.total_eq
+  have hT : T.card = p.half * p.l := (marked_eq f p.total).symm.trans (by omega)
+  refine ⟨T, fun _ hi => Finset.mem_range.mp (Finset.mem_filter.mp hi).1,
+    by omega, show T.card < p.total by omega, ?_⟩
+  rw [cut_count _ _ f (fun i hi => by simp [T, show i < p.total from hi]) (graph_good h he).2]
+  simp only [target, hT, show p.total - p.half * p.l = p.half * p.l by omega]
+  exact Nat.mul_le_mul_right _ hz
+
+private theorem feasible_bounds (h : p.Fits es.length t) (he : es.Sublist (pairs p.n)) :
+    (UniformSparsestCutFeasible (p.target es t) → DensestKSubgraphFeasible (p.n, es, p.k, t)) ∧
+    (DensestKSubgraphFeasible (p.n, es, p.k, t) → p.Bisection es t) := by
   constructor
   · intro ht
     obtain ⟨f, hb, hs⟩ := orient h he ht
@@ -618,22 +636,16 @@ private theorem feasible (h : p.Fits es.length t) (he : es.Sublist (pairs p.n)) 
         simp [within, g, (hf e he').1, (hf e he').2]
       exact le_trans ht (h' ▸ hfs.countP_le (p := within g))
     obtain ⟨f, hc⟩ := p.paint g
-    let T := (Finset.range p.total).filter fun i => f i = true
-    have hT : T.card = p.half * p.l := by
-      rw [show T.card = marked f p.total from (marked_eq f p.total).symm, hc.size, hg,
-        Nat.add_comm, ← p.left_eq]
+    refine ⟨f, ?_, ?_⟩
+    · rw [hc.size, hg, Nat.add_comm, p.total_eq, ← p.left_eq]
       rfl
-    have hz : (p.edges es).countP (crosses f) ≤ p.budget es.length t := by
-      have := hc.cost h he
+    · have := hc.cost h he
       unfold budget
       omega
-    have := h.bounds.1
-    have := p.total_eq
-    refine ⟨T, fun _ hi => Finset.mem_range.mp (Finset.mem_filter.mp hi).1,
-      by omega, show T.card < p.total by omega, ?_⟩
-    rw [cut_count _ _ f (fun i hi => by simp [T, show i < p.total from hi]) (graph_good h he).2]
-    simp only [target, hT, show p.total - p.half * p.l = p.half * p.l by omega]
-    exact Nat.mul_le_mul_right _ hz
+
+private theorem feasible (h : p.Fits es.length t) (he : es.Sublist (pairs p.n)) :
+    UniformSparsestCutFeasible (p.target es t) ↔ DensestKSubgraphFeasible (p.n, es, p.k, t) :=
+  ⟨(feasible_bounds h he).1, fun hd => feasible_of_bisection h he ((feasible_bounds h he).2 hd)⟩
 
 private theorem correct (h : p.Fits es.length t) (he : es.Sublist (pairs p.n)) :
     uniformSparsestCutDec (bitEncode (p.target es t)) = true ↔
@@ -790,12 +802,14 @@ open Cslib.Complexity.DensestKSubgraph.Internal.CliqueReduction (isPolyTime_cliq
 private def reduce (F : Bits → Bits) (x : Bits) : Bits :=
   if (cliqueToDensest x).isEmpty then [] else F (delimit (cliqueToDensest x) ++ bitEncode x)
 
-private theorem reduce_correct {F : Bits → Bits}
-    (hF : ∀ a : Input, F (bitEncode a) = bitEncode (produce a)) (x : Bits) :
-    cliqueDec x = uniformSparsestCutDec (reduce F x) := by
-  have bad (h : cliqueToDensest x = []) : cliqueDec x = uniformSparsestCutDec (reduce F x) := by
+private theorem reduce_correct {D : DecisionProblem} (hD : D [] = false) {F : Bits → Bits}
+    (hF : ∀ a : Input, (plan a).Fits a.1.2.1.length a.1.2.2.2 →
+      a.1.2.1.Sublist (pairs (plan a).n) → (D (F (bitEncode a)) = true ↔
+        DensestKSubgraphFeasible ((plan a).n, a.1.2.1, (plan a).k, a.1.2.2.2))) (x : Bits) :
+    cliqueDec x = D (reduce F x) := by
+  have bad (h : cliqueToDensest x = []) : cliqueDec x = D (reduce F x) := by
     rw [cliqueDec_eq_densestKSubgraphDec, reduce, h]
-    rfl
+    exact hD.symm
   cases hx : decodeKG x with
   | none => exact bad (by simp [cliqueToDensest, hx])
   | some data =>
@@ -818,12 +832,10 @@ private theorem reduce_correct {F : Bits → Bits}
       have hp := fits_input n hk hm
       have eqn : (plan y).n = n := min_eq_left hn
       have eqk : (plan y).k = k := min_eq_left hk
-      have hc := Layout.correct hp (show es.Sublist (pairs (plan y).n) by rwa [eqn])
-      change uniformSparsestCutDec (bitEncode (produce y)) = true ↔
-        DensestKSubgraphFeasible ((plan y).n, es, (plan y).k, k.choose 2) at hc
+      have hc := hF y hp (show es.Sublist (pairs (plan y).n) by rwa [eqn])
       rw [eqn, eqk] at hc
       rw [reduce, hy, hne, ite_eq_right (by decide : ¬false = true),
-        show delimit (bitEncode y.1) ++ bitEncode x = bitEncode y from rfl, hF,
+        show delimit (bitEncode y.1) ++ bitEncode x = bitEncode y from rfl,
         Bool.eq_iff_iff, hc, feasible_edges_iff hb]
       rw [decodeKG_eq_some_iff.mp hx, cliqueDec, kgDec_encodeKG_eq_true, and_iff_right hb]
     · exact bad (by simp [cliqueToDensest, hx, hb])
@@ -840,6 +852,48 @@ public theorem satDec_polyManyOneRed_uniformSparsestCut :
   have h := isPolyTime_cliqueToDensest
   exact satDec_polyManyOneRed_cliqueDec.trans ⟨reduce F,
     polyIte (h.comp polyIsEmpty) (polyConst []) ((polyPack h polyEncode).comp hf),
-    reduce_correct hF⟩
+    reduce_correct rfl (fun a ha he => by rw [hF]; exact Layout.correct ha he)⟩
+
+/-- **Reductions through the balanced cuts of the sparsest-cut construction.** SAT reduces
+to any problem rejecting the empty word for which a polynomial-time map on encoded triples
+`(List.range n, es, j)` detects bisections with at most `j` crossing edges. It suffices to
+handle budgets below `n` and distinct edges `(u, v)` with `u < v < n`. -/
+public theorem satDec_polyManyOneRed_of_bisection {D : DecisionProblem} (hD : D [] = false)
+    {F : List Bool → List Bool} (hF : IsPolyTime F)
+    (h : ∀ (n : ℕ) (es : List (ℕ × ℕ)) (j : ℕ), j < n → es.Nodup →
+      (∀ e ∈ es, e.1 < e.2 ∧ e.2 < n) → (D (F (bitEncode (List.range n, es, j))) = true ↔
+        ∃ f : ℕ → Bool, 2 * (List.range n).countP f = n ∧
+          es.countP (fun e => f e.1 != f e.2) ≤ j)) :
+    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec D := by
+  have hr : PolyRaw (fun a => List.range (produce a).1) := by
+    apply (polyProduce.comp PolyRaw.fst).range (C 2 * ((C 3 * X + C 3) * width))
+    intro a
+    have hlen : a.2.length ≤ (bitEncode a).length := by
+      have := PolyRaw.length_le_encode_list a.2
+      rw [PolyRaw.encode_prod, List.length_append]
+      omega
+    change (plan a).total ≤ _
+    rw [Layout.total_eq]
+    simp only [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_C]
+    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul (by simp only [Layout.half, plan]; omega)
+      (TM2Composition.eval_mono width hlen))
+  obtain ⟨G, hg, hG⟩ := hr.pair ((polyProduce.comp PolyRaw.snd_fst).pair
+    (polyProduce.comp (PolyRaw.snd_snd.comp PolyRaw.fst)))
+  have ht := isPolyTime_cliqueToDensest
+  refine satDec_polyManyOneRed_cliqueDec.trans ⟨reduce (F ∘ G),
+    polyIte (ht.comp polyIsEmpty) (polyConst []) ((polyPack ht polyEncode).comp (hg.comp hF)),
+    reduce_correct hD ?_⟩
+  intro a ha he
+  have hj : (produce a).2.2.1 < (produce a).1 := by
+    have := ha.large
+    have := (plan a).total_eq
+    have := Nat.le_mul_of_pos_left (plan a).l (show 0 < (plan a).half by unfold Layout.half; omega)
+    simp only [produce, Layout.target, Layout.budget]
+    omega
+  obtain ⟨hn, ho⟩ := Layout.graph_good ha he
+  rw [Function.comp_apply, hG]
+  refine (h _ (produce a).2.1 _ hj hn ho).trans ?_
+  exact ⟨fun hb => (Layout.feasible_bounds ha he).1 (Layout.feasible_of_bisection ha he hb),
+    (Layout.feasible_bounds ha he).2⟩
 
 end MetaMathlibExt.Complexity.NPComplete.UniformSparsestCut

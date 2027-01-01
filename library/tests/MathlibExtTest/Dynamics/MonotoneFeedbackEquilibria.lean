@@ -93,10 +93,10 @@ example : (characteristic (-(1 / 2)) = state (-1) ∧ sys.h (state (-1)) = -(1 /
   norm_num [characteristic, hh, state]
 
 -- Check the public theorem against the independently computed sets.
-example (hmono : sys.IsMonotone) (hk : sys.IsNondegenerateCharacteristic characteristic) :
+example (hk : sys.IsNondegenerateCharacteristic characteristic) :
     Set.BijOn characteristic fixedInputs equilibriumStates := by
   rw [← fixedPoints_eq sys hU hh, ← equilibria_eq sys hX hf hh]
-  apply bijOn_fixedPoints_equilibria sys hmono hk
+  apply bijOn_fixedPoints_equilibria sys hk
   intro x _
   rw [hU]
   exact Set.mem_univ (sys.h x)

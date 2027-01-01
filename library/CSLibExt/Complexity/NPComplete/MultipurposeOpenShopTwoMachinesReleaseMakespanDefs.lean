@@ -15,10 +15,6 @@ public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopMakespanDefs
 /-!
 # MULTIPURPOSE-MACHINE OPEN SHOP OMPM2|r_i|Cmax: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultipurposeOpenShopTwoMachinesReleaseMakespanWanted` use, moved
-here from that module so that their proofs can import them from `CSLibExt`.
-
 INSTANCE: two machines `M_1, M_2`; an MPM open shop with `r ≥ 1` stages and nonempty machine sets
 `μ_1, …, μ_r ⊆ {M_1, M_2}`, pairwise different; jobs `J_1, …, J_n`, each consisting of `r`
 operations `O_i1, …, O_ir` with processing times `p_ij ∈ ℤ₀⁺`, where `O_ij` is processed by one

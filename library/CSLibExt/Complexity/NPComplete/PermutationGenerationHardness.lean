@@ -325,6 +325,12 @@ private theorem rawLists_append (xs ys : List (List ℕ)) :
     rawLists (xs ++ ys) = rawLists xs ++ rawLists ys := by
   simp [rawLists]
 
+private theorem rawLists_range_succ (len : ℕ) (f : ℕ → List ℕ) :
+    rawLists ((List.range (len + 1)).map f) =
+      rawLists [f 0] ++ rawLists ((List.range len).map fun i => f (i + 1)) := by
+  rw [List.range_succ_eq_map, List.map_cons, List.map_map, ← rawLists_append]
+  rfl
+
 private theorem delimit_rawTuple_elem (a : ℕ) (r : List Bool) :
     delimit (List.replicate a true ++ false :: r) =
       List.replicate (2 * a) true ++ sep ++ delimit r := by
@@ -686,12 +692,15 @@ private theorem subsetsProg_get4 {p : ℕ} (h1 : 139 ≤ p) (h2 : p < 167) :
     List.getElem_append_right (by rw [subsetsP1_len, subsetsP2_len, subsetsP3_len]; omega)]
   simp [subsetsP1_len, subsetsP2_len, subsetsP3_len, Nat.sub_sub]
 
-private theorem sp_get {p : ℕ} {ins : Instr} (hp : p < 167)
-    (h : (if h1 : p < 46 then subsetsP1[p]'(by rw [subsetsP1_len]; exact h1)
-      else if h2 : p < 101 then subsetsP2[p - 46]'(by rw [subsetsP2_len]; omega)
-      else if h3 : p < 139 then subsetsP3[p - 101]'(by rw [subsetsP3_len]; omega)
-      else subsetsP4[p - 139]'(by rw [subsetsP4_len]; omega)) = ins) :
+private def spInstr (p : ℕ) (hp : p < 167) : Instr :=
+  if h1 : p < 46 then subsetsP1[p]'(by rw [subsetsP1_len]; exact h1)
+  else if h2 : p < 101 then subsetsP2[p - 46]'(by rw [subsetsP2_len]; omega)
+  else if h3 : p < 139 then subsetsP3[p - 101]'(by rw [subsetsP3_len]; omega)
+  else subsetsP4[p - 139]'(by rw [subsetsP4_len]; omega)
+
+private theorem sp_get {p : ℕ} {ins : Instr} (hp : p < 167) (h : spInstr p hp = ins) :
     subsetsProg[p]'(subsetsProg_lt hp) = ins := by
+  unfold spInstr at h
   by_cases h1 : p < 46
   · rw [subsetsProg_get1 h1]; simpa [h1] using h
   · by_cases h2 : p < 101
@@ -702,203 +711,160 @@ private theorem sp_get {p : ℕ} {ins : Instr} (hp : p < 167)
 
 attribute [irreducible] subsetsProg
 
--- Reusable pair-loop simulation lemmas for `subsetsProg`.
-private theorem run_pairLoop_const {p0 p1 p2 p3 p4 p5 p6 pExit : ℕ} {rCnt : Reg}
-    (hp0 : p0 < subsetsProg.length) (hp1 : p1 < subsetsProg.length)
-    (hp2 : p2 < subsetsProg.length) (hp3 : p3 < subsetsProg.length)
-    (hp4 : p4 < subsetsProg.length) (hp5 : p5 < subsetsProg.length)
-    (hp6 : p6 < subsetsProg.length)
-    (h0i : subsetsProg[p0] = .decOrJump rCnt pExit p1)
-    (h1i : subsetsProg[p1] = .copyOut rX1 u1 p2)
-    (h2i : subsetsProg[p2] = .emitLit sep p3)
-    (h3i : subsetsProg[p3] = .copyOut rX2 u1 p4)
-    (h4i : subsetsProg[p4] = .emitLit endS p5)
-    (h5i : subsetsProg[p5] = .addConst rX1 1 p6)
-    (h6i : subsetsProg[p6] = .addConst rX2 1 p0)
-    (hn1 : rCnt ≠ rX1) (hn2 : rCnt ≠ rX2) (hn3 : rCnt ≠ rDone)
-    (len a b : ℕ) (rg : Reg → List Bool) (o : List Bool)
-    (hc : rg rCnt = List.replicate len true) (ha : rg rX1 = List.replicate a true)
-    (hb : rg rX2 = List.replicate b true) (hd : rg rDone = []) :
-    ∃ t ≤ len * (a + b + 2 * len + 7) + 1,
-      Runs subsetsProg t (mkState p0 rg o)
-        (mkState pExit (Function.update (Function.update (Function.update rg rCnt [])
-          rX1 (List.replicate (a + len) true)) rX2 (List.replicate (b + len) true))
-          (o ++ rawLists ((List.range len).map fun i => [a + i, b + i]))) := by
-  induction len generalizing a b rg o with
-  | zero =>
-    refine ⟨1, by omega, ?_⟩
-    have h := runs_decOrJump_zero hp0 h0i rg (by simpa using hc) o
-    have hreg : Function.update (Function.update (Function.update rg rCnt [])
-        rX1 (List.replicate (a + 0) true)) rX2 (List.replicate (b + 0) true) = rg := by
-      funext i
-      by_cases h1 : i = rX2
-      · subst h1; simp [hb]
-      · by_cases h2 : i = rX1
-        · subst h2; simp [h1, ha]
-        · by_cases h3 : i = rCnt
-          · subst h3; simp [h1, h2, hc]
-          · simp [h1, h2, h3]
-    rw [hreg]; simpa [rawLists] using h
-  | succ len ih =>
-    have s1 := runs_decOrJump_succ hp0 h0i rg (b := true) (tl := List.replicate len true)
-      (by simpa [List.replicate_succ] using hc) o
-    set rg1 := Function.update rg rCnt (List.replicate len true)
-    have s2 := runs_copyOut hp1 h1i (by decide) rg1 (a := a)
-      (by simp [rg1, ha, Ne.symm hn1]) (by simp [rg1, hd, Ne.symm hn3]) o
-    rw [u1, List.flatten_replicate_replicate, Nat.mul_comm _ 2] at s2
-    have s3 := runs_emitLit hp2 h2i rg1 (o ++ List.replicate (2 * a) true)
-    have s4 := runs_copyOut hp3 h3i (by decide) rg1 (a := b)
-      (by simp [rg1, hb, Ne.symm hn2]) (by simp [rg1, hd, Ne.symm hn3])
-      (o ++ List.replicate (2 * a) true ++ sep)
-    rw [u1, List.flatten_replicate_replicate, Nat.mul_comm _ 2] at s4
-    have s5 := runs_emitLit hp4 h4i rg1
-      (o ++ List.replicate (2 * a) true ++ sep ++ List.replicate (2 * b) true)
-    set o1 := o ++ List.replicate (2 * a) true ++ sep ++ List.replicate (2 * b) true ++ endS
-    have s6 := runs_addConst hp5 h5i rg1 o1
-    set rg2 := Function.update rg1 rX1 (List.replicate 1 true ++ rg1 rX1)
-    have s7 := runs_addConst hp6 h6i rg2 o1
-    set rg3 := Function.update rg2 rX2 (List.replicate 1 true ++ rg2 rX2)
-    have hrg3c : rg3 rCnt = List.replicate len true := by simp [rg3, rg2, rg1, hn1, hn2]
-    have hrg3x1 : rg3 rX1 = List.replicate (a + 1) true := by
-      simp [rg3, rg2, rg1, ha, Ne.symm hn1, show rX1 ≠ rX2 by decide, List.replicate_succ]
-    have hrg3x2 : rg3 rX2 = List.replicate (b + 1) true := by
-      simp [rg3, rg2, rg1, hb, Ne.symm hn2, show rX2 ≠ rX1 by decide, List.replicate_succ]
-    have hrg3d : rg3 rDone = [] := by
-      simp [rg3, rg2, rg1, hd, Ne.symm hn3, show rDone ≠ rX1 by decide, show rDone ≠ rX2 by decide]
-    obtain ⟨t', ht', s8⟩ := ih (a + 1) (b + 1) rg3 o1 hrg3c hrg3x1 hrg3x2 hrg3d
-    have hreg : Function.update (Function.update (Function.update rg3 rCnt [])
-        rX1 (List.replicate (a + 1 + len) true)) rX2 (List.replicate (b + 1 + len) true) =
-        Function.update (Function.update (Function.update rg rCnt [])
-          rX1 (List.replicate (a + (len + 1)) true)) rX2 (List.replicate (b + (len + 1)) true) := by
-      funext i
-      by_cases h1 : i = rX2
-      · subst h1; simp [show b + 1 + len = b + (len + 1) by omega]
-      · by_cases h2 : i = rX1
-        · subst h2; simp [h1, show a + 1 + len = a + (len + 1) by omega]
-        · by_cases h3 : i = rCnt
-          · subst h3; simp [h1, h2]
-          · simp [rg3, rg2, rg1, h1, h2, h3]
-    rw [hreg] at s8
-    have hout : o1 ++ rawLists ((List.range len).map fun i => [a + 1 + i, b + 1 + i]) =
-        o ++ rawLists ((List.range (len + 1)).map fun i => [a + i, b + i]) := by
-      have ho1 : o1 = o ++ rawLists [[a, b]] := by simp [o1, rawLists_pair, List.append_assoc]
-      rw [ho1, List.append_assoc, ← rawLists_append, List.range_succ_eq_map, List.map_cons,
-        List.map_map]
-      congr 2
-      simp only [List.singleton_append]
-      congr 1
-      refine List.map_congr_left fun i _ => ?_
-      simp only [Function.comp_apply, show a + 1 + i = a + (i + 1) by omega,
-        show b + 1 + i = b + (i + 1) by omega]
-    rw [hout] at s8
-    refine ⟨1 + (a + 1) + 1 + (b + 1) + 1 + 1 + 1 + t', ?_,
-      ((((((s1.trans s2).trans s3).trans s4).trans s5).trans s6).trans s7).trans s8⟩
-    have : len * (a + 1 + (b + 1) + 2 * len + 7) ≤ len * (a + b + 2 * (len + 1) + 7) := by
-      apply Nat.mul_le_mul_left; omega
-    rw [Nat.succ_mul]; omega
+-- The first six instructions count down, emit a pair and increment its first coordinate.
+-- The seventh advances the second coordinate by one or by the contents of another register.
+private def PairLoopAt (p : ℕ) (cnt : Reg) (last : Instr) : Prop :=
+  ∃ hp : p + 6 < 167,
+    spInstr p (by omega) = .decOrJump cnt (p + 7) (p + 1) ∧
+    spInstr (p + 1) (by omega) = .copyOut rX1 u1 (p + 2) ∧
+    spInstr (p + 2) (by omega) = .emitLit sep (p + 3) ∧
+    spInstr (p + 3) (by omega) = .copyOut rX2 u1 (p + 4) ∧
+    spInstr (p + 4) (by omega) = .emitLit endS (p + 5) ∧
+    spInstr (p + 5) (by omega) = .addConst rX1 1 (p + 6) ∧
+    spInstr (p + 6) hp = last
 
-private theorem run_pairLoop_step {p0 p1 p2 p3 p4 p5 p6 pExit : ℕ} {rCnt rStep : Reg}
-    (hp0 : p0 < subsetsProg.length) (hp1 : p1 < subsetsProg.length)
-    (hp2 : p2 < subsetsProg.length) (hp3 : p3 < subsetsProg.length)
-    (hp4 : p4 < subsetsProg.length) (hp5 : p5 < subsetsProg.length)
-    (hp6 : p6 < subsetsProg.length)
-    (h0i : subsetsProg[p0] = .decOrJump rCnt pExit p1)
-    (h1i : subsetsProg[p1] = .copyOut rX1 u1 p2)
-    (h2i : subsetsProg[p2] = .emitLit sep p3)
-    (h3i : subsetsProg[p3] = .copyOut rX2 u1 p4)
-    (h4i : subsetsProg[p4] = .emitLit endS p5)
-    (h5i : subsetsProg[p5] = .addConst rX1 1 p6)
-    (h6i : subsetsProg[p6] = .addTo rStep rX2 1 p0)
-    (hn1 : rCnt ≠ rX1) (hn2 : rCnt ≠ rX2) (hn3 : rCnt ≠ rDone) (hn4 : rStep ≠ rCnt)
-    (hn5 : rStep ≠ rX1) (hn6 : rStep ≠ rX2) (hn7 : rStep ≠ rDone)
-    (len a b st : ℕ) (rg : Reg → List Bool) (o : List Bool)
-    (hc : rg rCnt = List.replicate len true) (ha : rg rX1 = List.replicate a true)
-    (hb : rg rX2 = List.replicate b true) (hs : rg rStep = List.replicate st true)
-    (hd : rg rDone = []) :
-    ∃ t ≤ len * (a + b + len * (st + 1) + st + 7) + 1,
-      Runs subsetsProg t (mkState p0 rg o)
-        (mkState pExit (Function.update (Function.update (Function.update rg rCnt [])
-          rX1 (List.replicate (a + len) true)) rX2 (List.replicate (b + len * st) true))
-          (o ++ rawLists ((List.range len).map fun i => [a + i, b + i * st]))) := by
-  induction len generalizing a b rg o with
+private def pairRegs (rg : Reg → List Bool) (cnt : Reg) (w a b : ℕ) : Reg → List Bool :=
+  Function.update (Function.update (Function.update rg cnt (List.replicate w true))
+    rX1 (List.replicate a true)) rX2 (List.replicate b true)
+
+private theorem pairRegs_self {rg : Reg → List Bool} {cnt : Reg} {w a b : ℕ}
+    (hw : rg cnt = List.replicate w true) (ha : rg rX1 = List.replicate a true)
+    (hb : rg rX2 = List.replicate b true) : pairRegs rg cnt w a b = rg := by
+  rw [pairRegs, ← hw, Function.update_eq_self, ← ha, Function.update_eq_self, ← hb,
+    Function.update_eq_self]
+
+private theorem run_pairLoop {p : ℕ} {cnt : Reg} {last : Instr} (code : PairLoopAt p cnt last)
+    (hn1 : cnt ≠ rX1) (hn2 : cnt ≠ rX2) (hn3 : cnt ≠ rDone)
+    (step cost : ℕ) (rg : Reg → List Bool) (hd : rg rDone = [])
+    (advance : ∀ (hp : p + 6 < subsetsProg.length), subsetsProg[p + 6] = last →
+      ∀ (w x y : ℕ) (out : List Bool), Runs subsetsProg (cost + 1)
+        (mkState (p + 6) (pairRegs rg cnt w x y) out)
+        (mkState p (pairRegs rg cnt w x (y + step)) out))
+    (len a b : ℕ) (o : List Bool) :
+    ∃ t ≤ len * (a + b + len * (step + 1) + cost + 7) + 1,
+      Runs subsetsProg t (mkState p (pairRegs rg cnt len a b) o)
+        (mkState (p + 7) (pairRegs rg cnt 0 (a + len) (b + len * step))
+          (o ++ rawLists ((List.range len).map fun i => [a + i, b + i * step]))) := by
+  obtain ⟨hp, h0, h1, h2, h3, h4, h5, h6⟩ := code
+  have hi := sp_get (by omega) h0
+  induction len generalizing a b o with
   | zero =>
     refine ⟨1, by omega, ?_⟩
-    have h := runs_decOrJump_zero hp0 h0i rg (by simpa using hc) o
-    have hreg : Function.update (Function.update (Function.update rg rCnt [])
-        rX1 (List.replicate (a + 0) true)) rX2 (List.replicate (b + 0 * st) true) = rg := by
-      funext i
-      by_cases h1 : i = rX2
-      · subst h1; simp [hb]
-      · by_cases h2 : i = rX1
-        · subst h2; simp [h1, ha]
-        · by_cases h3 : i = rCnt
-          · subst h3; simp [h1, h2, hc]
-          · simp [h1, h2, h3]
-    rw [hreg]; simpa [rawLists] using h
+    simpa [rawLists] using runs_decOrJump_zero (subsetsProg_lt (by omega)) hi
+      (pairRegs rg cnt 0 a b) (by simp [pairRegs, hn1, hn2]) o
   | succ len ih =>
-    have s1 := runs_decOrJump_succ hp0 h0i rg (b := true) (tl := List.replicate len true)
-      (by simpa [List.replicate_succ] using hc) o
-    set rg1 := Function.update rg rCnt (List.replicate len true)
-    have s2 := runs_copyOut hp1 h1i (by decide) rg1 (a := a)
-      (by simp [rg1, ha, Ne.symm hn1]) (by simp [rg1, hd, Ne.symm hn3]) o
+    let regs := pairRegs rg cnt len a b
+    have s1 := runs_decOrJump_succ (subsetsProg_lt (by omega)) hi (pairRegs rg cnt (len + 1) a b)
+      (b := true) (tl := List.replicate len true)
+      (by simp [pairRegs, hn1, hn2, List.replicate_succ]) o
+    have hcnt : Function.update (pairRegs rg cnt (len + 1) a b) cnt (List.replicate len true) =
+        regs := by
+      unfold regs pairRegs
+      rw [Function.update_comm hn2.symm, Function.update_comm hn1.symm, Function.update_idem]
+    rw [hcnt] at s1
+    have ha : regs rX1 = List.replicate a true := by simp [regs, pairRegs, show rX1 ≠ rX2 by decide]
+    have hb : regs rX2 = List.replicate b true := by simp [regs, pairRegs]
+    have hdone : regs rDone = [] := by
+      simp [regs, pairRegs, hd, hn3.symm, show rDone ≠ rX1 by decide, show rDone ≠ rX2 by decide]
+    have s2 := runs_copyOut (subsetsProg_lt (by omega)) (sp_get (by omega) h1) (by decide)
+      regs ha hdone o
     rw [u1, List.flatten_replicate_replicate, Nat.mul_comm _ 2] at s2
-    have s3 := runs_emitLit hp2 h2i rg1 (o ++ List.replicate (2 * a) true)
-    have s4 := runs_copyOut hp3 h3i (by decide) rg1 (a := b)
-      (by simp [rg1, hb, Ne.symm hn2]) (by simp [rg1, hd, Ne.symm hn3])
-      (o ++ List.replicate (2 * a) true ++ sep)
+    have s3 := runs_emitLit (subsetsProg_lt (by omega)) (sp_get (by omega) h2) regs
+      (o ++ List.replicate (2 * a) true)
+    have s4 := runs_copyOut (subsetsProg_lt (by omega)) (sp_get (by omega) h3) (by decide)
+      regs hb hdone (o ++ List.replicate (2 * a) true ++ sep)
     rw [u1, List.flatten_replicate_replicate, Nat.mul_comm _ 2] at s4
-    have s5 := runs_emitLit hp4 h4i rg1
+    have s5 := runs_emitLit (subsetsProg_lt (by omega)) (sp_get (by omega) h4) regs
       (o ++ List.replicate (2 * a) true ++ sep ++ List.replicate (2 * b) true)
-    set o1 := o ++ List.replicate (2 * a) true ++ sep ++ List.replicate (2 * b) true ++ endS
-    have s6 := runs_addConst hp5 h5i rg1 o1
-    set rg2 := Function.update rg1 rX1 (List.replicate 1 true ++ rg1 rX1)
-    have s7 := runs_addTo hp6 h6i hn7 (by decide) hn6 rg2 (a := st) (b := b)
-      (by simp [rg2, rg1, hs, hn4, hn5])
-      (by simp [rg2, rg1, hb, Ne.symm hn2, show rX2 ≠ rX1 by decide])
-      (by simp [rg2, rg1, hd, Ne.symm hn3, show rDone ≠ rX1 by decide]) o1
-    set rg3 := Function.update rg2 rX2 (List.replicate (b + 1 * st) true)
-    have hrg3c : rg3 rCnt = List.replicate len true := by simp [rg3, rg2, rg1, hn1, hn2]
-    have hrg3x1 : rg3 rX1 = List.replicate (a + 1) true := by
-      simp [rg3, rg2, rg1, ha, Ne.symm hn1, show rX1 ≠ rX2 by decide, List.replicate_succ]
-    have hrg3x2 : rg3 rX2 = List.replicate (b + st) true := by simp [rg3]
-    have hrg3s : rg3 rStep = List.replicate st true := by simp [rg3, rg2, rg1, hs, hn4, hn5, hn6]
-    have hrg3d : rg3 rDone = [] := by
-      simp [rg3, rg2, rg1, hd, Ne.symm hn3, show rDone ≠ rX1 by decide, show rDone ≠ rX2 by decide]
-    obtain ⟨t', ht', s8⟩ := ih (a + 1) (b + st) rg3 o1 hrg3c hrg3x1 hrg3x2 hrg3s hrg3d
-    have hreg : Function.update (Function.update (Function.update rg3 rCnt [])
-        rX1 (List.replicate (a + 1 + len) true)) rX2 (List.replicate (b + st + len * st) true) =
-        Function.update (Function.update (Function.update rg rCnt [])
-          rX1 (List.replicate (a + (len + 1)) true))
-          rX2 (List.replicate (b + (len + 1) * st) true) := by
-      funext i
-      by_cases h1 : i = rX2
-      · subst h1; simp [show b + st + len * st = b + (len + 1) * st by rw [Nat.succ_mul]; omega]
-      · by_cases h2 : i = rX1
-        · subst h2; simp [h1, show a + 1 + len = a + (len + 1) by omega]
-        · by_cases h3 : i = rCnt
-          · subst h3; simp [h1, h2]
-          · simp [rg3, rg2, rg1, h1, h2, h3]
-    rw [hreg] at s8
-    have hout : o1 ++ rawLists ((List.range len).map fun i => [a + 1 + i, b + st + i * st]) =
-        o ++ rawLists ((List.range (len + 1)).map fun i => [a + i, b + i * st]) := by
-      have ho1 : o1 = o ++ rawLists [[a, b]] := by simp [o1, rawLists_pair, List.append_assoc]
-      rw [ho1, List.append_assoc, ← rawLists_append, List.range_succ_eq_map, List.map_cons,
-        List.map_map]
-      congr 2
-      simp only [List.singleton_append, Nat.add_zero, Nat.zero_mul]
-      congr 1
-      refine List.map_congr_left fun i _ => ?_
-      simp only [Function.comp_apply, show a + 1 + i = a + (i + 1) by omega,
-        show b + st + i * st = b + (i + 1) * st by rw [Nat.succ_mul]; omega]
-    rw [hout] at s8
-    refine ⟨1 + (a + 1) + 1 + (b + 1) + 1 + 1 + (st + 1) + t', ?_,
+    let o1 := o ++ List.replicate (2 * a) true ++ sep ++ List.replicate (2 * b) true ++ endS
+    have s6 := runs_addConst (subsetsProg_lt (by omega)) (sp_get (by omega) h5) regs o1
+    have hx : Function.update regs rX1 (List.replicate 1 true ++ regs rX1) =
+        pairRegs rg cnt len (a + 1) b := by
+      rw [ha, ← List.replicate_add, Nat.add_comm 1]
+      unfold regs pairRegs
+      rw [Function.update_comm (show rX2 ≠ rX1 by decide), Function.update_idem]
+    rw [hx] at s6
+    have s7 := advance (subsetsProg_lt hp) (sp_get hp h6) len (a + 1) b o1
+    obtain ⟨t', ht', s8⟩ := ih (a + 1) (b + step) o1
+    have hout : o1 ++ rawLists ((List.range len).map fun i => [a + 1 + i, b + step + i * step]) =
+        o ++ rawLists ((List.range (len + 1)).map fun i => [a + i, b + i * step]) := by
+      rw [rawLists_range_succ]
+      simp [o1, rawLists_pair, List.append_assoc, Nat.succ_mul, Nat.add_assoc, Nat.add_comm 1,
+        Nat.add_comm step]
+    rw [hout, show a + 1 + len = a + (len + 1) by omega,
+      show b + step + len * step = b + (len + 1) * step by rw [Nat.succ_mul]; omega] at s8
+    refine ⟨1 + (a + 1) + 1 + (b + 1) + 1 + 1 + (cost + 1) + t', ?_,
       ((((((s1.trans s2).trans s3).trans s4).trans s5).trans s6).trans s7).trans s8⟩
-    have hmul : len * (a + 1 + (b + st) + len * (st + 1) + st + 7) ≤
-        len * (a + b + (len + 1) * (st + 1) + st + 7) := by
+    have hmul : len * (a + 1 + (b + step) + len * (step + 1) + cost + 7) ≤
+        len * (a + b + (len + 1) * (step + 1) + cost + 7) := by
       apply Nat.mul_le_mul_left
       rw [Nat.succ_mul]; omega
-    have hle1 : a + b + st + 7 ≤ a + b + (len + 1) * (st + 1) + st + 7 := by omega
     rw [Nat.succ_mul]; omega
+
+private theorem run_pairLoop_const (p : ℕ) (code : PairLoopAt p rW (.addConst rX2 1 p))
+    (len a b : ℕ) (rg : Reg → List Bool) (o : List Bool)
+    (hc : rg rW = List.replicate len true) (ha : rg rX1 = List.replicate a true)
+    (hb : rg rX2 = List.replicate b true) (hd : rg rDone = []) :
+    ∃ t ≤ len * (a + b + 2 * len + 7) + 1,
+      Runs subsetsProg t (mkState p rg o)
+        (mkState (p + 7) (pairRegs rg rW 0 (a + len) (b + len))
+          (o ++ rawLists ((List.range len).map fun i => [a + i, b + i]))) := by
+  have h := run_pairLoop code (by decide) (by decide) (by decide) 1 0 rg hd (by
+    intro hp hi w x y out
+    simpa [pairRegs, List.replicate_succ] using runs_addConst hp hi (pairRegs rg rW w x y) out)
+    len a b o
+  simpa only [pairRegs_self hc ha hb, Nat.mul_one, Nat.add_zero, Nat.mul_comm len 2] using h
+
+private theorem run_pairLoop_step (p : ℕ) (src : Reg)
+    (code : PairLoopAt p rCol (.addTo src rX2 1 p))
+    (h1 : src ≠ rCol) (h2 : src ≠ rX1) (h3 : src ≠ rX2) (h4 : src ≠ rDone)
+    (len a b st : ℕ) (rg : Reg → List Bool) (o : List Bool)
+    (hc : rg rCol = List.replicate len true) (ha : rg rX1 = List.replicate a true)
+    (hb : rg rX2 = List.replicate b true) (hs : rg src = List.replicate st true)
+    (hd : rg rDone = []) :
+    ∃ t ≤ len * (a + b + len * (st + 1) + st + 7) + 1,
+      Runs subsetsProg t (mkState p rg o)
+        (mkState (p + 7) (pairRegs rg rCol 0 (a + len) (b + len * st))
+          (o ++ rawLists ((List.range len).map fun i => [a + i, b + i * st]))) := by
+  have h := run_pairLoop code (by decide) (by decide) (by decide) st st rg hd (by
+    intro hp hi w x y out
+    have s := runs_addTo hp hi h4 (by decide) h3 (pairRegs rg rCol w x y) (a := st) (b := y)
+      (by simp [pairRegs, h1, h2, h3, hs]) (by simp [pairRegs])
+      (by simp [pairRegs, hd, show rDone ≠ rX2 by decide, show rDone ≠ rX1 by decide,
+        show rDone ≠ rCol by decide]) out
+    simpa [pairRegs] using s) len a b o
+  rwa [pairRegs_self hc ha hb] at h
+
+-- The subG and subTV loops use the same counter and four data registers.
+-- The last two registers count down in subG and up in subTV.
+private def quadRegs (rg : Reg → List Bool) (w a b c d : ℕ) : Reg → List Bool :=
+  Function.update (Function.update (pairRegs rg rW w a b)
+    rDu (List.replicate c true)) rDv (List.replicate d true)
+
+private theorem quadRegs_self {rg : Reg → List Bool} {w a b c d : ℕ}
+    (hw : rg rW = List.replicate w true) (ha : rg rX1 = List.replicate a true)
+    (hb : rg rX2 = List.replicate b true) (hc : rg rDu = List.replicate c true)
+    (hd : rg rDv = List.replicate d true) : quadRegs rg w a b c d = rg := by
+  rw [quadRegs, pairRegs_self hw ha hb, ← hc, Function.update_eq_self, ← hd,
+    Function.update_eq_self]
+
+private theorem quadRegs_overwrite (rg : Reg → List Bool) (w a b c d w' a' b' c' d' : ℕ) :
+    quadRegs (quadRegs rg w a b c d) w' a' b' c' d' = quadRegs rg w' a' b' c' d' := by
+  funext i; fin_cases i <;> rfl
+
+-- A decrement with the same target on both branches saturates at zero.
+private theorem run_decrement {p q n : ℕ} {r : Reg} (hp : p < subsetsProg.length)
+    (hi : subsetsProg[p] = .decOrJump r q q) (rg : Reg → List Bool)
+    (hr : rg r = List.replicate n true) (o : List Bool) :
+    Runs subsetsProg 1 (mkState p rg o)
+      (mkState q (Function.update rg r (List.replicate (n - 1) true)) o) := by
+  cases n with
+  | zero =>
+    rw [Nat.zero_sub, ← hr, Function.update_eq_self]
+    exact runs_decOrJump_zero hp hi rg hr o
+  | succ n =>
+    exact runs_decOrJump_succ hp hi rg (b := true) (tl := List.replicate n true)
+      (by simpa [List.replicate_succ] using hr) o
 
 -- Inner loop of `subG` (pc = 60..74).
 private theorem run_subGInner (len a b base du dv : ℕ) (rg : Reg → List Bool) (o : List Bool)
@@ -908,10 +874,7 @@ private theorem run_subGInner (len a b base du dv : ℕ) (rg : Reg → List Bool
     (hd : rg rDone = []) :
     ∃ t ≤ len * (a + b + base + 2 * len + 12) + 1,
       ∃ du' dv', Runs subsetsProg t (mkState 60 rg o)
-        (mkState 75 (Function.update (Function.update (Function.update (Function.update
-          (Function.update rg rW []) rX1 (List.replicate (a + len) true))
-          rX2 (List.replicate (b + len) true)) rDu (List.replicate du' true))
-          rDv (List.replicate dv' true))
+        (mkState 75 (quadRegs rg 0 (a + len) (b + len) du' dv')
           (o ++ rawLists ((List.range len).map fun i =>
             (a + i) :: if i + 1 = du then [b + i, base]
               else if i + 1 = dv then [b + i, base + 3] else [b + i]))) := by
@@ -920,23 +883,7 @@ private theorem run_subGInner (len a b base du dv : ℕ) (rg : Reg → List Bool
     refine ⟨1, by omega, du, dv, ?_⟩
     have h := runs_decOrJump_zero (subsetsProg_lt (by omega)) (sp_get (p := 60) (by omega) rfl)
       rg (by simpa using hw) o
-    have hreg : Function.update (Function.update (Function.update (Function.update
-        (Function.update rg rW []) rX1 (List.replicate (a + 0) true))
-        rX2 (List.replicate (b + 0) true)) rDu (List.replicate du true))
-        rDv (List.replicate dv true) = rg := by
-      funext i
-      by_cases h1 : i = rDv
-      · subst h1; simp [hdv]
-      · by_cases h2 : i = rDu
-        · subst h2; simp [h1, hdu]
-        · by_cases h3 : i = rX2
-          · subst h3; simp [h1, h2, hb]
-          · by_cases h4 : i = rX1
-            · subst h4; simp [h1, h2, h3, ha]
-            · by_cases h5 : i = rW
-              · subst h5; simp [h1, h2, h3, h4, hw]
-              · simp [h1, h2, h3, h4, h5]
-    rw [hreg]; simpa [rawLists] using h
+    simpa [rawLists, quadRegs_self hw ha hb hdu hdv] using h
   | succ len ih =>
     have s1 := runs_decOrJump_succ (subsetsProg_lt (by omega)) (sp_get (p := 60) (by omega) rfl)
       rg (b := true) (tl := List.replicate len true) (by simpa [List.replicate_succ] using hw) o
@@ -1019,75 +966,21 @@ private theorem run_subGInner (len a b base du dv : ℕ) (rg : Reg → List Bool
     set rg3 := Function.update rg2 rX2 (List.replicate 1 true ++ rg2 rX2)
     have hrg3du : rg3 rDu = List.replicate du true := by
       simp [rg3, rg2, hrg1du, show rDu ≠ rX2 by decide, show rDu ≠ rX1 by decide]
-    have hdecU : Runs subsetsProg 1 (mkState 73 rg3 o1)
-        (mkState 74 (Function.update rg3 rDu (List.replicate (du - 1) true)) o1) := by
-      cases du with
-      | zero =>
-        have h := runs_decOrJump_zero (subsetsProg_lt (by omega)) (sp_get (p := 73) (by omega) rfl)
-          rg3 (by simpa using hrg3du) o1
-        have heq : Function.update rg3 rDu (List.replicate 0 true) = rg3 := by
-          funext i; by_cases hi : i = rDu
-          · subst hi; simp [hrg3du]
-          · simp [hi]
-        rwa [heq]
-      | succ d =>
-        simpa using runs_decOrJump_succ (subsetsProg_lt (by omega))
-          (sp_get (p := 73) (by omega) rfl) rg3 (b := true) (tl := List.replicate d true)
-          (by simpa [List.replicate_succ] using hrg3du) o1
+    have hdecU := run_decrement (subsetsProg_lt (by omega)) (sp_get (p := 73) (by omega) rfl)
+      rg3 hrg3du o1
     set rg4 := Function.update rg3 rDu (List.replicate (du - 1) true)
     have hrg4dv : rg4 rDv = List.replicate dv true := by
       simp [rg4, rg3, rg2, hrg1dv, show rDv ≠ rDu by decide, show rDv ≠ rX2 by decide,
         show rDv ≠ rX1 by decide]
-    have hdecV : Runs subsetsProg 1 (mkState 74 rg4 o1)
-        (mkState 60 (Function.update rg4 rDv (List.replicate (dv - 1) true)) o1) := by
-      cases dv with
-      | zero =>
-        have h := runs_decOrJump_zero (subsetsProg_lt (by omega)) (sp_get (p := 74) (by omega) rfl)
-          rg4 (by simpa using hrg4dv) o1
-        have heq : Function.update rg4 rDv (List.replicate 0 true) = rg4 := by
-          funext i; by_cases hi : i = rDv
-          · subst hi; simp [hrg4dv]
-          · simp [hi]
-        rwa [heq]
-      | succ d =>
-        simpa using runs_decOrJump_succ (subsetsProg_lt (by omega))
-          (sp_get (p := 74) (by omega) rfl) rg4 (b := true) (tl := List.replicate d true)
-          (by simpa [List.replicate_succ] using hrg4dv) o1
+    have hdecV := run_decrement (subsetsProg_lt (by omega)) (sp_get (p := 74) (by omega) rfl)
+      rg4 hrg4dv o1
     set rg5 := Function.update rg4 rDv (List.replicate (dv - 1) true)
-    obtain ⟨t', ht', du', dv', srec⟩ := ih (a + 1) (b + 1) (du - 1) (dv - 1) rg5 o1
-      (by simp [rg5, rg4, rg3, rg2, rg1, show rW ≠ rDv by decide, show rW ≠ rDu by decide,
-        show rW ≠ rX2 by decide, show rW ≠ rX1 by decide])
-      (by simp [rg5, rg4, rg3, rg2, rg1, ha, List.replicate_succ, show rX1 ≠ rDv by decide,
-        show rX1 ≠ rDu by decide, show rX1 ≠ rX2 by decide, show rX1 ≠ rW by decide])
-      (by simp [rg5, rg4, rg3, rg2, rg1, hb, List.replicate_succ, show rX2 ≠ rDv by decide,
-        show rX2 ≠ rDu by decide, show rX2 ≠ rX1 by decide, show rX2 ≠ rW by decide])
-      (by simp [rg5, rg4, rg3, rg2, hrg1base, show rBase ≠ rDv by decide,
-        show rBase ≠ rDu by decide,
-        show rBase ≠ rX2 by decide, show rBase ≠ rX1 by decide])
-      (by simp [rg5, rg4, show rDu ≠ rDv by decide]) (by simp [rg5])
-      (by simp [rg5, rg4, rg3, rg2, hrg1d, show rDone ≠ rDv by decide, show rDone ≠ rDu by decide,
-        show rDone ≠ rX2 by decide, show rDone ≠ rX1 by decide])
-    have hreg : Function.update (Function.update (Function.update (Function.update
-        (Function.update rg5 rW []) rX1 (List.replicate (a + 1 + len) true))
-        rX2 (List.replicate (b + 1 + len) true)) rDu (List.replicate du' true))
-        rDv (List.replicate dv' true) =
-        Function.update (Function.update (Function.update (Function.update
-          (Function.update rg rW []) rX1 (List.replicate (a + (len + 1)) true))
-          rX2 (List.replicate (b + (len + 1)) true)) rDu (List.replicate du' true))
-          rDv (List.replicate dv' true) := by
-      funext i
-      by_cases h1 : i = rDv
-      · subst h1; simp
-      · by_cases h2 : i = rDu
-        · subst h2; simp [h1]
-        · by_cases h3 : i = rX2
-          · subst h3; simp [h1, h2, show b + 1 + len = b + (len + 1) by omega]
-          · by_cases h4 : i = rX1
-            · subst h4; simp [h1, h2, h3, show a + 1 + len = a + (len + 1) by omega]
-            · by_cases h5 : i = rW
-              · subst h5; simp [h1, h2, h3, h4]
-              · simp [rg5, rg4, rg3, rg2, rg1, h1, h2, h3, h4, h5]
-    rw [hreg] at srec
+    have hregs : rg5 = quadRegs rg len (a + 1) (b + 1) (du - 1) (dv - 1) := by
+      simp [rg5, rg4, rg3, rg2, rg1, quadRegs, pairRegs, ha, hb, List.replicate_succ,
+        show rX1 ≠ rW by decide, show rX2 ≠ rW by decide, show rX2 ≠ rX1 by decide]
+    obtain ⟨t', ht', du', dv', srec⟩ := ih (a + 1) (b + 1) (du - 1) (dv - 1)
+      (quadRegs rg len (a + 1) (b + 1) (du - 1) (dv - 1)) o1 rfl rfl rfl hbase rfl rfl hd
+    rw [quadRegs_overwrite, ← hregs, Nat.add_right_comm a 1, Nat.add_right_comm b 1] at srec
     have ho1 : o1 = o ++ rawLists [a :: if 1 = du then [b, base]
         else if 1 = dv then [b, base + 3] else [b]] := by
       unfold o1 o0
@@ -1101,13 +994,10 @@ private theorem run_subGInner (len a b base du dv : ℕ) (rg : Reg → List Bool
         o ++ rawLists ((List.range (len + 1)).map fun i =>
           (a + i) :: if i + 1 = du then [b + i, base]
             else if i + 1 = dv then [b + i, base + 3] else [b + i]) := by
-      rw [ho1, List.append_assoc, ← rawLists_append, List.range_succ_eq_map, List.map_cons,
-        List.map_map]
-      congr 2
-      simp only [List.singleton_append, Nat.add_zero, Nat.zero_add]
-      congr 1
+      rw [ho1, List.append_assoc, rawLists_range_succ]
+      simp only [Nat.add_zero, Nat.zero_add]
+      congr 3
       refine List.map_congr_left fun i _ => ?_
-      simp only [Function.comp_apply]
       have hiu : (i + 1 = du - 1) ↔ (i + 1 + 1 = du) := by omega
       have hiv : (i + 1 = dv - 1) ↔ (i + 1 + 1 = dv) := by omega
       simp only [hiu, hiv, show a + 1 + i = a + (i + 1) by omega,
@@ -1128,33 +1018,14 @@ private theorem run_subTVLoop (len a b c d : ℕ) (rg : Reg → List Bool) (o : 
     (hd' : rg rDv = List.replicate d true) (hd : rg rDone = []) :
     ∃ t ≤ len * (a + b + c + d + 4 * len + 13) + 1,
       Runs subsetsProg t (mkState 126 rg o)
-        (mkState 139 (Function.update (Function.update (Function.update (Function.update
-          (Function.update rg rW []) rX1 (List.replicate (a + len) true))
-          rX2 (List.replicate (b + len) true)) rDu (List.replicate (c + len) true))
-          rDv (List.replicate (d + len) true))
+        (mkState 139 (quadRegs rg 0 (a + len) (b + len) (c + len) (d + len))
           (o ++ rawLists ((List.range len).map fun i => [a + i, b + i, c + i, d + i]))) := by
   induction len generalizing a b c d rg o with
   | zero =>
     refine ⟨1, by omega, ?_⟩
     have h := runs_decOrJump_zero (subsetsProg_lt (by omega)) (sp_get (p := 126) (by omega) rfl)
       rg (by simpa using hw) o
-    have hreg : Function.update (Function.update (Function.update (Function.update
-        (Function.update rg rW []) rX1 (List.replicate (a + 0) true))
-        rX2 (List.replicate (b + 0) true)) rDu (List.replicate (c + 0) true))
-        rDv (List.replicate (d + 0) true) = rg := by
-      funext i
-      by_cases h1 : i = rDv
-      · subst h1; simp [hd']
-      · by_cases h2 : i = rDu
-        · subst h2; simp [h1, hc]
-        · by_cases h3 : i = rX2
-          · subst h3; simp [h1, h2, hb]
-          · by_cases h4 : i = rX1
-            · subst h4; simp [h1, h2, h3, ha]
-            · by_cases h5 : i = rW
-              · subst h5; simp [h1, h2, h3, h4, hw]
-              · simp [h1, h2, h3, h4, h5]
-    rw [hreg]; simpa [rawLists] using h
+    simpa [rawLists, quadRegs_self hw ha hb hc hd'] using h
   | succ len ih =>
     have s1 := runs_decOrJump_succ (subsetsProg_lt (by omega)) (sp_get (p := 126) (by omega) rfl)
       rg (b := true) (tl := List.replicate len true) (by simpa [List.replicate_succ] using hw) o
@@ -1196,53 +1067,22 @@ private theorem run_subTVLoop (len a b c d : ℕ) (rg : Reg → List Bool) (o : 
     set rg4 := Function.update rg3 rDu (List.replicate 1 true ++ rg3 rDu)
     have s13 := runs_addConst (subsetsProg_lt (by omega)) (sp_get (p := 138) (by omega) rfl) rg4 o1
     set rg5 := Function.update rg4 rDv (List.replicate 1 true ++ rg4 rDv)
-    obtain ⟨t', ht', srec⟩ := ih (a + 1) (b + 1) (c + 1) (d + 1) rg5 o1
-      (by simp [rg5, rg4, rg3, rg2, rg1, show rW ≠ rDv by decide, show rW ≠ rDu by decide,
-        show rW ≠ rX2 by decide, show rW ≠ rX1 by decide])
-      (by simp [rg5, rg4, rg3, rg2, rg1, ha, List.replicate_succ, show rX1 ≠ rDv by decide,
-        show rX1 ≠ rDu by decide, show rX1 ≠ rX2 by decide, show rX1 ≠ rW by decide])
-      (by simp [rg5, rg4, rg3, rg2, rg1, hb, List.replicate_succ, show rX2 ≠ rDv by decide,
-        show rX2 ≠ rDu by decide, show rX2 ≠ rX1 by decide, show rX2 ≠ rW by decide])
-      (by simp [rg5, rg4, rg3, rg2, rg1, hc, List.replicate_succ, show rDu ≠ rDv by decide,
-        show rDu ≠ rX2 by decide, show rDu ≠ rX1 by decide, show rDu ≠ rW by decide])
-      (by simp [rg5, rg4, rg3, rg2, rg1, hd', List.replicate_succ, show rDv ≠ rDu by decide,
-        show rDv ≠ rX2 by decide, show rDv ≠ rX1 by decide, show rDv ≠ rW by decide])
-      (by simp [rg5, rg4, rg3, rg2, hrg1d, show rDone ≠ rDv by decide, show rDone ≠ rDu by decide,
-        show rDone ≠ rX2 by decide, show rDone ≠ rX1 by decide])
-    have hreg : Function.update (Function.update (Function.update (Function.update
-        (Function.update rg5 rW []) rX1 (List.replicate (a + 1 + len) true))
-        rX2 (List.replicate (b + 1 + len) true)) rDu (List.replicate (c + 1 + len) true))
-        rDv (List.replicate (d + 1 + len) true) =
-        Function.update (Function.update (Function.update (Function.update
-          (Function.update rg rW []) rX1 (List.replicate (a + (len + 1)) true))
-          rX2 (List.replicate (b + (len + 1)) true)) rDu (List.replicate (c + (len + 1)) true))
-          rDv (List.replicate (d + (len + 1)) true) := by
-      funext i
-      by_cases h1 : i = rDv
-      · subst h1; simp [show d + 1 + len = d + (len + 1) by omega]
-      · by_cases h2 : i = rDu
-        · subst h2; simp [h1, show c + 1 + len = c + (len + 1) by omega]
-        · by_cases h3 : i = rX2
-          · subst h3; simp [h1, h2, show b + 1 + len = b + (len + 1) by omega]
-          · by_cases h4 : i = rX1
-            · subst h4; simp [h1, h2, h3, show a + 1 + len = a + (len + 1) by omega]
-            · by_cases h5 : i = rW
-              · subst h5; simp [h1, h2, h3, h4]
-              · simp [rg5, rg4, rg3, rg2, rg1, h1, h2, h3, h4, h5]
-    rw [hreg] at srec
+    have hregs : rg5 = quadRegs rg len (a + 1) (b + 1) (c + 1) (d + 1) := by
+      simp [rg5, rg4, rg3, rg2, rg1, quadRegs, pairRegs, ha, hb, hc, hd', List.replicate_succ,
+        show rX1 ≠ rW by decide, show rX2 ≠ rW by decide, show rX2 ≠ rX1 by decide,
+        show rDu ≠ rX2 by decide, show rDu ≠ rX1 by decide, show rDu ≠ rW by decide,
+        show rDv ≠ rDu by decide, show rDv ≠ rX2 by decide, show rDv ≠ rX1 by decide,
+        show rDv ≠ rW by decide]
+    obtain ⟨t', ht', srec⟩ := ih (a + 1) (b + 1) (c + 1) (d + 1)
+      (quadRegs rg len (a + 1) (b + 1) (c + 1) (d + 1)) o1 rfl rfl rfl rfl rfl hd
+    rw [quadRegs_overwrite, ← hregs, Nat.add_right_comm a 1, Nat.add_right_comm b 1,
+      Nat.add_right_comm c 1, Nat.add_right_comm d 1] at srec
     have hout : o1 ++ rawLists ((List.range len).map fun i =>
         [a + 1 + i, b + 1 + i, c + 1 + i, d + 1 + i]) =
         o ++ rawLists ((List.range (len + 1)).map fun i => [a + i, b + i, c + i, d + i]) := by
       have ho1 : o1 = o ++ rawLists [[a, b, c, d]] := by simp [o1, rawLists_quad, List.append_assoc]
-      rw [ho1, List.append_assoc, ← rawLists_append, List.range_succ_eq_map, List.map_cons,
-        List.map_map]
-      congr 2
-      simp only [List.singleton_append]
-      congr 1
-      refine List.map_congr_left fun i _ => ?_
-      simp only [Function.comp_apply, show a + 1 + i = a + (i + 1) by omega,
-        show b + 1 + i = b + (i + 1) by omega, show c + 1 + i = c + (i + 1) by omega,
-        show d + 1 + i = d + (i + 1) by omega]
+      rw [ho1, List.append_assoc, rawLists_range_succ]
+      simp [Nat.add_assoc, Nat.add_comm 1]
     rw [hout] at srec
     refine ⟨1 + (a + 1) + 1 + (b + 1) + 1 + (c + 1) + 1 + (d + 1) + 1 + 1 + 1 + 1 + 1 + t', ?_,
       ((((((((((((s1.trans s2).trans s3).trans s4).trans s5).trans s6).trans s7).trans s8).trans
@@ -1259,9 +1099,7 @@ private theorem run_subTELoop (n len a b : ℕ) (rg : Reg → List Bool) (o : Li
     (hd : rg rDone = []) :
     ∃ t ≤ len * (a + 2 * b + 3 * len * layerSz n + n + 10) + 1,
       Runs subsetsProg t (mkState 148 rg o)
-        (mkState 158 (Function.update (Function.update (Function.update rg rW [])
-          rX1 (List.replicate (a + len) true))
-          rX2 (List.replicate (b + len * layerSz n) true))
+        (mkState 158 (pairRegs rg rW 0 (a + len) (b + len * layerSz n))
           (o ++ rawLists ((List.range len).map fun k =>
             [a + k, b + k * layerSz n, b + k * layerSz n + 3]))) := by
   induction len generalizing a b rg o with
@@ -1269,17 +1107,7 @@ private theorem run_subTELoop (n len a b : ℕ) (rg : Reg → List Bool) (o : Li
     refine ⟨1, by omega, ?_⟩
     have h := runs_decOrJump_zero (subsetsProg_lt (by omega)) (sp_get (p := 148) (by omega) rfl)
       rg (by simpa using hw) o
-    have hreg : Function.update (Function.update (Function.update rg rW [])
-        rX1 (List.replicate (a + 0) true)) rX2 (List.replicate (b + 0 * layerSz n) true) = rg := by
-      funext i
-      by_cases h1 : i = rX2
-      · subst h1; simp [hb]
-      · by_cases h2 : i = rX1
-        · subst h2; simp [h1, ha]
-        · by_cases h3 : i = rW
-          · subst h3; simp [h1, h2, hw]
-          · simp [h1, h2, h3]
-    rw [hreg]; simpa [rawLists] using h
+    simpa [rawLists, pairRegs_self hw ha hb] using h
   | succ len ih =>
     have s1 := runs_decOrJump_succ (subsetsProg_lt (by omega)) (sp_get (p := 148) (by omega) rfl)
       rg (b := true) (tl := List.replicate len true) (by simpa [List.replicate_succ] using hw) o
@@ -1327,21 +1155,12 @@ private theorem run_subTELoop (n len a b : ℕ) (rg : Reg → List Bool) (o : Li
         show rX1 ≠ rW by decide])
       hrg4b
       (by simp [rg4, rg3, rg2, hrg1d, show rDone ≠ rX2 by decide, show rDone ≠ rX1 by decide])
-    have hreg : Function.update (Function.update (Function.update rg4 rW [])
-        rX1 (List.replicate (a + 1 + len) true))
-        rX2 (List.replicate (b + layerSz n + len * layerSz n) true) =
-        Function.update (Function.update (Function.update rg rW [])
-          rX1 (List.replicate (a + (len + 1)) true))
-          rX2 (List.replicate (b + (len + 1) * layerSz n) true) := by
-      funext i
-      by_cases h1 : i = rX2
-      · subst h1; simp [show b + layerSz n + len * layerSz n = b + (len + 1) * layerSz n by
+    have hreg : pairRegs rg4 rW 0 (a + 1 + len) (b + layerSz n + len * layerSz n) =
+        pairRegs rg rW 0 (a + (len + 1)) (b + (len + 1) * layerSz n) := by
+      rw [show a + 1 + len = a + (len + 1) by omega,
+        show b + layerSz n + len * layerSz n = b + (len + 1) * layerSz n by
           rw [Nat.succ_mul]; omega]
-      · by_cases h2 : i = rX1
-        · subst h2; simp [h1, show a + 1 + len = a + (len + 1) by omega]
-        · by_cases h3 : i = rW
-          · subst h3; simp [h1, h2]
-          · simp [rg4, rg3, rg2, rg1, h1, h2, h3]
+      funext i; fin_cases i <;> rfl
     rw [hreg] at srec
     have ho1 : o1 = o ++ rawLists [[a, b, b + 3]] := by
       have h6 : sep ++ u1 ++ u1 ++ u1 = sep ++ List.replicate 6 true := rfl
@@ -1357,16 +1176,8 @@ private theorem run_subTELoop (n len a b : ℕ) (rg : Reg → List Bool) (o : Li
         [a + 1 + k, b + layerSz n + k * layerSz n, b + layerSz n + k * layerSz n + 3]) =
         o ++ rawLists ((List.range (len + 1)).map fun k =>
           [a + k, b + k * layerSz n, b + k * layerSz n + 3]) := by
-      rw [ho1, List.append_assoc, ← rawLists_append, List.range_succ_eq_map, List.map_cons,
-        List.map_map]
-      congr 2
-      simp only [List.singleton_append, Nat.add_zero, Nat.zero_mul]
-      congr 1
-      refine List.map_congr_left fun k _ => ?_
-      simp only [Function.comp_apply]
-      have hmul : b + layerSz n + k * layerSz n = b + (k + 1) * layerSz n := by
-        rw [Nat.succ_mul]; omega
-      simp [hmul, show a + 1 + k = a + (k + 1) by omega]
+      rw [ho1, List.append_assoc, rawLists_range_succ]
+      simp [Nat.succ_mul, Nat.add_assoc, Nat.add_comm 1, Nat.add_comm (layerSz n)]
     rw [hout] at srec
     refine ⟨1 + (a + 1) + 1 + (b + 1) + 1 + (b + 1) + 1 + 1 + (n + 1) + 1 + t', ?_,
       (((((((((s1.trans s2).trans s3).trans s4).trans s5).trans s6).trans s7).trans s8).trans
@@ -1463,6 +1274,27 @@ private def mkRegs (n m k base prevG u v w x1 x2 du dv col : ℕ) (es : List Boo
   | 12 => List.replicate col true
   | 13 => []
   | 14 => es
+
+section
+
+variable {n m k base prevG u v w x y du dv col a b : ℕ} {es : List Bool}
+
+private theorem pairRegs_mkRegs_w :
+    pairRegs (mkRegs n m k base prevG u v w x y du dv col es) rW 0 a b =
+      mkRegs n m k base prevG u v 0 a b du dv col es := by
+  funext i; fin_cases i <;> rfl
+
+private theorem pairRegs_mkRegs_col :
+    pairRegs (mkRegs n m k base prevG u v w x y du dv col es) rCol 0 a b =
+      mkRegs n m k base prevG u v w a b du dv 0 es := by
+  funext i; fin_cases i <;> rfl
+
+private theorem quadRegs_mkRegs {c d : ℕ} :
+    quadRegs (mkRegs n m k base prevG u v w x y du dv col es) 0 a b c d =
+      mkRegs n m k base prevG u v 0 a b c d col es := by
+  funext i; fin_cases i <;> rfl
+
+end
 
 private theorem sp_addTo {p next mult : ℕ} {src dst : Reg} {a b c : ℕ}
     {regs regs' : Reg → List Bool} {out : List Bool}
@@ -1592,22 +1424,11 @@ private theorem run_oneLayer_A (n m k u v prevG u0 v0 x10 x20 du0 dv0 : ℕ)
         (mkState 15 (mkRegs n m k base prevG u v n a0 b0 du0 dv0 c rest) o') :=
       sp_addTo (by omega) (sp_get (p := 14) (by omega) rfl) (by decide) (by decide) (by decide)
         rfl rfl rfl (by funext i; fin_cases i <;> rfl) (by omega)
-    obtain ⟨tL, htL, q3⟩ := run_pairLoop_const (p0 := 15) (p1 := 16) (p2 := 17) (p3 := 18)
-      (p4 := 19) (p5 := 20) (p6 := 21) (pExit := 22) (rCnt := rW)
-      (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega))
-      (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega))
-      (subsetsProg_lt (by omega))
-      (sp_get (by omega) rfl) (sp_get (by omega) rfl) (sp_get (by omega) rfl)
-      (sp_get (by omega) rfl) (sp_get (by omega) rfl) (sp_get (by omega) rfl)
-      (sp_get (by omega) rfl) (by decide) (by decide) (by decide) n a0 b0
+    obtain ⟨tL, htL, q3⟩ := run_pairLoop_const 15
+      ⟨by decide, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ n a0 b0
       (mkRegs n m k base prevG u v n a0 b0 du0 dv0 c rest) o' rfl rfl rfl rfl
-    have hq3_reg : Function.update (Function.update (Function.update
-        (mkRegs n m k base prevG u v n a0 b0 du0 dv0 c rest) rW [])
-        rX1 (List.replicate (a0 + n) true)) rX2 (List.replicate (b0 + n) true) =
-        mkRegs n m k base prevG u v 0 (base + (r + 1) * n) (b0 + n) du0 dv0 c rest := by
-      rw [show a0 + n = base + (r + 1) * n by simp [a0, Nat.succ_mul, Nat.add_assoc]]
-      funext i; fin_cases i <;> rfl
-    rw [hq3_reg] at q3
+    rw [pairRegs_mkRegs_w,
+      show a0 + n = base + (r + 1) * n by simp [a0, Nat.succ_mul, Nat.add_assoc]] at q3
     have hq3_out : ((List.range n).map fun i => [a0 + i, b0 + i]) =
         (List.range n).map fun v' =>
           [vA n m k r v', if k = 0 then sVtx v' else vG n m (k - 1) r v'] := by
@@ -1726,22 +1547,11 @@ private theorem run_oneLayer_B (n m k u v prevG du0 dv0 : ℕ) (rest oA : List B
       (mkState 28 (mkRegs n m k base prevG u v 0 (base + 3 * n) (n + k) du0 dv0 3 rest) oA) :=
     sp_addConst (d := 3) (by omega) (sp_get (p := 27) (by omega) rfl) rfl
     (by funext i; fin_cases i <;> rfl) (by omega)
-  obtain ⟨tb1, htb1, sB1⟩ := run_pairLoop_step (p0 := 28) (p1 := 29) (p2 := 30) (p3 := 31)
-    (p4 := 32) (p5 := 33) (p6 := 34) (pExit := 35) (rCnt := rCol) (rStep := rM)
-    (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega))
-    (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega))
-    (subsetsProg_lt (by omega))
-    (sp_get (by omega) rfl) (sp_get (by omega) rfl) (sp_get (by omega) rfl)
-    (sp_get (by omega) rfl) (sp_get (by omega) rfl) (sp_get (by omega) rfl)
-    (sp_get (by omega) rfl) (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide) 3 (base + 3 * n) (n + k) m
+  obtain ⟨tb1, htb1, sB1⟩ := run_pairLoop_step 28 rM
+    ⟨by decide, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ (by decide) (by decide) (by decide) (by decide)
+    3 (base + 3 * n) (n + k) m
     (mkRegs n m k base prevG u v 0 (base + 3 * n) (n + k) du0 dv0 3 rest) oA rfl rfl rfl rfl rfl
-  have hb1_reg : Function.update (Function.update (Function.update
-      (mkRegs n m k base prevG u v 0 (base + 3 * n) (n + k) du0 dv0 3 rest) rCol [])
-      rX1 (List.replicate (base + 3 * n + 3) true)) rX2 (List.replicate (n + k + 3 * m) true) =
-      mkRegs n m k base prevG u v 0 (base + 3 * n + 3) (n + k + 3 * m) du0 dv0 0 rest := by
-    funext i; fin_cases i <;> rfl
-  rw [hb1_reg] at sB1
+  rw [pairRegs_mkRegs_col] at sB1
   have hb1_out : ((List.range 3).map fun i => [base + 3 * n + i, n + k + i * m]) = subB1 n m k := by
     refine List.map_congr_left fun r _ => ?_; simp [vB1, sEdge, base]; omega
   rw [hb1_out] at sB1
@@ -1768,24 +1578,12 @@ private theorem run_oneLayer_B (n m k u v prevG du0 dv0 : ℕ) (rest oA : List B
       (mkState 39 (mkRegs n m k base prevG u v 0 (base + 3 * n + 3) (n + k) du0 dv0 3 rest) oB1) :=
     sp_addConst (d := 3) (by omega) (sp_get (p := 38) (by omega) rfl) rfl
     (by funext i; fin_cases i <;> rfl) (by omega)
-  obtain ⟨tb2, htb2, sB2⟩ := run_pairLoop_step (p0 := 39) (p1 := 40) (p2 := 41) (p3 := 42)
-    (p4 := 43) (p5 := 44) (p6 := 45) (pExit := 46) (rCnt := rCol) (rStep := rM)
-    (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega))
-    (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega))
-    (subsetsProg_lt (by omega))
-    (sp_get (by omega) rfl) (sp_get (by omega) rfl) (sp_get (by omega) rfl)
-    (sp_get (by omega) rfl) (sp_get (by omega) rfl) (sp_get (by omega) rfl)
-    (sp_get (by omega) rfl) (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide) 3 (base + 3 * n + 3) (n + k) m
+  obtain ⟨tb2, htb2, sB2⟩ := run_pairLoop_step 39 rM
+    ⟨by decide, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ (by decide) (by decide) (by decide) (by decide)
+    3 (base + 3 * n + 3) (n + k) m
     (mkRegs n m k base prevG u v 0 (base + 3 * n + 3) (n + k) du0 dv0 3 rest) oB1
     rfl rfl rfl rfl rfl
-  have hb2_reg : Function.update (Function.update (Function.update
-      (mkRegs n m k base prevG u v 0 (base + 3 * n + 3) (n + k) du0 dv0 3 rest) rCol [])
-      rX1 (List.replicate (base + 3 * n + 3 + 3) true)) rX2 (List.replicate (n + k + 3 * m) true) =
-      mkRegs n m k base prevG u v 0 (base + 3 * n + 6) (n + k + 3 * m) du0 dv0 0 rest := by
-    rw [show base + 3 * n + 3 + 3 = base + 3 * n + 6 by omega]
-    funext i; fin_cases i <;> rfl
-  rw [hb2_reg] at sB2
+  rw [pairRegs_mkRegs_col, show base + 3 * n + 3 + 3 = base + 3 * n + 6 by omega] at sB2
   have hb2_out : ((List.range 3).map fun i => [base + 3 * n + 3 + i, n + k + i * m]) =
       subB2 n m k := by
     refine List.map_congr_left fun r _ => ?_; simp [vB2, sEdge, base]; omega
@@ -1926,18 +1724,9 @@ private theorem run_oneLayer_G (n m k u v prevG du0 dv0 : ℕ) (rest oB2 : List 
       (base + 3 * n + r) (u + 1) (v + 1)
       (mkRegs n m k (base + 3 * n + r) nextG u v n (nextG + r * n)
         (base + r * n) (u + 1) (v + 1) c rest) o' rfl rfl rfl rfl rfl rfl rfl
-    have hg9_reg : Function.update (Function.update (Function.update (Function.update
-        (Function.update (mkRegs n m k (base + 3 * n + r) nextG u v n (nextG + r * n)
-          (base + r * n) (u + 1) (v + 1) c rest) rW [])
-        rX1 (List.replicate (nextG + r * n + n) true))
-        rX2 (List.replicate (base + r * n + n) true))
-        rDu (List.replicate du1 true)) rDv (List.replicate dv1 true) =
-        mkRegs n m k (base + 3 * n + r) nextG u v 0 (nextG + (r + 1) * n)
-          (base + (r + 1) * n) du1 dv1 c rest := by
-      rw [show nextG + r * n + n = nextG + (r + 1) * n by simp [Nat.succ_mul, Nat.add_assoc],
-        show base + r * n + n = base + (r + 1) * n by simp [Nat.succ_mul, Nat.add_assoc]]
-      funext i; fin_cases i <;> rfl
-    rw [hg9_reg] at g9
+    rw [quadRegs_mkRegs,
+      show nextG + r * n + n = nextG + (r + 1) * n by simp [Nat.succ_mul, Nat.add_assoc],
+      show base + r * n + n = base + (r + 1) * n by simp [Nat.succ_mul, Nat.add_assoc]] at g9
     have hg9_out : ((List.range n).map fun i =>
         (nextG + r * n + i) :: if i + 1 = u + 1 then [base + r * n + i, base + 3 * n + r]
           else if i + 1 = v + 1 then [base + r * n + i, base + 3 * n + r + 3]
@@ -2043,25 +1832,12 @@ private theorem run_oneLayer_D (n m k u v du3 dv3 : ℕ) (rest oG : List Bool) :
       (mkState 80 (mkRegs n m k (base + 3 * n + 3) nextG u v 0 (nextG + 3 * n) (nextG + u) du3 dv3
         3 rest) oG) := sp_addConst (d := 3) (by omega) (sp_get (p := 79) (by omega) rfl) rfl
     (by funext i; fin_cases i <;> rfl) (by omega)
-  obtain ⟨td1, htd1, sD1⟩ := run_pairLoop_step (p0 := 80) (p1 := 81) (p2 := 82) (p3 := 83)
-    (p4 := 84) (p5 := 85) (p6 := 86) (pExit := 87) (rCnt := rCol) (rStep := rN)
-    (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega))
-    (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega))
-    (subsetsProg_lt (by omega))
-    (sp_get (by omega) rfl) (sp_get (by omega) rfl) (sp_get (by omega) rfl)
-    (sp_get (by omega) rfl) (sp_get (by omega) rfl) (sp_get (by omega) rfl)
-    (sp_get (by omega) rfl) (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide) 3 (nextG + 3 * n) (nextG + u) n
+  obtain ⟨td1, htd1, sD1⟩ := run_pairLoop_step 80 rN
+    ⟨by decide, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ (by decide) (by decide) (by decide) (by decide)
+    3 (nextG + 3 * n) (nextG + u) n
     (mkRegs n m k (base + 3 * n + 3) nextG u v 0 (nextG + 3 * n) (nextG + u) du3 dv3 3 rest) oG
     rfl rfl rfl rfl rfl
-  have hd1_reg : Function.update (Function.update (Function.update
-      (mkRegs n m k (base + 3 * n + 3) nextG u v 0 (nextG + 3 * n) (nextG + u) du3 dv3 3 rest)
-      rCol []) rX1 (List.replicate (nextG + 3 * n + 3) true))
-      rX2 (List.replicate (nextG + u + 3 * n) true) =
-      mkRegs n m k (base + 3 * n + 3) nextG u v 0 (nextG + 3 * n + 3) (nextG + u + 3 * n)
-        du3 dv3 0 rest := by
-    funext i; fin_cases i <;> rfl
-  rw [hd1_reg] at sD1
+  rw [pairRegs_mkRegs_col] at sD1
   have hd1_out : ((List.range 3).map fun i => [nextG + 3 * n + i, nextG + u + i * n]) =
       subD1 n m k u := by
     refine List.map_congr_left fun r _ => ?_; simp [vD1, vG, nextG, base]; omega
@@ -2096,27 +1872,14 @@ private theorem run_oneLayer_D (n m k u v du3 dv3 : ℕ) (rest oG : List Bool) :
         du3 dv3 3 rest) oD1) :=
     sp_addConst (d := 3) (by omega) (sp_get (p := 90) (by omega) rfl) rfl
     (by funext i; fin_cases i <;> rfl) (by omega)
-  obtain ⟨td2, htd2, sD2⟩ := run_pairLoop_step (p0 := 91) (p1 := 92) (p2 := 93) (p3 := 94)
-    (p4 := 95) (p5 := 96) (p6 := 97) (pExit := 98) (rCnt := rCol) (rStep := rN)
-    (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega))
-    (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega))
-    (subsetsProg_lt (by omega))
-    (sp_get (by omega) rfl) (sp_get (by omega) rfl) (sp_get (by omega) rfl)
-    (sp_get (by omega) rfl) (sp_get (by omega) rfl) (sp_get (by omega) rfl)
-    (sp_get (by omega) rfl) (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide) 3 (nextG + 3 * n + 3) (nextG + v) n
+  obtain ⟨td2, htd2, sD2⟩ := run_pairLoop_step 91 rN
+    ⟨by decide, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ (by decide) (by decide) (by decide) (by decide)
+    3 (nextG + 3 * n + 3) (nextG + v) n
     (mkRegs n m k (base + 3 * n + 3) nextG u v 0 (nextG + 3 * n + 3) (nextG + v) du3 dv3 3 rest)
     oD1 rfl rfl rfl rfl rfl
   have hnextBase : nextG + 3 * n + 3 + 3 = layerBase n m (k + 1) := by
     simp [nextG, base, layerBase, layerSz, Nat.succ_mul]; omega
-  have hd2_reg : Function.update (Function.update (Function.update
-      (mkRegs n m k (base + 3 * n + 3) nextG u v 0 (nextG + 3 * n + 3) (nextG + v) du3 dv3 3 rest)
-      rCol []) rX1 (List.replicate (nextG + 3 * n + 3 + 3) true))
-      rX2 (List.replicate (nextG + v + 3 * n) true) =
-      mkRegs n m k (base + 3 * n + 3) nextG u v 0 (layerBase n m (k + 1)) (nextG + v + 3 * n)
-        du3 dv3 0 rest := by
-    rw [hnextBase]; funext i; fin_cases i <;> rfl
-  rw [hd2_reg] at sD2
+  rw [pairRegs_mkRegs_col, hnextBase] at sD2
   have hd2_out : ((List.range 3).map fun i => [nextG + 3 * n + 3 + i, nextG + v + i * n]) =
       subD2 n m k v := by
     refine List.map_congr_left fun r _ => ?_; simp [vD2, vG, nextG, base]; omega
@@ -2219,21 +1982,10 @@ private theorem run_postETV (n m u1 v1 x1_1 x2_1 du1 dv1 : ℕ) (hm : 0 < m) (oL
       (mkState 106 (mkRegs n m m bE lastG u1 v1 (3 * n) bE lastG du1 dv1 0 []) oL) :=
     sp_addTo (by omega) (sp_get (p := 105) (by omega) rfl) (by decide) (by decide) (by decide)
       rfl rfl rfl (by funext i; fin_cases i <;> rfl) (by omega)
-  obtain ⟨tE, htE, sE⟩ := run_pairLoop_const (p0 := 106) (p1 := 107) (p2 := 108) (p3 := 109)
-    (p4 := 110) (p5 := 111) (p6 := 112) (pExit := 113) (rCnt := rW)
-    (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega))
-    (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega)) (subsetsProg_lt (by omega))
-    (subsetsProg_lt (by omega))
-    (sp_get (by omega) rfl) (sp_get (by omega) rfl) (sp_get (by omega) rfl)
-    (sp_get (by omega) rfl) (sp_get (by omega) rfl) (sp_get (by omega) rfl)
-    (sp_get (by omega) rfl) (by decide) (by decide) (by decide) (3 * n) bE lastG
+  obtain ⟨tE, htE, sE⟩ := run_pairLoop_const 106
+    ⟨by decide, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ (3 * n) bE lastG
     (mkRegs n m m bE lastG u1 v1 (3 * n) bE lastG du1 dv1 0 []) oL rfl rfl rfl rfl
-  have hE_reg : Function.update (Function.update (Function.update
-      (mkRegs n m m bE lastG u1 v1 (3 * n) bE lastG du1 dv1 0 []) rW [])
-      rX1 (List.replicate (bE + 3 * n) true)) rX2 (List.replicate (lastG + 3 * n) true) =
-      mkRegs n m m bE lastG u1 v1 0 bs (lastG + 3 * n) du1 dv1 0 [] := by
-    funext i; fin_cases i <;> rfl
-  rw [hE_reg] at sE
+  rw [pairRegs_mkRegs_w] at sE
   have hE_out : ((List.range (3 * n)).map fun i => [bE + i, lastG + i]) = subE n m := by
     have hsplit : List.range (3 * n) =
         (List.range 3).flatMap fun r => (List.range n).map fun v => r * n + v := by
@@ -2320,13 +2072,7 @@ private theorem run_postETV (n m u1 v1 x1_1 x2_1 du1 dv1 : ℕ) (hm : 0 < m) (oL
       rfl rfl rfl (by funext i; fin_cases i <;> rfl) (by omega)
   obtain ⟨tTV, htTV, sTV⟩ := run_subTVLoop n bs bE (bE + n) (bE + 2 * n)
     (mkRegs n m m bs bE u1 v1 n bs bE (bE + n) (bE + 2 * n) 0 []) oE rfl rfl rfl rfl rfl rfl
-  have hTV_reg : Function.update (Function.update (Function.update (Function.update
-      (Function.update (mkRegs n m m bs bE u1 v1 n bs bE (bE + n) (bE + 2 * n) 0 []) rW [])
-      rX1 (List.replicate (bs + n) true)) rX2 (List.replicate (bE + n) true))
-      rDu (List.replicate (bE + n + n) true)) rDv (List.replicate (bE + 2 * n + n) true) =
-      mkRegs n m m bs bE u1 v1 0 (bs + n) (bE + n) (bE + n + n) (bE + 2 * n + n) 0 [] := by
-    funext i; fin_cases i <;> rfl
-  rw [hTV_reg] at sTV
+  rw [quadRegs_mkRegs] at sTV
   have hTV_out : ((List.range n).map fun i => [bs + i, bE + i, bE + n + i, bE + 2 * n + i]) =
       subTV n m := by
     refine List.map_congr_left fun v _ => ?_; simp [tVtx, vE, bs, bE]
@@ -2450,16 +2196,8 @@ private theorem run_postTE (n m u1 v1 : ℕ) (hm : 0 < m) (oTV : List Bool) :
     obtain ⟨tK, htK, e5⟩ := run_subTELoop n m (bs + n + r * m) (d1_0 + r)
       (mkRegs n m m bs bE u1 v1 m (bs + n + r * m) (d1_0 + r) (d1_0 + r) (bE + 2 * n + n) c [])
       o' rfl rfl rfl rfl rfl
-    have he5_reg : Function.update (Function.update (Function.update
-        (mkRegs n m m bs bE u1 v1 m (bs + n + r * m) (d1_0 + r) (d1_0 + r)
-          (bE + 2 * n + n) c []) rW [])
-        rX1 (List.replicate (bs + n + r * m + m) true))
-        rX2 (List.replicate (d1_0 + r + m * layerSz n) true) =
-        mkRegs n m m bs bE u1 v1 0 (bs + n + (r + 1) * m) (d1_0 + r + m * layerSz n)
-          (d1_0 + r) (bE + 2 * n + n) c [] := by
-      rw [show bs + n + r * m + m = bs + n + (r + 1) * m by simp [Nat.succ_mul, Nat.add_assoc]]
-      funext i; fin_cases i <;> rfl
-    rw [he5_reg] at e5
+    rw [pairRegs_mkRegs_w,
+      show bs + n + r * m + m = bs + n + (r + 1) * m by simp [Nat.succ_mul, Nat.add_assoc]] at e5
     have he5_out : ((List.range m).map fun k =>
         [bs + n + r * m + k, d1_0 + r + k * layerSz n, d1_0 + r + k * layerSz n + 3]) =
         (List.range m).map fun k => [tEdge n m r k, vD1 n m k r, vD2 n m k r] := by
