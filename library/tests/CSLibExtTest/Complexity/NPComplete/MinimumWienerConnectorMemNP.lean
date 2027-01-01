@@ -56,7 +56,7 @@ private theorem accepted : minimumWienerConnectorDec (bitEncode edge) = true := 
     have d : (G.induce (S : Set (Fin 2))).dist a b = 1 :=
       SimpleGraph.dist_eq_one_iff_adj.mpr (SimpleGraph.induce_adj.mpr (hadj _ _ (by decide)))
     have ne : a ≠ b := by decide
-    rw [wienerIndex, hab]
+    rw [wienerIndex, SimpleGraph.wienerIndex, hab]
     simp [ne, show a < b by decide, show ¬b < a by decide, d]
 
 private def disconnected : MinimumWienerConnectorInstance := (2, [], [0], 1)

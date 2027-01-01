@@ -8,19 +8,23 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.NPComplete.MinimumWienerConnectorDefs
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Star
 public import Mathlib.Data.Nat.Choose.Basic
+public import MathlibExt.Combinatorics.SimpleGraph.ExtremalWienerIndex
 
 /-!
 # Entringer–Jackson–Snyder extremal Wiener index theorem for trees
 
-Among trees with $n$ vertices the Wiener index lies between $(n - 1)^2$ and
-$\binom{n + 1}{3}$; for $n \ge 4$ the star is the only minimizer and the path the only
-maximizer, up to isomorphism.
+Chemistry wrappers delegating the generic extremal Wiener index theorems in
+`MathlibExt.Combinatorics.SimpleGraph.ExtremalWienerIndex` to
+`MetaMathlibExt.Complexity.NPComplete.MinimumWienerConnector.wienerIndex`:
+
+* `wienerIndex_starGraph` delegates to `SimpleGraph.wienerIndex_starGraph`.
+* `wienerIndex_pathGraph` delegates to `SimpleGraph.wienerIndex_pathGraph`.
+* `extremal_wienerIndex_of_isTree` delegates to `SimpleGraph.extremal_wienerIndex_of_isTree`.
 -/
 
 @[expose] public section
@@ -38,8 +42,9 @@ distinct vertices.
 Source: R. C. Entringer, D. E. Jackson and D. A. Snyder, *Distance in graphs*, Czechoslovak
 Mathematical Journal 26(2) (1976) 283–296, https://doi.org/10.21136/cmj.1976.101401 (p. 285,
 the value $mn + m(m - 1) + n(n - 1)$ for $K_{m,n}$, here with $m = 1$). -/
-public theorem_wanted wienerIndex_starGraph (n : ℕ) (r : Fin n) :
-    wienerIndex (SimpleGraph.starGraph r) Finset.univ = (n - 1) ^ 2
+public theorem wienerIndex_starGraph (n : ℕ) (r : Fin n) :
+    wienerIndex (SimpleGraph.starGraph r) Finset.univ = (n - 1) ^ 2 :=
+  SimpleGraph.wienerIndex_starGraph n r
 
 /-- **Wiener index of the path.** The path $P_n$ on the vertices $0, \dots, n - 1$, in which
 $i$ is adjacent to $i + 1$, has Wiener index $W(P_n) = \binom{n + 1}{3}$, and
@@ -49,9 +54,10 @@ are $0$ for $n = 0$).
 Source: R. C. Entringer, D. E. Jackson and D. A. Snyder, *Distance in graphs*, Czechoslovak
 Mathematical Journal 26(2) (1976) 283–296, https://doi.org/10.21136/cmj.1976.101401 (p. 284,
 the value $(n^3 - n)/6$). -/
-public theorem_wanted wienerIndex_pathGraph (n : ℕ) :
+public theorem wienerIndex_pathGraph (n : ℕ) :
     wienerIndex (SimpleGraph.pathGraph n) Finset.univ = (n + 1).choose 3 ∧
-      6 * (n + 1).choose 3 = (n - 1) * n * (n + 1)
+      6 * (n + 1).choose 3 = (n - 1) * n * (n + 1) :=
+  SimpleGraph.wienerIndex_pathGraph n
 
 /-- **Entringer–Jackson–Snyder extremal Wiener index theorem for trees.** Let $T$ be a tree on
 the vertex set $\{0, \dots, n - 1\}$, so that $n \ge 1$, with Wiener index
@@ -73,7 +79,7 @@ https://doi.org/10.26493/1855-3974.795.ebf (Section 2, p. 330), which states tha
 $n$ vertices the star minimizes and the path maximizes the Wiener index. The sources cited here
 do not state the characterization of equality for $n \ge 4$. The sources do not state the case
 $n \le 3$. -/
-public theorem_wanted extremal_wienerIndex_of_isTree (n : ℕ) (T : SimpleGraph (Fin n))
+public theorem extremal_wienerIndex_of_isTree (n : ℕ) (T : SimpleGraph (Fin n))
     (hT : T.IsTree) :
     (n - 1) ^ 2 ≤ wienerIndex T Finset.univ ∧
       wienerIndex T Finset.univ ≤ (n + 1).choose 3 ∧
@@ -84,6 +90,7 @@ public theorem_wanted extremal_wienerIndex_of_isTree (n : ℕ) (T : SimpleGraph 
       (n ≤ 3 → (∃ c : Fin n, Nonempty (T ≃g SimpleGraph.starGraph c)) ∧
         Nonempty (T ≃g SimpleGraph.pathGraph n) ∧
         wienerIndex T Finset.univ = (n - 1) ^ 2 ∧
-        wienerIndex T Finset.univ = (n + 1).choose 3)
+        wienerIndex T Finset.univ = (n + 1).choose 3) :=
+  SimpleGraph.extremal_wienerIndex_of_isTree n T hT
 
 end WantedExt.Chemistry.ChemicalGraphTheory

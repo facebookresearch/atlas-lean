@@ -14,6 +14,7 @@ public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import MathlibExt.Combinatorics.SimpleGraph.ExtremalWienerIndex
 
 /-!
 # MINIMUM WIENER CONNECTOR: definitions
@@ -43,11 +44,8 @@ def Graph (i : MinimumWienerConnectorInstance) : SimpleGraph (Fin i.1) :=
 
 /-- The Wiener index of the subgraph of `G` induced by `S`: the sum, over the unordered pairs
 `{u, v} ⊆ S` (listed as `u < v`), of the distance between `u` and `v` in `G.induce S`. -/
-noncomputable def wienerIndex {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : ℕ :=
-  ∑ u ∈ S.attach, ∑ v ∈ S.attach,
-    if u.1 < v.1 then
-      (G.induce (S : Set (Fin n))).dist ⟨u.1, Finset.mem_coe.2 u.2⟩ ⟨v.1, Finset.mem_coe.2 v.2⟩
-    else 0
+noncomputable abbrev wienerIndex {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : ℕ :=
+  SimpleGraph.wienerIndex G S
 
 /-- Well-formedness of an instance: the edge list is a simple undirected edge list on `Fin n`,
 the graph is connected, the query vertices are distinct vertices, and `0 < K`. -/

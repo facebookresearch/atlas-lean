@@ -231,7 +231,7 @@ private theorem sound {n K t : ℕ} {E C : Edges} {Q V P L B : List ℕ} {A R : 
   · have hw := charge_bound hinj hbound
     rw [hb, ht] at hw
     change wienerIndex _ S ≤ K
-    rw [wienerIndex, Finset.attach_eq_univ]
+    rw [wienerIndex, SimpleGraph.wienerIndex, Finset.attach_eq_univ]
     exact hw.trans (le_of_not_gt hk)
 
 /-- The root and all edge endpoints cover every vertex. This also handles the edgeless singleton. -/
@@ -351,7 +351,7 @@ private theorem complete {x : List Bool} {n K : ℕ} {E : Edges} {Q : List ℕ}
       exact (hl _).mpr ⟨⟨v, hv⟩, heq⟩
     · unfold R
       rw [exact_charge, not_lt]
-      rw [wienerIndex, Finset.attach_eq_univ] at hi
+      rw [wienerIndex, SimpleGraph.wienerIndex, Finset.attach_eq_univ] at hi
       exact hi
   · let m := 2 * x.length + 1
     have hE := decoded_middle_list_length_le hx
