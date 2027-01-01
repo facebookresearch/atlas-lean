@@ -38,7 +38,14 @@
 - [Nondimensionalization of the adiabatic stirred-tank reactor](nondimensionalization-of-the-adiabatic-reactor.md)
 - [Steady states and an energy invariant of the dimensionless adiabatic reactor](steady-states-of-the-dimensionless-adiabatic-reactor.md)
 - [Unique steady state of the adiabatic reactor when $\beta b < 4$](unique-steady-state-of-the-adiabatic-reactor.md)
-- [Global dynamics of nonisothermal stirred tanks](global-dynamics-of-nonisothermal-stirred-tanks.md)
+- [Exact steady-state count and turning points of the dimensionless adiabatic reactor](exact-steady-state-count-of-the-adiabatic-reactor.md)
+- [Adiabatic reactor Jacobian spectrum and absence of periodic orbits](adiabatic-reactor-real-eigenvalues-and-no-periodic-orbits.md)
+
+## Cooled nonisothermal dynamics and bifurcation
+
+- [Steady states and heat balance of the cooled Arrhenius stirred-tank reactor](cooled-cstr-steady-states-and-heat-balance.md)
+- [Jacobian matrix and linearized stability of a nonisothermal stirred-tank steady state](jacobian-and-linearized-stability-of-the-nonisothermal-reactor.md)
+- [Cooled-reactor van Heerden determinant and Hopf eigenvalue crossing](cooled-reactor-van-heerden-determinant-and-hopf-condition.md)
 
 ## Uniqueness of the dimensionless adiabatic steady state
 
