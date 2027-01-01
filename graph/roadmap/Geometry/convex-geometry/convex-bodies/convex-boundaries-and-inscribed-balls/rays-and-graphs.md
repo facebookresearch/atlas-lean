@@ -19,7 +19,7 @@ Each line $v+\mathbb R e$ with $v\in U$ meets $\partial C$ at the displayed poin
 
 ## Proof depends on
 
-- [A ray direction propagates throughout a closed convex set](ray-direction-is-a-recession-direction.md)
+- [A ray direction propagates throughout a closed convex set](ray-direction-propagates-in-closed-convex-set.md)
 - [Hahn–Banach separation of an open convex set from a disjoint convex set](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md)
 - [Injective derivative in equal dimensions gives a local diffeomorphism](../../../differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-injective-mfderiv.md)
 

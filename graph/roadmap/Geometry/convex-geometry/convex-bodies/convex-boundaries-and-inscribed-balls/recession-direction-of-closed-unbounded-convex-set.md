@@ -20,7 +20,7 @@ Let $C\subseteq\mathbb R^3$ be nonempty, closed, unbounded and convex. There exi
 
 ## Related topics
 
-- [A ray direction propagates throughout a closed convex set](ray-direction-is-a-recession-direction.md): the propagation step, which the Mathlib result above contains.
+- [A ray direction propagates throughout a closed convex set](ray-direction-propagates-in-closed-convex-set.md): the propagation step, which the Mathlib result above contains.
 
 ## Sources
 
