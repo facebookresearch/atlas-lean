@@ -14,7 +14,7 @@ Separate the bounds for the density and for its product with $|S_t|$ from the fa
 
 ## Depends on
 
-- [No arbitrage reduces to one-period no arbitrage](no-arbitrage-reduces-to-one-period.md) (the definition of an arbitrage strategy)
+- [Multi-period no arbitrage implies conditional one-period no arbitrage](no-arbitrage-implies-one-period-no-arbitrage.md) (the definition of an arbitrage strategy)
 
 ## Proof depends on
 
