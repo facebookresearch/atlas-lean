@@ -25,7 +25,7 @@ surface. No point of the surface lies on the cone boundary, including its apex.
 ## Proof depends on
 
 - [When local bending determines a convex side](convex-side.md)
-- [A ray direction propagates throughout a closed convex set](ray-direction-is-a-recession-direction.md)
+- [A ray direction propagates throughout a closed convex set](ray-direction-propagates-in-closed-convex-set.md)
 - [Uniform open hemisphere for a line-free recession cone](uniform-open-hemisphere-for-a-line-free-recession-cone.md)
 - [Heine–Borel theorem](../../../../Topology/metric-spaces/heine-borel.md)
 - [Sequences in a compact set have convergent subsequences](../../../../Topology/topological-spaces/tendsto-subseq.md)
