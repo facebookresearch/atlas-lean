@@ -33,7 +33,7 @@ The mixed family is a Riesz basis with respect to $(e_j)$ except precisely when 
 - [Parseval’s identity for a Hilbert basis](../orthogonal-systems-and-general-orthogonal-series/parseval-for-a-hilbert-basis.md): $\|\sum_jc_je_j\|=\|c\|_2$ and $\sum_j|\langle e_j,v\rangle|^2=1$.
 - [Bessel's inequality](../separable-hilbert-spaces/bessel-inequality.md): for an orthonormal pair, in the upper and lower bounds.
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md): a bounded operator is determined by its values on the basis.
-- [The subset sums of a summable nonnegative sequence form a closed set](../../sequences-and-series/convergence/real-sequences-and-subsequences/subset-sums-of-a-summable-nonnegative-sequence-form-a-closed-set.md): the infimum $d$ is attained.
+- [Closest subset sum of a summable nonnegative sequence is attained](../../sequences-and-series/convergence/real-sequences-and-subsequences/closest-subset-sum-of-a-summable-nonnegative-sequence-is-attained.md): the infimum $d$ is attained.
 - The inequality $2ab\le a^2+b^2$ (plain text).
 
 ## Expansion
