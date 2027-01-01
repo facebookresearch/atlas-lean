@@ -50,7 +50,7 @@ they never exceed `k`.
   derived from Example 3.6 of the source.
 
 The page's two other results, Lemma 3.22 of the source and the preservation of regularity
-(Section 4), are stated as wanted in `WantedExt.TheoryOfComputation.BottomUpSemiThueWanted`.
+(Section 4), are proved in `CSLibExt.Computability.Rewriting.BottomUpSemiThueRegularity`.
 
 ## References
 
