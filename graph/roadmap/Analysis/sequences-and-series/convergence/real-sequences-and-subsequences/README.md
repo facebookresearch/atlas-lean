@@ -11,4 +11,5 @@ Convergence of real sequences along subsequences, monotone subsequences, limits 
 - [Finite extremal limits and boundedness](finite-extremal-limits/README.md)
 - [Products of sequences with null and bounded factors](null-multipliers/README.md)
 - [Monotone subsequences from peaks](peak-subsequences/README.md)
-- [The subset sums of a summable nonnegative sequence form a closed set](subset-sums-of-a-summable-nonnegative-sequence-form-a-closed-set.md)
+- [Subset sums of a summable nonnegative sequence form a closed set](subset-sums-of-a-summable-nonnegative-sequence-are-closed.md)
+- [Closest subset sum of a summable nonnegative sequence is attained](closest-subset-sum-of-a-summable-nonnegative-sequence-is-attained.md)
