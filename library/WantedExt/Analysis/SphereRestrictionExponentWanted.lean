@@ -15,6 +15,7 @@ public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds
 public import MathlibExt.Analysis.SphereRestrictionExponentSteinTomas
+public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourHolds
 public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoNinthsHolds
 
 @[expose] public section
@@ -23,7 +24,7 @@ public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoN
 # Restriction exponent for the unit two-sphere
 
 This file formalizes Optimization Problem 46a. It defines the remaining
-upper-bound rows (other than `upperBoundInfinity` and
+upper-bound rows (other than `upperBoundInfinity`, `upperBoundFour`, and
 `upperBoundFourSubTwoNinths`), and Stein's conjectured value. The definition
 `upperBoundInfinity` is defined in
 `MathlibExt.Analysis.SphereRestrictionExponentUpperBoundInfinityHolds`, and
@@ -39,7 +40,9 @@ The historical analytic bounds in this file are recorded as propositions, not
 asserted as proved theorems. The theorem `lowerBoundThree_holds` is proved in
 `MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds`. The theorem
 `upperBoundInfinity_holds` is proved in
-`MathlibExt.Analysis.SphereRestrictionExponentUpperBoundInfinityHolds`.
+`MathlibExt.Analysis.SphereRestrictionExponentUpperBoundInfinityHolds`, and
+`upperBoundFour` and `upperBoundFour_holds` are defined, proved, and re-exported
+from `MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourHolds`.
 
 Frozen source: Optimization Problems `constants/46a.md` at commit
 `2c1968cd520b60f1cf3cf50749f7285e800e4e15`.
@@ -54,9 +57,6 @@ namespace MathlibExt.Analysis.SphereRestrictionExponentWanted
 
 /-- Stein's 1967 row: `C₄₆ ≤ 6`. -/
 def upperBoundSix : Prop := restrictionExponent ≤ (6 : ENNReal)
-
-/-- The Stein--Tomas row: `C₄₆ ≤ 4`. -/
-def upperBoundFour : Prop := restrictionExponent ≤ (4 : ENNReal)
 
 /-- Bourgain's row: `C₄₆ ≤ 4 - 2/15`. -/
 def upperBoundFourSubTwoFifteenths : Prop :=
@@ -98,16 +98,6 @@ upper-bound row `6`: E. M. Stein (1967), as it appears in C. Fefferman, Inequali
 singular convolution operators, Acta Math. 124 (1970), 9–36.
 -/
 public theorem_wanted upperBoundSix_holds : upperBoundSix
-
-/--
-The statement that the Stein--Tomas row holds: `C₄₆ ≤ 4`.
-
-Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
-upper-bound row `4`: P. A. Tomas, A restriction theorem for the Fourier transform, Bull. Amer. Math.
-Soc. 81 (1975), no. 2, 477–478; E. M. Stein, Harmonic Analysis: Real-Variable Methods,
-Orthogonality, and Oscillatory Integrals, Princeton Math. Ser. 43, Princeton University Press, 1993.
--/
-public theorem_wanted upperBoundFour_holds : upperBoundFour
 
 /--
 The statement that Bourgain's row holds: `C₄₆ ≤ 4 - 2/15`.
