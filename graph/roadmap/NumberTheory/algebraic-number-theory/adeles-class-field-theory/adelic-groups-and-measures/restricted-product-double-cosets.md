@@ -35,7 +35,8 @@ to the set product $H_iK_i$.
 ## Proof depends on
 
 - [Coordinatewise equality of double cosets in a restricted product](coordinatewise-double-coset-equality.md)
-- [Finiteness of a restricted product of pointed sets](finite-restricted-product-of-pointed-sets.md)
+- [A finite restricted product has finite factors and finite support](finite-restricted-product-implies-finite-factors-and-support.md)
+- [A restricted product with finite factors and finite support is finite](restricted-product-finite-of-finite-factors-and-support.md)
 - [Intersecting double cosets of subgroups coincide](../../../../GroupTheory/group-basics/coset-spaces-and-quotient-groups/double-cosets/intersecting-double-cosets-of-subgroups-coincide.md)
 - [Every element of the restricted product lies in a piece](../../../../Topology/general-topology/restricted-products-of-topological-spaces/mem-xs-of-restricted.md)
 
