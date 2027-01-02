@@ -27,7 +27,7 @@ Remaining results: the contact criterion, the forces at the separation threshold
 
 ## Proof depends on
 
-- [The bolt stiffness fraction lies strictly between zero and one](bolt-stiffness-fraction-bounds.md),
+- [Upper bound on the bolt stiffness fraction](bolt-stiffness-fraction-lt-one.md),
   for positivity of $1-C$
 - [Bolt tension increase and clamping force loss in the closed-joint trial](closed-joint-load-sharing.md),
   for the trial changes in bolt tension and member compression
