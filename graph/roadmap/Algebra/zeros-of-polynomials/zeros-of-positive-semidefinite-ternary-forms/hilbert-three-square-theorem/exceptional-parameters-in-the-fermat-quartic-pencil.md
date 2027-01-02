@@ -20,7 +20,7 @@ Then $E_f$ has at most $36$ distinct elements.
 
 ## Proof depends on
 
-- [Singular points in a pencil through the Fermat quartic](singular-points-in-the-fermat-quartic-pencil.md)
+- [A singular point in a Fermat quartic pencil satisfies the partial-derivative system](singular-point-in-fermat-quartic-pencil-implies-partial-system.md)
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 - [The rank of a matrix is the largest order of a nonzero minor](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/rank-is-the-largest-order-of-a-nonzero-minor.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../../card-roots-le-degree.md)
