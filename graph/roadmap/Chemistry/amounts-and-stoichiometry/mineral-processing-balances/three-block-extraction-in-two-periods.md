@@ -29,7 +29,8 @@ None.
 ## Related results
 
 - [Start and precedence rows for mandatory activities](start-and-precedence-rows-for-mandatory-activities.md)
-- [Binary rows for optional block extraction](binary-rows-for-optional-blocks.md)
+- [Bijection between optional block extraction plans and binary arrays](binary-array-bijection-for-optional-blocks.md)
+- [Binary precedence rows and start-time precedence on selected blocks](optional-block-precedence-as-start-time-row.md)
 
 ## Sources
 
