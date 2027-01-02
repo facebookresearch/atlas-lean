@@ -48,7 +48,8 @@ This maximum includes the empty sum $A_0=0$. The endpoints may coincide.
 
 ## Proof depends on
 
-- [Period map for capped storage](period-map-for-capped-storage.md)
+- [Closed form of the period map for capped storage](period-map-capped-storage-formula.md)
+- [Fixed points of the period map for capped storage](period-map-capped-storage-fixed-points.md)
 - [Spill-capped storage from an arbitrary initial volume](storage-from-an-arbitrary-start.md)
 - [Storage identity for a full start](../reservoir-storage-capacity-by-the-sequent-peak-m/storage-eq-capacity-sub-required-storage.md)
 - [Feasibility from a full start](../reservoir-storage-capacity-by-the-sequent-peak-m/storage-feasible-iff.md)
