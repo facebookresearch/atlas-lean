@@ -8,7 +8,8 @@ The contact test compares the loss of compression with the preload.
 - [Compatible deformation of a preloaded bolted joint](compatible-deformation-of-a-preloaded-joint.md)
 - [Bolt stiffness fraction](bolt-stiffness-fraction.md)
 - [Displacement in the closed-joint trial](closed-joint-trial-displacement.md)
-- [The bolt stiffness fraction lies strictly between zero and one](bolt-stiffness-fraction-bounds.md)
+- [Positivity of the bolt stiffness fraction](bolt-stiffness-fraction-pos.md)
+- [Upper bound on the bolt stiffness fraction](bolt-stiffness-fraction-lt-one.md)
 - [Bolt tension increase and clamping force loss in the closed-joint trial](closed-joint-load-sharing.md)
 - [Contact threshold and forces in a preloaded bolted joint](contact-threshold-and-forces.md)
 
